@@ -16,6 +16,7 @@
 | `scripts/` | 同名脚本 | 采集、负载、守护、监视、解析脚本 |
 | `scripts/boot/` | `/data/adb/post-fs-data.d/95_fqboot_en.sh`、`/data/adb/service.d/96_fqboot_dump.sh`、`/data/adb/xiaomi_charge_thermal/{config.conf,engine.log}` | 开机采集脚本，以及装机模块的实际配置与运行日志快照 |
 | `data/` | `charge_trace.csv` `votable_status_idle_*.txt` `fq_watch.log` `hotwatch.log` `hold_study.log` `perf_2221.log` `load_test.out` `lt.out` `dry*.out` `scene_log.txt` | 原始样本与监视日志（含少量空/失败输出，保留以存真） |
+| `data/boot/` | `fq_boot.log`、`fq_boot.log.state`、`cdev_map_20261005.txt`、`fq_watch_boot1.log` | 2026-10-05 01:20 重启的启动采集产物：freq_qos 事件、p0/p6 采样、当时冷却设备映射、第一次启动后的监视日志 |
 | `references/kernel-source/` | `refs/pudding-charger-common.dtsi` | 官方设备树源码副本 |
 | `references/*.txt` `*.hex` | `refs/SRC_vs_DEVICE*.txt`、`refs/dev_jeita_*.txt`、`refs/dev_wired_thermal.hex` | 源码↔设备逐项核对结果、JEITA 参数、wired_thermal dump |
 | `references/disassembly/` | `*.analysis.ko` `micharge_service.analysis.elf` `mi_thermald` | 本机 vendor 内核模块与用户态守护的分析副本 |
