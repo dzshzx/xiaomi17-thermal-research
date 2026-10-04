@@ -36,6 +36,7 @@ docs/
   daily-thermal.md       日常 CPU/GPU 降频侦察（进行中）
   experiments.md         实验方法学 + A/D/E 三组受控实验汇总
   source-analysis.md     开源源码可反证范围、冷却设备映射、2112 约束溯源（2026-10-05）
+  mithermald-analysis.md mi_thermald 二进制分析：符号恢复、趋势/预测算法、QoS 决策链
   archive/               过程文档原文（PLAN / HANDOFF / C1 侦察笔记 / 日常侦察 / MT 会话）
 module/                  KernelSU 模块 v1.0.0 源码、构建脚本、发行 zip
 experiments/

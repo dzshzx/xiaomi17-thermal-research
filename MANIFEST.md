@@ -25,6 +25,8 @@
 | `references/kernel-source/` | `refs/pudding-charger-common.dtsi` | 官方设备树源码副本 |
 | `references/*.txt` `*.hex` | `refs/SRC_vs_DEVICE*.txt`、`refs/dev_jeita_*.txt`、`refs/dev_wired_thermal.hex` | 源码↔设备逐项核对结果、JEITA 参数、wired_thermal dump |
 | `references/disassembly/` | `*.analysis.ko` `micharge_service.analysis.elf` `mi_thermald` | 本机 vendor 内核模块与用户态守护的分析副本 |
+| `references/disassembly/mi_thermald.symbols` | 从 `.gnu_debugdata` 解出 | 227 个函数符号（名/地址/大小），mi_thermald 的符号表 |
+| `references/disassembly/mi_thermald.debug` | `.gnu_debugdata` XZ 解压产物 | 10448 字节的迷你调试 ELF |
 | `references/baa/` | `baa/BAA_config_*.json` | 电池规格表（明文） |
 | `references/scene-config/` | `decrypt.txt` `normal_dec.txt` `thermal-*.conf` `t.bin` `tmp_conf` 及 `scenes/ odm_out/ t_*/ enc*/ nk_*/ mk_*/ conv_test*/ outputs/` | 场景配置解密与转换工作区的产物 |
 
