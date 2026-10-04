@@ -257,6 +257,8 @@ PowerKeeper dex 中含完整路径：
 thermal-global-mode      thermal-switch-socket      thermal-perfd-recv-client
 ```
 
+> ⚠️ **更正（2026-10-05）**：下面的"闭环"推断有误——实际切场景走 **`sconfig`**，`foreground_app_name` 仅用于日志，链路**未中断**。见 `scenario-switching.md`。
+
 **闭环至此完成：**
 
 ```

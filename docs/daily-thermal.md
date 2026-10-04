@@ -433,7 +433,8 @@ scene_app / scene_info                                     ← 配置键
 - **`foreground_app_name` 节点在本机不存在**（实际 40 个 `thermal_message` 节点中无此项），且内核模块
   `mi_thermal_interface.ko` 的字符串里**完全没有** foreground/perapp/therm_log —— 节点表由设备树生成
   （`of_parse_thermal_message`），本机 DT 未配置该特性。
-- 因此 mi_thermald 走的是 "foreground package read failed" 分支，**按应用切场景的机制在本机不生效**。
+- 因此 mi_thermald 走的是 "foreground package read failed" 分支。
+  > ⚠️ **更正（2026-10-05）**：这不代表"切场景机制不生效"。场景实际由 **`sconfig`** 驱动，该节点存在且 PowerKeeper 正在写入（实测 sconfig 随前台应用变化）。`foreground_app_name` 仅用于**写日志**。详见 `scenario-switching.md`。
   `scene_app` / `scene_info` 也不在已解出的三张表中，应属未启用的配置键。
 - 场景切换本身带**停留时长与切换计数**（`config_track` 的 `(%ds + %ds)` 与 `switch_count`），
   说明设计上是有滞回、防抖动的。
