@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="checker_detect_param"></string>
+    <string name="night_clean_process"></string>
+    <string name="violent_mode_switch"></string>
+    <string name="display_fps_group"></string>
+    <string name="fps_tp_exclude"></string>
+    <string name="dynamic_turbo_power"></string>
+    <string name="audio_active_control">078dee6875e15e13c3c123aee6fc6a91</string>
+    <string name="power_mode_optimization"></string>
+    <string name="union_power_special"></string>
+    <string name="event_notify_control"></string>
+    <string name="battery_life_do_log"></string>
+    <string name="sleep_mode_config"></string>
+    <string name="custom_switch"></string>
+    <string name="union_power_other"></string>
+    <string name="thermal_collectors"></string>
+    <string name="union_power_base"></string>
+    <string name="perf_engine_config"></string>
+    <string name="power_save_mode_new"></string>
+    <string name="fps_group_config">3cb352fc90b37bc8f379f354f47d94a3</string>
+    <string name="dfs_check_list"></string>
+    <string name="thermal_common"></string>
+    <string name="doze_whitelist_apps">1e1edcf97472640e6224c02db82b1dd9</string>
+    <string name="iris_x7_video_params"></string>
+    <string name="smart_backlight_mode"></string>
+    <string name="sleep_mode_cloud">5442c284d666ea431e065c85d9c8ff5f</string>
+    <string name="clear_unactive_apps">db9942315ae901c7a6dd9f9233447326</string>
+    <string name="eye_protection_mode"></string>
+    <string name="checker_app_list"></string>
+    <string name="kill_app_switch"></string>
+    <string name="fps_idle_config"></string>
+    <string name="dfs_power_config"></string>
+    <string name="app_list_controller">62bc2e27c04e0ed25c260b4e5c90cc30</string>
+    <string name="power_customer_control"></string>
+    <string name="modules_controller_list"></string>
+    <string name="screen_off_clean_app"></string>
+    <string name="PerfTurbo">eb348bb50138bdfe7d901af87f3d82c6</string>
+    <string name="alarm_control"></string>
+    <string name="soc_platform_optimization"></string>
+    <string name="thermal_scenario_switch"></string>
+    <string name="thermal_config_path"></string>
+    <string name="proc_cpu_time_in_state"></string>
+    <string name="note_pkg"></string>
+    <string name="satellite_telephony_controller"></string>
+</map>
