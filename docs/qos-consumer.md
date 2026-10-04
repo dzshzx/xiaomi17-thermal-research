@@ -247,3 +247,110 @@ block 8  mca_protocol_pd_class
 block 9  mca_business_charger_comp, mca_connector_antiburn
 block 0  （无人注册）
 ```
+
+---
+
+# QoS 等级恒为 0 的根因（2026-10-05，收口）
+
+前文确认了 QoS 值的去向（事件 6/62 → 板温）。这里补上**为什么它恒为 0**。
+
+## 1. 结论
+
+```
+mi_thermald::handle_qos_message_thread
+  qos_mode = 1
+    → calculate_qos_level_phase1()                 ← 模式 1 走这一条
+       → open("/sys/class/thermal/thermal_message/mi_thermal_qos_alpha_enable")
+          → 打开失败：该节点在本 build 中不存在
+       → 返回 0
+    → write_qos_to_sysfs(0)                        ← 因此 mi_thermal_qos_level 恒为 0
+```
+
+**QoS 的失效不是"没有消费者"，而是"它的输入节点缺失，导致算出来的永远是 0"。**
+
+## 2. 证据
+
+### 2.1 三个模式的分配
+
+`handle_qos_message_thread` 中（`w25` = qos_mode）：
+
+```asm
+c1f58: cmp  w25, #0x2
+c1f60: b.hi  c1f78
+c1f9c: cmp  w25, #0x2
+c1fa0: b.eq  c1fb4        ; w25 == 2 → calculate_qos_level_by_temp_and_trend_predict
+c1fa4: cbnz w25, c1fc4    ; w25 != 0 → calculate_qos_level_phase1
+c1fa8:                    ; w25 == 0 → calculate_qos_level_by_temp_and_trend
+```
+
+配合 `thermal-qos-config` 的 `qos_mode=1` → 实际走 **`calculate_qos_level_phase1`**。
+
+### 2.2 phase1 依赖 alpha 节点
+
+`calculate_qos_level_phase1` @0xbf9b4 反汇编（字符串已解析）：
+
+```asm
+bfa0c: adrp x0, 9000
+bfa10: add  x0, x0, #0x42a     ; = 0x942a
+bfa14: mov  w1, wzr            ; O_RDONLY
+bfa1c: bl   __open_2           ; open("/sys/class/thermal/thermal_message/mi_thermal_qos_alpha_enable")
+bfa2c: tbnz w0, #31, bfa7c     ; fd < 0 → 错误路径
+...
+bfa7c: (错误路径)
+bfa9c: ldrb w8, [x26, #3300]
+bfaa0: tbnz w8, #0, bfae0
+bfaa4: mov  w23, wzr           ; 返回 0
+```
+
+另一处引用 `0x7121` = `/sys/class/thermal/thermal_message/mi_thermal_qos_alpha_value`。
+
+### 2.3 这两个节点在本机不存在，且模块也不创建
+
+| 检查 | 结果 |
+|---|---|
+| `mi_thermald` 中引用 | `mi_thermal_qos_alpha_enable` **1 次**、`mi_thermal_qos_alpha_value` **1 次** |
+| `mi_thermal_interface.ko` 中 `alpha` 出现次数 | **0** |
+| 该模块提供的 QoS 节点 | 仅 `mi_thermal_qos_level`（`dev_attr_mi_thermal_qos_level`） |
+| 设备实际节点 | `/sys/class/thermal/thermal_message/` 下**无** `mi_thermal_qos_alpha_*` |
+
+**即：调用方（mi_thermald）期待这两个节点，提供方（mi_thermal_interface.ko）根本没有实现它们。**
+
+### 2.4 实测吻合
+
+`mi_thermal_qos_level` 在多次观测中恒为 0，即使 `board_sensor_temp` 处于 QoS 规则表的有效区间：
+
+```
+board_sensor_temp = 38638 (38.6 °C)   ← 规则表在 [38,40) 档应给 2 或 3
+mi_thermal_qos_level = 0
+```
+
+按 §2.2 的路径，返回 0 是必然结果。
+
+## 3. 对前文两处表述的修正
+
+| 前文表述 | 修正 |
+|---|---|
+| `mithermald-analysis.md`："qos_mode=1（Predict 模式）实际退化为纯温度查表" | **不准确**。温度趋势（`calculate_temperature_trend` / `vendor.thermal.predict_temp`）服务于**模式 0** 的 `calculate_qos_level_by_temp_and_trend`；而模式 1 走 `calculate_qos_level_phase1`，**根本不查趋势**，而是读 alpha 节点 |
+| `qos-consumer.md` 首版："广播但无订阅者" | 已更正为"有订阅者（4 个模块当温度用）"，并补充本节：**值为 0 是因为 phase1 的输入缺失** |
+
+综合起来，QoS 这条链在本机的真实状态是：
+
+| 环节 | 状态 |
+|---|---|
+| mi_thermald 计算 QoS 等级 | **失效**（phase1 输入节点缺失 → 恒 0） |
+| 写 `mi_thermal_qos_level` | 照常执行（写 0） |
+| 事件 (block 6, val 62) 广播 | 照常执行 |
+| 4 个模块消费该值当板温 | **生效**，但拿到的总是 0 |
+
+即：**QoS 的"计算"坏了，"广播"和"消费"都是好的。**
+副作用是四个充电模块的板温字段会被周期性置 0（直到 `board_sensor_temp` 写入刷新，见前文 §3.1 实测）。
+
+## 4. 仍未解
+
+- `.bss 0xd0d9c` 的赋值来源已定位：`other_sensor_temp_thread` 读
+  `board_sensor_other_temp` / `board_sensor_charge_temp` / `board_sensor_temp` 三者之一后
+  `ldr w0, [x24, #76]` 传入 setter（setter @0xc0080：写全局 + 置标志 + `pthread_cond_signal`）。
+  **具体是三者中的哪一个字段（offset 76）未逐条确认**；三者当前读数为
+  38638 / 44255 / 38638，均落在 QoS 规则表范围内，故无法靠数值区分。
+- `mi_thermal_qos_alpha_*` 节点的**预期语义**（"alpha" 平滑系数？）未知——
+  它们在这份固件里没有实现，也无从观察。
