@@ -1,0 +1,2 @@
+buck eff_client:volt_thermal_limit 3000
+wl_buck eff_client:volt_thermal_limit 3000

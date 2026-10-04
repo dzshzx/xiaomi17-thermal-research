@@ -1,0 +1,6 @@
+id=xiaomi17_charge_thermal
+name=充电温控移除 (Xiaomi 17)
+version=v1.0.0
+versionCode=1000
+author=Eta
+description=开机置 wired_thermal_remove=1；双保险丝（电池 48.0℃ / CP die 85.0℃）自动还原；卸载/重启即恢复。机制已实验实证（A/D/E）。

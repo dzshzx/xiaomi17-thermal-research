@@ -1,0 +1,5 @@
+force_active=0
+force_val=0
+smartchg_delta_ichg: batt_health:			en=0 v=0
+smartchg_delta_ichg: smart_chg:			en=0 v=0
+smartchg_delta_ichg: effective=none type=Max v=0

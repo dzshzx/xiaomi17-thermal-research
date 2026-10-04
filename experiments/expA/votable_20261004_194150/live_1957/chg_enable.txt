@@ -1,0 +1,13 @@
+force_active=0
+force_val=0
+chg_enable: debug_soc_limit:			en=0 v=0
+chg_enable: soc_limit:			en=0 v=1
+chg_enable: jeita-hot:			en=1 v=1
+chg_enable: jeita:			en=1 v=1
+chg_enable: online:			en=1 v=1
+chg_enable: wls_qc_done:			en=0 v=0
+chg_enable: cp_chg_done:			en=0 v=0
+chg_enable: vbat_ovp:			en=0 v=1
+chg_enable: csd_pulse:			en=0 v=0
+chg_enable: term_recharge:			en=0 v=0
+chg_enable: effective=online type=Set_And v=1

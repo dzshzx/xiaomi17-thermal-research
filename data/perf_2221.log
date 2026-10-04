@@ -1,0 +1,39 @@
+cpu_therm zone: /sys/class/thermal/thermal_zone75//temp
+base batt=386 cputh=43113 p0max=2496000 p0cur=883200 p6max=2880000 p6cur=1267200 c8=0 c9=0 c30=0 c32=0 c34=0 c36=4
+A1_c8=1 batt=386 cputh=43001 p0max=2496000 p0cur=1113600 p6max=2880000 p6cur=2438400 c8=1 c9=0 c30=0 c32=0 c34=0 c36=4
+A2_c8=27 batt=386 cputh=42870 p0max=384000 p0cur=384000 p6max=2880000 p6cur=1382400 c8=27 c9=0 c30=0 c32=0 c34=0 c36=4
+A3_c8=0 batt=386 cputh=42811 p0max=2496000 p0cur=883200 p6max=2880000 p6cur=1977600 c8=0 c9=0 c30=0 c32=0 c34=0 c36=4
+B1_c9=27 batt=386 cputh=42736 p0max=2496000 p0cur=883200 p6max=883200 p6cur=768000 c8=0 c9=27 c30=0 c32=0 c34=0 c36=4
+B2_c30=27 batt=387 cputh=42591 p0max=384000 p0cur=384000 p6max=2880000 p6cur=2880000 c8=0 c9=0 c30=27 c32=0 c34=0 c36=4
+B3_c32=27 batt=387 cputh=42579 p0max=2496000 p0cur=883200 p6max=883200 p6cur=768000 c8=0 c9=0 c30=0 c32=27 c34=0 c36=4
+L1 batt=383 cputh=47223 p0max=2496000 p0cur=2496000 p6max=2880000 p6cur=2880000 c8=0 c9=0 c30=0 c32=0 c34=0 c36=4
+10-04 22:15:52[SS-CPU0][VIRTUAL-SENSOR-FORMULA 38715] {[cpu0 2361600][sic_output 0][current 499000][brigntness 46][dbv_brigntness 
+L2 batt=383 cputh=49354 p0max=2496000 p0cur=2496000 p6max=2880000 p6cur=2880000 c8=0 c9=0 c30=0 c32=0 c34=0 c36=4
+10-04 22:15:52[SS-CPU0][VIRTUAL-SENSOR-FORMULA 38715] {[cpu0 2361600][sic_output 0][current 499000][brigntness 46][dbv_brigntness 
+L3 batt=383 cputh=50987 p0max=2496000 p0cur=2496000 p6max=2880000 p6cur=2880000 c8=0 c9=0 c30=0 c32=0 c34=12 c36=6
+10-04 22:21:55[SS-CPU0][VIRTUAL-SENSOR-FORMULA 39712] {[cpu0 2227200][sic_output 0][current 2173000][brigntness 46][dbv_brigntness
+L4 batt=383 cputh=52098 p0max=2496000 p0cur=2496000 p6max=2880000 p6cur=2880000 c8=0 c9=0 c30=0 c32=0 c34=0 c36=4
+10-04 22:21:55[SS-CPU0][VIRTUAL-SENSOR-FORMULA 39712] {[cpu0 2227200][sic_output 0][current 2173000][brigntness 46][dbv_brigntness
+L5 batt=389 cputh=52747 p0max=2496000 p0cur=2496000 p6max=2880000 p6cur=2668800 c8=0 c9=0 c30=0 c32=0 c34=0 c36=4
+10-04 22:21:55[SS-CPU0][VIRTUAL-SENSOR-FORMULA 39712] {[cpu0 2227200][sic_output 0][current 2173000][brigntness 46][dbv_brigntness
+L6 batt=389 cputh=53538 p0max=2496000 p0cur=2496000 p6max=2880000 p6cur=2880000 c8=0 c9=0 c30=0 c32=0 c34=0 c36=4
+10-04 22:21:55[SS-CPU0][VIRTUAL-SENSOR-FORMULA 39712] {[cpu0 2227200][sic_output 0][current 2173000][brigntness 46][dbv_brigntness
+L7 batt=397 cputh=54272 p0max=2496000 p0cur=2496000 p6max=2880000 p6cur=2880000 c8=0 c9=0 c30=0 c32=0 c34=0 c36=4
+10-04 22:21:55[SS-CPU0][VIRTUAL-SENSOR-FORMULA 39712] {[cpu0 2227200][sic_output 0][current 2173000][brigntness 46][dbv_brigntness
+L8 batt=397 cputh=54642 p0max=2496000 p0cur=2496000 p6max=2880000 p6cur=2668800 c8=0 c9=0 c30=0 c32=0 c34=0 c36=4
+10-04 22:21:55[SS-CPU0][VIRTUAL-SENSOR-FORMULA 39712] {[cpu0 2227200][sic_output 0][current 2173000][brigntness 46][dbv_brigntness
+L9 batt=405 cputh=55051 p0max=2496000 p0cur=2496000 p6max=2880000 p6cur=2880000 c8=0 c9=0 c30=0 c32=0 c34=0 c36=4
+10-04 22:21:55[SS-CPU0][VIRTUAL-SENSOR-FORMULA 39712] {[cpu0 2227200][sic_output 0][current 2173000][brigntness 46][dbv_brigntness
+L10 batt=405 cputh=55259 p0max=2496000 p0cur=2496000 p6max=2880000 p6cur=2880000 c8=0 c9=0 c30=0 c32=0 c34=0 c36=4
+10-04 22:21:55[SS-CPU0][VIRTUAL-SENSOR-FORMULA 39712] {[cpu0 2227200][sic_output 0][current 2173000][brigntness 46][dbv_brigntness
+L11 batt=409 cputh=56453 p0max=2496000 p0cur=2496000 p6max=2880000 p6cur=2668800 c8=0 c9=0 c30=0 c32=0 c34=14 c36=8
+10-04 22:22:32[SS-CPU0][VIRTUAL-SENSOR-FORMULA 42144] {[cpu0 1670400][sic_output 0][current 1970000][brigntness 46][dbv_brigntness
+L12 batt=409 cputh=55970 p0max=2496000 p0cur=2496000 p6max=2880000 p6cur=2880000 c8=0 c9=0 c30=0 c32=0 c34=14 c36=8
+10-04 22:22:32[SS-CPU0][VIRTUAL-SENSOR-FORMULA 42144] {[cpu0 1670400][sic_output 0][current 1970000][brigntness 46][dbv_brigntness
+L13 batt=415 cputh=55922 p0max=2496000 p0cur=2496000 p6max=2880000 p6cur=2880000 c8=0 c9=0 c30=0 c32=0 c34=14 c36=8
+10-04 22:22:32[SS-CPU0][VIRTUAL-SENSOR-FORMULA 42144] {[cpu0 1670400][sic_output 0][current 1970000][brigntness 46][dbv_brigntness
+L14 batt=415 cputh=56047 p0max=2496000 p0cur=2496000 p6max=2880000 p6cur=2880000 c8=0 c9=0 c30=0 c32=0 c34=14 c36=8
+10-04 22:22:32[SS-CPU0][VIRTUAL-SENSOR-FORMULA 42144] {[cpu0 1670400][sic_output 0][current 1970000][brigntness 46][dbv_brigntness
+L15 batt=418 cputh=56552 p0max=2496000 p0cur=2496000 p6max=2880000 p6cur=2880000 c8=0 c9=0 c30=0 c32=0 c34=14 c36=8
+10-04 22:22:52[SS-CPU0][VIRTUAL-SENSOR-FORMULA 43074] {[cpu0 1555200][sic_output 0][current 2019000][brigntness 46][dbv_brigntness
+FIN batt=418 cputh=54053 p0max=2496000 p0cur=883200 p6max=2880000 p6cur=2438400 c8=0 c9=0 c30=0 c32=0 c34=14 c36=8

@@ -1,0 +1,3 @@
+2026-10-04 19:37:41 === expA_guardian v0.2 start (GO=0 delay=300s max=15min int=2s snap=0s) ===
+2026-10-04 19:37:41 node=0 batt=378 usb=0 cap=23
+2026-10-04 19:37:50 cleanup: signal -> restore

@@ -1,0 +1,13 @@
+force_active=0
+force_val=0
+buck_input: volt_limit:			en=1 v=2500
+buck_input: batt_miss:			en=0 v=0
+buck_input: input_suspend:			en=0 v=0
+buck_input: wire_qc:			en=0 v=0
+buck_input: usbicl:			en=0 v=0
+buck_input: sdpicl:			en=0 v=0
+buck_input: pd_auth:			en=0 v=0
+buck_input: non_compliant_qc:			en=0 v=0
+buck_input: sw_aicl:			en=0 v=0
+buck_input: cp_chg_done:			en=0 v=0
+buck_input: effective=volt_limit type=Min v=2500

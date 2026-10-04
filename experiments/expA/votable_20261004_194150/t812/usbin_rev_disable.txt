@@ -1,0 +1,4 @@
+force_active=0
+force_val=0
+usbin_rev_disable: batt_miss:			en=1 v=0
+usbin_rev_disable: effective=batt_miss type=Set_Or v=0

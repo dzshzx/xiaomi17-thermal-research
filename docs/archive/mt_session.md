@@ -1,0 +1,27 @@
+# MT 分析工作区（持久）— thermal_work
+
+- 工作区：workspaceId=36f09oan（temporary=false，可长期复用/重开）
+  - 容器：fingerdraw-1.0.apk（备份：/data/local/tmp/thermal_work/container_fingerdraw.apk）
+  - 重开方式：mt_apk_open(path="mt://workspace/36f09oan", temporary=false)
+- 编辑会话：editSessionId=757baf41（可用 mt_apk_edit_open(36f09oan) 再补开）
+- 已加入条目（lib/arm64-v8a/）：
+  - mca_business_charger_comp.so  ← 96920B
+  - mca_strategy_class.so         ← 15656B
+  - mca_voter.so                  ← 39888B
+  - mca_strategy_buckchg.so       ← 106096B
+  - mca_strategy_quickchg.so      ← 168536B
+  - mca_charger_thermal.so        ← 60848B（md5 8d91e629…）
+  - sc8531.so                     ← 71176B（CP 芯片驱动 A）
+  - sc8581.so                     ← 81624B（CP 芯片驱动 B/主 CP）
+  - mca_charge_mievent.so         ← 52224B（事件通道）
+- 常用调用参数：locator: zip_entry:lib/arm64-v8a/<name>.so；addressKind=virtual 用 effectiveAddress
+- 关键地址备忘：
+  - bc_comp: usb_psy_set_prop=0x8006a10（set_config(0,0,val)@0x8006a34）
+  - strategy_class: set_config 分发=0x80002ac；槽 11×32B；+0x10 set_config
+  - buckchg: 注册 id0@0x8003544；set_config=0x8006528（状态钩子）
+  - quickchg: 注册 id1@0x80069f4
+  - charger_thermal: set_cur_level=0x8004730；handle_limit=0x80034e8（remove 撤销 10 路投票）；statics 0x800006c/0x8000070；sysfs_store=0x8003d58
+  - sc8531: probe=0x8001dcc; irq_handler=0x80024e4(316B); int_isr=0x800388c; update_bits=0x8003370; enable_ovpgate=0x8002c08; ops_cp_get_tdie=0x8004af0; dump_important_regs=0x8002dc8（引用 TSHUT 字符串）
+  - sc8581: probe=0x80023a0; irq=0x8002d7c; int_isr=0x8004354; get_int_stat=0x80033f0; dump=0x8003500; ops_cp_get_tdie=0x8005654（ADC cmd 0x27/0x28，输出=字节×5）；set_operation_mode=0x80043c4
+  - mievent: "CpTdieHot"@file 0x3982；masterTdie/slaveTdie/TbatHot
+- 历史：早期临时工作区（strategy_class 首析）id 已弃。

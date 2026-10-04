@@ -1,0 +1,6 @@
+epoch,batt_t,cap,status,usb,wake,vbus_uv,ibus_ua,ibatt_ua,cp_tdie,conn_mC,ctrl_limit,node
+1791113861,378,23,Discharging,0,Awake,0,0,2249000,405,37599,11,0
+1791113863,378,23,Discharging,0,Awake,0,0,663000,410,37584,11,0
+1791113865,378,23,Discharging,0,Awake,0,0,815000,410,37587,11,0
+1791113867,378,23,Discharging,0,Awake,0,0,609000,405,37561,11,0
+1791113869,378,23,Discharging,0,Awake,0,0,1781000,410,37530,11,0

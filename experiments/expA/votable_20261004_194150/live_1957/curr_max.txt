@@ -1,0 +1,11 @@
+force_active=0
+force_val=0
+curr_max: anti_disconn:			en=0 v=0
+curr_max: third-party:			en=0 v=0
+curr_max: non_mi_pps:			en=0 v=0
+curr_max: thermal:			en=1 v=10307
+curr_max: channel:			en=1 v=18400
+curr_max: adapter:			en=1 v=20000
+curr_max: jeita:			en=1 v=17600
+curr_max: sw_ocp:			en=0 v=0
+curr_max: effective=thermal type=Min v=10307

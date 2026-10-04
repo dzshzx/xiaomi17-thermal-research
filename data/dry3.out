@@ -1,0 +1,6 @@
+2026-10-04 19:41:40 === expA_guardian v0.3 start (GO=0 delay=300s max=15min int=2s snap=0s) ===
+2026-10-04 19:41:40 node=0 batt=345 usb=0 cap=22
+2026-10-04 19:41:40 snapshot: usb_0 (55 files) -> /data/local/tmp/thermal_work/expA/votable_20261004_194140/usb_0
+2026-10-04 19:41:41 snapshot: ctrl_5 (55 files) -> /data/local/tmp/thermal_work/expA/votable_20261004_194140/ctrl_5
+[guard] t=+0s temp=345 node=0 usb=0 wake=Awake cap=22
+2026-10-04 19:41:45 cleanup: signal -> restore

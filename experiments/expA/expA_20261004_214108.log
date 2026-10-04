@@ -1,0 +1,17 @@
+2026-10-04 21:41:08 === expA_guardian v0.5 start (GO=1 delay=-1s max=10min int=2s snap=90s tdie_max=900) ===
+2026-10-04 21:41:08 node=0 batt=344 usb=0 cap=76
+2026-10-04 21:41:10 snapshot: usb_0 (55 files) -> /data/local/tmp/thermal_work/expA/votable_20261004_214108/usb_0
+2026-10-04 21:41:13 snapshot: ctrl_5 (55 files) -> /data/local/tmp/thermal_work/expA/votable_20261004_214108/ctrl_5
+2026-10-04 21:41:41 snapshot: usb_1 (55 files) -> /data/local/tmp/thermal_work/expA/votable_20261004_214108/usb_1
+2026-10-04 21:42:14 snapshot: ctrl_7 (55 files) -> /data/local/tmp/thermal_work/expA/votable_20261004_214108/ctrl_7
+2026-10-04 21:42:35 snapshot: ctrl_11 (55 files) -> /data/local/tmp/thermal_work/expA/votable_20261004_214108/ctrl_11
+2026-10-04 21:42:46 snapshot: ctrl_12 (55 files) -> /data/local/tmp/thermal_work/expA/votable_20261004_214108/ctrl_12
+2026-10-04 21:43:22 snapshot: ctrl_14 (55 files) -> /data/local/tmp/thermal_work/expA/votable_20261004_214108/ctrl_14
+2026-10-04 21:43:35 snapshot: pre-arm (55 files) -> /data/local/tmp/thermal_work/expA/votable_20261004_214108/pre-arm
+2026-10-04 21:43:37 ### ARMED (file:/data/local/tmp/thermal_work/arm_trigger): node=1; batt=404 cap=77 usb=1
+2026-10-04 21:44:55 snapshot: t224 (55 files) -> /data/local/tmp/thermal_work/expA/votable_20261004_214108/t224
+2026-10-04 21:45:07 snapshot: ctrl_15 (55 files) -> /data/local/tmp/thermal_work/expA/votable_20261004_214108/ctrl_15
+2026-10-04 21:45:58 ### REDLINE TRIP: batt>=450 (450) -> write node=0
+2026-10-04 21:45:59 restore: node=0
+2026-10-04 21:46:01 snapshot: trip (55 files) -> /data/local/tmp/thermal_work/expA/votable_20261004_214108/trip
+2026-10-04 21:46:28 === end: state=DONE_TRIP restored=1 node=0 maxbatt=450 ===

@@ -1,0 +1,5 @@
+force_active=0
+force_val=0
+div1_single: mca_thermal:			en=1 v=10307
+div1_single: mca_thermal_fail:			en=0 v=0
+div1_single: effective=mca_thermal type=Min v=10307

@@ -1,0 +1,4 @@
+force_active=0
+force_val=0
+flip_charge_curr: losslessRec:			en=0 v=0
+flip_charge_curr: effective=none type=Min v=2950

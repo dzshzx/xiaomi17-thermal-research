@@ -1,0 +1,4 @@
+force_active=0
+force_val=0
+smartchg_delta_fv: smart_chg:			en=1 v=20
+smartchg_delta_fv: effective=smart_chg type=Max v=20

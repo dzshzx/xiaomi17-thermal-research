@@ -1,0 +1,10 @@
+force_active=0
+force_val=0
+buck_charge_curr: batt_auth:			en=0 v=0
+buck_charge_curr: volt_thermal_limit:			en=1 v=2500
+buck_charge_curr: soc_limit:			en=0 v=0
+buck_charge_curr: jeita:			en=1 v=4000
+buck_charge_curr: sw_cv:			en=0 v=0
+buck_charge_curr: csd_pulse:			en=0 v=0
+buck_charge_curr: losslessRec:			en=0 v=0
+buck_charge_curr: effective=volt_thermal_limit type=Min v=2500

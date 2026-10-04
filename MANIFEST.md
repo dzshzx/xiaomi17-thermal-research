@@ -1,0 +1,44 @@
+# 归档清单
+
+来源：设备上的 `/data/local/tmp/thermal_work/`（研究期间全部产物），外加 `/data/adb/` 下装机运行的文件（已复制到 `scripts/boot/`）。
+
+## 文件映射
+
+| 仓库路径 | 来源 | 说明 |
+|---|---|---|
+| `docs/archive/` | `PLAN.md` `HANDOFF.md` `C1_recon_20261004.md` `daily_thermal_recon.md` `mt_session.md` | 过程文档原文，未改写 |
+| `module/*` | `ksu_module/` | 模块 v1.0.0 源码（与装机副本逐字节一致） |
+| `module/build/` | `build_module_zip.py` `ksu_module_build_info.txt` | 打包脚本与构建信息 |
+| `module/dist/` | `xiaomi17-charge-thermal_v0.1-skeleton.zip`、`_v1.0.zip` | 实际安装用的发行包 |
+| `experiments/expA/` | `expA/` | CSV 采样、日志、votable 快照、实验 A 报告 |
+| `experiments/expD/` | `expD_*` + `expA/EXP_D_RESULT.md` | 实验 D 方案、编排器、区域采样、报告 |
+| `experiments/expE/` | `expE_*` + `expA/EXP_E_RESULT.md` | 实验 E 同上 |
+| `scripts/` | 同名脚本 | 采集、负载、守护、监视、解析脚本 |
+| `scripts/boot/` | `/data/adb/post-fs-data.d/95_fqboot_en.sh`、`/data/adb/service.d/96_fqboot_dump.sh`、`/data/adb/xiaomi_charge_thermal/{config.conf,engine.log}` | 开机采集脚本，以及装机模块的实际配置与运行日志快照 |
+| `data/` | `charge_trace.csv` `votable_status_idle_*.txt` `fq_watch.log` `hotwatch.log` `hold_study.log` `perf_2221.log` `load_test.out` `lt.out` `dry*.out` `scene_log.txt` | 原始样本与监视日志（含少量空/失败输出，保留以存真） |
+| `references/kernel-source/` | `refs/pudding-charger-common.dtsi` | 官方设备树源码副本 |
+| `references/*.txt` `*.hex` | `refs/SRC_vs_DEVICE*.txt`、`refs/dev_jeita_*.txt`、`refs/dev_wired_thermal.hex` | 源码↔设备逐项核对结果、JEITA 参数、wired_thermal dump |
+| `references/disassembly/` | `*.analysis.ko` `micharge_service.analysis.elf` `mi_thermald` | 本机 vendor 内核模块与用户态守护的分析副本 |
+| `references/baa/` | `baa/BAA_config_*.json` | 电池规格表（明文） |
+| `references/scene-config/` | `decrypt.txt` `normal_dec.txt` `thermal-*.conf` `t.bin` `tmp_conf` 及 `scenes/ odm_out/ t_*/ enc*/ nk_*/ mk_*/ conv_test*/ outputs/` | 场景配置解密与转换工作区的产物 |
+
+## 排除项（有意未纳入）
+
+| 对象 | 原因 |
+|---|---|
+| `mt`（1.5 MB） | MT 管理器的 Android 二进制，属工具而非研究产物 |
+| `mod/`（2.3 MB） | 第三方 MIUI 温控模块（含其混淆二进制与 `pkg.zip`），非本项目产物，仅在 `docs/archive/` 的清单中被提及 |
+| `container_fingerdraw.apk` | 与温控研究无关的测试 APK |
+| `zipcheck/`、`zipcheck_v1/` | 模块 zip 的解包校验副本，与 `module/`、`module/dist/` 完全重复（已用 `diff -rq` 确认一致） |
+| `fq_boot_capture.enable` | 0 字节的一次性触发文件，属运行时状态而非资料 |
+
+## 环境记录
+
+- 设备：Xiaomi 17（pudding），Android 16 / build `pudding:16/OS4.0.0.32.XPCCN:user`，内核 `6.12.69-android16-6-4k`，KernelSU（LKM）。
+- 关键哈希（vendor 模块，供版本核对）：`mca_charger_thermal.ko 5db97c23…`、`mca_business_charger_comp.ko 83a2877f…`、`mca_strategy_buckchg.ko 7ce1fd7d…`、`charger_partition.ko 3e363ece…`。
+- 设备树源码：`MiCode/kernel_devicetree` @ `popsicle-w-oss` commit `667482462e15458b602a2688a94efd47a5010141`；`pudding-charger-common.dtsi` sha256 `baf1954363fa1ada…`。
+- 时间戳均为设备本地时间（Asia/Shanghai）。
+
+## 说明
+
+`references/` 与 `data/` 保留的是分析产物与原始日志，用于支撑 `docs/` 中的结论；其中 vendor 二进制仅作分析留档，不参与构建。

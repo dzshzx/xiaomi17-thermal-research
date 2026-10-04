@@ -1,0 +1,4 @@
+force_active=0
+force_val=0
+wireless_buck_input: soc_limit:			en=0 v=0
+wireless_buck_input: effective=none type=Min v=1600

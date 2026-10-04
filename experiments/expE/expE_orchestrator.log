@@ -1,0 +1,8 @@
+2026-10-04 21:40:38 === expE orchestrator start (load=8) ===
+2026-10-04 21:41:41 USB online
+2026-10-04 21:42:01 start load (8 procs)
+2026-10-04 21:43:33 arm_trigger touched; waiting node=1
+2026-10-04 21:43:37 node=1 armed; watching for restore
+2026-10-04 21:45:59 node=0 restored (or timeout)
+2026-10-04 21:46:02 final: node=0 batt=450 tdie=740
+2026-10-04 21:46:02 === expE orchestrator end ===

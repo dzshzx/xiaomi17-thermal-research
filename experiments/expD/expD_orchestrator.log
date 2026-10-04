@@ -1,0 +1,8 @@
+2026-10-04 21:16:01 === orchestrator start ===
+2026-10-04 21:16:19 USB online
+2026-10-04 21:16:39 start load (6 procs)
+2026-10-04 21:19:41 arm_trigger touched; waiting node=1
+2026-10-04 21:19:45 node=1 armed; watching for restore
+2026-10-04 21:20:18 node=0 restored (or timeout)
+2026-10-04 21:20:21 final: node=0 batt=435
+2026-10-04 21:20:21 === orchestrator end ===
