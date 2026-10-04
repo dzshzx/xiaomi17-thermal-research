@@ -18,6 +18,8 @@
 | `data/` | `charge_trace.csv` `votable_status_idle_*.txt` `fq_watch.log` `hotwatch.log` `hold_study.log` `perf_2221.log` `load_test.out` `lt.out` `dry*.out` `scene_log.txt` | 原始样本与监视日志（含少量空/失败输出，保留以存真） |
 | `data/boot/` | `fq_boot.log`、`fq_boot.log.state`、`cdev_map_20261005.txt`、`fq_watch_boot1.log` | 2026-10-05 01:20 重启的启动采集产物：freq_qos 事件、p0/p6 采样、当时冷却设备映射、第一次启动后的监视日志 |
 | `data/thermal-config/` | `/data/vendor/thermal/` 的 `decrypt.txt`、`thermal-qos-config`、`thermal-qos-parameters`、`thermal-qos-predict-parameters`，以及 `thermal.dump` 样本 | 当前场景的明文策略表、QoS 模式与规则表、mi_thermald 决策日志样本 |
+| `data/thermal-config/*.decrypted.conf` | MT 转换工作区解出的场景映射表 | `thermal-map.conf`(基础,126条)、`thermal-map-gl.conf`(243条)、`thermal-map-ind.conf`、`thermal-region-map.conf`；均为**已解密**文本，供查阅场景索引体系 |
+| `data/thermal-config/scene-sample-*.conf` | 从设备 dump 提取的单场景 | NAVIGATION / CLASS0 场景的温度→频率表样例，用于对比不同场景的天花板差异 |
 | `references/kernel-source/` | `refs/pudding-charger-common.dtsi` | 官方设备树源码副本 |
 | `references/*.txt` `*.hex` | `refs/SRC_vs_DEVICE*.txt`、`refs/dev_jeita_*.txt`、`refs/dev_wired_thermal.hex` | 源码↔设备逐项核对结果、JEITA 参数、wired_thermal dump |
 | `references/disassembly/` | `*.analysis.ko` `micharge_service.analysis.elf` `mi_thermald` | 本机 vendor 内核模块与用户态守护的分析副本 |

@@ -346,3 +346,116 @@ TOP            -195        -13         350         1065         -356       -74  
   且与温度无关。
 - **体感模型**：限频目标是**控制握持表面温度**（体感），不是保护芯片（芯片保护由 LMH 硬件压力路径负责，见 `[SS-LMH_CPU6]`）。
   任何放宽都会直接转化为手感变热，且 41°C 档是全表最陡的一跳。
+
+---
+
+# 场景（Scene）机制：已查清（2026-10-05 02:00）
+
+回答"场景怎么切换"。
+
+## 1. 场景由索引编号，映射表是明文可解的
+
+存在两级映射，均为**加密文件 + 运行时解密**，但 MT 的转换工作区已把三张表解开（见 `data/thermal-config/`）：
+
+| 表 | 位置 | 作用 | 解出后 |
+|---|---|---|---|
+| 区域表 | `/odm/etc/thermal-region-map.conf` (224B) | 地区码 → 用哪张场景表 | 8 行（见下） |
+| 基础表 | `/vendor/etc/thermal-map.conf` (4032B) | 场景索引 → 文件名 | 126 条 |
+| gl 表 | `/odm/etc/thermal-map-gl.conf` | 同上（海外） | 243 条 |
+| ind 表 | `/odm/etc/thermal-map-ind.conf` | 同上（印度） | — |
+
+区域表内容（解出）：
+
+```
+2.11.0:thermal-map-gl.conf    2.19.0:thermal-map-gl.conf    2.12.0:thermal-map-gl.conf
+2.11.1:thermal-map-gl.conf    2.29.0:thermal-map-ind.conf   2.22.0:thermal-map-ind.conf
+2.11.2:thermal-map-gl.conf    2.21.1:thermal-map-ind.conf
+```
+
+**本机地区 = CN，不在此表中 → 回落到基础表 `/vendor/etc/thermal-map.conf`。**
+
+## 2. 索引编号体系（从 gl 表归纳，243 条）
+
+索引不是随便排的，而是编码了三层维度：
+
+| 索引区间 | 含义 |
+|---|---|
+| 0–28 | 基础场景（0=normal、1=huanji、7=class0、11=video、15=camera、18=tgame、19=mgame、20=yuanshen/sphone） |
+| 50–61 | `per-`（性能模式）变体 |
+| 100–120 | `unfold`（折叠屏展开）变体 |
+| 150–161 | `per-` + `unfold` |
+| 200–220 | **`iec`** 变体（见 §4） |
+| 250–261 / 300–320 / 350–361 | `iec`+`per-` / `iec`+`unfold` / `iec`+`per-`+`unfold` |
+| 500–501 / 600–601 | `hp-`（高性能）/ `hp-`+unfold |
+| 700–705 | cgame / cclassvideo / comp / recharge / winplay / speedometer |
+| 800–801 | 上者 + unfold |
+| 900+ | `demo-` 演示模式 |
+
+## 3. 加密格式已确认（可用于校验身份）
+
+密文长度 = **明文向上取整到 16 的倍数**（AES 分组填充）。两对已知样本验证通过：
+
+| 明文 | 取整16 | 实际密文 |
+|---|---|---|
+| 4029 (thermal-map.conf) | 4032 | 4032 ✅ |
+| 218 (thermal-region-map.conf) | 224 | 224 ✅ |
+
+## 4. 当前激活场景 = `thermal-normal.conf`（索引 0）
+
+推导链：
+
+1. 地区 CN → 用基础表；
+2. 基础表索引 0 = `thermal-normal.conf`；
+3. `/data/vendor/thermal/decrypt.txt`（当前激活场景的明文）为 **6762 字节**，按填充规律其密文应为 `round_up(6762,16) = 6768`；
+4. **全设备 `/odm/etc/` 中唯一的 6768 字节场景文件就是 `thermal-normal.conf`** —— 逐一核对过尺寸分布。
+
+即：**当前跑的是"normal"基础场景**。且 `decrypt.txt` 的 mtime 为 01:21（本次开机时刻），此后未变。
+
+关于 `ro.thermal.iec.enable=true`：基础表确有 `[200:thermal-iec-normal.conf]` 等条目，但 **`/odm/etc/` 下不存在任何 `thermal-iec-*.conf` 文件**，故 IEC 变体实际不可用；尺寸证据同样指向 normal。
+
+## 5. 切换由前台应用驱动 —— 但本机缺少对应内核节点
+
+mi_thermald 二进制中的相关字符串：
+
+```
+/sys/class/thermal/thermal_message/foreground_app_name     ← 读前台包名
+/sys/class/thermal/thermal_message/boost_perapp_track
+/sys/class/thermal/thermal_message/therm_log_enable
+[thermal_log] foreground package read failed               ← 读取失败的日志
+[thermal_log] package info:%s
+thermal_log_app_switch / thermal_log_switch_mode / thermal_log_config_switch
+scene_app / scene_info                                     ← 配置键
+[thermal_log][config_track] set %s = (%ds + %ds), switch_count = %d
+```
+
+要点：
+
+- **`foreground_app_name` 节点在本机不存在**（实际 40 个 `thermal_message` 节点中无此项），且内核模块
+  `mi_thermal_interface.ko` 的字符串里**完全没有** foreground/perapp/therm_log —— 节点表由设备树生成
+  （`of_parse_thermal_message`），本机 DT 未配置该特性。
+- 因此 mi_thermald 走的是 "foreground package read failed" 分支，**按应用切场景的机制在本机不生效**。
+  `scene_app` / `scene_info` 也不在已解出的三张表中，应属未启用的配置键。
+- 场景切换本身带**停留时长与切换计数**（`config_track` 的 `(%ds + %ds)` 与 `switch_count`），
+  说明设计上是有滞回、防抖动的。
+- `sconfig` 节点存在但值为 `-1`（未设置）；它是 mi_thermald 读取的场景相关节点之一。
+
+**结论：本机场景固定为 normal，未观测到切换。** 若场景能切，日常性能会有台阶式变化——目前没有。
+
+## 6. 这对"日常性能"意味着什么（重要）
+
+不同场景的 SS 表差异**极大**，同一个 CPU 在不同场景下的天花板完全不同：
+
+| 场景 | SS-CPU0 最凉档（p0 上限） | SS-CPU6 最凉档 |
+|---|---|---|
+| normal（当前） | 2745600 | 2668800 |
+| NAVIGATION | **1900800** | 1747200 |
+| CLASS0 | **1670400** | 2112000 |
+
+（样例见 `data/thermal-config/scene-sample-NAVIGATION.conf`、`scene-sample-CLASS0.conf`）
+
+也就是说：这套系统的设计意图是**按使用场景给性能设天花板**，而且某些场景的天花板低得惊人
+（导航 1.9GHz、class0 1.67GHz）。本机因为场景切换未启用，一直吃的是 normal 那一档
+（已低于硬件上限 3628800 / 4396800），而不是更低的导航/class0 档。
+
+这也修正了对"降频"的直觉：日常性能的台阶**不是**来自温度触发，而是来自
+"设备当前认为你在干什么"；温度只是在选定场景的表内做微调。
