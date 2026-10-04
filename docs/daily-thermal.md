@@ -439,7 +439,8 @@ scene_app / scene_info                                     ← 配置键
   说明设计上是有滞回、防抖动的。
 - `sconfig` 节点存在但值为 `-1`（未设置）；它是 mi_thermald 读取的场景相关节点之一。
 
-**结论：本机场景固定为 normal，未观测到切换。** 若场景能切，日常性能会有台阶式变化——目前没有。
+**结论（后被修正）：自动切换在本机不可用，未观测到切换。**
+> ⚠️ 更正：本节只说明「自动按应用切换」不可用；**手动强制场景的开关是存在的**（`sconfig`），见后文《场景切换开关找到了：`sconfig`》。
 
 ## 6. 这对"日常性能"意味着什么（重要）
 
@@ -459,3 +460,85 @@ scene_app / scene_info                                     ← 配置键
 
 这也修正了对"降频"的直觉：日常性能的台阶**不是**来自温度触发，而是来自
 "设备当前认为你在干什么"；温度只是在选定场景的表内做微调。
+
+---
+
+# 场景切换开关找到了：`sconfig`（2026-10-05 02:05）
+
+上一节结论"本机场景固定为 normal、切换未启用"需要**重要修正**：自动切换确实不可用，但**存在一个手动强制场景的官方运行时开关**。
+
+## 1. `sconfig` 就是场景索引
+
+`/sys/class/thermal/thermal_message/sconfig`（`rw`，由 `mi_thermal_interface` 提供）直接对应
+`thermal-map.conf` 的索引。写入后 **1 秒内生效**：mi_thermald 解密对应场景文件并覆盖 `decrypt.txt`。
+
+实测（每次写入后立即读 `decrypt.txt`）：
+
+| sconfig | 结果文件 | md5 | 大小 | 段数 | 实测 p0 上限 |
+|---|---|---|---|---|---|
+| **0**（normal） | `thermal-normal.conf` | `1a43c120…` | 6762 | 33 | **2745600** |
+| **6**（nolimits） | `thermal-nolimits.conf` | `6424f6eb…` | 2324 | 12 | **3628800**（硬件满频） |
+| **7**（class0） | `thermal-class0.conf` | `40416d36…` | 4432 | — | 1670400 |
+| **10**（navigation） | `thermal-navigation.conf` | `86699ef0…` | 3569 | — | 1324800 |
+
+两处交叉验证成立：
+- 各 md5 与归档样例文件名中的哈希**逐位一致**（`NAVIGATION_86699ef0…`、`CLASS0_40416d36…`）；
+- 生效的 p0 上限与该场景 SS 表首档吻合（navigation 表首档 1900800，实测被压到 1324800 属温度再降档）。
+
+## 2. `-1` 的语义（易踩坑）
+
+原始值 `-1` 表示"**未设置**"，而不是"恢复默认"。实测：在 nolimits 状态下写 `-1`，配置**保持不变**（仍是 nolimits）。
+要回到默认必须**显式写 0**。本次实验按 `0 → -1` 两步还原，已逐项核对回开机基线
+（`decrypt.txt` md5 `1a43c120…` / 6762 字节 / 33 段 / p0 2745600）。
+
+## 3. nolimits 场景长什么样（厂商的"无限制"模式）
+
+全文已归档：`data/thermal-config/scene-sample-NOLIMITS.conf`（2324 字节，仅 12 段）。关键差异：
+
+```
+[NOLIMITS-SS-CPU0]   trig 51000 / clr 49000 / target 537600      ← 只有一条！
+[NOLIMITS-SS-CPU6]   trig 51000 / clr 49000 / target 883200
+```
+
+对照 normal 场景的 15 档表，nolimits **只剩单条规则**：51°C 以下完全不限频，51°C 才压到 537600。
+即该场景通过"删掉绝大部分阶梯"来实现放开，而不是把阈值调高。
+
+其余仍保留：`MONITOR-GPU`/`BACKLIGHT`/`TORCH`/`TEMPERATURE_STATE`/`SIC-BAT` 等监视器照旧，
+`DYNAMIC-TTJ` 反而更严（`reverse 1`，trig 95000）。**即 nolimits 只放开 CPU 频率这一项。**
+
+## 4. 场景通知链（内核侧）
+
+```
+mi_thermal_interface（持有 sconfig 等 40 个节点）
+        │  mca_smartchg_set_scene()          ← 依赖关系已由 /proc/modules 证实
+        ▼
+mca_smart_charge（/dev/smart_charge_cdev，ioctl 通信）
+   场景判定依赖：active_stat / online / screen_state / posture / smart_sic_mode
+   日志：[mca_smart_charge] set scene: %d:%d => %d
+        / report scene: %d => %d
+        / unsupport scene: %d        MCA_SMARTCHG_SCENE=%d（上报）
+```
+
+`/proc/modules` 依赖行：`mca_smart_charge … depends=…,mi_thermal_interface,…`；
+`mi_thermal_interface` 字符串表中含 `mca_smartchg_set_scene`（导入符号）。
+
+## 5. 对"干预空间"的意义 —— 这就是那个"温和开关"
+
+与充电侧的 `wired_thermal_remove` 同类：**厂商自带的运行时开关、可回滚、重启归零**。
+日常 CPU 限频因而有一条不用改文件、不用碰内核的入口：
+
+```
+echo 0  > /sys/class/thermal/thermal_message/sconfig   # normal（默认）
+echo 6  > /sys/class/thermal/thermal_message/sconfig   # nolimits（放开 CPU 限频）
+# 还原：echo 0 再 echo -1（写 -1 本身是 no-op，用来恢复节点读数）
+```
+
+但性质比充电侧**更粗**：它不是改一个限流通道，而是**整份替换温控策略**，会连带改变
+GPU/modem/充电/亮度 等各项限制，不只是 CPU。且 nolimits 之上仍有两层保护：
+51°C 的 CPU 兜底、以及 LMH 硬件压力路径（`[SS-LMH_CPU6]`）。
+
+## 6. 本次实验的写入与还原（留档）
+
+- 写入序列：`sconfig = 10 → 7 → 6 → -1 → 0 → -1`；每次写入后 `decrypt.txt` 均随之改变。
+- 最终状态与开机基线**完全一致**：`sconfig=-1`、`decrypt.txt` md5 `1a43c120…`、6762 字节、33 段、p0=2745600。
+- 全为运行时开关，未修改任何文件；重启亦会恢复默认。
