@@ -330,3 +330,78 @@ CloudControl 不只是"下发"，也"上传"。`thermal.db` 的 `thermal_duratio
 
 > 本次调查全程只读：未修改任何云控配置、未写 `sconfig`、未改任何数据库。
 > 归档产物见 `data/cloud-control/`。
+
+---
+
+# 场景匹配算法与 `define` 语义（2026-10-05，反编译确认）
+
+上一节 §9.1 把 `define` 取值语义标为"推断"。本节用 **MT 的 smali 读取**（权威解码）确认了算法与语义。
+
+> 工具注记：先用自写的 dexutil 包装器读，`describe()` 把 `const/4` 的操作数渲染错了
+> （字节 `12 02` 被读成 "v0, 2"，实际是 "v2, 0"），据此推出的"key=1 回退分支"是**错的**。
+> 换 MT 的 smali 后语义立刻自洽。**结论：机器解码要用权威工具，自建解码器只做交叉验证。**
+
+## 1. 建树：按 define 原值，无归一化
+
+`ScenarioManager$ScenarioTree.addScenario(ScenarioDTO)`：
+
+```smali
+id     = dto.getID()
+defines = dto.getDefine()          # List<Integer>，13 个
+node   = this.mRoot
+for (Integer d : defines) {
+    v = node.children().getOrDefault(d, null)
+    if (v == null) { v = new ScenarioNode(); node.children().put(d, v); }
+    node = v
+}
+node.setId(id)                     # 叶子存场景 id
+```
+
+每个 define 值原样作为树的子键。**不存在 98→1 / 99→2 之类的改写。**
+
+## 2. 匹配：双分支树遍历，取较大 id
+
+`ScenarioTree.traverse(ScenarioNode node, int depth)`：
+
+```smali
+if (node == null) return Integer.MIN_VALUE
+if (node.children().isEmpty()) return node.getId()          # 叶子 = 场景 id
+
+state = ThermalScenario.mElements[depth]                    # 该维监听器当前状态
+r1 = traverse(node.children().getOrDefault(Integer(state), null), depth + 1)
+r2 = traverse(node.children().getOrDefault(Integer(0),     null), depth + 1)
+return Math.max(r1, r2)
+```
+
+两个分支：
+- **分支一**：按**监听器当前状态**精确匹配
+- **分支二**：固定走 **key = 0** 的子树
+
+因此：**`define` 里的 `0` 是通配符**（无论监听器当前是什么状态都能命中 key-0 分支），
+而其它数值（含 98/99）都是**必须精确相等**的要求值。两者都命中时取 **id 较大者**。
+
+## 3. `define` 取值语义 (observed)
+
+| 值 | 含义 | 依据 |
+|---|---|---|
+| **0** | 通配（不关心该监听器） | traverse 显式走 key-0 分支 |
+| **98** | 要求该监听器**激活/成立** | `CameraListener.onSmartScenarioChanged` 在标志位**置位**时返回 98 |
+| **99** | 要求该监听器**空闲/不适用** | `CameraListener.initCurrentState()` 与 `ScreenListener` 的默认值；`VideoChatListener` 在前台**不**属于视频通话类时返回 99 |
+| **其它** | 监听器具体状态值 | 如 `ForegroundGroup=11` 对应 navigation；`Screen=98` 即亮屏 |
+
+例：`id=6 nolimits [4,0,98,99,0,0,0,0,99,99,0,99,0]`
+= ForegroundGroup=4 且 亮屏(98) 且 卫星通话=99 且 IEC=99 且 演示机=99 且 SPTM=99，其余不关心。
+
+## 4. `CLOUD_DIRECT_CTRL_MODE` 已定性：与温控无关
+
+上一节把它列为"疑为云端直接下发控制值的通道"（§9.3）。反编译后**假设不成立**：
+
+它是 `Lcom/miui/powerkeeper/statemachine/DebugLabelSetting` 的一个 **`private final int`**，
+构造器里赋值为 **2**，与 `SECRET_CODE_CTRL_MODE`(1)、`DEFAULT_CTRL_MODE`(0) 并列；
+同类的还有 `CLOUD_DIRECT_VALUE_MAX_LENGTH = 0x18`(24)。
+
+该类的云控键为 `label_content`、`label_content_secret_code`、`gpio_regulator_debug`、`ramdump_debug`，
+另有 `MI_TEST_PKG = "com.jtom.userprobation"` —— 这是一个**调试标签/诊断开关**机制
+（云端可给白名单机型下发标签内容、GPIO regulator 调试、ramdump 调试），
+
+**`CLOUD_DIRECT_CTRL_MODE = 2` 只表示"标签内容由云控直接下发"这一来源枚举，不是热控通道。**
