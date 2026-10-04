@@ -149,3 +149,38 @@ thermal_ninety_fps_thermal_limit_enabled  true
 thermal_cgame_qq_intent_enabled           true
 thermal_cgame_wechat_intent_enabled       true
 ```
+
+## 7. 端到端实时验证（03:25 观测）
+
+在排查过程中，设备**自行**完成了一次完整的场景切换，留下了全程可核对的一次观测：
+
+| 观测项 | 值 | 对照 |
+|---|---|---|
+| `sconfig` | **11** | 基础表索引 11 |
+| `decrypt.txt` 首段 | **`[VIDEO-SS-CPU0]`** | 索引 11 → `thermal-video.conf` |
+| `decrypt.txt` 段数 / 大小 | 21 段 / **4473 字节** | 与 §3 遍历记录 `11\|VIDEO-SS-CPU0\|4473\|21\|1900800\|2112000` **逐项一致** |
+| 表 `SS-CPU0` 首档 | **1900800** | = 实测 `policy0/scaling_max_freq` |
+| 表 `SS-CPU6` 首档 | **2112000** | = 实测 `policy6/scaling_max_freq` |
+
+```
+sconfig=11   p0=1900800   p6=2112000
+[VIDEO-SS-CPU0] target 首档 1900800   [VIDEO-SS-CPU6] target 首档 2112000
+```
+
+**这是链路的最强证据**：一个**非我方干预**的、由系统自身驱动的场景切换，其
+`sconfig` 值、被解密的场景文件身份（首段名 + 段数 + 字节数）、以及 SS 表首档，
+**全部与实测频率逐位吻合**。
+
+同时它证明：场景**确实会随使用自动变化**（此前观测到 7→0，本次为 11），
+因此 CPU 天花板是**动态**的。归档样本：`data/thermal-config/scene-sample-VIDEO.conf`
+（md5 `448a12e6a5ea7adac9855547bf1cfa83`，4473 字节）。
+
+### 7.1 三个场景的天花板对照（实测）
+
+| 场景 | sconfig | SS-CPU0 首档 | SS-CPU6 首档 | 实测 p0/p6 |
+|---|---|---|---|---|
+| normal | 0 | 2745600 | 2668800 | 2745600 / — |
+| class0~videochatOrCamera | 7 | 1670400 | 2112000 | — |
+| **video（本次）** | **11** | **1900800** | **2112000** | **1900800 / 2112000** ✓ |
+
+注：`cap` 取 SS 段 target 最大值（设备最凉时可达到的频率），实际运行值会因温度再降档。

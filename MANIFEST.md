@@ -24,6 +24,7 @@
 | `data/thermal-config/*.decrypted.conf` | MT 转换工作区解出的场景映射表 | `thermal-map.conf`(基础,126条)、`thermal-map-gl.conf`(243条)、`thermal-map-ind.conf`、`thermal-region-map.conf`；均为**已解密**文本，供查阅场景索引体系 |
 | `data/thermal-config/scene-sample-*.conf` | 从设备 dump 提取的单场景 | NAVIGATION / CLASS0 场景的温度→频率表样例，用于对比不同场景的天花板差异 |
 | `data/thermal-config/scene-sample-NOLIMITS.conf` | 设备实测抓取（写入 sconfig=6 后） | nolimits 场景全文（2324B，12 段）：厂商提供的“放开 CPU 限频”模式，SS 段仅剩单条 trig 51000→537600 |
+| `data/thermal-config/scene-sample-VIDEO.conf` | 设备实测抓取（PowerKeeper 自行切至索引 11） | video 场景全文（4473B / 21 段），端到端实时验证的样本 |
 | `data/thermal-config/scene-index-map.txt` | 设备实测遍历（126 个 sconfig 索引） | 每个索引的实测结果：场景名/大小/段数/CPU 天花板。其中仅 22 个有效，104 个静默回落 normal |
 | `references/kernel-source/` | `refs/pudding-charger-common.dtsi` | 官方设备树源码副本 |
 | `references/*.txt` `*.hex` | `refs/SRC_vs_DEVICE*.txt`、`refs/dev_jeita_*.txt`、`refs/dev_wired_thermal.hex` | 源码↔设备逐项核对结果、JEITA 参数、wired_thermal dump |
