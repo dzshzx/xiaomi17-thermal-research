@@ -40,6 +40,7 @@ docs/
   cloud-control.md       Xiaomi 云控机制：云控位、下发/上报端点、场景决策表、与本机状态
   scenario-switching.md  场景切换链路运行时验证（含一处重要更正）+ 组号语义
   scenario-ids.md        场景 id 空间、processors 编号、监听器哨兵值语义
+  thermal-verify.md      全热控面端到端验证（17 场景 × 1427 样本，99.86%）
   archive/               过程文档原文（PLAN / HANDOFF / C1 侦察笔记 / 日常侦察 / MT 会话）
 module/                  KernelSU 模块 v1.0.0 源码、构建脚本、发行 zip
 experiments/
