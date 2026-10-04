@@ -1,5 +1,9 @@
 # QoS 等级的消费者追踪（第 2 项，2026-10-05）
 
+> ⚠️ **本节结论已于同日被推翻并更正**，见文末《更正：QoS 值有真实消费者》。
+> 先前写的"广播但无订阅者"是**错的**——根因是我用 `cmp wX, #0x3e` 搜索，
+> 而实际指令是 `cmp x1, #0x3e`（64 位比较），因此漏掉了全部 4 个处理器。
+
 问题：`mi_thermal_qos_level` 由 mi_thermald 写入，但**谁读它**？此前（`mithermald-analysis.md` §7）
 把它列为未解，因为开源内核无引用、也没有进程持有该节点。
 
@@ -113,3 +117,133 @@ cmp w20, #0x1   cmp w20, #0x2   cmp w20, #0x3   cmp w20, #0x29(41)   cmp w20, #0
 - QoS 决策所用的温度源（`.bss` 全局 `0xd0d9c`，由另一线程维护）——未定位到具体传感器。
   相关旁证：`ambient_sensor_temp`(ABT-SENSOR) 读数约 5–6°C，低于 QoS 规则表最低档 25°C。
 - `mca_event` 的 block 0..9 各自语义（哪类事件走哪个 block）未系统整理。
+
+---
+
+# 更正：QoS 值有真实消费者（2026-10-05，同日）
+
+上文"广播但无订阅者"的结论**错误**。追查后找到了完整且**经实测验证**的消费路径。
+
+## 1. 我为什么会错
+
+前文写"全部 47 个 mca 模块中搜索 `cmp #0x3e`：命中 0"。
+但那次搜索的模式是 `cmp\s+w[0-9]+, #0x3e`（32 位）。
+
+实际指令是 **`cmp x1, #0x3e`** —— 对 notifier 回调的 `unsigned long val` 参数做 **64 位**比较。
+换成 64 位模式后，**4 个模块全部命中**：
+
+```
+mca_smart_charge      : cmp x1, #0x3e  @ 0x2188
+mca_connector_antiburn: cmp x1, #0x3e  @ 0x0a64
+mca_strategy_buckchg  : cmp x1, #0x3e  @ 0x3e40
+mca_strategy_fg_comp  : cmp x1, #0x3e  @ 0x3f8c
+```
+
+教训：搜索反汇编里的立即数比较时，必须同时覆盖 `cmp wN` 与 `cmp xN` 两种宽度。
+
+## 2. 四个处理器做同一件事：把事件载荷当温度
+
+四者结构完全相同：
+
+```asm
+cmp  x1, #0x3e            ; if (val != 62) return 0
+b.ne <return>
+ldrsw x8, [x2]            ; x8 = *data        ← 事件载荷
+<mul + asr 魔数除法>       ; x8 /= 100 或 1000
+str  w8, [x0, OFFSET]     ; 存入模块私有结构体
+```
+
+| 模块 | 处理函数 | 除数（魔数→移位） | 存入偏移 | 单位 |
+|---|---|---|---|---|
+| `mca_smart_charge` | `smart_charge_thermal_notifier_cb` | `/100`（0x51EB851F»37） | drv+804 | **0.1 °C** |
+| `mca_connector_antiburn` | `connector_antiburn_thermal_notifier_event` | **`/1000`**（0x10624DD3»38） | drv+132 | 1 °C |
+| `mca_strategy_buckchg` | `strategy_buckchg_thermal_notifier_cb` | `/100` | drv+52 | 0.1 °C |
+| `mca_strategy_fg_comp` | `strategy_fg_thermal_notifier_cb` | `/100` | drv+1048 | 0.1 °C |
+
+**所以事件 62 的语义是"温度广播"，载荷是毫摄氏度**（与 `board_sensor_temp` 节点单位一致）。
+
+## 3. `mca_smart_charge` 那一路已被完全追踪并实测
+
+偏移 804 的字段经函数边界确认是 **`board_temp`**：
+
+| 地址 | 函数 | 操作 |
+|---|---|---|
+| 0x7d4 | `mca_smartchg_set_board_temp`（**导出符号**） | 写（直接写，无除法） |
+| 0x814 | `mca_smartchg_get_board_temp`（**导出符号**） | 读 |
+| 0x3250 | `update_smart_bypass_temp_section` | 读（决定 `smart_bypass` 档位） |
+| 0x278 | `smart_charge_sysfs_show` | 读（sysfs 暴露） |
+
+**sysfs 节点存在**：`/sys/class/xm_power/charger/smart_charge/board_temp`
+
+链路：
+
+```
+mi_thermald 写 mi_thermal_qos_level
+  → mi_thermal_interface.mi_thermal_qos_level_store()
+  → mca_event_block_notify(6, 62, &value)
+  → smart_charge_thermal_notifier_cb:  board_temp = value / 100
+  → update_smart_bypass_temp_section 读取 board_temp → smart_bypass 档位
+```
+
+### 3.1 实测证据（四组）
+
+**① 被动观测**：`board_temp` 与 `board_sensor_temp` 严格成正比 ÷100
+
+```
+board_temp=410   board_sensor_temp=41023   → 41023/100 = 410  ✓
+board_temp=407   board_sensor_temp=40761   → 40761/100 = 407  ✓
+board_temp=402   board_sensor_temp=40277   → 40277/100 = 402  ✓
+```
+
+**② 主动写入**：向 `mi_thermal_qos_level` 写值，`board_temp` 立即跟随
+
+```
+写前                  board_temp=407
+echo 2500 > mi_thermal_qos_level
+  t+1s                board_temp=25       ← 2500/100 = 25  ✓
+echo 0 > mi_thermal_qos_level
+  t+1s                board_temp=0        ← 0/100 = 0      ✓
+```
+
+**③ 自恢复**：`board_temp` 随后续 `board_sensor_temp` 写入自动刷新回真实板温
+（数秒内从 0 回到 402~403）。说明该字段不是持久状态，而是"最后一次写入的板温"。
+
+**④ 反向确认**：把 `board_sensor_temp` 原值写回，`board_temp` 立即变为该值/100。
+
+## 4. 修正后的结论
+
+1. **QoS 值确实被消费** —— 路径：事件 (6,62) → 4 个充电模块 → 各自的板温字段。
+2. 但它的**语义是"温度"而非"等级"**：`mi_thermal_qos_level` 与 `board_sensor_temp`
+   共用同一事件与同一套处理器，载荷都被当作毫摄氏度。
+3. 因此 `mi_thermald` 写入的 QoS 等级（0–3）会被解释为 0–3 毫摄氏度，
+   经 `/100` 后得到 **0**（0.0 °C），使四个模块的板温字段被置 0，
+   直到下一次 `board_sensor_temp` 写入刷新。
+4. 这看起来是**两个不同语义的写入者共用了一个事件编号**。
+   （这是观察到的行为；是否有意为之无法从二进制判断。）
+
+## 5. 由此产生的实用结论
+
+- `board_temp` 是**可读可写**的实际生效量：`/sys/class/xm_power/charger/smart_charge/board_temp`
+- 影响面：`update_smart_bypass_temp_section` → `smart_bypass` 档位（旁路充电的温度门槛）
+- 设置方式：向 `/sys/class/thermal/thermal_message/board_sensor_temp` 写**毫摄氏度**
+  （如 40.0 °C 写 `40000`）
+- **不要**用 `mi_thermal_qos_level` 改板温——单位同为毫摄氏度，写小值（如 3）会把它置 0
+
+## 6. 仍未解
+
+- QoS 决策所用温度源（`.bss 0xd0d9c`，另一线程维护）——仍未定位到具体传感器。
+  旁证未变：`ambient_sensor_temp`(ABT-SENSOR) ≈ 5–6 °C，低于 QoS 规则表最低档 25 °C。
+- `mca_event` 的 block 0–9 语义（本次已确定 block 6 = 温度广播，其余仅列出注册者）：
+
+```
+block 1  mca_business_charger_comp, mca_protocol_pd_class
+block 2  mca_business_battery_comp
+block 3  mca_business_charger_comp
+block 4  mca_business_charger_comp, mca_connector_antiburn
+block 5  mca_business_charger_comp, qcom_adsp_pd_protocol
+block 6  mca_connector_antiburn, mca_smart_charge, mca_strategy_buckchg, mca_strategy_fg_comp   ← 温度
+block 7  hl7603, mca_smart_charge, mca_strategy_buckchg, mca_strategy_fg_comp
+block 8  mca_protocol_pd_class
+block 9  mca_business_charger_comp, mca_connector_antiburn
+block 0  （无人注册）
+```

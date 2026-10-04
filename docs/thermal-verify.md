@@ -97,3 +97,97 @@ sh scripts/capture_scenes.sh        # 采集 17 个场景表（会切 sconfig，
 python3 scripts/compare_models.py   # 双模型对比
 python3 scripts/seq.py MONITOR-GPU  # 看单段原始序列
 ```
+
+---
+
+# 补充：SIC 型段的回落阈值不同（2026-10-05）
+
+第 3 节把 `sic` 型段排除在验证之外（"不是查表语义"）。现已补验，
+并发现它与 `ss`/`monitor` 段有一处**关键差异**。
+
+## 1. SIC 段的输出 = target[idx]
+
+以 `SIC-BAT`（device=`thermal_fcc_override`）为例，输出与 `target` 逐项吻合：
+
+```
+温度        输出      表 target 对应档
+41219  →   42500     idx4 (trig[4]=41200) → target[4]=42500  ✓
+43690  →   44500     idx5 (trig[5]=43500) → target[5]=44500  ✓
+39960  →   39700     idx3 (trig[3]=39000) → target[3]=39700  ✓
+37993  →   37000     idx2 (trig[2]=35500) → target[2]=37000  ✓
+31995  →       0     idx0 (trig[0]=15000) → target[0]=0      ✓
+```
+
+## 2. 差异：SIC 用 `trig` 作回落阈值，不用 `clr`
+
+对全部 SIC 段样本，两种模型对比：
+
+| 模型 | 命中率 |
+|---|---|
+| 迟滞用 `clr`（同 ss/monitor） | 91.30%（231/253） |
+| **回落阈值用 `trig`** | **99.60%（252/253）** |
+
+逐场景：
+
+| 场景 | 段 | 样本 | clr 模型 | trig 模型 |
+|---|---|---|---|---|
+| normal | SIC-BAT | 219 | 93.2% | **99.5%** |
+| video | VIDEO-SIC-BAT | 12 | 58.3% | **100%** |
+| class0 | CLASS0-SIC-BAT | 9 | 77.8% | **100%** |
+| nolimits | NOLIMITS-SIC-BAT | 3 | 100% | 100% |
+| 其余 9 个场景 | *-SIC-BAT | 各 1–2 | 100% | 100% |
+
+反例形态清楚：`(35397, idx=2, 实际 33500, clr模型预测 37000)`。
+`35397 >= clr[2]=35200` 故 clr 模型判"保持档 2"，但实际降到了档 1——
+因为 `35397 < trig[2]=35500`。**trig 模型正确。**
+
+## 3. 修正后的分段模型
+
+| algo_type | target 含义 | 回落阈值 | 验证 |
+|---|---|---|---|
+| `ss`（CPU/GPU 频率表） | 频率 | `clr` | 100% |
+| `monitor`（冷却设备档位） | 档位 | `clr` | 98–100% |
+| **`sic`（PID 控制器）** | **控制目标值** | **`trig`** | **99.6%** |
+
+## 4. `sic` 的其余字段（结构已知，语义部分未定）
+
+```
+proportion  比例模式（本机各场景取值 0 或 50）
+trig/clr    阈值数组
+target      控制目标（输出即此值）
+ks/ki/kc    PID 三项系数（本机 3500000 / 30000 / 50000）
+max/min     输出上/下限（毫安级，如 18400…300）
+```
+
+`proportion=0` 的场景与 `proportion=50` 的场景在本批数据中都符合"输出=target"，
+因此 `proportion`/`ks/ki/kc`/`max`/`min` 的**实际作用未从数据中显现**——
+可能是 `mi_thermald` 的 PID 实现在当前工况下未偏离目标，或这些参数只在特定条件下启用。
+
+> 相关函数（mi_thermald）：`sic_algo_init` @0xb0b94、`update_sic_algo_info` @0xb06cc、
+> `free_sic_algo_info` @0xb09fc。日志串 `[sic_output %d]`。
+
+## 5. 关于 `sic_output` 字段的澄清
+
+`thermal.dump` 的每一行（**包括 SS/monitor 段**）都带 `[sic_output %d]`，
+所以它是**全局量**而非 SIC 段专用。实测其取值只有两个：`0` 与 `22000000`。
+`22000000` 与 `/sys/class/xm_power/charger/charger_thermal/wired_chg_curr` 的
+`def_target` 一致（该节点在未充电时即读 22000000），故它很可能是"当前充电电流上限"一类全局量。
+
+## 6. 多设备段（`target` 含 `+`）在观测窗口内全部休眠
+
+`MONITOR-BCL` / `MONITOR-BCL-AWARE` / `MONITOR-SPECIAL-CPU-LIMIT` 三段均带 `reverse 1`：
+
+```
+[MONITOR-BCL]        sensor BAT_SOC,  trig 1 / 3,  reverse 1
+[MONITOR-BCL-AWARE]  sensor TEMP_AWARE, trig 1 / 2, reverse 1
+```
+
+实测（191 / 191 样本）：
+
+| 段 | sensor 实测取值 | 输出 |
+|---|---|---|
+| MONITOR-BCL | BAT_SOC = 30–54 | 恒为 `3628800`（无限制） |
+| MONITOR-BCL-AWARE | TEMP_AWARE = 9–10 | 恒为 `3628800` |
+
+**sensor 从未低于触发阈值**（BAT_SOC 最低 30 ≫ trig 3），故三段从未施加限制；
+`reverse 1` 表示触发时**放松**。它们是为极低电量/特殊状态准备的保护，本批数据中未激活。
