@@ -43,6 +43,7 @@ docs/
   thermal-verify.md      全热控面端到端验证（17 场景 × 1427 样本，99.86%）
   qos-consumer.md        QoS 等级的消费者追踪（结论：广播但无订阅者）
   charging-voter.md      充电侧投票聚合（Min/Max/Set_Or/Set_And）+ W_TL 10列=votable
+  scenario-matrix.md     179 条场景决策空间全表 + 31 个永不生效的场景
   archive/               过程文档原文（PLAN / HANDOFF / C1 侦察笔记 / 日常侦察 / MT 会话）
 module/                  KernelSU 模块 v1.0.0 源码、构建脚本、发行 zip
 experiments/

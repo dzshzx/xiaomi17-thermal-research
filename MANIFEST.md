@@ -21,6 +21,8 @@
 | `data/cloud-control/` | PowerKeeper 与系统云控相关文件 | `powerkeeper_Thermal.xml`（179 条场景决策表）、`cloud_data_sub_module_md5.xml`（45 个云控子模块清单）、`po_helper.sh` 与 perfobserve init.rc（云控位派生逻辑）、`db/`（cloud_configure / thermal / user_configure 三个 sqlite 副本） |
 | `data/cloud-control/thermalservice_dump.txt` | `dumpsys activity service com.miui.powerkeeper/.thermal.ThermalService` | 场景引擎实时状态：当前场景 id、13 个监听器状态向量、各监听器实现类 |
 | `data/cloud-control/thermal_group_map.txt` | 同上（`mForegroundMap`） | 397 条「包名→ForegroundGroup 组号」映射 |
+| `data/scenario-table/` | 离线复算 | `scenario_table.txt`：179 条场景的 id/名称/define 向量/人类可读约束 |
+| `data/charge-votable/` | debugfs 快照 | `votable_full.txt`：48 个 votable 的客户端 (en,v) 与 effective |
 | `data/thermal-config/*.decrypted.conf` | MT 转换工作区解出的场景映射表 | `thermal-map.conf`(基础,126条)、`thermal-map-gl.conf`(243条)、`thermal-map-ind.conf`、`thermal-region-map.conf`；均为**已解密**文本，供查阅场景索引体系 |
 | `data/thermal-config/scene-sample-*.conf` | 从设备 dump 提取的单场景 | NAVIGATION / CLASS0 场景的温度→频率表样例，用于对比不同场景的天花板差异 |
 | `data/thermal-config/scene-sample-NOLIMITS.conf` | 设备实测抓取（写入 sconfig=6 后） | nolimits 场景全文（2324B，12 段）：厂商提供的“放开 CPU 限频”模式，SS 段仅剩单条 trig 51000→537600 |

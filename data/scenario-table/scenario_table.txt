@@ -1,0 +1,180 @@
+id|scenario_name|define[13]|约束的监听器(位置=值)
+0|normal|0,0,0,0,0,0,0,0,0,99,0,0,0|DemoPhoneMishow=99
+1|huanji|1,0,98,99,0,0,0,0,99,99,0,99,0|ForegroundGroup=1 Screen=98 SatelliteCall=99 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+5|phone|0,0,0,98,0,0,0,0,99,99,0,99,0|SatelliteCall=98 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+6|nolimits|4,0,98,99,0,0,0,0,99,99,0,99,0|ForegroundGroup=4 Screen=98 SatelliteCall=99 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+6|nolimits|0,0,0,0,0,0,0,0,99,99,0,98,0|IEC=99 DemoPhoneMishow=99 SPTM_2=98
+7|class0|5,0,98,99,0,0,0,99,99,99,0,99,0|ForegroundGroup=5 Screen=98 SatelliteCall=99 PowerMode=99 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+7|class0~videochatOrCamera|15,0,98,99,0,0,0,0,99,99,0,99,0|ForegroundGroup=15 Screen=98 SatelliteCall=99 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+9|arvr|9,0,98,99,0,0,0,0,99,99,0,99,0|ForegroundGroup=9 Screen=98 SatelliteCall=99 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+10|navigation|11,0,98,99,0,0,0,99,99,99,0,99,0|ForegroundGroup=11 Screen=98 SatelliteCall=99 PowerMode=99 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+11|video|13,0,98,99,0,0,0,99,99,99,0,99,0|ForegroundGroup=13 Screen=98 SatelliteCall=99 PowerMode=99 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+12|demo|14,0,98,99,0,0,0,0,99,99,0,99,0|ForegroundGroup=14 Screen=98 SatelliteCall=99 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+14|videochatOrCamera|15,0,98,99,98,0,0,0,99,99,0,99,0|ForegroundGroup=15 Screen=98 SatelliteCall=99 Camera=98 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+15|camera|7,0,98,99,0,0,0,0,99,99,0,99,0|ForegroundGroup=7 Screen=98 SatelliteCall=99 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+15|camera|0,1,98,99,98,0,0,0,99,99,0,99,0|TopActivity=1 Screen=98 SatelliteCall=99 Camera=98 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+15|camera~nightVideo|0,0,98,99,3,0,0,0,99,99,0,99,0|Screen=98 SatelliteCall=99 Camera=3 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+16|4K|0,0,98,99,1,0,0,0,99,99,0,99,0|Screen=98 SatelliteCall=99 Camera=1 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+17|8K|0,0,98,99,2,0,0,0,99,99,0,99,0|Screen=98 SatelliteCall=99 Camera=2 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+19|game|3,0,98,99,0,0,0,99,99,99,0,99,0|ForegroundGroup=3 Screen=98 SatelliteCall=99 PowerMode=99 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+19|pubg|6,0,98,99,0,0,0,99,99,99,0,99,0|ForegroundGroup=6 Screen=98 SatelliteCall=99 PowerMode=99 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+19|game2|10,0,98,99,0,0,0,99,99,99,0,99,0|ForegroundGroup=10 Screen=98 SatelliteCall=99 PowerMode=99 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+19|optiGame|16,0,98,99,0,0,0,99,99,99,0,99,0|ForegroundGroup=16 Screen=98 SatelliteCall=99 PowerMode=99 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+19|yuanshen|12,0,98,99,0,0,0,99,99,99,0,99,0|ForegroundGroup=12 Screen=98 SatelliteCall=99 PowerMode=99 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+20|phone~satellite|0,0,0,1,0,0,0,0,99,99,0,99,0|SatelliteCall=1 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+27|LowTempCharge|0,0,99,99,0,0,0,99,99,99,1,0,0|Screen=99 SatelliteCall=99 PowerMode=99 IEC=99 DemoPhoneMishow=99 LowTempCharge=1
+50|per-normal|0,0,0,0,0,0,0,98,0,99,0,0,0|PowerMode=98 DemoPhoneMishow=99
+51|huanji|1,0,98,99,0,0,0,98,99,99,0,99,0|ForegroundGroup=1 Screen=98 SatelliteCall=99 PowerMode=98 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+55|phone|0,0,0,98,0,0,0,98,99,99,0,99,0|SatelliteCall=98 PowerMode=98 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+56|nolimits|4,0,98,99,0,0,0,98,99,99,0,99,0|ForegroundGroup=4 Screen=98 SatelliteCall=99 PowerMode=98 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+56|nolimits|0,0,0,0,0,0,0,98,99,99,0,98,0|PowerMode=98 IEC=99 DemoPhoneMishow=99 SPTM_2=98
+57|per-class0|5,0,98,99,0,0,0,98,99,99,0,99,0|ForegroundGroup=5 Screen=98 SatelliteCall=99 PowerMode=98 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+57|class0~videochatOrCamera|15,0,98,99,0,0,0,98,99,99,0,99,0|ForegroundGroup=15 Screen=98 SatelliteCall=99 PowerMode=98 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+59|arvr|9,0,98,99,0,0,0,98,99,99,0,99,0|ForegroundGroup=9 Screen=98 SatelliteCall=99 PowerMode=98 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+60|navigation|11,0,98,99,0,0,0,98,99,99,0,99,0|ForegroundGroup=11 Screen=98 SatelliteCall=99 PowerMode=98 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+61|per-video|13,0,98,99,0,0,0,98,99,99,0,99,0|ForegroundGroup=13 Screen=98 SatelliteCall=99 PowerMode=98 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+64|videochatOrCamera|15,0,98,99,98,0,0,98,99,99,0,99,0|ForegroundGroup=15 Screen=98 SatelliteCall=99 Camera=98 PowerMode=98 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+65|camera|7,0,98,99,0,0,0,98,99,99,0,99,0|ForegroundGroup=7 Screen=98 SatelliteCall=99 PowerMode=98 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+65|camera|0,1,98,99,98,0,0,98,99,99,0,99,0|TopActivity=1 Screen=98 SatelliteCall=99 Camera=98 PowerMode=98 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+65|camera~nightVideo|0,0,98,99,3,0,0,98,99,99,0,99,0|Screen=98 SatelliteCall=99 Camera=3 PowerMode=98 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+66|4K|0,0,98,99,1,0,0,98,99,99,0,99,0|Screen=98 SatelliteCall=99 Camera=1 PowerMode=98 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+67|8K|0,0,98,99,2,0,0,98,99,99,0,99,0|Screen=98 SatelliteCall=99 Camera=2 PowerMode=98 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+69|tgame|3,0,98,99,0,0,0,98,99,99,0,99,0|ForegroundGroup=3 Screen=98 SatelliteCall=99 PowerMode=98 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+69|tgame~per-pubg|6,0,98,99,0,0,0,98,99,99,0,99,0|ForegroundGroup=6 Screen=98 SatelliteCall=99 PowerMode=98 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+69|tgame~per-game2|10,0,98,99,0,0,0,98,99,99,0,99,0|ForegroundGroup=10 Screen=98 SatelliteCall=99 PowerMode=98 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+69|tgame~per-optiGame|16,0,98,99,0,0,0,98,99,99,0,99,0|ForegroundGroup=16 Screen=98 SatelliteCall=99 PowerMode=98 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+69|tgame~per-yuanshen|12,0,98,99,0,0,0,98,99,99,0,99,0|ForegroundGroup=12 Screen=98 SatelliteCall=99 PowerMode=98 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+70|phone~satellite|0,0,0,1,0,0,0,98,99,99,0,99,0|SatelliteCall=1 PowerMode=98 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+77|LowTempCharge|0,0,99,99,0,0,0,98,99,99,1,0,0|Screen=99 SatelliteCall=99 PowerMode=98 IEC=99 DemoPhoneMishow=99 LowTempCharge=1
+200|iec-normal|0,0,0,0,0,0,0,0,1,99,0,0,0|IEC=1 DemoPhoneMishow=99
+201|iec-huanji|1,0,98,99,0,0,0,0,1,99,0,99,0|ForegroundGroup=1 Screen=98 SatelliteCall=99 IEC=1 DemoPhoneMishow=99 SPTM_2=99
+202|iec-abnormal|2,0,98,99,0,0,0,99,1,99,0,99,0|ForegroundGroup=2 Screen=98 SatelliteCall=99 PowerMode=99 IEC=1 DemoPhoneMishow=99 SPTM_2=99
+205|iec-phone|0,0,0,98,0,0,0,0,1,99,0,99,0|SatelliteCall=98 IEC=1 DemoPhoneMishow=99 SPTM_2=99
+206|iec-noimits|4,0,98,99,0,0,0,0,1,99,0,99,0|ForegroundGroup=4 Screen=98 SatelliteCall=99 IEC=1 DemoPhoneMishow=99 SPTM_2=99
+207|iec-class0|5,0,98,99,0,0,0,99,1,99,0,99,0|ForegroundGroup=5 Screen=98 SatelliteCall=99 PowerMode=99 IEC=1 DemoPhoneMishow=99 SPTM_2=99
+208|iec-youtube|8,0,98,99,0,0,0,99,1,99,0,99,0|ForegroundGroup=8 Screen=98 SatelliteCall=99 PowerMode=99 IEC=1 DemoPhoneMishow=99 SPTM_2=99
+209|iec-arvr|9,0,98,99,0,0,0,0,1,99,0,99,0|ForegroundGroup=9 Screen=98 SatelliteCall=99 IEC=1 DemoPhoneMishow=99 SPTM_2=99
+210|iec-navigation|11,0,98,99,0,0,0,99,1,99,0,99,0|ForegroundGroup=11 Screen=98 SatelliteCall=99 PowerMode=99 IEC=1 DemoPhoneMishow=99 SPTM_2=99
+211|iec-video|13,0,98,99,0,0,0,99,1,99,0,99,0|ForegroundGroup=13 Screen=98 SatelliteCall=99 PowerMode=99 IEC=1 DemoPhoneMishow=99 SPTM_2=99
+214|iec-videochatOrCamera|15,0,98,99,98,0,0,0,1,99,0,99,0|ForegroundGroup=15 Screen=98 SatelliteCall=99 Camera=98 IEC=1 DemoPhoneMishow=99 SPTM_2=99
+215|iec-camera|7,0,98,99,99,0,0,0,1,99,0,99,0|ForegroundGroup=7 Screen=98 SatelliteCall=99 Camera=99 IEC=1 DemoPhoneMishow=99 SPTM_2=99
+215|iec-camera|0,1,98,99,98,0,0,0,1,99,0,99,0|TopActivity=1 Screen=98 SatelliteCall=99 Camera=98 IEC=1 DemoPhoneMishow=99 SPTM_2=99
+215|iec-camera ~nightVideo|0,0,98,99,3,0,0,0,1,99,0,99,0|Screen=98 SatelliteCall=99 Camera=3 IEC=1 DemoPhoneMishow=99 SPTM_2=99
+216|iec-4K|0,0,98,99,1,0,0,0,1,99,0,99,0|Screen=98 SatelliteCall=99 Camera=1 IEC=1 DemoPhoneMishow=99 SPTM_2=99
+217|iec-8K|0,0,98,99,2,0,0,0,1,99,0,99,0|Screen=98 SatelliteCall=99 Camera=2 IEC=1 DemoPhoneMishow=99 SPTM_2=99
+218|iec-per-game|3,0,98,99,0,0,0,98,1,99,0,99,0|ForegroundGroup=3 Screen=98 SatelliteCall=99 PowerMode=98 IEC=1 DemoPhoneMishow=99 SPTM_2=99
+218|iec-per-pubg|6,0,98,99,0,0,0,98,1,99,0,99,0|ForegroundGroup=6 Screen=98 SatelliteCall=99 PowerMode=98 IEC=1 DemoPhoneMishow=99 SPTM_2=99
+218|iec-per-game2|10,0,98,99,0,0,0,98,1,99,0,99,0|ForegroundGroup=10 Screen=98 SatelliteCall=99 PowerMode=98 IEC=1 DemoPhoneMishow=99 SPTM_2=99
+218|iec-per-optiGame|16,0,98,99,0,0,0,98,1,99,0,99,0|ForegroundGroup=16 Screen=98 SatelliteCall=99 PowerMode=98 IEC=1 DemoPhoneMishow=99 SPTM_2=99
+218|iec-per-yuanshen|12,0,98,99,0,0,0,98,1,99,0,99,0|ForegroundGroup=12 Screen=98 SatelliteCall=99 PowerMode=98 IEC=1 DemoPhoneMishow=99 SPTM_2=99
+219|iec-game|3,0,98,99,0,0,0,99,1,99,0,99,0|ForegroundGroup=3 Screen=98 SatelliteCall=99 PowerMode=99 IEC=1 DemoPhoneMishow=99 SPTM_2=99
+219|iec-pubg|6,0,98,99,0,0,0,99,1,99,0,99,0|ForegroundGroup=6 Screen=98 SatelliteCall=99 PowerMode=99 IEC=1 DemoPhoneMishow=99 SPTM_2=99
+219|iec-game2|10,0,98,99,0,0,0,99,1,99,0,99,0|ForegroundGroup=10 Screen=98 SatelliteCall=99 PowerMode=99 IEC=1 DemoPhoneMishow=99 SPTM_2=99
+219|iec-optiGame|16,0,98,99,0,0,0,99,1,99,0,99,0|ForegroundGroup=16 Screen=98 SatelliteCall=99 PowerMode=99 IEC=1 DemoPhoneMishow=99 SPTM_2=99
+219|iec-yuanshen|12,0,98,99,0,0,0,99,1,99,0,99,0|ForegroundGroup=12 Screen=98 SatelliteCall=99 PowerMode=99 IEC=1 DemoPhoneMishow=99 SPTM_2=99
+250|iec-per-normal|0,0,0,0,0,0,0,0,1,99,0,99,0|IEC=1 DemoPhoneMishow=99 SPTM_2=99
+252|iec-per-abnormal|2,0,98,99,0,0,0,98,1,99,0,99,0|ForegroundGroup=2 Screen=98 SatelliteCall=99 PowerMode=98 IEC=1 DemoPhoneMishow=99 SPTM_2=99
+257|iec-per-class0|5,0,98,99,0,0,0,98,1,99,0,99,0|ForegroundGroup=5 Screen=98 SatelliteCall=99 PowerMode=98 IEC=1 DemoPhoneMishow=99 SPTM_2=99
+258|iec-per-youtube|8,0,98,99,0,0,0,98,1,99,0,99,0|ForegroundGroup=8 Screen=98 SatelliteCall=99 PowerMode=98 IEC=1 DemoPhoneMishow=99 SPTM_2=99
+260|iec-per-navigation|11,0,98,99,0,0,0,98,1,99,0,99,0|ForegroundGroup=11 Screen=98 SatelliteCall=99 PowerMode=98 IEC=1 DemoPhoneMishow=99 SPTM_2=99
+261|iec-per-video|13,0,98,99,0,0,0,98,1,99,0,99,0|ForegroundGroup=13 Screen=98 SatelliteCall=99 PowerMode=98 IEC=1 DemoPhoneMishow=99 SPTM_2=99
+500|hp-normal|0,0,0,0,0,0,0,0,98,99,0,99,0|IEC=98 DemoPhoneMishow=99 SPTM_2=99
+501|hp-game|3,0,98,99,0,0,0,0,98,99,0,99,0|ForegroundGroup=3 Screen=98 SatelliteCall=99 IEC=98 DemoPhoneMishow=99 SPTM_2=99
+501|hp-game|6,0,98,99,0,0,0,0,98,99,0,99,0|ForegroundGroup=6 Screen=98 SatelliteCall=99 IEC=98 DemoPhoneMishow=99 SPTM_2=99
+501|hp-game|10,0,98,99,0,0,0,0,98,99,0,99,0|ForegroundGroup=10 Screen=98 SatelliteCall=99 IEC=98 DemoPhoneMishow=99 SPTM_2=99
+501|hp-game|16,0,98,99,0,0,0,0,98,99,0,99,0|ForegroundGroup=16 Screen=98 SatelliteCall=99 IEC=98 DemoPhoneMishow=99 SPTM_2=99
+700|cgame|0,0,98,99,0,1,1,0,99,99,0,99,0|Screen=98 SatelliteCall=99 FloatWindow_2=1 SpecialForeground_4=1 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+701|cclassvideo|0,0,98,99,0,2,2,0,99,99,0,99,0|Screen=98 SatelliteCall=99 FloatWindow_2=2 SpecialForeground_4=2 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+701|cclassvideo|0,0,98,99,0,4,2,0,99,99,0,99,0|Screen=98 SatelliteCall=99 FloatWindow_2=4 SpecialForeground_4=2 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+701|cclassvideo|0,0,98,99,0,5,2,0,99,99,0,99,0|Screen=98 SatelliteCall=99 FloatWindow_2=5 SpecialForeground_4=2 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+702|mgame~phone+tmgp|0,0,98,98,0,0,1,0,99,99,0,99,0|Screen=98 SatelliteCall=98 SpecialForeground_4=1 IEC=99 DemoPhoneMishow=99 SPTM_2=99
+703|ReverseChargeState|0,0,0,99,0,0,0,0,0,0,0,99,98|SatelliteCall=99 SPTM_2=99 ReverseChargeState=98
+705|speedometer|0,0,98,99,0,99,6,98,99,99,0,99,99|Screen=98 SatelliteCall=99 FloatWindow_2=99 SpecialForeground_4=6 PowerMode=98 IEC=99 DemoPhoneMishow=99 SPTM_2=99 ReverseChargeState=99
+900|demo-normal|0,0,0,0,0,0,0,0,0,98,0,0,0|DemoPhoneMishow=98
+901|demo-huanji|1,0,98,99,0,0,0,0,99,98,0,99,0|ForegroundGroup=1 Screen=98 SatelliteCall=99 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+905|demo-phone|0,0,0,98,0,0,0,0,99,98,0,99,0|SatelliteCall=98 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+906|demo-nolimits|4,0,98,99,0,0,0,0,99,98,0,99,0|ForegroundGroup=4 Screen=98 SatelliteCall=99 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+906|demo-nolimits|0,0,0,0,0,0,0,0,99,98,0,98,0|IEC=99 DemoPhoneMishow=98 SPTM_2=98
+907|demo-class0|5,0,98,99,0,0,0,99,99,98,0,99,0|ForegroundGroup=5 Screen=98 SatelliteCall=99 PowerMode=99 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+907|demo-class0~videochatOrCamera|15,0,98,99,0,0,0,0,99,98,0,99,0|ForegroundGroup=15 Screen=98 SatelliteCall=99 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+909|demo-arvr|9,0,98,99,0,0,0,0,99,98,0,99,0|ForegroundGroup=9 Screen=98 SatelliteCall=99 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+910|demo-navigation|11,0,98,99,0,0,0,99,99,98,0,99,0|ForegroundGroup=11 Screen=98 SatelliteCall=99 PowerMode=99 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+911|demo-video|13,0,98,99,0,0,0,99,99,98,0,99,0|ForegroundGroup=13 Screen=98 SatelliteCall=99 PowerMode=99 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+914|demo-videochatOrCamera|15,0,98,99,98,0,0,0,99,98,0,99,0|ForegroundGroup=15 Screen=98 SatelliteCall=99 Camera=98 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+915|demo-camera|7,0,98,99,0,0,0,0,99,98,0,99,0|ForegroundGroup=7 Screen=98 SatelliteCall=99 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+915|demo-camera|0,1,98,99,98,0,0,0,99,98,0,99,0|TopActivity=1 Screen=98 SatelliteCall=99 Camera=98 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+915|demo-camera~nightVideo|0,0,98,99,3,0,0,0,99,98,0,99,0|Screen=98 SatelliteCall=99 Camera=3 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+916|demo-4K|0,0,98,99,1,0,0,0,99,98,0,99,0|Screen=98 SatelliteCall=99 Camera=1 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+917|demo-8K|0,0,98,99,2,0,0,0,99,98,0,99,0|Screen=98 SatelliteCall=99 Camera=2 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+919|demo-game|3,0,98,99,0,0,0,99,99,98,0,99,0|ForegroundGroup=3 Screen=98 SatelliteCall=99 PowerMode=99 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+919|demo-pubg|6,0,98,99,0,0,0,99,99,98,0,99,0|ForegroundGroup=6 Screen=98 SatelliteCall=99 PowerMode=99 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+919|demo-game2|10,0,98,99,0,0,0,99,99,98,0,99,0|ForegroundGroup=10 Screen=98 SatelliteCall=99 PowerMode=99 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+919|demo-optiGame|16,0,98,99,0,0,0,99,99,98,0,99,0|ForegroundGroup=16 Screen=98 SatelliteCall=99 PowerMode=99 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+919|demo-yuanshen|12,0,98,99,0,0,0,99,99,98,0,99,0|ForegroundGroup=12 Screen=98 SatelliteCall=99 PowerMode=99 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+920|demo-phone~satellite|0,0,0,1,0,0,0,0,99,98,0,99,0|SatelliteCall=1 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+927|LowTempCharge|0,0,99,99,0,0,0,99,99,98,1,0,0|Screen=99 SatelliteCall=99 PowerMode=99 IEC=99 DemoPhoneMishow=98 LowTempCharge=1
+950|demo-per-normal|0,0,0,0,0,0,0,98,0,98,0,0,0|PowerMode=98 DemoPhoneMishow=98
+951|demo-huanji|1,0,98,99,0,0,0,98,99,98,0,99,0|ForegroundGroup=1 Screen=98 SatelliteCall=99 PowerMode=98 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+955|demo-phone|0,0,0,98,0,0,0,98,99,98,0,99,0|SatelliteCall=98 PowerMode=98 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+956|demo-nolimits|4,0,98,99,0,0,0,98,99,98,0,99,0|ForegroundGroup=4 Screen=98 SatelliteCall=99 PowerMode=98 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+956|demo-nolimits|0,0,0,0,0,0,0,98,99,98,0,98,0|PowerMode=98 IEC=99 DemoPhoneMishow=98 SPTM_2=98
+957|demo-per-class0|5,0,98,99,0,0,0,98,99,98,0,99,0|ForegroundGroup=5 Screen=98 SatelliteCall=99 PowerMode=98 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+957|demo-class0~videochatOrCamera|15,0,98,99,0,0,0,98,99,98,0,99,0|ForegroundGroup=15 Screen=98 SatelliteCall=99 PowerMode=98 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+959|demo-arvr|9,0,98,99,0,0,0,98,99,98,0,99,0|ForegroundGroup=9 Screen=98 SatelliteCall=99 PowerMode=98 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+960|demo-navigation|11,0,98,99,0,0,0,98,99,98,0,99,0|ForegroundGroup=11 Screen=98 SatelliteCall=99 PowerMode=98 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+961|demo-per-video|13,0,98,99,0,0,0,98,99,98,0,99,0|ForegroundGroup=13 Screen=98 SatelliteCall=99 PowerMode=98 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+964|demo-videochatOrCamera|15,0,98,99,98,0,0,98,99,98,0,99,0|ForegroundGroup=15 Screen=98 SatelliteCall=99 Camera=98 PowerMode=98 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+965|demo-camera|7,0,98,99,0,0,0,98,99,98,0,99,0|ForegroundGroup=7 Screen=98 SatelliteCall=99 PowerMode=98 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+965|demo-camera|0,1,98,99,98,0,0,98,99,98,0,99,0|TopActivity=1 Screen=98 SatelliteCall=99 Camera=98 PowerMode=98 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+965|demo-camera~nightVideo|0,0,98,99,3,0,0,98,99,98,0,99,0|Screen=98 SatelliteCall=99 Camera=3 PowerMode=98 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+966|demo-4K|0,0,98,99,1,0,0,98,99,98,0,99,0|Screen=98 SatelliteCall=99 Camera=1 PowerMode=98 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+967|demo-8K|0,0,98,99,2,0,0,98,99,98,0,99,0|Screen=98 SatelliteCall=99 Camera=2 PowerMode=98 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+969|demo-tgame|3,0,98,99,0,0,0,98,99,98,0,99,0|ForegroundGroup=3 Screen=98 SatelliteCall=99 PowerMode=98 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+969|demo-tgame~per-pubg|6,0,98,99,0,0,0,98,99,98,0,99,0|ForegroundGroup=6 Screen=98 SatelliteCall=99 PowerMode=98 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+969|demo-tgame~per-game2|10,0,98,99,0,0,0,98,99,98,0,99,0|ForegroundGroup=10 Screen=98 SatelliteCall=99 PowerMode=98 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+969|demo-tgame~per-optiGame|16,0,98,99,0,0,0,98,99,98,0,99,0|ForegroundGroup=16 Screen=98 SatelliteCall=99 PowerMode=98 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+969|demo-tgame~per-yuanshen|12,0,98,99,0,0,0,98,99,98,0,99,0|ForegroundGroup=12 Screen=98 SatelliteCall=99 PowerMode=98 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+970|demo-phone~satellite|0,0,0,1,0,0,0,98,99,98,0,99,0|SatelliteCall=1 PowerMode=98 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+977|LowTempCharge|0,0,99,99,0,0,0,98,99,98,1,0,0|Screen=99 SatelliteCall=99 PowerMode=98 IEC=99 DemoPhoneMishow=98 LowTempCharge=1
+1100|demo-iec-normal|0,0,0,0,0,0,0,0,1,98,0,99,0|IEC=1 DemoPhoneMishow=98 SPTM_2=99
+1101|demo-iec-huanji|1,0,98,99,0,0,0,0,1,98,0,99,0|ForegroundGroup=1 Screen=98 SatelliteCall=99 IEC=1 DemoPhoneMishow=98 SPTM_2=99
+1102|demo-iec-abnormal|2,0,98,99,0,0,0,99,1,98,0,99,0|ForegroundGroup=2 Screen=98 SatelliteCall=99 PowerMode=99 IEC=1 DemoPhoneMishow=98 SPTM_2=99
+1105|demo-iec-phone|0,0,0,98,0,0,0,0,1,98,0,99,0|SatelliteCall=98 IEC=1 DemoPhoneMishow=98 SPTM_2=99
+1106|demo-iec-noimits|4,0,98,99,0,0,0,0,1,98,0,99,0|ForegroundGroup=4 Screen=98 SatelliteCall=99 IEC=1 DemoPhoneMishow=98 SPTM_2=99
+1107|demo-iec-class0|5,0,98,99,0,0,0,99,1,98,0,99,0|ForegroundGroup=5 Screen=98 SatelliteCall=99 PowerMode=99 IEC=1 DemoPhoneMishow=98 SPTM_2=99
+1108|demo-iec-youtube|8,0,98,99,0,0,0,99,1,98,0,99,0|ForegroundGroup=8 Screen=98 SatelliteCall=99 PowerMode=99 IEC=1 DemoPhoneMishow=98 SPTM_2=99
+1109|demo-iec-arvr|9,0,98,99,0,0,0,0,1,98,0,99,0|ForegroundGroup=9 Screen=98 SatelliteCall=99 IEC=1 DemoPhoneMishow=98 SPTM_2=99
+1110|demo-iec-navigation|11,0,98,99,0,0,0,99,1,98,0,99,0|ForegroundGroup=11 Screen=98 SatelliteCall=99 PowerMode=99 IEC=1 DemoPhoneMishow=98 SPTM_2=99
+1111|demo-iec-video|13,0,98,99,0,0,0,99,1,98,0,99,0|ForegroundGroup=13 Screen=98 SatelliteCall=99 PowerMode=99 IEC=1 DemoPhoneMishow=98 SPTM_2=99
+1114|demo-iec-videochatOrCamera|15,0,98,99,98,0,0,0,1,98,0,99,0|ForegroundGroup=15 Screen=98 SatelliteCall=99 Camera=98 IEC=1 DemoPhoneMishow=98 SPTM_2=99
+1115|demo-iec-camera|7,0,98,99,99,0,0,0,1,98,0,99,0|ForegroundGroup=7 Screen=98 SatelliteCall=99 Camera=99 IEC=1 DemoPhoneMishow=98 SPTM_2=99
+1115|demo-iec-camera|0,1,98,99,98,0,0,0,1,98,0,99,0|TopActivity=1 Screen=98 SatelliteCall=99 Camera=98 IEC=1 DemoPhoneMishow=98 SPTM_2=99
+1115|demo-iec-camera ~nightVideo|0,0,98,99,3,0,0,0,1,98,0,99,0|Screen=98 SatelliteCall=99 Camera=3 IEC=1 DemoPhoneMishow=98 SPTM_2=99
+1116|demo-iec-4K|0,0,98,99,1,0,0,0,1,98,0,99,0|Screen=98 SatelliteCall=99 Camera=1 IEC=1 DemoPhoneMishow=98 SPTM_2=99
+1117|demo-iec-8K|0,0,98,99,2,0,0,0,1,98,0,99,0|Screen=98 SatelliteCall=99 Camera=2 IEC=1 DemoPhoneMishow=98 SPTM_2=99
+1118|demo-iec-per-game|3,0,98,99,0,0,0,98,1,98,0,99,0|ForegroundGroup=3 Screen=98 SatelliteCall=99 PowerMode=98 IEC=1 DemoPhoneMishow=98 SPTM_2=99
+1118|demo-iec-per-pubg|6,0,98,99,0,0,0,98,1,98,0,99,0|ForegroundGroup=6 Screen=98 SatelliteCall=99 PowerMode=98 IEC=1 DemoPhoneMishow=98 SPTM_2=99
+1118|demo-iec-per-game2|10,0,98,99,0,0,0,98,1,98,0,99,0|ForegroundGroup=10 Screen=98 SatelliteCall=99 PowerMode=98 IEC=1 DemoPhoneMishow=98 SPTM_2=99
+1118|demo-iec-per-optiGame|16,0,98,99,0,0,0,98,1,98,0,99,0|ForegroundGroup=16 Screen=98 SatelliteCall=99 PowerMode=98 IEC=1 DemoPhoneMishow=98 SPTM_2=99
+1118|demo-iec-per-yuanshen|12,0,98,99,0,0,0,98,1,98,0,99,0|ForegroundGroup=12 Screen=98 SatelliteCall=99 PowerMode=98 IEC=1 DemoPhoneMishow=98 SPTM_2=99
+1119|demo-iec-game|3,0,98,99,0,0,0,99,1,98,0,99,0|ForegroundGroup=3 Screen=98 SatelliteCall=99 PowerMode=99 IEC=1 DemoPhoneMishow=98 SPTM_2=99
+1119|demo-iec-pubg|6,0,98,99,0,0,0,99,1,98,0,99,0|ForegroundGroup=6 Screen=98 SatelliteCall=99 PowerMode=99 IEC=1 DemoPhoneMishow=98 SPTM_2=99
+1119|demo-iec-game2|10,0,98,99,0,0,0,99,1,98,0,99,0|ForegroundGroup=10 Screen=98 SatelliteCall=99 PowerMode=99 IEC=1 DemoPhoneMishow=98 SPTM_2=99
+1119|demo-iec-optiGame|16,0,98,99,0,0,0,99,1,98,0,99,0|ForegroundGroup=16 Screen=98 SatelliteCall=99 PowerMode=99 IEC=1 DemoPhoneMishow=98 SPTM_2=99
+1119|demo-iec-yuanshen|12,0,98,99,0,0,0,99,1,98,0,99,0|ForegroundGroup=12 Screen=98 SatelliteCall=99 PowerMode=99 IEC=1 DemoPhoneMishow=98 SPTM_2=99
+1150|demo-iec-per-normal|0,0,0,0,0,0,0,0,1,98,0,99,0|IEC=1 DemoPhoneMishow=98 SPTM_2=99
+1152|demo-iec-per-abnormal|2,0,98,99,0,0,0,98,1,98,0,99,0|ForegroundGroup=2 Screen=98 SatelliteCall=99 PowerMode=98 IEC=1 DemoPhoneMishow=98 SPTM_2=99
+1157|demo-iec-per-class0|5,0,98,99,0,0,0,98,1,98,0,99,0|ForegroundGroup=5 Screen=98 SatelliteCall=99 PowerMode=98 IEC=1 DemoPhoneMishow=98 SPTM_2=99
+1158|demo-iec-per-youtube|8,0,98,99,0,0,0,98,1,98,0,99,0|ForegroundGroup=8 Screen=98 SatelliteCall=99 PowerMode=98 IEC=1 DemoPhoneMishow=98 SPTM_2=99
+1160|demo-iec-per-navigation|11,0,98,99,0,0,0,98,1,98,0,99,0|ForegroundGroup=11 Screen=98 SatelliteCall=99 PowerMode=98 IEC=1 DemoPhoneMishow=98 SPTM_2=99
+1161|demo-iec-per-video|13,0,98,99,0,0,0,98,1,98,0,99,0|ForegroundGroup=13 Screen=98 SatelliteCall=99 PowerMode=98 IEC=1 DemoPhoneMishow=98 SPTM_2=99
+1400|demo-hp-normal|0,0,0,0,0,0,0,0,98,98,0,0,0|IEC=98 DemoPhoneMishow=98
+1401|demo-hp-game|3,0,98,99,0,0,0,0,98,98,0,99,0|ForegroundGroup=3 Screen=98 SatelliteCall=99 IEC=98 DemoPhoneMishow=98 SPTM_2=99
+1401|demo-hp-game|6,0,98,99,0,0,0,0,98,98,0,99,0|ForegroundGroup=6 Screen=98 SatelliteCall=99 IEC=98 DemoPhoneMishow=98 SPTM_2=99
+1401|demo-hp-game|10,0,98,99,0,0,0,0,98,98,0,99,0|ForegroundGroup=10 Screen=98 SatelliteCall=99 IEC=98 DemoPhoneMishow=98 SPTM_2=99
+1401|demo-hp-game|16,0,98,99,0,0,0,0,98,98,0,99,0|ForegroundGroup=16 Screen=98 SatelliteCall=99 IEC=98 DemoPhoneMishow=98 SPTM_2=99
+1600|demo-cgame|0,0,98,99,0,1,1,0,99,98,0,99,0|Screen=98 SatelliteCall=99 FloatWindow_2=1 SpecialForeground_4=1 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+1601|demo-cclassvideo|0,0,98,99,0,2,2,0,99,98,0,99,0|Screen=98 SatelliteCall=99 FloatWindow_2=2 SpecialForeground_4=2 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+1601|demo-cclassvideo|0,0,98,99,0,4,2,0,99,98,0,99,0|Screen=98 SatelliteCall=99 FloatWindow_2=4 SpecialForeground_4=2 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+1601|demo-cclassvideo|0,0,98,99,0,5,2,0,99,98,0,99,0|Screen=98 SatelliteCall=99 FloatWindow_2=5 SpecialForeground_4=2 IEC=99 DemoPhoneMishow=98 SPTM_2=99
+1602|demo-mgame~phone+tmgp|0,0,98,98,0,0,1,0,99,98,0,99,0|Screen=98 SatelliteCall=98 SpecialForeground_4=1 IEC=99 DemoPhoneMishow=98 SPTM_2=99
