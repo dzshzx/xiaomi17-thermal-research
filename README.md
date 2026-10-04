@@ -39,6 +39,7 @@ docs/
   mithermald-analysis.md mi_thermald 二进制分析：符号恢复、趋势/预测算法、QoS 决策链
   cloud-control.md       Xiaomi 云控机制：云控位、下发/上报端点、场景决策表、与本机状态
   scenario-switching.md  场景切换链路运行时验证（含一处重要更正）+ 组号语义
+  scenario-ids.md        场景 id 空间、processors 编号、监听器哨兵值语义
   archive/               过程文档原文（PLAN / HANDOFF / C1 侦察笔记 / 日常侦察 / MT 会话）
 module/                  KernelSU 模块 v1.0.0 源码、构建脚本、发行 zip
 experiments/
