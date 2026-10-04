@@ -189,3 +189,160 @@ Scene 的 `@cpu_freqs_max`（2496000/2880000）更像是一个**上限天花板*
   上一启动 c8=cpufreq-cpu0、c30=cpu-cluster0），与 thermal zone 一样，脚本必须**按 type 名解析**，不能按编号索引。
 - 采集期间注意：启动采集脚本会每 2 秒清空 tracing 缓冲，与手工 `trace` 抓取冲突（现象是"抓到 0 个事件"），
   需等其结束或改用其他缓冲。
+
+---
+
+# 突破：日常温控的策略本体是明文（2026-10-05 01:40）
+
+此前只在 freq_qos 层追"谁持有上限"，从未打开 `/data/vendor/thermal/`。该目录下的策略文件**全部是明文**，
+日常降频的机制在此一次性说清。
+
+## 1. 目录构成
+
+| 文件 | 大小 | 内容 |
+|---|---|---|
+| `decrypt.txt` | 6.7 KB | **当前激活场景的明文策略表**（289 行，30 个段落） |
+| `thermal-qos-config` | 596 B | QoS 模式：`qos_mode=1`（Predict 模式）、`qos_enable=1`；注释称改动"下次温度更新生效" |
+| `thermal-qos-parameters` | 1068 B | 传统模式的 温度区间×趋势 → QoS 等级(0-3) 映射表 |
+| `thermal-qos-predict-parameters` | 1113 B | Predict 模式的映射表（多两列"预测温度区间"） |
+| `thermal-global-mode` | 1 B | `0` |
+| `thermal.dump` | 54 KB | **mi_thermald 实时决策日志**，每条含段落名、输出值、全部传感器输入 |
+| `last_thermal.dump` | 458 KB | 上次运行的决策日志 |
+| `report.dump` | 141 B | 热插拔与 GPU 当前档位 |
+| `config/` | 空 | — |
+
+## 2. 核心：SS 段落 = 温度 → 频率 直接表
+
+`[SS-CPU0]`（decision 作用在 p0，polling 1000ms）：
+
+```
+sensor  VIRTUAL-SENSOR-FORMULA          ← 不是 cpu_therm
+trig    25000 34000 37000 39000 40000 41000 42000 43000 44000 45000 46000 47000 48000 49000 50000
+clr     23000 32000 35000 37000 39000 40000 41000 42000 43000 44000 45000 46000 47000 48000 49000
+target  2745600 2745600 2361600 2227200 2227200 1670400 1670400 1555200 1555200 1324800 1324800 1113600 ...
+```
+
+`[SS-CPU6]`（p6）：
+
+```
+trig/target  25000→2668800  34000→2438400  37000→1862400  39000→1497600  40000→1267200 …
+```
+
+**三个关键结论：**
+
+1. **天花板低于硬件最大值**：SS-CPU0 最凉档（25°C）即 **2745600**，SS-CPU6 为 **2668800**；
+   而硬件 `cpuinfo_max_freq` 是 **3628800 / 4396800**。即 **mi_thermald 从最凉起就压掉一档以上，与温度无关**。
+2. **主要降频在 37°C 之后**：SS-CPU0 的 37→2361600、39→2227200、**41→1670400（一次跨两档）**；
+   41°C 是全表最陡的一跳。
+3. **传感器是合成体感温度**，非 `cpu_therm`：
+
+```
+[VIRTUAL-SENSOR-FORMULA]  algo_type=formula  math=0  polling=2000
+  sensors = VIRTUAL-SENSOR-FORMULA-{FRONT,BACK,LEFT,RIGHT,TOP}   ← 5 个方位传感器
+```
+
+这解释了此前"拿 cpu_therm / zone 温度对不上表"的困惑——驱动限频的是五方位合成值。
+
+`trig`/`clr` 是升温触发/降温清除双阈值（滞后回差），故频率在两点间来回切换而非抖动。
+
+## 3. 其他已读到的段落
+
+| 段落 | 内容 |
+|---|---|
+| `[SS-LMH_CPU6]` | `device=cpu-cluster1`，`trig 25000` / `clr 23000` / `target 0`（即不限制；LMH 走硬件压力路径） |
+| `[TEMP_AWARE]` | `algo_type=simulated`，`path=/sys/class/power_debug/temp_aware`，polling 2000 |
+| `[MONITOR-SPECIAL-CPU-LIMIT]` | `trig 1 / clr 2`，`target 537600+1132800+1`，`reverse 1`（反向：触发时**放松**） |
+| `[MONITOR-BAT]`、`[SIC-BAT]`、`[MONITOR-BCL]`、`[MONITOR-GPU]`、`[MONITOR-NPU]`、`[MONITOR-BACKLIGHT]`、`[MONITOR-WIFI-LIMIT]`、`[MONITOR-MODEM-*]`、`[MONITOR-TORCH-LIMIT]`、`[MONITOR-DDR-MIN-FREQ]`、`[MONITOR-DYNAMIC-TTJ]` 等 | 各类监视器/限制器，共 30 段 |
+
+## 4. QoS 预测模式（`qos_mode=1`）
+
+`thermal-qos-config` 注释给出三种模式：`0=Traditional`、`1=Predict`、`2=Predict table`；本机为 **1（Predict）**。
+`thermal-qos-parameters`（传统）与 `thermal-qos-predict-parameters`（预测）都是
+`温度区间 × 温度趋势 → QoS 等级(0-3)` 的规则表，趋势区间为 `[-6,-4] 快速降温 / [-3,0] 缓慢或稳定 / [1,3] 缓慢升温 / [4,6] 快速升温`，
+按行优先匹配。预测表额外含"预测温度区间"两列。
+
+## 5. `thermal.dump`：mi_thermald 的决策回放
+
+每条形如（截断）：
+
+```
+10-05 01:21:16[SS-CPU0][VIRTUAL-SENSOR-FORMULA 43055] {[cpu0 1555200][sic_output 0][current 2030000]
+  [brigntness 1490][pa_therm1 54662][...][battery 39900][cpu_therm 59687][...][cpu_nolimit_temp 0]}
+```
+
+字段依次为：时间戳、段落名、传感器与合成值、`{` 决策输出（如 `cpu0 1555200`）`}`、以及**当时的全部传感器输入**。
+这使得"策略表 ↔ 实际输出"可以逐点核对，并可直接看出限频是由哪个传感器值驱动的。
+
+## 6. 虚拟体感传感器的公式（已解出）
+
+`VIRTUAL-SENSOR-FORMULA` 由 5 个方位传感器经 `math=0` 合成；每个方位是 **7 个物理传感器的加权和**（权重含负值）：
+
+```
+sensors     pa_therm1  charger_therm  pa_therm2  quiet_therm  wifi_therm  battery  cpu_therm   weight_sum  compensation
+FRONT          -182        -80          80         1082         -360        35       340         1000        1704
+BACK           -115       -138         124          775         -265       209       373         1000         212
+LEFT           -215         -3         516          866         -369       -30        82         1000        3779
+RIGHT          -130        -99          48         1140         -318        30       251         1000        1191
+TOP            -195        -13         350         1065         -356       -74        84         1000        3290
+```
+
+用 `thermal.dump` 的 100 个真实样本反推 `math=0` 的语义，四种假设的误差：
+
+| 假设 | 平均误差 | RMSE |
+|---|---|---|
+| **5 方位取最大** | **+140** | **477 (0.48°C)** |
+| BACK 单方位 | -1174 | 3101 |
+| FRONT 单方位 | -1634 | 1826 |
+| 5 方位平均 | -1668 | 1837 |
+
+→ `math=0` 最可能是**取 5 个方位的最大值**（即最热的那个面）。残余 0.48°C 的 RMSE 可解释为 5 个方位各自 2000ms 轮询的时间不同步。
+样本例：实际 41225，BACK 方位算出 41222（差 0.003°C）。
+
+### 主导传感器是 quiet_therm
+
+按平均传感器值算各方位的加权贡献（占虚拟值比例）：
+
+| 方位 | 主导项 1 | 主导项 2 | 显著负项 |
+|---|---|---|---|
+| FRONT | quiet_therm +113% | cpu_therm +44% | wifi_therm -42% |
+| BACK | quiet_therm +80% | cpu_therm +48% | wifi_therm -30% |
+| LEFT | quiet_therm +90% | pa_therm2 +62% | wifi_therm -42% |
+| RIGHT | quiet_therm +122% | cpu_therm +33% | wifi_therm -38% |
+| TOP | quiet_therm +112% | pa_therm2 +43% | wifi_therm -41% |
+
+**quiet_therm 在全部 5 个方位都是最大正贡献项**（权重 775–1140，超过 weight_sum=1000 本身），
+其余传感器（尤其 `wifi_therm` 恒为显著负项）作为差分修正 → 这是典型的**热阻网络/多传感器融合模型**，
+并非简单平均。设备侧 `quiet_therm = thermal_zone81`。
+
+## 7. 策略表 → 实测 逐点验证（成立）
+
+用 `decrypt.txt` 的 SS 表预测 `thermal.dump` 里的实际输出：
+
+| 虚拟体感温度 | 表预期 cpu0 | dump 实际 cpu0 | 命中 |
+|---|---|---|---|
+| 33996 | 2745600 | 2745600 | ✅ |
+| 36798 | 2745600 | 2745600 | ✅ |
+| 36965 | 2745600 | 2745600 | ✅ |
+| 37105 | 2361600 | 2361600 | ✅ |
+| 38995 | 2361600 | 2361600 | ✅ |
+| 41225 | 1670400 | 1670400 | ✅ |
+| 42197 | 1670400 | 1670400 | ✅ |
+| 43055 | 1555200 | 1555200 | ✅ |
+| 43414 | 1555200 | 1555200 | ✅ |
+
+**9/9 命中**。日常限频的完整因果链由此闭合：
+
+```
+物理传感器(7) → 5 个方位体感温度(加权和) → VIRTUAL-SENSOR-FORMULA(max)
+   → SS-CPU0/6 按 trig 阈值查表(decrypt.txt) → target 频率
+   → cpu_limits → freq_qos_update_request(FREQ_QOS_MAX) → policy{0,6}.scaling_max_freq
+```
+
+## 8. 干预空间（仅记录，未执行）
+
+- **表本体**：`decrypt.txt` 是**运行时解密产物**，源头是 `/odm/etc/thermal-*.conf`（105 个场景文件，单个 3–7 KB）。
+  改 `decrypt.txt` 很可能被下次解密覆盖；改源文件需处理其加密格式。与充电侧不同，**这里没有厂商预留的官方开关**。
+- **天花板**：SS-CPU0/6 最凉档即 2745600 / 2668800，低于硬件 3628800 / 4396800 —— 这是"感觉一直被压着"的根因之一，
+  且与温度无关。
+- **体感模型**：限频目标是**控制握持表面温度**（体感），不是保护芯片（芯片保护由 LMH 硬件压力路径负责，见 `[SS-LMH_CPU6]`）。
+  任何放宽都会直接转化为手感变热，且 41°C 档是全表最陡的一跳。
