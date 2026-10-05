@@ -3,7 +3,7 @@ SERVICE com.miui.powerkeeper/.thermal.ThermalService a031987 pid=16214 user=0
     ======== ThermalService dumping ========
     <<< Current Scenario >>>
     current ScenarioName: 0
-    Element list :
+    Element list : 
     ForegroundGroup : 15
     TopActivity : 97
     Screen : 99
