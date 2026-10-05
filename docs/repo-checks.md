@@ -17,8 +17,9 @@ CI（`.github/workflows/release.yml` 与模板 `ci/release.yml`）在发布前�
 | 3 | `state.txt` 生成语句单键 | WebUI 按行解析，一行多键会让字段恒空 |
 | 4 | 文档链接可解析 | 索引断链 → 接手者找不到现役答案 |
 | 5 | `docs/` 无孤儿文档 | 无人引用的文档等于不存在 |
-| 6 | 无构建产物入库 | 分发源是 GitHub Releases |
-| 7 | CI 模板与 workflow 同步 | 改一处忘另一处 |
+| 6 | 无 emoji | 统一用文字表达，不依赖字体支持 |
+| 7 | 无构建产物入库 | 分发源是 GitHub Releases |
+| 8 | CI 模板与 workflow 同步 | 改一处忘另一处 |
 
 ## 第 1 项为什么重要
 

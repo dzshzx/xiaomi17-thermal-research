@@ -123,11 +123,11 @@ workflow 推送至 `.github/workflows/release.yml`。
 
 | 场景 | 结果 |
 |---|---|
-| `workflow_dispatch`（指定 v2.0.1） | 全 12 步 success ✓ |
-| tag 推送（`event=push`） | 版本解析 `标签: v2.0.1  module.prop: 2.0.1`，全步 success ✓ |
-| 幂等更新（Release 已存在） | 上传资产 `--clobber` + 更新说明 + `--latest` ✓ |
-| 草稿态 Release | `--draft=false` 转为正式 ✓ |
-| 构建可复现性 | CI 构建产物与本地构建 **sha256 完全一致**（`c6daba3a…`）✓ |
+| `workflow_dispatch`（指定 v2.0.1） | 全 12 步 success 通过 |
+| tag 推送（`event=push`） | 版本解析 `标签: v2.0.1  module.prop: 2.0.1`，全步 success 通过 |
+| 幂等更新（Release 已存在） | 上传资产 `--clobber` + 更新说明 + `--latest` 通过 |
+| 草稿态 Release | `--draft=false` 转为正式 通过 |
+| 构建可复现性 | CI 构建产物与本地构建 **sha256 完全一致**（`c6daba3a…`）通过 |
 
 #### 调试中修掉的两个问题（均为实跑暴露）
 

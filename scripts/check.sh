@@ -114,7 +114,49 @@ else
 fi
 
 # ---------------------------------------------------------------- 6
-section "6. 构建产物未入库"
+# 项目内不使用 emoji：文档与脚本统一用文字表达（表意更稳，且不依赖字体支持）。
+section "6. 无 emoji"
+EMOJI_OUT=$(python3 -c '
+import os, sys, unicodedata
+def is_emoji(ch):
+    cp = ord(ch)
+    if cp in (0xFE0E, 0xFE0F): return True
+    if 0x1F000 <= cp <= 0x1FAFF: return True
+    if 0x2600 <= cp <= 0x27BF: return True
+    if 0x2B00 <= cp <= 0x2BFF: return True
+    if cp in (0x2705, 0x274C, 0x2757, 0x2B50, 0x203C, 0x2049): return True
+    return False
+exts = (".md", ".sh", ".py", ".yml", ".yaml", ".conf", ".prop", ".html", ".txt", ".json", ".awk")
+skip = {".git"}
+bad = []
+for root, dirs, files in os.walk("."):
+    dirs[:] = [d for d in dirs if d not in skip]
+    for fn in files:
+        if not fn.endswith(exts): continue
+        p = os.path.join(root, fn)
+        try:
+            s = open(p, encoding="utf-8").read()
+        except UnicodeDecodeError:
+            continue
+        for i, ch in enumerate(s):
+            if is_emoji(ch):
+                bad.append("%s:%d U+%04X %s" % (p.lstrip("./"), s[:i].count(chr(10)) + 1, ord(ch), unicodedata.name(ch, "?")))
+                break
+if bad:
+    for b in bad:
+        print("      " + b)
+    sys.exit(1)
+sys.exit(0)
+')
+if [ $? -ne 0 ]; then
+  fail "存在 emoji（项目内用文字表达）"
+  printf '%s\n' "$EMOJI_OUT"
+else
+  pass "无 emoji"
+fi
+
+# ---------------------------------------------------------------- 7
+section "7. 构建产物未入库"
 TRACKED=$(git ls-files 2>/dev/null | grep -E '\.(zip|apk)$' || true)
 if [ -n "$TRACKED" ]; then
   fail "仓库跟踪了构建产物（应 gitignore，以 Releases 分发）"
@@ -124,7 +166,7 @@ else
 fi
 
 # ---------------------------------------------------------------- 7
-section "7. CI 模板同步"
+section "8. CI 模板同步"
 if [ -f ci/release.yml ] && [ -f .github/workflows/release.yml ]; then
   if cmp -s ci/release.yml .github/workflows/release.yml; then
     pass "ci/release.yml 与 .github/workflows/ 一致"

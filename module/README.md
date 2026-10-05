@@ -1,6 +1,6 @@
 # 充电温控移除 (Xiaomi 17) — KernelSU 模块 v1.0.0
 
-> ⚠️ **这是历史版本。当前模块在 [`module/v2/`](v2/)，其说明见 [`docs/module-v2.md`](../docs/module-v2.md)。**
+> **这是历史版本。当前模块在 [`module/v2/`](v2/)，其说明见 [`docs/module-v2.md`](../docs/module-v2.md)。**
 >
 > v1.0.0 只做一件事：开机置 `wired_thermal_remove=1` + 双软件保险丝。
 > v2.0.0 起在其上增加了运行侧频率曲线、充电侧电流曲线、双簇独立控制、

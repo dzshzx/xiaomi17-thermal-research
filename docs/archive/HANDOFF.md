@@ -99,11 +99,11 @@ mi_thermald：经 thermal cooling device（type=battery，cooling_device34）参
 **分析 C（低风险）**：内核已开 `CONFIG_DYNAMIC_DEBUG_CORE`，可尝试挂 debugfs 开 mca 驱动动态日志（需一次挂载操作，待议）。
 
 ## 9. 更正清单（避免重蹈）
-1. ❌"充电限流与 mi_thermald 完全无关" → 更正：mi_thermald 通过 cooling device（battery）参与投票；"停服务限制不变"的实验**不能**证伪该路径（停止不会清除已写入状态）。
-2. ❌"wired_thermal 前几列是温度阈值(0.01°C)" → 更正：列名见源码注释（输入/充电电流×CP 倍率），非温度。
-3. ❌"debug_ctrl 用 = 格式写入" → 更正：`%s %d` 空格格式；`name=value` 属于 `property` 节点。
-4. ❌"BL 锁定" → 更正：已解锁（orange，见 §1）。
-5. ❌"重启一定恢复" → 仅对开关 A 成立；开关 B（debug_ctrl）**持久化，重启不恢复**。
+1. "充电限流与 mi_thermald 完全无关" → 更正：mi_thermald 通过 cooling device（battery）参与投票；"停服务限制不变"的实验**不能**证伪该路径（停止不会清除已写入状态）。
+2. "wired_thermal 前几列是温度阈值(0.01°C)" → 更正：列名见源码注释（输入/充电电流×CP 倍率），非温度。
+3. "debug_ctrl 用 = 格式写入" → 更正：`%s %d` 空格格式；`name=value` 属于 `property` 节点。
+4. "BL 锁定" → 更正：已解锁（orange，见 §1）。
+5. "重启一定恢复" → 仅对开关 A 成立；开关 B（debug_ctrl）**持久化，重启不恢复**。
 
 ## 10. 状态与文件
 - 当前开关：`wired_thermal_remove=0`、`wireless_thermal_remove=0`、`debug_ctrl` 全 0；`/data/vendor/thermal/config/` 空；`mi_thermald` running；USB 未接（放电中）。

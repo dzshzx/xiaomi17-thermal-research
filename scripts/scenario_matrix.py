@@ -63,7 +63,7 @@ obs1 = [15, 97, 98, 99, 99, 99, 2, 99, 99, 99, 0, 99, 99]
 obs2 = [15, 97, 99, 99, 99, 99, 2, 99, 99, 99, 0, 99, 99]
 for name, e, exp in (("观测A(FG=15,Screen=98)", obs1, 7), ("观测B(FG=15,Screen=99)", obs2, 0)):
     got = traverse(TREE, e)
-    print("  %-26s 复算=%-4s 实测=%-4s %s" % (name, got, exp, "✓" if got == exp else "✗"))
+    print("  %-26s 复算=%-4s 实测=%-4s %s" % (name, got, exp, "OK" if got == exp else "NG"))
 
 # ---- 导出完整对照表 ----
 byid = collections.defaultdict(list)

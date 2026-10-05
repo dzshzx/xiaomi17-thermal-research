@@ -7,7 +7,7 @@
 
 - 投票台账在混淆路径下，**不在** `/sys/kernel/debug`：
   `/dev/<随机>/<随机>/business-votable/<名>/{status,force_active,force_val}`
-  ⚠️ **两段目录名每次开机都随机化**（实测 `ksm_wnuw/ngn_fsjb` → `kziymrmw/nujxhwkc` → `xcdqacew/wdlbracn`），
+  **两段目录名每次开机都随机化**（实测 `ksm_wnuw/ngn_fsjb` → `kziymrmw/nujxhwkc` → `xcdqacew/wdlbracn`），
   必须 glob 动态发现 `/dev/*/*/business-votable/curr_max`；写死路径会让充电限流**静默失效**。
 - **四种选举类型**（反汇编 + 实测双证，全设备 48 个 votable）：
   `Min`×36（初值 INT_MAX，取启用者最小）、`Max`×3（初值 INT_MIN）、`Set_Or`×6、`Set_And`×3；
@@ -71,10 +71,10 @@ curr_max: effective=adapter type=Min v=8400
 
 | votable | 类型 | 启用客户端 | effective |
 |---|---|---|---|
-| `buck_charge_curr` | Min | volt_thermal_limit=3000, jeita=4000 | **3000** ✓ |
-| `smartchg_delta_fv` | Max | smart_chg=20 | 20 ✓ |
-| `quick_chg_disable` | Set_Or | soc_limit=0 | **0** ✓ |
-| `chg_enable` | Set_And | jeita-hot=1, jeita=1, online=1 | **1** ✓ |
+| `buck_charge_curr` | Min | volt_thermal_limit=3000, jeita=4000 | **3000** 通过 |
+| `smartchg_delta_fv` | Max | smart_chg=20 | 20 通过 |
+| `quick_chg_disable` | Set_Or | soc_limit=0 | **0** 通过 |
+| `chg_enable` | Set_And | jeita-hot=1, jeita=1, online=1 | **1** 通过 |
 
 `chg_enable` 里 `soc_limit` 是 `en=0 v=1` —— 被排除，否则 AND 结果不同。这条同时验证了 en=0 排除。
 

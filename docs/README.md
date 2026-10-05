@@ -17,23 +17,23 @@
 
 | 文档 | 状态 | 一句话结论 |
 |---|---|---|
-| [charging-thermal.md](charging-thermal.md) | ✅ 已结案 | 充电限流是多层温控；`wired_thermal_remove=1` 撤销全部 10 路投票 |
-| [charging-voter.md](charging-voter.md) | ✅ 已结案 | 投票聚合四种选举类型；`wired_thermal` 10 列 = 10 个 votable；**路径每次开机随机化** |
-| [daily-thermal.md](daily-thermal.md) | ✅ 已结案 | 不存在固定上限；`min(FREQ_QOS_MAX)` 多持有者模型 |
-| [source-analysis.md](source-analysis.md) | ✅ 已结案 | 开源边界；freq_qos 结构与冷却设备映射公式 |
-| [mithermald-analysis.md](mithermald-analysis.md) | ✅ 已结案 | 趋势算法、QoS 决策链、`qos_level` 语义 = 限流强度 |
-| [qos-consumer.md](qos-consumer.md) | ✅ 已结案 | 值被 4 个模块消费；等级恒 0 的根因是 phase1 依赖缺失节点 |
-| [scenario-switching.md](scenario-switching.md) | ✅ 已结案 | 自动场景切换正常（此前判断有误）；通道是 `sconfig` |
-| [scenario-ids.md](scenario-ids.md) | ⚠️ 部分未解 | id 空间与哨兵值已解；`TopActivity` 等取值域未穷尽 |
-| [scenario-matrix.md](scenario-matrix.md) | ✅ 已结案 | 179 条决策空间全表；31 个 id 永不生效 |
-| [thermal-verify.md](thermal-verify.md) | ✅ 已结案 | 全热控面 99.86% 吻合；`clr` 是迟滞阈值 |
-| [mca-events.md](mca-events.md) | ✅ 已结案 | mca 事件总线 (block, val) 路由表 |
-| [cloud-control.md](cloud-control.md) | ⚠️ 部分未解 | 云控位与端点已解；`CLOUD_DIRECT_CTRL_MODE` 未解 |
-| [module-v2.md](module-v2.md) | 📦 实现文档 | 模块设计、曲线语义、标定表、重启须重新发现的编号 |
-| [release-flow.md](release-flow.md) | 📦 流程文档 | 发布流程、CI、产物策略 |
-| [repo-checks.md](repo-checks.md) | 📦 流程文档 | 仓库守卫检查项与判据 |
-| [experiments.md](experiments.md) | 📦 方法学 | 实验方法 + A/D/E 三组受控实验 |
-| [archive/](archive/) | 🗄 原文 | 过程文档原文，未改写 |
+| [charging-thermal.md](charging-thermal.md) | 已结案 | 充电限流是多层温控；`wired_thermal_remove=1` 撤销全部 10 路投票 |
+| [charging-voter.md](charging-voter.md) | 已结案 | 投票聚合四种选举类型；`wired_thermal` 10 列 = 10 个 votable；**路径每次开机随机化** |
+| [daily-thermal.md](daily-thermal.md) | 已结案 | 不存在固定上限；`min(FREQ_QOS_MAX)` 多持有者模型 |
+| [source-analysis.md](source-analysis.md) | 已结案 | 开源边界；freq_qos 结构与冷却设备映射公式 |
+| [mithermald-analysis.md](mithermald-analysis.md) | 已结案 | 趋势算法、QoS 决策链、`qos_level` 语义 = 限流强度 |
+| [qos-consumer.md](qos-consumer.md) | 已结案 | 值被 4 个模块消费；等级恒 0 的根因是 phase1 依赖缺失节点 |
+| [scenario-switching.md](scenario-switching.md) | 已结案 | 自动场景切换正常（此前判断有误）；通道是 `sconfig` |
+| [scenario-ids.md](scenario-ids.md) | 部分未解 | id 空间与哨兵值已解；`TopActivity` 等取值域未穷尽 |
+| [scenario-matrix.md](scenario-matrix.md) | 已结案 | 179 条决策空间全表；31 个 id 永不生效 |
+| [thermal-verify.md](thermal-verify.md) | 已结案 | 全热控面 99.86% 吻合；`clr` 是迟滞阈值 |
+| [mca-events.md](mca-events.md) | 已结案 | mca 事件总线 (block, val) 路由表 |
+| [cloud-control.md](cloud-control.md) | 部分未解 | 云控位与端点已解；`CLOUD_DIRECT_CTRL_MODE` 未解 |
+| [module-v2.md](module-v2.md) | 实现文档 | 模块设计、曲线语义、标定表、重启须重新发现的编号 |
+| [release-flow.md](release-flow.md) | 流程文档 | 发布流程、CI、产物策略 |
+| [repo-checks.md](repo-checks.md) | 流程文档 | 仓库守卫检查项与判据 |
+| [experiments.md](experiments.md) | 方法学 | 实验方法 + A/D/E 三组受控实验 |
+| [archive/](archive/) | 原文 | 过程文档原文（仅 emoji 换为文字） |
 
 ---
 

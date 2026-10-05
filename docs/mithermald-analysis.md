@@ -104,7 +104,7 @@ sscanf(buf, "%d,%d,%d,%d", &v1,&v2,&v3,&v4)      // 必须解析出 4 个整数
 → **永远走 fallback**：四个采样点 = 当前 zone0 温度 → 斜率恒为 0、方差 0
 → **趋势恒为 STABLE，置信度 100%**。
 
-> ⚠️ **更正（2026-10-05）**：本段表述不准确。温度趋势机制服务于 **`qos_mode=0`** 的
+> **更正（2026-10-05）**：本段表述不准确。温度趋势机制服务于 **`qos_mode=0`** 的
 > `calculate_qos_level_by_temp_and_trend`；而本机 `qos_mode=1` 实际走的是
 > **`calculate_qos_level_phase1`**，它读 `mi_thermal_qos_alpha_*` 节点、**不使用趋势**。
 > 详见 `qos-consumer.md` 末节《QoS 等级恒为 0 的根因》。

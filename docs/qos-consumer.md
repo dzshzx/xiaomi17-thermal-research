@@ -201,9 +201,9 @@ mi_thermald 写 mi_thermal_qos_level
 **① 被动观测**：`board_temp` 与 `board_sensor_temp` 严格成正比 ÷100
 
 ```
-board_temp=410   board_sensor_temp=41023   → 41023/100 = 410  ✓
-board_temp=407   board_sensor_temp=40761   → 40761/100 = 407  ✓
-board_temp=402   board_sensor_temp=40277   → 40277/100 = 402  ✓
+board_temp=410   board_sensor_temp=41023   → 41023/100 = 410  通过
+board_temp=407   board_sensor_temp=40761   → 40761/100 = 407  通过
+board_temp=402   board_sensor_temp=40277   → 40277/100 = 402  通过
 ```
 
 **② 主动写入**：向 `mi_thermal_qos_level` 写值，`board_temp` 立即跟随
@@ -211,9 +211,9 @@ board_temp=402   board_sensor_temp=40277   → 40277/100 = 402  ✓
 ```
 写前                  board_temp=407
 echo 2500 > mi_thermal_qos_level
-  t+1s                board_temp=25       ← 2500/100 = 25  ✓
+  t+1s                board_temp=25       ← 2500/100 = 25  通过
 echo 0 > mi_thermal_qos_level
-  t+1s                board_temp=0        ← 0/100 = 0      ✓
+  t+1s                board_temp=0        ← 0/100 = 0      通过
 ```
 
 **③ 自恢复**：`board_temp` 随后续 `board_sensor_temp` 写入自动刷新回真实板温

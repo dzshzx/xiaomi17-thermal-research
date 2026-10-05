@@ -121,12 +121,12 @@ setprop sys.po.lab_mode "$lab"
 
 | 位 | 权重 | 是否置位 |
 |---|---|---|
-| bit0 | 1 | ✔ |
-| bit1 | 2 | ✔ |
-| bit4 | 16 | ✔ |
-| bit6 | 64 | ✗ |
-| bit8 | 256 | ✗ |
-| bit10 | 1024 | ✗ |
+| bit0 | 1 | 是 |
+| bit1 | 2 | 是 |
+| bit4 | 16 | 是 |
+| bit6 | 64 | 否 |
+| bit8 | 256 | 否 |
+| bit10 | 1024 | 否 |
 
 → `sys.po.cloud_enabled = 0`、`sys.po.lab_mode = 0`（与实测一致）。
 **即：PerfObserve 这条云控路径在本机是关闭的。**
@@ -278,7 +278,7 @@ PowerKeeper dex 中含完整路径：
 thermal-global-mode      thermal-switch-socket      thermal-perfd-recv-client
 ```
 
-> ⚠️ **更正（2026-10-05）**：下面的"闭环"推断有误——实际切场景走 **`sconfig`**，`foreground_app_name` 仅用于日志，链路**未中断**。见 `scenario-switching.md`。
+> **更正（2026-10-05）**：下面的"闭环"推断有误——实际切场景走 **`sconfig`**，`foreground_app_name` 仅用于日志，链路**未中断**。见 `scenario-switching.md`。
 
 **闭环至此完成：**
 

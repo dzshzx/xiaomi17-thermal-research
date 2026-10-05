@@ -17,8 +17,8 @@
 
 | 状态 | 复算 | 实测 |
 |---|---|---|
-| FG=15, TopAct=97, Screen=98, SF=2, LowTemp=0, 其余 99 | 7 | 7 ✓ |
-| FG=15, TopAct=97, Screen=99, SF=2, LowTemp=0, 其余 99 | 0 | 0 ✓ |
+| FG=15, TopAct=97, Screen=98, SF=2, LowTemp=0, 其余 99 | 7 | 7 通过 |
+| FG=15, TopAct=97, Screen=99, SF=2, LowTemp=0, 其余 99 | 0 | 0 通过 |
 
 ## 2. 完整对照表
 

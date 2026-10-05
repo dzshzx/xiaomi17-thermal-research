@@ -19,12 +19,12 @@
 
 | 对象 | 是否开源 | 说明 |
 |---|---|---|
-| 设备树数值（`wired_thermal`、JEITA 表） | ✅ | `qcom/pudding-charger-common.dtsi`，已逐项核对 150/150 |
-| 内核对框架：thermal core、cooling device、cpufreq 框架 | ✅ 部分 | `drivers/thermal/qcom/*`、`drivers/cpufreq/qcom-cpufreq-*.c` |
-| **充电驱动 `mca_*`（全部 .ko）** | ❌ | `drivers/power/supply/mca` 是**符号链接** → `../../../../../vendor/xiaomi/proprietary/mca/driver/mca`；仓库无 `vendor/`（API 404）。路径字面即 `proprietary` |
-| `include/linux/mca` | ❌ | 同上，指向 `vendor/xiaomi/proprietary/mca/include/mca` |
-| **`mi_thermal_interface`（`thermal_message/cpu_limits` 提供者）** | ❌ | 全树检索 `cpu_limits` / `thermal_message` 无命中；`drivers/xiaomi/` 下 128 个文件也无 thermal 相关 |
-| cpufreq 核心（`drivers/cpufreq/cpufreq.c`） | ❌ | OSS 树只有 `qcom-cpufreq-hw.c` / `qcom-cpufreq-thermal.c` / `qcom-cpufreq-hw-debug.c` |
+| 设备树数值（`wired_thermal`、JEITA 表） | | `qcom/pudding-charger-common.dtsi`，已逐项核对 150/150 |
+| 内核对框架：thermal core、cooling device、cpufreq 框架 | 部分 | `drivers/thermal/qcom/*`、`drivers/cpufreq/qcom-cpufreq-*.c` |
+| **充电驱动 `mca_*`（全部 .ko）** | | `drivers/power/supply/mca` 是**符号链接** → `../../../../../vendor/xiaomi/proprietary/mca/driver/mca`；仓库无 `vendor/`（API 404）。路径字面即 `proprietary` |
+| `include/linux/mca` | | 同上，指向 `vendor/xiaomi/proprietary/mca/include/mca` |
+| **`mi_thermal_interface`（`thermal_message/cpu_limits` 提供者）** | | 全树检索 `cpu_limits` / `thermal_message` 无命中；`drivers/xiaomi/` 下 128 个文件也无 thermal 相关 |
+| cpufreq 核心（`drivers/cpufreq/cpufreq.c`） | | OSS 树只有 `qcom-cpufreq-hw.c` / `qcom-cpufreq-thermal.c` / `qcom-cpufreq-hw-debug.c` |
 
 **结论**：小米 17 **确实开源**（内核 + 设备树），但**充电驱动与小米热接口均为专有二进制**。这解释了为什么 mca 侧只能靠反汇编：
 不是方法选择，而是没有源码。可反证范围 = 设备树 + 内核通用框架；不可反证 = 驱动实现细节。
@@ -65,9 +65,9 @@ qcom,cpufreq-cdev { cpu-cluster0 { qcom,cpus = <&CPU0..&CPU5>; }; cpu-cluster1 {
 
 | 设备 | 实测 state → 频率 | 源码预测 |
 |---|---|---|
-| c8 `cpufreq-cpu0` | 16 → 1670400；20 → 1228800；24 → 787200；27 → 384000 | ✅ 降序表 idx = 27 − asc_idx |
-| c9 `cpufreq-cpu6` | 18 → 1977600；27 → 883200 | ✅ |
-| c30 `cpu-cluster0` | 18 → 1440000；27 → 384000 | ✅ |
+| c8 `cpufreq-cpu0` | 16 → 1670400；20 → 1228800；24 → 787200；27 → 384000 | 降序表 idx = 27 − asc_idx |
+| c9 `cpufreq-cpu6` | 18 → 1977600；27 → 883200 | |
+| c30 `cpu-cluster0` | 18 → 1440000；27 → 384000 | |
 
 （c8/c9 由 `cpu_voltage_cooling.c` 注册、c30/c32 由 `qti_cpufreq_cdev.c` 注册 —— **同一簇有两套独立冷却设备**，
 这正是"只释放其中一套无效"的结构性原因。）
@@ -122,7 +122,7 @@ qcom,cpufreq-cdev { cpu-cluster0 { qcom,cpus = <&CPU0..&CPU5>; }; cpu-cluster1 {
 4. 反向确认：把 Scene 该档位设为不限（或临时停用 scene-daemon），看 `scaling_max_freq` 是否升到
    `cpuinfo_max_freq`（3628800 / 4396800）。
 
-> 注意：Scene 是用户主动安装的调优工具，其档位设置可能是有意为之。本文件只做归因，不建议在未确认意图前改动它。
+> Scene 是用户主动安装的调优工具，其档位设置可能是有意为之。本文件只做归因，不建议在未确认意图前改动它。
 
 ## 5. 修正（2026-10-05 01:20 启动采集之后）
 

@@ -36,6 +36,7 @@ Xiaomi 17（pudding）的温控研究：充电温控 + 日常 CPU/GPU 降频的�
   `scripts/webui_mock_test.py` 做离线验证，但**真机验收不可省略**。
 - 结论若被取代，**追加更正段**而不删原文，同时更新顶部速览。
 - 写 `state.txt` 类状态文件时**每行只放一个 `key=value`**。
+- **项目内不使用 emoji**：文档、脚本、提交信息统一用文字表达。`scripts/check.sh` 会拦。
 
 ## 提交前跑检查
 

@@ -41,7 +41,7 @@
 3. 实验 A：置位后充电在 40.0→45.1°C 全程维持满功率（-7.3→-9.6A），平稳跨过基线崩落点 41.4°C。实验 D/E：重负载下 CP die 是上升最快的约束（63.5→85.0°C / 32 秒）。
 4. **投票聚合机制**：debugfs 台账 `/dev/<随机>/<随机>/business-votable/`，四种选举类型（Min×36 / Max×3 / Set_Or×6 / Set_And×3），`en=0` 完全排除。
    `wired_thermal` 的 10 列 = 10 个同名 votable，不需"选列"。
-   ⚠️ **路径每次开机随机化**，必须动态发现（见 `docs/charging-voter.md`）。
+   **路径每次开机随机化**，必须动态发现（见 `docs/charging-voter.md`）。
 
 ### 日常侧（已完成，机制全解）
 
@@ -73,7 +73,7 @@ README.md                本文件：总览、模块能力、结论摘要
 CHANGELOG.md             模块版本更新日志（面向发布）
 MANIFEST.md              归档清单：文件映射、排除项、环境记录
 docs/
-  README.md              ★ 文档索引：状态标注 + 建议阅读顺序
+  README.md              文档索引：状态标注 + 建议阅读顺序
   charging-thermal.md    充电温控机制、数值表、开关语义、基线曲线
   charging-voter.md      充电侧投票聚合 + wired_thermal 10 列映射
   daily-thermal.md       日常降频：机制、启动采集、多持有者模型
@@ -86,12 +86,12 @@ docs/
   thermal-verify.md      全热控面端到端验证（17 场景 × 1427 样本）
   mca-events.md          mca 事件总线路由表（block/val）
   cloud-control.md       Xiaomi 云控机制：云控位、端点、场景决策表
-  module-v2.md           ★ 模块 v2 设计与实现（含重启后发现的三类编号）
+  module-v2.md           模块 v2 设计与实现（含重启后发现的三类编号）
   release-flow.md        发布流程与 CI
   experiments.md         实验方法学 + A/D/E 三组受控实验汇总
   archive/               过程文档原文（PLAN / HANDOFF / 侦察笔记 / MT 会话）
 module/
-  v2/                    ★ 当前模块源码（守护 run.sh / 调参 ctl.sh / WebUI / 标定表）
+  v2/                    当前模块源码（守护 run.sh / 调参 ctl.sh / WebUI / 标定表）
   *.sh, module.prop …    v1.0.0 源码（历史，功能已由 v2 完全取代）
 experiments/
   expA/ expD/ expE/      各实验的 CSV 采样、日志、投票快照、结果报告

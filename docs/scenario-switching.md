@@ -10,7 +10,7 @@
 完整链路：前台包 → `ForegroundGroupListener` 查 `mForegroundMap`（397 包 → 组号）
 → 13 维状态向量 → `ScenarioTree.traverse` → `writeThermalId()` → `sconfig`。
 
-⚠️ 容易误认的是 `foreground_app_name`：它属 `ThermalLogManager`（混淆类 `Lu/r;`），
+容易误认的是 `foreground_app_name`：它属 `ThermalLogManager`（混淆类 `Lu/r;`），
 **只用于写日志**，不是切换通道。
 
 运行时实证：系统**自行**切至 11（video）时，首段 `[VIDEO-SS-CPU0]` 的 SS 首档
@@ -199,6 +199,6 @@ sconfig=11   p0=1900800   p6=2112000
 |---|---|---|---|---|
 | normal | 0 | 2745600 | 2668800 | 2745600 / — |
 | class0~videochatOrCamera | 7 | 1670400 | 2112000 | — |
-| **video（本次）** | **11** | **1900800** | **2112000** | **1900800 / 2112000** ✓ |
+| **video（本次）** | **11** | **1900800** | **2112000** | **1900800 / 2112000** 通过 |
 
 注：`cap` 取 SS 段 target 最大值（设备最凉时可达到的频率），实际运行值会因温度再降档。
