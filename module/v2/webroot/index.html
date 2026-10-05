@@ -183,13 +183,13 @@ pre{background:#0c0e12;border:1px solid var(--line);border-radius:8px;padding:9p
   <h2>保险丝（最高优先级）</h2>
   <div class="grid2">
     <div><label>电池温度上限 (°C)</label><input id="fuseB" type="number" min="30" max="60" step="0.5" inputmode="decimal" placeholder="48.0"></div>
-    <div><label>CP die 上限 (°C)</label><input id="fuseD" type="number" min="60" max="100" step="1" inputmode="decimal" placeholder="85.0"></div>
+    <div><label>CP die 上限 (°C)</label><input id="fuseD" type="number" min="60" max="125" step="1" inputmode="decimal" placeholder="110.0"></div>
   </div>
   <div class="btns">
     <button id="fuseSave" onclick="saveFuse()">保存保险丝</button>
     <button class="sec" id="fuseRevert" onclick="reload()">还原</button>
   </div>
-  <div class="hint">直接填摄氏度，可带小数（如 <code>48.5</code>）。允许范围：电池 30–60°C，die 60–100°C，且 die 必须高于电池。<br>任一触发即同时撤销运行曲线 + 恢复充电原厂保护；温度回落后自动重新武装。</div>
+  <div class="hint">直接填摄氏度，可带小数（如 <code>48.5</code>）。允许范围：电池 30–60°C，die 60–125°C，且 die 必须高于电池。<br><b>CP die 上限 = 充电泵芯片温度</b>（不是电池、也不是 CPU）。它由充电本身加热，调高它等于允许充电泵更热；厂商自己的 die 上限是 <b>125°C</b>，超过这个值填了也没意义。<br>电池触发的保险丝会同时撤销运行曲线 + GPU 曲线 + 充电回原厂；<b>CP die 触发的只撤销充电</b>（CPU/GPU 曲线保留）。温度回落后自动重新武装。</div>
 </div>
 
 <div id="toast"></div>
@@ -751,7 +751,7 @@ async function saveFuse(){
   const d = parseFloat(document.getElementById('fuseD').value);
   if (!isFinite(b) || !isFinite(d)) { toast('请输入数字，单位 °C（可带小数，如 48.5）'); return; }
   if (b < 30 || b > 60) { toast('电池上限应在 30–60°C，当前填的是 '+b+'°C'); return; }
-  if (d < 60 || d > 100) { toast('CP die 上限应在 60–100°C，当前填的是 '+d+'°C'); return; }
+  if (d < 60 || d > 125) { toast('CP die 上限应在 60–125°C（厂商上限 125°C），当前填的是 '+d+'°C'); return; }
   if (d <= b) { toast('die 上限（'+d+'°C）必须高于电池上限（'+b+'°C）'); return; }
   try {
     await run(CTLQ + ' fuse ' + Math.round(b*10) + ' ' + Math.round(d*10));
