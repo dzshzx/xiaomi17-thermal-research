@@ -2,6 +2,25 @@
 
 第 1 项收口：把"表→实测"的验证从 CPU 扩展到**整个热控面**（GPU/NPU/亮度/DDR/modem/wifi/电池…）。
 
+## 当前结论速览
+
+本文含多层追加内容，请以本速览为准。
+
+- **方法**：采集 17 个场景的策略表 + 1.1MB `thermal.dump`（mi_thermald 实时决策日志），
+  离线比对"表 → 实际输出"。
+- **结果**：排除 `reverse` 段后 1427 个样本，**无状态查表 96.99%**；
+  对 `MONITOR-WIRELESS` 加入迟滞后达 **99.86%**。GPU 链路 98.4~100%。
+- **`clr` 是迟滞阈值**（trig 升档门槛 / clr 跌回门槛）。
+  `MONITOR-WIRELESS` 的 trig 极密（38500 起），无状态时 51.9%，加迟滞后 95.1%。
+- **`algo_type` 决定 target 语义**：`ss` → 频率；`monitor` → 冷却设备档位；
+  另有 `sic`（PID）、`Virtual`/`formula`（虚拟传感器）、`simulated`（读 sysfs）。
+- **`reverse 1` 段不是机制缺口**：4 个段阈值 95°C 在正常范围不可达，
+  设备停在非零默认值（DDR 恒 547000）。此前 0% 是把"未施加"当 0 比较所致。
+- **SIC 段的分段模型**：输出 = `target[idx]`，但**回落阈值用 `trig` 而非 `clr`** → 99.60%
+  （用 clr 只有 91.3%）。即 `ss`/`monitor` 用 clr、`sic` 用 trig。
+
+---
+
 ## 1. 方法
 
 1. **采集 17 个场景的完整策略表**（`sconfig` 逐个切换，脚本 `scripts/capture_scenes.sh`）

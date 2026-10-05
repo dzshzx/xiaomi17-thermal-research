@@ -3,6 +3,27 @@
 > 目标：在充电模块之外，找出"日常使用中 CPU/GPU 被压频"的可控杠杆。
 > 方法：只读侦察 + 少量可回滚写值实验（均已还原）。原始笔记见 `archive/daily_thermal_recon.md`。
 
+## 当前结论速览
+
+**本文由六段依次追加**组成（编号各自从 1 开始），是研究过程的完整记录。
+当前结论：
+
+1. **不存在隐藏的固定上限**，所谓「2112 源头」是移动靶。
+   `scaling_max_freq = min(所有 FREQ_QOS_MAX 请求)`，持有者**至少四类**：
+   `mi_thermald`（主动、最活跃）/ `PERFLOCKSD` / 冷却设备驱动（空闲时不参与）/ Scene `@cpu_freqs_max`（天花板，较凉时才 binding）。
+   这解释了"写高无效""释放冷却设备无效""数值漂移"等全部困惑观测。
+2. **策略本体是明文**：`/data/vendor/thermal/decrypt.txt` 是当前场景的解密策略表，
+   源头是加密的 `/odm/etc/thermal-*.conf`。
+3. **性能台阶主要来自「场景」而非温度**：normal 下 p0 天花板 2745600、navigation 1900800、
+   class0 1670400。场景由 `sconfig` 控制，写入 1 秒内生效；126 个索引中仅 22 个有效。
+4. 早期把 2112000 归因于 Scene 档位配置，**启动采集不支持该判断为主因**
+   （该窗口内 `scene-daemon` 出现 0 次）——见文末 §5 的模型修正。
+
+**未结案**：一个未命名的周期性写入者（kworker 上下文，单请求在 policy max/min 间交替）；
+`PERFLOCKSD` 与本模块的 min 竞争（只会更保守，不影响安全性）。
+
+---
+
 ## 1. 机制（已确认）
 
 - 日常 CPU 限频由 **mi_thermald** 管理，通道是 `/sys/class/thermal/thermal_message/cpu_limits`（写入格式 `cpuN <freq>`）。

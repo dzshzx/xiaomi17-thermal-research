@@ -2,6 +2,26 @@
 
 本文修正此前一个**错误结论**，并给出经运行时验证的完整链路。
 
+## 当前结论速览
+
+**自动场景切换正常工作**——此前"本机不可用 / 链路中断"的结论**是错的**，
+根因是错把 `foreground_app_name` 当成切换通道（它属 `ThermalLogManager`，仅用于**写日志**）。
+
+实际通道是 **`sconfig`**（PowerKeeper `SwitchProcessor.writeThermalId()` 写入）。
+完整链路：前台包 → `ForegroundGroupListener` 查 `mForegroundMap`（397 包 → 组号）
+→ 13 维状态向量 → `ScenarioTree.traverse` → `writeThermalId()` → `sconfig`
+→ mi_thermald 解密对应 conf 覆盖 `decrypt.txt`。
+
+最强证据：03:25 系统**自行**切至 11（video），首段 `[VIDEO-SS-CPU0]` 的
+SS 首档 1900800 / 2112000 与实测 p0/p6 **逐位吻合**。
+
+`define` 语义（反编译 + 运行时双重确认）：**0 = 通配符**、98 = 要求激活、
+99 = 要求空闲、97 = 未知/不适用；两者都命中时取 **id 较大**者。
+
+> ⚠️ 此前记的"99 = 通配、98 = 需激活"是错的，本段已更正。
+
+---
+
 ## 0. 更正：自动场景切换**并未中断**
 
 此前（`daily-thermal.md` 与 `cloud-control.md`）记有：

@@ -6,6 +6,11 @@
 
 | 仓库路径 | 来源 | 说明 |
 |---|---|---|
+| `docs/README.md` | 新写 | **文档索引**：状态标注（已结案/部分未解）、建议阅读顺序、专题速查 |
+| `data/README.md` | 新写 | 数据目录索引：各子目录内容与对应文档 |
+| `experiments/README.md` | 新写 | 三组受控实验索引与安全性提示 |
+| `data/boot-verify/` | 开机捕获脚本产出 | 两次重启验证的采样日志与结论 README（含发现的两个重启相关缺陷） |
+| `module/v2/` | `ksu_module` 的后续版 | **当前模块源码**（守护 / 调参 / WebUI / 标定表）；`module/` 顶层为 v1.0.0 历史源码 |
 | `docs/archive/` | `PLAN.md` `HANDOFF.md` `C1_recon_20261004.md` `daily_thermal_recon.md` `mt_session.md` | 过程文档原文，未改写 |
 | `module/*` | `ksu_module/` | 模块 v1.0.0 源码（与装机副本逐字节一致） |
 | `experiments/expA/` | `expA/` | CSV 采样、日志、votable 快照、实验 A 报告 |
@@ -43,6 +48,8 @@
 | `mod/`（2.3 MB） | 第三方 MIUI 温控模块（含其混淆二进制与 `pkg.zip`），非本项目产物，仅在 `docs/archive/` 的清单中被提及 |
 | `container_fingerdraw.apk` | 与温控研究无关的测试 APK |
 | `fq_boot_capture.enable` | 0 字节的一次性触发文件，属运行时状态而非资料 |
+| `module/release/`（模块 zip） | **构建产物，以 [GitHub Releases](../../releases) 为唯一分发源**；本地仅作临时输出，已 gitignore |
+| `module/dist/`、`module/build/` | 已删除：前者是同类的构建产物，后者是被 `scripts/build_module_zip.py` 取代的旧打包脚本 |
 
 ## 环境记录
 

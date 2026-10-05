@@ -1,0 +1,33 @@
+# 数据目录说明
+
+原始样本、配置快照与验证证据。**按主题分目录**；根目录下的散落文件是早期采集产物。
+
+## 子目录
+
+| 目录 | 内容 | 对应文档 |
+|---|---|---|
+| `boot-verify/` | **开机自启验证证据**（两次重启的采样日志 + 结论 README） | `docs/module-v2.md` |
+| `boot/` | 2026-10-05 01:20 重启的启动采集：freq_qos 事件、p0/p6 采样、冷却设备映射 | `docs/daily-thermal.md` |
+| `calibration/` | 冷却设备 state↔频率 权威标定原始输出；`force_val` 标定记录 | `docs/module-v2.md` |
+| `charge-votable/` | 48 个 votable 的客户端 (en, v) 与 effective 快照 | `docs/charging-voter.md` |
+| `cloud-control/` | PowerKeeper 场景决策表、云控子模块清单、`po_helper.sh`、sqlite 副本、ThermalService dump、397 条组映射 | `docs/cloud-control.md` |
+| `disassembly/` | mi_thermald 符号表与分析副本 | `docs/mithermald-analysis.md` |
+| `scenario-table/` | 179 条场景的 id/名称/define 向量/人类可读约束（离线复算） | `docs/scenario-matrix.md` |
+| `thermal-config/` | `decrypt.txt` 样本、QoS 参数、已解密的场景映射表、单场景样例、126 索引实测遍历表 | `docs/daily-thermal.md` |
+
+## 根目录散落文件
+
+| 文件 | 说明 |
+|---|---|
+| `charge_trace.csv` | 充电过程采样（实验期间的连续记录） |
+| `votable_status_idle_*.txt` | 空闲时的投票台账快照 |
+| `perf_2221.log` | 用于定位「2112 约束」的 freq_qos 监视日志 |
+| `hotwatch.log` `hold_study.log` | 温度/限流保持行为观察 |
+| `load_test.out` `lt.out` `dry*.out` | 负载实验输出（含少量为空/失败的，保留以存真） |
+| `scene_log.txt` | 场景切换日志 |
+
+## 约定
+
+- **保留原始输出**，包括为空或失败的样本——它们是"当时确实如此"的证据。
+- 新增数据请放对应主题子目录，并在上表登记。
+- 大体积样本（如 1.1MB 的 `thermal.dump`）优先保留**分析结论**而非原文；原文若必要则单独说明。

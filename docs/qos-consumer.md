@@ -7,6 +7,29 @@
 问题：`mi_thermal_qos_level` 由 mi_thermald 写入，但**谁读它**？此前（`mithermald-analysis.md` §7）
 把它列为未解，因为开源内核无引用、也没有进程持有该节点。
 
+## 当前结论速览
+
+本文由**三段依次追加**组成，编号各自从 1 开始，请以本速览为准：
+
+1. **QoS 值确实有消费者**（第一段的"广播但无订阅者"**是错的**）。
+   事件 `(block=6, val=62)` 被 4 个 mca 模块的 `*_thermal_notifier_*` 处理器接收，
+   载荷被当作**温度**：`mca_smart_charge` `/100` → `board_temp`（0.1°C）、
+   `mca_connector_antiburn` `/1000`、`mca_strategy_buckchg` `/100`、`mca_strategy_fg_comp` `/100`。
+   实测：写 `mi_thermal_qos_level` = 2500 → `smart_charge/board_temp` 立即 = 25。
+   错因：用 `cmp wX, #0x3e` 搜索，而实际指令是 64 位 `cmp x1, #0x3e`，漏掉了全部 4 个处理器。
+
+2. **但 `qos_level` 恒为 0**——计算环节坏了：本机 `qos_mode=1` 走
+   `calculate_qos_level_phase1`，它需读 `mi_thermal_qos_alpha_enable` / `mi_thermal_qos_alpha_value`
+   两个节点，而它们在 `mi_thermal_interface.ko` 中**根本不存在**（"alpha" 出现 0 次）
+   → open 失败 → 返回 0。
+   副作用：4 个充电模块的板温字段被周期性置 0，直到 `board_sensor_temp` 写入刷新。
+
+3. **结论**：计算坏了，但广播与消费都是好的。日常限频的实际作用者仍是 SS 表，与 QoS 无关。
+
+> 下行正文含三段完整推理与实测，另有 `cmp w/x` 的方法学教训。
+
+---
+
 ## 1. 结论：值被广播到 mca 事件总线，但未找到功能消费者
 
 链路已确定：

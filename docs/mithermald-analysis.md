@@ -3,6 +3,24 @@
 对象：`/system/vendor/bin/mi_thermald`（860232 字节，AArch64 PIE，**已 strip**）。
 本次首次拿到**函数级符号**，并解出了趋势/预测与 QoS 决策的完整算法。
 
+## 当前结论速览
+
+- **符号已恢复**：二进制 strip 但含 `.gnu_debugdata`（XZ）→ 227 个函数符号；
+  PIE 的 va == 文件偏移，可直接按符号地址 `objdump`。
+- **趋势算法**：`calculate_temperature_trend` = 四点最小二乘 `(-3y0-y1+y2+3y3)/10`；
+  置信度 = R²×100；阈值 ±200/±1000 mC/s → 5 个类别。
+- **预测输入是系统属性** `vendor.thermal.predict_temp`（`%d,%d,%d,%d`），**本机为空**
+  → 永远 fallback（取 `thermal_zone0` 当前值 ×4）→ 趋势恒 STABLE。
+  ⚠️ 补充更正：趋势机制服务于 `qos_mode=0`；本机 `qos_mode=1` 走
+  `calculate_qos_level_phase1`，**不查趋势**（见 `qos-consumer.md`）。
+- **QoS 决策**：查表 `[temp_min, temp_max, headroom_min, headroom_max, qos_level]`，20B/条。
+- **语义修正**：`qos_level` 是**限流强度**（0=不限、3=最强），与配置文件注释字面相反。
+- **QoS 消费者**：见 `qos-consumer.md`——值确有消费者，但本机等级恒 0。
+
+**未结案**：QoS 决策所用温度源（`.bss` 全局 `0xd0d9c`，另一线程维护）未定位到具体传感器。
+
+---
+
 ## 1. 符号恢复（方法）
 
 二进制无 `.symtab`，但保留了 `.gnu_debugdata`（3016 字节）——这是 **XZ 压缩的迷你调试段**。

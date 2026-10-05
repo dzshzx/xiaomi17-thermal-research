@@ -3,6 +3,19 @@
 > 前提：本文只使用 **官方开源** 的部分。已在 `Xiaomi_Kernel_OpenSource@popsicle-w-oss`（`45705be1`，共 2370 文件）
 > 与 `kernel_devicetree@popsicle-w-oss`（`6674824`）上核对。结论标注了证据等级。
 
+## 当前结论速览
+
+- **开源边界**：内核 + 设备树开源，可反证数值与框架；`drivers/power/supply/mca` 是指向
+  `vendor/xiaomi/proprietary/mca/driver/mca` 的**悬空符号链接**（仓库无 `vendor/`），
+  故 mca_* 与 mi_thermal_interface 仅有二进制 `.ko`，**反汇编是唯一路径**。
+- **freq_qos 结构**：`scaling_max_freq = min(所有 FREQ_QOS_MAX)`；冷却设备映射公式与预测校验成立。
+- **⚠️ §3 的重要修正**：曾把 2112000 归因于 Scene 档位配置，
+  后续启动采集**不支持它作为主因**（见文末 §5）。正确模型是 **min 聚合下的多持有者**（≥4 类），
+  Scene 的 `@cpu_freqs_max` 应理解为**上限天花板**。
+- 结论不变：§1 开源边界、§2 freq_qos 结构性分析。
+
+---
+
 ## 1. 开源边界：能反证什么、不能反证什么
 
 | 对象 | 是否开源 | 说明 |
