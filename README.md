@@ -95,6 +95,8 @@ module/
   *.sh, module.prop …    v1.0.0 源码（历史，功能已由 v2 完全取代）
 experiments/
   expA/ expD/ expE/      各实验的 CSV 采样、日志、投票快照、结果报告
+ci/
+  release.yml            GitHub Actions 自动发布（模板；同内容见 .github/workflows/）
 scripts/                 采集 / 实验 / 监视 / 发布 / 打包脚本
 data/                    原始样本：基线曲线、启动采集、热控配置、场景表、云控数据
   boot-verify/           开机自启验证证据（两次重启，含发现的缺陷）
