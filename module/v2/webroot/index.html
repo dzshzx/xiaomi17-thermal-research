@@ -53,7 +53,7 @@ pre{background:#0c0e12;border:1px solid var(--line);border-radius:8px;padding:9p
 </style>
 </head>
 <body>
-<h1>Xiaomi 17 温控 <small id="ver">v2.0.5+boost</small></h1>
+<h1>Xiaomi 17 温控 <small id="ver">读取中…</small></h1>
 
 <div class="card" id="errbox" style="display:none;border-color:var(--err)">
   <h2 style="color:var(--err)">通信错误</h2>
@@ -458,6 +458,19 @@ async function reload(){
 
 let lastKey = {rt:null, ch:null};
 
+// 版本号从 module.prop 读（唯一来源），不在页面里写死——避免与 module.prop 漂移
+async function loadVersion(){
+  const el = document.getElementById('ver');
+  if (!el) return;
+  try {
+    const out = await run('sh ' + CTL + ' version');
+    const m = /version=(\S+)/.exec(out || '');
+    el.textContent = m && m[1] && m[1] !== 'unknown' ? m[1] : '未知版本';
+  } catch (e) {
+    el.textContent = '版本未知';
+  }
+}
+
 async function refresh(){
   let aliveTxt = '', kv = {}, conf = {}, errs = [];
   try { aliveTxt = (await run(CTLQ + ' alive')).trim(); } catch(e) { errs.push('alive: '+e.message); }
@@ -572,7 +585,7 @@ document.querySelectorAll('input[id]').forEach(el=>{
 });
 document.getElementById('rtWdOn').addEventListener('change', ()=>markCurveDirty('rt'));
 
-(async () => { await loadFreqs(); await refresh(); })();
+(async () => { await loadVersion(); await loadFreqs(); await refresh(); })();
 setInterval(refresh, 5000);
 </script>
 </body>

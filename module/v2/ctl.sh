@@ -27,6 +27,7 @@ usage() {
   echo "  clean                   清理历史版本遗留文件"
   echo "  log [N]                 查看日志尾部"
   echo "  alive                   守护存活检查"
+  echo "  version                 打印模块版本（来自 module.prop）"
   echo "  restart                 重启守护"
 }
 
@@ -155,6 +156,13 @@ case "$cmd" in
   clean)
     out=$(sh "$MODDIR/clean.sh" "$MODDIR" 2>/dev/null)
     if [ -n "$out" ]; then echo "已清理:$out"; else echo "无遗留文件"; fi
+    ;;
+  version)
+    # 版本号只有一个来源：module.prop。WebUI 运行时取，避免写死在页面里漂移。
+    v=$(sed -n 's/^version=//p' "$MODDIR/module.prop" 2>/dev/null | head -1)
+    c=$(sed -n 's/^versionCode=//p' "$MODDIR/module.prop" 2>/dev/null | head -1)
+    echo "version=${v:-unknown}"
+    echo "versionCode=${c:-0}"
     ;;
   alive)
     p=$(find_daemon)

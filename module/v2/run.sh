@@ -380,7 +380,7 @@ trap 'cleanup; rm -rf "$LOCK" 2>/dev/null; echo "[run] exit: restored" >> "$LOG"
 CONF_MT=$(stat -c %Y "$CONF" 2>/dev/null || echo 0)
 state=IDLE
 hold=0; last_reassert=0; miss=0
-RT_ACTIVE=0; RT_DESC="off"; CH_MODE=bypass; TRIP_REASON=""; BOOST_ACTIVE=0; VOTE_WARNED=0
+RT_ACTIVE=0; RT_DESC="off"; CH_MODE=bypass; TRIP_REASON=""; BOOST_ACTIVE=0; BOOST_WARN=""; VOTE_WARNED=0
 
 while :; do
   sleep 2
@@ -434,6 +434,20 @@ while :; do
     BOOST_ACTIVE=1
   elif [ "$BOOST_ACTIVE" = 1 ]; then
     boost_restore; BOOST_ACTIVE=0; log "boost: restored"
+  elif [ "$ENABLE" = 1 ] && [ -e "$BOOSTF" ]; then
+    # BOOST_ENABLE=1 的语义是「保持系统默认（boost 启用）」，但默认值可能被外部工具改掉
+    # 且没有任何一方还原（实测：某性能工具只在 powersave 档写 boost=0，无档位恢复它），
+    # 所以必须主动校核，不能只信任系统默认。读到空值时不动作（避免读失败导致误写）。
+    BVAL=$(cat "$BOOSTF" 2>/dev/null | tr -d ' \r\n')
+    if [ -n "$BVAL" ] && [ "$BVAL" != 1 ]; then
+      boost_restore
+      [ "$BOOST_WARN" != "$BVAL" ] && {
+        log "boost: corrected $BVAL -> 1 (外部改动且无人还原)"
+        BOOST_WARN=$BVAL
+      }
+    else
+      BOOST_WARN=""
+    fi
   fi
 
   # ---- ② 运行侧曲线 ----

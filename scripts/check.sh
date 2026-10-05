@@ -175,6 +175,19 @@ if [ -f ci/release.yml ] && [ -f .github/workflows/release.yml ]; then
   fi
 fi
 
+# ---------------------------------------------------------------- 9
+# WebUI 不得写死版本号：页面里的版本只能运行时从 module.prop 取。
+# 历史上 index.html 停在 "v2.0.5+boost"，而 module.prop 已到 v2.0.7，
+# 面板显示的版本与真实版本不符（正是"看起来正常、信息已错"的一类静默失效）。
+section "9. WebUI 无写死版本号"
+HW=$(grep -nE 'v[0-9]+\.[0-9]+\.[0-9]+' module/v2/webroot/*.html 2>/dev/null || true)
+if [ -n "$HW" ]; then
+  fail "WebUI 写死了版本号（应运行时从 module.prop 取）"
+  printf '%s\n' "$HW" | sed 's/^/       /'
+else
+  pass "WebUI 未写死版本号"
+fi
+
 # ---------------------------------------------------------------- 汇总
 printf '\n'
 if [ "$FAIL" -gt 0 ]; then

@@ -35,7 +35,7 @@ def load(n):
 
 
 out = {k: load(k + '.txt') for k in
-       ('alive', 'status', 'list', 'log', 'freqs', 'freqs6', 'boostfreqs')}
+       ('alive', 'status', 'list', 'log', 'freqs', 'freqs6', 'boostfreqs', 'version')}
 
 # 只做一件事：按真实契约提供 window.ksu
 bridge = """
@@ -46,6 +46,7 @@ bridge = """
     exec: function(cmd, opts, cb){
       let k = 'list';
       if (/ alive\\b/.test(cmd)) k = 'alive';
+      else if (/ version\\b/.test(cmd)) k = 'version';
       else if (/ status\\b/.test(cmd)) k = 'status';
       else if (/ log\\b/.test(cmd)) k = 'log';
       else if (/ boostfreqs/.test(cmd)) k = 'boostfreqs';

@@ -20,6 +20,7 @@ CI（`.github/workflows/release.yml` 与模板 `ci/release.yml`）在发布前�
 | 6 | 无 emoji | 统一用文字表达，不依赖字体支持 |
 | 7 | 无构建产物入库 | 分发源是 GitHub Releases |
 | 8 | CI 模板与 workflow 同步 | 改一处忘另一处 |
+| 9 | WebUI 不得写死版本号 | 页面版本与 `module.prop` 漂移，面板显示的信息已错却看不出来 |
 
 ## 第 1 项为什么重要
 
@@ -40,6 +41,15 @@ CI（`.github/workflows/release.yml` 与模板 `ci/release.yml`）在发布前�
 
 > 模式的字符类必须含下划线（`[A-Za-z0-9_]+`）：实际混淆目录名形如 `ksm_wnuw`，
 > 用 `[a-z]{5,}` 会漏掉它们。
+
+## 第 9 项为什么重要
+
+WebUI 页头曾经写死 `v2.0.5+boost`，而 `module.prop` 已经走到 `v2.0.7` —— **页面还在说自己是 v2.0.5**。
+这类失效不报错、不影响功能，只是持续给出错误信息；开发期版本迭代快时几乎必然发生。
+
+修法是让版本只有一个来源：`module.prop`。WebUI 在初始化时调 `ctl.sh version`（该命令读
+`module.prop` 并输出 `version=` / `versionCode=` 两行），运行时填进页头。检查项则机械拦住回退：
+`module/v2/webroot/*.html` 里出现 `vX.Y.Z` 形态的字面量即失败。
 
 ## 新增检查的判据
 

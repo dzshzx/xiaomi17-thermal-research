@@ -15,6 +15,9 @@
 set -uo pipefail
 
 MODDIR=${MODDIR:-/data/adb/modules/xiaomi17_charge_thermal}
+# MODDIR 可指向测试副本；收尾要拉起的是**真实模块**的守护，两者必须分开，
+# 否则用 MODDIR=副本 跑测试时会把副本守护启动起来，真实守护反而留在 dead。
+REAL_MODDIR=${REAL_MODDIR:-/data/adb/modules/xiaomi17_charge_thermal}
 T=${T:-/data/local/tmp/xtc_selftest}
 KEEP=0
 [ "${1:-}" = "--keep" ] && KEEP=1
@@ -170,6 +173,14 @@ stop_daemon
 sleep 4
 [ "$(cat $BO)" = 1 ] && ok "退出时还原为 1" || bad "退出未还原（=$(cat $BO)）"
 
+# ---------- 5b. BOOST_ENABLE=1 时外部改 boost ----------
+sect "5b. BOOST_ENABLE=1：外部把 boost 置 0 应被校核纠正"
+wconf "300:3187200/4262400" 0 480 1
+start_daemon; sleep 14
+echo 0 > "$BO" 2>/dev/null; sleep 6
+[ "$(cat $BO)" = 1 ] && ok "外部置 0 后被纠正回 1" || bad "未被纠正（=$(cat $BO)）"
+stop_daemon
+
 # ---------- 6. 保险丝 ----------
 sect "6. 保险丝触发 → 撤销曲线"
 wconf "300:3187200/4262400" 0 200 1
@@ -213,10 +224,10 @@ sect "收尾"
 restore; sleep 2
 snap
 if [ "$KEEP" = 0 ]; then rm -rf "$T"; printf '  隔离目录已清\n'; else printf '  保留 %s\n' "$T"; fi
-# 恢复真实守护
-setsid sh "$MODDIR/run.sh" >/dev/null 2>&1 </dev/null &
+# 恢复真实守护（用 REAL_MODDIR，不是可能被覆盖成测试副本的 MODDIR）
+setsid sh "$REAL_MODDIR/run.sh" >/dev/null 2>&1 </dev/null &
 sleep 12
-printf '  真实守护已重启: %s\n' "$(sh "$MODDIR/ctl.sh" alive 2>/dev/null)"
+printf '  真实守护已重启: %s\n' "$(sh "$REAL_MODDIR/ctl.sh" alive 2>/dev/null)"
 
 printf '\n结果: %d 通过, %d 失败\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ] || exit 1
