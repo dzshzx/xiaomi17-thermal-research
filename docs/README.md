@@ -29,6 +29,7 @@
 | [thermal-verify.md](thermal-verify.md) | 已结案 | 全热控面 99.86% 吻合；`clr` 是迟滞阈值 |
 | [mca-events.md](mca-events.md) | 已结案 | mca 事件总线 (block, val) 路由表 |
 | [cloud-control.md](cloud-control.md) | 部分未解 | 云控位与端点已解；`CLOUD_DIRECT_CTRL_MODE` 未解 |
+| [control-map.md](control-map.md) | 索引文档 | **控制方关系图**：CPU 上限/充电电流/保险丝/场景/LMH 谁管什么，含判读口诀 |
 | [charge-highload.md](charge-highload.md) | 待修 | 充电+满载时 CPU 掉到 1.3~1.7GHz：主因是模块 tdie 保险丝连带撤销 CPU 曲线 + re-arm 门槛在充电时不可达 |
 | [lmh-hardware-limit.md](lmh-hardware-limit.md) | 已结案 | LMH 是**硬件功率护栏**（负载/电流驱动，非温度；无法软件关闭）；更正了 Scene 的错误归因 |
 | [scene-coexistence.md](scene-coexistence.md) | 边界文档 | HP 档=动态：档位跟电源状态走（熄屏→powersave），负载下 p6 上限被反复收紧；模块 CPU 侧未参与 |

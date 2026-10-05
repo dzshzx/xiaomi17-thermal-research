@@ -7,7 +7,7 @@
 | 脚本 | 用途 |
 |---|---|
 | `check.sh` | **仓库守卫**：拦写死节点路径 / shell 语法 / state.txt 单键 / 断链 / 版本漂移 / 产物入库 / CI 同步。CI 也跑 |
-| `test_module.sh` | **守护逻辑隔离测试**（23 项）：曲线、GPU 曲线、ctl 参数校验、保险丝、boost（含外部改动校核）、单实例锁、陈旧锁。设备上执行 |
+| `test_module.sh` | **守护逻辑隔离测试**（26 项）：曲线、GPU 曲线、ctl 参数校验、保险丝、boost（含外部改动校核）、单实例锁、陈旧锁。设备上执行 |
 | `webui_mock_test.py` | WebUI 离线验证：注入模拟 KernelSU 桥接 + 真实命令输出（含 version/gpfreqs） |
 | `verify_by_scene.py`、`verify_sic.py`、`analyze_synth.py`、`compare_models.py` | 热控表与实际输出的离线比对 |
 

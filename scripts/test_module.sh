@@ -261,6 +261,29 @@ else
                 || bad "退出后仍被写回 state 8（命中 $g8/5 次）"
 fi
 
+# ---------- 9b. tdie 保险丝只撤充电、保留 CPU 曲线 ----------
+# 由来：tdie 是充电泵温度，由充电加热，与 CPU 无关。旧逻辑跳闸时把 CPU 曲线
+# 一并撤掉 -> CPU 落工厂表（实测 1.3~1.7GHz），使"充电时跑高负载"不可能。
+sect "9b. tdie 跳闸只撤充电（CPU 曲线保留）"
+wconf "300:3187200/4262400" 0 900 1
+# 把 tdie 保险丝压到极低，保证必然触发
+sed -i 's/^TDIE_FUSE=.*/TDIE_FUSE=1/' "$T/data/config.conf" 2>/dev/null
+start_daemon; sleep 16
+TD=$(grep -a '^tdie=' "$T/data/state.txt" 2>/dev/null | cut -d= -f2)
+SRC=$(grep -a '^trip_src=' "$T/data/state.txt" 2>/dev/null | cut -d= -f2)
+if grep -q 'charge only (cpu/gpu curve kept)' "$T/data/engine.log" 2>/dev/null; then
+  ok "tdie 跳闸按「只撤充电」处理"
+else
+  bad "未走 tdie 专用分支"; tail -3 "$T/data/engine.log" | sed 's/^/       /'
+fi
+# CPU 曲线应仍在：nolimit 应为 51000（而非 0）
+if [ "$(cat $NL 2>/dev/null)" = "51000" ]; then
+  ok "CPU 曲线保留（nolimit=51000，未被撤销）"
+else
+  bad "CPU 曲线被误撤（nolimit=$(cat $NL 2>/dev/null)）"
+fi
+stop_daemon
+
 # ---------- 10. ctl.sh 曲线的格式校验 ----------
 # 由来：v2.0.6 引入双簇格式 温度:p0/p6 后，rt-curve 的校验仍只允许 数字/冒号/空格，
 # 于是 WebUI「保存运行曲线」对任何带 / 的曲线都返回 1（页面只显示「退出码 1」）。

@@ -401,7 +401,7 @@ trap 'cleanup; rm -rf "$LOCK" 2>/dev/null; echo "[run] exit: restored" >> "$LOG"
 CONF_MT=$(stat -c %Y "$CONF" 2>/dev/null || echo 0)
 state=IDLE
 hold=0; last_reassert=0; miss=0
-RT_ACTIVE=0; RT_DESC="off"; CH_MODE=bypass; TRIP_REASON=""; BOOST_ACTIVE=0; BOOST_WARN=""; VOTE_WARNED=0
+RT_ACTIVE=0; RT_DESC="off"; CH_MODE=bypass; TRIP_REASON=""; TRIP_SRC=""; BOOST_ACTIVE=0; BOOST_WARN=""; VOTE_WARNED=0
 GPU_ACTIVE=0; GPU_DESC="off"; GPU_LAST=""
 
 while :; do
@@ -430,27 +430,35 @@ while :; do
   calc_body
 
   # ---- ① 保险丝（最高优先级） ----
-  if [ "$ENABLE" = 1 ] && [ "$state" = ARMED ]; then
-    tripped=""
-    if [ -n "$T" ] && [ "$T" -ge "$FUSE_TEMP" ]; then tripped="batt ${T}>=${FUSE_TEMP}"; fi
-    if [ -z "$tripped" ] && [ -n "$CP" ] && [ "$CP" -ge "$TDIE_FUSE" ]; then tripped="tdie ${CP}>=${TDIE_FUSE}"; fi
-    if [ -n "$tripped" ]; then
-      runtime_release; RT_ACTIVE=0; RT_DESC="fuse"
-      # GPU 同步交还：保险丝是"整机退让"，不应留下仍在生效的 GPU 上限
-      if [ "$GPU_ACTIVE" = 1 ] || [ "$GPU_DESC" != "off" ]; then
-        [ -n "$CD_GPU" ] && echo 0 > "$CD_GPU/cur_state" 2>/dev/null
-        GPU_ACTIVE=0; GPU_DESC="off"; GPU_LAST=$GPU_DESC
+  # 两个来源分开处理，语义完全不同：
+  #   batt -> 电池真热了：整机退让（撤 CPU 曲线 + 撤充电曲线）
+  #   tdie -> 充电泵(CP)热了：**只撤充电**。tdie 由充电加热，与 CPU 温度无关；
+  #            连带撤掉 CPU 曲线会把 CPU 从"模块曲线"打回更严的工厂表
+  #            （实测 1.3~1.7GHz），既无助保护 CP，也让"充电时跑高负载"不可能。
+  # 注意：本块在 TRIPPED 期间也要继续评估 —— 否则"先 tdie 触发、随后电池真热"
+  # 这一路径会被漏掉，CPU 曲线将无人收回。
+  if [ "$ENABLE" = 1 ]; then
+    tripped=""; tsrc=""
+    if [ -n "$T" ] && [ "$T" -ge "$FUSE_TEMP" ]; then tripped="batt ${T}>=${FUSE_TEMP}"; tsrc="batt"; fi
+    if [ -z "$tripped" ] && [ -n "$CP" ] && [ "$CP" -ge "$TDIE_FUSE" ]; then tripped="tdie ${CP}>=${TDIE_FUSE}"; tsrc="tdie"; fi
+    if [ "$tsrc" = "batt" ]; then
+      # 电池真热：整机退让（含由 tdie 升级为 batt 的情形）
+      if [ "$TRIP_SRC" != "batt" ]; then
+        runtime_release; RT_ACTIVE=0; RT_DESC="fuse"
+        if [ "$GPU_ACTIVE" = 1 ] || [ "$GPU_DESC" != "off" ]; then
+          [ -n "$CD_GPU" ] && echo 0 > "$CD_GPU/cur_state" 2>/dev/null
+          GPU_ACTIVE=0; GPU_DESC="off"; GPU_LAST=$GPU_DESC
+        fi
+        charge_original
+        state=TRIPPED; hold=0; TRIP_REASON="$tripped"; TRIP_SRC="batt"
+        log "fuse trip: $tripped; runtime curve off, charge restored"
       fi
+    elif [ "$tsrc" = "tdie" ] && [ "$state" != "TRIPPED" ]; then
+      # 充电泵热：只撤充电，CPU/GPU 曲线保留（由体感曲线自己管）
       charge_original
-      state=TRIPPED; hold=0; TRIP_REASON="$tripped"
-      log "fuse trip: $tripped; runtime curve off, charge restored"
+      state=TRIPPED; hold=0; TRIP_REASON="$tripped"; TRIP_SRC="tdie"
+      log "fuse trip: $tripped; charge only (cpu/gpu curve kept)"
     fi
-  fi
-
-  # votable 未就绪时每轮重试发现（debugfs 可能晚于守护启动挂载）
-  if [ -z "$VOTE" ] || [ ! -d "$VOTE" ]; then
-    VOTE=$(find_vote)
-    [ -n "$VOTE" ] && log "votable appeared: $VOTE"
   fi
 
   # ---- ①b boost 开关（独立项，不并入曲线；与保险丝无关——关闭 boost 本身更保守）----
@@ -478,8 +486,15 @@ while :; do
   fi
 
   # ---- ② 运行侧曲线 ----
+  # CPU 曲线是否允许持有：只有「功能关闭」或「batt 触发（电池真热）」才放手。
+  # 充电泵(tdie)过热不影响 CPU 曲线 —— 旧逻辑把曲线绑在 state=ARMED 上，
+  # 于是 tdie 一跳 CPU 就被打回工厂表（实测 1.3~1.7GHz），
+  # 使"充电时跑高负载"完全不可能（2026-10-05 实测确认）。
+  RT_ALLOW=1
+  [ "$ENABLE" = 1 ] || RT_ALLOW=0
+  if [ "$state" = TRIPPED ] && [ "$TRIP_SRC" = "batt" ]; then RT_ALLOW=0; fi
   RT_RESULT=""
-  if [ "$ENABLE" = 1 ] && [ "$RUNTIME_ENABLE" = 1 ] && [ "$state" = ARMED ]; then
+  if [ "$ENABLE" = 1 ] && [ "$RUNTIME_ENABLE" = 1 ] && [ "$RT_ALLOW" = 1 ]; then
     # 过热交还原厂优先：cpu_nolimit_temp 是全局节点，交还必然同时影响两簇
     if [ "$RUNTIME_WITHDRAW" -gt 0 ] && [ "$BODY" -ge "$RUNTIME_WITHDRAW" ]; then
       if [ "$RT_ACTIVE" = 1 ]; then
@@ -574,6 +589,7 @@ while :; do
     echo "rt_enable=$RUNTIME_ENABLE"
     echo "rt_active=$RT_ACTIVE"
     echo "rt_desc=${RT_DESC:-off}"
+    echo "trip_src=${TRIP_SRC:-}"
     echo "nolimit=$(cat "$NLIMIT" 2>/dev/null)"
     echo "cdev0=$(cat "$CD_L0/cur_state" 2>/dev/null)"
     echo "cdev1=$(cat "$CD_L1/cur_state" 2>/dev/null)"
@@ -618,15 +634,27 @@ while :; do
       fi
     fi
   elif [ "$state" = TRIPPED ]; then
+    # 只等【触发它】的那个条件回落：
+    #   batt 触发 -> 等电池凉（REARM_TEMP）
+    #   tdie 触发 -> 等充电泵凉（TDIE_REARM）
+    # 旧逻辑要求两者同时满足，而充电时电池常驻 44~46°C，
+    # 导致 tdie 早已回落却永远无法 re-arm（实测 CPU 长期卡在 1.3~1.7GHz）。
     cool_ok=0
-    if [ "$REARM_ENABLE" = 1 ] && [ -n "$T" ] && [ "$T" -le "$REARM_TEMP" ]; then
-      if [ -n "$CP" ]; then [ "$CP" -le "$TDIE_REARM" ] && cool_ok=1; else cool_ok=1; fi
+    if [ "$REARM_ENABLE" = 1 ]; then
+      if [ "$TRIP_SRC" = "tdie" ]; then
+        if [ -n "$CP" ] && [ "$CP" -le "$TDIE_REARM" ]; then cool_ok=1; fi
+      else
+        if [ -n "$T" ] && [ "$T" -le "$REARM_TEMP" ]; then
+          if [ -n "$CP" ]; then [ "$CP" -le "$TDIE_REARM" ] && cool_ok=1; else cool_ok=1; fi
+        fi
+      fi
     fi
     if [ "$cool_ok" = 1 ]; then
       hold=$((hold+2))
       if [ $hold -ge "$REARM_HOLD" ]; then
         state=ARMED; hold=0; TRIP_REASON="re-armed"
-        log "re-arm: batt=$T tdie=$CP held ${REARM_HOLD}s"
+        log "re-arm: src=${TRIP_SRC:-batt} batt=$T tdie=$CP held ${REARM_HOLD}s"
+        TRIP_SRC=""
       fi
     else
       hold=0
