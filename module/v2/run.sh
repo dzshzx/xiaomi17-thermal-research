@@ -77,7 +77,8 @@ echo $$ > "$PIDF" 2>/dev/null
 ENABLE=1
 RUNTIME_ENABLE=1
 RUNTIME_TRIGGER=51000                       # cpu_nolimit_temp 放宽值(0.001°C)
-RUNTIME_CURVE="420:3187200 460:2745600 500:2227200 540:1900800 570:0"
+RUNTIME_CURVE="420:3187200/4262400 460:2745600/3859200 500:2227200/3129600 540:1900800/2880000"
+RUNTIME_WITHDRAW=570
 CHARGE_ENABLE=1
 CHARGE_CLAMP=1                              # 1=钳到 adapter 投票值
 CHARGE_CURVE="400:8000 450:5000 480:0"      # 末档 0 表示"回退原厂"
@@ -95,7 +96,8 @@ if [ ! -f "$CONF" ]; then
 ENABLE=1
 RUNTIME_ENABLE=1
 RUNTIME_TRIGGER=51000
-RUNTIME_CURVE=420:3187200 460:2745600 500:2227200 540:1900800 570:0
+RUNTIME_CURVE=420:3187200/4262400 460:2745600/3859200 500:2227200/3129600 540:1900800/2880000
+RUNTIME_WITHDRAW=570
 CHARGE_ENABLE=1
 CHARGE_CLAMP=1
 CHARGE_CURVE=400:8000 450:5000 480:0
@@ -113,7 +115,8 @@ log() { echo "$(date '+%Y-%m-%d %H:%M:%S') [run] $*" >> "$LOG" 2>/dev/null; }
 
 load_conf() {
   ENABLE=1; RUNTIME_ENABLE=1; RUNTIME_TRIGGER=51000
-  RUNTIME_CURVE="420:3187200 460:2745600 500:2227200 540:1900800 570:0"
+  RUNTIME_CURVE="420:3187200/4262400 460:2745600/3859200 500:2227200/3129600 540:1900800/2880000"
+RUNTIME_WITHDRAW=570
   CHARGE_ENABLE=1; CHARGE_CLAMP=1; CHARGE_CURVE="400:8000 450:5000 480:0"
   FUSE_TEMP=480; TDIE_FUSE=850; TDIE_REARM=750
   REARM_ENABLE=1; REARM_TEMP=430; REARM_HOLD=120; REASSERT=1
@@ -128,6 +131,7 @@ load_conf() {
       RUNTIME_ENABLE) RUNTIME_ENABLE=$v ;;
       RUNTIME_TRIGGER) RUNTIME_TRIGGER=$v ;;
       RUNTIME_CURVE) RUNTIME_CURVE=$v ;;
+      RUNTIME_WITHDRAW) RUNTIME_WITHDRAW=$v ;;
       CHARGE_ENABLE) CHARGE_ENABLE=$v ;;
       CHARGE_CLAMP) CHARGE_CLAMP=$v ;;
       CHARGE_CURVE) CHARGE_CURVE=$v ;;
@@ -146,7 +150,7 @@ load_conf() {
   case "$CHARGE_CLAMP" in 0|1) ;; *) CHARGE_CLAMP=1 ;; esac
   case "$REARM_ENABLE" in 0|1) ;; *) REARM_ENABLE=1 ;; esac
   case "$REASSERT" in 0|1) ;; *) REASSERT=1 ;; esac
-  for x in RUNTIME_TRIGGER FUSE_TEMP TDIE_FUSE TDIE_REARM REARM_TEMP REARM_HOLD; do
+  for x in RUNTIME_TRIGGER RUNTIME_WITHDRAW FUSE_TEMP TDIE_FUSE TDIE_REARM REARM_TEMP REARM_HOLD; do
     eval "n=\$$x"; case "$n" in ''|*[!0-9]*) eval "$x=0";; esac
   done
   [ "$FUSE_TEMP" = 0 ] && FUSE_TEMP=480
@@ -155,6 +159,7 @@ load_conf() {
   [ "$REARM_TEMP" = 0 ] && REARM_TEMP=430
   [ "$REARM_HOLD" = 0 ] && REARM_HOLD=120
   [ "$RUNTIME_TRIGGER" = 0 ] && RUNTIME_TRIGGER=51000
+  [ -z "$RUNTIME_WITHDRAW" ] && RUNTIME_WITHDRAW=570
 }
 
 # ============ 节点发现（按 type 解析，编号跨重启不稳定） ============
@@ -235,6 +240,24 @@ curve_lookup() { # $1=温度 $2=曲线
 }
 
 # 目标频率 -> 冷却设备 state（表降序；取第一个 <= target 的索引；target 高于表首则 0）
+# 运行曲线查表：条目 "温度:性能核[/Prime核]"
+#   CURVE_V0 = 性能核上限(Hz)，0 = 该簇不限制
+#   CURVE_V6 = Prime 核上限(Hz)，0 = 该簇不限制，空 = 按与性能核相同的 state 索引跟随
+# 兼容旧格式：单值条目若为 0，视为"过热交还原厂"，不当作"不限制"
+curve_lookup_rt() { # $1=体感温度 $2=曲线
+  _t=$1; CURVE_HIT=0; CURVE_V0=""; CURVE_V6=""
+  for e in $2; do
+    th=${e%%:*}; rest=${e#*:}
+    case "$th" in ''|*[!0-9]*) continue;; esac
+    case "$rest" in */*) v0=${rest%%/*}; v6=${rest#*/} ;; *) v0=$rest; v6="" ;; esac
+    case "$v0" in ''|*[!0-9]*) continue;; esac
+    if [ -n "$v6" ]; then case "$v6" in *[!0-9]*) v6="" ;; esac; fi
+    if [ -z "$v6" ] && [ "$v0" = 0 ]; then continue; fi
+    if [ "$_t" -ge "$th" ]; then CURVE_HIT=1; CURVE_V0=$v0; CURVE_V6=$v6; fi
+  done
+  [ "$CURVE_HIT" = 1 ]
+}
+
 state_of_freq() { # $1=target $2=降序表
   first=${2%% *}
   [ "$1" -ge "$first" ] && { echo 0; return 0; }
@@ -284,7 +307,7 @@ load_conf
 VERSION=$(sed -n 's/^version=//p' "$SELFDIR/module.prop" 2>/dev/null | head -1)
 [ -n "$VERSION" ] || VERSION=unknown
 log "start $VERSION: ENABLE=$ENABLE RT=$RUNTIME_ENABLE/$RUNTIME_TRIGGER CH=$CHARGE_ENABLE/$CHARGE_CLAMP"
-log "  RT_CURVE=$RUNTIME_CURVE"
+log "  RT_CURVE=$RUNTIME_CURVE (withdraw>=$RUNTIME_WITHDRAW)"
 log "  CH_CURVE=$CHARGE_CURVE"
 log "  FUSE=$FUSE_TEMP/$TDIE_FUSE rearm=$REARM_ENABLE/$REARM_TEMP/${REARM_HOLD}s"
 
@@ -353,18 +376,21 @@ while :; do
   # ---- ② 运行侧曲线 ----
   RT_RESULT=""
   if [ "$ENABLE" = 1 ] && [ "$RUNTIME_ENABLE" = 1 ] && [ "$state" = ARMED ]; then
-    if curve_lookup "$BODY" "$RUNTIME_CURVE"; then
-      if [ "$CURVE_VAL" = 0 ]; then
-        if [ "$RT_ACTIVE" = 1 ]; then
-          runtime_release; RT_ACTIVE=0; RT_DESC="withdrawn"
-          log "runtime: withdrawn (body=$BODY)"
-        fi
-      else
-        st=$(state_of_freq "$CURVE_VAL" "$CDEV_F0")
-        st6=$st
-        nolimit_on; set_cpu_state "$st" "$st6"
-        RT_ACTIVE=1; RT_DESC="cap $CURVE_VAL s$st"
-        if [ "$RT_DESC" != "$RT_LAST" ]; then log "runtime: cap ${CURVE_VAL} (body=$BODY state=$st)"; fi
+    # 过热交还原厂优先：cpu_nolimit_temp 是全局节点，交还必然同时影响两簇
+    if [ "$RUNTIME_WITHDRAW" -gt 0 ] && [ "$BODY" -ge "$RUNTIME_WITHDRAW" ]; then
+      if [ "$RT_ACTIVE" = 1 ]; then
+        runtime_release; RT_ACTIVE=0; RT_DESC="withdrawn"
+        log "runtime: withdrawn (body=$BODY >= $RUNTIME_WITHDRAW)"
+      fi
+    elif curve_lookup_rt "$BODY" "$RUNTIME_CURVE"; then
+      if [ "$CURVE_V0" = 0 ]; then st=0; else st=$(state_of_freq "$CURVE_V0" "$CDEV_F0"); fi
+      if [ -z "$CURVE_V6" ]; then st6=$st
+      elif [ "$CURVE_V6" = 0 ]; then st6=0
+      else st6=$(state_of_freq "$CURVE_V6" "$CDEV_F6"); fi
+      nolimit_on; set_cpu_state "$st" "$st6"
+      RT_ACTIVE=1; RT_DESC="p0:${CURVE_V0} p6:${CURVE_V6:-follow}"
+      if [ "$RT_DESC" != "$RT_LAST" ]; then
+        log "runtime: cap p0=${CURVE_V0}(s$st) p6=${CURVE_V6:-follow}(s$st6) body=$BODY"
       fi
     else
       # 未过热：放宽且不设 cap

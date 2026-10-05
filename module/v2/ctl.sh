@@ -21,6 +21,7 @@ usage() {
   echo "  fuse <BATT> [TDIE]      设置保险丝(0.1°C)"
   echo "  enable <0|1>            总开关"
   echo "  freqs                   列出运行曲线可选频率档位(Hz)"
+  echo "  freqs6                 列出 Prime 核可选频率档位(Hz)"
   echo "  boostfreqs              列出 boost 专用频率(Hz)"
   echo "  clean                   清理历史版本遗留文件"
   echo "  log [N]                 查看日志尾部"
@@ -123,6 +124,18 @@ case "$cmd" in
            | tr ' ' '\n' | sort -rn | tr '\n' ' ')
     fi
     for f in $F0; do echo "$f"; done
+    ;;
+  freqs6)
+    # Prime 核（policy6 / cpu-cluster1）可选频率档位，供 WebUI 第二列下拉使用
+    F6=""
+    if [ -f "$MODDIR/freq_table.conf" ]; then
+      F6=$(sed -n 's/^F6=//p' "$MODDIR/freq_table.conf" | head -1)
+    fi
+    if [ -z "$F6" ]; then
+      F6=$(cat /sys/devices/system/cpu/cpufreq/policy6/scaling_boost_frequencies 2>/dev/null)
+      F6="$F6 $(cat /sys/devices/system/cpu/cpufreq/policy6/scaling_available_frequencies 2>/dev/null | tr ' ' '\n' | sort -rn | tr '\n' ' ')"
+    fi
+    for f in $F6; do echo "$f"; done
     ;;
   boostfreqs)
     # 输出 boost 专用频率（每行一个）。这些档位不在 scaling_available_frequencies 中，
