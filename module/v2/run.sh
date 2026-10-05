@@ -22,7 +22,10 @@ WTR=/sys/class/xm_power/charger/charger_thermal/wired_thermal_remove
 BATTT=/sys/class/power_supply/battery/temp
 TDIEF=/sys/class/xm_power/cp_master/tdie
 BOOSTF=/sys/devices/system/cpu/cpufreq/boost
-VOTE=/dev/ksm_wnuw/ngn_fsjb/business-votable/curr_max
+# votable 根目录：debugfs 挂载在 /dev 下，**两段目录名每次开机随机化**
+# （实测 ksm_wnuw/ngn_fsjb → kziymrmw/nujxhwkc），因此必须动态发现，不能写死。
+# 由 find_vote() 在启动时填充，指向 .../business-votable/curr_max
+VOTE=""
 
 # —— 冷却设备标定表从 freq_table.conf 读取（单一来源，WebUI 也用它生成下拉选项）——
 CDEV_F0=""
@@ -191,17 +194,32 @@ find_cdev() {
   done
   return 1
 }
+
+# 定位充电投票台账：<随机>/<随机>/business-votable/curr_max
+# 用 shell glob 而非 find —— 目录名含随机串，glob 更省事也足够。
+# 注意 /dev 下可能同时存在多个 business-votable（不同内核模块各有一套），
+# 用 curr_max 子目录且可读 status 者判定为有效。
+find_vote() {
+  for d in /dev/*/*/business-votable/curr_max; do
+    [ -d "$d" ] || continue
+    [ -r "$d/status" ] || continue
+    echo "$d"; return 0
+  done
+  return 1
+}
 discover() {
   Z_PA1=$(find_zone pa_therm1); Z_CT=$(find_zone charger_therm); Z_PA2=$(find_zone pa_therm2)
   Z_QT=$(find_zone quiet_therm); Z_WT=$(find_zone wifi_therm); Z_BT=$(find_zone battery)
   Z_CU=$(find_zone cpu_therm)
   CD_L0=$(find_cdev cpu-cluster0); CD_L1=$(find_cdev cpu-cluster1)
+  VOTE=$(find_vote)
   RV=0
   for x in "$Z_PA1" "$Z_CT" "$Z_PA2" "$Z_QT" "$Z_WT" "$Z_BT" "$Z_CU"; do
     [ -n "$x" ] || RV=1
   done
   [ -n "$CD_L0" ] || RV=1
-  log "discover: pa1=$Z_PA1 ct=$Z_CT pa2=$Z_PA2 qt=$Z_QT wt=$Z_WT bt=$Z_BT cu=$Z_CU l0=$CD_L0 l1=$CD_L1 missing=$RV"
+  # votable 缺失不算致命（充电侧会退化为放行），但要记录下来便于排查
+  log "discover: pa1=$Z_PA1 ct=$Z_CT pa2=$Z_PA2 qt=$Z_QT wt=$Z_WT bt=$Z_BT cu=$Z_CU l0=$CD_L0 l1=$CD_L1 vote=${VOTE:-MISSING} missing=$RV"
   return $RV
 }
 
@@ -310,7 +328,11 @@ charge_bypass() {   # 放行：撤销全部热控投票 + 清 force
   echo 1 > "$WTR" 2>/dev/null
 }
 charge_limit() {    # $1=目标 mA：force 覆盖选举 + 保持投票撤销
-  [ -e "$VOTE/force_val" ] || return 1
+  # VOTE 缺失时不能静默失败——否则充电侧会退化成"纯放行"而日志看起来正常
+  if [ -z "$VOTE" ] || [ ! -e "$VOTE/force_val" ]; then
+    [ "$VOTE_WARNED" != 1 ] && { log "charge: votable 不可用，限流无法施加（已退化为放行）"; VOTE_WARNED=1; }
+    return 1
+  fi
   echo "$1" > "$VOTE/force_val" 2>/dev/null
   echo 1 > "$VOTE/force_active" 2>/dev/null
   echo 0 > "$WTR" 2>/dev/null
@@ -358,7 +380,7 @@ trap 'cleanup; rm -rf "$LOCK" 2>/dev/null; echo "[run] exit: restored" >> "$LOG"
 CONF_MT=$(stat -c %Y "$CONF" 2>/dev/null || echo 0)
 state=IDLE
 hold=0; last_reassert=0; miss=0
-RT_ACTIVE=0; RT_DESC="off"; CH_MODE=bypass; TRIP_REASON=""; BOOST_ACTIVE=0
+RT_ACTIVE=0; RT_DESC="off"; CH_MODE=bypass; TRIP_REASON=""; BOOST_ACTIVE=0; VOTE_WARNED=0
 
 while :; do
   sleep 2
@@ -396,6 +418,12 @@ while :; do
       state=TRIPPED; hold=0; TRIP_REASON="$tripped"
       log "fuse trip: $tripped; runtime curve off, charge restored"
     fi
+  fi
+
+  # votable 未就绪时每轮重试发现（debugfs 可能晚于守护启动挂载）
+  if [ -z "$VOTE" ] || [ ! -d "$VOTE" ]; then
+    VOTE=$(find_vote)
+    [ -n "$VOTE" ] && log "votable appeared: $VOTE"
   fi
 
   # ---- ①b boost 开关（独立项，不并入曲线；与保险丝无关——关闭 boost 本身更保守）----
