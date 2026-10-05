@@ -165,7 +165,7 @@ else
   pass "无构建产物入库"
 fi
 
-# ---------------------------------------------------------------- 7
+# ---------------------------------------------------------------- 8
 section "8. CI 模板同步"
 if [ -f ci/release.yml ] && [ -f .github/workflows/release.yml ]; then
   if cmp -s ci/release.yml .github/workflows/release.yml; then
