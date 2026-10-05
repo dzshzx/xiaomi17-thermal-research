@@ -99,38 +99,17 @@ cp -a /data/local/tmp/thermal_work/v2/backup_v1/. \
 且发布步骤都幂等（存在则 `upload --clobber` + `edit`），因此谁先执行都不会冲突。
 本地脚本适合无 CI 或需要即时发布时使用。
 
-### 已知限制：需要 `workflow` scope
+### CI 状态：已启用
 
-GitHub 规则：用 OAuth token 创建或更新 `.github/workflows/` 下的文件，
-token 必须具备 `workflow` scope。当前 token scope 为 `repo,gist,read:org`，
-**缺少 `workflow`**，因此推送 workflow 文件会被拒绝：
+2026-10-05 已为 token 添加 `workflow` scope（`gh auth refresh -h github.com -s workflow`），
+workflow 已推送至 `.github/workflows/release.yml`，CI 正常工作。
 
-```
-! [remote rejected] main -> main
-  (refusing to allow an OAuth App to create or update workflow
-   `.github/workflows/release.yml` without `workflow` scope)
-```
+`ci/release.yml` 保留作为模板源，两者内容应保持一致。
 
-为确保 `release.sh` 不受阻（它用 `git add -A`，会连带推送失败），
-workflow 目前以**模板**形式存放于 `ci/release.yml`，未放在 `.github/workflows/` 下。
-
-解决办法（二选一）：
-
-```sh
-# 方式一：为 token 加 scope（需在浏览器完成 device flow 授权）
-gh auth refresh -h github.com -s workflow
-
-# 方式二：在 GitHub 网页端手动创建
-#   仓库 -> Add file -> Create new file
-#   路径填 .github/workflows/release.yml
-#   内容取自 ci/release.yml
-```
-
-授权完成后执行以下命令启用 CI：
-
-```sh
-mkdir -p .github/workflows && cp ci/release.yml .github/workflows/release.yml
-git add .github && git commit -m "ci: 启用 GitHub Actions 自动发布" && git push
-```
-
-启用后 `ci/release.yml` 保留作为模板源，两者内容应保持一致。
+> 历史记录：在此之前 token 只有 `repo,gist,read:org`，推送 workflow 文件会被拒绝：
+> ```
+> ! [remote rejected] main -> main
+>   (refusing to allow an OAuth App to create or update workflow
+>    `.github/workflows/release.yml` without `workflow` scope)
+> ```
+> 那时用模板 + 手动复制的替代方案，避免 `release.sh` 的 `git add -A` 被卡死。
