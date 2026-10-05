@@ -2,6 +2,41 @@
 
 本项目版本号对应 KernelSU 模块版本；每个 release 附可刷入 zip。
 
+## [v2.0.5] — 2026-10-05
+
+查清 Prime 核「多出来」的两档频率来源，并在界面标注。功能行为与 v2.0.4 一致。
+
+### 查明
+此前记录的一个未解项 —— `cpu-cluster1` 冷却设备表有 29 档，比
+`scaling_available_frequencies`（27 档，最大 4396800）多出 `4608000` / `4512000` 两档，
+来源不明。现已确认它们是 **boost 专用频率**：
+
+| | policy0（CPU 0-5，性能核） | policy6（CPU 6-7，Prime 核） |
+|---|---|---|
+| `cpuinfo_max_freq` | 3628800 | **4608000** |
+| `scaling_available_frequencies` | 28 项，最大 3628800 | 27 项，最大 4396800 |
+| `scaling_boost_frequencies` | 空 | **4512000 4608000** |
+| 合计 | 28 档 | **29 档** ← 与冷却设备表一致 |
+
+`/sys/devices/system/cpu/cpufreq/boost` = `1`（启用）。
+
+**实测证实这两档真实可达**（`stats/time_in_state` 累计停留）：
+`4608000 → 5775 jiffies`、`4512000 → 293 jiffies`、`4396800 → 1610 jiffies`。
+
+与 SM8850（骁龙 8 Elite Gen 5）公开规格一致：2× Prime @ 4.6GHz + 6× Performance @ 3.63GHz。
+本机两簇 MIDR 不同（`0x512f0021` / `0x513f0021`），确认为两类核心。
+
+### 新增
+- `ctl.sh boostfreqs`：列出 boost 专用频率。
+- WebUI 状态区对 boost 档加 `boost` 标注（如 `4608MHz^boost^`），
+  避免把 Prime 核的数值误当成错误。
+
+### 文档
+- `docs/module-v2.md` 新增「boost 频率」一节与硬件规格对照表；
+  原「来源未解」的表述已更正。
+- 明确本模块**不做超频**：只解除厂商的*温度*限频，让设备在温度允许时用到
+  硬件标定好的高频档（`cpuinfo_max_freq` 以内），所有写入值均来自驱动自身的频率表。
+
 ## [v2.0.4] — 2026-10-05
 
 曲线编辑器改为**档位点选**，不再让用户手输数值。功能行为与 v2.0.3 一致。

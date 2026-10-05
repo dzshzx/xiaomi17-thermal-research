@@ -135,6 +135,9 @@ const CTLQ = "sh '" + CTL + "'";
 
 // 运行曲线频率档位：由 ctl.sh freqs 从 freq_table.conf 读取（实测标定表）
 let RT_OPTS = [];
+// boost 专用频率（来自 ctl.sh boostfreqs）。这些档位在常规 available 列表里看不到，
+// 但硬件可达，显示时标注出来以免被当成数值错误。
+let BOOST = [];
 // 充电电流档位：常用值。允许出现列表外的值（会把当前配置值动态补入）
 const CH_MA = [0, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000, 12000, 15000, 18400];
 
@@ -235,6 +238,17 @@ function fmtMHz(v){
   const n = parseInt(v,10);
   return isNaN(n) ? '—' : (n/1000).toFixed(0)+'MHz';
 }
+// 频率显示：命中 boost 档时加标注
+function fmtMHzMark(v){
+  const n = parseInt(v,10);
+  if (isNaN(n)) return '—';
+  return BOOST.some(b => b === n) ? (n/1000).toFixed(0)+'MHz<sup>boost</sup>' : (n/1000).toFixed(0)+'MHz';
+}
+function freqLabelMark(hz){
+  const n = parseInt(hz,10);
+  if (n === 0) return '交还原厂（不限制）';
+  return BOOST.some(b => b === n) ? (n/1000).toFixed(1)+' MHz（boost）' : (n/1000).toFixed(1)+' MHz';
+}
 function freqLabel(hz){
   const n = parseInt(hz,10);
   if (n === 0) return '交还原厂（不限制）';
@@ -250,14 +264,14 @@ function makeOpts(which, curVal){
   if (which === 'rt') {
     // 0 是固定语义（交还原厂），作为首个选项，不能被当成"当前值"补入
     list = [{v: '0', label: '交还原厂（不限制）'}]
-             .concat(RT_OPTS.map(v => ({v: String(v), label: freqLabel(v)})));
+             .concat(RT_OPTS.map(v => ({v: String(v), label: freqLabelMark(v)})));
   } else {
     list = CH_MA.map(v => ({v: String(v), label: v === 0 ? '交还原厂（不限制）' : v + ' mA'}));
   }
   // 当前值不在列表里时补进去，避免载入配置时丢档
   if (curVal !== undefined && curVal !== null && !list.some(o => o.v === String(curVal))) {
     list.push(which === 'rt'
-      ? {v: String(curVal), label: freqLabel(curVal) + '（当前值）'}
+      ? {v: String(curVal), label: freqLabelMark(curVal) + '（当前值）'}
       : {v: String(curVal), label: curVal + ' mA（当前值）'});
   }
   return list;
@@ -426,6 +440,12 @@ async function loadFreqs(){
   } catch(e) {
     RT_OPTS = [];
   }
+  try {
+    const out2 = await run(CTLQ + ' boostfreqs');
+    BOOST = out2.split('\n').map(s=>parseInt(s.trim(),10)).filter(n=>isFinite(n) && n>0);
+  } catch(e) {
+    BOOST = [];
+  }
 }
 
 let lastRows = {rt:null, ch:null};
@@ -453,7 +473,7 @@ async function refresh(){
     (kv.rt_active === '1'
       ? '<span class="badge b-on">'+(kv.rt_desc||'生效')+'</span>'
       : '<span class="badge b-off">未生效</span>');
-  document.getElementById('s-freq').textContent = fmtMHz(kv.p0_max)+' / '+fmtMHz(kv.p6_max);
+  document.getElementById('s-freq').innerHTML = fmtMHz(kv.p0_max)+' / '+fmtMHzMark(kv.p6_max);
 
   const chMode = (kv.ch_mode||'').trim();
   document.getElementById('s-ch').innerHTML = chMode === 'bypass'

@@ -21,6 +21,7 @@ usage() {
   echo "  fuse <BATT> [TDIE]      设置保险丝(0.1°C)"
   echo "  enable <0|1>            总开关"
   echo "  freqs                   列出运行曲线可选频率档位(Hz)"
+  echo "  boostfreqs              列出 boost 专用频率(Hz)"
   echo "  clean                   清理历史版本遗留文件"
   echo "  log [N]                 查看日志尾部"
   echo "  alive                   守护存活检查"
@@ -122,6 +123,11 @@ case "$cmd" in
            | tr ' ' '\n' | sort -rn | tr '\n' ' ')
     fi
     for f in $F0; do echo "$f"; done
+    ;;
+  boostfreqs)
+    # 输出 boost 专用频率（每行一个）。这些档位不在 scaling_available_frequencies 中，
+    # 只在 boost 启用时可用；WebUI 用它给显示加标注，避免用户误以为数值出错。
+    cat /sys/devices/system/cpu/cpufreq/policy6/scaling_boost_frequencies 2>/dev/null | tr ' ' '\n' | grep -v '^$'
     ;;
   clean)
     out=$(sh "$MODDIR/clean.sh" "$MODDIR" 2>/dev/null)
