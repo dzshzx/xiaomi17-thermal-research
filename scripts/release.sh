@@ -41,12 +41,13 @@ if git rev-parse "$TAG" >/dev/null 2>&1; then
   echo "ERR: 标签 $TAG 已存在（改 module.prop 版本号或删除旧标签）"; exit 1
 fi
 
-# 4. 同步远端
+# 4. 同步远端：只要求 fast-forward（本地可领先，不可落后或分叉）
 git fetch -q origin main
-if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
-  echo "ERR: 本地 main 与 origin/main 不一致，先 push"; exit 1
+if ! git merge-base --is-ancestor origin/main HEAD; then
+  echo "ERR: 本地 main 落后于 origin/main 或已分叉，先 pull/rebase"; exit 1
 fi
-echo "OK: 与 origin/main 同步"
+AHEAD="$(git rev-list --count origin/main..HEAD)"
+echo "OK: 可快进推送（本地领先 $AHEAD 个提交）"
 
 # 5. 打包
 python3 scripts/build_module_zip.py
