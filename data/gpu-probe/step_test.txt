@@ -1,0 +1,14 @@
+阶梯实验原始输出（单次负载内改上限，避免顺序对照被温度漂移污染）
+命令: 20 路 screencap + 3 路 screenrecord，依次把 type=gpu 冷却设备设为 0 / 8 / 0 / 11
+
+orig c36=11 max=422000000 body=44408
+--- 阶梯: 0 -> 8 -> 0 -> 11 ---
+cap=1200MHz  avg=229MHz  peak=282MHz  busy=76%  c36=0  body=45C
+cap=578MHz   avg=240MHz  peak=342MHz  busy=77%  c36=8  body=45C
+cap=1200MHz  avg=270MHz  peak=342MHz  busy=73%  c36=0  body=46C
+cap=422MHz   avg=202MHz  peak=222MHz  busy=80%  c36=11 body=45C
+restored c36=11 max=422000000
+leftover=0
+
+读法: 45C 体感下同一负载的 gpuclk 需求 <=382MHz，四种上限（1200/578/1200/422）都不 binding。
+对照 A2（20 路同样负载、体感 39.7C、上限放开 1200）峰值与众数都是 826MHz -> 凉爽态负载需求更高。

@@ -1,0 +1,8 @@
+=== gpu_load 开始 2026-10-05 15:40:54 ===
+负载: 合成 8 路 (screencap) + 编码 2 路 (screenrecord)   时长 40s
+kgsl: /sys/class/kgsl/kgsl-3d0
+冷却设备: type=gpu -> /sys/class/thermal/cooling_device36 ；type=kgsl -> /sys/class/thermal/cooling_device34
+上限覆盖: 冷却设备 gpu 8 -> 0（退出自动还原）
+施加上限 = 1200 MHz；场景 sconfig=0；体感=39685
+
+   t  gpuclk  上限  busy%  pwr  cdev  kgsl  bodyC

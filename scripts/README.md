@@ -27,6 +27,7 @@
 | `fq_watch.sh` | freq_qos 事件监视 |
 | `hotwatch.sh`、`hold_study.sh` | 温度/限流保持行为观察 |
 | `chargelog.sh`、`load_cpu.sh` | 充电过程记录、CPU 负载施加 |
+| `gpu_load.sh` | GPU 负载施加与采样（原生 screencap\/screenrecord），含上限对照与 `gpu_clock_stats` 档位证据 |
 
 ## 标定
 

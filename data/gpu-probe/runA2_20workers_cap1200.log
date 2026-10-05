@@ -1,0 +1,33 @@
+=== gpu_load 开始 2026-10-05 15:41:53 ===
+负载: 合成 20 路 (screencap) + 编码 3 路 (screenrecord)   时长 30s
+kgsl: /sys/class/kgsl/kgsl-3d0
+冷却设备: type=gpu -> /sys/class/thermal/cooling_device36 ；type=kgsl -> /sys/class/thermal/cooling_device34
+上限覆盖: 冷却设备 gpu 8 -> 0（退出自动还原）
+施加上限 = 1200 MHz；场景 sconfig=0；体感=41135
+
+   t  gpuclk  上限  busy%  pwr  cdev  kgsl  bodyC
+
+=== 档位使用证据（gpu_clock_stats 起止差，只列增量 > 0） ===
+  state 4  902 MHz  +265078
+  state 5  826 MHz  +9009153
+  state 6  726 MHz  +52122
+  state 7  646 MHz  +121349
+  state 8  578 MHz  +244253
+  state 9  500 MHz  +506142
+  state 10  461 MHz  +874017
+  state 11  422 MHz  +1681929
+  state 12  382 MHz  +3323053
+  state 13  342 MHz  +6230363
+  state 14  282 MHz  +2448213
+  state 15  222 MHz  +533642
+  state 16  191 MHz  +622873
+  state 17  160 MHz  +389422
+
+=== 汇总（CSV: /data/local/tmp/thermal_work/gpu/gpu_load_20261005_154153.csv） ===
+jiffies 总增量 26301609（档位越靠前=频率越高）
+gpuclk 峰值 = 826 MHz（上限 见上 MHz）
+busy 均值 72%，峰值 81%（t=7s）
+gpuclk 众数 = 826 MHz（14/31 采样）
+结束时冷却设备 gpu 档位 = 0；上限 = 1200 MHz
+判读: 峰值明显低于上限 => 上限不是瓶颈；峰值贴住上限 => 该上限正在限频。
+=== 结束 2026-10-05 15:42:31 ===

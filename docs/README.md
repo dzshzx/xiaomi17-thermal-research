@@ -29,6 +29,7 @@
 | [thermal-verify.md](thermal-verify.md) | 已结案 | 全热控面 99.86% 吻合；`clr` 是迟滞阈值 |
 | [mca-events.md](mca-events.md) | 已结案 | mca 事件总线 (block, val) 路由表 |
 | [cloud-control.md](cloud-control.md) | 部分未解 | 云控位与端点已解；`CLOUD_DIRECT_CTRL_MODE` 未解 |
+| [gpu-thermal.md](gpu-thermal.md) | 阶段 2 侦察 | GPU 上限=冷却设备档位；原厂 35C 起压到 826MHz；场景层可钉死 461MHz |
 | [module-v2.md](module-v2.md) | 实现文档 | 模块设计、曲线语义、标定表、重启须重新发现的编号 |
 | [release-flow.md](release-flow.md) | 流程文档 | 发布流程、CI、产物策略 |
 | [repo-checks.md](repo-checks.md) | 流程文档 | 仓库守卫检查项与判据 |
