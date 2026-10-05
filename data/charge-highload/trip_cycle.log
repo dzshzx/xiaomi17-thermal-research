@@ -1,0 +1,25 @@
+2026-10-05 17:18:38 [run] charge: bypass (batt=427)
+2026-10-05 17:20:00 [run] charge: limit 18400mA (batt=432 raw=18400)
+2026-10-05 17:20:19 [run] charge: bypass (batt=428)
+2026-10-05 18:38:03 [run] charge: limit 18400mA (batt=434 raw=18400)
+2026-10-05 18:38:12 [run] fuse trip: tdie 870>=850; runtime curve off, charge restored
+2026-10-05 18:41:16 [run] re-arm: batt=376 tdie=420 held 120s
+2026-10-05 18:41:18 [run] charge: bypass (batt=375)
+2026-10-05 18:42:12 [run] fuse trip: tdie 855>=850; runtime curve off, charge restored
+2026-10-05 18:44:40 [run] re-arm: batt=406 tdie=475 held 120s
+2026-10-05 18:44:42 [run] charge: bypass (batt=406)
+2026-10-05 18:45:08 [run] charge: limit 18400mA (batt=430 raw=18400)
+2026-10-05 18:45:52 [run] charge: limit 6000mA (batt=460 raw=6000)
+2026-10-05 18:46:18 [run] charge: limit 18400mA (batt=456 raw=18400)
+2026-10-05 18:46:47 [run] charge: limit 6000mA (batt=462 raw=6000)
+2026-10-05 18:47:20 [run] charge: limit 18400mA (batt=459 raw=18400)
+2026-10-05 18:47:41 [run] charge: limit 6000mA (batt=463 raw=6000)
+2026-10-05 18:47:44 [run] fuse trip: tdie 855>=850; runtime curve off, charge restored
+2026-10-05 18:54:41 [run] re-arm: batt=412 tdie=430 held 120s
+2026-10-05 18:54:44 [run] charge: bypass (batt=407)
+2026-10-05 18:58:54 [run] charge: limit 18400mA (batt=432 raw=18400)
+2026-10-05 18:58:59 [run] fuse trip: tdie 970>=950; runtime curve off, charge restored
+2026-10-05 19:04:35 [run] re-arm: batt=418 tdie=455 held 120s
+2026-10-05 19:04:38 [run] charge: bypass (batt=418)
+2026-10-05 19:05:50 [run] charge: limit 18400mA (batt=431 raw=18400)
+2026-10-05 19:06:09 [run] fuse trip: tdie 955>=950; runtime curve off, charge restored
