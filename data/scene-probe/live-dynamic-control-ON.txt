@@ -1,0 +1,32 @@
+Scene 动态档位（dynamic_control）打开后的实测快照
+时间 2026-10-05 15:56-15:58（dynamic_control 于 15:56 由 false 变 true）
+
+配置源: CLOUD_PROFILE_VERSION=20260815, CLOUD_PROFILE_BRANCH=normal,
+        scene_profile_source=SOURCE_SCENE_ONLINE
+前台应用: io.github.mangi.eta -> powercfg.xml 里 "*" 映射 "balance"
+
+实测节点值（20 秒内稳定不变）:
+  policy0 scaling_max_freq = 2496000     policy0 scaling_min_freq = 883200
+  policy6 scaling_max_freq = 2880000     policy6 scaling_min_freq = 768000
+  cpu0 walt/hispeed_freq   = 1113600     cpu6 walt/hispeed_freq   = 1267200
+  /proc/sys/walt/sched_boost = 1
+  cpu6/core_ctl min_cpus = 2, max_cpus = 2
+  gpu 冷却设备 cur=13 (342MHz, 原厂在管)  cpu-cluster0/1 冷却设备 cur=0 (模块未施加)
+  cpu_nolimit_temp = 51000 (模块仍在写)
+
+逐条比对 profile.json -> schemes.balance.app + presets.balance_active:
+  @cpu_freqs_max "#2496000" "#2880000"          命中 max
+  @cpu_freqs_min "#883200"  "#768000"           命中 min
+  @hispeed_freq "1113600" "1267200"             命中 hispeed_freq
+  $sched_boost "1"                              命中 sched_boost
+  preset cpu6_on (max_cpus #2 / min_cpus #2)    命中 core_ctl
+  => 5 组独立指标全部命中
+
+不匹配的两项（诚实标注，说明各有其作者）:
+  cpu0 walt/target_loads = "-3 885770:-9 1238173:-15 1595338:-21"（负值格式，
+      与 profile.json 的正值写法不同）
+  policy0 walt up/down_rate_limit_us = 1000 / 0（profile 的 common_app 写 0 / 1000，相反）
+  => 这两项不是按 Scene 配置字面落地的，来源未定。
+
+基线对比（打开之前，15:47）: policy0 min=787200, policy6 min=883200
+  => min 值也发生了变化，而模块从不写 scaling_min_freq。

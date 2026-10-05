@@ -140,12 +140,7 @@ performance 2496000/3648000、fast **2745600/4089600**。
 - 没有实测"Scene 写 `scaling_max_freq` 后模块的 cdev 施加值谁赢" ——
   但内核语义上 `scaling_max_freq` 是 `min(所有 FREQ_QOS_MAX)` 的落点，
   两个作者都会反映在同一个节点上，**必须实测谁最后生效、以及是否抖动**。
-- Scene 的"自动挡"当前**未在写上限**，判据两条：
-  1. `shared_prefs/global.xml` 里 **`dynamic_control=false`**（自动调节总开关关闭）、
-     各 `monitor_*` 也是 `false`；
-  2. 实测 `p0_max=3628800`、`p6_max=4262400`，而 Scene 的 `balance` 档会写
-     2496000/2880000 —— 若在生效就不是这个值。
-  **仍未实测**的是"打开自动挡后与模块的 cdev 施加值谁赢、是否抖动"。
+- ~~未验证：打开自动挡后与模块 cdev 谁赢~~ —— **已实测，见下一节。**
 
 ## 另一层：Scene 的温控配置（与本节是两件事）
 
@@ -153,3 +148,54 @@ performance 2496000/3648000、fast **2745600/4089600**。
 这部分与模块正面冲突且更根本（整表替换 + 写 `cpu_nolimit_temp`）。
 当前**未启用**。取证与细节见 `data/scene-probe/` 与本节历史版本；
 如需并入分工方案，须先决定"温控归谁"。
+
+## 实测：打开动态档位（`dynamic_control`）之后
+
+用户在 15:56 把 Scene 的动态档位打开（`global.xml` 的 `dynamic_control` 由 `false` 变 `true`），
+配置源 `CLOUD_PROFILE_VERSION=20260815` / `branch=normal` / `SOURCE_SCENE_ONLINE`。
+前台为普通应用（非游戏），`powercfg.xml` 里 `"*"` 映射 **`balance`**。实测结果：
+
+### 指纹验证（5 组独立指标全部命中 `balance` 档）
+
+| 节点 | 实测值 | `profile.json` 对应项 |
+|---|---|---|
+| `policy0/scaling_max_freq` | 2496000 | `@cpu_freqs_max "#2496000"`（`schemes.balance.app`） |
+| `policy6/scaling_max_freq` | 2880000 | 同上第二参数 |
+| `policy0/scaling_min_freq` | 883200 | `@cpu_freqs_min "#883200"`（`balance_active`） |
+| `policy6/scaling_min_freq` | 768000 | 同上第二参数 |
+| `cpu0/walt/hispeed_freq` | 1113600 | `@hispeed_freq "1113600"` |
+| `cpu6/walt/hispeed_freq` | 1267200 | 同上第二参数 |
+| `/proc/sys/walt/sched_boost` | 1 | `$sched_boost "1"` |
+| `cpu6/core_ctl` min/max | 2 / 2 | `preset cpu6_on` |
+
+20 秒内完全稳定不变。另有旁证：`scaling_min_freq` 基线（打开前）是
+`p0=787200 / p6=883200`，打开后变为 `p0=883200 / p6=768000` ——
+**而模块从不写 `scaling_min_freq`**，所以这两处只能来自 Scene。
+
+**未命中的两项（如实记录）**：`cpu0/walt/target_loads` 实测是负值格式
+（`-3 885770:-9 …`，与配置里的正值写法不同）；
+`policy0` 的 `up/down_rate_limit_us` 实测 `1000/0`，而配置里 `common_app` 写的是 `0/1000`（相反）。
+→ 这两项不按配置文件字面落地，作者未定。
+
+### 与模块的关系：Scene 赢，且模块曲线被完全压制
+
+| 层级 | 本次实测值（体感 46.7°C） |
+|---|---|
+| 原厂 SS 表 | 被模块 `cpu_nolimit_temp=51000` 豁免，**不施加** |
+| 模块运行曲线 | 冷却设备 `cpu-cluster0/1` 均 `cur=0`（46.7°C 未到你配置的首档 48°C） |
+| **Scene `balance` 档** | **`p0=2496000 / p6=2880000`** ← 实际生效值 |
+
+关键结论：Scene 写的是 `scaling_max_freq`，模块写的是冷却设备（经 freq_qos MAX），
+两者叠加取 `min`。而 **Scene 的档位与温度无关、且比模块的曲线更保守**：
+
+- Scene `balance`（app）：p0 2496000 / p6 2880000 = 满频的 69% / 62%
+- 模块（你的配置）：48°C 档就给 3302400 / 4339200，更凉则更宽
+
+也就是说 —— **只要 Scene 停在 `balance` 档，模块的 CPU 曲线就不可能体现出来**
+（Scene 的上限永远更低，`min` 永远取它）。实测数据：`data/scene-probe/live-dynamic-control-ON.txt`。
+
+### GPU：不受影响
+
+`type=gpu` 冷却设备 `cur=13`（342MHz，体感 46.7°C 对应的原厂档），模块没纳 GPU、
+Scene 也没有可用节点（见上文"GPU：为什么这个页面在本机无效"）。
+**GPU 仍然只在原厂温控手里。**
