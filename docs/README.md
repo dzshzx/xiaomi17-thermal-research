@@ -29,6 +29,7 @@
 | [thermal-verify.md](thermal-verify.md) | 已结案 | 全热控面 99.86% 吻合；`clr` 是迟滞阈值 |
 | [mca-events.md](mca-events.md) | 已结案 | mca 事件总线 (block, val) 路由表 |
 | [cloud-control.md](cloud-control.md) | 部分未解 | 云控位与端点已解；`CLOUD_DIRECT_CTRL_MODE` 未解 |
+| [power-limit.md](power-limit.md) | 已结案 | 重载功耗 13.6W→6.3W 是**热饱和**：CPU 由 LMH 限、GPU 由 kgsl 自限，模块已把频率提到工厂 2.6~3 倍 |
 | [cp-thermal-limit.md](cp-thermal-limit.md) | 已结案 | **充电泵 die 温度上限 = 125°C**（DT `die_temp_max`，代码默认同）；模块 `TDIE_FUSE` 上限 1250 |
 | [control-map.md](control-map.md) | 索引文档 | **控制方关系图**：CPU 上限/充电电流/保险丝/场景/LMH 谁管什么，含判读口诀 |
 | [charge-highload.md](charge-highload.md) | 待修 | 充电+满载时 CPU 掉到 1.3~1.7GHz：主因是模块 tdie 保险丝连带撤销 CPU 曲线 + re-arm 门槛在充电时不可达 |

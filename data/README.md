@@ -14,6 +14,7 @@
 | `disassembly/` | mi_thermald 符号表与分析副本 | `docs/mithermald-analysis.md` |
 | `scenario-table/` | 179 条场景的 id/名称/define 向量/人类可读约束（离线复算） | `docs/scenario-matrix.md` |
 | `charge-highload/` | 充电+满载的限频证据（CSV + trip/re-arm 循环日志） | `docs/charge-highload.md` |
+| `power-load/` | 重载功耗实测（powercap/qpt 逐秒采样 + 限频对照） | `docs/power-limit.md` |
 | `lmh/` | **LMH（硬件频率限制器）**当前限值与累计驻留名册 | `docs/lmh-hardware-limit.md` |
 | `gpu-probe/` | GPU 侧阶段 2 证据：上限对照与阶梯实验、写宽后未回写观察 | `docs/gpu-thermal.md` |
 | `thermal-config/` | `decrypt.txt` 样本、QoS 参数、已解密的场景映射表、单场景样例、126 索引实测遍历表 | `docs/daily-thermal.md` |
