@@ -250,7 +250,15 @@ else
   done
   [ "$re" = 1 ] && ok "被外部改回后由守护重写" || bad "未重写（=$(cat "$GPU/cur_state" 2>/dev/null)）"
   stop_daemon; sleep 4
-  [ "$(cat "$GPU/cur_state" 2>/dev/null)" = 0 ] && ok "退出时还原为 0" || bad "退出未还原（=$(cat "$GPU/cur_state" 2>/dev/null)）"
+  # 不能断言 cdev 的具体值：它是【共享节点】，原厂 mi_thermald 会立刻按体感改写它
+  # （实测退出后 4 秒内就被写成 4）。只能断言"模块不再把它写回我们设的 8"。
+  g8=0; i=0
+  while [ $i -lt 5 ]; do
+    [ "$(cat "$GPU/cur_state" 2>/dev/null)" = 8 ] && g8=$((g8+1))
+    sleep 1; i=$((i+1))
+  done
+  [ "$g8" = 0 ] && ok "退出后模块不再施加（5 次采样均未回到 state 8）" \
+                || bad "退出后仍被写回 state 8（命中 $g8/5 次）"
 fi
 
 # ---------- 10. ctl.sh 曲线的格式校验 ----------
