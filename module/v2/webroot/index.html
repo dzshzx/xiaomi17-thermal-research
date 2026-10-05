@@ -104,8 +104,12 @@ pre{background:#0c0e12;border:1px solid var(--line);border-radius:8px;padding:9p
     <button class="sec" id="rtToggle" onclick="toggle('rt')">开 / 关</button>
     <button class="sec" id="rtRevert" onclick="reload()">还原</button>
   </div>
-  <div class="hint">温度低于最低一档时不设上限（交给硬件）。两簇<b>独立可选</b>：
-  性能核 28 档、Prime核 29 档（含 2 个 boost 档，会标注）。<br>
+  <div class="hint"><b>这里设的是频率上限，不是定频。</b>CPU 仍在该值以下自动调频，
+  空闲时照常降到最低档省电（例如上限设 3187.2MHz 时，实测仍会在 787.2MHz ~ 3187.2MHz 之间浮动）。<br>
+  温度低于最低一档时不设上限（交给硬件）。两簇<b>独立可选</b>：
+  性能核 28 档、Prime核 29 档。<br>
+  标注 <b>（boost）</b> 的两档是驱动原生的频率，只是被归类在 boost 频率表里，
+  需系统 boost 开关启用才允许使用（关闭时上限最多到 4396.8MHz）。<br>
   Prime 核选「跟随性能核」时按相同档位索引同步，例如性能核 3187.2MHz ↔ Prime核 4262.4MHz。</div>
 </div>
 
