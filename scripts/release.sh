@@ -56,18 +56,20 @@ ZIP="module/release/xiaomi17_charge_thermal_v${VER}.zip"
 ( cd "$(dirname "$ZIP")" && sha256sum "$(basename "$ZIP")" > "$(basename "$ZIP").sha256" )
 echo "OK: 已打包 $ZIP"
 
-# 6. 提交产物 + 标签
+# 6. 提交产物
 git add -A
 if [ -n "$(git status --porcelain)" ]; then
   git commit -q -m "release: $TAG"
 fi
-git tag -a "$TAG" -m "$TAG"
-echo "OK: 已创建标签 $TAG"
 
 if [ "$DRY_RUN" = 1 ]; then
-  echo "== DRY-RUN: 跳过推送与发布。产物: $ZIP"
+  echo "== DRY-RUN: 跳过标签/推送/发布。产物: $ZIP"
+  git reset -q --hard HEAD   # 演练不留改动
   exit 0
 fi
+
+git tag -a "$TAG" -m "$TAG"
+echo "OK: 已创建标签 $TAG"
 
 git push -q origin main
 git push -q origin "$TAG"
