@@ -21,6 +21,7 @@ SCONF=$TM/sconfig
 WTR=/sys/class/xm_power/charger/charger_thermal/wired_thermal_remove
 BATTT=/sys/class/power_supply/battery/temp
 TDIEF=/sys/class/xm_power/cp_master/tdie
+BOOSTF=/sys/devices/system/cpu/cpufreq/boost
 VOTE=/dev/ksm_wnuw/ngn_fsjb/business-votable/curr_max
 
 # —— 冷却设备标定表从 freq_table.conf 读取（单一来源，WebUI 也用它生成下拉选项）——
@@ -79,6 +80,7 @@ RUNTIME_ENABLE=1
 RUNTIME_TRIGGER=51000                       # cpu_nolimit_temp 放宽值(0.001°C)
 RUNTIME_CURVE="420:3187200/4262400 460:2745600/3859200 500:2227200/3129600 540:1900800/2880000"
 RUNTIME_WITHDRAW=570
+BOOST_ENABLE=1                              # 1=保持系统默认；0=关闭 boost（削掉 Prime 最高两档）
 CHARGE_ENABLE=1
 CHARGE_CLAMP=1                              # 1=钳到 adapter 投票值
 CHARGE_CURVE="400:8000 450:5000 480:0"      # 末档 0 表示"回退原厂"
@@ -98,6 +100,7 @@ RUNTIME_ENABLE=1
 RUNTIME_TRIGGER=51000
 RUNTIME_CURVE=420:3187200/4262400 460:2745600/3859200 500:2227200/3129600 540:1900800/2880000
 RUNTIME_WITHDRAW=570
+BOOST_ENABLE=1
 CHARGE_ENABLE=1
 CHARGE_CLAMP=1
 CHARGE_CURVE=400:8000 450:5000 480:0
@@ -116,7 +119,8 @@ log() { echo "$(date '+%Y-%m-%d %H:%M:%S') [run] $*" >> "$LOG" 2>/dev/null; }
 load_conf() {
   ENABLE=1; RUNTIME_ENABLE=1; RUNTIME_TRIGGER=51000
   RUNTIME_CURVE="420:3187200/4262400 460:2745600/3859200 500:2227200/3129600 540:1900800/2880000"
-RUNTIME_WITHDRAW=570
+  RUNTIME_WITHDRAW=570
+  BOOST_ENABLE=1
   CHARGE_ENABLE=1; CHARGE_CLAMP=1; CHARGE_CURVE="400:8000 450:5000 480:0"
   FUSE_TEMP=480; TDIE_FUSE=850; TDIE_REARM=750
   REARM_ENABLE=1; REARM_TEMP=430; REARM_HOLD=120; REASSERT=1
@@ -132,6 +136,7 @@ RUNTIME_WITHDRAW=570
       RUNTIME_TRIGGER) RUNTIME_TRIGGER=$v ;;
       RUNTIME_CURVE) RUNTIME_CURVE=$v ;;
       RUNTIME_WITHDRAW) RUNTIME_WITHDRAW=$v ;;
+      BOOST_ENABLE) BOOST_ENABLE=$v ;;
       CHARGE_ENABLE) CHARGE_ENABLE=$v ;;
       CHARGE_CLAMP) CHARGE_CLAMP=$v ;;
       CHARGE_CURVE) CHARGE_CURVE=$v ;;
@@ -150,6 +155,7 @@ RUNTIME_WITHDRAW=570
   case "$CHARGE_CLAMP" in 0|1) ;; *) CHARGE_CLAMP=1 ;; esac
   case "$REARM_ENABLE" in 0|1) ;; *) REARM_ENABLE=1 ;; esac
   case "$REASSERT" in 0|1) ;; *) REASSERT=1 ;; esac
+  case "$BOOST_ENABLE" in 0|1) ;; *) BOOST_ENABLE=1 ;; esac
   for x in RUNTIME_TRIGGER RUNTIME_WITHDRAW FUSE_TEMP TDIE_FUSE TDIE_REARM REARM_TEMP REARM_HOLD; do
     eval "n=\$$x"; case "$n" in ''|*[!0-9]*) eval "$x=0";; esac
   done
@@ -275,6 +281,12 @@ set_cpu_state() { # $1=p0 的 state $2=p6 的 state
   [ -n "$CD_L1" ] && echo "$2" > "$CD_L1/cur_state" 2>/dev/null
   return 0
 }
+# boost 开关：独立于温控曲线。关闭它只是削掉 Prime 核最高的两档
+# （4608000/4512000，硬件原生档位，驱动归类在 boost 频率表里），
+# 用来降低单核峰值功耗；代价是 Prime 峰值性能下降约 4.4%。
+boost_apply()    { [ -e "$BOOSTF" ] && echo 0 > "$BOOSTF" 2>/dev/null; }
+boost_restore()  { [ -e "$BOOSTF" ] && echo 1 > "$BOOSTF" 2>/dev/null; }
+
 nolimit_on()  { echo "$RUNTIME_TRIGGER" > "$NLIMIT" 2>/dev/null; }
 nolimit_off() { echo 0 > "$NLIMIT" 2>/dev/null; }
 
@@ -310,6 +322,7 @@ log "start $VERSION: ENABLE=$ENABLE RT=$RUNTIME_ENABLE/$RUNTIME_TRIGGER CH=$CHAR
 log "  RT_CURVE=$RUNTIME_CURVE (withdraw>=$RUNTIME_WITHDRAW)"
 log "  CH_CURVE=$CHARGE_CURVE"
 log "  FUSE=$FUSE_TEMP/$TDIE_FUSE rearm=$REARM_ENABLE/$REARM_TEMP/${REARM_HOLD}s"
+log "  BOOST_ENABLE=$BOOST_ENABLE"
 
 i=0
 while [ ! -e "$WTR" ] && [ $i -lt 90 ]; do sleep 2; i=$((i+1)); done
@@ -326,6 +339,8 @@ cleanup() {
   [ -n "$CD_L1" ] && echo 0 > "$CD_L1/cur_state" 2>/dev/null
   [ -e "$NLIMIT" ] && echo 0 > "$NLIMIT" 2>/dev/null
   [ -e "$VOTE/force_active" ] && echo 0 > "$VOTE/force_active" 2>/dev/null
+  # 退出时还原 boost，不留残留
+  [ -e "$BOOSTF" ] && echo 1 > "$BOOSTF" 2>/dev/null
   return 0
 }
 trap 'cleanup; rm -rf "$LOCK" 2>/dev/null; echo "[run] exit: restored" >> "$LOG" 2>/dev/null; exit 0' EXIT TERM INT HUP
@@ -333,7 +348,7 @@ trap 'cleanup; rm -rf "$LOCK" 2>/dev/null; echo "[run] exit: restored" >> "$LOG"
 CONF_MT=$(stat -c %Y "$CONF" 2>/dev/null || echo 0)
 state=IDLE
 hold=0; last_reassert=0; miss=0
-RT_ACTIVE=0; RT_DESC="off"; CH_MODE=bypass; TRIP_REASON=""
+RT_ACTIVE=0; RT_DESC="off"; CH_MODE=bypass; TRIP_REASON=""; BOOST_ACTIVE=0
 
 while :; do
   sleep 2
@@ -349,7 +364,7 @@ while :; do
   if ! [ -f "$SELFDIR/module.prop" ]; then
     miss=$((miss+1))
     if [ $miss -ge 3 ]; then
-      runtime_release; charge_original
+      runtime_release; charge_original; boost_restore
       log "module dir gone; restored; exit"; exit 0
     fi
   else
@@ -371,6 +386,16 @@ while :; do
       state=TRIPPED; hold=0; TRIP_REASON="$tripped"
       log "fuse trip: $tripped; runtime curve off, charge restored"
     fi
+  fi
+
+  # ---- ①b boost 开关（独立项，不并入曲线；与保险丝无关——关闭 boost 本身更保守）----
+  if [ "$ENABLE" = 1 ] && [ "$BOOST_ENABLE" = 0 ]; then
+    [ "$(cat "$BOOSTF" 2>/dev/null | tr -d ' \r\n')" != 0 ] && {
+      boost_apply; BOOST_ACTIVE=1; log "boost: disabled (Prime 上限降至 4396800)"
+    }
+    BOOST_ACTIVE=1
+  elif [ "$BOOST_ACTIVE" = 1 ]; then
+    boost_restore; BOOST_ACTIVE=0; log "boost: restored"
   fi
 
   # ---- ② 运行侧曲线 ----
@@ -455,6 +480,8 @@ while :; do
     echo "tdie=$CP"
     echo "usb=$(cat /sys/class/power_supply/usb/online 2>/dev/null)"
     echo "ch_effective=$(sed -n 's/.*effective=\(.*\)/\1/p' "$VOTE/status" 2>/dev/null | head -1)"
+    echo "boost_enable=$BOOST_ENABLE"
+    echo "boost=$(cat "$BOOSTF" 2>/dev/null)"
     echo "sconfig=$(cat "$SCONF" 2>/dev/null)"
     echo "trip=$TRIP_REASON"
   } > "$STATEF.tmp" 2>/dev/null && mv "$STATEF.tmp" "$STATEF" 2>/dev/null
@@ -469,6 +496,7 @@ while :; do
     if [ "$ENABLE" != 1 ]; then
       runtime_release; RT_ACTIVE=0; RT_DESC="off"
       charge_original; state=IDLE; CH_MODE=original
+      [ "$BOOST_ACTIVE" = 1 ] && { boost_restore; BOOST_ACTIVE=0; }
       log "disabled"
     elif [ "$REASSERT" = 1 ]; then
       now=$(date +%s)

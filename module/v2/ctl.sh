@@ -22,6 +22,7 @@ usage() {
   echo "  enable <0|1>            总开关"
   echo "  freqs                   列出运行曲线可选频率档位(Hz)"
   echo "  freqs6                 列出 Prime 核可选频率档位(Hz)"
+  echo "  boost-on | boost-off   开关系统 boost（独立省电项）"
   echo "  boostfreqs              列出 boost 专用频率(Hz)"
   echo "  clean                   清理历史版本遗留文件"
   echo "  log [N]                 查看日志尾部"
@@ -136,6 +137,15 @@ case "$cmd" in
       F6="$F6 $(cat /sys/devices/system/cpu/cpufreq/policy6/scaling_available_frequencies 2>/dev/null | tr ' ' '\n' | sort -rn | tr '\n' ' ')"
     fi
     for f in $F6; do echo "$f"; done
+    ;;
+  boost-on)
+    # 保持系统默认（启用 boost）。内核节点重启归零，守护在启动/循环中会重写。
+    set_kv BOOST_ENABLE 1 && echo "OK boost 已启用（保持系统默认）"
+    ;;
+  boost-off)
+    # 关闭 boost：Prime 核最高的两档（4608000/4512000）被拦住，上限降至 4396800。
+    # 这是独立的省电开关，不属于温控曲线。
+    set_kv BOOST_ENABLE 0 && echo "OK boost 已关闭（守护 2 秒内生效）"
     ;;
   boostfreqs)
     # 输出 boost 专用频率（每行一个）。这些档位不在 scaling_available_frequencies 中，

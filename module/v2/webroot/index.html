@@ -53,7 +53,7 @@ pre{background:#0c0e12;border:1px solid var(--line);border-radius:8px;padding:9p
 </style>
 </head>
 <body>
-<h1>Xiaomi 17 温控 <small id="ver">v2.0.5</small></h1>
+<h1>Xiaomi 17 温控 <small id="ver">v2.0.5+boost</small></h1>
 
 <div class="card" id="errbox" style="display:none;border-color:var(--err)">
   <h2 style="color:var(--err)">通信错误</h2>
@@ -111,6 +111,18 @@ pre{background:#0c0e12;border:1px solid var(--line);border-radius:8px;padding:9p
   标注 <b>（boost）</b> 的两档是驱动原生的频率，只是被归类在 boost 频率表里，
   需系统 boost 开关启用才允许使用（关闭时上限最多到 4396.8MHz）。<br>
   Prime 核选「跟随性能核」时按相同档位索引同步，例如性能核 3187.2MHz ↔ Prime核 4262.4MHz。</div>
+</div>
+
+<div class="card">
+  <h2>省电选项（独立开关，不属于温控曲线）</h2>
+  <div class="row"><span class="k">系统 boost</span><span id="boost-state">—</span></div>
+  <div class="btns">
+    <button class="sec" id="boostToggle" onclick="toggleBoost()">开 / 关</button>
+  </div>
+  <div class="hint">关闭 boost 后，Prime 核（CPU 6-7）最高的两档 <b>4608.0 / 4512.0 MHz</b>
+  不可用，上层上限降至 <b>4396.8 MHz</b>，可降低单核峰值功耗；代价是 Prime 峰值性能下降约 4.4%。<br>
+  这两档是硬件原生档位，驱动把它们归类在 boost 频率表里；关闭后已设定的频率曲线仍然生效。
+  该节点由内核维护，<b>重启会回到默认（启用）</b>，守护会自动重写。</div>
 </div>
 
 <div class="card">
@@ -482,6 +494,17 @@ async function refresh(){
   document.getElementById('ch-sw').innerHTML = conf.CHARGE_ENABLE === '1'
     ? '<span class="badge b-on">已启用</span>' : '<span class="badge b-off">已关闭</span>';
 
+  // 省电选项：显示内核节点实际值（而非仅配置），便于发现被外部改动
+  const bEna = conf.BOOST_ENABLE === '1';
+  const bNow = (kv.boost || '').trim();
+  const bLive = bNow === '0' ? '<span class="badge b-warn">已关闭</span>'
+               : (bNow === '1' ? '<span class="badge b-on">已启用</span>'
+                               : '<span class="badge b-off">—</span>');
+  const bMiss = (bEna && bNow === '0') ? '（配置为启用，实际为关闭）'
+              : ((!bEna && bNow === '1') ? '（配置为关闭，实际仍启用）' : '');
+  document.getElementById('boost-state').innerHTML = bLive +
+    '<span style="color:var(--dim);font-size:11px"> ' + (bEna ? '配置:启用' : '配置:关闭') + bMiss + '</span>';
+
   const rtRows = parseCurveRt(conf.RUNTIME_CURVE);
   const k1 = JSON.stringify(rtRows) + '|wd' + conf.RUNTIME_WITHDRAW;
   if (!curveDirty.rt && k1 !== lastKey.rt) {
@@ -509,6 +532,16 @@ async function toggle(which){
     await run(CTLQ + ' ' + (which==='rt'?'rt':'ch') + '-' + (next==='1'?'on':'off'));
     toast((which==='rt'?'运行':'充电')+'温控已'+(next==='1'?'开启':'关闭'));
     setTimeout(refresh, 800);
+  } catch(e) { toast(e.message); }
+}
+
+async function toggleBoost(){
+  try {
+    const conf = parseKv(await run(CTLQ + ' list'));
+    const next = conf.BOOST_ENABLE === '0' ? '1' : '0';
+    await run(CTLQ + ' boost-' + (next === '1' ? 'on' : 'off'));
+    toast('boost 已' + (next === '1' ? '启用（保持系统默认）' : '关闭（Prime 上限降至 4396.8MHz）'));
+    setTimeout(refresh, 1000);
   } catch(e) { toast(e.message); }
 }
 
