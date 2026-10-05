@@ -14,14 +14,39 @@
   3. `ctl.sh clean` —— 手动即时清理
   只删清单内明确列出的文件，不做全目录扫描（模块目录还存在 KernelSU 自身的合法文件，
   如 `disable` / `skip_mount` / `sepolicy.rule`）。
-- **GitHub Actions 自动发布**（`.github/workflows/release.yml`）：推送 `v*` 标签后自动
-  校验 CHANGELOG、打包、生成校验和、创建/更新 Release；发布步骤幂等，
-  本地 `release.sh` 已发布过也能安全重跑（`--clobber` + `edit`）。
+- **GitHub Actions 自动发布配置**（模板 `ci/release.yml`）：推送 `v*` 标签后自动校验
+  CHANGELOG、打包、生成校验和、创建/更新 Release；发布步骤幂等，本地 `release.sh`
+  已发布过也能安全重跑（`--clobber` + `edit`）。
+  **当前尚未启用**：token 缺 `workflow` scope，无法推送 `.github/workflows/` 下的文件，
+  启用步骤见 `docs/release-flow.md`。在启用前，发布由 `scripts/release.sh` 完成。
 - `scripts/release_notes.py`：从 CHANGELOG 抽取指定版本说明并追加安装包信息，本地与 CI 共用。
+
+### 修复
+- **守护单实例保护**：改用 `mkdir` **原子锁**（`$DATA/daemon.lock`，锁内记录持有者 PID）。
+  此前用扫描 `/proc` cmdline 的方式判断，存在竞态——两个实例几乎同时启动时，
+  先启动者的 `/proc` 条目 cmdline 可能尚未填充，导致双方都通过检查而并存。
+  并发压测（同时启动 5 个实例）验证：全被拒绝并记日志，最终收敛为单实例。
+- **`ctl.sh restart` 结束所有守护实例**：旧版本没有锁，可能残留多个，只杀 PIDF 记录的那个会漏。
+  现在扫描并结束全部，等待真正退出（必要时 `kill -9`）。
+- **`ctl.sh alive` / `restart` 不再只依赖 PIDF**：PIDF 过时或未及时写入时回退扫描 `/proc`
+  （`find_daemon`），避免误报 dead。
+- 扫描 `/proc` 时进程恰好退出导致 shell 报 `can't open .../cmdline`：改用
+  `cat ... 2>/dev/null | tr`（原先 `tr < file` 的重定向错误不受命令级 `2>/dev/null` 抑制）。
+- 锁的 `mkdir` 与写入 PID 之间存在窗口：检测到锁但 PID 文件为空时等待至多 10 秒再判定陈旧锁，
+  避免把正在获取锁的实例误判为陈旧并抢占。
 
 ### 移除
 - `status.sh`（v1.0 遗留，功能已被 `ctl.sh status` 完全取代，无任何引用）。
   已加入清理清单，升级后自动删除。
+
+### 验证
+| 项目 | 结果 |
+|---|---|
+| 清理机制 | 启动日志 `[run] clean:cleaned: status.sh`，文件确实被删除 ✓ |
+| 单实例保护 | 并发启动 5 个实例 → 全部被拒（日志 `another instance alive`），收敛为 1 个 ✓ |
+| restart 清残留 | 扫描并结束全部实例，返回新 PID，21 秒采样稳定单实例 ✓ |
+| PIDF 过时 | 手动写入不存在的 PID → `alive` 回退扫描返回真实 PID ✓ |
+| 功能回归 | `p0_max 3628800` / `p6_max 4608000`，曲线与充电曲线均正常 ✓ |
 
 ## [v2.0.0] — 2026-10-05
 

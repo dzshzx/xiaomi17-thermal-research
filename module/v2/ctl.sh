@@ -42,6 +42,28 @@ set_kv() {
   mv "$tmp" "$CONF"
 }
 
+# 列出所有存活的守护 PID（可能有历史残留，因此返回全部而非单个）
+daemon_pids() {
+  for p in /proc/[0-9]*; do
+    case "$(cat "$p/cmdline" 2>/dev/null | tr '\0' ' ')" in
+      *"$MODDIR/run.sh"*) echo "${p#/proc/}" ;;
+    esac
+  done
+}
+
+# 找一个守护 PID：PIDF 优先，过时则回退扫描（覆盖 PIDF 未及时写入或 PID 变更）
+find_daemon() {
+  pid=$(cat "$PIDF" 2>/dev/null)
+  if [ -n "$pid" ] && [ -d "/proc/$pid" ]; then
+    case "$(cat "/proc/$pid/cmdline" 2>/dev/null | tr '\0' ' ')" in
+      *"$MODDIR/run.sh"*) echo "$pid"; return 0 ;;
+    esac
+  fi
+  p=$(daemon_pids | head -1)
+  [ -n "$p" ] && { echo "$p"; return 0; }
+  return 1
+}
+
 cmd=$1; shift 2>/dev/null
 case "$cmd" in
   status)
@@ -88,20 +110,32 @@ case "$cmd" in
     if [ -n "$out" ]; then echo "已清理:$out"; else echo "无遗留文件"; fi
     ;;
   alive)
-    pid=$(cat "$PIDF" 2>/dev/null)
-    if [ -n "$pid" ] && [ -d "/proc/$pid" ]; then
-      echo "alive pid=$pid"
-    else
-      echo "dead"
-    fi
+    p=$(find_daemon)
+    if [ -n "$p" ]; then echo "alive pid=$p"; else echo "dead"; fi
     ;;
   restart)
-    pid=$(cat "$PIDF" 2>/dev/null)
-    [ -n "$pid" ] && kill "$pid" 2>/dev/null
-    sleep 2
+    # 结束所有现存守护：旧版本没有单实例锁，可能残留多个，只杀 PIDF 记录的那个会漏
+    n=0
+    for q in $(daemon_pids); do kill "$q" 2>/dev/null; n=$((n+1)); done
+    [ "$n" -gt 1 ] && echo "检测到 $n 个守护实例，已全部结束"
+    i=0
+    while [ $i -lt 20 ] && [ -n "$(daemon_pids)" ]; do sleep 1; i=$((i+1)); done
+    if [ -n "$(daemon_pids)" ]; then
+      for q in $(daemon_pids); do kill -9 "$q" 2>/dev/null; done
+      echo "存在未响应 TERM 的守护，已强制结束"
+      sleep 2
+    fi
     if [ -f "$MODDIR/run.sh" ]; then
       XTC_DATA="$DATA" setsid sh "$MODDIR/run.sh" >/dev/null 2>&1 </dev/null &
-      echo "restarted"
+      # 等待新守护真正起来（写 PIDF 需要经过节点探测等步骤）
+      i=0
+      while [ $i -lt 15 ]; do
+        sleep 1
+        if find_daemon >/dev/null 2>&1; then break; fi
+        i=$((i+1))
+      done
+      p=$(find_daemon)
+      if [ -n "$p" ]; then echo "restarted pid=$p"; else echo "restart 失败：守护未起来"; exit 1; fi
     else
       echo "run.sh 不存在"
     fi

@@ -29,6 +29,38 @@ CDEV_F0="3628800 3513600 3398400 3302400 3187200 3033600 2899200 2745600 2611200
 CDEV_F6="4608000 4512000 4396800 4339200 4262400 4185600 4070400 3974400 3859200 3763200 3648000 3398400 3129600 2880000 2668800 2438400 2227200 2112000 1977600 1862400 1747200 1632000 1497600 1382400 1267200 1132800 1017600 883200 768000"
 
 mkdir -p "$DATA" 2>/dev/null
+
+# 单实例保护：mkdir 原子锁。
+# 不用扫描 /proc —— 两个实例几乎同时启动时，先启动者的 /proc 条目 cmdline 可能尚未填充，
+# 会让双方都通过检查。mkdir 是原子的，不存在这个窗口。
+LOCK="$DATA/daemon.lock"
+_acquire=0
+if mkdir "$LOCK" 2>/dev/null; then
+  _acquire=1
+else
+  lpid=$(cat "$LOCK/pid" 2>/dev/null)
+  if [ -z "$lpid" ]; then
+    # mkdir 成功与写入 pid 之间存在窗口，稍等再判定，避免把正在获取锁的实例误判为陈旧锁
+    _w=0
+    while [ $_w -lt 10 ] && [ -z "$lpid" ]; do
+      sleep 1; _w=$((_w+1))
+      lpid=$(cat "$LOCK/pid" 2>/dev/null)
+    done
+  fi
+  if [ -n "$lpid" ] && [ -d "/proc/$lpid" ]; then
+    echo "$(date '+%Y-%m-%d %H:%M:%S') [run] another instance alive (pid=$lpid); exit" >> "$DATA/engine.log" 2>/dev/null
+    exit 0
+  fi
+  # 陈旧锁（持有者已死）：接管
+  rm -rf "$LOCK" 2>/dev/null
+  mkdir "$LOCK" 2>/dev/null && _acquire=1
+fi
+if [ "$_acquire" != 1 ]; then
+  echo "$(date '+%Y-%m-%d %H:%M:%S') [run] lock contention; exit" >> "$DATA/engine.log" 2>/dev/null
+  exit 0
+fi
+echo $$ > "$LOCK/pid" 2>/dev/null
+
 echo $$ > "$PIDF" 2>/dev/null
 
 # ============ 默认配置 ============
@@ -261,7 +293,7 @@ cleanup() {
   [ -e "$VOTE/force_active" ] && echo 0 > "$VOTE/force_active" 2>/dev/null
   return 0
 }
-trap 'cleanup; echo "[run] exit: restored" >> "$LOG" 2>/dev/null; exit 0' EXIT TERM INT HUP
+trap 'cleanup; rm -rf "$LOCK" 2>/dev/null; echo "[run] exit: restored" >> "$LOG" 2>/dev/null; exit 0' EXIT TERM INT HUP
 
 CONF_MT=$(stat -c %Y "$CONF" 2>/dev/null || echo 0)
 state=IDLE

@@ -12,4 +12,5 @@ for d in /sys/class/thermal/cooling_device*; do
   case "$t" in cpu-cluster0|cpu-cluster1|cpufreq-cpu0|cpufreq-cpu6) echo 0 > "$d/cur_state" 2>/dev/null ;; esac
 done
 echo 0 > /sys/class/xm_power/charger/charger_thermal/wired_thermal_remove 2>/dev/null
+rm -rf "$D/daemon.lock" 2>/dev/null
 echo "$(date '+%Y-%m-%d %H:%M:%S') uninstall: nolimit=$(cat $NL 2>/dev/null) wtr=$(cat /sys/class/xm_power/charger/charger_thermal/wired_thermal_remove 2>/dev/null)" >> "$L" 2>/dev/null
