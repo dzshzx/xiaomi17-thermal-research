@@ -82,7 +82,8 @@ python3 scripts/release_notes.py "$TAG" > "$NOTES_FILE"
 if gh release view "$TAG" >/dev/null 2>&1; then
   echo "OK: Release $TAG 已存在，更新资产与说明"
   gh release upload "$TAG" "$ZIP" "$ZIP.sha256" --clobber
-  gh release edit "$TAG" --notes-file "$NOTES_FILE" --latest
+  # --draft=false：草稿态无法设置 --latest（HTTP 422）；标签被删时 GitHub 会把 Release 转为草稿
+  gh release edit "$TAG" --draft=false --notes-file "$NOTES_FILE" --latest
 else
   gh release create "$TAG" "$ZIP" "$ZIP.sha256" \
     --title "$TAG" --notes-file "$NOTES_FILE" --latest

@@ -105,7 +105,10 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG 已存在，更新资产与说明"
             gh release upload "$TAG" "$ZIP" "$ZIP.sha256" --clobber
-            gh release edit "$TAG" --notes-file /tmp/notes.md --latest
+            # --draft=false：若目标处于草稿态（手动建过草稿，或标签曾被删除时 GitHub
+            # 会把已发布 Release 转为草稿），必须先取消草稿才能设置 --latest，
+            # 否则报 HTTP 422 "Latest release cannot be draft or prerelease"
+            gh release edit "$TAG" --draft=false --notes-file /tmp/notes.md --latest
           else
             echo "创建 Release $TAG"
             gh release create "$TAG" "$ZIP" "$ZIP.sha256" \
