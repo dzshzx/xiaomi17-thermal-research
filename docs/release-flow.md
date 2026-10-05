@@ -99,12 +99,44 @@ cp -a /data/local/tmp/thermal_work/v2/backup_v1/. \
 且发布步骤都幂等（存在则 `upload --clobber` + `edit`），因此谁先执行都不会冲突。
 本地脚本适合无 CI 或需要即时发布时使用。
 
-### CI 状态：已启用
+### CI 状态：已启用并实测通过
 
 2026-10-05 已为 token 添加 `workflow` scope（`gh auth refresh -h github.com -s workflow`），
-workflow 已推送至 `.github/workflows/release.yml`，CI 正常工作。
+workflow 推送至 `.github/workflows/release.yml`。
 
-`ci/release.yml` 保留作为模板源，两者内容应保持一致。
+`ci/release.yml` 保留作为模板源，两者内容应保持一致（改动时记得同步复制）。
+
+#### 版本解析规则
+按优先级取值，并强制与 `module.prop` 一致：
+
+1. 手动 `workflow_dispatch` 输入的 `tag`
+2. tag 推送触发时实际推送的标签（`github.ref_name`）
+3. 回退：`module/v2/module.prop` 的 `version`
+
+解析出的版本若与 `module.prop` 不一致则**直接失败**，防止打出错配的包
+（例如标签 v2.0.2 但 module.prop 还是 2.0.1）。
+
+#### 实测记录（2026-10-05）
+
+| 场景 | 结果 |
+|---|---|
+| `workflow_dispatch`（指定 v2.0.1） | 全 12 步 success ✓ |
+| tag 推送（`event=push`） | 版本解析 `标签: v2.0.1  module.prop: 2.0.1`，全步 success ✓ |
+| 幂等更新（Release 已存在） | 上传资产 `--clobber` + 更新说明 + `--latest` ✓ |
+| 草稿态 Release | `--draft=false` 转为正式 ✓ |
+| 构建可复现性 | CI 构建产物与本地构建 **sha256 完全一致**（`c6daba3a…`）✓ |
+
+#### 调试中修掉的两个问题（均为实跑暴露）
+
+1. **`sha256sum *.zip > *.zip.sha256` 报 `ambiguous redirect`**
+   `module/release/` 里同时存在历史版本的 `.zip` 与 `.zip.sha256`，
+   glob 会展开出多个文件名，Bash 不允许重定向到多目标。
+   → 改为显式文件名 `sha256sum "$ZIP" > "$ZIP.sha256"`。
+
+2. **草稿态 Release 无法设置 `--latest`**：`HTTP 422: Latest release cannot be draft or prerelease`
+   触发条件：手动建过草稿，或**标签被删除时 GitHub 会把已发布 Release 自动转为草稿**。
+   → 幂等分支改为 `gh release edit --draft=false --notes-file … --latest`
+   （对非草稿 Release 是无副作用的空操作）。
 
 > 历史记录：在此之前 token 只有 `repo,gist,read:org`，推送 workflow 文件会被拒绝：
 > ```
