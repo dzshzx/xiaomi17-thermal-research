@@ -1,0 +1,411 @@
+#!/system/bin/sh
+# xiaomi17_charge_thermal — 守护进程 v2.0.0
+#   运行侧：自合成体感温度(5 方位取最大) -> 分级频率上限。
+#           用 cpu_nolimit_temp 豁免原厂 SS 表，再通过 cpu-cluster0/1 冷却设备施加曲线（替代式）。
+#   充电侧：电池温度 -> 分级电流上限。用 votable curr_max 的 force_val 覆盖选举值；
+#           最热档回退原厂（force_active=0 + wired_thermal_remove=0），不用 force_val=0。
+#   保护：v1.0 双保险丝（电池 FUSE_TEMP / CP die TDIE_FUSE）优先级最高，触发时同时撤销运行曲线。
+#   所有阈值支持运行时改 config.conf（守护每循环检测 mtime 自动重载）。
+export PATH="/data/adb/ksu/bin:/data/adb/magisk:/system/bin:$PATH"
+
+SELFDIR=$(dirname "$0")
+DATA=${XTC_DATA:-/data/adb/xiaomi_charge_thermal}
+CONF="$DATA/config.conf"
+LOG="$DATA/engine.log"
+PIDF="$DATA/engine.pid"
+STATEF="$DATA/state.txt"
+
+TM=/sys/class/thermal/thermal_message
+NLIMIT=$TM/cpu_nolimit_temp
+SCONF=$TM/sconfig
+WTR=/sys/class/xm_power/charger/charger_thermal/wired_thermal_remove
+BATTT=/sys/class/power_supply/battery/temp
+TDIEF=/sys/class/xm_power/cp_master/tdie
+VOTE=/dev/ksm_wnuw/ngn_fsjb/business-votable/curr_max
+
+# —— 冷却设备标定表（2026-10-05 实测；state 0 = 最高频，降序）——
+# p0: cpu-cluster0，28 档；p6: cpu-cluster1，29 档（4608000/4512000 不在 scaling_available_frequencies 中）
+CDEV_F0="3628800 3513600 3398400 3302400 3187200 3033600 2899200 2745600 2611200 2496000 2361600 2227200 2112000 1996800 1900800 1785600 1670400 1555200 1440000 1324800 1228800 1113600 998400 883200 787200 691200 537600 384000"
+CDEV_F6="4608000 4512000 4396800 4339200 4262400 4185600 4070400 3974400 3859200 3763200 3648000 3398400 3129600 2880000 2668800 2438400 2227200 2112000 1977600 1862400 1747200 1632000 1497600 1382400 1267200 1132800 1017600 883200 768000"
+
+mkdir -p "$DATA" 2>/dev/null
+echo $$ > "$PIDF" 2>/dev/null
+
+# ============ 默认配置 ============
+ENABLE=1
+RUNTIME_ENABLE=1
+RUNTIME_TRIGGER=51000                       # cpu_nolimit_temp 放宽值(0.001°C)
+RUNTIME_CURVE="420:3187200 460:2745600 500:2227200 540:1900800 570:0"
+CHARGE_ENABLE=1
+CHARGE_CLAMP=1                              # 1=钳到 adapter 投票值
+CHARGE_CURVE="400:8000 450:5000 480:0"      # 末档 0 表示"回退原厂"
+FUSE_TEMP=480
+TDIE_FUSE=850
+TDIE_REARM=750
+REARM_ENABLE=1
+REARM_TEMP=430
+REARM_HOLD=120
+REASSERT=1
+
+if [ ! -f "$CONF" ]; then
+  cat > "$CONF" <<'EOF'
+# xiaomi17_charge_thermal v2.0 配置（温度 0.1°C；改完自动重载，无需重启）
+ENABLE=1
+RUNTIME_ENABLE=1
+RUNTIME_TRIGGER=51000
+RUNTIME_CURVE=420:3187200 460:2745600 500:2227200 540:1900800 570:0
+CHARGE_ENABLE=1
+CHARGE_CLAMP=1
+CHARGE_CURVE=400:8000 450:5000 480:0
+FUSE_TEMP=480
+TDIE_FUSE=850
+TDIE_REARM=750
+REARM_ENABLE=1
+REARM_TEMP=430
+REARM_HOLD=120
+REASSERT=1
+EOF
+fi
+
+log() { echo "$(date '+%Y-%m-%d %H:%M:%S') [run] $*" >> "$LOG" 2>/dev/null; }
+
+load_conf() {
+  ENABLE=1; RUNTIME_ENABLE=1; RUNTIME_TRIGGER=51000
+  RUNTIME_CURVE="420:3187200 460:2745600 500:2227200 540:1900800 570:0"
+  CHARGE_ENABLE=1; CHARGE_CLAMP=1; CHARGE_CURVE="400:8000 450:5000 480:0"
+  FUSE_TEMP=480; TDIE_FUSE=850; TDIE_REARM=750
+  REARM_ENABLE=1; REARM_TEMP=430; REARM_HOLD=120; REASSERT=1
+  [ -f "$CONF" ] || return 0
+  while IFS= read -r line; do
+    case "$line" in ''|'#'*) continue;; esac
+    case "$line" in *=*) ;; *) continue;; esac
+    k=${line%%=*}; v=${line#*=}; v=${v%%#*}
+    k=$(echo "$k"); v=$(echo "$v")
+    case "$k" in
+      ENABLE) ENABLE=$v ;;
+      RUNTIME_ENABLE) RUNTIME_ENABLE=$v ;;
+      RUNTIME_TRIGGER) RUNTIME_TRIGGER=$v ;;
+      RUNTIME_CURVE) RUNTIME_CURVE=$v ;;
+      CHARGE_ENABLE) CHARGE_ENABLE=$v ;;
+      CHARGE_CLAMP) CHARGE_CLAMP=$v ;;
+      CHARGE_CURVE) CHARGE_CURVE=$v ;;
+      FUSE_TEMP) FUSE_TEMP=$v ;;
+      TDIE_FUSE) TDIE_FUSE=$v ;;
+      TDIE_REARM) TDIE_REARM=$v ;;
+      REARM_ENABLE) REARM_ENABLE=$v ;;
+      REARM_TEMP) REARM_TEMP=$v ;;
+      REARM_HOLD) REARM_HOLD=$v ;;
+      REASSERT) REASSERT=$v ;;
+    esac
+  done < "$CONF"
+  case "$ENABLE" in 0|1) ;; *) ENABLE=1 ;; esac
+  case "$RUNTIME_ENABLE" in 0|1) ;; *) RUNTIME_ENABLE=1 ;; esac
+  case "$CHARGE_ENABLE" in 0|1) ;; *) CHARGE_ENABLE=1 ;; esac
+  case "$CHARGE_CLAMP" in 0|1) ;; *) CHARGE_CLAMP=1 ;; esac
+  case "$REARM_ENABLE" in 0|1) ;; *) REARM_ENABLE=1 ;; esac
+  case "$REASSERT" in 0|1) ;; *) REASSERT=1 ;; esac
+  for x in RUNTIME_TRIGGER FUSE_TEMP TDIE_FUSE TDIE_REARM REARM_TEMP REARM_HOLD; do
+    eval "n=\$$x"; case "$n" in ''|*[!0-9]*) eval "$x=0";; esac
+  done
+  [ "$FUSE_TEMP" = 0 ] && FUSE_TEMP=480
+  [ "$TDIE_FUSE" = 0 ] && TDIE_FUSE=850
+  [ "$TDIE_REARM" = 0 ] && TDIE_REARM=750
+  [ "$REARM_TEMP" = 0 ] && REARM_TEMP=430
+  [ "$REARM_HOLD" = 0 ] && REARM_HOLD=120
+  [ "$RUNTIME_TRIGGER" = 0 ] && RUNTIME_TRIGGER=51000
+}
+
+# ============ 节点发现（按 type 解析，编号跨重启不稳定） ============
+find_zone() {
+  for z in /sys/class/thermal/thermal_zone*; do
+    [ "$(cat "$z/type" 2>/dev/null)" = "$1" ] && { echo "$z/temp"; return 0; }
+  done
+  return 1
+}
+find_cdev() {
+  for d in /sys/class/thermal/cooling_device*; do
+    [ "$(cat "$d/type" 2>/dev/null)" = "$1" ] && { echo "$d"; return 0; }
+  done
+  return 1
+}
+discover() {
+  Z_PA1=$(find_zone pa_therm1); Z_CT=$(find_zone charger_therm); Z_PA2=$(find_zone pa_therm2)
+  Z_QT=$(find_zone quiet_therm); Z_WT=$(find_zone wifi_therm); Z_BT=$(find_zone battery)
+  Z_CU=$(find_zone cpu_therm)
+  CD_L0=$(find_cdev cpu-cluster0); CD_L1=$(find_cdev cpu-cluster1)
+  RV=0
+  for x in "$Z_PA1" "$Z_CT" "$Z_PA2" "$Z_QT" "$Z_WT" "$Z_BT" "$Z_CU"; do
+    [ -n "$x" ] || RV=1
+  done
+  [ -n "$CD_L0" ] || RV=1
+  log "discover: pa1=$Z_PA1 ct=$Z_CT pa2=$Z_PA2 qt=$Z_QT wt=$Z_WT bt=$Z_BT cu=$Z_CU l0=$CD_L0 l1=$CD_L1 missing=$RV"
+  return $RV
+}
+
+read_temp() {
+  [ -n "$1" ] || return 1
+  v=$(cat "$1" 2>/dev/null | tr -d ' \r\n')
+  case "$v" in ''|*[!0-9-]*) return 1 ;; esac
+  [ "$v" -lt -40000 ] && return 1
+  [ "$v" -gt 200000 ] && return 1
+  echo "$v"
+}
+
+# ============ 体感温度合成 ============
+# 权重来自 normal 场景的 [VIRTUAL-SENSOR-FORMULA-*]，全设备唯一、与场景无关（已实测 scene 6/11/7 均无定义块）。
+# 无效传感器用 35000(35.0°C) 中性值兜底，避免单项异常把结果拉飞。
+calc_body() {
+  p1=$(read_temp "$Z_PA1"); [ -n "$p1" ] || p1=35000
+  ct=$(read_temp "$Z_CT");  [ -n "$ct" ] || ct=35000
+  p2=$(read_temp "$Z_PA2"); [ -n "$p2" ] || p2=35000
+  qt=$(read_temp "$Z_QT");  [ -n "$qt" ] || qt=35000
+  wt=$(read_temp "$Z_WT");  [ -n "$wt" ] || wt=35000
+  bt=$(read_temp "$Z_BT");  [ -n "$bt" ] || bt=35000
+  cu=$(read_temp "$Z_CU");  [ -n "$cu" ] || cu=35000
+  f=$(( (-182*p1 -80*ct +80*p2 +1082*qt -360*wt +35*bt +340*cu)/1000 + 1704 ))
+  b=$(( (-115*p1 -138*ct +124*p2 +775*qt -265*wt +209*bt +373*cu)/1000 + 212 ))
+  l=$(( (-215*p1 -3*ct +516*p2 +866*qt -369*wt -30*bt +82*cu)/1000 + 3779 ))
+  r=$(( (-130*p1 -99*ct +48*p2 +1140*qt -318*wt +30*bt +251*cu)/1000 + 1191 ))
+  t=$(( (-195*p1 -13*ct +350*p2 +1065*qt -356*wt -74*bt +84*cu)/1000 + 3290 ))
+  m=$f
+  [ "$b" -gt "$m" ] && m=$b
+  [ "$l" -gt "$m" ] && m=$l
+  [ "$r" -gt "$m" ] && m=$r
+  [ "$t" -gt "$m" ] && m=$t
+  # 公式在毫摄氏度(m°C)域计算；对外统一换算为 0.1°C（与 config 曲线阈值同单位）
+  BODY=$(( m / 100 ))
+  DIR_F=$(( f / 100 )); DIR_B=$(( b / 100 )); DIR_L=$(( l / 100 ))
+  DIR_R=$(( r / 100 )); DIR_T=$(( t / 100 ))
+}
+
+# ============ 曲线查表 ============
+# 条目 "阈值:值" 升序；温度 >= 阈值即应用该值。取最后一个命中的档。
+# CURVE_HIT=1 命中；CURVE_VAL=该档值。未命中（低于首档）时 CURVE_HIT=0。
+curve_lookup() { # $1=温度 $2=曲线
+  _t=$1; CURVE_HIT=0; CURVE_VAL=""
+  for e in $2; do
+    th=${e%%:*}; vl=${e#*:}
+    case "$th" in ''|*[!0-9]*) continue;; esac
+    case "$vl" in ''|*[!0-9]*) continue;; esac
+    if [ "$_t" -ge "$th" ]; then CURVE_HIT=1; CURVE_VAL=$vl; fi
+  done
+  [ "$CURVE_HIT" = 1 ]
+}
+
+# 目标频率 -> 冷却设备 state（表降序；取第一个 <= target 的索引；target 高于表首则 0）
+state_of_freq() { # $1=target $2=降序表
+  first=${2%% *}
+  [ "$1" -ge "$first" ] && { echo 0; return 0; }
+  i=0
+  for f in $2; do
+    [ "$f" -le "$1" ] && { echo $i; return 0; }
+    i=$((i+1))
+  done
+  echo $((i-1))
+}
+
+# ============ 动作 ============
+set_cpu_state() { # $1=p0 的 state $2=p6 的 state
+  [ -n "$CD_L0" ] && echo "$1" > "$CD_L0/cur_state" 2>/dev/null
+  [ -n "$CD_L1" ] && echo "$2" > "$CD_L1/cur_state" 2>/dev/null
+  return 0
+}
+nolimit_on()  { echo "$RUNTIME_TRIGGER" > "$NLIMIT" 2>/dev/null; }
+nolimit_off() { echo 0 > "$NLIMIT" 2>/dev/null; }
+
+runtime_release() { # 撤销运行曲线，交还原厂
+  nolimit_off
+  set_cpu_state 0 0
+}
+
+charge_bypass() {   # 放行：撤销全部热控投票 + 清 force
+  [ -e "$VOTE/force_active" ] && echo 0 > "$VOTE/force_active" 2>/dev/null
+  echo 1 > "$WTR" 2>/dev/null
+}
+charge_limit() {    # $1=目标 mA：force 覆盖选举 + 保持投票撤销
+  [ -e "$VOTE/force_val" ] || return 1
+  echo "$1" > "$VOTE/force_val" 2>/dev/null
+  echo 1 > "$VOTE/force_active" 2>/dev/null
+  echo 0 > "$WTR" 2>/dev/null
+}
+charge_original() { # 回原厂
+  [ -e "$VOTE/force_active" ] && echo 0 > "$VOTE/force_active" 2>/dev/null
+  echo 0 > "$WTR" 2>/dev/null
+}
+adapter_vote() {
+  v=$(sed -n 's/^curr_max: adapter:.*v=\([0-9]*\).*/\1/p' "$VOTE/status" 2>/dev/null | head -1)
+  case "$v" in ''|*[!0-9]*) echo 0 ;; *) echo "$v" ;; esac
+}
+
+# ============ 启动 ============
+load_conf
+log "start v2.0.0: ENABLE=$ENABLE RT=$RUNTIME_ENABLE/$RUNTIME_TRIGGER CH=$CHARGE_ENABLE/$CHARGE_CLAMP"
+log "  RT_CURVE=$RUNTIME_CURVE"
+log "  CH_CURVE=$CHARGE_CURVE"
+log "  FUSE=$FUSE_TEMP/$TDIE_FUSE rearm=$REARM_ENABLE/$REARM_TEMP/${REARM_HOLD}s"
+
+i=0
+while [ ! -e "$WTR" ] && [ $i -lt 90 ]; do sleep 2; i=$((i+1)); done
+if [ ! -e "$WTR" ]; then log "FATAL: $WTR 不存在，退出"; exit 1; fi
+
+discover || log "WARN: 部分节点缺失，降级运行"
+
+cleanup() {
+  [ -n "$CD_L0" ] && echo 0 > "$CD_L0/cur_state" 2>/dev/null
+  [ -n "$CD_L1" ] && echo 0 > "$CD_L1/cur_state" 2>/dev/null
+  [ -e "$NLIMIT" ] && echo 0 > "$NLIMIT" 2>/dev/null
+  [ -e "$VOTE/force_active" ] && echo 0 > "$VOTE/force_active" 2>/dev/null
+  return 0
+}
+trap 'cleanup; echo "[run] exit: restored" >> "$LOG" 2>/dev/null; exit 0' EXIT TERM INT HUP
+
+CONF_MT=$(stat -c %Y "$CONF" 2>/dev/null || echo 0)
+state=IDLE
+hold=0; last_reassert=0; miss=0
+RT_ACTIVE=0; RT_DESC="off"; CH_MODE=bypass; TRIP_REASON=""
+
+while :; do
+  sleep 2
+
+  nm=$(stat -c %Y "$CONF" 2>/dev/null || echo 0)
+  if [ "$nm" != "$CONF_MT" ]; then
+    CONF_MT=$nm; load_conf; log "config reloaded: RT=$RUNTIME_ENABLE CH=$CHARGE_ENABLE"
+  fi
+
+  sz=$(wc -c < "$LOG" 2>/dev/null | tr -d ' ')
+  [ -n "$sz" ] && [ "$sz" -gt 131072 ] && tail -n 400 "$LOG" > "$LOG.tmp" 2>/dev/null && mv "$LOG.tmp" "$LOG" 2>/dev/null
+
+  if ! [ -f "$SELFDIR/module.prop" ]; then
+    miss=$((miss+1))
+    if [ $miss -ge 3 ]; then
+      runtime_release; charge_original
+      log "module dir gone; restored; exit"; exit 0
+    fi
+  else
+    miss=0
+  fi
+
+  T=$(read_temp "$BATTT"); [ -n "$T" ] || T=""
+  CP=$(read_temp "$TDIEF"); [ -n "$CP" ] || CP=""
+  calc_body
+
+  # ---- ① 保险丝（最高优先级） ----
+  if [ "$ENABLE" = 1 ] && [ "$state" = ARMED ]; then
+    tripped=""
+    if [ -n "$T" ] && [ "$T" -ge "$FUSE_TEMP" ]; then tripped="batt ${T}>=${FUSE_TEMP}"; fi
+    if [ -z "$tripped" ] && [ -n "$CP" ] && [ "$CP" -ge "$TDIE_FUSE" ]; then tripped="tdie ${CP}>=${TDIE_FUSE}"; fi
+    if [ -n "$tripped" ]; then
+      runtime_release; RT_ACTIVE=0; RT_DESC="fuse"
+      charge_original
+      state=TRIPPED; hold=0; TRIP_REASON="$tripped"
+      log "fuse trip: $tripped; runtime curve off, charge restored"
+    fi
+  fi
+
+  # ---- ② 运行侧曲线 ----
+  RT_RESULT=""
+  if [ "$ENABLE" = 1 ] && [ "$RUNTIME_ENABLE" = 1 ] && [ "$state" = ARMED ]; then
+    if curve_lookup "$BODY" "$RUNTIME_CURVE"; then
+      if [ "$CURVE_VAL" = 0 ]; then
+        if [ "$RT_ACTIVE" = 1 ]; then
+          runtime_release; RT_ACTIVE=0; RT_DESC="withdrawn"
+          log "runtime: withdrawn (body=$BODY)"
+        fi
+      else
+        st=$(state_of_freq "$CURVE_VAL" "$CDEV_F0")
+        st6=$st
+        nolimit_on; set_cpu_state "$st" "$st6"
+        RT_ACTIVE=1; RT_DESC="cap $CURVE_VAL s$st"
+        if [ "$RT_DESC" != "$RT_LAST" ]; then log "runtime: cap ${CURVE_VAL} (body=$BODY state=$st)"; fi
+      fi
+    else
+      # 未过热：放宽且不设 cap
+      nolimit_on; set_cpu_state 0 0
+      RT_ACTIVE=1; RT_DESC="nolimit"
+      if [ "$RT_DESC" != "$RT_LAST" ]; then log "runtime: nolimit no-cap (body=$BODY)"; fi
+    fi
+    RT_LAST=$RT_DESC
+  elif [ "$RT_ACTIVE" = 1 ]; then
+    runtime_release; RT_ACTIVE=0; RT_DESC="off"; RT_LAST=$RT_DESC
+    log "runtime: disabled"
+  fi
+
+  # ---- ③ 充电侧曲线 ----
+  if [ "$ENABLE" = 1 ] && [ "$CHARGE_ENABLE" = 1 ] && [ "$state" = ARMED ]; then
+    if [ -n "$T" ]; then
+      if curve_lookup "$T" "$CHARGE_CURVE"; then
+        cval=$CURVE_VAL
+        if [ "$cval" = 0 ]; then
+          [ "$CH_MODE" != original ] && { charge_original; CH_MODE=original; log "charge: restore-original (batt=$T)"; }
+        else
+          lim=$cval
+          if [ "$CHARGE_CLAMP" = 1 ]; then
+            av=$(adapter_vote); [ "$av" -gt 0 ] && [ "$lim" -gt "$av" ] && lim=$av
+          fi
+          charge_limit "$lim"
+          if [ "$CH_MODE" != "limit:$lim" ]; then CH_MODE="limit:$lim"; log "charge: limit ${lim}mA (batt=$T raw=$cval)"; fi
+        fi
+      else
+        [ "$CH_MODE" != bypass ] && { charge_bypass; CH_MODE=bypass; log "charge: bypass (batt=$T)"; }
+      fi
+    fi
+  else
+    if [ "$state" = TRIPPED ]; then
+      [ "$CH_MODE" != original ] && { charge_original; CH_MODE=original; }
+    elif [ "$CH_MODE" != bypass ]; then
+      charge_bypass; CH_MODE=bypass; log "charge: disabled"
+    fi
+  fi
+
+  # ---- ④ 状态文件（供 WebUI 读取） ----
+  {
+    echo "ts=$(date '+%Y-%m-%d %H:%M:%S')"
+    echo "mode=$state"
+    echo "body=$BODY"
+    echo "dirs=F:$DIR_F B:$DIR_B L:$DIR_L R:$DIR_R T:$DIR_T"
+    echo "sensors=pa1:$(read_temp "$Z_PA1") ct:$(read_temp "$Z_CT") pa2:$(read_temp "$Z_PA2") qt:$(read_temp "$Z_QT") wt:$(read_temp "$Z_WT") bt:$(read_temp "$Z_BT") cu:$(read_temp "$Z_CU")"
+    echo "rt_enable=$RUNTIME_ENABLE rt_active=$RT_ACTIVE rt_desc=${RT_DESC:-off}"
+    echo "nolimit=$(cat "$NLIMIT" 2>/dev/null)"
+    echo "cdev0=$(cat "$CD_L0/cur_state" 2>/dev/null) cdev1=$(cat "$CD_L1/cur_state" 2>/dev/null)"
+    echo "p0_max=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq 2>/dev/null) p0_min=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq 2>/dev/null)"
+    echo "p6_max=$(cat /sys/devices/system/cpu/cpufreq/policy6/scaling_max_freq 2>/dev/null) p6_min=$(cat /sys/devices/system/cpu/cpufreq/policy6/scaling_min_freq 2>/dev/null)"
+    echo "ch_enable=$CHARGE_ENABLE ch_mode=$CH_MODE batt=$T tdie=$CP usb=$(cat /sys/class/power_supply/usb/online 2>/dev/null)"
+    echo "ch_effective=$(sed -n 's/.*effective=\(.*\)/\1/p' "$VOTE/status" 2>/dev/null | head -1)"
+    echo "sconfig=$(cat "$SCONF" 2>/dev/null)"
+    echo "trip=$TRIP_REASON"
+  } > "$STATEF.tmp" 2>/dev/null && mv "$STATEF.tmp" "$STATEF" 2>/dev/null
+
+  # ---- ⑤ 状态机 ----
+  if [ "$state" = IDLE ]; then
+    if [ "$ENABLE" = 1 ]; then
+      charge_bypass; state=ARMED; TRIP_REASON=""
+      log "armed"
+    fi
+  elif [ "$state" = ARMED ]; then
+    if [ "$ENABLE" != 1 ]; then
+      runtime_release; RT_ACTIVE=0; RT_DESC="off"
+      charge_original; state=IDLE; CH_MODE=original
+      log "disabled"
+    elif [ "$REASSERT" = 1 ]; then
+      now=$(date +%s)
+      if [ $((now - last_reassert)) -ge 30 ]; then
+        [ "$(cat "$WTR" 2>/dev/null | tr -d ' \r\n')" != 1 ] && { echo 1 > "$WTR" 2>/dev/null; log "reassert wired_thermal_remove=1"; }
+        last_reassert=$now
+      fi
+    fi
+  elif [ "$state" = TRIPPED ]; then
+    cool_ok=0
+    if [ "$REARM_ENABLE" = 1 ] && [ -n "$T" ] && [ "$T" -le "$REARM_TEMP" ]; then
+      if [ -n "$CP" ]; then [ "$CP" -le "$TDIE_REARM" ] && cool_ok=1; else cool_ok=1; fi
+    fi
+    if [ "$cool_ok" = 1 ]; then
+      hold=$((hold+2))
+      if [ $hold -ge "$REARM_HOLD" ]; then
+        state=ARMED; hold=0; TRIP_REASON="re-armed"
+        log "re-arm: batt=$T tdie=$CP held ${REARM_HOLD}s"
+      fi
+    else
+      hold=0
+    fi
+  fi
+done

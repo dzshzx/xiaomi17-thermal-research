@@ -1,0 +1,57 @@
+=== force_val 标定 2026-10-05 11:26:58 ===
+usb_online=1 capacity=98
+WARN: SOC=98% 接近满电，充电电流自身受限；建议放电到 <90% 再测
+-- baseline (force_active=0) --
+11:26:58 fa=0 fv=10000 st=Charging batt=-1505000/4433000uV usb=1066000/8656000uV imax=0 cap=98 t=350 cc=6296000
+    curr_max: channel:			en=1 v=18400
+    curr_max: adapter:			en=1 v=9000
+    curr_max: jeita:			en=1 v=8136
+    curr_max: effective=jeita type=Min v=8136
+11:27:04 fa=0 fv=10000 st=Charging batt=-1408000/4433000uV usb=1194000/8670000uV imax=0 cap=98 t=349 cc=6298000
+    curr_max: channel:			en=1 v=18400
+    curr_max: adapter:			en=1 v=9000
+    curr_max: jeita:			en=1 v=8136
+    curr_max: effective=jeita type=Min v=8136
+-- set force_val=300 (force_active=1) --
+11:27:16 fa=1 fv=300 st=Charging batt=-1289000/4434000uV usb=906000/8743000uV imax=0 cap=98 t=349 cc=6306000
+    curr_max: channel:			en=1 v=18400
+    curr_max: adapter:			en=1 v=9000
+    curr_max: jeita:			en=1 v=8136
+    curr_max: effective=DEBUG_FORCE_CLIENT type=Min v=300
+-- set force_val=1000 (force_active=1) --
+11:27:32 fa=1 fv=1000 st=Charging batt=-1210000/4435000uV usb=959000/8748000uV imax=0 cap=98 t=350 cc=6313000
+    curr_max: channel:			en=1 v=18400
+    curr_max: adapter:			en=1 v=9000
+    curr_max: jeita:			en=1 v=8136
+    curr_max: effective=DEBUG_FORCE_CLIENT type=Min v=1000
+-- set force_val=3000 (force_active=1) --
+11:27:48 fa=1 fv=3000 st=Charging batt=-1160000/4435000uV usb=1128000/8705000uV imax=0 cap=99 t=349 cc=6320000
+    curr_max: channel:			en=1 v=18400
+    curr_max: adapter:			en=1 v=9000
+    curr_max: jeita:			en=1 v=8136
+    curr_max: effective=DEBUG_FORCE_CLIENT type=Min v=3000
+-- set force_val=6000 (force_active=1) --
+11:28:04 fa=1 fv=6000 st=Charging batt=-1127000/4435000uV usb=994000/8677000uV imax=0 cap=99 t=350 cc=6327000
+    curr_max: channel:			en=1 v=18400
+    curr_max: adapter:			en=1 v=9000
+    curr_max: jeita:			en=1 v=8136
+    curr_max: effective=DEBUG_FORCE_CLIENT type=Min v=6000
+-- set force_val=8400 (force_active=1) --
+11:28:20 fa=1 fv=8400 st=Charging batt=-1096000/4436000uV usb=862000/8763000uV imax=0 cap=99 t=351 cc=6334000
+    curr_max: channel:			en=1 v=18400
+    curr_max: adapter:			en=1 v=9000
+    curr_max: jeita:			en=1 v=8136
+    curr_max: effective=DEBUG_FORCE_CLIENT type=Min v=8400
+-- set force_val=0 (force_active=1) --
+11:28:36 fa=1 fv=0 st=Charging batt=-1066000/4436000uV usb=1006000/8717000uV imax=0 cap=99 t=351 cc=6340000
+    curr_max: channel:			en=1 v=18400
+    curr_max: adapter:			en=1 v=9000
+    curr_max: jeita:			en=1 v=8136
+    curr_max: effective=DEBUG_FORCE_CLIENT type=Min v=0
+-- restore --
+11:28:40 fa=0 fv=0 st=Charging batt=-1063000/4436000uV usb=800000/8728000uV imax=0 cap=99 t=351 cc=6342000
+    curr_max: channel:			en=1 v=18400
+    curr_max: adapter:			en=1 v=9000
+    curr_max: jeita:			en=1 v=8136
+    curr_max: effective=jeita type=Min v=8136
+=== done ===
