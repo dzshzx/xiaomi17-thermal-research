@@ -1,0 +1,115 @@
+=========== 开机自启捕获 ===========
+boot_index=boot_index=353
+启动时刻: 2026-10-05 13:42:08
+uptime: 47.40
+
+--- t+0s ---
+time=2026-10-05 13:42:08
+daemon_count=1
+daemon_pids= 4726
+daemon_pid_file=4726
+lock_pid=4726
+nolimit=0
+boost=1
+wtr=0
+cdev_cpu-cluster0=0
+cdev_cpu-cluster1=0
+p0max=3302400
+p6max=2880000
+cfg_curve=480:3302400/4339200 510:2745600/3974400 540:2227200/3648000 570:1900800/2668800
+cfg_boost=1
+webui=28080 bytes
+clean_log=1
+
+后台采样已启动
+--- t+15s ---
+time=2026-10-05 13:42:25
+daemon_count=1
+daemon_pids= 4726
+daemon_pid_file=4726
+lock_pid=4726
+nolimit=51000
+boost=1
+wtr=1
+cdev_cpu-cluster0=0
+cdev_cpu-cluster1=0
+p0max=2112000
+p6max=3129600
+cfg_curve=480:3302400/4339200 510:2745600/3974400 540:2227200/3648000 570:1900800/2668800
+cfg_boost=1
+webui=28080 bytes
+clean_log=1
+
+--- t+30s ---
+time=2026-10-05 13:42:48
+daemon_count=1
+daemon_pids= 4726
+daemon_pid_file=4726
+lock_pid=4726
+nolimit=51000
+boost=1
+wtr=1
+cdev_cpu-cluster0=0
+cdev_cpu-cluster1=0
+p0max=2745600
+p6max=3648000
+cfg_curve=480:3302400/4339200 510:2745600/3974400 540:2227200/3648000 570:1900800/2668800
+cfg_boost=1
+webui=28080 bytes
+clean_log=1
+
+--- t+60s ---
+time=2026-10-05 13:43:28
+daemon_count=1
+daemon_pids= 4726
+daemon_pid_file=4726
+lock_pid=4726
+nolimit=51000
+boost=1
+wtr=1
+cdev_cpu-cluster0=0
+cdev_cpu-cluster1=0
+p0max=3033600
+p6max=4608000
+cfg_curve=480:3302400/4339200 510:2745600/3974400 540:2227200/3648000 570:1900800/2668800
+cfg_boost=1
+webui=28080 bytes
+clean_log=1
+
+--- t+120s ---
+time=2026-10-05 13:44:31
+daemon_count=1
+daemon_pids= 4726
+daemon_pid_file=4726
+lock_pid=4726
+nolimit=51000
+boost=1
+wtr=1
+cdev_cpu-cluster0=0
+cdev_cpu-cluster1=0
+p0max=3628800
+p6max=4608000
+cfg_curve=480:3302400/4339200 510:2745600/3974400 540:2227200/3648000 570:1900800/2668800
+cfg_boost=1
+webui=28080 bytes
+clean_log=1
+
+--- t+180s ---
+time=2026-10-05 13:45:34
+daemon_count=1
+daemon_pids= 25805
+daemon_pid_file=25805
+lock_pid=25805
+nolimit=51000
+boost=1
+wtr=0
+cdev_cpu-cluster0=0
+cdev_cpu-cluster1=0
+p0max=3628800
+p6max=4608000
+cfg_curve=480:3302400/4339200 510:2745600/3974400 540:2227200/3648000 570:1900800/2668800
+cfg_boost=1
+webui=28080 bytes
+clean_log=1
+
+=== 捕获结束 ===
