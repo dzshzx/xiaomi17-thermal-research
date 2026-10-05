@@ -8,8 +8,6 @@
 |---|---|---|
 | `docs/archive/` | `PLAN.md` `HANDOFF.md` `C1_recon_20261004.md` `daily_thermal_recon.md` `mt_session.md` | 过程文档原文，未改写 |
 | `module/*` | `ksu_module/` | 模块 v1.0.0 源码（与装机副本逐字节一致） |
-| `module/build/` | `build_module_zip.py` `ksu_module_build_info.txt` | 打包脚本与构建信息 |
-| `module/dist/` | `xiaomi17-charge-thermal_v0.1-skeleton.zip`、`_v1.0.zip` | 实际安装用的发行包 |
 | `experiments/expA/` | `expA/` | CSV 采样、日志、votable 快照、实验 A 报告 |
 | `experiments/expD/` | `expD_*` + `expA/EXP_D_RESULT.md` | 实验 D 方案、编排器、区域采样、报告 |
 | `experiments/expE/` | `expE_*` + `expA/EXP_E_RESULT.md` | 实验 E 同上 |
@@ -43,7 +41,6 @@
 | `mt`（1.5 MB） | MT 管理器的 Android 二进制，属工具而非研究产物 |
 | `mod/`（2.3 MB） | 第三方 MIUI 温控模块（含其混淆二进制与 `pkg.zip`），非本项目产物，仅在 `docs/archive/` 的清单中被提及 |
 | `container_fingerdraw.apk` | 与温控研究无关的测试 APK |
-| `zipcheck/`、`zipcheck_v1/` | 模块 zip 的解包校验副本，与 `module/`、`module/dist/` 完全重复（已用 `diff -rq` 确认一致） |
 | `fq_boot_capture.enable` | 0 字节的一次性触发文件，属运行时状态而非资料 |
 
 ## 环境记录

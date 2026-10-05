@@ -114,7 +114,7 @@ B 会话采样（19:42–20:10，22%→45%）与后续对照确认：屏幕状�
 
 ## 8. 交付模块 v1.0.0
 
-源码在 `module/`（发行包 `module/dist/xiaomi17-charge-thermal_v1.0.zip`），行为：
+源码在 `module/`（v1.0 未单独发版，由 v2.0 起完全取代；见 `CHANGELOG.md`），行为：
 
 1. 开机（late_start service）置位 `wired_thermal_remove = 1`，写后回读校验、失败重试；
 2. 常驻守护（5 秒周期）双保险丝：电池 ≥48.0°C、CP die ≥85.0°C → 立即还原为 0；
