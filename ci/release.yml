@@ -84,8 +84,12 @@ jobs:
         run: |
           set -euo pipefail
           cd module/release
-          sha256sum *.zip > *.zip.sha256
-          echo "--- 校验和 ---"; cat *.zip.sha256
+          # 必须用显式文件名：目录里同时存在历史版本的 .zip 与 .zip.sha256，
+          # 用 glob 做重定向目标会因展开出多个名字而报 "ambiguous redirect"
+          ZIP="xiaomi17_charge_thermal_v${{ steps.ver.outputs.version }}.zip"
+          sha256sum "$ZIP" > "$ZIP.sha256"
+          echo "--- 校验和 ---"
+          cat "$ZIP.sha256"
 
       - name: 生成发布说明
         run: python3 scripts/release_notes.py "${{ steps.ver.outputs.tag }}" > /tmp/notes.md
