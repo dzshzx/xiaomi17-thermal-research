@@ -2,8 +2,7 @@
 # 模块守护逻辑的隔离测试。
 #
 # 为什么需要：守护的曲线/保险丝逻辑用真实 DATA 目录测会**污染用户配置**，
-# 所以用隔离目录 + XTC_DATA 覆盖来跑。这套测试在开发 v2.0.x 时被临时写过五遍
-# （scripts/test_run_logic*.sh 与三轮一次性的 xtc_test*.sh），本脚本是其定型。
+# 所以用隔离目录 + XTC_DATA 覆盖来跑。
 #
 # 用法（必须在**设备上**执行，因为要读写设备节点）:
 #   cp scripts/test_module.sh /data/local/tmp/    # 从 Debian 侧拷过去
