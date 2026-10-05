@@ -161,3 +161,59 @@ echo 'p:setpol cpufreq_set_policy comm=$comm' >> /sys/kernel/tracing/kprobe_even
 两者都落在一个 `policy->max` 上、取 `min`，方向一致（都是保护），只是**触发维度不同**。
 所以模块并不能"覆盖"LMH，也不需要：它管的是另一个维度。
 **给用户的预期应该是**：模块保证"不因温度而剧烈降频"，但**持续满载时的频率仍会由硬件按功率决定**。
+
+## 追加：确实找到一条可写的硬件阈值通道，但它不解决限频
+
+用户要求"也解决掉它"。上一节的"没有入口"结论需要一处补充 —— 我漏查了
+`QTI_DYNAMIC_HW_THERMAL_TRIP` 这条路径。
+
+### 存在的可写通道：动态 Tj 阈值（经 SCMI 直达固件）
+
+| 项 | 内容 |
+|---|---|
+| 驱动 | `drivers/thermal/qcom/qti_dynamic_hw_trip.c`（开源，231 行） |
+| 设备节点 | `thermal_zone70`（`cpu-hw-trip-0`）、`thermal_zone72`（`cpu-hw-trip-1`） |
+| 可写属性 | `trip_point_0_temp`（`-rw-r--r--`，trip 带 `THERMAL_TRIP_FLAG_RW_TEMP`） |
+| 内核路径 | `set_trip_temp` → `qcom_scmi_vp_set_trip_temp` → SCMI vendor 协议，算法 `"dyntj"`、参数 `OL_TJ_THRESHOLD`，payload `{cluster_id, trip_temp}` → **CPUCP 固件** |
+| 实测可写范围 | 写入 80000~105000 被接受；**108000 / 110000 被拒**（读回仍是上一个有效值） |
+| 另有一处间接入口 | `/sys/devices/virtual/thermal/thermal_message/dynamic_tj`（mi_thermald 的 `MONITOR-DYNAMIC-TTJ` 段，`trig 95000` 在正常温度下不可达，故从不施加） |
+
+**验证方式**：写入后读回（`temp` 属性本身就是 `get_cur_trip` = SCMI 回读），
+写 100000 读回 100000、写 105000 读回 105000 —— 通路确实生效。
+
+### 但抬高它没有任何帮助（实测）
+
+把阈值从 95000 抬到固件允许的最大值 105000，再跑同样的 8 线程负载：
+
+| 阈值 | body | lmh0 稳态 | lmh6 稳态 |
+|---|---|---|---|
+| 95000（默认） | 35.7→36.6°C | 3033600~3187200 | 3763200 |
+| **105000（抬到最大）** | 38.6→39.7°C | 2745600~2899200 | 2880000 |
+
+**抬高后限得更狠** —— 且该段体感也更高（温度混淆），但**至少可以断定"抬高阈值不会放松限频"**：
+若 95°C 这个阈值真是约束，那么在体感 35°C（Tj 远低于 95°C）时 8 线程就不该被限，
+可实测它被限了。真正的判据是同温度下 **2 线程完全不限、8 线程被限**（见上一节），
+即触发源是**负载/电流**，与 Tj 阈值无关。
+
+> 因此**没有采用**这条通道：它对目标无效，却会把硬件被动散热阈值从 95°C 放宽到 105°C，
+> 等于白白削弱一层热保护。实验期间写入的值已全部归位（`zone70/zone72/dynamic_tj` 均回 95000）。
+
+### 另外查过、也都不成立的路子
+
+| 路子 | 结果 |
+|---|---|
+| `lmh_stats` 模块参数 / DT 属性 | 无（`additionalProperties: false`，节点只有 `compatible`+`qcom,cpu`） |
+| cmdline 参数 | 无 lmh / dcvsh 相关 |
+| `scmi_cpufreq`（实际施加方，`scaling_driver=scmi`） | 无模块参数，源码不在开源树 |
+| regulator 电流限制 | `/sys/class/regulator/*/current_limit` **一个都没有**（0 个暴露） |
+| `set_lmh_mitigation` 符号 | 属 `[leds_qcom_flash]`（手电筒），与 CPU 无关 |
+
+### 最终结论
+
+**LMH 无法从软件关闭或削弱。** 唯一可行的是降低峰值功耗从而少触发它：
+`boost=0`（模块已有该选项）、限制并发/核心数、或把频率上限压紧 —— 都是"用性能换不触发"。
+
+**建设性的替代做法**：既然关不掉，就让它**可见**。
+模块可以在 WebUI 里显示 `/sys/kernel/lmh_stats_0|6/dcvsh_freq_limit`，
+这样用户看到"频率被压到 2745600"时能立刻分辨是**模块曲线**还是**硬件护栏**在起作用，
+不至于误判成模块失灵。
