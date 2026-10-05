@@ -100,12 +100,14 @@ case "$cmd" in
   enable) set_kv ENABLE "$1" && echo "OK ENABLE=$1" ;;
   rt-curve)
     [ -n "$1" ] || { usage; exit 1; }
-    case "$1" in *[!0-9:\ ]*) echo "曲线格式非法（只允许 数字:数字 空格）"; exit 1 ;; esac
+    # 运行曲线是双簇格式 温度:性能核[/Prime核]，必须允许 / —— v2.0.6 引入双簇后
+    # 此校验漏改，导致 WebUI「保存运行曲线」对任何带 / 的曲线都报「退出码 1」。
+    case "$1" in *[!0-9:/\ ]*) echo "曲线格式非法（应为 数字:数字 或 数字:数字/数字，空格分隔）"; exit 1 ;; esac
     set_kv RUNTIME_CURVE "$1" && echo "OK 运行曲线=$1"
     ;;
   ch-curve)
     [ -n "$1" ] || { usage; exit 1; }
-    case "$1" in *[!0-9:\ ]*) echo "曲线格式非法（只允许 数字:数字 空格）"; exit 1 ;; esac
+    case "$1" in *[!0-9:\ ]*) echo "曲线格式非法（应为 数字:数字，空格分隔）"; exit 1 ;; esac
     set_kv CHARGE_CURVE "$1" && echo "OK 充电曲线=$1"
     ;;
   fuse)
@@ -162,7 +164,7 @@ case "$cmd" in
     ;;
   gpu-curve)
     [ -n "$1" ] || { usage; exit 1; }
-    case "$1" in *[!0-9:\ ]*) echo "曲线格式非法（只允许 数字:数字 空格）"; exit 1 ;; esac
+    case "$1" in *[!0-9:\ ]*) echo "曲线格式非法（应为 数字:数字，空格分隔）"; exit 1 ;; esac
     set_kv GPU_CURVE "$1" && echo "OK GPU 曲线=$1"
     ;;
   gpfreqs)

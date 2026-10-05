@@ -253,6 +253,23 @@ else
   [ "$(cat "$GPU/cur_state" 2>/dev/null)" = 0 ] && ok "退出时还原为 0" || bad "退出未还原（=$(cat "$GPU/cur_state" 2>/dev/null)）"
 fi
 
+# ---------- 10. ctl.sh 曲线的格式校验 ----------
+# 由来：v2.0.6 引入双簇格式 温度:p0/p6 后，rt-curve 的校验仍只允许 数字/冒号/空格，
+# 于是 WebUI「保存运行曲线」对任何带 / 的曲线都返回 1（页面只显示「退出码 1」）。
+# 这个缺陷活了 v2.0.6、v2.0.7 两个版本，因为离线测试没覆盖 ctl.sh 的参数校验。
+sect "10. ctl.sh 曲线校验（双簇必须可存）"
+CTL="$MODDIR/ctl.sh"
+t_ok(){ lbl=$1; shift; [ "$("$@" >/dev/null 2>&1; echo $?)" = 0 ] && ok "$lbl" || bad "应接受却被拒: $*"; }
+t_no(){ lbl=$1; shift; [ "$("$@" >/dev/null 2>&1; echo $?)" != 0 ] && ok "$lbl" || bad "应拒绝却接受: $*"; }
+t_ok  "rt-curve 双簇" sh "$CTL" rt-curve "480:3302400/4339200 510:2745600/3974400"
+t_ok  "rt-curve 单簇" sh "$CTL" rt-curve "480:3302400"
+t_ok  "rt-curve 不限制档" sh "$CTL" rt-curve "480:3302400/4339200 570:0"
+t_ok  "ch-curve" sh "$CTL" ch-curve "430:18400 480:0"
+t_ok  "gpu-curve" sh "$CTL" gpu-curve "450:1000000000 480:826000000"
+t_no  "rt-curve 垃圾" sh "$CTL" rt-curve "abc"
+t_no  "rt-curve 注入" sh "$CTL" rt-curve "480:1; rm -rf /"
+t_no  "gpu-curve 不该有斜杠" sh "$CTL" gpu-curve "450:1000000000/826000000"
+
 # ---------- 收尾 ----------
 sect "收尾"
 restore; sleep 2
