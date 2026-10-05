@@ -74,7 +74,11 @@ case "$cmd" in
     ;;
   get)
     [ -n "$1" ] || { usage; exit 1; }
-    grep "^$1=" "$CONF" 2>/dev/null | head -1 | cut -d= -f2-
+    # 必须剥掉行尾 # 注释并 trim：配置文件允许写注释，
+    # 否则调用方（尤其 WebUI 的 number 输入框）会拿到 "480     # 电池保险丝 48.0°C" 这种脏值。
+    # 注意只去首尾空白，值内部的空格要保留（曲线串靠空格分隔）。
+    sed -n "s/^$1=//p" "$CONF" 2>/dev/null | head -1 \
+      | sed -e 's/#.*//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//'
     ;;
   set)
     [ -n "$1" ] && [ -n "$2" ] || { usage; exit 1; }
