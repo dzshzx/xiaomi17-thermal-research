@@ -19,6 +19,7 @@
 | `data/cloud-control/` | PowerKeeper 与系统云控相关文件 | `powerkeeper_Thermal.xml`（179 条场景决策表）、`cloud_data_sub_module_md5.xml`（45 个云控子模块清单）、`po_helper.sh` 与 perfobserve init.rc（云控位派生逻辑）、`db/`（cloud_configure / thermal / user_configure 三个 sqlite 副本） |
 | `data/cloud-control/thermalservice_dump.txt` | `dumpsys activity service com.miui.powerkeeper/.thermal.ThermalService` | 场景引擎实时状态：当前场景 id、13 个监听器状态向量、各监听器实现类 |
 | `data/cloud-control/thermal_group_map.txt` | 同上（`mForegroundMap`） | 397 条「包名→ForegroundGroup 组号」映射 |
+| `db/` | `/data/data/com.miui.powerkeeper/databases/` 等目录的原始副本 | PowerKeeper 相关 sqlite：`powerchecker.db`、`customerpowerchecker.db`、`highrefreshrate.db`、`ot_profiler_monitor.db`、`third_party_diagdata.db`，以及 `mqsas.db`（质量分析）、`onetrack_cache`。云控查证期间取回；`cloud_configure` / `thermal` / `user_configure` 三个已在 `data/cloud-control/db/`，此处不再重复 |
 | `data/scenario-table/` | 离线复算 | `scenario_table.txt`：179 条场景的 id/名称/define 向量/人类可读约束 |
 | `data/charge-votable/` | debugfs 快照 | `votable_full.txt`：48 个 votable 的客户端 (en,v) 与 effective |
 | `data/thermal-config/*.decrypted.conf` | MT 转换工作区解出的场景映射表 | `thermal-map.conf`(基础,126条)、`thermal-map-gl.conf`(243条)、`thermal-map-ind.conf`、`thermal-region-map.conf`；均为**已解密**文本，供查阅场景索引体系 |
