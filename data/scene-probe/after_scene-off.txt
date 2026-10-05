@@ -1,0 +1,39 @@
+Scene 动态档位关闭 + 重启后的核验
+2026-10-05 16:45-16:50  boot_index=355
+
+## A. Scene 侧：确认已停
+  global.xml: dynamic_control=false, daemon_auto=false
+  scene-daemon: 未运行
+  powercfg.xml 里 "*" 仍写着 fast，但 daemon 不在跑 -> 不施加
+  /data/vendor/thermal/config/ 为空（Scene 的整表替换功能未启用）
+
+## B. 关掉开关但不重启：无效（重要）
+  16:38（已 dynamic_control=false）:
+    sched_boost 1 -> 0        （释放了）
+    但 p0 min/max 仍 1113600/2899200，p6 1382400/3648000（fast 档被钉住）
+    且 p6max 30s 内 2 次跳到 3398400（daemon 仍在写）
+  => 结论：这些是内核节点的实时值，没有任何一方做还原（powercfg.sh 是一次性脚本、
+     无清理分支）。**必须重启**才能归零。
+
+## C. 重启后：达成目标
+                        Scene 开启时     重启后        硬件上限
+  p0 scaling_max_freq    2899200       3628800       3628800
+  p6 scaling_max_freq    3648000       4608000       4608000
+  boost                  0             1             1
+  sched_boost            1             0（后为 2）    0
+  cpu_nolimit_temp       51000（模块）  51000（模块）   -
+  GPU type=gpu cdev      -             8（342~578MHz，仍原厂）
+
+  30s 采样：p0max 恒 3628800；p6max 偶发掉到 4070400 再回 4608000
+
+## D. 重启后中途出现的事故与自愈（如实记录）
+  16:41:45  模块保险丝跳闸: "fuse trip: batt 481>=480; runtime curve off, charge restored"
+            原因：电池 48.1C >= FUSE_TEMP=480。开机热积累 + 之前连续压力测试的余热。
+            后果：mode=TRIPPED、nolimit=0、交还原厂 -> CPU 一度被钉到 1555200/1132800
+                  （期间是原厂表 + 电池冷却设备在管，随降温逐步放松到 2227200）
+  16:49:08  自动重新接管: "re-arm: batt=399 tdie=0 held 120s"
+            （判据：电池 <= REARM_TEMP=430 且持续 REARM_HOLD=120s）
+  16:49:10  runtime: nolimit no-cap (body=392)  -> 恢复
+
+  => 保险丝与自愈机制工作正常；但 REARM_TEMP=430（电池 43.0C）在重载后需要数分钟才满足，
+     这段时间机器跑在原厂限制下，体感会明显变慢。
