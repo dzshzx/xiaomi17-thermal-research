@@ -280,3 +280,43 @@ mi_thermald 的 `thermal.dump`（16:10:12）里记录的是 **`cpu_nolimit_temp 
 而 `2668800` 恰等于**原厂 SS-CPU6 表最凉档天花板**。两个候选写入者未区分：
 mi_thermald 回压（因 `cpu_nolimit_temp` 被争用）或 Scene 的 FAS（`manifest.json` 声明 `"fas": true`）。
 区分需要**改变状态**的实验（临时停 Scene daemon 或停模块），未做。
+
+## 追加：16:18 状态与一处新发现的残留（boost）
+
+当前状态（16:18，屏幕 Awake，前台普通应用）：
+
+| 项 | 值 | 说明 |
+|---|---|---|
+| `powercfg.xml` | **`"*" -> fast`** | 用户把全局默认从 balance 改为 fast（原先那条按应用覆盖已移除） |
+| Scene 实际上限 | **p0 2899200 / p6 3648000** | 与前次 `fast` 档指纹一致 |
+| 模块 | `cdev0=cdev1=0`；`body=47.9°C` | 未到曲线首档 48°C，**待命中** |
+| 模块（48°C 时） | `cdev0=cdev1=3` → 3302400 / 4339200 | 16:17:05 实测抓到，与曲线首档 `480:3302400/4339200` **完全一致** → 模块本身工作正常 |
+| `cpu_nolimit_temp` | 51000（模块） / 49500（Scene 的 powercfg.sh） | 争用仍在 |
+| GPU | `type=gpu` cdev=13 → 342MHz | 仍由原厂 mi_thermald 管理 |
+
+交叉点（模块曲线 vs Scene `fast`）：
+
+| 温度 | p0 生效者 | p6 生效者 |
+|---|---|---|
+| 48°C | Scene（2899200 < 3302400） | Scene（3648000 < 4339200） |
+| 51°C | **模块**（2745600 < 2899200） | Scene |
+| 54°C | 模块 | 打平（都是 3648000） |
+| 57°C | 模块 | 模块 |
+
+即选 `fast` 后，**p0 约 50~51°C、p6 约 54°C 才轮到模块接手**。
+
+### 新发现：`boost` 被 Scene 留下为 0（跨模块残留）
+
+- 实测 `/sys/devices/system/cpu/cpufreq/boost` = **0**，而模块 `state.txt` 里 `boost_enable=1`（含义是
+  "保持系统默认"，即期望 1）。
+- 来源：`profile.json` 的 **`schemes.powersave.call = [["/sys/devices/system/cpu/cpufreq/boost", "0"]]`**
+  —— **只有 powersave 档会写 boost=0，`fast` 档没有 `call`、不会恢复**。
+  之前熄屏切到 powersave 时写了 0，此后一直没被还原。
+- 后果：**Prime 最高两档（4608000 / 4512000）不可达**（boost=0 时上限止于 4396800，
+  见 `docs/gpu-thermal.md` 同源实测与 `module-v2.md` 的 BOOST 说明）。
+- 与模块的关系：模块的 `BOOST_ENABLE=1` 是"不动这个节点、信任系统默认"。
+  但**系统默认已被 Scene 改成 0**，该前提失效 —— 于是模块即便在"不限制"的温度区，
+  也无法给出 4608000。
+
+这是继 `cpu_nolimit_temp` 之后**第二处实测到的跨工具残留**，且这次是**单向污染**
+（Scene 写、无人恢复）。
