@@ -295,6 +295,8 @@ function parseKv(txt){
 }
 function fmtTemp(v){ const n = parseInt(v,10); return (isNaN(n) || n === 0) ? '—' : (n/10).toFixed(1)+'°C'; }
 function fmtMHz(v){ const n = parseInt(v,10); return isNaN(n) ? '—' : (n/1000).toFixed(0)+'MHz'; }
+// GPU 的 max_gpuclk 单位是 Hz（不是 kHz），必须单独换算，否则会显示成 1200000MHz
+function fmtMHzHz(v){ const n = parseInt(v,10); return isNaN(n) ? '—' : (n/1000000).toFixed(0)+'MHz'; }
 function fmtMHzMark(v){
   const n = parseInt(v,10);
   if (isNaN(n)) return '—';
@@ -701,10 +703,12 @@ async function refresh(){
                                                      : '<span class="badge b-off">已关闭</span>') +
     '<span style="color:var(--dim);font-size:11px"> ' + (gEna ? ('生效：' + gDesc) : '不干预（保持原厂行为）') + '</span>';
   const gCdev = (kv.gpu_cdev || '').trim(), gMax = (kv.gpu_max || '').trim();
+  // 徽标反映"谁在管"：模块已施加就算持有（含 cdev=0 的"不限"档），否则是原厂在管
+  const gWho = gAct === '1'
+    ? '<span class="badge b-on" style="margin-left:6px">模块持有' + (gCdev === '0' ? '（当前不限）' : '') + '</span>'
+    : '<span class="badge b-off" style="margin-left:6px">原厂在管</span>';
   document.getElementById('gpu-live').innerHTML =
-    (gCdev === '' ? '—' : ('冷却设备 state ' + gCdev + '，上限 ' + fmtMHz(gMax))) +
-    (gAct === '1' && gCdev !== '0' ? '<span class="badge b-on" style="margin-left:6px">模块持有</span>'
-                                   : '<span class="badge b-off" style="margin-left:6px">原厂在管</span>');
+    (gCdev === '' ? '—' : ('冷却设备 state ' + gCdev + '，上限 ' + fmtMHzHz(gMax))) + gWho;
   const gRows = parseGpuCurve(conf.GPU_CURVE);
   const k3 = JSON.stringify(gRows) + '|wd' + conf.GPU_WITHDRAW;
   if (!curveDirty.gpu && k3 !== lastKey.gpu) {

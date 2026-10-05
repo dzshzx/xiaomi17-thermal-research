@@ -258,17 +258,27 @@ fi
 # 于是 WebUI「保存运行曲线」对任何带 / 的曲线都返回 1（页面只显示「退出码 1」）。
 # 这个缺陷活了 v2.0.6、v2.0.7 两个版本，因为离线测试没覆盖 ctl.sh 的参数校验。
 sect "10. ctl.sh 曲线校验（双簇必须可存）"
+# 关键：必须带 XTC_DATA 指向隔离目录。
+# ctl.sh 的 DATA 默认是【真实】数据目录，漏传会把用户真实 config.conf 覆盖掉
+# （本节最初就是这样把线上运行/充电/GPU 三条曲线全冲掉的）。
 CTL="$MODDIR/ctl.sh"
-t_ok(){ lbl=$1; shift; [ "$("$@" >/dev/null 2>&1; echo $?)" = 0 ] && ok "$lbl" || bad "应接受却被拒: $*"; }
-t_no(){ lbl=$1; shift; [ "$("$@" >/dev/null 2>&1; echo $?)" != 0 ] && ok "$lbl" || bad "应拒绝却接受: $*"; }
-t_ok  "rt-curve 双簇" sh "$CTL" rt-curve "480:3302400/4339200 510:2745600/3974400"
-t_ok  "rt-curve 单簇" sh "$CTL" rt-curve "480:3302400"
-t_ok  "rt-curve 不限制档" sh "$CTL" rt-curve "480:3302400/4339200 570:0"
-t_ok  "ch-curve" sh "$CTL" ch-curve "430:18400 480:0"
-t_ok  "gpu-curve" sh "$CTL" gpu-curve "450:1000000000 480:826000000"
-t_no  "rt-curve 垃圾" sh "$CTL" rt-curve "abc"
-t_no  "rt-curve 注入" sh "$CTL" rt-curve "480:1; rm -rf /"
-t_no  "gpu-curve 不该有斜杠" sh "$CTL" gpu-curve "450:1000000000/826000000"
+ctl(){ XTC_DATA="$T/data" sh "$CTL" "$@"; }
+t_ok(){ lbl=$1; shift; [ "$(ctl "$@" >/dev/null 2>&1; echo $?)" = 0 ] && ok "$lbl" || bad "应接受却被拒: $*"; }
+t_no(){ lbl=$1; shift; [ "$(ctl "$@" >/dev/null 2>&1; echo $?)" != 0 ] && ok "$lbl" || bad "应拒绝却接受: $*"; }
+t_ok  "rt-curve 双簇"        rt-curve "480:3302400/4339200 510:2745600/3974400"
+t_ok  "rt-curve 单簇"        rt-curve "480:3302400"
+t_ok  "rt-curve 不限制档"    rt-curve "480:3302400/4339200 570:0"
+t_ok  "ch-curve"             ch-curve "430:18400 480:0"
+t_ok  "gpu-curve"            gpu-curve "450:1000000000 480:826000000"
+t_no  "rt-curve 垃圾"        rt-curve "abc"
+t_no  "rt-curve 注入"        rt-curve "480:1; rm -rf /"
+t_no  "gpu-curve 不该有斜杠" gpu-curve "450:1000000000/826000000"
+# 兜底自检：本节结束时隔离配置里应确实被改写过（证明走的是隔离目录）
+if grep -q '^RUNTIME_CURVE=480:3302400/4339200 570:0' "$T/data/config.conf" 2>/dev/null; then
+  ok "写入落在隔离配置上（未触碰真实 config.conf）"
+else
+  bad "隔离配置未见改动 —— 可能又写到了真实目录"
+fi
 
 # ---------- 收尾 ----------
 sect "收尾"
