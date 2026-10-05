@@ -23,10 +23,20 @@ BATTT=/sys/class/power_supply/battery/temp
 TDIEF=/sys/class/xm_power/cp_master/tdie
 VOTE=/dev/ksm_wnuw/ngn_fsjb/business-votable/curr_max
 
-# —— 冷却设备标定表（2026-10-05 实测；state 0 = 最高频，降序）——
-# p0: cpu-cluster0，28 档；p6: cpu-cluster1，29 档（4608000/4512000 不在 scaling_available_frequencies 中）
-CDEV_F0="3628800 3513600 3398400 3302400 3187200 3033600 2899200 2745600 2611200 2496000 2361600 2227200 2112000 1996800 1900800 1785600 1670400 1555200 1440000 1324800 1228800 1113600 998400 883200 787200 691200 537600 384000"
-CDEV_F6="4608000 4512000 4396800 4339200 4262400 4185600 4070400 3974400 3859200 3763200 3648000 3398400 3129600 2880000 2668800 2438400 2227200 2112000 1977600 1862400 1747200 1632000 1497600 1382400 1267200 1132800 1017600 883200 768000"
+# —— 冷却设备标定表从 freq_table.conf 读取（单一来源，WebUI 也用它生成下拉选项）——
+CDEV_F0=""
+CDEV_F6=""
+if [ -f "$SELFDIR/freq_table.conf" ]; then
+  CDEV_F0=$(sed -n 's/^F0=//p' "$SELFDIR/freq_table.conf" | head -1)
+  CDEV_F6=$(sed -n 's/^F6=//p' "$SELFDIR/freq_table.conf" | head -1)
+fi
+# 兜底：标定表缺失时用 policy0 的可用频率降序（方向正确，但 p6 会退化为按频率查表）
+if [ -z "$CDEV_F0" ]; then
+  CDEV_F0=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_available_frequencies 2>/dev/null | tr ' ' '\n' | sort -rn | tr '\n' ' ')
+fi
+if [ -z "$CDEV_F6" ]; then
+  CDEV_F6=$(cat /sys/devices/system/cpu/cpufreq/policy6/scaling_available_frequencies 2>/dev/null | tr ' ' '\n' | sort -rn | tr '\n' ' ')
+fi
 
 mkdir -p "$DATA" 2>/dev/null
 

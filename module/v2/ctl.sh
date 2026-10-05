@@ -20,6 +20,7 @@ usage() {
   echo "  ch-curve \"T:I ...\"      设置充电曲线"
   echo "  fuse <BATT> [TDIE]      设置保险丝(0.1°C)"
   echo "  enable <0|1>            总开关"
+  echo "  freqs                   列出运行曲线可选频率档位(Hz)"
   echo "  clean                   清理历史版本遗留文件"
   echo "  log [N]                 查看日志尾部"
   echo "  alive                   守护存活检查"
@@ -108,6 +109,19 @@ case "$cmd" in
     ;;
   log)
     tail -n "${1:-30}" "$LOG" 2>/dev/null || echo "no log"
+    ;;
+  freqs)
+    # 输出运行曲线可选的频率档位（Hz，降序，每行一个），供 WebUI 生成下拉选项。
+    # 来源与 run.sh 相同：freq_table.conf，避免用户手输非法值。
+    F0=""
+    if [ -f "$MODDIR/freq_table.conf" ]; then
+      F0=$(sed -n 's/^F0=//p' "$MODDIR/freq_table.conf" | head -1)
+    fi
+    if [ -z "$F0" ]; then
+      F0=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_available_frequencies 2>/dev/null \
+           | tr ' ' '\n' | sort -rn | tr '\n' ' ')
+    fi
+    for f in $F0; do echo "$f"; done
     ;;
   clean)
     out=$(sh "$MODDIR/clean.sh" "$MODDIR" 2>/dev/null)
