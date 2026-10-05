@@ -1,0 +1,221 @@
+#!/usr/bin/env bash
+# 模块守护逻辑的隔离测试。
+#
+# 为什么需要：守护的曲线/保险丝逻辑用真实 DATA 目录测会**污染用户配置**，
+# 所以用隔离目录 + XTC_DATA 覆盖来跑。这套测试在开发 v2.0.x 时被临时写过五遍
+# （scripts/test_run_logic*.sh 与三轮一次性的 xtc_test*.sh），本脚本是其定型。
+#
+# 用法:
+#   scripts/test_module.sh              # 跑全部（设备上执行，需 root）
+#   scripts/test_module.sh --keep       # 保留隔离目录便于排查
+#
+# 前置：真实守护会被临时停掉，测完自动恢复。设备上执行。
+# 注意：会短暂改动 cpu_nolimit_temp / 冷却设备 state / boost；结束后归位。
+set -uo pipefail
+
+MODDIR=${MODDIR:-/data/adb/modules/xiaomi17_charge_thermal}
+T=${T:-/data/local/tmp/xtc_selftest}
+KEEP=0
+[ "${1:-}" = "--keep" ] && KEEP=1
+
+PASS=0; FAIL=0
+ok()   { printf '  ok   %s\n' "$1"; PASS=$((PASS+1)); }
+bad()  { printf '  FAIL %s\n' "$1"; FAIL=$((FAIL+1)); }
+sect() { printf '\n== %s ==\n' "$1"; }
+
+[ -d "$MODDIR" ] || { echo "找不到模块目录 $MODDIR"; exit 1; }
+[ -x "$MODDIR/run.sh" ] || { echo "$MODDIR/run.sh 不可执行"; exit 1; }
+
+NL=/sys/class/thermal/thermal_message/cpu_nolimit_temp
+BO=/sys/devices/system/cpu/cpufreq/boost
+C0=$(for d in /sys/class/thermal/cooling_device*; do
+       [ "$(cat "$d/type" 2>/dev/null)" = cpu-cluster0 ] && { echo "$d"; break; }; done)
+C1=$(for d in /sys/class/thermal/cooling_device*; do
+       [ "$(cat "$d/type" 2>/dev/null)" = cpu-cluster1 ] && { echo "$d"; break; }; done)
+
+# 统计「本隔离目录」的实例：cmdline 对所有实例相同，故改用 /proc/<pid>/environ
+# 里的 XTC_DATA 精确区分（这是早期测试脚本反复搞错的地方）
+iso_pids() {
+  for p in /proc/[0-9]*; do
+    [ -r "$p/environ" ] || continue
+    case "$(cat "$p/cmdline" 2>/dev/null | tr '\0' ' ')" in
+      *"$MODDIR/run.sh"*)
+        env_x=$(tr '\0' '\n' < "$p/environ" 2>/dev/null | sed -n 's/^XTC_DATA=//p' | head -1)
+        [ "$env_x" = "$T/data" ] && echo "${p#/proc/}"
+        ;;
+    esac
+  done
+}
+count_iso() { iso_pids | wc -l; }
+snap() {
+  printf '    nolimit=%-6s c0=%-3s c1=%-3s p0max=%-9s p6max=%-9s\n' \
+    "$(cat $NL 2>/dev/null)" "$(cat ${C0:-/dev/null}/cur_state 2>/dev/null)" \
+    "$(cat ${C1:-/dev/null}/cur_state 2>/dev/null)" \
+    "$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq 2>/dev/null)" \
+    "$(cat /sys/devices/system/cpu/cpufreq/policy6/scaling_max_freq 2>/dev/null)"
+}
+
+# 全量写配置（避免重复键把先写的覆盖掉——这在早期测试脚本里踩过）
+wconf() { # $1=curve $2=withdraw $3=fuse $4=boost
+  mkdir -p "$T/data"
+  cat > "$T/data/config.conf" <<EOF
+ENABLE=1
+RUNTIME_ENABLE=1
+RUNTIME_TRIGGER=51000
+RUNTIME_CURVE=$1
+RUNTIME_WITHDRAW=$2
+BOOST_ENABLE=$4
+CHARGE_ENABLE=1
+CHARGE_CLAMP=1
+CHARGE_CURVE=400:8000 450:5000 480:0
+FUSE_TEMP=$3
+TDIE_FUSE=850
+TDIE_REARM=750
+REARM_ENABLE=1
+REARM_TEMP=430
+REARM_HOLD=120
+REASSERT=1
+EOF
+}
+
+start_daemon() { XTC_DATA=$T/data setsid sh "$MODDIR/run.sh" >/dev/null 2>&1 </dev/null & }
+stop_daemon() {
+  local p
+  p=$(cat "$T/data/engine.pid" 2>/dev/null)
+  [ -n "$p" ] && kill "$p" 2>/dev/null
+  sleep 4
+  for q in $(iso_pids); do kill -9 "$q" 2>/dev/null; done
+  sleep 2
+  # 清掉隔离锁，避免上一节的锁影响下一节
+  rm -rf "$T/data/daemon.lock" 2>/dev/null
+}
+restore() {
+  [ -e "$NL" ] && echo 0 > "$NL" 2>/dev/null
+  [ -e "${C0:-/dev/null}/cur_state" ] && echo 0 > "$C0/cur_state" 2>/dev/null
+  [ -e "${C1:-/dev/null}/cur_state" ] && echo 0 > "$C1/cur_state" 2>/dev/null
+  [ -e "$BO" ] && echo 1 > "$BO" 2>/dev/null
+}
+
+printf '模块: %s (%s)\n' "$(sed -n 's/^version=//p' "$MODDIR/module.prop")" "$MODDIR"
+printf '隔离 DATA: %s\n' "$T/data"
+
+# ---------- 准备：停真实守护，清节点 ----------
+sect "0. 准备"
+REALPID=$(cat /data/adb/xiaomi_charge_thermal/engine.pid 2>/dev/null)
+[ -n "$REALPID" ] && kill "$REALPID" 2>/dev/null
+sleep 4
+printf '  真实守护已停（原 pid=%s）\n' "${REALPID:-无}"
+restore; sleep 2
+snap
+
+rm -rf "$T"; mkdir -p "$T/data"
+
+# ---------- 1. ENABLE=0 不动作 ----------
+sect "1. ENABLE=0 应完全不动作"
+wconf "300:3187200/4262400" 0 480 1
+sed -i 's/^ENABLE=1/ENABLE=0/' "$T/data/config.conf"
+start_daemon; sleep 12
+if [ "$(cat $NL)" = 0 ] && [ "$(cat $C0/cur_state)" = 0 ]; then
+  ok "节点未被改动"
+else
+  bad "ENABLE=0 时仍在写节点"; snap
+fi
+stop_daemon
+
+# ---------- 2. 未过热 → nolimit ----------
+sect "2. 体感低于首档 → nolimit 不设上限"
+wconf "500:1900800/2668800" 0 480 1
+start_daemon; sleep 14
+if [ "$(cat $NL)" = 51000 ] && grep -q 'nolimit no-cap' "$T/data/engine.log" 2>/dev/null; then
+  ok "nolimit 档生效"
+else
+  bad "未进入 nolimit 档"; tail -3 "$T/data/engine.log" 2>/dev/null | sed 's/^/       /'
+fi
+stop_daemon
+
+# ---------- 3. 命中档位 → 写入对应 state ----------
+sect "3. 命中档位 → 双簇各自写入"
+wconf "300:3187200/4262400 450:1900800/2668800" 0 480 1
+start_daemon; sleep 14
+grep -q 'runtime: cap p0=3187200' "$T/data/engine.log" 2>/dev/null \
+  && ok "命中 300 档（p0=3187200）" || { bad "未命中 300 档"; tail -3 "$T/data/engine.log" | sed 's/^/       /'; }
+if [ "$(cat $C0/cur_state)" = 4 ] && [ "$(cat $C1/cur_state)" = 4 ]; then
+  ok "两簇写入 state=4"
+else
+  bad "state 不符（c0=$(cat $C0/cur_state) c1=$(cat $C1/cur_state)，期望 4/4）"
+fi
+stop_daemon
+
+# ---------- 4. withdraw 交还原厂 ----------
+sect "4. RUNTIME_WITHDRAW 触发 → 交还原厂"
+# 阈值取 300(30.0°C)：低于常温体感，确保必然触发交还
+wconf "300:3187200/4262400" 300 480 1
+start_daemon; sleep 14
+if [ "$(cat $NL)" = 0 ] && [ "$(cat $C0/cur_state)" = 0 ]; then
+  ok "已交还（nolimit=0, cdev 归零）"
+else
+  bad "未交还"; snap
+fi
+stop_daemon
+
+# ---------- 5. boost 开关 + 外部改写纠正 ----------
+sect "5. BOOST_ENABLE=0：写入并被纠正"
+wconf "420:3187200/4262400" 0 480 0
+start_daemon; sleep 14
+[ "$(cat $BO)" = 0 ] && ok "boost 已关闭" || bad "boost 未关闭（=$(cat $BO)）"
+echo 1 > "$BO" 2>/dev/null; sleep 6
+[ "$(cat $BO)" = 0 ] && ok "外部改写后被纠正回 0" || bad "外部改写未被纠正"
+stop_daemon
+sleep 4
+[ "$(cat $BO)" = 1 ] && ok "退出时还原为 1" || bad "退出未还原（=$(cat $BO)）"
+
+# ---------- 6. 保险丝 ----------
+sect "6. 保险丝触发 → 撤销曲线"
+wconf "300:3187200/4262400" 0 200 1
+start_daemon; sleep 14
+if grep -q 'fuse trip' "$T/data/engine.log" 2>/dev/null && [ "$(cat $NL)" = 0 ]; then
+  ok "保险丝触发且曲线已撤销"
+else
+  bad "保险丝未按预期触发"; tail -3 "$T/data/engine.log" | sed 's/^/       /'
+fi
+stop_daemon
+
+# ---------- 7. 单实例锁 ----------
+sect "7. 并发 5 个实例 → 收敛为 1"
+wconf "300:3187200/4262400" 0 480 1
+for i in 1 2 3 4 5; do start_daemon; done
+sleep 16
+N=$(count_iso)
+[ "$N" = 1 ] && ok "单实例（1 个）" || bad "出现 $N 个实例"
+stop_daemon
+
+# ---------- 8. 陈旧锁接管 ----------
+sect "8. 陈旧锁（PID 非 run.sh）→ 应接管"
+wconf "300:3187200/4262400" 0 480 1
+stop_daemon                     # 确保无残留实例
+rm -rf "$T/data/engine.log"     # 清日志，只看本节
+mkdir -p "$T/data/daemon.lock"; echo 1 > "$T/data/daemon.lock/pid"
+start_daemon; sleep 14
+if grep -qE 'stale lock|another instance' "$T/data/engine.log" 2>/dev/null; then
+  if grep -q 'stale lock' "$T/data/engine.log"; then
+    ok "识别为陈旧锁并接管"
+  else
+    bad "误判为存活实例（未校验 cmdline？）"
+  fi
+else
+  bad "无相关日志"; tail -3 "$T/data/engine.log" 2>/dev/null | sed 's/^/       /'
+fi
+stop_daemon
+
+# ---------- 收尾 ----------
+sect "收尾"
+restore; sleep 2
+snap
+if [ "$KEEP" = 0 ]; then rm -rf "$T"; printf '  隔离目录已清\n'; else printf '  保留 %s\n' "$T"; fi
+# 恢复真实守护
+setsid sh "$MODDIR/run.sh" >/dev/null 2>&1 </dev/null &
+sleep 12
+printf '  真实守护已重启: %s\n' "$(sh "$MODDIR/ctl.sh" alive 2>/dev/null)"
+
+printf '\n结果: %d 通过, %d 失败\n' "$PASS" "$FAIL"
+[ "$FAIL" -eq 0 ] || exit 1

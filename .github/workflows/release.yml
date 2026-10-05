@@ -34,6 +34,9 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: 仓库守卫检查
+        run: scripts/check.sh
+
       - name: 确定版本并校验一致性
         id: ver
         run: |

@@ -1,0 +1,146 @@
+#!/usr/bin/env bash
+# 仓库守卫检查 —— 拦住「已实际造成故障」的那几类错误。
+#
+# 用法:  scripts/check.sh          # 在仓库根运行
+#        scripts/check.sh --quiet  # 只输出结论
+#
+# 每条检查都对应一次真实故障，详见 docs/repo-checks.md。
+# 原则：机械违规用检查拦，不靠文档劝阻。
+# 注意：带误报的检查比没有更糟（会被忽略），所以宁缺毋滥。
+set -uo pipefail
+
+cd "$(dirname "$0")/.." || exit 1
+QUIET=0
+[ "${1:-}" = "--quiet" ] && QUIET=1
+
+FAIL=0
+WARN=0
+pass() { [ "$QUIET" = 1 ] || printf '  ok   %s\n' "$1"; }
+fail() { printf '  FAIL %s\n' "$1"; FAIL=$((FAIL+1)); }
+warn() { printf '  warn %s\n' "$1"; WARN=$((WARN+1)); }
+section() { [ "$QUIET" = 1 ] || printf '\n== %s ==\n' "$1"; }
+
+# ---------------------------------------------------------------- 1
+# 设备节点路径必须动态解析：编号与路径每次重启都可能变化，写死会**静默失效**。
+# 已造成两次真实故障：
+#   - votable 台账路径随机化 → 充电限流未生效却仍写「limit」日志（v2.0.0–v2.0.6）
+#   - uninstall.sh 残留旧路径 → 卸载时 force 复位被静默跳过（v2.0.7 一度漏改）
+# 模式须覆盖下划线：实际混淆目录名形如 ksm_wnuw / ngn_fsjb / xcdqacew。
+section "1. 禁止写死设备节点路径"
+HITS=$(grep -nE 'cooling_device[0-9]+|thermal_zone[0-9]+|/dev/[A-Za-z0-9_]+/[A-Za-z0-9_]+/' \
+        module/v2/*.sh 2>/dev/null | grep -vE ':[0-9]+:[[:space:]]*#' || true)
+if [ -n "$HITS" ]; then
+  fail "模块脚本含字面量设备路径（应改为按 type / glob 动态解析）"
+  printf '%s\n' "$HITS" | sed 's/^/       /'
+else
+  pass "无字面量设备路径"
+fi
+
+# ---------------------------------------------------------------- 2
+section "2. shell 语法"
+SHELL_BAD=0
+for f in module/v2/*.sh scripts/*.sh; do
+  [ -f "$f" ] || continue
+  if ! sh -n "$f" 2>/dev/null; then
+    fail "语法错误: $f"
+    sh -n "$f" 2>&1 | sed 's/^/       /'
+    SHELL_BAD=1
+  fi
+done
+[ "$SHELL_BAD" = 0 ] && pass "全部 .sh 通过 sh -n"
+
+# ---------------------------------------------------------------- 3
+# state.txt 每行只放一个 key=value：WebUI 按行解析，一行多键会让字段恒空。
+# 历史上曾把 rt_enable/rt_active/rt_desc 写在一行 → 面板字段全空。
+section "3. state.txt 生成语句单键"
+MULTI=$(awk '/} > "\$STATEF"/{exit} /STATEF/{f=1} f&&/^ *echo "/{print}' module/v2/run.sh \
+        | grep -E '"[a-z_]+=[^"]*" *"[a-z_]+=' || true)
+if [ -n "$MULTI" ]; then
+  fail "state.txt 生成语句疑似一行含多个键值"
+  printf '%s\n' "$MULTI" | sed 's/^/       /'
+else
+  pass "生成语句均为单键"
+fi
+
+# ---------------------------------------------------------------- 4
+section "4. 文档链接"
+LINK_OUT=$(python3 -c '
+import os, re, sys
+files = ["README.md", "AGENTS.md", "MANIFEST.md", "docs/README.md", "data/README.md",
+         "experiments/README.md", "docs/archive/README.md", "scripts/README.md"]
+bad = []
+for f in files:
+    if not os.path.exists(f):
+        continue
+    base = os.path.dirname(f)
+    for m in re.findall(r"\]\(([^)#][^)]*\.md)\)", open(f, encoding="utf-8").read()):
+        p = os.path.normpath(os.path.join(base, m))
+        if not os.path.exists(p):
+            bad.append("%s -> %s" % (f, m))
+if bad:
+    print("坏链 %d 个" % len(bad))
+    for b in bad:
+        print("      " + b)
+    sys.exit(1)
+sys.exit(0)
+')
+if [ $? -ne 0 ]; then
+  fail "文档链接失效"
+  printf '%s\n' "$LINK_OUT" | tail -n +2
+else
+  pass "文档链接可解析"
+fi
+
+# ---------------------------------------------------------------- 5
+# docs/ 下的每篇都要在索引里登记：无人引用的文档等于不存在（接手者找不到）。
+# 机械可判，且不因措辞产生误报。
+section "5. 文档索引无孤儿"
+ORPHAN_OUT=$(python3 -c '
+import os, re, sys
+idx = "docs/README.md"
+if not os.path.exists(idx):
+    sys.exit(0)
+listed = set(re.findall(r"\[([a-zA-Z0-9_.-]+\.md)\]", open(idx, encoding="utf-8").read()))
+actual = {f for f in os.listdir("docs") if f.endswith(".md")} - {"README.md"}
+missing = sorted(actual - listed)
+if missing:
+    for m in missing:
+        print("      docs/%s 未在 docs/README.md 登记" % m)
+    sys.exit(1)
+sys.exit(0)
+')
+if [ $? -ne 0 ]; then
+  fail "有文档未登记进索引"
+  printf '%s\n' "$ORPHAN_OUT"
+else
+  pass "docs/ 全部登记"
+fi
+
+# ---------------------------------------------------------------- 6
+section "6. 构建产物未入库"
+TRACKED=$(git ls-files 2>/dev/null | grep -E '\.(zip|apk)$' || true)
+if [ -n "$TRACKED" ]; then
+  fail "仓库跟踪了构建产物（应 gitignore，以 Releases 分发）"
+  printf '%s\n' "$TRACKED" | sed 's/^/       /'
+else
+  pass "无构建产物入库"
+fi
+
+# ---------------------------------------------------------------- 7
+section "7. CI 模板同步"
+if [ -f ci/release.yml ] && [ -f .github/workflows/release.yml ]; then
+  if cmp -s ci/release.yml .github/workflows/release.yml; then
+    pass "ci/release.yml 与 .github/workflows/ 一致"
+  else
+    fail "ci/release.yml 与 .github/workflows/release.yml 不一致（需同步）"
+  fi
+fi
+
+# ---------------------------------------------------------------- 汇总
+printf '\n'
+if [ "$FAIL" -gt 0 ]; then
+  printf '检查未通过：%d 项失败，%d 项警告\n' "$FAIL" "$WARN"
+  exit 1
+fi
+printf '检查通过（%d 项警告）\n' "$WARN"
+exit 0

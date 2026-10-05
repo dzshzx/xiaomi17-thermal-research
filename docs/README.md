@@ -31,6 +31,7 @@
 | [cloud-control.md](cloud-control.md) | ⚠️ 部分未解 | 云控位与端点已解；`CLOUD_DIRECT_CTRL_MODE` 未解 |
 | [module-v2.md](module-v2.md) | 📦 实现文档 | 模块设计、曲线语义、标定表、重启须重新发现的编号 |
 | [release-flow.md](release-flow.md) | 📦 流程文档 | 发布流程、CI、产物策略 |
+| [repo-checks.md](repo-checks.md) | 📦 流程文档 | 仓库守卫检查项与由来（每条对应一次真实故障） |
 | [experiments.md](experiments.md) | 📦 方法学 | 实验方法 + A/D/E 三组受控实验 |
 | [archive/](archive/) | 🗄 原文 | 过程文档原文，未改写 |
 

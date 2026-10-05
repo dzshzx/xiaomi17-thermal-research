@@ -10,32 +10,41 @@ Xiaomi 17（pudding）的温控研究：充电温控 + 日常 CPU/GPU 降频的�
 ## 怎么开始
 
 1. 读 `README.md` 取结论摘要；读 `docs/README.md` 取文档索引与状态标注。
-2. 多层文档（顶部有「当前结论速览」的）**只看速览**；正文是推理留档，可能含已被取代的结论。
+2. 多层文档（顶部有「当前结论速览」的）**只看速览**——那是唯一权威；正文是推理留档，可能含已被取代的结论。
 3. 改模块前读 `docs/module-v2.md`；发布前读 `docs/release-flow.md`。
 
-## 技术栈与运行环境
+## 环境与路径
 
-- 模块：KernelSU（sh）；设备端 `/data/adb/modules/xiaomi17_charge_thermal`，
-  配置 `/data/adb/xiaomi_charge_thermal/config.conf`（守护每 2s 热重载）。
-- 研究脚本：Python + shell（`scripts/`）；分析产物归档在 `data/`、`references/`。
-- 仓库副本在 Debian 环境 `/workspace/repos/xiaomi17-thermal-research`；
-  设备文件经 `/workspace/mounts/data/...` 互见。
+- 模块（设备）：`/data/adb/modules/xiaomi17_charge_thermal`；
+  配置 `/data/adb/xiaomi_charge_thermal/config.conf`（守护 2s 热重载）。
+- 仓库副本在 **Debian 环境** `/workspace/repos/xiaomi17-thermal-research`。
+- 设备文件经 **Debian 侧** `/workspace/mounts/data/...` 互见；Android 侧看不到 `/workspace`，
+  Debian 侧看不到 `/data/adb`——**用错环境会得到 "No such file"**。
+- 长命令（多行脚本、大段 heredoc）**先 `write_file` 落盘再执行**：直接塞进 `terminal` 会因
+  `command 过长` 被拒。
 
 ## 目录约定
 
 - `module/v2/` 是**当前**模块；`module/` 顶层是 v1.0.0 历史源码，不要基于它改。
-- 构建产物**不入库**（`module/release/` 已 gitignore），分发以 GitHub Releases 为唯一来源。
-- `docs/` 各篇顶部速览是唯一权威；正文留档；历史过程原文在 `docs/archive/`。
-- 开机自启验证证据在 `data/boot-verify/`。
+- 构建产物**不入库**（`module/release/` 已 gitignore）；分发以 GitHub Releases 为唯一来源。
 
 ## 硬性约定
 
 - **不要急于升版本号**：改动先在设备上落地验证 → 经用户确认 → 才升 `version`/`versionCode` 并发版。
-- 多个小改动攒成一次发版，不要为每个小修小补单独占号。
+  多个小改动攒成一次发版。
 - **WebUI 无法在普通浏览器端到端测试**（依赖 KernelSU 注入的桥接对象）：
-  `scripts/webui_mock_test.py` 可做离线验证，但**真机验收不可省略**。
+  `scripts/webui_mock_test.py` 做离线验证，但**真机验收不可省略**。
 - 结论若被取代，**追加更正段**而不删原文，同时更新顶部速览。
 - 写 `state.txt` 类状态文件时**每行只放一个 `key=value`**。
+
+## 提交前跑检查
+
+```
+scripts/check.sh
+```
+
+拦住的是**已实际造成过故障**的四类：写死设备节点路径（曾致充电限流静默失效）、
+shell 语法、`state.txt` 一行多键、文档断链。CI 也会跑。**先跑再提交**。
 
 ## 重启后必须动态解析（写死会静默失效）
 
@@ -47,5 +56,5 @@ Xiaomi 17（pudding）的温控研究：充电温控 + 日常 CPU/GPU 降频的�
 
 ## 当前状态
 
-- 模块 **v2.0.7**，已装机运行，并通过两次真机重启验证（`boot_index` 352→353→354）。
-- 待办：低 SOC 复测 `force_val` 停充语义；GPU 放宽（阶段 2）；曲线跨档迟滞。
+见 `README.md` 的「模块能力」表与 `CHANGELOG.md` 最新章节。
+待办：低 SOC 复测 `force_val` 停充语义；GPU 放宽（阶段 2）；曲线跨档迟滞。
