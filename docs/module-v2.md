@@ -223,6 +223,26 @@ boost=0            -> p6 scaling_max = 4396800   （4.6G / 4.512G 被拦住）
 - 内核节点**重启归默认**，需要守护重写。守护在启动与每次循环（2 秒）检查，
   被外部改动会自动写回（实测：手工改回 1 后 5 秒内被改回 0）。
 - 退出（`kill`/`trap`）、配置改为启用、模块目录消失、`ENABLE=0` 时**均还原为 1**，不留残留。
+- **`BOOST_ENABLE=1` 时也主动校核**（2026-10-05 新增）：早先语义是"信任系统默认、不碰该节点"，
+  但实测有性能工具只在 powersave 档写 `boost=0`、**没有任何档位恢复它**，
+  于是"系统默认"被改成 0 后模块不会纠正 → Prime 最高两档静默不可达。
+  现在读到非 1 即写回 1，并按值去重记日志（`boost: corrected 0 -> 1 (外部改动且无人还原)`）。
+  读到空值时不动作，避免读失败导致误写。
+
+## 2d. GPU 上限曲线（独立项，默认关闭）
+
+`GPU_ENABLE`（默认 `0`）控制 GPU 冷却设备的上限。**默认关闭**：GPU 侧的收益面比 CPU 窄
+（日常负载只用 160-382MHz，见 `gpu-thermal.md`），只有游戏/图形密集应用会撞到上限，
+所以定位是"可选增强"而非默认行为。
+
+- 曲线：`GPU_CURVE=温度(0.1°C):频率(Hz)`，语义与运行侧一致（取满足的最后一个档位）。
+- 施加对象：冷却设备 `type=gpu`（内核 `qti_devfreq_cdev`），缺失时退化到 `type=kgsl`（专有，语义等价）。
+- `GPU_WITHDRAW`：体感达到该温度后交还原厂（默认 `0` = 不交还）；保险丝触发时**同步交还**。
+- 频率档位来源 `gpu_freq_table.conf` 的 `G0=`（18 档降序，**state 就是下标**，
+  与 CPU 侧不同：没有 boost 档、没有隐藏档）。`ctl.sh gpfreqs` 输出给 WebUI 做下拉。
+- **必须每轮重写**：原厂 `MONITOR-GPU` 每 1 秒按体感与场景改写同一个 cdev，
+  而场景切换会立即改写（`cgod` 等档位与温度无关），所以只写一次必被覆盖。
+- 退出与保险丝都会写回 0，不留残留。
 
 ## 2c. 重启后必须重新发现的三类编号
 
@@ -261,6 +281,9 @@ boost=0            -> p6 scaling_max = 4396800   （4.6G / 4.512G 被拦住）
 | trap 退出 | kill 后 `cpu_nolimit_temp` 归 0、cdev 归零、进程真正退出 通过 |
 | 上线实测 | `body=355`(35.5°C) → nolimit 档：**p0_max 3628800 / p6_max 4608000**（原厂 2745600 / 2438400）通过 |
 | v1.0 兼容 | 保险丝参数从旧 config 迁移保留 通过 |
+| 隔离测试（15 项） | 曲线 / GPU 曲线 / 保险丝 / boost（含外部改动校核）/ 单实例锁 / 陈旧锁 全通过 |
+| GPU 曲线线上实测 | `GPU_CURVE=300:578000000` -> cdev=8、`max_gpuclk=578000000` 稳定持有；外部改回 0 后 6 秒内被重写；关闭后 cdev=0 还原 |
+| boost 校核线上实测 | 手工写 `boost=0` 后 **1 秒内**被写回 1，日志 `boost: corrected 0 -> 1` |
 
 ## 6. 已知问题 / 未解项
 1. **`force_val` 单位与停充语义未钉死**（高 SOC 无法区分），需低 SOC 复测。
@@ -275,7 +298,8 @@ boost=0            -> p6 scaling_max = 4396800   （4.6G / 4.512G 被拦住）
    温度在阈值附近时可能来回切换。观察中，必要时加回差。
 
 ## 7. 文件
-- `module/v2/run.sh` — 守护进程（运行曲线 + 充电曲线 + 保险丝 + 热重载 + trap 还原）
+- `module/v2/run.sh` — 守护进程（运行曲线 + GPU 曲线 + 充电曲线 + 保险丝 + 热重载 + trap 还原）
+- `module/v2/gpu_freq_table.conf` — GPU 档位标定表（`state` -> 频率 的单一来源）
 - `module/v2/ctl.sh` — 调参/查询（status / list / set / rt-curve / ch-curve / fuse / restart …）
 - `module/v2/webroot/index.html` — KernelSU WebUI 面板
 - `data/calibration/cdev_map.txt` — 冷却设备 state↔频率 权威标定原始输出

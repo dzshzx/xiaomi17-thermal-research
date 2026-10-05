@@ -32,7 +32,7 @@
 | [lmh-hardware-limit.md](lmh-hardware-limit.md) | 已结案 | 负载下的 CPU 限频来自**硬件 LMH**（经 SCMI，kworker 施加）；更正了 Scene 的错误归因 |
 | [scene-coexistence.md](scene-coexistence.md) | 边界文档 | HP 档=动态：档位跟电源状态走（熄屏→powersave），负载下 p6 上限被反复收紧；模块 CPU 侧未参与 |
 | [gpu-thermal.md](gpu-thermal.md) | 阶段 2 侦察 | GPU 上限=冷却设备档位；原厂 35C 起压到 826MHz；场景层可钉死 461MHz |
-| [module-v2.md](module-v2.md) | 实现文档 | 模块设计、曲线语义、标定表、重启须重新发现的编号 |
+| [module-v2.md](module-v2.md) | 实现文档 | 模块设计、曲线语义（含 GPU 可选曲线）、标定表、重启须重新发现的编号 |
 | [release-flow.md](release-flow.md) | 流程文档 | 发布流程、CI、产物策略 |
 | [repo-checks.md](repo-checks.md) | 流程文档 | 仓库守卫检查项与判据 |
 | [experiments.md](experiments.md) | 方法学 | 实验方法 + A/D/E 三组受控实验 |

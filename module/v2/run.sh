@@ -42,6 +42,16 @@ if [ -z "$CDEV_F6" ]; then
   CDEV_F6=$(cat /sys/devices/system/cpu/cpufreq/policy6/scaling_available_frequencies 2>/dev/null | tr ' ' '\n' | sort -rn | tr '\n' ' ')
 fi
 
+# —— GPU 冷却设备标定表（同样单一来源）——
+CDEV_G0=""
+if [ -f "$SELFDIR/gpu_freq_table.conf" ]; then
+  CDEV_G0=$(sed -n 's/^G0=//p' "$SELFDIR/gpu_freq_table.conf" | head -1)
+fi
+# 兜底：直接用 kgsl 的可用频率（本就是降序，等于 state 顺序）
+if [ -z "$CDEV_G0" ]; then
+  CDEV_G0=$(cat /sys/class/kgsl/kgsl-3d0/gpu_available_frequencies 2>/dev/null)
+fi
+
 mkdir -p "$DATA" 2>/dev/null
 
 # 单实例保护：mkdir 原子锁。
@@ -93,7 +103,10 @@ RUNTIME_ENABLE=1
 RUNTIME_TRIGGER=51000                       # cpu_nolimit_temp 放宽值(0.001°C)
 RUNTIME_CURVE="420:3187200/4262400 460:2745600/3859200 500:2227200/3129600 540:1900800/2880000"
 RUNTIME_WITHDRAW=570
-BOOST_ENABLE=1                              # 1=保持系统默认；0=关闭 boost（削掉 Prime 最高两档）
+BOOST_ENABLE=1                              # 1=保持系统默认（并校核）；0=关闭 boost（削掉 Prime 最高两档）
+GPU_ENABLE=0                                # 1=启用 GPU 上限曲线；0=不碰 GPU（保持原厂行为）
+GPU_CURVE=""                                # GPU 曲线：温度(0.1°C):频率(Hz)，0 = 该温度以上不限制
+GPU_WITHDRAW=0                              # 体感达到该温度后交还原厂（0 = 不交还）
 CHARGE_ENABLE=1
 CHARGE_CLAMP=1                              # 1=钳到 adapter 投票值
 CHARGE_CURVE="400:8000 450:5000 480:0"      # 末档 0 表示"回退原厂"
@@ -150,6 +163,9 @@ load_conf() {
       RUNTIME_CURVE) RUNTIME_CURVE=$v ;;
       RUNTIME_WITHDRAW) RUNTIME_WITHDRAW=$v ;;
       BOOST_ENABLE) BOOST_ENABLE=$v ;;
+      GPU_ENABLE) GPU_ENABLE=$v ;;
+      GPU_CURVE) GPU_CURVE=$v ;;
+      GPU_WITHDRAW) GPU_WITHDRAW=$v ;;
       CHARGE_ENABLE) CHARGE_ENABLE=$v ;;
       CHARGE_CLAMP) CHARGE_CLAMP=$v ;;
       CHARGE_CURVE) CHARGE_CURVE=$v ;;
@@ -169,7 +185,8 @@ load_conf() {
   case "$REARM_ENABLE" in 0|1) ;; *) REARM_ENABLE=1 ;; esac
   case "$REASSERT" in 0|1) ;; *) REASSERT=1 ;; esac
   case "$BOOST_ENABLE" in 0|1) ;; *) BOOST_ENABLE=1 ;; esac
-  for x in RUNTIME_TRIGGER RUNTIME_WITHDRAW FUSE_TEMP TDIE_FUSE TDIE_REARM REARM_TEMP REARM_HOLD; do
+  case "$GPU_ENABLE" in 0|1) ;; *) GPU_ENABLE=0 ;; esac
+  for x in RUNTIME_TRIGGER RUNTIME_WITHDRAW FUSE_TEMP TDIE_FUSE TDIE_REARM REARM_TEMP REARM_HOLD GPU_WITHDRAW; do
     eval "n=\$$x"; case "$n" in ''|*[!0-9]*) eval "$x=0";; esac
   done
   [ "$FUSE_TEMP" = 0 ] && FUSE_TEMP=480
@@ -212,6 +229,8 @@ discover() {
   Z_QT=$(find_zone quiet_therm); Z_WT=$(find_zone wifi_therm); Z_BT=$(find_zone battery)
   Z_CU=$(find_zone cpu_therm)
   CD_L0=$(find_cdev cpu-cluster0); CD_L1=$(find_cdev cpu-cluster1)
+  # GPU：优先 type=gpu（内核 qti_devfreq_cdev），退化到 type=kgsl（专有，语义等价）
+  CD_GPU=$(find_cdev gpu); [ -n "$CD_GPU" ] || CD_GPU=$(find_cdev kgsl)
   VOTE=$(find_vote)
   RV=0
   for x in "$Z_PA1" "$Z_CT" "$Z_PA2" "$Z_QT" "$Z_WT" "$Z_BT" "$Z_CU"; do
@@ -219,7 +238,7 @@ discover() {
   done
   [ -n "$CD_L0" ] || RV=1
   # votable 缺失不算致命（充电侧会退化为放行），但要记录下来便于排查
-  log "discover: pa1=$Z_PA1 ct=$Z_CT pa2=$Z_PA2 qt=$Z_QT wt=$Z_WT bt=$Z_BT cu=$Z_CU l0=$CD_L0 l1=$CD_L1 vote=${VOTE:-MISSING} missing=$RV"
+  log "discover: pa1=$Z_PA1 ct=$Z_CT pa2=$Z_PA2 qt=$Z_QT wt=$Z_WT bt=$Z_BT cu=$Z_CU l0=$CD_L0 l1=$CD_L1 gpu=${CD_GPU:-MISSING} vote=${VOTE:-MISSING} missing=$RV"
   return $RV
 }
 
@@ -355,6 +374,7 @@ log "  RT_CURVE=$RUNTIME_CURVE (withdraw>=$RUNTIME_WITHDRAW)"
 log "  CH_CURVE=$CHARGE_CURVE"
 log "  FUSE=$FUSE_TEMP/$TDIE_FUSE rearm=$REARM_ENABLE/$REARM_TEMP/${REARM_HOLD}s"
 log "  BOOST_ENABLE=$BOOST_ENABLE"
+log "  GPU_ENABLE=$GPU_ENABLE curve='${GPU_CURVE:-none}' withdraw>=$GPU_WITHDRAW"
 
 i=0
 while [ ! -e "$WTR" ] && [ $i -lt 90 ]; do sleep 2; i=$((i+1)); done
@@ -369,6 +389,7 @@ CLEANED=$(sh "$SELFDIR/clean.sh" "$SELFDIR" 2>/dev/null)
 cleanup() {
   [ -n "$CD_L0" ] && echo 0 > "$CD_L0/cur_state" 2>/dev/null
   [ -n "$CD_L1" ] && echo 0 > "$CD_L1/cur_state" 2>/dev/null
+  [ -n "$CD_GPU" ] && echo 0 > "$CD_GPU/cur_state" 2>/dev/null
   [ -e "$NLIMIT" ] && echo 0 > "$NLIMIT" 2>/dev/null
   [ -e "$VOTE/force_active" ] && echo 0 > "$VOTE/force_active" 2>/dev/null
   # 退出时还原 boost，不留残留
@@ -381,6 +402,7 @@ CONF_MT=$(stat -c %Y "$CONF" 2>/dev/null || echo 0)
 state=IDLE
 hold=0; last_reassert=0; miss=0
 RT_ACTIVE=0; RT_DESC="off"; CH_MODE=bypass; TRIP_REASON=""; BOOST_ACTIVE=0; BOOST_WARN=""; VOTE_WARNED=0
+GPU_ACTIVE=0; GPU_DESC="off"; GPU_LAST=""
 
 while :; do
   sleep 2
@@ -414,6 +436,11 @@ while :; do
     if [ -z "$tripped" ] && [ -n "$CP" ] && [ "$CP" -ge "$TDIE_FUSE" ]; then tripped="tdie ${CP}>=${TDIE_FUSE}"; fi
     if [ -n "$tripped" ]; then
       runtime_release; RT_ACTIVE=0; RT_DESC="fuse"
+      # GPU 同步交还：保险丝是"整机退让"，不应留下仍在生效的 GPU 上限
+      if [ "$GPU_ACTIVE" = 1 ] || [ "$GPU_DESC" != "off" ]; then
+        [ -n "$CD_GPU" ] && echo 0 > "$CD_GPU/cur_state" 2>/dev/null
+        GPU_ACTIVE=0; GPU_DESC="off"; GPU_LAST=$GPU_DESC
+      fi
       charge_original
       state=TRIPPED; hold=0; TRIP_REASON="$tripped"
       log "fuse trip: $tripped; runtime curve off, charge restored"
@@ -481,6 +508,34 @@ while :; do
     log "runtime: disabled"
   fi
 
+  # ---- ②b GPU 上限曲线（独立项，默认关闭；与 CPU 曲线互不影响）----
+  # GPU 上限 = 冷却设备 type=gpu（内核 qti_devfreq_cdev）与 type=kgsl（专有）取较严者，
+  # state 就是频率档位序号（0=满频）。原厂会按体感与场景反复改写，所以每轮都要重写。
+  if [ "$ENABLE" = 1 ] && [ "$GPU_ENABLE" = 1 ] && [ "$state" = ARMED ] && [ -n "$CD_GPU" ]; then
+    if [ "$GPU_WITHDRAW" -gt 0 ] && [ "$BODY" -ge "$GPU_WITHDRAW" ]; then
+      [ "$GPU_DESC" != "withdrawn" ] && {
+        echo 0 > "$CD_GPU/cur_state" 2>/dev/null
+        GPU_DESC="withdrawn"; log "gpu: withdrawn (body=$BODY >= $GPU_WITHDRAW)"
+      }
+      GPU_ACTIVE=0
+    elif curve_lookup_rt "$BODY" "$GPU_CURVE"; then
+      gs=$(state_of_freq "$CURVE_V0" "$CDEV_G0")
+      echo "$gs" > "$CD_GPU/cur_state" 2>/dev/null
+      GPU_ACTIVE=1; GPU_DESC="cap ${CURVE_V0}(s$gs)"
+    else
+      echo 0 > "$CD_GPU/cur_state" 2>/dev/null
+      GPU_ACTIVE=1; GPU_DESC="nolimit"
+    fi
+    if [ "$GPU_DESC" != "$GPU_LAST" ]; then
+      log "gpu: $GPU_DESC body=$BODY"
+      GPU_LAST=$GPU_DESC
+    fi
+  elif [ "$GPU_ACTIVE" = 1 ]; then
+    echo 0 > "$CD_GPU/cur_state" 2>/dev/null
+    GPU_ACTIVE=0; GPU_DESC="off"; GPU_LAST=$GPU_DESC
+    log "gpu: disabled"
+  fi
+
   # ---- ③ 充电侧曲线 ----
   if [ "$ENABLE" = 1 ] && [ "$CHARGE_ENABLE" = 1 ] && [ "$state" = ARMED ]; then
     if [ -n "$T" ]; then
@@ -522,6 +577,11 @@ while :; do
     echo "nolimit=$(cat "$NLIMIT" 2>/dev/null)"
     echo "cdev0=$(cat "$CD_L0/cur_state" 2>/dev/null)"
     echo "cdev1=$(cat "$CD_L1/cur_state" 2>/dev/null)"
+    echo "gpu_enable=$GPU_ENABLE"
+    echo "gpu_active=$GPU_ACTIVE"
+    echo "gpu_desc=${GPU_DESC:-off}"
+    echo "gpu_cdev=$(cat "$CD_GPU/cur_state" 2>/dev/null)"
+    echo "gpu_max=$(cat /sys/class/kgsl/kgsl-3d0/max_gpuclk 2>/dev/null)"
     echo "p0_max=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq 2>/dev/null)"
     echo "p0_min=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq 2>/dev/null)"
     echo "p6_max=$(cat /sys/devices/system/cpu/cpufreq/policy6/scaling_max_freq 2>/dev/null)"

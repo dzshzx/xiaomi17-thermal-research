@@ -24,6 +24,9 @@ usage() {
   echo "  freqs6                 列出 Prime 核可选频率档位(Hz)"
   echo "  boost-on | boost-off   开关系统 boost（独立省电项）"
   echo "  boostfreqs              列出 boost 专用频率(Hz)"
+  echo "  gpu-on | gpu-off        开关 GPU 上限曲线（默认关闭）"
+  echo "  gpu-curve \"T:F ...\"      设置 GPU 曲线（温度:频率Hz，0.1°C）"
+  echo "  gpfreqs                 列出 GPU 可选频率档位(Hz)"
   echo "  clean                   清理历史版本遗留文件"
   echo "  log [N]                 查看日志尾部"
   echo "  alive                   守护存活检查"
@@ -152,6 +155,22 @@ case "$cmd" in
     # 输出 boost 专用频率（每行一个）。这些档位不在 scaling_available_frequencies 中，
     # 只在 boost 启用时可用；WebUI 用它给显示加标注，避免用户误以为数值出错。
     cat /sys/devices/system/cpu/cpufreq/policy6/scaling_boost_frequencies 2>/dev/null | tr ' ' '\n' | grep -v '^$'
+    ;;
+  gpu-on|gpu-off)
+    if [ "$cmd" = gpu-on ]; then v=1; else v=0; fi
+    set_kv GPU_ENABLE "$v" && echo "OK GPU 曲线已$([ "$v" = 1 ] && echo 启用 || echo 关闭)"
+    ;;
+  gpu-curve)
+    [ -n "$1" ] || { usage; exit 1; }
+    case "$1" in *[!0-9:\ ]*) echo "曲线格式非法（只允许 数字:数字 空格）"; exit 1 ;; esac
+    set_kv GPU_CURVE "$1" && echo "OK GPU 曲线=$1"
+    ;;
+  gpfreqs)
+    # 与 run.sh 同源：gpu_freq_table.conf（state 0 = 最高频，降序）
+    G=""
+    [ -f "$MODDIR/gpu_freq_table.conf" ] && G=$(sed -n 's/^G0=//p' "$MODDIR/gpu_freq_table.conf" | head -1)
+    [ -n "$G" ] || G=$(cat /sys/class/kgsl/kgsl-3d0/gpu_available_frequencies 2>/dev/null)
+    for f in $G; do echo "$f"; done
     ;;
   clean)
     out=$(sh "$MODDIR/clean.sh" "$MODDIR" 2>/dev/null)

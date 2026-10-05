@@ -36,6 +36,11 @@ C0=$(for d in /sys/class/thermal/cooling_device*; do
        [ "$(cat "$d/type" 2>/dev/null)" = cpu-cluster0 ] && { echo "$d"; break; }; done)
 C1=$(for d in /sys/class/thermal/cooling_device*; do
        [ "$(cat "$d/type" 2>/dev/null)" = cpu-cluster1 ] && { echo "$d"; break; }; done)
+# GPU：优先 type=gpu；退化到 type=kgsl
+GPU=$(for d in /sys/class/thermal/cooling_device*; do
+        [ "$(cat "$d/type" 2>/dev/null)" = gpu ] && { echo "$d"; break; }; done)
+[ -n "$GPU" ] || GPU=$(for d in /sys/class/thermal/cooling_device*; do
+        [ "$(cat "$d/type" 2>/dev/null)" = kgsl ] && { echo "$d"; break; }; done)
 
 # 统计「本隔离目录」的实例：cmdline 对所有实例相同，故改用 /proc/<pid>/environ
 # 里的 XTC_DATA 精确区分（这是早期测试脚本反复搞错的地方）
@@ -60,7 +65,7 @@ snap() {
 }
 
 # 全量写配置（避免重复键把先写的覆盖掉——这在早期测试脚本里踩过）
-wconf() { # $1=curve $2=withdraw $3=fuse $4=boost
+wconf() { # $1=curve $2=withdraw $3=fuse $4=boost $5=gpu_curve
   mkdir -p "$T/data"
   cat > "$T/data/config.conf" <<EOF
 ENABLE=1
@@ -69,6 +74,9 @@ RUNTIME_TRIGGER=51000
 RUNTIME_CURVE=$1
 RUNTIME_WITHDRAW=$2
 BOOST_ENABLE=$4
+GPU_ENABLE=$([ -n "${5:-}" ] && echo 1 || echo 0)
+GPU_CURVE=${5:-}
+GPU_WITHDRAW=0
 CHARGE_ENABLE=1
 CHARGE_CLAMP=1
 CHARGE_CURVE=400:8000 450:5000 480:0
@@ -98,6 +106,7 @@ restore() {
   [ -e "${C0:-/dev/null}/cur_state" ] && echo 0 > "$C0/cur_state" 2>/dev/null
   [ -e "${C1:-/dev/null}/cur_state" ] && echo 0 > "$C1/cur_state" 2>/dev/null
   [ -e "$BO" ] && echo 1 > "$BO" 2>/dev/null
+  [ -n "${GPU:-}" ] && [ -e "$GPU/cur_state" ] && echo 0 > "$GPU/cur_state" 2>/dev/null
 }
 
 printf '模块: %s (%s)\n' "$(sed -n 's/^version=//p' "$MODDIR/module.prop")" "$MODDIR"
@@ -218,6 +227,31 @@ else
   bad "无相关日志"; tail -3 "$T/data/engine.log" 2>/dev/null | sed 's/^/       /'
 fi
 stop_daemon
+
+# ---------- 9. GPU 曲线 ----------
+sect "9. GPU 曲线（GPU_ENABLE=1）"
+if [ -z "$GPU" ]; then
+  bad "未找到 GPU 冷却设备，跳过"
+else
+  # 30°C 处限到 578MHz —— 体感远高于 30，应必定命中；578MHz 是降序表第 8 档
+  wconf "300:3187200/4262400" 0 480 1 "300:578000000"
+  start_daemon; sleep 16
+  hit=0; i=0
+  while [ $i -lt 10 ]; do
+    [ "$(cat "$GPU/cur_state" 2>/dev/null)" = 8 ] && { hit=1; break; }
+    sleep 1; i=$((i+1))
+  done
+  [ "$hit" = 1 ] && ok "GPU 上限已作用于 state 8（578MHz）" || bad "10 次采样未见 state 8（现值=$(cat "$GPU/cur_state" 2>/dev/null)）"
+  echo 0 > "$GPU/cur_state" 2>/dev/null; sleep 8
+  re=0; i=0
+  while [ $i -lt 10 ]; do
+    [ "$(cat "$GPU/cur_state" 2>/dev/null)" = 8 ] && { re=1; break; }
+    sleep 1; i=$((i+1))
+  done
+  [ "$re" = 1 ] && ok "被外部改回后由守护重写" || bad "未重写（=$(cat "$GPU/cur_state" 2>/dev/null)）"
+  stop_daemon; sleep 4
+  [ "$(cat "$GPU/cur_state" 2>/dev/null)" = 0 ] && ok "退出时还原为 0" || bad "退出未还原（=$(cat "$GPU/cur_state" 2>/dev/null)）"
+fi
 
 # ---------- 收尾 ----------
 sect "收尾"
