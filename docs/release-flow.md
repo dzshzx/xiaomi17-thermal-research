@@ -84,3 +84,42 @@ cp -a /data/local/tmp/thermal_work/v2/backup_v1/. \
 ```
 
 `cpu_nolimit_temp` 与 `wired_thermal_remove` 在重启后都会归零，回到原厂行为。
+
+## CI 自动发布
+
+`.github/workflows/release.yml` 在以下情况触发：
+
+- 推送 `v*` 标签（正常路径）
+- 手动 `workflow_dispatch`（可指定标签，留空则用 `module.prop` 当前版本）
+
+流程：校验 CHANGELOG 章节 → `build_module_zip.py` 打包 → 生成 `.sha256` →
+`release_notes.py` 生成说明 → 幂等创建/更新 Release（`--latest`）。
+
+**与本地 `release.sh` 的关系**：两条路径产出相同（打包脚本确定性，zip 字节一致），
+且发布步骤都幂等（存在则 `upload --clobber` + `edit`），因此谁先执行都不会冲突。
+本地脚本适合无 CI 或需要即时发布时使用。
+
+### 已知限制：需要 `workflow` scope
+
+GitHub 规则：用 OAuth token 创建或更新 `.github/workflows/` 下的文件，
+token 必须具备 `workflow` scope。当前 token scope 为 `repo,gist,read:org`，
+**缺少 `workflow`**，因此推送 workflow 文件会被拒绝：
+
+```
+! [remote rejected] main -> main
+  (refusing to allow an OAuth App to create or update workflow
+   `.github/workflows/release.yml` without `workflow` scope)
+```
+
+解决办法（二选一）：
+
+```sh
+# 方式一：为 token 加 scope（设备上执行，需在浏览器完成 device flow 授权）
+gh auth refresh -h github.com -s workflow
+
+# 方式二：在 GitHub 网页端手动创建该文件
+#   仓库 -> Add file -> Create new file -> 路径填 .github/workflows/release.yml
+#   内容取自本地 .github/workflows/release.yml
+```
+
+授权后 `git add .github/workflows/release.yml && git push` 即可启用 CI。

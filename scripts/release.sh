@@ -75,29 +75,18 @@ git push -q origin main
 git push -q origin "$TAG"
 echo "OK: 已推送 main 与 $TAG"
 
-# 7. 生成 release notes（从 CHANGELOG 抽取该版本章节）
+# 7. 发布（幂等：CI 已发布过也能安全重跑）
 NOTES_FILE="$(mktemp)"
-awk -v tag="$TAG" '
-  $0 ~ "^## \\[" tag "\\]" {f=1; next}
-  f && /^## \[/ {exit}
-  f {print}
-' CHANGELOG.md > "$NOTES_FILE"
-{
-  echo
-  echo "---"
-  echo
-  echo "**安装包**：\`$(basename "$ZIP")\`（KernelSU / Magisk 通用，管理器 -> 模块 -> 从存储安装）"
-  echo
-  echo "**校验和**：见 \`$(basename "$ZIP").sha256\`"
-  echo
-  echo "**版本**：\`versionCode=$VCODE\`"
-} >> "$NOTES_FILE"
+python3 scripts/release_notes.py "$TAG" > "$NOTES_FILE"
 
-gh release create "$TAG" \
-  "$ZIP" "$ZIP.sha256" \
-  --title "$TAG" \
-  --notes-file "$NOTES_FILE" \
-  --latest
+if gh release view "$TAG" >/dev/null 2>&1; then
+  echo "OK: Release $TAG 已存在，更新资产与说明"
+  gh release upload "$TAG" "$ZIP" "$ZIP.sha256" --clobber
+  gh release edit "$TAG" --notes-file "$NOTES_FILE" --latest
+else
+  gh release create "$TAG" "$ZIP" "$ZIP.sha256" \
+    --title "$TAG" --notes-file "$NOTES_FILE" --latest
+fi
 rm -f "$NOTES_FILE"
 echo "OK: GitHub Release $TAG 已发布"
 gh release view "$TAG" --json tagName,name,isDraft,isPrerelease,assets \

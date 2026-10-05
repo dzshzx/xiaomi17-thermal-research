@@ -20,6 +20,7 @@ usage() {
   echo "  ch-curve \"T:I ...\"      设置充电曲线"
   echo "  fuse <BATT> [TDIE]      设置保险丝(0.1°C)"
   echo "  enable <0|1>            总开关"
+  echo "  clean                   清理历史版本遗留文件"
   echo "  log [N]                 查看日志尾部"
   echo "  alive                   守护存活检查"
   echo "  restart                 重启守护"
@@ -81,6 +82,10 @@ case "$cmd" in
     ;;
   log)
     tail -n "${1:-30}" "$LOG" 2>/dev/null || echo "no log"
+    ;;
+  clean)
+    out=$(sh "$MODDIR/clean.sh" "$MODDIR" 2>/dev/null)
+    if [ -n "$out" ]; then echo "已清理:$out"; else echo "无遗留文件"; fi
     ;;
   alive)
     pid=$(cat "$PIDF" 2>/dev/null)

@@ -250,6 +250,10 @@ if [ ! -e "$WTR" ]; then log "FATAL: $WTR 不存在，退出"; exit 1; fi
 
 discover || log "WARN: 部分节点缺失，降级运行"
 
+# 清理历史版本遗留文件（原地升级路径不经过管理器，需自行兜底）
+CLEANED=$(sh "$SELFDIR/clean.sh" "$SELFDIR" 2>/dev/null)
+[ -n "$CLEANED" ] && log "clean:$CLEANED"
+
 cleanup() {
   [ -n "$CD_L0" ] && echo 0 > "$CD_L0/cur_state" 2>/dev/null
   [ -n "$CD_L1" ] && echo 0 > "$CD_L1/cur_state" 2>/dev/null

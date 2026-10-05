@@ -2,6 +2,27 @@
 
 本项目版本号对应 KernelSU 模块版本；每个 release 附可刷入 zip。
 
+## [v2.0.1] — 2026-10-05
+
+升级路径清理 + CI 自动发布。功能行为与 v2.0.0 一致，无曲线/阈值变更。
+
+### 新增
+- **`clean.sh` 遗留文件清理机制**：把"已知废弃文件"清单化，由三处调用，保证
+  **原地升级**（不经过管理器、直接覆盖文件）也能清理干净：
+  1. `customize.sh` —— 刷 zip 安装时
+  2. `run.sh` —— 守护每次启动时（覆盖升级后重启的场景）
+  3. `ctl.sh clean` —— 手动即时清理
+  只删清单内明确列出的文件，不做全目录扫描（模块目录还存在 KernelSU 自身的合法文件，
+  如 `disable` / `skip_mount` / `sepolicy.rule`）。
+- **GitHub Actions 自动发布**（`.github/workflows/release.yml`）：推送 `v*` 标签后自动
+  校验 CHANGELOG、打包、生成校验和、创建/更新 Release；发布步骤幂等，
+  本地 `release.sh` 已发布过也能安全重跑（`--clobber` + `edit`）。
+- `scripts/release_notes.py`：从 CHANGELOG 抽取指定版本说明并追加安装包信息，本地与 CI 共用。
+
+### 移除
+- `status.sh`（v1.0 遗留，功能已被 `ctl.sh status` 完全取代，无任何引用）。
+  已加入清理清单，升级后自动删除。
+
 ## [v2.0.0] — 2026-10-05
 
 运行 + 充电双曲线温控。这是第一个可独立分发的版本。
