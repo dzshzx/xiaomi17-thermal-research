@@ -5,9 +5,11 @@
 # 所以用隔离目录 + XTC_DATA 覆盖来跑。这套测试在开发 v2.0.x 时被临时写过五遍
 # （scripts/test_run_logic*.sh 与三轮一次性的 xtc_test*.sh），本脚本是其定型。
 #
-# 用法:
-#   scripts/test_module.sh              # 跑全部（设备上执行，需 root）
-#   scripts/test_module.sh --keep       # 保留隔离目录便于排查
+# 用法（必须在**设备上**执行，因为要读写设备节点）:
+#   cp scripts/test_module.sh /data/local/tmp/    # 从 Debian 侧拷过去
+#   sh /data/local/tmp/test_module.sh             # 跑全部（需 root）
+#   sh /data/local/tmp/test_module.sh --keep      # 保留隔离目录便于排查
+# 宿主的源在仓库；设备上那份是运行副本。
 #
 # 前置：真实守护会被临时停掉，测完自动恢复。设备上执行。
 # 注意：会短暂改动 cpu_nolimit_temp / 冷却设备 state / boost；结束后归位。
