@@ -145,3 +145,43 @@ CHARGE_CURVE=400:8000 450:5000 480:0
 - `module/v2/webroot/index.html` — KernelSU WebUI 面板
 - `data/calibration/cdev_map.txt` — 冷却设备 state↔频率 权威标定原始输出
 - `data/calibration/calib_forceval.log` — `force_val` 标定原始记录
+
+## 8. 安装 / 升级 / 回滚
+
+### 安装包
+`module/release/xiaomi17_charge_thermal_v2.0.0.zip`（15127 字节，9 个文件）。
+可用 `python3 scripts/build_module_zip.py` 重新生成（自动读取 module.prop 里的版本号命名）。
+
+zip 根目录结构（KernelSU / Magisk 通用模块格式，无需 META-INF）：
+
+```
+module.prop  service.sh  action.sh  uninstall.sh
+run.sh  ctl.sh  customize.sh  config.default.conf
+webroot/index.html
+```
+
+### 刷入方式
+KernelSU 管理器 → 模块 → **从存储安装** → 选择该 zip → 重启生效。
+首次开机后由 `service.sh`（late_start service）拉起守护。
+
+`customize.sh` 在安装阶段执行：创建 `/data/adb/xiaomi_charge_thermal`；
+**若已有 config.conf 则保留不动**，仅在缺失时写入 `config.default.conf`。因此重复刷入不会丢配置。
+
+### 当前设备状态（重要）
+本机是**原地升级**而来，不是通过刷 zip：v1.0 已装在
+`/data/adb/modules/xiaomi17_charge_thermal`，2026-10-05 11:35 直接替换文件并热切换守护。
+KernelSU 已正确识别（`ksud module list` 中 `id=xiaomi17_charge_thermal` / `versionCode=2000`）。
+v1.0 完整备份在 `/data/local/tmp/thermal_work/v2/backup_v1`。
+
+### 回滚
+```sh
+# 方式一：恢复 v1.0（停守护后覆盖回备份）
+sh /data/adb/modules/xiaomi17_charge_thermal/ctl.sh restart   # 或先 kill engine.pid
+cp -a /data/local/tmp/thermal_work/v2/backup_v1/. /data/adb/modules/xiaomi17_charge_thermal/
+
+# 方式二：在 KernelSU 管理器里卸载模块（uninstall.sh 会自动撤销曲线并恢复原厂保护）
+
+# 方式三：临时关掉，不卸载
+sh /data/adb/modules/xiaomi17_charge_thermal/ctl.sh enable 0
+```
+任意情况下，`cpu_nolimit_temp` 与 `wired_thermal_remove` 都会在重启后归零回到原厂行为。
