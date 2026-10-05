@@ -72,12 +72,13 @@
 | 温度传感器 | `quiet_therm` = zone81 / zone82 … | 按 `type` 名称 |
 | **充电投票台账路径** | `/dev/ksm_wnuw/ngn_fsjb` → `/dev/kziymrmw/nujxhwkc` → `/dev/xcdqacew/wdlbracn` | **glob `/dev/*/*/business-votable/curr_max`** |
 
-**「哪些结论被推翻过」** —— 每篇顶部速览都标注了；另见各篇内的 `⚠️ 更正` 块。
-两处影响较大的：
+**「各篇内容的演进」** —— 多层文档的中段可能含**已被顶部速览取代**的结论。
+正文一律保留不改，以便追溯推理过程；判断当前结论只看速览。
 
-- **场景切换并未中断**（`scenario-switching.md` §0）：此前因把 `foreground_app_name` 当成切换通道而误判。
-- **QoS 值确有消费者**（`qos-consumer.md`）：此前用 `cmp wX, #0x3e` 搜索，漏掉 64 位 `cmp x1, #0x3e`，导致"无订阅者"的错误结论。
+两处影响较大的演进（细节见对应正文）：
 
+- **场景切换通道**：`foreground_app_name` 只用于写日志，实际切换通道是 `sconfig`（见 `scenario-switching.md`）。
+- **QoS 消费链**：等级被 4 个 mca 模块按温度消费；但计算环节依赖的 alpha 节点不存在，等级恒 0（见 `qos-consumer.md`）。
 ---
 
 ## 约定

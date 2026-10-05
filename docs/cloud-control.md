@@ -5,28 +5,24 @@
 
 ## 当前结论速览
 
-本文含多层追加内容，请以本速览为准。
-
 - **两套并行组件**：`com.miui.powerkeeper.cloudcontrol`（省电/性能/温控/刷新率）
   与 `com.miui.daemon.mqsas.cloudcontrol`（质量分析/日志采集）。
 - **端点**：下发 `jupiter.sys.miui.com`（`/api/v4/detail/config` 等）；
   上报 `mqs-log.miui.com`（20+ 接口）、`port.sec.miui.com`。
-- **云控位机制（完整解出）**：`/system_ext/bin/po_helper.sh`（明文）读
-  `persist.sys.perf_turbo_type` 位掩码 → `bit10|bit6 = sys.po.cloud_enabled`、`bit8 = sys.po.lab_mode`。
-  本机 `v=19`（bit0/1/4 置位）→ `cloud_enabled=0`（**PerfObserve 云控关闭**）。
+- **云控位机制**：`/system_ext/bin/po_helper.sh`（明文）读 `persist.sys.perf_turbo_type` 位掩码
+  → `bit10|bit6 = sys.po.cloud_enabled`、`bit8 = sys.po.lab_mode`。
+  本机 `v=19`（bit0/1/4 置位）→ `cloud_enabled=0`（PerfObserve 云控关闭）。
 - **本地落点**：`/data/system/cloud_control/cloud_control_cache.json`；
   PowerKeeper 的 `cloud_configure.db` / `user_configure.db` / `thermal.db`；
   `shared_prefs/Thermal.xml`（179 条场景决策表）。
-- **⚠️ 温控与云控的交界（关键结论）**：`thermal_setting_is_cloud_control=false`、
+- **温控与云控的交界**：`thermal_setting_is_cloud_control=false`、
   `thermal_setting_update_version` = ROM 版本、机型白名单不含 pudding、
-  4 个 thermal 子模块的 md5 清单**全为空**（未下发）
+  4 个 thermal 子模块的 md5 清单全为空（未下发）
   → **本机温控设置来自 ROM 内置，不是云端下发的**。云控实际生效的是省电/后台/刷新率类策略。
-- `define` 语义（反编译 + 运行时双重确认）：**0 = 通配符**、98 = 要求激活、99 = 要求空闲、97 = 未知。
-  **此前记的"99 = 通配、98 = 需激活"是错的。**
+- `define` 语义：**0 = 通配符**、98 = 要求激活、99 = 要求空闲、97 = 未知。
 
-**未解**：`CLOUD_DIRECT_CTRL_MODE`（dex 中存在该常量，疑为"云端直接下发控制值"通道）。
+**待验证**：`CLOUD_DIRECT_CTRL_MODE`（dex 中存在该常量，疑为"云端直接下发控制值"通道）。
 
----
 
 ## 1. 云控的两套并行体系
 

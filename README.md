@@ -45,7 +45,7 @@
 
 ### 日常侧（已完成，机制全解）
 
-1. **不存在隐藏的固定上限**——所谓「2112 源头」是移动靶。策略本体是明文：`/data/vendor/thermal/decrypt.txt`（当前场景的解密策略表），源头是加密的 `/odm/etc/thermal-*.conf`。
+1. **不存在隐藏的固定上限**：`scaling_max_freq` 是 `min(FREQ_QOS_MAX)` 聚合下的动态结果。策略本体是明文：`/data/vendor/thermal/decrypt.txt`（当前场景的解密策略表），源头是加密的 `/odm/etc/thermal-*.conf`。
 2. 因果链已闭合：物理传感器 → 五方位体感（取最大）→ SS 表查表 → `cpu_limits` → `min(FREQ_QOS_MAX)` → `scaling_max_freq`。
    持有者至少四类：mi_thermald（主动）/ PERFLOCKSD / 冷却设备 / Scene。
 3. **性能台阶主要来自「场景」而非温度**：同一 CPU 在 normal 下天花板 2745600，navigation 1900800，class0 1670400。

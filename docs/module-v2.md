@@ -282,14 +282,15 @@ boost=0            -> p6 scaling_max = 4396800   （4.6G / 4.512G 被拦住）
 ## 8. 安装 / 升级 / 回滚
 
 ### 安装包
-`module/release/xiaomi17_charge_thermal_v2.0.0.zip`（15127 字节，9 个文件）。
-可用 `python3 scripts/build_module_zip.py` 重新生成（自动读取 module.prop 里的版本号命名）。
+从 [GitHub Releases](../../releases/latest) 取（**构建产物不入库**）：
+`gh release download <tag>`，或用 `python3 scripts/build_module_zip.py` 本地重新生成
+（自动读取 `module.prop` 的版本号命名，输出到已 gitignore 的 `module/release/`）。
 
-zip 根目录结构（KernelSU / Magisk 通用模块格式，无需 META-INF）：
+zip 根目录结构（KernelSU / Magisk 通用模块格式，无需 META-INF，共 11 个文件）：
 
 ```
-module.prop  service.sh  action.sh  uninstall.sh
-run.sh  ctl.sh  customize.sh  config.default.conf
+module.prop  service.sh  action.sh  uninstall.sh  customize.sh
+run.sh  ctl.sh  clean.sh  config.default.conf  freq_table.conf
 webroot/index.html
 ```
 

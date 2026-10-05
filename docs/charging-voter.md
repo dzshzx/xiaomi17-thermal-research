@@ -5,20 +5,19 @@
 
 ## 当前结论速览
 
-- 投票台账在**混淆路径**下，**不在** `/sys/kernel/debug`：
+- 投票台账在混淆路径下，**不在** `/sys/kernel/debug`：
   `/dev/<随机>/<随机>/business-votable/<名>/{status,force_active,force_val}`
   ⚠️ **两段目录名每次开机都随机化**（实测 `ksm_wnuw/ngn_fsjb` → `kziymrmw/nujxhwkc` → `xcdqacew/wdlbracn`），
-  必须 glob 动态发现 `/dev/*/*/business-votable/curr_max`，写死会导致**限流静默失效**。
+  必须 glob 动态发现 `/dev/*/*/business-votable/curr_max`；写死路径会让充电限流**静默失效**。
 - **四种选举类型**（反汇编 + 实测双证，全设备 48 个 votable）：
   `Min`×36（初值 INT_MAX，取启用者最小）、`Max`×3（初值 INT_MIN）、`Set_Or`×6、`Set_And`×3；
   **`en=0` 客户端被完全跳过**；另有 `force_active` / `force_val` 覆盖。
-- **`wired_thermal` 的 10 列 = 10 个同名 votable**（10/10 对应），
-  10 路同时投票，由充电拓扑决定哪个 binding——**不需要"选列"**（这曾是遗留问题）。
+- **`wired_thermal` 的 10 列 = 10 个同名 votable**（10/10 对应），10 路同时投票，
+  由充电拓扑决定哪个 binding——**不需要"选列"**。
 - `force_active=1` 后选举层被完全接管：`effective=DEBUG_FORCE_CLIENT`，channel/adapter/jeita 全被忽略。
 
-**未结案**：`force_val=0` 的"停充 vs 无限制"语义未钉死（高 SOC 恒压段无法区分），需低 SOC 复测。
+**待验证**：`force_val=0` 的"停充 vs 无限制"语义未钉死（高 SOC 恒压段无法区分），需低 SOC 复测。
 
----
 
 ## 1. 活的投票台账：debugfs 挂在混淆路径上
 

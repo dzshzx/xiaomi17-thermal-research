@@ -11,15 +11,12 @@
   置信度 = R²×100；阈值 ±200/±1000 mC/s → 5 个类别。
 - **预测输入是系统属性** `vendor.thermal.predict_temp`（`%d,%d,%d,%d`），**本机为空**
   → 永远 fallback（取 `thermal_zone0` 当前值 ×4）→ 趋势恒 STABLE。
-  ⚠️ 补充更正：趋势机制服务于 `qos_mode=0`；本机 `qos_mode=1` 走
-  `calculate_qos_level_phase1`，**不查趋势**（见 `qos-consumer.md`）。
+- 趋势机制服务于 `qos_mode=0`；本机 `qos_mode=1` 走 `calculate_qos_level_phase1`，不查趋势。
 - **QoS 决策**：查表 `[temp_min, temp_max, headroom_min, headroom_max, qos_level]`，20B/条。
-- **语义修正**：`qos_level` 是**限流强度**（0=不限、3=最强），与配置文件注释字面相反。
-- **QoS 消费者**：见 `qos-consumer.md`——值确有消费者，但本机等级恒 0。
+- **`qos_level` 语义 = 限流强度**（0=不限、3=最强），与配置文件注释字面相反。
 
-**未结案**：QoS 决策所用温度源（`.bss` 全局 `0xd0d9c`，另一线程维护）未定位到具体传感器。
+**待验证**：QoS 决策所用温度源（`.bss` 全局 `0xd0d9c`，另一线程维护）未定位到具体传感器。
 
----
 
 ## 1. 符号恢复（方法）
 
