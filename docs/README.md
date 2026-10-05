@@ -29,7 +29,7 @@
 | [thermal-verify.md](thermal-verify.md) | 已结案 | 全热控面 99.86% 吻合；`clr` 是迟滞阈值 |
 | [mca-events.md](mca-events.md) | 已结案 | mca 事件总线 (block, val) 路由表 |
 | [cloud-control.md](cloud-control.md) | 部分未解 | 云控位与端点已解；`CLOUD_DIRECT_CTRL_MODE` 未解 |
-| [lmh-hardware-limit.md](lmh-hardware-limit.md) | 已结案 | 负载下的 CPU 限频来自**硬件 LMH**（经 SCMI，kworker 施加）；更正了 Scene 的错误归因 |
+| [lmh-hardware-limit.md](lmh-hardware-limit.md) | 已结案 | LMH 是**硬件功率护栏**（负载/电流驱动，非温度；无法软件关闭）；更正了 Scene 的错误归因 |
 | [scene-coexistence.md](scene-coexistence.md) | 边界文档 | HP 档=动态：档位跟电源状态走（熄屏→powersave），负载下 p6 上限被反复收紧；模块 CPU 侧未参与 |
 | [gpu-thermal.md](gpu-thermal.md) | 阶段 2 侦察 | GPU 上限=冷却设备档位；原厂 35C 起压到 826MHz；场景层可钉死 461MHz |
 | [module-v2.md](module-v2.md) | 实现文档 | 模块设计、曲线语义（含 GPU 可选曲线）、标定表、重启须重新发现的编号 |
