@@ -1,0 +1,22 @@
+[
+  {
+    "name": "cpucp_a.bin",
+    "bytes": 1048576,
+    "sha256": "bc10a0ff6cf975a1ba13f49c3adc5965b87a085bdf7ecf8d1c8c466c066fa2d7"
+  },
+  {
+    "name": "cpucp_dtb_a.bin",
+    "bytes": 65536,
+    "sha256": "e8a441f4a2820e586ff7fec1800e0a9fbbf67bd54097689ef849050c468d64a3"
+  },
+  {
+    "name": "pdp_a.bin",
+    "bytes": 524288,
+    "sha256": "44dc25da055c6f2bec7a34463a48f748fcdcc8292a2f5d99cd9a2f0d5b626360"
+  },
+  {
+    "name": "pdp_cdb_a.bin",
+    "bytes": 131072,
+    "sha256": "c1270e8df1ce34d96968e1dbada28ca6ae8f47b5a91b14d8ae3337323fc3083e"
+  }
+]

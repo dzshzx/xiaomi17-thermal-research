@@ -1,0 +1,9 @@
+{
+  "protocol_perf_level_get_dispatch": true,
+  "target_callback_registration_pointer": true,
+  "semantic_mutation_check": {
+    "site": "0x20007abe",
+    "changed_operand": "read report field instead of base field",
+    "reference_model_detected": true
+  }
+}

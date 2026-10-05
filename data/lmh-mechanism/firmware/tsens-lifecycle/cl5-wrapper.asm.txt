@@ -1,0 +1,24 @@
+
+/workspace/mounts/data/local/tmp/thermal_work/lmh-mechanism/firmware/pdp-code0.bin:     file format binary
+
+
+Disassembly of section .data:
+
+2000c092 <.data+0xc092>:
+2000c092:	b508      	push	{r3, lr}
+2000c094:	f7ff fa48 	bl	0x2000b528
+2000c098:	e8bd 4008 	ldmia.w	sp!, {r3, lr}
+2000c09c:	f7fb bbf6 	b.w	0x2000788c
+2000c0a0:	f7ff ba49 	b.w	0x2000b536
+2000c0a4:	b508      	push	{r3, lr}
+2000c0a6:	f7fa fb6f 	bl	0x20006788
+2000c0aa:	f000 fe65 	bl	0x2000cd78
+2000c0ae:	f7f9 ff7b 	bl	0x20005fa8
+2000c0b2:	e8bd 4008 	ldmia.w	sp!, {r3, lr}
+2000c0b6:	f000 bd97 	b.w	0x2000cbe8
+2000c0ba:	b508      	push	{r3, lr}
+2000c0bc:	f000 fe34 	bl	0x2000cd28
+2000c0c0:	f7f9 ff86 	bl	0x20005fd0
+2000c0c4:	f7fa fb98 	bl	0x200067f8
+2000c0c8:	e8bd 4008 	ldmia.w	sp!, {r3, lr}
+2000c0cc:	f7ff ba33 	b.w	0x2000b536

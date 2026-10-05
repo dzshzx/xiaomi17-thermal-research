@@ -5,6 +5,9 @@
 
 ## 当前结论速览
 
+Android Common Kernel的SCMI CPUFreq源码与本机符号已对照；精确构建匹配和硬件控制律的边界见[lmh-mechanism.md](lmh-mechanism.md)。
+
+
 - **开源边界**：内核 + 设备树开源，可反证数值与框架；`drivers/power/supply/mca` 是指向
   `vendor/xiaomi/proprietary/mca/driver/mca` 的**悬空符号链接**（仓库无 `vendor/`），
   故 mca_* 与 mi_thermal_interface 仅有二进制 `.ko`，**反汇编是唯一路径**。

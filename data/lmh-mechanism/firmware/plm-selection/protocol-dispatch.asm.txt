@@ -1,0 +1,35 @@
+
+pdp-code0.bin:     file format binary
+
+
+Disassembly of section .data:
+
+2000c12c <.data+0xc12c>:
+2000c12c:	6982      	ldr	r2, [r0, #24]
+2000c12e:	4603      	mov	r3, r0
+2000c130:	f3c2 2287 	ubfx	r2, r2, #10, #8
+2000c134:	2a17      	cmp	r2, #23
+2000c136:	d80a      	bhi.n	0x2000c14e
+2000c138:	2a0f      	cmp	r2, #15
+2000c13a:	d90a      	bls.n	0x2000c152
+2000c13c:	3a11      	subs	r2, #17
+2000c13e:	2a06      	cmp	r2, #6
+2000c140:	d80a      	bhi.n	0x2000c158
+2000c142:	e8df f002 	tbb	[pc, r2]
+2000c146:	110f      	asrs	r7, r1, #4
+2000c148:	0d0b      	lsrs	r3, r1, #20
+2000c14a:	1513      	asrs	r3, r2, #20
+2000c14c:	0017      	movs	r7, r2
+2000c14e:	2a80      	cmp	r2, #128	@ 0x80
+2000c150:	d012      	beq.n	0x2000c178
+2000c152:	4618      	mov	r0, r3
+2000c154:	f000 b98e 	b.w	0x2000c474
+2000c158:	f000 b81a 	b.w	0x2000c190
+2000c15c:	f000 b88f 	b.w	0x2000c27e
+2000c160:	f000 b85b 	b.w	0x2000c21a
+2000c164:	f000 b8d4 	b.w	0x2000c310
+2000c168:	f000 b95b 	b.w	0x2000c422
+2000c16c:	f000 b92b 	b.w	0x2000c3c6
+2000c170:	f000 b900 	b.w	0x2000c374
+2000c174:	f000 b987 	b.w	0x2000c486
+2000c178:	f7fc baf4 	b.w	0x20008764

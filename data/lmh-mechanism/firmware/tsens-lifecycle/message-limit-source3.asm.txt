@@ -1,0 +1,79 @@
+
+/workspace/mounts/data/local/tmp/thermal_work/lmh-mechanism/firmware/pdp-code0.bin:     file format binary
+
+
+Disassembly of section .data:
+
+20006950 <.data+0x6950>:
+20006950:	b570      	push	{r4, r5, r6, lr}
+20006952:	e9d0 5607 	ldrd	r5, r6, [r0, #28]
+20006956:	4604      	mov	r4, r0
+20006958:	2d01      	cmp	r5, #1
+2000695a:	d819      	bhi.n	0x20006990
+2000695c:	b2e8      	uxtb	r0, r5
+2000695e:	f001 fbe7 	bl	0x20008130
+20006962:	42b0      	cmp	r0, r6
+20006964:	d917      	bls.n	0x20006996
+20006966:	b965      	cbnz	r5, 0x20006982
+20006968:	b2f1      	uxtb	r1, r6
+2000696a:	4628      	mov	r0, r5
+2000696c:	f005 fa20 	bl	0x2000bdb0
+20006970:	f000 ff4e 	bl	0x20007810
+20006974:	b990      	cbnz	r0, 0x2000699c
+20006976:	2000      	movs	r0, #0
+20006978:	6963      	ldr	r3, [r4, #20]
+2000697a:	61e0      	str	r0, [r4, #28]
+2000697c:	3304      	adds	r3, #4
+2000697e:	6163      	str	r3, [r4, #20]
+20006980:	bd70      	pop	{r4, r5, r6, pc}
+20006982:	4b08      	ldr	r3, [pc, #32]	@ (0x200069a4)
+20006984:	2200      	movs	r2, #0
+20006986:	f8c3 6118 	str.w	r6, [r3, #280]	@ 0x118
+2000698a:	f8c3 211c 	str.w	r2, [r3, #284]	@ 0x11c
+2000698e:	e7f2      	b.n	0x20006976
+20006990:	f06f 0001 	mvn.w	r0, #1
+20006994:	e7f0      	b.n	0x20006978
+20006996:	f04f 30ff 	mov.w	r0, #4294967295	@ 0xffffffff
+2000699a:	e7ed      	b.n	0x20006978
+2000699c:	f06f 0008 	mvn.w	r0, #8
+200069a0:	e7ea      	b.n	0x20006978
+200069a2:	bf00      	nop
+200069a4:	0000      	movs	r0, r0
+200069a6:	4097      	lsls	r7, r2
+200069a8:	b570      	push	{r4, r5, r6, lr}
+200069aa:	e9d0 5607 	ldrd	r5, r6, [r0, #28]
+200069ae:	4604      	mov	r4, r0
+200069b0:	2d01      	cmp	r5, #1
+200069b2:	d81c      	bhi.n	0x200069ee
+200069b4:	b2e8      	uxtb	r0, r5
+200069b6:	f001 fbbb 	bl	0x20008130
+200069ba:	42b0      	cmp	r0, r6
+200069bc:	d91a      	bls.n	0x200069f4
+200069be:	b97d      	cbnz	r5, 0x200069e0
+200069c0:	b2f1      	uxtb	r1, r6
+200069c2:	4628      	mov	r0, r5
+200069c4:	f005 f9f4 	bl	0x2000bdb0
+200069c8:	4629      	mov	r1, r5
+200069ca:	4602      	mov	r2, r0
+200069cc:	2003      	movs	r0, #3
+200069ce:	f000 ff93 	bl	0x200078f8
+200069d2:	b990      	cbnz	r0, 0x200069fa
+200069d4:	2000      	movs	r0, #0
+200069d6:	6963      	ldr	r3, [r4, #20]
+200069d8:	61e0      	str	r0, [r4, #28]
+200069da:	3304      	adds	r3, #4
+200069dc:	6163      	str	r3, [r4, #20]
+200069de:	bd70      	pop	{r4, r5, r6, pc}
+200069e0:	4b07      	ldr	r3, [pc, #28]	@ (0x20006a00)
+200069e2:	2200      	movs	r2, #0
+200069e4:	f8c3 6120 	str.w	r6, [r3, #288]	@ 0x120
+200069e8:	f8c3 2124 	str.w	r2, [r3, #292]	@ 0x124
+200069ec:	e7f2      	b.n	0x200069d4
+200069ee:	f06f 0001 	mvn.w	r0, #1
+200069f2:	e7f0      	b.n	0x200069d6
+200069f4:	f04f 30ff 	mov.w	r0, #4294967295	@ 0xffffffff
+200069f8:	e7ed      	b.n	0x200069d6
+200069fa:	f06f 0008 	mvn.w	r0, #8
+200069fe:	e7ea      	b.n	0x200069d6
+20006a00:	0000      	movs	r0, r0
+20006a02:	4097      	lsls	r7, r2

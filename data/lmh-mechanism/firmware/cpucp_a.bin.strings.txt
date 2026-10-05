@@ -1,0 +1,21 @@
+0x23928 dyntj
+0x26968 [%d][%llu] %c: SWA_LPM: Invalid LLMH data
+0x27c88 [%d][%llu] %c: RAS hyst timer: resetting counter: CE=%d...
+0x28080 ras_hyst_timer_interval_sec
+0x29340 [%d][%llu] %c: Unable to register MBOX callback for llmh: %d
+0x293b0 [%d][%llu] %c: dyntj out of range: %d
+0x293d8 [%d][%llu] %c: get_llmh_data(%d) returned NULL
+0x29408 [%d][%llu] %c: ignore dyntj, LMPST active
+0x29438 [%d][%llu] %c: ignore dyntj, DRAM Tj active
+0x294e0 [%d][%llu] %c: Not able to limit pstate (%d) for clkdom%d
+0x29520 [%d][%llu] %c: LMPST_HYST: Tunable change %d:%d
+0x29558 [%d][%llu] %c: LMPST_HYST: Tunable get %d:%d
+0x29598 [%d][%llu] %c: LMPST_HYST: DT read fail, disabling LMPST Hysteresis
+0x295e0 [%d][%llu] %c: LMPST_HYST: Feature default disabled
+0x29658 [%d][%llu] %c: LMPST_HYST: Enabled LLM=%d with throttle range=%d
+0x2a038 [%d][%llu] %c: THERMAL_STATS: EWMA init failed
+0x2a068 [%d][%llu] %c: THERMAL_STATS: CORE TEMP EWMA %d init failed
+0x2a0a8 [%d][%llu] %c: THERMAL_STATS: CORE avg TEMP EWMA %d init failed
+0x2a0f0 [%d][%llu] %c: Thermal: Unable to allocate ACEHR trigger
+0x2a1c0 [%d][%llu] %c: THERMAL_STATS: ACEHR configuration failed
+0x2a200 cpuss_thermal

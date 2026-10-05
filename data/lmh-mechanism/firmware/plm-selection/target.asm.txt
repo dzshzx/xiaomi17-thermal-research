@@ -1,0 +1,65 @@
+
+pdp-code0.bin:     file format binary
+
+
+Disassembly of section .data:
+
+20007a88 <.data+0x7a88>:
+20007a88:	4b01      	ldr	r3, [pc, #4]	@ (0x20007a90)
+20007a8a:	7858      	ldrb	r0, [r3, #1]
+20007a8c:	4770      	bx	lr
+20007a8e:	bf00      	nop
+20007a90:	06a8      	lsls	r0, r5, #26
+20007a92:	813d      	strh	r5, [r7, #8]
+20007a94:	4b01      	ldr	r3, [pc, #4]	@ (0x20007a9c)
+20007a96:	f893 0023 	ldrb.w	r0, [r3, #35]	@ 0x23
+20007a9a:	4770      	bx	lr
+20007a9c:	06a8      	lsls	r0, r5, #26
+20007a9e:	813d      	strh	r5, [r7, #8]
+20007aa0:	4b01      	ldr	r3, [pc, #4]	@ (0x20007aa8)
+20007aa2:	f883 0069 	strb.w	r0, [r3, #105]	@ 0x69
+20007aa6:	4770      	bx	lr
+20007aa8:	06a8      	lsls	r0, r5, #26
+20007aaa:	813d      	strh	r5, [r7, #8]
+20007aac:	4b01      	ldr	r3, [pc, #4]	@ (0x20007ab4)
+20007aae:	f893 0069 	ldrb.w	r0, [r3, #105]	@ 0x69
+20007ab2:	4770      	bx	lr
+20007ab4:	06a8      	lsls	r0, r5, #26
+20007ab6:	813d      	strh	r5, [r7, #8]
+20007ab8:	4602      	mov	r2, r0
+20007aba:	b570      	push	{r4, r5, r6, lr}
+20007abc:	7853      	ldrb	r3, [r2, #1]
+20007abe:	7900      	ldrb	r0, [r0, #4]
+20007ac0:	4298      	cmp	r0, r3
+20007ac2:	bf38      	it	cc
+20007ac4:	4618      	movcc	r0, r3
+20007ac6:	4b11      	ldr	r3, [pc, #68]	@ (0x20007b0c)
+20007ac8:	6819      	ldr	r1, [r3, #0]
+20007aca:	4b11      	ldr	r3, [pc, #68]	@ (0x20007b10)
+20007acc:	eb03 1301 	add.w	r3, r3, r1, lsl #4
+20007ad0:	68d9      	ldr	r1, [r3, #12]
+20007ad2:	b151      	cbz	r1, 0x20007aea
+20007ad4:	fa91 f3a1 	rbit	r3, r1
+20007ad8:	fab1 f481 	clz	r4, r1
+20007adc:	2501      	movs	r5, #1
+20007ade:	fab3 f383 	clz	r3, r3
+20007ae2:	f1c4 0420 	rsb	r4, r4, #32
+20007ae6:	42a3      	cmp	r3, r4
+20007ae8:	db00      	blt.n	0x20007aec
+20007aea:	bd70      	pop	{r4, r5, r6, pc}
+20007aec:	18d6      	adds	r6, r2, r3
+20007aee:	3301      	adds	r3, #1
+20007af0:	fa05 f303 	lsl.w	r3, r5, r3
+20007af4:	79b6      	ldrb	r6, [r6, #6]
+20007af6:	425b      	negs	r3, r3
+20007af8:	42b0      	cmp	r0, r6
+20007afa:	ea03 0301 	and.w	r3, r3, r1
+20007afe:	bf38      	it	cc
+20007b00:	4630      	movcc	r0, r6
+20007b02:	fa93 f3a3 	rbit	r3, r3
+20007b06:	fab3 f383 	clz	r3, r3
+20007b0a:	e7ec      	b.n	0x20007ae6
+20007b0c:	dc3c      	bgt.n	0x20007b88
+20007b0e:	2001      	movs	r0, #1
+20007b10:	dc40      	bgt.n	0x20007b94
+20007b12:	2001      	movs	r0, #1

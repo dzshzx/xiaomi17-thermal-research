@@ -1,0 +1,75 @@
+0x1918 dyntj
+0xe796 WEST_TOPDIR/nccpalfw/soc/qcom/kaanapali/llm/llm_soc.c
+0xe7cc cluster_id < ((size_t) (((int) sizeof(char[1 - 2 * !(!__builtin_types_compatible_p(__typeof__(llm_en_cfgs_molokai), __typeof__(&(llm_en_cfgs_molokai)[0])))]) - 1) + (sizeof(llm_en_cfgs_molokai) / sizeof((llm_en_cfgs_molokai)[0]))))
+0xe8b4 cluster_id < ((size_t) (((int) sizeof(char[1 - 2 * !(!__builtin_types_compatible_p(__typeof__(llm_en_cfgs), __typeof__(&(llm_en_cfgs)[0])))]) - 1) + (sizeof(llm_en_cfgs) / sizeof((llm_en_cfgs)[0]))))
+0xe993 [%llu] %c: llm: no fuse, skip adjust
+0xe9b9 [%llu] %c: llm: fused_olv=%d
+0xe9d7 [%llu] %c: llm: fused_iddq=%u
+0xe9f6 [%llu] %c: llm: p_orig=%u, p_new=%u
+0xf0d2 WEST_TOPDIR/nccpalfw/drivers/limits/llm/llm.c
+0xf109 [%llu] %c: LLM: Get RPIDs from CDB
+0xf12d [%llu] %c: LLM: RPID %s = %d
+0xf1f7 K_LLM_HW_OL_TJ_SET_POINT_TENTHS_CELCIUS
+0xf21f K_LLM_HW_OL_TJ_OVERRIDE
+0xf237 K_LLM_IL_TJ_SET_POINT_TENTHS_CELCIUS
+0xf25c K_LLM_IL_TJ_OVERRIDE
+0xf271 K_LLM_OVERRIDE
+0xf280 K_CONFIG_OEM_BCL_LVL1_MITIGATION_PERCENT
+0xf2a9 K_CONFIG_OEM_BCL_LVL2_MITIGATION_PERCENT
+0xf2d2 K_CONFIG_OEM_BCL_LVL3_MITIGATION_PERCENT
+0xf2fb WEST_TOPDIR/nccpalfw/drivers/limits/llm/llm_bcl_mit_percent.c
+0xf339 [%llu] %c: llm bcl%u lmpst ovrrd: %u
+0xf35f WEST_TOPDIR/nccpalfw/drivers/limits/llm/llm_interrupts.c
+0xf398 llm_base
+0xf3a1 [%llu] %c: No hndlr for LLM intr: %d
+0xf3c7 [%llu] %c: Unknown LLM intr
+0xf425 llm_register_interrupt_handler
+0xf444 [%llu] %c: llm: wndw slide pending %u
+0xf46b WEST_TOPDIR/nccpalfw/drivers/limits/llm/llm_virt_dcvs.c
+0x103b0 ncc0.K_FMAX_LIMIT
+0x103c2 ncc1.K_FMAX_LIMIT
+0x103d4 ncc2.K_FMAX_LIMIT
+0x10677 [%llu] %c: ncc_id beyond limits.
+0x106b5 [%llu] %c: Failed to submit SCMI limit notify work queue, error 0x%x
+0x1072c [%llu] %c: Limit notification channel busy for more than %dms, retrying for %dms
+0x1077e [%llu] %c: cl5_entry: Clearing of thermal limit notified after %d ms, ret= %d
+0x107cd [%llu] %c: Thermal limiter clear notify failed even after %d ms
+0x10ba3 [%llu] %c: plm: dvfs fsm busy for %d us
+0x10bcc WEST_TOPDIR/nccpalfw/lib/plm/plm.c
+0x10c26 plm: invalid nominal pstate
+0x10c7b plm: invalid boot pstate
+0x10cc8 plm: invalid pstate count
+0x10ce3 [%llu] %c: plm_request_pstate_cluster: plm not active
+0x10d1a [%llu] %c: plm_request_pstate_cluster: invalid pstate
+0x10d51 [%llu] %c: plm_request_pstate_cluster: failed to submit work queue, error 0x%x
+0x10da1 [%llu] %c: plm_request_limit: plm not active
+0x10dcf [%llu] %c: plm_request_limit: invalid limiter type
+0x10e03 [%llu] %c: plm_request_limit: invalid pstate
+0x10e31 [%llu] %c: plm_request_limit: invalid id
+0x10e5b [%llu] %c: plm_request_limit: failed to submit work queue, error 0x%x
+0x11106 [%llu] %c: Start Limiters Init Error
+0x1112c [%llu] %c: PLM Init Err
+0x115e2 [%llu] %c: Ignore the dynTj request as LMPST is active.
+0x1161b [%llu] %c: dynTj request out of range: %d
+0x11646 [%llu] %c: DynTj scmi protocol registration failed.
+0x1efdf [%llu] %c: CPRH Aging: ILTJ EN %d, ILBCL EN %d
+0x20401 WEST_TOPDIR/nccpalfw/soc/qcom/kaanapali/limiters/limiters_soc.c
+0x20461 limiters_soc
+0x2069a WEST_TOPDIR/nccpalfw/drivers/ncc_limiter/ncc_limiter.c
+0x206e9 data->limiters_cfg_info
+0x20701 [%llu] %c: init_limiter: id = 0x%x at 0x%x
+0x20783 limiters@40a00000
+0x20795 limiter
+0x207b8 [%llu] %c: %s: limiter unsupported %d
+0x207df [%llu] %c: init_limiters: enter
+0x20800 [%llu] %c: init_limiters: limiters not supported/enabled
+0x2083a [%llu] %c: init_limiters: exit
+0x2085a [%llu] %c: start_limiters: enter init=%d
+0x208e0 WEST_TOPDIR/nccpalfw/lib/ncc_limits/ncc_limits.c
+0x20911 [%llu] %c: OIP limiter overridden
+0x20934 [%llu] %c: start_limiters: exit
+0x20955 [%llu] %c: stop_limiters: enter init=%d
+0x2099e [%llu] %c: stop_limiters: exit
+0x20b4f [%llu] %c: plm init done
+0x20b69 [%llu] %c: plm: str inv st
+0x20bb2 [%llu] %c: plm: stp inv st

@@ -1,0 +1,8 @@
+{
+  "events": {
+    "fast:07": 1861
+  },
+  "lmh_events": 0,
+  "limits_set_events": 0,
+  "boundary": "20s passive observation, no controlled load; absence not global exclusion"
+}

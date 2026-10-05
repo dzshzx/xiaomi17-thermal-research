@@ -1,5 +1,41 @@
 # 模块 v2.0：运行 + 充电双曲线温控（2026-10-05）
 
+## 当前结论速览
+
+2026-10-05：当前候选已刷入；源码、ZIP与运行文件内容一致。交付身份和每项验收状态统一见[safety-audit.md](safety-audit.md)，以下是当前实现合同。
+
+| 项 | 当前行为 |
+|---|---|
+| CPU | 温度:性能核[/Prime]；单位kHz；Prime省略时同state跟随；显式单簇0不限制 |
+| CPU回原厂 | 由独立RUNTIME_WITHDRAW控制；旧单值零档兼容仍待完善，当前解析器会跳过该项 |
+| GPU | 温度:频率Hz；0映射state0；GPU_WITHDRAW用于回原厂；默认关闭 |
+| 充电 | 原厂模式force=0/WTR=0；放行force=0/WTR=1；限流force=1、value读回匹配/WTR=0 |
+| 失败/关闭 | 充电关闭、总开关关闭、缺温度、台账/写入失败恢复原厂；恢复失败显示error |
+| 重载 | 约2秒检测秒级mtime；GPU删键后重置默认；并发/同秒变更仍有局限 |
+| 电池保险丝 | 撤CPU/GPU并恢复充电；TRIPPED期间可从tdie来源升级为batt |
+| CP die保险丝 | 恢复充电；CPU/GPU继续按体感曲线工作 |
+| re-arm | tdie看CP阈值；batt看电池及可读CP阈值；满足持续时间后恢复 |
+| boost | 独立开关；启用时校核为1，关闭时为0；退出尝试恢复1 |
+
+完整默认曲线以run.sh/load_conf为实现源；示例：
+
+```text
+RUNTIME_CURVE=420:3187200/4262400 460:2745600/3859200 500:2227200/3129600 540:1900800/2880000
+RUNTIME_WITHDRAW=570
+GPU_ENABLE=0
+CHARGE_CURVE=400:8000 450:5000 480:0
+FUSE_TEMP=480
+TDIE_FUSE=850
+```
+
+运行值是请求上限，最终结果还受其他QoS/固件客户影响。内置标定表为freq_table.conf（CPU kHz）与gpu_freq_table.conf（GPU Hz）。thermal_zone温度为m°C，电池及CP温度为0.1°C。
+
+WebUI桥接契约为`window.ksu.exec(command, optionsJsonString, callbackName)`，回调`(errno, stdout, stderr)`；调用时取桥接对象。界面验证和故障边界见验收台账。安装、升级和回滚执行[发布流程](release-flow.md)。
+
+## 设计、标定与开发期记录
+
+以下保留早期设计、实测和迁移过程。当前默认值、部署状态及故障语义以本页速览和验收台账为准。
+
 v1.0 只做了一件事：开机置 `wired_thermal_remove=1` + 双保险丝回退。
 v2.0 在此之上加了**两条可运行时调整的温控曲线**，把"是否放宽"从二值开关升级为分级策略。
 
@@ -282,7 +318,7 @@ boost=0            -> p6 scaling_max = 4396800   （4.6G / 4.512G 被拦住）
 离线只能验 JS 语法、元素/处理器一致性与纯函数逻辑（`scripts/webui_mock_test.py` 可生成带模拟桥接的页面）。
 **凡动 WebUI 的改动，必须由用户在真实模块页面验收通过才允许发版。**
 
-## 5. 验证记录
+## 5. 开发期验证记录
 | 项目 | 结果 |
 |---|---|
 | 干跑（隔离 DATA 目录） | discover 7 传感器 + 2 cdev 全命中，missing=0 |
@@ -295,7 +331,7 @@ boost=0            -> p6 scaling_max = 4396800   （4.6G / 4.512G 被拦住）
 | GPU 曲线线上实测 | `GPU_CURVE=300:578000000` -> cdev=8、`max_gpuclk=578000000` 稳定持有；外部改回 0 后 6 秒内被重写；关闭后 cdev=0 还原 |
 | boost 校核线上实测 | 手工写 `boost=0` 后 **1 秒内**被写回 1，日志 `boost: corrected 0 -> 1` |
 
-## 5b. 未发布修复（待发版）
+## 5b. 开发期修复记录
 
 以下改动已在设备上验证，**尚未发版**（线上 `module.prop` 仍标 `v2.0.7`）。
 
@@ -323,7 +359,7 @@ boost=0            -> p6 scaling_max = 4396800   （4.6G / 4.512G 被拦住）
    断言"退出时 cdev == 0"必然偶发失败 —— 那是**测量问题，不是缺陷**。
    正确断言是"模块不再把它写回我们设的值"（连续采样均不回到目标 state）。
 
-## 6. 已知问题 / 未解项
+## 6. 开发期问题记录（当前开放项见验收台账）
 1. **`force_val` 单位与停充语义未钉死**（高 SOC 无法区分），需低 SOC 复测。
 2. 标定过程中曾观察到 `cpu_nolimit_temp=51000` 时 p0 上限仅 3033600（还原瞬间 3513600）——
    这两个值正是 PERFLOCKSD 写过的值。稳定运行后为 3628800，故判定为**过渡态**；但 PERFLOCKSD 仍是
@@ -344,7 +380,7 @@ boost=0            -> p6 scaling_max = 4396800   （4.6G / 4.512G 被拦住）
 - `data/calibration/cdev_map.txt` — 冷却设备 state↔频率 权威标定原始输出
 - `data/calibration/calib_forceval.log` — `force_val` 标定原始记录
 
-## 8. 安装 / 升级 / 回滚
+## 8. 早期安装与升级过程（现行操作见发布流程）
 
 ### 安装包
 从 [GitHub Releases](../../releases/latest) 取（**构建产物不入库**）：

@@ -15,9 +15,18 @@
 | `scenario-table/` | 179 条场景的 id/名称/define 向量/人类可读约束（离线复算） | `docs/scenario-matrix.md` |
 | `charge-highload/` | 充电+满载的限频证据（CSV + trip/re-arm 循环日志） | `docs/charge-highload.md` |
 | `power-load/` | 重载功耗实测（powercap/qpt 逐秒采样 + 限频对照） | `docs/power-limit.md` |
-| `lmh/` | **LMH（硬件频率限制器）**当前限值与累计驻留名册 | `docs/lmh-hardware-limit.md` |
+| `lmh/` | LMH上报限值与驻留记录（历史取证） | `docs/lmh-mechanism.md` |
 | `gpu-probe/` | GPU 侧阶段 2 证据：上限对照与阶梯实验、写宽后未回写观察 | `docs/gpu-thermal.md` |
 | `thermal-config/` | `decrypt.txt` 样本、QoS 参数、已解密的场景映射表、单场景样例、126 索引实测遍历表 | `docs/daily-thermal.md` |
+
+## 后续证据主题
+
+| 目录 | 内容 | 权威说明 |
+|---|---|---|
+| `scene-probe/` | Scene配置、节点与关闭/重启取证 | docs/scene-coexistence.md |
+| `charge-acceptance/` | 候选真机验收：限流、开关、GPU、退出及用户负载 | docs/safety-audit.md |
+| `lmh-mechanism/` | 源码/固件静态、回放、传感器映射与20秒trace基线 | docs/lmh-mechanism.md |
+| `knowledge-closeout/20261005/` | 文档/规则/记忆收尾的事实矩阵、文件哈希、门禁与清场预览 | 根README |
 
 ## 根目录散落文件
 
@@ -35,3 +44,5 @@
 - **保留原始输出**，包括为空或失败的样本——它们是"当时确实如此"的证据。
 - 新增数据请放对应主题子目录，并在上表登记。
 - 大体积样本（如 1.1MB 的 `thermal.dump`）优先保留**分析结论**而非原文；原文若必要则单独说明。
+
+`releases/v2.0.8/`：发布授权后的WebUI保存核验、回归与资产身份记录。

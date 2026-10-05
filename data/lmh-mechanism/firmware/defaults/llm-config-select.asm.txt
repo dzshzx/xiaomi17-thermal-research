@@ -1,0 +1,31 @@
+
+/workspace/mounts/data/local/tmp/thermal_work/lmh-mechanism/firmware/pdp-code0.bin:     file format binary
+
+
+Disassembly of section .data:
+
+200027b0 <.data+0x27b0>:
+200027b0:	b5f0      	push	{r4, r5, r6, r7, lr}
+200027b2:	4b0b      	ldr	r3, [pc, #44]	@ (0x200027e0)
+200027b4:	260c      	movs	r6, #12
+200027b6:	6841      	ldr	r1, [r0, #4]
+200027b8:	681d      	ldr	r5, [r3, #0]
+200027ba:	2300      	movs	r3, #0
+200027bc:	684c      	ldr	r4, [r1, #4]
+200027be:	429c      	cmp	r4, r3
+200027c0:	d102      	bne.n	0x200027c8
+200027c2:	f06f 0012 	mvn.w	r0, #18
+200027c6:	e008      	b.n	0x200027da
+200027c8:	680a      	ldr	r2, [r1, #0]
+200027ca:	fb06 2203 	mla	r2, r6, r3, r2
+200027ce:	8897      	ldrh	r7, [r2, #4]
+200027d0:	42af      	cmp	r7, r5
+200027d2:	d103      	bne.n	0x200027dc
+200027d4:	6903      	ldr	r3, [r0, #16]
+200027d6:	2000      	movs	r0, #0
+200027d8:	601a      	str	r2, [r3, #0]
+200027da:	bdf0      	pop	{r4, r5, r6, r7, pc}
+200027dc:	3301      	adds	r3, #1
+200027de:	e7ee      	b.n	0x200027be
+200027e0:	dc3c      	bgt.n	0x2000285c
+200027e2:	2001      	movs	r0, #1

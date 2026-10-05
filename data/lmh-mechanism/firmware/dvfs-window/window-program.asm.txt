@@ -1,0 +1,168 @@
+
+pdp-code0.bin:     file format binary
+
+
+Disassembly of section .data:
+
+20004a84 <.data+0x4a84>:
+20004a84:	e92d 43f0 	stmdb	sp!, {r4, r5, r6, r7, r8, r9, lr}
+20004a88:	2300      	movs	r3, #0
+20004a8a:	b087      	sub	sp, #28
+20004a8c:	f8df 91bc 	ldr.w	r9, [pc, #444]	@ 0x20004c4c
+20004a90:	4605      	mov	r5, r0
+20004a92:	4688      	mov	r8, r1
+20004a94:	f8d9 7004 	ldr.w	r7, [r9, #4]
+20004a98:	e9cd 3302 	strd	r3, r3, [sp, #8]
+20004a9c:	4b60      	ldr	r3, [pc, #384]	@ (0x20004c20)
+20004a9e:	681c      	ldr	r4, [r3, #0]
+20004aa0:	f002 fadc 	bl	0x2000705c
+20004aa4:	b970      	cbnz	r0, 0x20004ac4
+20004aa6:	f7fc fe63 	bl	0x20001770
+20004aaa:	460b      	mov	r3, r1
+20004aac:	2157      	movs	r1, #87	@ 0x57
+20004aae:	4602      	mov	r2, r0
+20004ab0:	485c      	ldr	r0, [pc, #368]	@ (0x20004c24)
+20004ab2:	9100      	str	r1, [sp, #0]
+20004ab4:	f006 fbfa 	bl	0x2000b2ac
+20004ab8:	f06f 040a 	mvn.w	r4, #10
+20004abc:	4620      	mov	r0, r4
+20004abe:	b007      	add	sp, #28
+20004ac0:	e8bd 83f0 	ldmia.w	sp!, {r4, r5, r6, r7, r8, r9, pc}
+20004ac4:	aa03      	add	r2, sp, #12
+20004ac6:	a902      	add	r1, sp, #8
+20004ac8:	4628      	mov	r0, r5
+20004aca:	f7ff f9bf 	bl	0x20003e4c
+20004ace:	4606      	mov	r6, r0
+20004ad0:	b158      	cbz	r0, 0x20004aea
+20004ad2:	f7fc fe4d 	bl	0x20001770
+20004ad6:	460b      	mov	r3, r1
+20004ad8:	2157      	movs	r1, #87	@ 0x57
+20004ada:	4602      	mov	r2, r0
+20004adc:	4852      	ldr	r0, [pc, #328]	@ (0x20004c28)
+20004ade:	9100      	str	r1, [sp, #0]
+20004ae0:	f006 fbe4 	bl	0x2000b2ac
+20004ae4:	f002 face 	bl	0x20007084
+20004ae8:	e7e6      	b.n	0x20004ab8
+20004aea:	f640 10c4 	movw	r0, #2500	@ 0x9c4
+20004aee:	f006 fd75 	bl	0x2000b5dc
+20004af2:	b968      	cbnz	r0, 0x20004b10
+20004af4:	f7fc fe3c 	bl	0x20001770
+20004af8:	460b      	mov	r3, r1
+20004afa:	2157      	movs	r1, #87	@ 0x57
+20004afc:	4602      	mov	r2, r0
+20004afe:	484b      	ldr	r0, [pc, #300]	@ (0x20004c2c)
+20004b00:	f06f 040f 	mvn.w	r4, #15
+20004b04:	9100      	str	r1, [sp, #0]
+20004b06:	f006 fbd1 	bl	0x2000b2ac
+20004b0a:	f002 fabb 	bl	0x20007084
+20004b0e:	e7d5      	b.n	0x20004abc
+20004b10:	b2e4      	uxtb	r4, r4
+20004b12:	2001      	movs	r0, #1
+20004b14:	f7fe fe30 	bl	0x20003778
+20004b18:	4648      	mov	r0, r9
+20004b1a:	4621      	mov	r1, r4
+20004b1c:	9600      	str	r6, [sp, #0]
+20004b1e:	e9dd 2302 	ldrd	r2, r3, [sp, #8]
+20004b22:	f7fe fcd9 	bl	0x200034d8
+20004b26:	b170      	cbz	r0, 0x20004b46
+20004b28:	4941      	ldr	r1, [pc, #260]	@ (0x20004c30)
+20004b2a:	f44f 73bd 	mov.w	r3, #378	@ 0x17a
+20004b2e:	4a41      	ldr	r2, [pc, #260]	@ (0x20004c34)
+20004b30:	4841      	ldr	r0, [pc, #260]	@ (0x20004c38)
+20004b32:	f006 fb80 	bl	0x2000b236
+20004b36:	4841      	ldr	r0, [pc, #260]	@ (0x20004c3c)
+20004b38:	f006 fb7d 	bl	0x2000b236
+20004b3c:	f44f 71bd 	mov.w	r1, #378	@ 0x17a
+20004b40:	483c      	ldr	r0, [pc, #240]	@ (0x20004c34)
+20004b42:	f006 fb6f 	bl	0x2000b224
+20004b46:	f89d 1008 	ldrb.w	r1, [sp, #8]
+20004b4a:	4620      	mov	r0, r4
+20004b4c:	f003 fb20 	bl	0x20008190
+20004b50:	f000 f922 	bl	0x20004d98
+20004b54:	b160      	cbz	r0, 0x20004b70
+20004b56:	4936      	ldr	r1, [pc, #216]	@ (0x20004c30)
+20004b58:	f44f 73bf 	mov.w	r3, #382	@ 0x17e
+20004b5c:	4a35      	ldr	r2, [pc, #212]	@ (0x20004c34)
+20004b5e:	4836      	ldr	r0, [pc, #216]	@ (0x20004c38)
+20004b60:	f006 fb69 	bl	0x2000b236
+20004b64:	4836      	ldr	r0, [pc, #216]	@ (0x20004c40)
+20004b66:	f006 fb66 	bl	0x2000b236
+20004b6a:	f44f 71bf 	mov.w	r1, #382	@ 0x17e
+20004b6e:	e7e7      	b.n	0x20004b40
+20004b70:	f008 f922 	bl	0x2000cdb8
+20004b74:	b198      	cbz	r0, 0x20004b9e
+20004b76:	4621      	mov	r1, r4
+20004b78:	6838      	ldr	r0, [r7, #0]
+20004b7a:	e9dd 2302 	ldrd	r2, r3, [sp, #8]
+20004b7e:	f006 ff5c 	bl	0x2000ba3a
+20004b82:	b160      	cbz	r0, 0x20004b9e
+20004b84:	492a      	ldr	r1, [pc, #168]	@ (0x20004c30)
+20004b86:	f240 1383 	movw	r3, #387	@ 0x183
+20004b8a:	4a2a      	ldr	r2, [pc, #168]	@ (0x20004c34)
+20004b8c:	482a      	ldr	r0, [pc, #168]	@ (0x20004c38)
+20004b8e:	f006 fb52 	bl	0x2000b236
+20004b92:	482c      	ldr	r0, [pc, #176]	@ (0x20004c44)
+20004b94:	f006 fb4f 	bl	0x2000b236
+20004b98:	f240 1183 	movw	r1, #387	@ 0x183
+20004b9c:	e7d0      	b.n	0x20004b40
+20004b9e:	f003 fc43 	bl	0x20008428
+20004ba2:	f003 fc97 	bl	0x200084d4
+20004ba6:	b2c1      	uxtb	r1, r0
+20004ba8:	4620      	mov	r0, r4
+20004baa:	f7ff ff37 	bl	0x20004a1c
+20004bae:	4604      	mov	r4, r0
+20004bb0:	b160      	cbz	r0, 0x20004bcc
+20004bb2:	491f      	ldr	r1, [pc, #124]	@ (0x20004c30)
+20004bb4:	f44f 73c5 	mov.w	r3, #394	@ 0x18a
+20004bb8:	4a1e      	ldr	r2, [pc, #120]	@ (0x20004c34)
+20004bba:	481f      	ldr	r0, [pc, #124]	@ (0x20004c38)
+20004bbc:	f006 fb3b 	bl	0x2000b236
+20004bc0:	4821      	ldr	r0, [pc, #132]	@ (0x20004c48)
+20004bc2:	f006 fb38 	bl	0x2000b236
+20004bc6:	f44f 71c5 	mov.w	r1, #394	@ 0x18a
+20004bca:	e7b9      	b.n	0x20004b40
+20004bcc:	4628      	mov	r0, r5
+20004bce:	f003 fc37 	bl	0x20008440
+20004bd2:	f1b8 0f00 	cmp.w	r8, #0
+20004bd6:	d01e      	beq.n	0x20004c16
+20004bd8:	6839      	ldr	r1, [r7, #0]
+20004bda:	4623      	mov	r3, r4
+20004bdc:	680d      	ldr	r5, [r1, #0]
+20004bde:	462a      	mov	r2, r5
+20004be0:	e9cd 2304 	strd	r2, r3, [sp, #16]
+20004be4:	9a04      	ldr	r2, [sp, #16]
+20004be6:	0403      	lsls	r3, r0, #16
+20004be8:	f422 12f8 	bic.w	r2, r2, #2031616	@ 0x1f0000
+20004bec:	f403 13f8 	and.w	r3, r3, #2031616	@ 0x1f0000
+20004bf0:	f022 0201 	bic.w	r2, r2, #1
+20004bf4:	f043 0301 	orr.w	r3, r3, #1
+20004bf8:	4313      	orrs	r3, r2
+20004bfa:	9304      	str	r3, [sp, #16]
+20004bfc:	e9dd 2304 	ldrd	r2, r3, [sp, #16]
+20004c00:	600a      	str	r2, [r1, #0]
+20004c02:	2000      	movs	r0, #0
+20004c04:	f7fe fdb8 	bl	0x20003778
+20004c08:	f89d 0008 	ldrb.w	r0, [sp, #8]
+20004c0c:	f7ff f8aa 	bl	0x20003d64
+20004c10:	f002 fa38 	bl	0x20007084
+20004c14:	e752      	b.n	0x20004abc
+20004c16:	b2c1      	uxtb	r1, r0
+20004c18:	6838      	ldr	r0, [r7, #0]
+20004c1a:	f7fe fff7 	bl	0x20003c0c
+20004c1e:	e7f0      	b.n	0x20004c02
+20004c20:	dc3c      	bgt.n	0x20004c9c
+20004c22:	2001      	movs	r0, #1
+20004c24:	e963 2000 	strd	r2, r0, [r3, #-0]!
+20004c28:	e994 2000 			@ <UNDEFINED> instruction: 0xe9942000
+20004c2c:	e9c7 2000 	strd	r2, r0, [r7]
+20004c30:	fb10 2000 	smlabb	r0, r0, r0, r2
+20004c34:	e7ef      	b.n	0x20004c16
+20004c36:	2000      	movs	r0, #0
+20004c38:	d73c      	bvc.n	0x20004cb4
+20004c3a:	2000      	movs	r0, #0
+20004c3c:	e9fc 2000 	ldrd	r2, r0, [ip]
+20004c40:	ea13 2000 	ands.w	r0, r3, r0, lsl #8
+20004c44:	ea2a 2000 	bic.w	r0, sl, r0, lsl #8
+20004c48:	ea40 2000 	orr.w	r0, r0, r0, lsl #8
+20004c4c:	cfac      	ldmia	r7, {r2, r3, r5, r7}
+20004c4e:	2000      	movs	r0, #0

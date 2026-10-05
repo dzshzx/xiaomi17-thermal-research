@@ -1,0 +1,8 @@
+soc	/sys/class/powercap/qpt:0/power_uw
+cpu-m	/sys/class/powercap/qpt:0:0/power_uw
+cpu-l	/sys/class/powercap/qpt:0:1/power_uw
+gpu	/sys/class/powercap/qpt:0:2/power_uw
+nsp	/sys/class/powercap/qpt:0:3/power_uw
+debug-0	/sys/class/powercap/qpt:0:4/power_uw
+debug-2	/sys/class/powercap/qpt:0:5/power_uw
+debug-4	/sys/class/powercap/qpt:0:6/power_uw

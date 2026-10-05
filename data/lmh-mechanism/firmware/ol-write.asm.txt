@@ -1,0 +1,53 @@
+
+/workspace/mounts/data/local/tmp/thermal_work/lmh-mechanism/firmware/pdp-code0.bin:     file format binary
+
+
+Disassembly of section .data:
+
+20002a90 <.data+0x2a90>:
+20002a90:	4b13      	ldr	r3, [pc, #76]	@ (0x20002ae0)
+20002a92:	b570      	push	{r4, r5, r6, lr}
+20002a94:	681a      	ldr	r2, [r3, #0]
+20002a96:	b286      	uxth	r6, r0
+20002a98:	6813      	ldr	r3, [r2, #0]
+20002a9a:	8954      	ldrh	r4, [r2, #10]
+20002a9c:	f503 5288 	add.w	r2, r3, #4352	@ 0x1100
+20002aa0:	3210      	adds	r2, #16
+20002aa2:	f852 5024 	ldr.w	r5, [r2, r4, lsl #2]
+20002aa6:	f852 1024 	ldr.w	r1, [r2, r4, lsl #2]
+20002aaa:	1b40      	subs	r0, r0, r5
+20002aac:	f401 3180 	and.w	r1, r1, #65536	@ 0x10000
+20002ab0:	4331      	orrs	r1, r6
+20002ab2:	f842 1024 	str.w	r1, [r2, r4, lsl #2]
+20002ab6:	f642 2160 	movw	r1, #10848	@ 0x2a60
+20002aba:	585a      	ldr	r2, [r3, r1]
+20002abc:	585c      	ldr	r4, [r3, r1]
+20002abe:	4402      	add	r2, r0
+20002ac0:	0c24      	lsrs	r4, r4, #16
+20002ac2:	b292      	uxth	r2, r2
+20002ac4:	0424      	lsls	r4, r4, #16
+20002ac6:	4322      	orrs	r2, r4
+20002ac8:	505a      	str	r2, [r3, r1]
+20002aca:	585c      	ldr	r4, [r3, r1]
+20002acc:	585a      	ldr	r2, [r3, r1]
+20002ace:	1424      	asrs	r4, r4, #16
+20002ad0:	b292      	uxth	r2, r2
+20002ad2:	fa04 f080 	sxtah	r0, r4, r0
+20002ad6:	ea42 4200 	orr.w	r2, r2, r0, lsl #16
+20002ada:	505a      	str	r2, [r3, r1]
+20002adc:	bd70      	pop	{r4, r5, r6, pc}
+20002ade:	bf00      	nop
+20002ae0:	db2c      	blt.n	0x20002b3c
+20002ae2:	2001      	movs	r0, #1
+20002ae4:	4b05      	ldr	r3, [pc, #20]	@ (0x20002afc)
+20002ae6:	681b      	ldr	r3, [r3, #0]
+20002ae8:	895a      	ldrh	r2, [r3, #10]
+20002aea:	681b      	ldr	r3, [r3, #0]
+20002aec:	f503 5388 	add.w	r3, r3, #4352	@ 0x1100
+20002af0:	3310      	adds	r3, #16
+20002af2:	f853 0022 	ldr.w	r0, [r3, r2, lsl #2]
+20002af6:	b200      	sxth	r0, r0
+20002af8:	4770      	bx	lr
+20002afa:	bf00      	nop
+20002afc:	db2c      	blt.n	0x20002b58
+20002afe:	2001      	movs	r0, #1

@@ -1,0 +1,33 @@
+{
+  "records": [
+    {
+      "file_offset": "0xe544",
+      "base": "0x181c0000",
+      "cluster": 0,
+      "il_index": 3,
+      "unknown_index": 1,
+      "ol_index": 2,
+      "il_register_offset": "0x111c",
+      "ol_register_offset": "0x1118"
+    },
+    {
+      "file_offset": "0xe550",
+      "base": "0x183c0000",
+      "cluster": 1,
+      "il_index": 3,
+      "unknown_index": 1,
+      "ol_index": 2,
+      "il_register_offset": "0x111c",
+      "ol_register_offset": "0x1118"
+    }
+  ],
+  "packed_initial": "0x03b603e8",
+  "low_initial": 1000,
+  "high_initial": 950,
+  "ol_initial": 1050,
+  "conditional_ol_950_result": [
+    900,
+    850
+  ],
+  "warning": "Conditional static arithmetic, not live register read or established trigger semantics"
+}

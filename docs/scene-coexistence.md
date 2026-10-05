@@ -6,6 +6,9 @@
 
 ## 当前结论速览
 
+2026-10-05已有关闭Scene动态档位并重启的历史证据（data/scene-probe/）；其后候选已具备boost启用校核和GPU曲线。本文侧重当时版本的节点与配置取证，不能据旧频率撞值认定新的限制来源。CPU最终策略与固件上报的判读见[control-map.md](control-map.md)及[lmh-mechanism.md](lmh-mechanism.md)。
+
+
 - 那个独立一级页面是 **`activity_cpu_control`**（菜单名 `menu_core_control` = "Cpu Control"）。
   页面分区：`Cpuset` / 每簇 CPU 频率 / **`GPU`（Min Freq、Max Freq）** / `Core Online` /
   底部 `CPUCTL`·`STUNE`·`SCHED` 入口；顶部一个"重启后保持"开关。

@@ -1,0 +1,51 @@
+
+/workspace/mounts/data/local/tmp/thermal_work/lmh-mechanism/firmware/pdp-code0.bin:     file format binary
+
+
+Disassembly of section .data:
+
+2000c27e <.data+0xc27e>:
+2000c27e:	b508      	push	{r3, lr}
+2000c280:	2304      	movs	r3, #4
+2000c282:	6143      	str	r3, [r0, #20]
+2000c284:	7e03      	ldrb	r3, [r0, #24]
+2000c286:	2b0c      	cmp	r3, #12
+2000c288:	d83c      	bhi.n	0x2000c304
+2000c28a:	e8df f003 	tbb	[pc, r3]
+2000c28e:	0b07      	lsrs	r7, r0, #12
+2000c290:	130f      	asrs	r7, r1, #12
+2000c292:	1b17      	subs	r7, r2, r4
+2000c294:	2b1f      	cmp	r3, #31
+2000c296:	2333      	movs	r3, #51	@ 0x33
+2000c298:	2f27      	cmp	r7, #39	@ 0x27
+2000c29a:	0037      	movs	r7, r6
+2000c29c:	e8bd 4008 	ldmia.w	sp!, {r3, lr}
+2000c2a0:	f7fa bb2e 	b.w	0x20006900
+2000c2a4:	e8bd 4008 	ldmia.w	sp!, {r3, lr}
+2000c2a8:	f7ff bd8a 	b.w	0x2000bdc0
+2000c2ac:	e8bd 4008 	ldmia.w	sp!, {r3, lr}
+2000c2b0:	f7ff bd93 	b.w	0x2000bdda
+2000c2b4:	e8bd 4008 	ldmia.w	sp!, {r3, lr}
+2000c2b8:	f7ff bd9f 	b.w	0x2000bdfa
+2000c2bc:	e8bd 4008 	ldmia.w	sp!, {r3, lr}
+2000c2c0:	f7ff bdc5 	b.w	0x2000be4e
+2000c2c4:	e8bd 4008 	ldmia.w	sp!, {r3, lr}
+2000c2c8:	f7fa bb6e 	b.w	0x200069a8
+2000c2cc:	e8bd 4008 	ldmia.w	sp!, {r3, lr}
+2000c2d0:	f7fa bb98 	b.w	0x20006a04
+2000c2d4:	e8bd 4008 	ldmia.w	sp!, {r3, lr}
+2000c2d8:	f7ff bdfc 	b.w	0x2000bed4
+2000c2dc:	e8bd 4008 	ldmia.w	sp!, {r3, lr}
+2000c2e0:	f000 b99e 	b.w	0x2000c620
+2000c2e4:	e8bd 4008 	ldmia.w	sp!, {r3, lr}
+2000c2e8:	f7fa bb32 	b.w	0x20006950
+2000c2ec:	e8bd 4008 	ldmia.w	sp!, {r3, lr}
+2000c2f0:	f7fa bba2 	b.w	0x20006a38
+2000c2f4:	e8bd 4008 	ldmia.w	sp!, {r3, lr}
+2000c2f8:	f7ff bddb 	b.w	0x2000beb2
+2000c2fc:	e8bd 4008 	ldmia.w	sp!, {r3, lr}
+2000c300:	f000 b987 	b.w	0x2000c612
+2000c304:	f04f 31ff 	mov.w	r1, #4294967295	@ 0xffffffff
+2000c308:	f000 f8fb 	bl	0x2000c502
+2000c30c:	2000      	movs	r0, #0
+2000c30e:	bd08      	pop	{r3, pc}

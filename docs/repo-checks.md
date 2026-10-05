@@ -15,7 +15,7 @@ CI（`.github/workflows/release.yml` 与模板 `ci/release.yml`）在发布前�
 | 1 | 禁止字面量设备节点路径 | 编号与路径每次重启都可能变化，写死会**静默失效** |
 | 2 | 全部 `.sh` 通过 `sh -n` | 语法错误不必等真机运行才暴露 |
 | 3 | `state.txt` 生成语句单键 | WebUI 按行解析，一行多键会让字段恒空 |
-| 4 | 文档链接可解析 | 索引断链 → 接手者找不到现役答案 |
+| 4 | 全仓Markdown本地链接与表格分行 | 文档断链或折叠表格会误导接手者 |
 | 5 | `docs/` 无孤儿文档 | 无人引用的文档等于不存在 |
 | 6 | 无 emoji | 统一用文字表达，不依赖字体支持 |
 | 7 | 无构建产物入库 | 分发源是 GitHub Releases |
@@ -71,7 +71,17 @@ cp /tmp/u.bak module/v2/uninstall.sh
 
 零命中的扫描**不能**证明合规——它检测不到语义改写。
 
+## 检查范围与独立回归
+
+- 文档检查使用scripts/check_docs.py，覆盖全部Markdown中的本地相对链接和表格分行；URL、托管平台Release链接与纯锚点分别处理。代码块中的示例不当作活链接。
+- scripts/test_safety.py：18个真实shell片段场景和1个打包断言，节点均为临时文件。
+- scripts/test_webui_units.js：3组离线检查；KernelSU页面保存需真机验收。
+- scripts/test_module.sh：设备实验，隔离的是配置目录，不是sysfs。会停真机守护并写节点，需另行授权。
+- pdp_window_trace.py / pdp_plm_trace.py：21/140项离线固件回放，输入固定镜像；锁、调度和末端执行使用替身。
+
+机械门禁无法判定某句状态是否被新实测取代。当前交付以README和safety-audit的验收矩阵交叉核对，研究结论以lmh-mechanism速览及对应证据为准。
+
 ## 相关
 
-- 守护逻辑隔离测试：`scripts/test_module.sh`（11 项：曲线 / 保险丝 / boost / 单实例锁 / 陈旧锁）
-- 文档索引与状态：`docs/README.md`
+- 模块验收：[safety-audit.md](safety-audit.md)
+- 文档导航：[README.md](README.md)

@@ -1,0 +1,26 @@
+[
+  {
+    "tj_low_mC": 0,
+    "tj_high_mC": 80000,
+    "samples": 172,
+    "limited_either_cluster": 0
+  },
+  {
+    "tj_low_mC": 80000,
+    "tj_high_mC": 90000,
+    "samples": 17,
+    "limited_either_cluster": 16
+  },
+  {
+    "tj_low_mC": 90000,
+    "tj_high_mC": 93000,
+    "samples": 124,
+    "limited_either_cluster": 124
+  },
+  {
+    "tj_low_mC": 93000,
+    "tj_high_mC": 96000,
+    "samples": 110,
+    "limited_either_cluster": 110
+  }
+]

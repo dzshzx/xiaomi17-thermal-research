@@ -1,0 +1,95 @@
+
+pdp-code0.bin:     file format binary
+
+
+Disassembly of section .data:
+
+20004c50 <.data+0x4c50>:
+20004c50:	b573      	push	{r0, r1, r4, r5, r6, lr}
+20004c52:	4e2f      	ldr	r6, [pc, #188]	@ (0x20004d10)
+20004c54:	460c      	mov	r4, r1
+20004c56:	4605      	mov	r5, r0
+20004c58:	7830      	ldrb	r0, [r6, #0]
+20004c5a:	f003 fa69 	bl	0x20008130
+20004c5e:	42a0      	cmp	r0, r4
+20004c60:	d813      	bhi.n	0x20004c8a
+20004c62:	f240 13fb 	movw	r3, #507	@ 0x1fb
+20004c66:	4a2b      	ldr	r2, [pc, #172]	@ (0x20004d14)
+20004c68:	492b      	ldr	r1, [pc, #172]	@ (0x20004d18)
+20004c6a:	482c      	ldr	r0, [pc, #176]	@ (0x20004d1c)
+20004c6c:	f006 fae3 	bl	0x2000b236
+20004c70:	7830      	ldrb	r0, [r6, #0]
+20004c72:	f003 fa5d 	bl	0x20008130
+20004c76:	4621      	mov	r1, r4
+20004c78:	4602      	mov	r2, r0
+20004c7a:	4829      	ldr	r0, [pc, #164]	@ (0x20004d20)
+20004c7c:	f006 fadb 	bl	0x2000b236
+20004c80:	f240 11fb 	movw	r1, #507	@ 0x1fb
+20004c84:	4823      	ldr	r0, [pc, #140]	@ (0x20004d14)
+20004c86:	f006 facd 	bl	0x2000b224
+20004c8a:	4b26      	ldr	r3, [pc, #152]	@ (0x20004d24)
+20004c8c:	781b      	ldrb	r3, [r3, #0]
+20004c8e:	b9c3      	cbnz	r3, 0x20004cc2
+20004c90:	4b25      	ldr	r3, [pc, #148]	@ (0x20004d28)
+20004c92:	4620      	mov	r0, r4
+20004c94:	781b      	ldrb	r3, [r3, #0]
+20004c96:	b16b      	cbz	r3, 0x20004cb4
+20004c98:	f003 fc94 	bl	0x200085c4
+20004c9c:	4601      	mov	r1, r0
+20004c9e:	4620      	mov	r0, r4
+20004ca0:	b389      	cbz	r1, 0x20004d06
+20004ca2:	f003 fbcd 	bl	0x20008440
+20004ca6:	b2c1      	uxtb	r1, r0
+20004ca8:	4628      	mov	r0, r5
+20004caa:	f7fe ffaf 	bl	0x20003c0c
+20004cae:	2000      	movs	r0, #0
+20004cb0:	b002      	add	sp, #8
+20004cb2:	bd70      	pop	{r4, r5, r6, pc}
+20004cb4:	f003 fbc4 	bl	0x20008440
+20004cb8:	b2c1      	uxtb	r1, r0
+20004cba:	4628      	mov	r0, r5
+20004cbc:	f7fe ffda 	bl	0x20003c74
+20004cc0:	e7f5      	b.n	0x20004cae
+20004cc2:	4b1a      	ldr	r3, [pc, #104]	@ (0x20004d2c)
+20004cc4:	781e      	ldrb	r6, [r3, #0]
+20004cc6:	2e00      	cmp	r6, #0
+20004cc8:	d1f1      	bne.n	0x20004cae
+20004cca:	4620      	mov	r0, r4
+20004ccc:	f003 fc7a 	bl	0x200085c4
+20004cd0:	b1b8      	cbz	r0, 0x20004d02
+20004cd2:	6829      	ldr	r1, [r5, #0]
+20004cd4:	4633      	mov	r3, r6
+20004cd6:	4620      	mov	r0, r4
+20004cd8:	460a      	mov	r2, r1
+20004cda:	e9cd 2300 	strd	r2, r3, [sp]
+20004cde:	f003 fbaf 	bl	0x20008440
+20004ce2:	9a00      	ldr	r2, [sp, #0]
+20004ce4:	0403      	lsls	r3, r0, #16
+20004ce6:	f422 12f8 	bic.w	r2, r2, #2031616	@ 0x1f0000
+20004cea:	f403 13f8 	and.w	r3, r3, #2031616	@ 0x1f0000
+20004cee:	f022 0201 	bic.w	r2, r2, #1
+20004cf2:	f043 0301 	orr.w	r3, r3, #1
+20004cf6:	4313      	orrs	r3, r2
+20004cf8:	9300      	str	r3, [sp, #0]
+20004cfa:	e9dd 2300 	ldrd	r2, r3, [sp]
+20004cfe:	602a      	str	r2, [r5, #0]
+20004d00:	e7d5      	b.n	0x20004cae
+20004d02:	2101      	movs	r1, #1
+20004d04:	4620      	mov	r0, r4
+20004d06:	b002      	add	sp, #8
+20004d08:	e8bd 4070 	ldmia.w	sp!, {r4, r5, r6, lr}
+20004d0c:	f7ff beba 	b.w	0x20004a84
+20004d10:	dc3c      	bgt.n	0x20004d8c
+20004d12:	2001      	movs	r0, #1
+20004d14:	e7ef      	b.n	0x20004cf6
+20004d16:	2000      	movs	r0, #0
+20004d18:	fb10 2000 	smlabb	r0, r0, r0, r2
+20004d1c:	d73c      	bvc.n	0x20004d98
+20004d1e:	2000      	movs	r0, #0
+20004d20:	ea5a 2000 	orrs.w	r0, sl, r0, lsl #8
+20004d24:	d49c      	bmi.n	0x20004c60
+20004d26:	2001      	movs	r0, #1
+20004d28:	e2db      	b.n	0x200052e2
+20004d2a:	2001      	movs	r0, #1
+20004d2c:	e2da      	b.n	0x200052e4
+20004d2e:	2001      	movs	r0, #1

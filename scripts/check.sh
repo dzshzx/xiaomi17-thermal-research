@@ -60,32 +60,13 @@ else
 fi
 
 # ---------------------------------------------------------------- 4
-section "4. 文档链接"
-LINK_OUT=$(python3 -c '
-import os, re, sys
-files = ["README.md", "AGENTS.md", "MANIFEST.md", "docs/README.md", "data/README.md",
-         "experiments/README.md", "docs/archive/README.md", "scripts/README.md"]
-bad = []
-for f in files:
-    if not os.path.exists(f):
-        continue
-    base = os.path.dirname(f)
-    for m in re.findall(r"\]\(([^)#][^)]*\.md)\)", open(f, encoding="utf-8").read()):
-        p = os.path.normpath(os.path.join(base, m))
-        if not os.path.exists(p):
-            bad.append("%s -> %s" % (f, m))
-if bad:
-    print("坏链 %d 个" % len(bad))
-    for b in bad:
-        print("      " + b)
-    sys.exit(1)
-sys.exit(0)
-')
+section "4. Markdown 本地链接与表格分行"
+LINK_OUT=$(python3 scripts/check_docs.py --self-test)
 if [ $? -ne 0 ]; then
-  fail "文档链接失效"
-  printf '%s\n' "$LINK_OUT" | tail -n +2
+  fail "文档结构检查失败"
+  printf '%s\n' "$LINK_OUT" | sed 's/^/       /'
 else
-  pass "文档链接可解析"
+  pass "全仓 Markdown 本地链接与表格分行通过（含检查器正反例）"
 fi
 
 # ---------------------------------------------------------------- 5

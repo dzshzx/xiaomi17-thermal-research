@@ -1,0 +1,2 @@
+PASS docs positive/negative fixtures
+Markdown files=52 local_links=70 failures=0

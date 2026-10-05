@@ -1,0 +1,26 @@
+/
+  chip-id=sm8850|
+  compatible=qcom,sm8850|
+  model=Qualcomm SM8850|
+  #address-cells=00000001
+  #size-cells=00000001
+/ras
+  compatible=qcom,ras|
+  enable_ras_fatal=00000001
+  enable_ras_fatal_on_ce=||||
+  ras_hyst_timer_interval_sec=||||
+  ce_error_threshold=||||
+/cpuss
+  compatible=qcom,cpuss|
+  enable_qrng=00000001
+  skip_scandump=||||
+  enable_cpuss_cti=||||
+  enable_cpuss_cti_clk_stop=||||
+  enable_cl5_cdp_save_restore=00000001
+  enable_clock_domain_debug_clk=00000001
+  enable_hbpm=00000001
+/qultivate
+  compatible=qcom,qultivate|
+  cfg_cpu_present=||||
+  llc_way_mask=||||
+  qmx_disable=||||

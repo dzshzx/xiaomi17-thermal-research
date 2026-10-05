@@ -1,123 +1,59 @@
-# 发布流程
+# 安装、验证与发布流程
 
-版本号以 `module/v2/module.prop` 为唯一来源，`versionCode` 单调递增（v2.0.0 = 2000）。
-每个 release 附一个可刷入 zip 与 sha256 校验和。
+## 当前结论速览
 
-## 标准流程
+2026-10-06已获v2.0.8发布授权，执行结果见data/releases/v2.0.8/；手机运行的是此前刷入的修复候选。当前部署与验收身份见[safety-audit.md](safety-audit.md)。
 
-```sh
-# 1. 改代码 / 更新 module/v2/module.prop 的 version 与 versionCode
-# 2. 在 CHANGELOG.md 顶部加 "## [vX.Y.Z] — YYYY-MM-DD" 章节
-# 3. 提交
-git add -A && git commit -m "..."
+## 发布门槛
 
-# 4. 一键发布（校验 -> 打包 -> 推送标签 -> 创建 Release）
-scripts/release.sh
+1. 在工作区修复并完成适用的离线检查；修改WebUI后做真实模块页面验收。
+2. 生成名称含候选标识/哈希的ZIP，放手机Download，由用户刷入；既有配置保留。
+3. 完成约定的设备验收，并由用户确认发布。
+4. 再更新module.prop、CHANGELOG，审查任务diff后提交；正式包以GitHub Release为分发源。
 
-# 只演练不改动远端
-scripts/release.sh --dry-run
-```
+同一版本标记可能对应正式包与候选：交付与回归记录应包含SHA-256，不能靠v2.0.7字样判断内容。
 
-`scripts/release.sh` 会依次校验并执行：
-
-| 步骤 | 检查 / 动作 |
-|---|---|
-| 1 | `CHANGELOG.md` 必须有 `## [<tag>]` 章节 |
-| 2 | 工作区必须干净（无未提交改动） |
-| 3 | 标签不得已存在 |
-| 4 | 本地 `main` 必须与 `origin/main` 一致 |
-| 5 | 调 `scripts/build_module_zip.py` 打包到 `module/release/`（已 gitignore），并生成 `.sha256` |
-| 6 | 确认打包未改动工作区（产物不入库），创建附注标签 |
-| 7 | 推送 `main` + 标签，`gh release create --latest` 附 zip/校验和，notes 从 CHANGELOG 提取 |
-
-任一步失败即中止，不会留下半成品（校验都在推送之前完成，失败时远端未被触碰）。
-
-## 产物位置
-
-`module/release/xiaomi17_charge_thermal_v<版本>.zip` 与同名 `.sha256` —— 这是**临时构建输出**，
-已被 `.gitignore` 排除，**不入库**。正式分发以 GitHub Release 资产为准
-（云端已有完整历史，本地重复保留没有意义且会污染仓库）。
-
-需要重新取用时：直接 `gh release download <tag>`，或重新跑一次构建脚本。
-
-zip 根目录结构（KernelSU / Magisk 通用，无需 META-INF）：
-
-```
-module.prop  service.sh  action.sh  uninstall.sh
-run.sh  ctl.sh  customize.sh  config.default.conf  webroot/index.html
-```
-
-## 版本号约定
-
-- `versionCode` = `主*1000 + 次*100 + 修*10`（v2.0.0 = 2000，v2.1.0 = 2100）
-- 破坏性变更（如更换限频杠杆、配置键改名）才进主版本，并在 CHANGELOG 里写明迁移方式
-
-## 关于 GitHub Actions
-
-当前 token 只有 `repo`/`gist`/`read:org` 三个 scope，**没有 `workflow`**，
-因此无法向仓库推送 `.github/workflows/*`。CI 自动打包与发布暂不可用，
-发布由本地 `scripts/release.sh` 完成（可复现，脚本本身纳入版本控制）。
-
-若之后需要 CI：给 token 加 `workflow` scope，再加一个 tag 触发的 workflow，
-复用 `scripts/build_module_zip.py` 打包并 `gh release upload` 即可。
-
-## 分发到设备
+## 构建与验证
 
 ```sh
-# 构建后推到手机 Download（需 Debian 环境可见 /workspace/mounts）
-cp module/release/xiaomi17_charge_thermal_v<版本>.zip \
-   /workspace/mounts/data/local/tmp/
-# Android 侧再落到用户可见目录
-cp /data/local/tmp/xiaomi17_charge_thermal_v<版本>.zip /storage/emulated/0/Download/
+bash scripts/check.sh
+python3 scripts/test_safety.py
+node scripts/test_webui_units.js
+python3 scripts/build_module_zip.py
 ```
 
-刷入：KernelSU 管理器 → 模块 → 从存储安装 → 选择 zip → 重启。
+构建输出在已忽略的`module/release/`。打包清单由`scripts/build_module_zip.py`的FILES定义，当前含CPU/GPU两张标定表和WebUI，共12文件。研究镜像回放用例单独运行，参数与证据见`scripts/README.md`。
 
-## 回滚
+安装钩子customize.sh只在配置不存在时复制默认文件；已有用户配置保留。研究/测试脚本不应直接覆盖安装目录来代替刷包。
 
-```sh
-# 临时停用（保留文件与配置）
-sh /data/adb/modules/xiaomi17_charge_thermal/ctl.sh enable 0
+## 版本与CI路径
 
-# 恢复旧版文件（示例：回 v1.0）
-cp -a /data/local/tmp/thermal_work/v2/backup_v1/. \
-      /data/adb/modules/xiaomi17_charge_thermal/
+- version/versionCode以module/v2/module.prop为源；versionCode必须单调递增。已发布记录v2.0.0..v2.0.7对应2000..2007，不以曾出现的“修订号乘10”推算。
+- 标签统一为vX.Y.Z，资产名为xiaomi17_charge_thermal_vX.Y.Z.zip及.sha256。
+- `.github/workflows/release.yml`与`ci/release.yml`内容保持一致。
+- 推送v*标签或人工workflow_dispatch可启动CI。CI按输入/实际标签/module.prop解析版本，并校验CHANGELOG。
+- v2.0.8工作流包含安全与WebUI测试步骤，是否成功以该标签的CI结果为准。
+- 已有Release的资产更新阶段支持upload --clobber及edit；不同发布入口同时操作同一tag仍需核对最终资产哈希。
 
-# 或卸载模块（uninstall.sh 会撤销曲线并恢复原厂保护）
-```
+## 本地发布脚本的实际合同
 
-`cpu_nolimit_temp` 与 `wired_thermal_remove` 在重启后都会归零，回到原厂行为。
+`scripts/release.sh`要求CHANGELOG章节存在、工作区干净、目标标签尚不存在；fetch后允许本地领先且可快进。随后构建、校验未污染工作区、创建标签、依次推送main和tag，再创建/更新Release。
 
-## CI 自动发布
+脚本不自动提交工作区变更，且完整流程不是幂等重跑：标签已存在会在前置检查停止。若推送或上传中途失败，应先核对本地标签、远端main/tag、CI与Release资产，再决定恢复步骤；不要承诺失败时远端一定未改变。
 
-`.github/workflows/release.yml` 在以下情况触发：
+`--dry-run`跳过tag/push/Release操作，但会fetch并写本地构建产物；不是完全零副作用，也会受既有标签检查约束。
 
-- 推送 `v*` 标签（正常路径）
-- 手动 `workflow_dispatch`（可指定标签，留空则用 `module.prop` 当前版本）
+## 安装与回退
 
-流程：校验 CHANGELOG 章节 → `build_module_zip.py` 打包 → 生成 `.sha256` →
-`release_notes.py` 生成说明 → 幂等创建/更新 Release（`--latest`）。
+- 安装：KernelSU管理器选择用户确认的ZIP，按管理器提示重启。
+- 候选的临时停用：`sh /data/adb/modules/xiaomi17_charge_thermal/ctl.sh enable 0`，之后读取状态及WTR/force/nolimit验证。
+- 回滚：管理器刷入事先验证的包并重启；恢复前核对配置格式兼容性。v1.0源码仅用于历史追溯。
+- 禁用模块或卸载后重启，撤销守护持有并回到内核默认；启用状态下重启会再次应用保留配置。
+- uninstall.sh与TERM cleanup不同。退出路径的现有实测范围以验收台账为准，异常/强制终止不得当作已证明恢复。
 
-**与本地 `release.sh` 的关系**：两条路径产出相同（打包脚本确定性，zip 字节一致），
-且发布步骤都幂等（存在则 `upload --clobber` + `edit`），因此谁先执行都不会冲突。
-本地脚本适合无 CI 或需要即时发布时使用。
+## 2026-10-05 CI实测留档
 
-### CI 状态：已启用并实测通过
-
-2026-10-05 已为 token 添加 `workflow` scope（`gh auth refresh -h github.com -s workflow`），
-workflow 推送至 `.github/workflows/release.yml`。
-
-`ci/release.yml` 保留作为模板源，两者内容应保持一致（改动时记得同步复制）。
-
-#### 版本解析规则
-按优先级取值，并强制与 `module.prop` 一致：
-
-1. 手动 `workflow_dispatch` 输入的 `tag`
-2. tag 推送触发时实际推送的标签（`github.ref_name`）
-3. 回退：`module/v2/module.prop` 的 `version`
-
-解析出的版本若与 `module.prop` 不一致则**直接失败**，防止打出错配的包
-（例如标签 v2.0.2 但 module.prop 还是 2.0.1）。
+以下记录针对当时发布版本，候选的新增测试以当前本地结果及后续CI为准。
 
 #### 实测记录（2026-10-05）
 

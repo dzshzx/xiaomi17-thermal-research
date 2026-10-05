@@ -1,0 +1,26 @@
+[
+  {
+    "path": "drivers/cpufreq/scmi-cpufreq.c",
+    "commit": "3a7d1771d4925a56f7eeb8a5ba1faff0c544a9ef",
+    "url": "https://android.googlesource.com/kernel/common/+/3a7d1771d4925a56f7eeb8a5ba1faff0c544a9ef/drivers/cpufreq/scmi-cpufreq.c?format=TEXT",
+    "sha256": "65a706410254fd5370a673c12c55e3f04d6c4c8eded501284107ac48afbaa422"
+  },
+  {
+    "path": "drivers/firmware/arm_scmi/perf.c",
+    "commit": "3a7d1771d4925a56f7eeb8a5ba1faff0c544a9ef",
+    "url": "https://android.googlesource.com/kernel/common/+/3a7d1771d4925a56f7eeb8a5ba1faff0c544a9ef/drivers/firmware/arm_scmi/perf.c?format=TEXT",
+    "sha256": "c0cfceb35c76fbf47f6f96f53f033c02d56e5cd6822596de64834d3fcceec767"
+  },
+  {
+    "path": "include/linux/scmi_protocol.h",
+    "commit": "3a7d1771d4925a56f7eeb8a5ba1faff0c544a9ef",
+    "url": "https://android.googlesource.com/kernel/common/+/3a7d1771d4925a56f7eeb8a5ba1faff0c544a9ef/include/linux/scmi_protocol.h?format=TEXT",
+    "sha256": "d9bf071e769375407b3b3bdbfdc4452860f953e1d51936123bc251c2ad4e0aa8"
+  },
+  {
+    "path": "include/trace/hooks/cpufreq.h",
+    "commit": "3a7d1771d4925a56f7eeb8a5ba1faff0c544a9ef",
+    "url": "https://android.googlesource.com/kernel/common/+/3a7d1771d4925a56f7eeb8a5ba1faff0c544a9ef/include/trace/hooks/cpufreq.h?format=TEXT",
+    "sha256": "7cb2e4211960cc63bffd0c491efbce07bfc73a3ecd45d2d2ae577a1aadad554a"
+  }
+]

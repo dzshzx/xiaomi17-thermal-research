@@ -1,0 +1,72 @@
+/sys/kernel/tracing/instances/eta_lmh_22682/per_cpu/cpu0/stats
+entries: 491
+overrun: 0
+commit overrun: 0
+bytes: 14016
+oldest event ts:  5736.762407
+now ts:  5756.719121
+dropped events: 0
+read events: 0
+/sys/kernel/tracing/instances/eta_lmh_22682/per_cpu/cpu1/stats
+entries: 351
+overrun: 0
+commit overrun: 0
+bytes: 10212
+oldest event ts:  5736.746877
+now ts:  5756.720385
+dropped events: 0
+read events: 0
+/sys/kernel/tracing/instances/eta_lmh_22682/per_cpu/cpu2/stats
+entries: 194
+overrun: 0
+commit overrun: 0
+bytes: 5740
+oldest event ts:  5737.926855
+now ts:  5756.721798
+dropped events: 0
+read events: 0
+/sys/kernel/tracing/instances/eta_lmh_22682/per_cpu/cpu3/stats
+entries: 147
+overrun: 0
+commit overrun: 0
+bytes: 4380
+oldest event ts:  5737.678860
+now ts:  5756.722754
+dropped events: 0
+read events: 0
+/sys/kernel/tracing/instances/eta_lmh_22682/per_cpu/cpu4/stats
+entries: 325
+overrun: 0
+commit overrun: 0
+bytes: 9492
+oldest event ts:  5736.759758
+now ts:  5756.723553
+dropped events: 0
+read events: 0
+/sys/kernel/tracing/instances/eta_lmh_22682/per_cpu/cpu5/stats
+entries: 322
+overrun: 0
+commit overrun: 0
+bytes: 9352
+oldest event ts:  5736.750922
+now ts:  5756.724356
+dropped events: 0
+read events: 0
+/sys/kernel/tracing/instances/eta_lmh_22682/per_cpu/cpu6/stats
+entries: 10
+overrun: 0
+commit overrun: 0
+bytes: 320
+oldest event ts:  5742.966925
+now ts:  5756.725154
+dropped events: 0
+read events: 0
+/sys/kernel/tracing/instances/eta_lmh_22682/per_cpu/cpu7/stats
+entries: 21
+overrun: 0
+commit overrun: 0
+bytes: 628
+oldest event ts:  5742.639496
+now ts:  5756.725887
+dropped events: 0
+read events: 0

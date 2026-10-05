@@ -1,0 +1,62 @@
+
+pdp-code0.bin:     file format binary
+
+
+Disassembly of section .data:
+
+20003e4c <.data+0x3e4c>:
+20003e4c:	4b21      	ldr	r3, [pc, #132]	@ (0x20003ed4)
+20003e4e:	e92d 4ff0 	stmdb	sp!, {r4, r5, r6, r7, r8, r9, sl, fp, lr}
+20003e52:	781e      	ldrb	r6, [r3, #0]
+20003e54:	b085      	sub	sp, #20
+20003e56:	4605      	mov	r5, r0
+20003e58:	4692      	mov	sl, r2
+20003e5a:	4630      	mov	r0, r6
+20003e5c:	4689      	mov	r9, r1
+20003e5e:	f004 f937 	bl	0x200080d0
+20003e62:	4604      	mov	r4, r0
+20003e64:	4630      	mov	r0, r6
+20003e66:	f004 f943 	bl	0x200080f0
+20003e6a:	2300      	movs	r3, #0
+20003e6c:	a901      	add	r1, sp, #4
+20003e6e:	4680      	mov	r8, r0
+20003e70:	4668      	mov	r0, sp
+20003e72:	e9cd 3300 	strd	r3, r3, [sp]
+20003e76:	f004 fbbb 	bl	0x200085f0
+20003e7a:	f89d 1000 	ldrb.w	r1, [sp]
+20003e7e:	4630      	mov	r0, r6
+20003e80:	f004 f986 	bl	0x20008190
+20003e84:	4683      	mov	fp, r0
+20003e86:	b2e9      	uxtb	r1, r5
+20003e88:	4630      	mov	r0, r6
+20003e8a:	f004 f981 	bl	0x20008190
+20003e8e:	4b12      	ldr	r3, [pc, #72]	@ (0x20003ed8)
+20003e90:	685b      	ldr	r3, [r3, #4]
+20003e92:	681b      	ldr	r3, [r3, #0]
+20003e94:	f503 63f1 	add.w	r3, r3, #1928	@ 0x788
+20003e98:	e9d3 6700 	ldrd	r6, r7, [r3]
+20003e9c:	e9cd 6702 	strd	r6, r7, [sp, #8]
+20003ea0:	f006 0620 	and.w	r6, r6, #32
+20003ea4:	b10e      	cbz	r6, 0x20003eaa
+20003ea6:	4583      	cmp	fp, r0
+20003ea8:	d810      	bhi.n	0x20003ecc
+20003eaa:	4628      	mov	r0, r5
+20003eac:	f004 fb58 	bl	0x20008560
+20003eb0:	4651      	mov	r1, sl
+20003eb2:	4648      	mov	r0, r9
+20003eb4:	f004 fb9c 	bl	0x200085f0
+20003eb8:	4544      	cmp	r4, r8
+20003eba:	bf28      	it	cs
+20003ebc:	4644      	movcs	r4, r8
+20003ebe:	b2e0      	uxtb	r0, r4
+20003ec0:	f004 fb44 	bl	0x2000854c
+20003ec4:	2000      	movs	r0, #0
+20003ec6:	b005      	add	sp, #20
+20003ec8:	e8bd 8ff0 	ldmia.w	sp!, {r4, r5, r6, r7, r8, r9, sl, fp, pc}
+20003ecc:	f06f 000c 	mvn.w	r0, #12
+20003ed0:	e7f9      	b.n	0x20003ec6
+20003ed2:	bf00      	nop
+20003ed4:	dc3c      	bgt.n	0x20003f50
+20003ed6:	2001      	movs	r0, #1
+20003ed8:	cfac      	ldmia	r7, {r2, r3, r5, r7}
+20003eda:	2000      	movs	r0, #0

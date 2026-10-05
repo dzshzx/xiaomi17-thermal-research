@@ -1,0 +1,58 @@
+总开关关闭后的第二轮: PASS
+  expected: WTR=0 mode=IDLE
+  actual:   WTR=0 mode=IDLE
+充电曲线关闭: PASS
+  expected: WTR=0 CH_MODE=original
+  actual:   WTR=0 CH_MODE=original
+退出清理: PASS
+  expected: WTR=0
+  actual:   WTR=0
+热端回原厂后REASSERT: PASS
+  expected: WTR=0 CH_MODE=original
+  actual:   WTR=0 CH_MODE=original
+tdie跳闸保留GPU: PASS
+  expected: GPU_ACTIVE=1 GPU_DESC=cap 578000000(s1)
+  actual:   GPU_ACTIVE=1 GPU_DESC=cap 578000000(s1)
+GPU零值档: PASS
+  expected: GPU_STATE=0
+  actual:   GPU_STATE=0
+投票台账缺失: PASS
+  expected: WTR=0 CH_MODE=original
+  actual:   WTR=0 CH_MODE=original
+对照：回原厂且未运行REASSERT: PASS
+  expected: WTR=0 CH_MODE=original
+  actual:   WTR=0 CH_MODE=original
+对照：ARMED时GPU保留: PASS
+  expected: GPU_ACTIVE=1 GPU_DESC=cap 578000000(s1)
+  actual:   GPU_ACTIVE=1 GPU_DESC=cap 578000000(s1)
+限流成功: PASS
+  expected: WTR=0 MODE=limit:5000 FORCE=5000 ACTIVE=1
+  actual:   WTR=0 MODE=limit:5000 FORCE=5000 ACTIVE=1
+限流写失败: PASS
+  expected: WTR=0 CH_MODE=original
+  actual:   WTR=0 CH_MODE=original
+  stderr: sh: 113: cannot create /tmp/xtc_audit_lii7_or2/vote/force_val: Is a directory
+电池读数缺失恢复原厂: PASS
+  expected: WTR=0 CH_MODE=original
+  actual:   WTR=0 CH_MODE=original
+启动武装不提前放行: PASS
+  expected: WTR=0 mode=ARMED
+  actual:   WTR=0 mode=ARMED
+台账晚挂载恢复限流: PASS
+  expected: WTR=0 CH_MODE=limit:5000
+  actual:   WTR=0 CH_MODE=limit:5000
+电池跳闸撤回GPU: PASS
+  expected: GPU_ACTIVE=0 GPU_DESC=off
+  actual:   GPU_ACTIVE=0 GPU_DESC=off
+充电绕过正向对照: PASS
+  expected: WTR=1 CH_MODE=bypass
+  actual:   WTR=1 CH_MODE=bypass
+GPU删键后重载默认值: PASS
+  expected: GPU=0 CURVE= WITHDRAW=0
+  actual:   GPU=0 CURVE= WITHDRAW=0
+恢复失败不报原厂成功: PASS
+  expected: CH_MODE=error
+  actual:   CH_MODE=error
+  stderr: sh: 125: cannot create /tmp/xtc_audit_lii7_or2/wtr: Is a directory
+GPU table packaged: PASS
+SUMMARY: 19 PASS, 0 FAIL

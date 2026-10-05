@@ -1,0 +1,22 @@
+PASS init clamps physical width to 24 {'state': 0, 'offset': 0, 'width': 24, 'plm': []}
+PASS init smaller domain width {'state': 0, 'offset': 0, 'width': 20, 'plm': []}
+PASS source6 q=20 stays in state0 {'state': 0, 'offset': 0, 'width': 24, 'plm': []}
+PASS source6 q=21 requests window shift {'state': 1, 'offset': 0, 'width': 24, 'plm': [(6, 24)]}
+PASS source6 invalid holds state0 {'state': 0, 'offset': 0, 'width': 24, 'plm': []}
+PASS source6 pending keeps request {'state': 1, 'offset': 0, 'width': 24, 'plm': []}
+PASS mapper slides near lower-frequency edge {'state': 0, 'offset': 5, 'width': 24, 'plm': []}
+PASS source6 shifted window moves to state2 {'state': 2, 'offset': 5, 'width': 24, 'plm': [(6, 5)]}
+PASS source6 q=4 holds state2 {'state': 2, 'offset': 5, 'width': 24, 'plm': []}
+PASS source6 q=3 releases request {'state': 0, 'offset': 5, 'width': 24, 'plm': [(6, 0)]}
+PASS source20 adds virtual window offset {'state': 0, 'offset': 5, 'width': 24, 'plm': [(20, 9)]}
+PASS source20 valid zero releases {'state': 0, 'offset': 5, 'width': 24, 'plm': [(20, 0)]}
+PASS source20 invalid retains last request {'state': 0, 'offset': 5, 'width': 24, 'plm': []}
+PASS source20 explicit disable releases {'state': 0, 'offset': 0, 'width': 24, 'plm': [(20, 0)]}
+PASS source20 unchanged index skips duplicate {'state': 0, 'offset': 5, 'width': 24, 'plm': []}
+PASS source20 saturates raw status to last slot {'state': 0, 'offset': 5, 'width': 24, 'plm': [(20, 28)]}
+PASS source6 invalid holds state2 {'state': 2, 'offset': 5, 'width': 24, 'plm': []}
+PASS mapper recenters toward upper-frequency edge {'state': 0, 'offset': 0, 'width': 24, 'plm': []}
+PASS sequence phase1 request {'state': 1, 'offset': 0, 'width': 24, 'plm': [(6, 24)]}
+PASS sequence phase2 shifted window {'state': 2, 'offset': 5, 'width': 24, 'plm': [(6, 5)]}
+PASS sequence phase3 release {'state': 0, 'offset': 5, 'width': 24, 'plm': [(6, 0)]}
+PASS_COUNT 21

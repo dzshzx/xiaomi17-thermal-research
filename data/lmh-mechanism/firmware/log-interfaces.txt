@@ -1,0 +1,6 @@
+Module ID Module Name
+        0 LOG_CPUEVENTS
+        1 LOG_MPAM
+        2 LOG_STM
+/dev/kjmhrawa/sbjbkcju/pdp_log/pdp0/log_enabled=0
+/dev/kjmhrawa/sbjbkcju/pdp_log/pdp1/log_enabled=0

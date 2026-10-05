@@ -1,0 +1,35 @@
+# xiaomi17_charge_thermal 配置
+# 温度单位 0.1°C（配置内部单位；界面显示/输入均为 °C）
+# 修改后守护 2 秒内自动热重载。注释请独立成行，避免被当成值的一部分。
+
+ENABLE=1
+
+# —— 运行侧 ——
+# 曲线条目：温度:性能核上限[/Prime核上限]，Hz；0 = 该簇不限制
+# Prime 核省略时，按与性能核相同的档位索引跟随
+# RUNTIME_WITHDRAW：体感达到该温度后交还原厂（0 = 不交还）
+RUNTIME_ENABLE=1
+RUNTIME_TRIGGER=51000
+RUNTIME_CURVE=200:3628800/4608000 540:3513600/4396800 570:3398400/4396800
+RUNTIME_WITHDRAW=600
+
+# —— 省电选项（独立于温控曲线）——
+# 1 = 保持系统默认（boost 启用）；0 = 关闭 boost，Prime 核最高两档不可用
+BOOST_ENABLE=1
+
+# —— 充电侧：温度(0.1°C):电流上限(mA)，末档 0 = 回原厂保护 ——
+CHARGE_ENABLE=1
+CHARGE_CLAMP=1
+CHARGE_CURVE=500:18400 550:0
+
+# —— 保险丝：触发即撤销运行曲线并恢复充电原厂 ——
+FUSE_TEMP=550
+TDIE_FUSE=1100
+TDIE_REARM=750
+REARM_ENABLE=1
+REARM_TEMP=430
+REARM_HOLD=120
+REASSERT=1
+GPU_CURVE=200:1200000000 500:1100000000 550:0
+GPU_ENABLE=1
+GPU_WITHDRAW=580

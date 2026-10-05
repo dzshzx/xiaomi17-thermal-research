@@ -1,0 +1,21 @@
+
+/workspace/mounts/data/local/tmp/thermal_work/lmh-mechanism/firmware/pdp-code0.bin:     file format binary
+
+
+Disassembly of section .data:
+
+20004d30 <.data+0x4d30>:
+20004d30:	4b07      	ldr	r3, [pc, #28]	@ (0x20004d50)
+20004d32:	b082      	sub	sp, #8
+20004d34:	681b      	ldr	r3, [r3, #0]
+20004d36:	685b      	ldr	r3, [r3, #4]
+20004d38:	681b      	ldr	r3, [r3, #0]
+20004d3a:	f503 63f1 	add.w	r3, r3, #1928	@ 0x788
+20004d3e:	e9d3 0100 	ldrd	r0, r1, [r3]
+20004d42:	e9cd 0100 	strd	r0, r1, [sp]
+20004d46:	f3c0 1040 	ubfx	r0, r0, #5, #1
+20004d4a:	b002      	add	sp, #8
+20004d4c:	4770      	bx	lr
+20004d4e:	bf00      	nop
+20004d50:	db4c      	blt.n	0x20004dec
+20004d52:	2001      	movs	r0, #1

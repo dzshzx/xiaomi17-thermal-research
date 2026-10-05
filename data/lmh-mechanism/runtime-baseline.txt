@@ -1,0 +1,105 @@
+=== identity ===
+Linux localhost 6.12.69-android16-6-g586bfab1b9c5-abogki536749445-4k #1 SMP PREEMPT Mon Jul 20 18:34:35 UTC 2026 aarch64 Android
+Linux version 6.12.69-android16-6-g586bfab1b9c5-abogki536749445-4k (kleaf@build-host) (Android (14043575, +pgo, +bolt, +lto, +mlgo, based on r536225) clang version 19.0.1 (https://android.googlesource.com/toolchain/llvm-project b3a530ec6537146650e42be89f1089e9a3588460), LLD 19.0.1) #1 SMP PREEMPT Mon Jul 20 18:34:35 UTC 2026
+=== driver ===
+scmi
+=== sensors ===
+/sys/class/thermal/thermal_zone0 cpullc-0-0 temp=38700
+/sys/class/thermal/thermal_zone1 cpullc-0-1 temp=38700
+/sys/class/thermal/thermal_zone10 cpu-0-2-1 temp=39100
+/sys/class/thermal/thermal_zone11 cpu-0-3-0 temp=38700
+/sys/class/thermal/thermal_zone12 cpu-0-3-1 temp=38700
+/sys/class/thermal/thermal_zone13 cpu-0-4-0 temp=39500
+/sys/class/thermal/thermal_zone14 cpu-0-4-1 temp=39900
+/sys/class/thermal/thermal_zone15 cpu-0-5-0 temp=39500
+/sys/class/thermal/thermal_zone16 cpu-0-5-1 temp=39100
+/sys/class/thermal/thermal_zone17 cpullc-1-0 temp=37400
+/sys/class/thermal/thermal_zone18 cpullc-1-1 temp=37700
+/sys/class/thermal/thermal_zone24 cpu-1-0-0 temp=37400
+/sys/class/thermal/thermal_zone25 cpu-1-0-1 temp=37800
+/sys/class/thermal/thermal_zone26 cpu-1-1-0 temp=37400
+/sys/class/thermal/thermal_zone27 cpu-1-1-1 temp=37400
+/sys/class/thermal/thermal_zone36 gpuss-0 temp=37200
+/sys/class/thermal/thermal_zone37 gpuss-1 temp=37200
+/sys/class/thermal/thermal_zone38 gpuss-2 temp=37600
+/sys/class/thermal/thermal_zone39 gpuss-3 temp=36800
+/sys/class/thermal/thermal_zone40 gpuss-4 temp=36800
+/sys/class/thermal/thermal_zone41 gpuss-5 temp=37200
+/sys/class/thermal/thermal_zone42 gpuss-6 temp=37600
+/sys/class/thermal/thermal_zone43 gpuss-7 temp=37600
+/sys/class/thermal/thermal_zone44 gpuss-8 temp=37200
+/sys/class/thermal/thermal_zone45 gpuss-9 temp=37200
+/sys/class/thermal/thermal_zone46 gpuss-10 temp=37200
+/sys/class/thermal/thermal_zone5 cpu-0-0-0 temp=38400
+/sys/class/thermal/thermal_zone6 cpu-0-0-1 temp=38700
+/sys/class/thermal/thermal_zone64 cpu-hw-trip-0 temp=95000
+/sys/class/thermal/thermal_zone65 cpu-hw-trip-1 temp=95000
+/sys/class/thermal/thermal_zone7 cpu-0-1-0 temp=39100
+/sys/class/thermal/thermal_zone77 cpu_therm temp=35685
+/sys/class/thermal/thermal_zone8 cpu-0-1-1 temp=39100
+/sys/class/thermal/thermal_zone9 cpu-0-2-0 temp=39500
+=== limit ===
+95000
+Freq(KHz)	 Residency 	 Count     
+3513600 	 958       	 1160      
+3398400 	 680       	 1053      
+3302400 	 903       	 1179      
+3628800 	 184019    	 1020      
+787200  	 0         	 1         
+3187200 	 927       	 1207      
+384000  	 0         	 1         
+1900800 	 13        	 26        
+2227200 	 376       	 337       
+2361600 	 388       	 419       
+2496000 	 292       	 356       
+2611200 	 220       	 327       
+2745600 	 766       	 812       
+2899200 	 988       	 1198      
+3033600 	 1037      	 1223      
+2112000 	 359       	 284       
+1996800 	 589       	 173       
+Freq(KHz)	 Residency 	 Count     
+4512000 	 993       	 2235      
+3648000 	 3917      	 4438      
+4185600 	 3320      	 5884      
+3974400 	 1148      	 2031      
+3763200 	 2067      	 3329      
+3859200 	 1190      	 2215      
+4396800 	 1078      	 2491      
+4608000 	 161983    	 4197      
+3398400 	 2952      	 3454      
+4070400 	 1523      	 2883      
+4339200 	 1194      	 2621      
+4262400 	 1672      	 3446      
+3129600 	 2290      	 2134      
+2880000 	 2173      	 1425      
+2668800 	 4623      	 726       
+2438400 	 393       	 172       
+=== formats ===
+name: thermal_hw_freq_limit
+ID: 1611
+format:
+	field:unsigned short common_type;	offset:0;	size:2;	signed:0;
+	field:unsigned char common_flags;	offset:2;	size:1;	signed:0;
+	field:unsigned char common_preempt_count;	offset:3;	size:1;	signed:0;
+	field:int common_pid;	offset:4;	size:4;	signed:1;
+
+	field:unsigned int cpu_id;	offset:8;	size:4;	signed:0;
+	field:unsigned long throttled_freq;	offset:16;	size:8;	signed:0;
+
+print fmt: "cpu%u thermal limit frequency %lu KHz", REC->cpu_id, REC->throttled_freq
+name: freq_qos_request
+ID: 1409
+format:
+	field:unsigned short common_type;	offset:0;	size:2;	signed:0;
+	field:unsigned char common_flags;	offset:2;	size:1;	signed:0;
+	field:unsigned char common_preempt_count;	offset:3;	size:1;	signed:0;
+	field:int common_pid;	offset:4;	size:4;	signed:1;
+
+	field:__data_loc char[] variation;	offset:8;	size:4;	signed:0;
+	field:char variation[16];	offset:12;	size:16;	signed:0;
+	field:void * addr;	offset:32;	size:8;	signed:0;
+	field:int type;	offset:40;	size:4;	signed:1;
+	field:int val;	offset:44;	size:4;	signed:1;
+
+print fmt: "variation=%s client=%pS type=%d val=%d", __get_str(variation), REC->addr, REC->type, REC->val

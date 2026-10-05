@@ -1,0 +1,66 @@
+
+/workspace/mounts/data/local/tmp/thermal_work/lmh-mechanism/firmware/pdp-code0.bin:     file format binary
+
+
+Disassembly of section .data:
+
+2000869c <.data+0x869c>:
+2000869c:	f1a0 0310 	sub.w	r3, r0, #16
+200086a0:	2b01      	cmp	r3, #1
+200086a2:	b573      	push	{r0, r1, r4, r5, r6, lr}
+200086a4:	9c06      	ldr	r4, [sp, #24]
+200086a6:	d905      	bls.n	0x200086b4
+200086a8:	f06f 0301 	mvn.w	r3, #1
+200086ac:	6023      	str	r3, [r4, #0]
+200086ae:	2004      	movs	r0, #4
+200086b0:	b002      	add	sp, #8
+200086b2:	bd70      	pop	{r4, r5, r6, pc}
+200086b4:	2810      	cmp	r0, #16
+200086b6:	d12b      	bne.n	0x20008710
+200086b8:	6815      	ldr	r5, [r2, #0]
+200086ba:	f7fc fb39 	bl	0x20004d30
+200086be:	4606      	mov	r6, r0
+200086c0:	b160      	cbz	r0, 0x200086dc
+200086c2:	f06f 0302 	mvn.w	r3, #2
+200086c6:	6023      	str	r3, [r4, #0]
+200086c8:	f7f9 f852 	bl	0x20001770
+200086cc:	460b      	mov	r3, r1
+200086ce:	2157      	movs	r1, #87	@ 0x57
+200086d0:	4602      	mov	r2, r0
+200086d2:	4814      	ldr	r0, [pc, #80]	@ (0x20008724)
+200086d4:	9100      	str	r1, [sp, #0]
+200086d6:	f002 fde9 	bl	0x2000b2ac
+200086da:	e7e8      	b.n	0x200086ae
+200086dc:	2364      	movs	r3, #100	@ 0x64
+200086de:	fbb5 f5f3 	udiv	r5, r5, r3
+200086e2:	f5a5 7361 	sub.w	r3, r5, #900	@ 0x384
+200086e6:	2b96      	cmp	r3, #150	@ 0x96
+200086e8:	d90d      	bls.n	0x20008706
+200086ea:	f06f 0304 	mvn.w	r3, #4
+200086ee:	6023      	str	r3, [r4, #0]
+200086f0:	f7f9 f83e 	bl	0x20001770
+200086f4:	460b      	mov	r3, r1
+200086f6:	2157      	movs	r1, #87	@ 0x57
+200086f8:	4602      	mov	r2, r0
+200086fa:	9501      	str	r5, [sp, #4]
+200086fc:	480a      	ldr	r0, [pc, #40]	@ (0x20008728)
+200086fe:	9100      	str	r1, [sp, #0]
+20008700:	f002 fdd4 	bl	0x2000b2ac
+20008704:	e7d3      	b.n	0x200086ae
+20008706:	b228      	sxth	r0, r5
+20008708:	f7fa f9c2 	bl	0x20002a90
+2000870c:	6026      	str	r6, [r4, #0]
+2000870e:	e7ce      	b.n	0x200086ae
+20008710:	f7fa f9e8 	bl	0x20002ae4
+20008714:	2364      	movs	r3, #100	@ 0x64
+20008716:	4343      	muls	r3, r0
+20008718:	2014      	movs	r0, #20
+2000871a:	6123      	str	r3, [r4, #16]
+2000871c:	2300      	movs	r3, #0
+2000871e:	6023      	str	r3, [r4, #0]
+20008720:	e7c6      	b.n	0x200086b0
+20008722:	bf00      	nop
+20008724:	05e2      	lsls	r2, r4, #23
+20008726:	2001      	movs	r0, #1
+20008728:	061b      	lsls	r3, r3, #24
+2000872a:	2001      	movs	r0, #1

@@ -2,6 +2,13 @@
 
 来源：设备上的 `/data/local/tmp/thermal_work/`（研究期间全部产物），外加 `/data/adb/` 下装机运行的文件（已复制到 `scripts/boot/`）。
 
+## 当前复核入口（2026-10-05）
+
+源码/候选/安装文件关系见`data/knowledge-closeout/20261005/deployment.json`；真机验收与LMH研究分别由`docs/safety-audit.md`和`docs/lmh-mechanism.md`维护。
+新增证据在`data/charge-acceptance/`、`data/lmh-mechanism/`；官方源码固定提交及SHA在`references/lmh-mechanism/sources.json`。
+固件原始副本保留于设备`/data/local/tmp/thermal_work/lmh-mechanism/firmware/`，仓库保存清单和摘要；它是回放输入，当前不能当作重复构建垃圾删除。
+以下文件映射是原始归档来源，带日期的配置/日志均为快照。
+
 ## 文件映射
 
 | 仓库路径 | 来源 | 说明 |
@@ -12,7 +19,7 @@
 | `data/boot-verify/` | 开机捕获脚本产出 | 两次重启验证的采样日志与结论 README（含发现的两个重启相关缺陷） |
 | `module/v2/` | `ksu_module` 的后续版 | **当前模块源码**（守护 / 调参 / WebUI / 标定表）；`module/` 顶层为 v1.0.0 历史源码 |
 | `docs/archive/` | `PLAN.md` `HANDOFF.md` `C1_recon_20261004.md` `daily_thermal_recon.md` `mt_session.md` | 过程文档原文，未改写 |
-| `module/*` | `ksu_module/` | 模块 v1.0.0 源码（与装机副本逐字节一致） |
+| `module/*` | `ksu_module/` | 模块v1.0.0历史归档（归档时与装机副本一致） |
 | `experiments/expA/` | `expA/` | CSV 采样、日志、votable 快照、实验 A 报告 |
 | `experiments/expD/` | `expD_*` + `expA/EXP_D_RESULT.md` | 实验 D 方案、编排器、区域采样、报告 |
 | `experiments/expE/` | `expE_*` + `expA/EXP_E_RESULT.md` | 实验 E 同上 |

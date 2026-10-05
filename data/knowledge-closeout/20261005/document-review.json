@@ -1,0 +1,290 @@
+{
+  "markdown_inventory": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 2849,
+      "sha256": "c600d5e217b2f433338234a2b79fcc713456b13e6da432f6449e84be6c503f90"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 21934,
+      "sha256": "65411cdae21ea1b50eabdb42c4d751707a97bbf86e9645492b69766f779b8eec"
+    },
+    {
+      "path": "MANIFEST.md",
+      "bytes": 7505,
+      "sha256": "905544ec58030b46abecd943df79bdd926d79ad080f3aabac2f977262ff51b32"
+    },
+    {
+      "path": "README.md",
+      "bytes": 9690,
+      "sha256": "566609c03659f871872dc9c2dfdc72d879face5a22062f5588159fd4622c5c70"
+    },
+    {
+      "path": "data/README.md",
+      "bytes": 2518,
+      "sha256": "8958cd7eb312da5ff9e7b75669f9ca664de2c6ac026f632b117a8129ecc665ff"
+    },
+    {
+      "path": "data/boot-verify/README.md",
+      "bytes": 4446,
+      "sha256": "06e8bc664916da89ea9a9d696fc94786a730f58b1fb840ba06efa2a95322e82d"
+    },
+    {
+      "path": "data/gpu-probe/README.md",
+      "bytes": 908,
+      "sha256": "b9610aba7fb68583cf7036fef824779397811ff5fd4334062e14b9f4dfab3b43"
+    },
+    {
+      "path": "data/lmh/README.md",
+      "bytes": 774,
+      "sha256": "6743cc402f101414388c867bf76ec55d698f99e4e0908ade945990ccd8a8db09"
+    },
+    {
+      "path": "data/scene-probe/README.md",
+      "bytes": 1019,
+      "sha256": "6b833afab0102ca4c2d4aa66d3527ec80696b987aa6f9903e288362d5fd521a4"
+    },
+    {
+      "path": "data/scene-probe/dynamic/README.md",
+      "bytes": 2307,
+      "sha256": "93d90e7d726d60c14bb17d0076c029531a07571f8794f3708d568eb076ccda41"
+    },
+    {
+      "path": "data/thermal-config/scene-formula-check/README.md",
+      "bytes": 1249,
+      "sha256": "a4a3f4fb9cb090e89dc3c7375fba09b9949c9852f0d1eaf954bbe744a83fcc38"
+    },
+    {
+      "path": "docs/README.md",
+      "bytes": 6825,
+      "sha256": "b4f26f3fa269857788e2f9938a1c335fb702963d595e0330d98eb0392445c95a"
+    },
+    {
+      "path": "docs/archive/C1_recon_20261004.md",
+      "bytes": 20927,
+      "sha256": "5388af4a5c61ab60692b85960ec99c61469a2f0c73a67c0868a091dae697080a"
+    },
+    {
+      "path": "docs/archive/HANDOFF.md",
+      "bytes": 10982,
+      "sha256": "465c6e117c157c73d16c9c80feb1203dd9cc55c5666a490f24faf6de8fab1b1a"
+    },
+    {
+      "path": "docs/archive/PLAN.md",
+      "bytes": 9571,
+      "sha256": "6ec52214fa7363e0ada063f1559adab6e5175aade2963dd2082d127b644b6cc6"
+    },
+    {
+      "path": "docs/archive/README.md",
+      "bytes": 962,
+      "sha256": "fc946ba79be5b09af2eb22a60483eb6f003938336ffaafa35d51290045417549"
+    },
+    {
+      "path": "docs/archive/daily_thermal_recon.md",
+      "bytes": 4779,
+      "sha256": "fd26da7121d3a47a65ca93af93f565d3330699edec4f24486a1b3f551e6bd1be"
+    },
+    {
+      "path": "docs/archive/mt_session.md",
+      "bytes": 2048,
+      "sha256": "66b626aaf02ad531c9732550f1d22f7cb89170f533ec9cb1b4270977ef982919"
+    },
+    {
+      "path": "docs/charge-highload.md",
+      "bytes": 5027,
+      "sha256": "e8da8985b93924223ef5dacdb31b302566a68dbe209f41650a9e91736a3f9b44"
+    },
+    {
+      "path": "docs/charging-thermal.md",
+      "bytes": 9746,
+      "sha256": "a3d711edb833777aed8dcec0494c61713dfcff88c9aa7533e7ca757795c813c2"
+    },
+    {
+      "path": "docs/charging-voter.md",
+      "bytes": 6617,
+      "sha256": "6e602ff530a98c73a48b64cba0070505be183b20b92f28ebb8e6ccfa61e34b4c"
+    },
+    {
+      "path": "docs/cloud-control.md",
+      "bytes": 21919,
+      "sha256": "2e283bb6bd83f929f9edc8895a671338e95a67f8db548bef67e07763e7deb5da"
+    },
+    {
+      "path": "docs/control-map.md",
+      "bytes": 5167,
+      "sha256": "c882ad291ea924c3139d7998a247c150b2159ad26a02b1421759f13c9e8824de"
+    },
+    {
+      "path": "docs/cp-thermal-limit.md",
+      "bytes": 3256,
+      "sha256": "661d1cebd02a250f27e16d2bcbd8752fca98ee3cb2e28c545ea88dd803dfac86"
+    },
+    {
+      "path": "docs/daily-thermal.md",
+      "bytes": 35545,
+      "sha256": "cd5b66cb462f536f6cd608562d78583157aaa8cc2f5592ee3d29408a01532c93"
+    },
+    {
+      "path": "docs/experiments.md",
+      "bytes": 6116,
+      "sha256": "28ce394dc8e3aef80ef0eea0c7f90ecce21005120bb15d9420086362e90498b0"
+    },
+    {
+      "path": "docs/gpu-thermal.md",
+      "bytes": 12482,
+      "sha256": "5f62b9d449d5ec9d8489b915d698bd5ff30e5f0a47b043dd35cdef1ac43de83e"
+    },
+    {
+      "path": "docs/lmh-hardware-limit.md",
+      "bytes": 19278,
+      "sha256": "0d28bd8b8842e162c9edd2544430430edb97b94989cf0edcd3f72d9d1de8cb64"
+    },
+    {
+      "path": "docs/lmh-mechanism.md",
+      "bytes": 41339,
+      "sha256": "682a1ef16b9968845fb087159fdbc36b1654252e6b5427255b61d35a26857aa7"
+    },
+    {
+      "path": "docs/mca-events.md",
+      "bytes": 4435,
+      "sha256": "48c4c67f01993623d394a8cdb48f2b5c4c81d8337afea761f45004b267913c92"
+    },
+    {
+      "path": "docs/mithermald-analysis.md",
+      "bytes": 10423,
+      "sha256": "4c7e5b68df51ea30d83bfaf1f333c3b2ef1d2336f9b1717fc37f62a8855d1300"
+    },
+    {
+      "path": "docs/module-v2.md",
+      "bytes": 23962,
+      "sha256": "c2d2e2e344bac251012df060f1866bf7df901469dae8f9b9741156e56d269b3f"
+    },
+    {
+      "path": "docs/power-limit.md",
+      "bytes": 4356,
+      "sha256": "c23ec4616a3946add253d7137b5ab2db1398c457dbf95131c39f8d20dd99fcd4"
+    },
+    {
+      "path": "docs/qos-consumer.md",
+      "bytes": 15932,
+      "sha256": "861f652395c7ab13ab7f37faacd0a8187fdbafb7d3e80638da8e2ff5020580b0"
+    },
+    {
+      "path": "docs/release-flow.md",
+      "bytes": 6393,
+      "sha256": "599851082b090ea866807c22e78ad473bfd04d2bc9650f0365c84c48036d104c"
+    },
+    {
+      "path": "docs/repo-checks.md",
+      "bytes": 3646,
+      "sha256": "5f545574aebb285a23c2550cc129b87ace5637dbf78e22e05e7dcad8e7abc7a9"
+    },
+    {
+      "path": "docs/safety-audit.md",
+      "bytes": 6456,
+      "sha256": "ce83b6ac8a66baf9d6bfddd3cbf49c6952fadc05b1a32508eff58e614572f29d"
+    },
+    {
+      "path": "docs/scenario-ids.md",
+      "bytes": 9727,
+      "sha256": "e0303091ba4296788979effa71f5fa5065794a2fb3b8515fb87c018b96fad302"
+    },
+    {
+      "path": "docs/scenario-matrix.md",
+      "bytes": 4289,
+      "sha256": "7b4484c8cba84f6c44cfe18c7e251e1b0be1aedd1550d96737f15ddb26a10c10"
+    },
+    {
+      "path": "docs/scenario-switching.md",
+      "bytes": 9491,
+      "sha256": "72dabd63f793bd84fce37f13adc1bee8c5f8e3c7dc2c12835762917a21cce1e8"
+    },
+    {
+      "path": "docs/scene-coexistence.md",
+      "bytes": 21114,
+      "sha256": "4f3c56cc40eaac09a09bcd394be8d4cc03e8c76f9219a8f110ff7c33b68d6435"
+    },
+    {
+      "path": "docs/source-analysis.md",
+      "bytes": 9636,
+      "sha256": "bf94be574eca31d45210833655565325b75ef50a41ce2de243dc3f55727b4f21"
+    },
+    {
+      "path": "docs/thermal-verify.md",
+      "bytes": 15687,
+      "sha256": "dc222ef6bd1f8a39da4f49d23a56dae4f0b05faaa9d6c09c683b766837e99882"
+    },
+    {
+      "path": "experiments/README.md",
+      "bytes": 1250,
+      "sha256": "d20605b2dfa45b4eb74c6531dd5cfc1d7c15dd48d30d434887dd540eb7d4b2d7"
+    },
+    {
+      "path": "experiments/expA/EXP_A_RESULT.md",
+      "bytes": 2552,
+      "sha256": "55cc71bda2b8f825f4c40dc8617e0691cf7febd9582c769da5cf2fa186569b69"
+    },
+    {
+      "path": "experiments/expD/EXP_D_RESULT.md",
+      "bytes": 2500,
+      "sha256": "75950d18e6864fa00147f63bbd4074d3095ef950dfe5361facff7a7dc9f69bec"
+    },
+    {
+      "path": "experiments/expD/expD_plan.md",
+      "bytes": 1353,
+      "sha256": "1f81754fd9a84bb6e37da4fc432f90f4c4df623472e502eca0b4c5a3f3e2ee01"
+    },
+    {
+      "path": "experiments/expE/EXP_E_RESULT.md",
+      "bytes": 2677,
+      "sha256": "7fc2fc404be6220344e6599d34441a462f0b9a1c9ebfcad36eaabb84d3e78165"
+    },
+    {
+      "path": "experiments/expE/expE_plan.md",
+      "bytes": 1810,
+      "sha256": "8293f403510a27dd7939eff5b9ee410f4bc9ec0b8953d53ea3fe30a4fb16c10d"
+    },
+    {
+      "path": "module/README.md",
+      "bytes": 4340,
+      "sha256": "e812f4bd03cbddd30443a54974946cfcb288e5c00a1e5f6c9d281886b386b1d6"
+    },
+    {
+      "path": "scripts/README.md",
+      "bytes": 4120,
+      "sha256": "e834dd8e34d62e2e330aa42ce1a3eba01718104326db71fdbbde453c6de7e77f"
+    }
+  ],
+  "reviewed_and_updated": [
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "MANIFEST.md",
+    "README.md",
+    "data/README.md",
+    "data/lmh/README.md",
+    "data/scene-probe/dynamic/README.md",
+    "docs/README.md",
+    "docs/charge-highload.md",
+    "docs/control-map.md",
+    "docs/cp-thermal-limit.md",
+    "docs/daily-thermal.md",
+    "docs/gpu-thermal.md",
+    "docs/lmh-hardware-limit.md",
+    "docs/lmh-mechanism.md",
+    "docs/module-v2.md",
+    "docs/power-limit.md",
+    "docs/release-flow.md",
+    "docs/repo-checks.md",
+    "docs/safety-audit.md",
+    "docs/scene-coexistence.md",
+    "docs/source-analysis.md",
+    "scripts/README.md"
+  ],
+  "other_files_status": "mechanically inventoried; historical experiments and raw samples retained; no exhaustive semantic re-review claimed",
+  "inherited_rules": [
+    "AGENTS.md"
+  ],
+  "parent_rule_files": [],
+  "symlinks": []
+}

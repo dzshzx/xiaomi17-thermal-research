@@ -1,0 +1,10 @@
+{
+  "0x20010509": "[%llu] %c: %s done, psafe %d, pwake %d, pcold %d, pboot %d, phy_to_virt_offset %d, virt_pstate_count %d, phy_window_sz %d\n",
+  "0x20010584": "dvfs_mapper_init",
+  "0x20010595": "dvfs_mapper_slide_window",
+  "0x200105ae": "dvfs_mapper_phy2cap",
+  "0x200105c2": "dvfs_mapper_cap2phy",
+  "0x2001044b": "WEST_TOPDIR/nccpalfw/lib/dvfs_mapper/dvfs_mapper.c",
+  "0x2000e444": "[%llu] %c: llm: wndw slide pending %u\n",
+  "0x2000e46b": "WEST_TOPDIR/nccpalfw/drivers/limits/llm/llm_virt_dcvs.c"
+}

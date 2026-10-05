@@ -1,0 +1,9 @@
+{
+  "image_sha256": "44dc25da055c6f2bec7a34463a48f748fcdcc8292a2f5d99cd9a2f0d5b626360",
+  "notification_header": "0x4f00",
+  "message_id": 0,
+  "message_type": 3,
+  "protocol_id": 19,
+  "callback_thumb_pointer": "0x200066a5",
+  "warning": "Disassembly includes literal pools; linear decoding is not a complete CFG proof."
+}

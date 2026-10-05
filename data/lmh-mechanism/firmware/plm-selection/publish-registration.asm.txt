@@ -1,0 +1,40 @@
+
+pdp-code0.bin:     file format binary
+
+
+Disassembly of section .data:
+
+2000626a <.data+0x626a>:
+2000626a:	b2f0      	uxtb	r0, r6
+2000626c:	f000 f99e 	bl	0x200065ac
+20006270:	462a      	mov	r2, r5
+20006272:	490f      	ldr	r1, [pc, #60]	@ (0x200062b0)
+20006274:	480f      	ldr	r0, [pc, #60]	@ (0x200062b4)
+20006276:	f005 fd66 	bl	0x2000bd46
+2000627a:	480e      	ldr	r0, [pc, #56]	@ (0x200062b4)
+2000627c:	f005 fd66 	bl	0x2000bd4c
+20006280:	480d      	ldr	r0, [pc, #52]	@ (0x200062b8)
+20006282:	f7fd f89b 	bl	0x200033bc
+20006286:	b140      	cbz	r0, 0x2000629a
+20006288:	f7fb fa72 	bl	0x20001770
+2000628c:	460b      	mov	r3, r1
+2000628e:	2145      	movs	r1, #69	@ 0x45
+20006290:	4602      	mov	r2, r0
+20006292:	480a      	ldr	r0, [pc, #40]	@ (0x200062bc)
+20006294:	9100      	str	r1, [sp, #0]
+20006296:	f005 f809 	bl	0x2000b2ac
+2000629a:	4620      	mov	r0, r4
+2000629c:	f005 ff75 	bl	0x2000c18a
+200062a0:	2180      	movs	r1, #128	@ 0x80
+200062a2:	4620      	mov	r0, r4
+200062a4:	f7fb fe7c 	bl	0x20001fa0
+200062a8:	e7dc      	b.n	0x20006264
+200062aa:	bf00      	nop
+200062ac:	f60f 2000 	addw	r0, pc, #2560	@ 0xa00
+200062b0:	65f9      	str	r1, [r7, #92]	@ 0x5c
+200062b2:	2000      	movs	r0, #0
+200062b4:	cf0c      	ldmia	r7!, {r2, r3}
+200062b6:	2000      	movs	r0, #0
+200062b8:	6685      	str	r5, [r0, #104]	@ 0x68
+200062ba:	2000      	movs	r0, #0
+200062bc:	f641 2000 	movw	r0, #6656	@ 0x1a00

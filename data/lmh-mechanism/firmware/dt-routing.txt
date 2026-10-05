@@ -1,0 +1,75 @@
+/cpus/cpu@0
+  compatible=arm,armv8|
+  reg=0000000000000000
+  clocks=0000000500000000
+  phandle=00000010
+/cpus/cpu@100
+  compatible=arm,armv8|
+  reg=0000000000000100
+  clocks=0000000500000000
+  phandle=00000011
+/cpus/cpu@200
+  compatible=arm,armv8|
+  reg=0000000000000200
+  clocks=0000000500000000
+  phandle=00000012
+/cpus/cpu@300
+  compatible=arm,armv8|
+  reg=0000000000000300
+  clocks=0000000500000000
+  phandle=00000013
+/cpus/cpu@400
+  compatible=arm,armv8|
+  reg=0000000000000400
+  clocks=0000000500000000
+  phandle=00000014
+/cpus/cpu@500
+  compatible=arm,armv8|
+  reg=0000000000000500
+  clocks=0000000500000000
+  phandle=00000015
+/cpus/cpu@10000
+  compatible=arm,armv8|
+  reg=0000000000010000
+  clocks=0000000500000001
+  phandle=00000016
+/cpus/cpu@10100
+  compatible=arm,armv8|
+  reg=0000000000010100
+  clocks=0000000500000001
+  phandle=00000017
+/soc/cpucp-sram@0x1d838000/scmi-shmem@0
+  compatible=arm,scmi-shmem|
+  reg=0000000000000200
+  phandle=000000a3
+/soc/cpucp-sram@0x1d838000/scmi-shmem@1
+  compatible=arm,scmi-shmem|
+  reg=0000020000000200
+  phandle=000000a4
+/soc/pdp-sram@81f08000/scmi-shmem@0
+  compatible=arm,scmi-shmem|
+  reg=0000000000000080
+  phandle=000000a7
+/soc/pdp-sram@81f08000/scmi-shmem@100
+  compatible=arm,scmi-shmem|
+  reg=0000010000000080
+  phandle=000000a6
+/soc/qcom,cpucp-scmi
+  compatible=arm,scmi|
+  phandle=0000049e
+  mboxes=000000a200000000000000a200000002
+  shmem=000000a3000000a4
+/soc/qcom,cpucp-scmi/protocol@14
+  reg=00000014
+  phandle=00000159
+/soc/qcom,cpucp-scmi/protocol@80
+  reg=00000080
+  phandle=0000049f
+/soc/qcom,pdp-scmi
+  compatible=arm,scmi|
+  phandle=000004a0
+  mboxes=000000a500000000000000a500000001
+  shmem=000000a6000000a7
+/soc/qcom,pdp-scmi/protocol@13
+  reg=00000013
+  phandle=00000005

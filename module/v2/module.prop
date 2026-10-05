@@ -1,6 +1,6 @@
 id=xiaomi17_charge_thermal
 name=Xiaomi 17 温控（运行 + 充电）
-version=v2.0.7
-versionCode=2007
+version=v2.0.8
+versionCode=2008
 author=Eta
 description=运行侧：体感温度→CPU 频率曲线（替代原厂 SS 表）；充电侧：电池温度→电流曲线（votable force_val 覆盖，自动钳位适配器）。保留双保险丝（电池/die）。WebUI 可实时调参；卸载/重启即恢复。

@@ -433,9 +433,9 @@ function collectCurve(which, quiet){
 // ==================== GPU 曲线行编辑器 ====================
 function gpuOpts(curVal){
   const list = [{v:'0', label:'不限制'}]
-    .concat(GPU_F.map(v=>({v:String(v), label:(v/1000).toFixed(0)+' MHz'})));
+    .concat(GPU_F.map(v=>({v:String(v), label:(v/1000000).toFixed(0)+' MHz'})));
   if (curVal !== undefined && curVal !== null && curVal !== '' && !list.some(o=>o.v===String(curVal))) {
-    list.push({v:String(curVal), label:(curVal/1000).toFixed(0)+' MHz（当前值）'});
+    list.push({v:String(curVal), label:(curVal/1000000).toFixed(0)+' MHz（当前值）'});
   }
   return list;
 }
@@ -659,8 +659,9 @@ async function refresh(){
   document.getElementById('s-ch').innerHTML = chMode === 'bypass'
     ? '<span class="badge b-warn">放行（未过热）</span>'
     : (chMode === 'original' ? '<span class="badge b-err">已回原厂</span>'
+      : (chMode === 'error' ? '<span class="badge b-err">恢复失败，请检查日志</span>'
       : (chMode ? '<span class="badge b-on">限流 '+chMode.replace('limit:','')+'mA</span>'
-                : '<span class="badge b-off">—</span>'));
+                : '<span class="badge b-off">—</span>')));
   document.getElementById('s-batt').textContent = fmtTemp(kv.batt)+' / '+fmtTemp(kv.tdie);
   document.getElementById('s-trip').textContent =
     (conf.FUSE_TEMP ? fmtTemp(conf.FUSE_TEMP) : '—') + ' / ' +

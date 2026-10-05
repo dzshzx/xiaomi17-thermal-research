@@ -1,0 +1,58 @@
+
+pdp-code0.bin:     file format binary
+
+
+Disassembly of section .data:
+
+200085c4 <.data+0x85c4>:
+200085c4:	4b06      	ldr	r3, [pc, #24]	@ (0x200085e0)
+200085c6:	791a      	ldrb	r2, [r3, #4]
+200085c8:	4282      	cmp	r2, r0
+200085ca:	d806      	bhi.n	0x200085da
+200085cc:	799b      	ldrb	r3, [r3, #6]
+200085ce:	4413      	add	r3, r2
+200085d0:	4283      	cmp	r3, r0
+200085d2:	bf94      	ite	ls
+200085d4:	2000      	movls	r0, #0
+200085d6:	2001      	movhi	r0, #1
+200085d8:	4770      	bx	lr
+200085da:	2000      	movs	r0, #0
+200085dc:	4770      	bx	lr
+200085de:	bf00      	nop
+200085e0:	e2e4      	b.n	0x20008bac
+200085e2:	2001      	movs	r0, #1
+200085e4:	4b01      	ldr	r3, [pc, #4]	@ (0x200085ec)
+200085e6:	7998      	ldrb	r0, [r3, #6]
+200085e8:	4770      	bx	lr
+200085ea:	bf00      	nop
+200085ec:	e2e4      	b.n	0x20008bb8
+200085ee:	2001      	movs	r0, #1
+200085f0:	b530      	push	{r4, r5, lr}
+200085f2:	460c      	mov	r4, r1
+200085f4:	b085      	sub	sp, #20
+200085f6:	4605      	mov	r5, r0
+200085f8:	b100      	cbz	r0, 0x200085fc
+200085fa:	b961      	cbnz	r1, 0x20008616
+200085fc:	f7f9 f8b8 	bl	0x20001770
+20008600:	460b      	mov	r3, r1
+20008602:	2145      	movs	r1, #69	@ 0x45
+20008604:	4602      	mov	r2, r0
+20008606:	4808      	ldr	r0, [pc, #32]	@ (0x20008628)
+20008608:	9100      	str	r1, [sp, #0]
+2000860a:	e9cd 5401 	strd	r5, r4, [sp, #4]
+2000860e:	f002 fe4d 	bl	0x2000b2ac
+20008612:	b005      	add	sp, #20
+20008614:	bd30      	pop	{r4, r5, pc}
+20008616:	4b05      	ldr	r3, [pc, #20]	@ (0x2000862c)
+20008618:	791a      	ldrb	r2, [r3, #4]
+2000861a:	799b      	ldrb	r3, [r3, #6]
+2000861c:	6002      	str	r2, [r0, #0]
+2000861e:	4413      	add	r3, r2
+20008620:	3b01      	subs	r3, #1
+20008622:	600b      	str	r3, [r1, #0]
+20008624:	e7f5      	b.n	0x20008612
+20008626:	bf00      	nop
+20008628:	04dc      	lsls	r4, r3, #19
+2000862a:	2001      	movs	r0, #1
+2000862c:	e2e4      	b.n	0x20008bf8
+2000862e:	2001      	movs	r0, #1

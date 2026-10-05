@@ -1,0 +1,11 @@
+{
+  "scope": "staged diff check",
+  "raw_capture_paths": [
+    "data/lmh-mechanism/limits-trace-baseline/lmh0.after",
+    "data/lmh-mechanism/limits-trace-baseline/lmh0.before",
+    "data/lmh-mechanism/limits-trace-baseline/lmh6.after",
+    "data/lmh-mechanism/limits-trace-baseline/lmh6.before",
+    "data/lmh-mechanism/runtime-baseline.txt"
+  ],
+  "reason": "Kernel output contains trailing table padding; preserve original evidence bytes. All other staged files pass diff --check."
+}

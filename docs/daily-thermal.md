@@ -5,6 +5,9 @@
 
 ## 当前结论速览
 
+本页以ROM体感/场景策略样本为主。固件限值也是独立的CPU上限来源，SCMI/PLM及测温口径见[lmh-mechanism.md](lmh-mechanism.md)。
+
+
 1. **`scaling_max_freq = min(所有 FREQ_QOS_MAX 请求)`**，持有者至少四类：
    `mi_thermald`（主动、最活跃）/ `PERFLOCKSD` / 冷却设备驱动（空闲时不参与）/
    Scene `@cpu_freqs_max`（天花板，较凉时才 binding）。
@@ -15,7 +18,7 @@
    class0 1670400。场景由 `sconfig` 控制，写入 1 秒内生效；126 个索引中仅 22 个有效。
 
 **待验证**：一个未命名的周期性写入者（kworker 上下文，单请求在 policy max/min 间交替）；
-`PERFLOCKSD` 与本模块的 min 竞争（只会更保守，不影响安全性）。
+`PERFLOCKSD` 与本模块的请求交互。上限取较严者不等于已验证整套温控的安全性。
 
 > 本文由六段研究记录依次追加而成，**下文较前的段落含已被本速览取代的结论**，保留作推理留档。
 

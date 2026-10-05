@@ -1,0 +1,98 @@
+[
+  {
+    "path": "AGENTS.md",
+    "change": "modified"
+  },
+  {
+    "path": "CHANGELOG.md",
+    "change": "modified"
+  },
+  {
+    "path": "MANIFEST.md",
+    "change": "modified"
+  },
+  {
+    "path": "README.md",
+    "change": "modified"
+  },
+  {
+    "path": "data/README.md",
+    "change": "modified"
+  },
+  {
+    "path": "data/lmh/README.md",
+    "change": "modified"
+  },
+  {
+    "path": "data/scene-probe/dynamic/README.md",
+    "change": "modified"
+  },
+  {
+    "path": "docs/README.md",
+    "change": "modified"
+  },
+  {
+    "path": "docs/charge-highload.md",
+    "change": "modified"
+  },
+  {
+    "path": "docs/control-map.md",
+    "change": "modified"
+  },
+  {
+    "path": "docs/cp-thermal-limit.md",
+    "change": "modified"
+  },
+  {
+    "path": "docs/daily-thermal.md",
+    "change": "modified"
+  },
+  {
+    "path": "docs/gpu-thermal.md",
+    "change": "modified"
+  },
+  {
+    "path": "docs/lmh-hardware-limit.md",
+    "change": "modified"
+  },
+  {
+    "path": "docs/lmh-mechanism.md",
+    "change": "modified"
+  },
+  {
+    "path": "docs/module-v2.md",
+    "change": "modified"
+  },
+  {
+    "path": "docs/power-limit.md",
+    "change": "modified"
+  },
+  {
+    "path": "docs/release-flow.md",
+    "change": "modified"
+  },
+  {
+    "path": "docs/repo-checks.md",
+    "change": "modified"
+  },
+  {
+    "path": "docs/safety-audit.md",
+    "change": "modified"
+  },
+  {
+    "path": "docs/scene-coexistence.md",
+    "change": "modified"
+  },
+  {
+    "path": "docs/source-analysis.md",
+    "change": "modified"
+  },
+  {
+    "path": "scripts/README.md",
+    "change": "modified"
+  },
+  {
+    "path": "scripts/check.sh",
+    "change": "modified"
+  }
+]

@@ -1,0 +1,22 @@
+
+pdp-code0.bin:     file format binary
+
+
+Disassembly of section .data:
+
+2000beb2 <.data+0xbeb2>:
+2000beb2:	b510      	push	{r4, lr}
+2000beb4:	4604      	mov	r4, r0
+2000beb6:	69c0      	ldr	r0, [r0, #28]
+2000beb8:	2801      	cmp	r0, #1
+2000beba:	d808      	bhi.n	0x2000bece
+2000bebc:	f7fa fbca 	bl	0x20006654
+2000bec0:	6220      	str	r0, [r4, #32]
+2000bec2:	2000      	movs	r0, #0
+2000bec4:	6963      	ldr	r3, [r4, #20]
+2000bec6:	61e0      	str	r0, [r4, #28]
+2000bec8:	3308      	adds	r3, #8
+2000beca:	6163      	str	r3, [r4, #20]
+2000becc:	bd10      	pop	{r4, pc}
+2000bece:	f06f 0001 	mvn.w	r0, #1
+2000bed2:	e7f7      	b.n	0x2000bec4

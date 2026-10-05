@@ -1,0 +1,18 @@
+{
+  "head": {
+    "exit_code": 0,
+    "output": "caa5b08da1a52c76b6b5a3550dfa330ef6faa4d1"
+  },
+  "remote_main": {
+    "exit_code": 0,
+    "output": "5103b8a0499818f6f5493b2ae3ce544aaa120a41\trefs/heads/main"
+  },
+  "releases": {
+    "exit_code": 0,
+    "output": "[{\"isDraft\":false,\"isLatest\":true,\"publishedAt\":\"2026-10-05T05:49:25Z\",\"tagName\":\"v2.0.7\"},{\"isDraft\":false,\"isLatest\":false,\"publishedAt\":\"2026-10-05T05:24:36Z\",\"tagName\":\"v2.0.6\"},{\"isDraft\":false,\"isLatest\":false,\"publishedAt\":\"2026-10-05T04:40:15Z\",\"tagName\":\"v2.0.5\"},{\"isDraft\":false,\"isLatest\":false,\"publishedAt\":\"2026-10-05T04:37:48Z\",\"tagName\":\"v2.0.4\"},{\"isDraft\":false,\"isLatest\":false,\"publishedAt\":\"2026-10-05T04:33:35Z\",\"tagName\":\"v2.0.3\"},{\"isDraft\":false,\"isLatest\":false,\"publishedAt\":\"2026-10-05T04:27:43Z\",\"tagName\":\"v2.0.2\"},{\"isDraft\":false,\"isLatest\":false,\"publishedAt\":\"2026-10-05T04:10:06Z\",\"tagName\":\"v2.0.1\"},{\"isDraft\":false,\"isLatest\":false,\"publishedAt\":\"2026-10-05T03:48:31Z\",\"tagName\":\"v2.0.0\"}]"
+  },
+  "ci": {
+    "exit_code": 0,
+    "output": "[{\"conclusion\":\"success\",\"createdAt\":\"2026-10-05T05:49:13Z\",\"displayTitle\":\"release: v2.0.7 — 修复陈旧锁 PID 复用与 votable 路径随机化\",\"event\":\"push\",\"headSha\":\"4c073e556e4b0f42ce7ef0bc26136cc31f1552a8\",\"status\":\"completed\"},{\"conclusion\":\"success\",\"createdAt\":\"2026-10-05T05:24:27Z\",\"displayTitle\":\"release: v2.0.6 — 运行曲线双簇独立可选 + 独立 boost 省电开关 + 界面语义澄清\",\"event\":\"push\",\"headSha\":\"381efe374ea1defd7f1f9308c048d4848e0d49d0\",\"status\":\"completed\"},{\"conclusion\":\"success\",\"createdAt\":\"2026-10-05T04:40:07Z\",\"displayTitle\":\"module v2.0.5: 查明 p6 两档为 boost 频率（scaling_boost_frequencies）+ 界面标注 + …\",\"event\":\"push\",\"headSha\":\"88da5a2b2cb74e7b191d4754b41b3c78fab13b7e\",\"status\":\"completed\"},{\"conclusion\":\"success\",\"createdAt\":\"2026-10-05T04:37:40Z\",\"displayTitle\":\"module v2.0.4: 曲线改为档位点选（freq_table.conf 单一来源 + ctl.sh freqs）\",\"event\":\"push\",\"headSha\":\"8f47818836e537e7c7d520a9512d5ad303789da7\",\"status\":\"completed\"},{\"conclusion\":\"success\",\"createdAt\":\"2026-10-05T04:33:27Z\",\"displayTitle\":\"module v2.0.3: 修复保险丝无法保存（get 未剥离行尾注释 + 刷新覆盖输入）+ 界面单位改为 °C\",\"event\":\"push\",\"headSha\":\"ee24e08c50951e821eca90a4c64a3caed56fbfd7\",\"status\":\"completed\"}]"
+  }
+}

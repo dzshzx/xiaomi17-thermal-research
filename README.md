@@ -1,145 +1,67 @@
 # Xiaomi 17（pudding）温控研究
 
-在 Xiaomi 17 上对 **充电温控** 与 **日常 CPU/GPU 降频** 两条链路的侦察记录、受控实验与可回滚工具。
+Xiaomi 17 的充电、CPU/GPU 温控机制研究，以及可配置、可回退的 KernelSU 模块。
+设备：SM8850/canoe，Android 16，内核 6.12.69；以下状态核对日期为 **2026-10-05**。
 
-| 项 | 值 |
+## 当前交付状态
+
+| 层次 | 已核实状态 |
 |---|---|
-| 设备 | Xiaomi 17（device `pudding`，SoC SM8850 `canoe`） |
-| 系统 | Android 16，build `pudding:16/OS4.0.0.32.XPCCN:user` |
-| 内核 | 6.12.69-android16-6-4k（GKI，充电链路全部为可加载模块） |
-| Root | KernelSU（LKM 模式）；BL 实际已解锁（`/proc/bootconfig` = orange） |
-| 记录时间 | 2026-10-03 ~ 2026-10-05（设备本地时间） |
-| 交付物 | `module/v2/` — KernelSU 模块 **v2.0.7**，已装机运行；见 [Releases](../../releases/latest) |
+| GitHub 正式分发 | v2.0.8发布任务已授权；远端完成状态见data/releases/v2.0.8/ |
+| 本地源码 | `main`，本轮修复、研究证据及知识收尾随v2.0.8整合 |
+| 手机安装 | 用户已刷入 `xiaomi17_charge_thermal_v2.0.7_audit-test_10bec37e.zip`，版本标记仍为 v2.0.7/2007 |
+| 运行态 | 守护运行，运行文件与候选包及 `module/v2` 一致；安装阶段的 `customize.sh` 单独记录 |
+| 验收 | 充电限流/关闭、总开关关闭、GPU限频与零档、TERM退出重启通过；WebUI数字显示获用户确认，原值保存落盘/重载通过 |
+| 尚待验收 | WebUI完整编辑场景、真实保险丝触发/恢复、台账运行中失效、强制限流中退出等 |
 
-**从这里开始**：[`docs/README.md`](docs/README.md) 是文档索引，标注了每篇的状态（已结案 / 部分未解）与建议阅读顺序。
+候选的详细身份、逐项验收与工程待办以 [safety-audit.md](docs/safety-audit.md) 为准。
+2026-10-05收尾基线见`data/knowledge-closeout/20261005/`；2026-10-06发布记录见`data/releases/v2.0.8/`。
 
----
+## 模块能力（当前候选）
 
-## 模块能力（v2.0.7）
-
-| 能力 | 说明 |
+| 能力 | 行为 |
 |---|---|
-| **运行侧频率曲线** | 体感温度 → CPU 上限。采用**替代式**：写 `cpu_nolimit_temp` 豁免原厂 SS 表，再由模块自施曲线 |
-| **双簇独立可选** | 性能核（CPU 0-5，28 档）与 Prime 核（CPU 6-7，29 档）各自设定；Prime 可选「跟随性能核同档位」 |
-| **充电侧电流曲线** | 电池温度 → 电流上限。用 votable `force_val` 覆盖选举，自动钳位到适配器能力 |
-| **独立 boost 开关** | 关闭后 Prime 核最高两档（4.6G / 4.512G）不可用，上限降至 4.3968G；**不属于曲线** |
-| **双软件保险丝** | 电池 48.0°C / CP die 85.0°C，触发即同时撤销曲线并恢复充电原厂；自动重新武装 |
-| **KernelSU WebUI** | 状态查看、曲线编辑、开关；**不开端口**，仅本机可用 |
-| 配置热重载 | 改 `config.conf` 后 2 秒内生效，无需重启 |
+| CPU双簇曲线 | 合成体感温度决定两簇上限；Prime可独立设置或跟随性能核同state；CPU值单位kHz |
+| GPU可选曲线 | 默认关闭；温度映射到标定state；GPU值单位Hz，曲线零值表示模块不设cap |
+| 充电曲线 | 温度决定放行、强制限流或原厂模式；零值档恢复原厂选举 |
+| 保险丝 | 电池触发撤CPU/GPU并恢复充电；CP die触发仅恢复充电；按来源判定重新武装 |
+| boost | 独立开关；关闭时Prime最高两档不可用，启用时进行外部改动校核 |
+| WebUI | KernelSU回调桥接调用`ctl.sh`，显示配置和节点状态 |
+| 热重载 | 每轮约2秒检查配置mtime；秒级mtime及并发写入限制仍待完善 |
 
-> 设的是**上限**不是**定频**：CPU 仍在该值以下自动调频，空闲照常降频省电。
-> 本模块**不做超频**——只解除厂商的*温度*限频，所有写入值均来自驱动自身的频率表。
+设定的是上限，最终策略还受其他QoS客户、固件及硬件约束。硬件原生最高档为CPU 3.6288/4.608GHz、GPU 1200MHz。源码默认值与用户现场配置分别记录，安装会保留现有配置。
 
----
+## 研究入口
 
-## 结论摘要
+- [控制方关系图](docs/control-map.md)：如何区分模块请求、最终策略、固件上报与实测频率。
+- [模块实现](docs/module-v2.md)：配置、单位、冷却设备标定、桥接和状态机。
+- [日常温控](docs/daily-thermal.md)、[场景](docs/scenario-switching.md)、[充电投票](docs/charging-voter.md)：ROM策略及其数据依据。
+- [LMH机制](docs/lmh-mechanism.md)：PDP/SCMI、PLM上报与直接目标、DVFS窗口。固定镜像离线回放为140项PLM及21项窗口用例；运行时赢家、实际硬件时钟及LLM控制律继续研究。
+- [文档索引](docs/README.md)：现役说明与历史实验的完整导航。
 
-### 充电侧（已完成，实验实证）
+模块工程与LMH探索分别记录。后续研发优先级仍需用户决定；深层研究的未解项不自动成为模块交付前置条件。
 
-1. 充电功率被压低不是故障，而是设计内的多层温控：JEITA 分档（本机 38/43/48/55°C）+ `mca_charger_thermal` 的 15 档限流表（经 cooling device 投票）+ 亮屏策略档。
-2. 厂商在内核暴露了官方产线测试开关 `wired_thermal_remove`：置 1 = **撤销**该驱动全部 10 路热控投票（不是提高阈值），无落盘路径、重启归零。
-3. 实验 A：置位后充电在 40.0→45.1°C 全程维持满功率（-7.3→-9.6A），平稳跨过基线崩落点 41.4°C。实验 D/E：重负载下 CP die 是上升最快的约束（63.5→85.0°C / 32 秒）。
-4. **投票聚合机制**：debugfs 台账 `/dev/<随机>/<随机>/business-votable/`，四种选举类型（Min×36 / Max×3 / Set_Or×6 / Set_And×3），`en=0` 完全排除。
-   `wired_thermal` 的 10 列 = 10 个同名 votable，不需"选列"。
-   **路径每次开机随机化**，必须动态发现（见 `docs/charging-voter.md`）。
+## 使用与开发
 
-### 日常侧（已完成，机制全解）
+- 源码：`module/v2/`；`module/`顶层为v1.0历史版本。
+- 设备目录：`/data/adb/modules/xiaomi17_charge_thermal`；用户配置：`/data/adb/xiaomi_charge_thermal/config.conf`。
+- 先读取：`sh /data/adb/modules/xiaomi17_charge_thermal/ctl.sh status`。
+- 安装/升级由用户在KernelSU管理器刷ZIP；发布流程见 [release-flow.md](docs/release-flow.md)。
+- 正式分发以GitHub Releases为准；本地`module/release/`为忽略的构建输出。候选包由文件名和SHA-256区分。
 
-1. **不存在隐藏的固定上限**：`scaling_max_freq` 是 `min(FREQ_QOS_MAX)` 聚合下的动态结果。策略本体是明文：`/data/vendor/thermal/decrypt.txt`（当前场景的解密策略表），源头是加密的 `/odm/etc/thermal-*.conf`。
-2. 因果链已闭合：物理传感器 → 五方位体感（取最大）→ SS 表查表 → `cpu_limits` → `min(FREQ_QOS_MAX)` → `scaling_max_freq`。
-   持有者至少四类：mi_thermald（主动）/ PERFLOCKSD / 冷却设备 / Scene。
-3. **性能台阶主要来自「场景」而非温度**：同一 CPU 在 normal 下天花板 2745600，navigation 1900800，class0 1670400。
-   场景由 `sconfig` 控制（写入 1 秒内生效）；126 个索引中仅 22 个有效，normal 已是常规场景里最高者，唯一突破者是 `nolimits`。
-4. 全热控面端到端验证：17 场景表 + 1.1MB `thermal.dump`，1427 样本，无状态查表 96.99%，`clr` 作迟滞阈值时 99.86%；GPU 链路 98.4~100%。
-5. **`clr` 是迟滞阈值**（trig 升档门槛 / clr 跌回门槛）。`algo_type=ss` 的 target 是频率，`monitor` 的是冷却设备档位。
-6. 由 2 + 3 定稿模块的**替代式**运行曲线，实测 **p0 3628800 / p6 4608000**（原厂 2745600 / 2438400）。
+本地低风险检查：
 
-### 硬件规格
-
-| 簇 | 核心 | 可用核心 | 标称最高 | 硬件上限 |
-|---|---|---|---|---|
-| policy0 | Performance | CPU 0-5（6 核） | — | 3628800（3.63 GHz） |
-| policy6 | Prime | CPU 6-7（2 核） | — | **4608000（4.6 GHz）** |
-
-Prime 核的 `4608000` / `4512000` 是**驱动原生档位**，只是被归类在 `scaling_boost_frequencies`，
-故不出现在常规 available 列表；需 boost 开关启用才可使用。
-
----
-
-## 目录
-
-```
-README.md                本文件：总览、模块能力、结论摘要
-CHANGELOG.md             模块版本更新日志（面向发布）
-MANIFEST.md              归档清单：文件映射、排除项、环境记录
-docs/
-  README.md              文档索引：状态标注 + 建议阅读顺序
-  charging-thermal.md    充电温控机制、数值表、开关语义、基线曲线
-  charging-voter.md      充电侧投票聚合 + wired_thermal 10 列映射
-  daily-thermal.md       日常降频：机制、启动采集、多持有者模型
-  source-analysis.md     开源源码可反证范围、freq_qos 结构、冷却设备映射
-  mithermald-analysis.md mi_thermald 二进制：符号恢复、趋势算法、QoS 决策链
-  qos-consumer.md        QoS 值广播与消费链；等级恒 0 的根因（phase1 依赖缺失节点）
-  scenario-switching.md  场景切换链路运行时验证（含一处重要更正）
-  scenario-ids.md        场景 id 空间、processors 编号、监听器哨兵值语义
-  scenario-matrix.md     179 条场景决策空间全表 + 31 个永不生效的场景
-  thermal-verify.md      全热控面端到端验证（17 场景 × 1427 样本）
-  mca-events.md          mca 事件总线路由表（block/val）
-  cloud-control.md       Xiaomi 云控机制：云控位、端点、场景决策表
-  module-v2.md           模块 v2 设计与实现（含重启后发现的三类编号）
-  release-flow.md        发布流程与 CI
-  experiments.md         实验方法学 + A/D/E 三组受控实验汇总
-  archive/               过程文档原文（PLAN / HANDOFF / 侦察笔记 / MT 会话）
-module/
-  v2/                    当前模块源码（守护 run.sh / 调参 ctl.sh / WebUI / 标定表）
-  *.sh, module.prop …    v1.0.0 源码（历史，功能已由 v2 完全取代）
-experiments/
-  expA/ expD/ expE/      各实验的 CSV 采样、日志、投票快照、结果报告
-ci/
-  release.yml            GitHub Actions 自动发布（模板；同内容见 .github/workflows/）
-scripts/                 采集 / 实验 / 监视 / 发布 / 打包脚本
-data/                    原始样本：基线曲线、启动采集、热控配置、场景表、云控数据
-  boot-verify/           开机自启验证证据（两次重启，含发现的缺陷）
-db/                      PowerKeeper 相关 sqlite 副本（云控查证期间取回）
-references/
-  kernel-source/         官方设备树源码副本（pudding-charger-common.dtsi）
-  disassembly/           vendor 内核模块与 mi_thermald 的分析副本
-  baa/ scene-config/     电池规格与场景配置
+```sh
+bash scripts/check.sh
+python3 scripts/test_safety.py
+node scripts/test_webui_units.js
 ```
 
-> 构建产物（模块 zip）**不入库**，以 [GitHub Releases](../../releases) 为唯一分发源。
-> 重新生成用 `python3 scripts/build_module_zip.py`。
+研究回放及设备实验入口见 [scripts/README.md](scripts/README.md)。`test_module.sh`会停止真机守护并写硬件节点，需专门授权。文档整理不触发设备实验或发布。
 
----
+## 约束与风险
 
-## 复现要点（只读）
+`wired_thermal_remove=1`撤销相关驱动的10路投票；`force_active=1`覆盖`curr_max`选举，适配器钳位只是模块的一项保护，软件保险丝也不构成安全保证。所有保护层的效果必须分别验证。
+运行时节点重启后回到内核默认，模块启用时会按保留配置再次应用。卸载/回滚与异常处理见发布流程；历史实验中的写入命令不是日常使用建议。
 
-```
-cat /proc/device-tree/soc/mca_buckchg_jeita/jeita_para
-cat /proc/device-tree/soc/mca_charger_thermal/wired_thermal | od -An -tx1 -v
-cat /sys/class/xm_power/charger/charger_common/debug_ctrl
-cat /sys/class/xm_power/charger/charger_thermal/wired_thermal_remove
-# 运行时开关（可回滚）：echo 1 > .../wired_thermal_remove   → 重启自动归零
-# 持久化开关（写 charger 分区，慎用）：echo "remove_temp_limit 1" > .../charger_common/debug_ctrl
-```
-
-源码参考：`MiCode/kernel_devicetree` @ `popsicle-w-oss` commit `667482462e15458b602a2688a94efd47a5010141`，
-文件 `qcom/pudding-charger-common.dtsi`（副本见 `references/kernel-source/`）。
-
----
-
-## 安全声明
-
-移除充电温控 = **去掉电池的充电温度保护**，属于用电池寿命换充电速度。本仓库的开关与模块都设计为可回滚（运行时写 0 / 重启 / 卸载），但软件保险丝是兜底而非安全保证。任何复现都应在可看护、可随时断电的场景中进行；`debug_ctrl` 路径会持久化到 charger 分区，不建议作为首次测试手段。
-
-模块涉及的三个内核节点（`cpu_nolimit_temp`、`wired_thermal_remove`、`cpufreq/boost`）**重启后都会归零**，
-由守护重新置位；卸载时 `uninstall.sh` 会主动还原。
-
----
-
-## 模块发布
-
-- 最新版本与刷入包见 [Releases](../../releases/latest)；更新日志见 `CHANGELOG.md`。
-- 发布流程见 `docs/release-flow.md`，一键脚本 `scripts/release.sh`（幂等，与 CI 等价）。
-- 模块源码 `module/v2/`（守护 `run.sh` + 调参 `ctl.sh` + KernelSU WebUI `webroot/index.html` + 标定表 `freq_table.conf`）。
-- **纪律**：改动先在设备上验证 → 经用户确认 → 才升版本号发版。多个小改动攒成一次发版。
+目录说明：[MANIFEST.md](MANIFEST.md)、[data/README.md](data/README.md)、[experiments/README.md](experiments/README.md)。

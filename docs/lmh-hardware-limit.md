@@ -1,21 +1,16 @@
 # LMH：硬件层的 CPU 频率限制器
 
-> 起因：查"负载下 `scaling_max_freq` 被谁改小"这个悬案。
-> 结论：不是 mi_thermald，不是 Scene，也不是本模块，而是 **LMH（Limits Management Hardware）**。
-> 这篇同时更正了 `scene-coexistence.md` 里一处错误归因。
+> 本文保留2026-10-05早期限频归因过程。现役机制与验证边界见[lmh-mechanism.md](lmh-mechanism.md)。
 
-## 当前结论速览
+## 当前结论速览（机制复核后）
 
-- SoC 侧有一个**硬件频率限制器 LMH**，通过 DCVS-H 直接压 `policy->max`，
-  用户在 `/sys/devices/system/cpu/cpufreq/policy*/scaling_max_freq` 读到的就是它的结果。
-- **它的施加不经过 userspace**：对 `store_scaling_max_freq` 挂 kprobe，跑满载 20 秒
-  **触发 0 次**；而 `cpufreq_set_policy` 被 **kworker** 调用 959 次 —— 是内核在工作队列里改的。
-- 它的名册在 `/sys/kernel/lmh_stats_{0,6}/dcvsh_freq_limit_residency`（累计驻留直方图）。
-  **实测观测到的每一个"神秘上限"都能在其中找到**，含最初的 `2668800`。
-- 行为：**负载来了就阶梯式往下压，停止后自动释放**（实测与 `p0max/p6max` 逐秒同步）。
-  空闲时不留残留 —— 这点与"某工具钉死档位"有本质区别，可用来区分二者。
-- 对模块的意义：我们的曲线给的是**上限**，LMH 在负载下可能给出**更紧的上限**。
-  所以"模块上限不 binding"的观测会被 LMH 混淆；**LMH 在模块之上，且模块管不到它**。
+本篇正文保留历史推理，存在已被后续证据取代的断言；以 [LMH 机制复核](lmh-mechanism.md) 为准。
+
+- lmh_stats 是 SCMI 限值的观察者，而非决策者；默认执行链由 scmi-cpufreq 更新 FREQ_QOS_MAX。
+- Android 公共内核已有对应驱动源码，旧文“专有无源码”更正；本机精确构建匹配仍待验证。
+- 不再断言纯功率/电流驱动或仅95°C触发：原始数据支持热相关，精确控制律尚未解出。
+- cpu_therm 不等于内部热点最大值；cpu-hw-trip temp 是阈值回读，不能当实测温度。
+- done hook 只说明跳过软件 QoS 更新，不证明固件限制被关闭。
 
 ## 怎么发现的
 

@@ -1,0 +1,103 @@
+
+data/lmh-mechanism/firmware/chain/code0.bin:     file format binary
+
+
+Disassembly of section .data:
+
+200066a4 <.data+0x66a4>:
+200066a4:	4b10      	ldr	r3, [pc, #64]	@ (0x200066e8)
+200066a6:	b2d1      	uxtb	r1, r2
+200066a8:	b570      	push	{r4, r5, r6, lr}
+200066aa:	781d      	ldrb	r5, [r3, #0]
+200066ac:	4614      	mov	r4, r2
+200066ae:	4628      	mov	r0, r5
+200066b0:	f005 fb7e 	bl	0x2000bdb0
+200066b4:	4606      	mov	r6, r0
+200066b6:	f7fd f873 	bl	0x200037a0
+200066ba:	2803      	cmp	r0, #3
+200066bc:	d111      	bne.n	0x200066e2
+200066be:	4b0b      	ldr	r3, [pc, #44]	@ (0x200066ec)
+200066c0:	781b      	ldrb	r3, [r3, #0]
+200066c2:	b123      	cbz	r3, 0x200066ce
+200066c4:	4b0a      	ldr	r3, [pc, #40]	@ (0x200066f0)
+200066c6:	f06f 000f 	mvn.w	r0, #15
+200066ca:	601c      	str	r4, [r3, #0]
+200066cc:	bd70      	pop	{r4, r5, r6, pc}
+200066ce:	3506      	adds	r5, #6
+200066d0:	4b08      	ldr	r3, [pc, #32]	@ (0x200066f4)
+200066d2:	4620      	mov	r0, r4
+200066d4:	2101      	movs	r1, #1
+200066d6:	f843 6035 	str.w	r6, [r3, r5, lsl #3]
+200066da:	e8bd 4070 	ldmia.w	sp!, {r4, r5, r6, lr}
+200066de:	f7ff beb9 	b.w	0x20006454
+200066e2:	2000      	movs	r0, #0
+200066e4:	e7f2      	b.n	0x200066cc
+200066e6:	bf00      	nop
+200066e8:	dc3c      	bgt.n	0x20006764
+200066ea:	2001      	movs	r0, #1
+200066ec:	e2dd      	b.n	0x20006caa
+200066ee:	2001      	movs	r0, #1
+200066f0:	decc      	udf	#204	@ 0xcc
+200066f2:	2001      	movs	r0, #1
+200066f4:	0100      	lsls	r0, r0, #4
+200066f6:	1763      	asrs	r3, r4, #29
+200066f8:	b57f      	push	{r0, r1, r2, r3, r4, r5, r6, lr}
+200066fa:	4b1d      	ldr	r3, [pc, #116]	@ (0x20006770)
+200066fc:	b2c1      	uxtb	r1, r0
+200066fe:	4605      	mov	r5, r0
+20006700:	781c      	ldrb	r4, [r3, #0]
+20006702:	4620      	mov	r0, r4
+20006704:	3406      	adds	r4, #6
+20006706:	f005 fb53 	bl	0x2000bdb0
+2000670a:	4b1a      	ldr	r3, [pc, #104]	@ (0x20006774)
+2000670c:	f843 0034 	str.w	r0, [r3, r4, lsl #3]
+20006710:	4b19      	ldr	r3, [pc, #100]	@ (0x20006778)
+20006712:	781b      	ldrb	r3, [r3, #0]
+20006714:	b10b      	cbz	r3, 0x2000671a
+20006716:	4b19      	ldr	r3, [pc, #100]	@ (0x2000677c)
+20006718:	601d      	str	r5, [r3, #0]
+2000671a:	2400      	movs	r4, #0
+2000671c:	2100      	movs	r1, #0
+2000671e:	4628      	mov	r0, r5
+20006720:	f7ff fe98 	bl	0x20006454
+20006724:	3401      	adds	r4, #1
+20006726:	f110 0f10 	cmn.w	r0, #16
+2000672a:	4606      	mov	r6, r0
+2000672c:	b2e4      	uxtb	r4, r4
+2000672e:	d00d      	beq.n	0x2000674c
+20006730:	f7fb f81e 	bl	0x20001770
+20006734:	3c01      	subs	r4, #1
+20006736:	460b      	mov	r3, r1
+20006738:	2149      	movs	r1, #73	@ 0x49
+2000673a:	4602      	mov	r2, r0
+2000673c:	9602      	str	r6, [sp, #8]
+2000673e:	4810      	ldr	r0, [pc, #64]	@ (0x20006780)
+20006740:	9401      	str	r4, [sp, #4]
+20006742:	9100      	str	r1, [sp, #0]
+20006744:	f004 fdb2 	bl	0x2000b2ac
+20006748:	b004      	add	sp, #16
+2000674a:	bd70      	pop	{r4, r5, r6, pc}
+2000674c:	f44f 707a 	mov.w	r0, #1000	@ 0x3e8
+20006750:	f002 f864 	bl	0x2000881c
+20006754:	2c05      	cmp	r4, #5
+20006756:	d1e1      	bne.n	0x2000671c
+20006758:	f7fb f80a 	bl	0x20001770
+2000675c:	460b      	mov	r3, r1
+2000675e:	2145      	movs	r1, #69	@ 0x45
+20006760:	4602      	mov	r2, r0
+20006762:	9401      	str	r4, [sp, #4]
+20006764:	4807      	ldr	r0, [pc, #28]	@ (0x20006784)
+20006766:	9100      	str	r1, [sp, #0]
+20006768:	f004 fda0 	bl	0x2000b2ac
+2000676c:	e7ec      	b.n	0x20006748
+2000676e:	bf00      	nop
+20006770:	dc3c      	bgt.n	0x200067ec
+20006772:	2001      	movs	r0, #1
+20006774:	0100      	lsls	r0, r0, #4
+20006776:	1763      	asrs	r3, r4, #29
+20006778:	e2dd      	b.n	0x20006d36
+2000677a:	2001      	movs	r0, #1
+2000677c:	decc      	udf	#204	@ 0xcc
+2000677e:	2001      	movs	r0, #1
+20006780:	f77e 2000 			@ <UNDEFINED> instruction: 0xf77e2000
+20006784:	f7cd 2000 			@ <UNDEFINED> instruction: 0xf7cd2000

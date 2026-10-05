@@ -1,0 +1,13 @@
+{
+  "version": "v2.0.8",
+  "versionCode": 2008,
+  "zip": "xiaomi17_charge_thermal_v2.0.8.zip",
+  "bytes": 32199,
+  "sha256": "bdeb31a8eead4749cf45636480accd17ab0ea35c6ff5d8f68a9119b5e0fd7cac",
+  "files": 12,
+  "changed_from_installed_candidate": [
+    "module.prop"
+  ],
+  "authorization": "user requested release and continued execution",
+  "remaining_validation": "docs/safety-audit.md"
+}

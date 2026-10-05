@@ -1,5 +1,38 @@
 # 控制方关系图（谁管什么、怎么互相影响）
 
+## 当前结论速览
+
+核对基线：2026-10-05当前候选、已归档内核源码与PDP分析。模块验收见[safety-audit.md](safety-audit.md)，固件细节见[lmh-mechanism.md](lmh-mechanism.md)。
+
+### CPU与GPU
+
+| 层次 | 观测/控制 | 判读 |
+|---|---|---|
+| 模块CPU曲线 | cpu_nolimit_temp与cpu-cluster0/1 state | 替代原厂SS路径后自施上限，其他客户仍可更严 |
+| 最终CPU策略 | scaling_max_freq | 多条FREQ_QOS_MAX等约束的聚合结果，不给出唯一来源 |
+| 固件上报 | lmh_stats/dcvsh_freq_limit | 最近收到的SCMI性能域上限；通知不含选中限制器原因 |
+| 固件PLM | R=上报、T=直接目标 | 来源3/6同时影响两者；20直接进入R；详见固件专题 |
+| GPU | type=gpu与type=kgsl、max_gpuclk | 模块持有其中一路；场景/其他约束可能改变最终上限 |
+| 频率读回 | 协议读回与硬件计数器 | PDP普通LEVEL_GET使用共享值钳位；需确认实际读回通道 |
+
+`scaling_max_freq`与LMH上报相等只能说明观测值吻合；数值、时间窗、其他客户请求和事件追踪需一并分析。热、电流等触发原因不是从相等关系直接推出。
+
+### 充电与保护
+
+`curr_max`常规选举取最小值，force_active=1时强制客户端覆盖该台账；模块读取adapter作钳位。WTR撤销相关热投票和force覆盖是不同动作：
+
+| 模式 | WTR | force_active |
+|---|---:|---:|
+| original | 0 | 0 |
+| bypass | 1 | 0 |
+| limit | 0 | 1（force_val已写/读回） |
+
+关闭、缺失读数、施加失败时尝试恢复original；恢复失败显示error。电池跳闸撤CPU/GPU和充电，CP die跳闸恢复充电；re-arm按来源判定。控制分支解耦不等于芯片间没有热耦合。
+
+场景经sconfig选表；Scene等其他工具也可能提交CPU上限。判断谁在控制，优先证据是调用/请求与状态变化，频率数值匹配作为辅助。
+
+## 研究过程与历史证据
+
 > 目的：把 CPU 频率与充电电流这两条链上的**所有控制方**列清，便于判断"某个数值是谁写的"。
 > 全部基于本机实测（2026-10-05）。
 

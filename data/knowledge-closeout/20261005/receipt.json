@@ -1,0 +1,118 @@
+{
+  "date": "2026-10-05",
+  "timezone": "Asia/Shanghai",
+  "scope": "Xiaomi 17 thermal project knowledge and governance closeout",
+  "facts": {
+    "code": {
+      "status": "verified-current",
+      "evidence": [
+        "deployment.json",
+        "safety-tests.txt",
+        "webui-tests.txt",
+        "window-tests.txt",
+        "plm-tests.txt"
+      ],
+      "note": "module/v2 content preserved; documentation guard expanded"
+    },
+    "runtime": {
+      "status": "verified-current",
+      "evidence": [
+        "deployment.json",
+        "state.snapshot.txt",
+        "config.snapshot.conf"
+      ],
+      "note": "installed candidate; daemon running; no change to runtime configuration"
+    },
+    "docs": {
+      "status": "changed-and-verified",
+      "authority": [
+        "README.md",
+        "docs/safety-audit.md",
+        "docs/lmh-mechanism.md"
+      ],
+      "evidence": [
+        "document-review.json",
+        "repo-checks.txt"
+      ]
+    },
+    "rules": {
+      "status": "changed-and-verified",
+      "authority": "AGENTS.md",
+      "note": "parent scope checked; no other rule files discovered; module-safe tests and hash identity made explicit"
+    },
+    "memory": {
+      "status": "changed-and-verified",
+      "control": "Eta memory_write then memory_get",
+      "revision": "94b0b8625210a880a6d3ffb039311cf96ca39e5846c0ba54d66e98c0368784a5",
+      "bytes_before": 49581,
+      "bytes_after": 5688,
+      "note": "stable preferences, current candidate identity, authoritative document pointers; device facts retained"
+    },
+    "workspace": {
+      "status": "pending",
+      "evidence": [
+        "git-release.json",
+        "cleanup-preview.json",
+        "cleanup-authorization.json",
+        "cleanup-result.json",
+        "post-cleanup-checks.json"
+      ],
+      "note": "Approved intermediate-file cleanup completed; raw inputs, working tree and uncommitted changes preserved. Integration remains pending."
+    }
+  },
+  "publication": {
+    "status": "out-of-scope",
+    "observed_release": "v2.0.7",
+    "candidate": "10bec37e",
+    "note": "read-only remote metadata checked; no commit, push, tag or release action"
+  },
+  "operational_tests": {
+    "status": "out-of-scope",
+    "note": "this closeout runs offline checks; prior live test evidence retained"
+  },
+  "pending": [
+    "WebUI save workflow",
+    "fuse/re-arm live coverage",
+    "votable loss during operation",
+    "exit while forced charging",
+    "sensor failure degradation, hysteresis, configuration and lock concurrency",
+    "runtime LLM cause and physical clock evidence",
+    "review and integration of local changes"
+  ],
+  "checks": {
+    "repo_groups": 9,
+    "safety": 19,
+    "webui_groups": 3,
+    "window_replay": 21,
+    "plm_replay": 140
+  },
+  "cleanup": {
+    "status": "changed-and-verified",
+    "approved_scope": "15 listed temporary files",
+    "authorization": "cleanup-authorization.json",
+    "result": "cleanup-result.json",
+    "deleted_count": 15,
+    "total_file_bytes": 2321198,
+    "postchecks": "post-cleanup-checks.json"
+  },
+  "credential_scan": "bounded known-format scan: 0 flagged paths; not comprehensive certification",
+  "postflight": {
+    "checked_at": "2026-10-06T00:00:51+08:00",
+    "preexisting_files_deleted": [],
+    "module_source_unchanged": true,
+    "installed_files_unchanged": true,
+    "user_config_unchanged": true,
+    "HEAD_unchanged": true,
+    "updated_existing_docs": 23,
+    "docs_guard": "scripts/check_docs.py with positive/negative fixtures",
+    "artifact_cleanup_authorized": false,
+    "stage": "knowledge-closeout before cleanup authorization"
+  },
+  "cleanup_postflight": {
+    "checked_at": "2026-10-06T00:10:20+08:00",
+    "protected_files_unchanged": true,
+    "preexisting_project_files_deleted": 0,
+    "HEAD_unchanged": true,
+    "checks_passed": true
+  }
+}

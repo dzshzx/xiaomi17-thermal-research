@@ -1,0 +1,150 @@
+EVIDENCE=/data/local/tmp/thermal_work/audit-fix/charge-test.ZyiDPm
+SAMPLE phase=baseline time=1791205608 batt=446 tdie=715 usb=1 current=-8452000 WTR=1 active=0 value=0
+curr_max: effective=jeita type=Min v=10170
+mode=ARMED
+rt_active=1
+nolimit=51000
+gpu_active=1
+ch_mode=bypass
+OK 充电曲线=0:5000 480:0
+OK 充电温控已开启
+SAMPLE phase=limit time=1791205618 batt=448 tdie=625 usb=1 current=-3513000 WTR=0 active=1 value=5000
+curr_max: effective=DEBUG_FORCE_CLIENT type=Min v=5000
+mode=ARMED
+rt_active=1
+nolimit=51000
+gpu_active=1
+ch_mode=limit:5000
+SAMPLE phase=limit time=1791205621 batt=448 tdie=625 usb=1 current=-3012000 WTR=0 active=1 value=5000
+curr_max: effective=DEBUG_FORCE_CLIENT type=Min v=5000
+mode=ARMED
+rt_active=1
+nolimit=51000
+gpu_active=1
+ch_mode=limit:5000
+SAMPLE phase=limit time=1791205624 batt=448 tdie=610 usb=1 current=-2880000 WTR=0 active=1 value=5000
+curr_max: effective=DEBUG_FORCE_CLIENT type=Min v=5000
+mode=ARMED
+rt_active=1
+nolimit=51000
+gpu_active=1
+ch_mode=limit:5000
+SAMPLE phase=limit time=1791205627 batt=448 tdie=595 usb=1 current=-3112000 WTR=0 active=1 value=5000
+curr_max: effective=DEBUG_FORCE_CLIENT type=Min v=5000
+mode=ARMED
+rt_active=1
+nolimit=51000
+gpu_active=1
+ch_mode=limit:5000
+OK 充电温控已关闭
+SAMPLE phase=disabled time=1791205636 batt=448 tdie=545 usb=1 current=-299000 WTR=0 active=0 value=5000
+curr_max: effective=thermal type=Min v=300
+mode=ARMED
+rt_active=1
+nolimit=51000
+gpu_active=1
+ch_mode=original
+SAMPLE phase=disabled time=1791205639 batt=448 tdie=545 usb=1 current=-303000 WTR=0 active=0 value=5000
+curr_max: effective=thermal type=Min v=300
+mode=ARMED
+rt_active=1
+nolimit=51000
+gpu_active=1
+ch_mode=original
+SAMPLE phase=disabled time=1791205642 batt=448 tdie=545 usb=1 current=-293000 WTR=0 active=0 value=5000
+curr_max: effective=thermal type=Min v=300
+mode=ARMED
+rt_active=1
+nolimit=51000
+gpu_active=1
+ch_mode=original
+SAMPLE phase=disabled time=1791205645 batt=448 tdie=545 usb=1 current=-306000 WTR=0 active=0 value=5000
+curr_max: effective=thermal type=Min v=300
+mode=ARMED
+rt_active=1
+nolimit=51000
+gpu_active=1
+ch_mode=original
+SAMPLE phase=disabled time=1791205648 batt=448 tdie=545 usb=1 current=-303000 WTR=0 active=0 value=5000
+curr_max: effective=thermal type=Min v=300
+mode=ARMED
+rt_active=1
+nolimit=51000
+gpu_active=1
+ch_mode=original
+SAMPLE phase=disabled time=1791205651 batt=448 tdie=545 usb=1 current=-499000 WTR=0 active=0 value=5000
+curr_max: effective=thermal type=Min v=300
+mode=ARMED
+rt_active=1
+nolimit=51000
+gpu_active=1
+ch_mode=original
+SAMPLE phase=disabled time=1791205655 batt=448 tdie=545 usb=1 current=-500000 WTR=0 active=0 value=5000
+curr_max: effective=thermal type=Min v=500
+mode=ARMED
+rt_active=1
+nolimit=51000
+gpu_active=1
+ch_mode=original
+SAMPLE phase=disabled time=1791205658 batt=448 tdie=545 usb=1 current=-506000 WTR=0 active=0 value=5000
+curr_max: effective=thermal type=Min v=500
+mode=ARMED
+rt_active=1
+nolimit=51000
+gpu_active=1
+ch_mode=original
+SAMPLE phase=disabled time=1791205661 batt=448 tdie=545 usb=1 current=-501000 WTR=0 active=0 value=5000
+curr_max: effective=thermal type=Min v=500
+mode=ARMED
+rt_active=1
+nolimit=51000
+gpu_active=1
+ch_mode=original
+SAMPLE phase=disabled time=1791205664 batt=448 tdie=545 usb=1 current=-509000 WTR=0 active=0 value=5000
+curr_max: effective=thermal type=Min v=500
+mode=ARMED
+rt_active=1
+nolimit=51000
+gpu_active=1
+ch_mode=original
+SAMPLE phase=disabled time=1791205667 batt=448 tdie=545 usb=1 current=-506000 WTR=0 active=0 value=5000
+curr_max: effective=thermal type=Min v=500
+mode=ARMED
+rt_active=1
+nolimit=51000
+gpu_active=1
+ch_mode=original
+SAMPLE phase=disabled time=1791205670 batt=448 tdie=545 usb=1 current=-502000 WTR=0 active=0 value=5000
+curr_max: effective=thermal type=Min v=500
+mode=ARMED
+rt_active=1
+nolimit=51000
+gpu_active=1
+ch_mode=original
+SAMPLE phase=disabled time=1791205673 batt=448 tdie=545 usb=1 current=-506000 WTR=0 active=0 value=5000
+curr_max: effective=thermal type=Min v=500
+mode=ARMED
+rt_active=1
+nolimit=51000
+gpu_active=1
+ch_mode=original
+SAMPLE phase=disabled time=1791205676 batt=448 tdie=545 usb=1 current=-502000 WTR=0 active=0 value=5000
+curr_max: effective=thermal type=Min v=500
+mode=ARMED
+rt_active=1
+nolimit=51000
+gpu_active=1
+ch_mode=original
+OK 充电曲线=500:18400 550:0
+OK CHARGE_ENABLE=1
+RESTORED_CONFIG
+SAMPLE phase=restored time=1791205689 batt=450 tdie=535 usb=1 current=-3059000 WTR=1 active=0 value=5000
+curr_max: effective=jeita type=Min v=17600
+mode=ARMED
+rt_active=1
+nolimit=51000
+gpu_active=1
+ch_mode=bypass
+CONFIG_EXACT_MATCH=YES
+NODE_ASSERTION_FAILURES=0
+TEST_COMPLETE

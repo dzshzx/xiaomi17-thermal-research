@@ -1,0 +1,43 @@
+
+/workspace/mounts/data/local/tmp/thermal_work/lmh-mechanism/firmware/pdp-code1.bin:     file format binary
+
+
+Disassembly of section .data:
+
+81327b20 <.data+0x7b20>:
+81327b20:	4b12      	ldr	r3, [pc, #72]	@ (0x81327b6c)
+81327b22:	220c      	movs	r2, #12
+81327b24:	fb02 3000 	mla	r0, r2, r0, r3
+81327b28:	6843      	ldr	r3, [r0, #4]
+81327b2a:	b530      	push	{r4, r5, lr}
+81327b2c:	685a      	ldr	r2, [r3, #4]
+81327b2e:	6884      	ldr	r4, [r0, #8]
+81327b30:	2000      	movs	r0, #0
+81327b32:	3a01      	subs	r2, #1
+81327b34:	1a13      	subs	r3, r2, r0
+81327b36:	2b01      	cmp	r3, #1
+81327b38:	dc0d      	bgt.n	0x81327b56
+81327b3a:	0103      	lsls	r3, r0, #4
+81327b3c:	eb04 1000 	add.w	r0, r4, r0, lsl #4
+81327b40:	58e3      	ldr	r3, [r4, r3]
+81327b42:	428b      	cmp	r3, r1
+81327b44:	d006      	beq.n	0x81327b54
+81327b46:	0113      	lsls	r3, r2, #4
+81327b48:	eb04 1002 	add.w	r0, r4, r2, lsl #4
+81327b4c:	58e3      	ldr	r3, [r4, r3]
+81327b4e:	428b      	cmp	r3, r1
+81327b50:	bf18      	it	ne
+81327b52:	2000      	movne	r0, #0
+81327b54:	bd30      	pop	{r4, r5, pc}
+81327b56:	1883      	adds	r3, r0, r2
+81327b58:	eb03 73d3 	add.w	r3, r3, r3, lsr #31
+81327b5c:	105b      	asrs	r3, r3, #1
+81327b5e:	011d      	lsls	r5, r3, #4
+81327b60:	5965      	ldr	r5, [r4, r5]
+81327b62:	428d      	cmp	r5, r1
+81327b64:	bf34      	ite	cc
+81327b66:	1c58      	addcc	r0, r3, #1
+81327b68:	461a      	movcs	r2, r3
+81327b6a:	e7e3      	b.n	0x81327b34
+81327b6c:	dbd0      	blt.n	0x81327b10
+81327b6e:	8132      	strh	r2, [r6, #8]

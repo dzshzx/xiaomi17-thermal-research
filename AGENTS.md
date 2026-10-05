@@ -1,61 +1,46 @@
 # AGENTS.md
 
-面向在此仓库工作的 AI 会话。目标：让下一次会话从**一个现役答案**开始，而不是重新摸索。
+## 项目与权威入口
 
-## 这是什么
+Xiaomi 17（pudding）的温控研究与KernelSU模块。先读README，再按docs/README.md定位主题。
+当前模块行为/验收以docs/module-v2.md、docs/safety-audit.md为准；LMH研究以docs/lmh-mechanism.md为准。
+带“当前结论速览”的研究文档先读速览，再按需要读证据章节；原始实验和历史推理保留，现役摘要就地更新。
 
-Xiaomi 17（pudding）的温控研究：充电温控 + 日常 CPU/GPU 降频的机制分析、受控实验，
-以及一个可回滚的 KernelSU 模块。
+## 环境与目录
 
-## 怎么开始
+- Debian仓库：`/workspace/repos/xiaomi17-thermal-research`；Android运行目录：`/data/adb/modules/xiaomi17_charge_thermal`。
+- 配置：`/data/adb/xiaomi_charge_thermal/config.conf`；守护约2秒一轮。
+- 先列`/workspace/mounts/`确认共享，再使用`/workspace/mounts/data/...`访问设备文件；Android不直接识别`/workspace`。
+- 长脚本先用文件工具写入已确认的共享路径，再在对应环境执行。
+- `module/v2/`是当前源码；`module/`顶层是v1.0历史；构建ZIP留在已忽略的`module/release/`。
+- scripts/README.md登记工具及其副作用；data/README.md登记证据主题。原始固件副本留设备工作区，仓库存摘要、哈希与复现工具。
 
-1. 读 `README.md` 取结论摘要；读 `docs/README.md` 取文档索引与状态标注。
-2. 多层文档（顶部有「当前结论速览」的）**只看速览**——那是唯一权威；正文是推理留档，可能含已被取代的结论。
-3. 改模块前读 `docs/module-v2.md`；发布前读 `docs/release-flow.md`。
+## 执行与发布边界
 
-## 环境与路径
+- 先做隔离验证，提供候选ZIP由用户刷入；以文件哈希区分候选和同版本号正式包。
+- 真实WebUI改动需用户在模块页面验收；显示通过不自动等于保存链路通过。
+- 用户确认后才升版本、commit/push、打tag、发Release；知识整理只同步文档/规则/获准记忆。
+- 工作区已有未提交模块和研究改动，按本次diff归属处理，保留复核现场；清场需完整汇报后的明确确认。
+- 研究LMH使用只读证据或离线回放；硬件参数、负载、固件日志与trace观测分别说明和授权。
+- 项目文档、脚本、提交信息使用文字，不使用emoji。
 
-- 模块（设备）：`/data/adb/modules/xiaomi17_charge_thermal`；
-  配置 `/data/adb/xiaomi_charge_thermal/config.conf`（守护 2s 热重载）。
-- 仓库副本在 **Debian 环境** `/workspace/repos/xiaomi17-thermal-research`。
-- 设备文件经 **Debian 侧** `/workspace/mounts/data/...` 互见；Android 侧看不到 `/workspace`，
-  Debian 侧看不到 `/data/adb`——**用错环境会得到 "No such file"**。
-- 长命令（多行脚本、大段 heredoc）**先 `write_file` 落盘再执行**：直接塞进 `terminal` 会因
-  `command 过长` 被拒。
+## 实现与测试不变量
 
-## 目录约定
+- cdev按type发现，传感器按type发现，votable使用`/dev/*/*/business-votable/curr_max`动态发现。
+- CPU频率为kHz，GPU频率为Hz；thermal_zone/temp为m°C，电池temp和CP tdie为0.1°C。
+- 标定表以freq_table.conf与gpu_freq_table.conf为源；共享节点释放后可被其他控制方改写。
+- `state.txt`一行一键；观察限流须检查force_active/force_val/effective，不能只信日志。
+- 测试调用ctl.sh/run.sh显式设置XTC_DATA。test_module.sh会停真机守护并写sysfs，不能当作普通离线测试。
+- 格式变化同步检查写入、校验、解析和WebUI；采样记录时间窗，区分请求值、最终策略和实测值。
+- 修改当下状态摘要时同步README、专题索引和获准记忆，避免同一状态多处独立维护。
 
-- `module/v2/` 是**当前**模块；`module/` 顶层是 v1.0.0 历史源码，不要基于它改。
-- 构建产物**不入库**（`module/release/` 已 gitignore）；分发以 GitHub Releases 为唯一来源。
+## 交付前检查
 
-## 硬性约定
-
-- **不要急于升版本号**：改动先在设备上落地验证 → 经用户确认 → 才升 `version`/`versionCode` 并发版。
-  多个小改动攒成一次发版。
-- **WebUI 无法在普通浏览器端到端测试**（依赖 KernelSU 注入的桥接对象）：
-  `scripts/webui_mock_test.py` 做离线验证，但**真机验收不可省略**。
-- 结论若被取代，**追加更正段**而不删原文，同时更新顶部速览。
-- 写 `state.txt` 类状态文件时**每行只放一个 `key=value`**。
-- **项目内不使用 emoji**：文档、脚本、提交信息统一用文字表达。`scripts/check.sh` 会拦。
-
-## 提交前跑检查
-
-```
-scripts/check.sh
+```sh
+bash scripts/check.sh
+python3 scripts/test_safety.py
+node scripts/test_webui_units.js
 ```
 
-覆盖：写死设备节点路径、shell 语法、`state.txt` 一行多键、文档断链、孤儿文档、
-产物入库、CI 同步。CI 也会跑。**先跑再提交**。
-
-## 重启后必须动态解析（写死会静默失效）
-
-| 项目 | 解析方式 |
-|---|---|
-| 冷却设备编号 | 按 `type` = `cpu-cluster0` / `cpu-cluster1` |
-| 温度传感器 | 按 `type` 名称（如 `quiet_therm`） |
-| 充电投票台账 | glob `/dev/*/*/business-votable/curr_max` |
-
-## 当前状态
-
-见 `README.md` 的「模块能力」表与 `CHANGELOG.md` 最新章节。
-待办：低 SOC 复测 `force_val` 停充语义；GPU 放宽（阶段 2）；曲线跨档迟滞。
+固件回放须匹配记录的镜像SHA-256，分别运行pdp_window_trace.py与pdp_plm_trace.py。
+候选验收、开放问题以docs/safety-audit.md为唯一清单；正式发布步骤见docs/release-flow.md。

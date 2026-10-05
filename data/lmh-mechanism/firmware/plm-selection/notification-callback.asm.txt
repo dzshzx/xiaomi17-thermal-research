@@ -1,0 +1,43 @@
+
+pdp-code0.bin:     file format binary
+
+
+Disassembly of section .data:
+
+200066a4 <.data+0x66a4>:
+200066a4:	4b10      	ldr	r3, [pc, #64]	@ (0x200066e8)
+200066a6:	b2d1      	uxtb	r1, r2
+200066a8:	b570      	push	{r4, r5, r6, lr}
+200066aa:	781d      	ldrb	r5, [r3, #0]
+200066ac:	4614      	mov	r4, r2
+200066ae:	4628      	mov	r0, r5
+200066b0:	f005 fb7e 	bl	0x2000bdb0
+200066b4:	4606      	mov	r6, r0
+200066b6:	f7fd f873 	bl	0x200037a0
+200066ba:	2803      	cmp	r0, #3
+200066bc:	d111      	bne.n	0x200066e2
+200066be:	4b0b      	ldr	r3, [pc, #44]	@ (0x200066ec)
+200066c0:	781b      	ldrb	r3, [r3, #0]
+200066c2:	b123      	cbz	r3, 0x200066ce
+200066c4:	4b0a      	ldr	r3, [pc, #40]	@ (0x200066f0)
+200066c6:	f06f 000f 	mvn.w	r0, #15
+200066ca:	601c      	str	r4, [r3, #0]
+200066cc:	bd70      	pop	{r4, r5, r6, pc}
+200066ce:	3506      	adds	r5, #6
+200066d0:	4b08      	ldr	r3, [pc, #32]	@ (0x200066f4)
+200066d2:	4620      	mov	r0, r4
+200066d4:	2101      	movs	r1, #1
+200066d6:	f843 6035 	str.w	r6, [r3, r5, lsl #3]
+200066da:	e8bd 4070 	ldmia.w	sp!, {r4, r5, r6, lr}
+200066de:	f7ff beb9 	b.w	0x20006454
+200066e2:	2000      	movs	r0, #0
+200066e4:	e7f2      	b.n	0x200066cc
+200066e6:	bf00      	nop
+200066e8:	dc3c      	bgt.n	0x20006764
+200066ea:	2001      	movs	r0, #1
+200066ec:	e2dd      	b.n	0x20006caa
+200066ee:	2001      	movs	r0, #1
+200066f0:	decc      	udf	#204	@ 0xcc
+200066f2:	2001      	movs	r0, #1
+200066f4:	0100      	lsls	r0, r0, #4
+200066f6:	1763      	asrs	r3, r4, #29

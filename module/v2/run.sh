@@ -147,6 +147,7 @@ load_conf() {
   RUNTIME_CURVE="420:3187200/4262400 460:2745600/3859200 500:2227200/3129600 540:1900800/2880000"
   RUNTIME_WITHDRAW=570
   BOOST_ENABLE=1
+  GPU_ENABLE=0; GPU_CURVE=""; GPU_WITHDRAW=0
   CHARGE_ENABLE=1; CHARGE_CLAMP=1; CHARGE_CURVE="400:8000 450:5000 480:0"
   FUSE_TEMP=480; TDIE_FUSE=850; TDIE_REARM=750
   REARM_ENABLE=1; REARM_TEMP=430; REARM_HOLD=120; REASSERT=1
@@ -237,7 +238,7 @@ discover() {
     [ -n "$x" ] || RV=1
   done
   [ -n "$CD_L0" ] || RV=1
-  # votable 缺失不算致命（充电侧会退化为放行），但要记录下来便于排查
+  # votable 缺失时充电侧交还原厂；主循环重试发现。
   log "discover: pa1=$Z_PA1 ct=$Z_CT pa2=$Z_PA2 qt=$Z_QT wt=$Z_WT bt=$Z_BT cu=$Z_CU l0=$CD_L0 l1=$CD_L1 gpu=${CD_GPU:-MISSING} vote=${VOTE:-MISSING} missing=$RV"
   return $RV
 }
@@ -343,22 +344,31 @@ runtime_release() { # 撤销运行曲线，交还原厂
 }
 
 charge_bypass() {   # 放行：撤销全部热控投票 + 清 force
-  [ -e "$VOTE/force_active" ] && echo 0 > "$VOTE/force_active" 2>/dev/null
+  if [ -e "$VOTE/force_active" ]; then
+    echo 0 > "$VOTE/force_active" 2>/dev/null || return 1
+  fi
   echo 1 > "$WTR" 2>/dev/null
 }
-charge_limit() {    # $1=目标 mA：force 覆盖选举 + 保持投票撤销
-  # VOTE 缺失时不能静默失败——否则充电侧会退化成"纯放行"而日志看起来正常
-  if [ -z "$VOTE" ] || [ ! -e "$VOTE/force_val" ]; then
-    [ "$VOTE_WARNED" != 1 ] && { log "charge: votable 不可用，限流无法施加（已退化为放行）"; VOTE_WARNED=1; }
+charge_limit() {    # $1=目标 mA；任何写失败都交还原厂，由调用方记录失败模式
+  if [ -z "$VOTE" ] || [ ! -e "$VOTE/force_val" ] || [ ! -e "$VOTE/force_active" ]; then
+    [ "$VOTE_WARNED" != 1 ] && { log "charge: votable 不可用，恢复原厂"; VOTE_WARNED=1; }
     return 1
   fi
-  echo "$1" > "$VOTE/force_val" 2>/dev/null
-  echo 1 > "$VOTE/force_active" 2>/dev/null
-  echo 0 > "$WTR" 2>/dev/null
+  echo 0 > "$WTR" 2>/dev/null || return 1
+  echo "$1" > "$VOTE/force_val" 2>/dev/null || return 1
+  echo 1 > "$VOTE/force_active" 2>/dev/null || return 1
+  [ "$(cat "$VOTE/force_active" 2>/dev/null)" = 1 ] || return 1
+  [ "$(cat "$VOTE/force_val" 2>/dev/null)" = "$1" ] || return 1
+  VOTE_WARNED=0
+  return 0
 }
-charge_original() { # 回原厂
-  [ -e "$VOTE/force_active" ] && echo 0 > "$VOTE/force_active" 2>/dev/null
-  echo 0 > "$WTR" 2>/dev/null
+charge_original() { # 回原厂；两项均尝试，不能因前一项失败漏掉另一项
+  _restore_rc=0
+  if [ -e "$VOTE/force_active" ]; then
+    echo 0 > "$VOTE/force_active" 2>/dev/null || _restore_rc=1
+  fi
+  echo 0 > "$WTR" 2>/dev/null || _restore_rc=1
+  return "$_restore_rc"
 }
 adapter_vote() {
   v=$(sed -n 's/^curr_max: adapter:.*v=\([0-9]*\).*/\1/p' "$VOTE/status" 2>/dev/null | head -1)
@@ -391,17 +401,17 @@ cleanup() {
   [ -n "$CD_L1" ] && echo 0 > "$CD_L1/cur_state" 2>/dev/null
   [ -n "$CD_GPU" ] && echo 0 > "$CD_GPU/cur_state" 2>/dev/null
   [ -e "$NLIMIT" ] && echo 0 > "$NLIMIT" 2>/dev/null
-  [ -e "$VOTE/force_active" ] && echo 0 > "$VOTE/force_active" 2>/dev/null
+  charge_original
   # 退出时还原 boost，不留残留
   [ -e "$BOOSTF" ] && echo 1 > "$BOOSTF" 2>/dev/null
   return 0
 }
-trap 'cleanup; rm -rf "$LOCK" 2>/dev/null; echo "[run] exit: restored" >> "$LOG" 2>/dev/null; exit 0' EXIT TERM INT HUP
+trap 'cleanup; rm -rf "$LOCK" 2>/dev/null; echo "[run] exit: restore attempted" >> "$LOG" 2>/dev/null; exit 0' EXIT TERM INT HUP
 
 CONF_MT=$(stat -c %Y "$CONF" 2>/dev/null || echo 0)
 state=IDLE
-hold=0; last_reassert=0; miss=0
-RT_ACTIVE=0; RT_DESC="off"; CH_MODE=bypass; TRIP_REASON=""; TRIP_SRC=""; BOOST_ACTIVE=0; BOOST_WARN=""; VOTE_WARNED=0
+hold=0; miss=0
+RT_ACTIVE=0; RT_DESC="off"; CH_MODE=original; TRIP_REASON=""; TRIP_SRC=""; BOOST_ACTIVE=0; BOOST_WARN=""; VOTE_WARNED=0
 GPU_ACTIVE=0; GPU_DESC="off"; GPU_LAST=""
 
 while :; do
@@ -526,17 +536,17 @@ while :; do
   # ---- ②b GPU 上限曲线（独立项，默认关闭；与 CPU 曲线互不影响）----
   # GPU 上限 = 冷却设备 type=gpu（内核 qti_devfreq_cdev）与 type=kgsl（专有）取较严者，
   # state 就是频率档位序号（0=满频）。原厂会按体感与场景反复改写，所以每轮都要重写。
-  if [ "$ENABLE" = 1 ] && [ "$GPU_ENABLE" = 1 ] && [ "$state" = ARMED ] && [ -n "$CD_GPU" ]; then
+  if [ "$ENABLE" = 1 ] && [ "$GPU_ENABLE" = 1 ] && [ "$RT_ALLOW" = 1 ] && [ -n "$CD_GPU" ]; then
     if [ "$GPU_WITHDRAW" -gt 0 ] && [ "$BODY" -ge "$GPU_WITHDRAW" ]; then
       [ "$GPU_DESC" != "withdrawn" ] && {
         echo 0 > "$CD_GPU/cur_state" 2>/dev/null
         GPU_DESC="withdrawn"; log "gpu: withdrawn (body=$BODY >= $GPU_WITHDRAW)"
       }
       GPU_ACTIVE=0
-    elif curve_lookup_rt "$BODY" "$GPU_CURVE"; then
-      gs=$(state_of_freq "$CURVE_V0" "$CDEV_G0")
+    elif curve_lookup "$BODY" "$GPU_CURVE"; then
+      if [ "$CURVE_VAL" = 0 ]; then gs=0; else gs=$(state_of_freq "$CURVE_VAL" "$CDEV_G0"); fi
       echo "$gs" > "$CD_GPU/cur_state" 2>/dev/null
-      GPU_ACTIVE=1; GPU_DESC="cap ${CURVE_V0}(s$gs)"
+      GPU_ACTIVE=1; GPU_DESC="cap ${CURVE_VAL}(s$gs)"
     else
       echo 0 > "$CD_GPU/cur_state" 2>/dev/null
       GPU_ACTIVE=1; GPU_DESC="nolimit"
@@ -552,31 +562,34 @@ while :; do
   fi
 
   # ---- ③ 充电侧曲线 ----
-  if [ "$ENABLE" = 1 ] && [ "$CHARGE_ENABLE" = 1 ] && [ "$state" = ARMED ]; then
-    if [ -n "$T" ]; then
-      if curve_lookup "$T" "$CHARGE_CURVE"; then
-        cval=$CURVE_VAL
-        if [ "$cval" = 0 ]; then
-          [ "$CH_MODE" != original ] && { charge_original; CH_MODE=original; log "charge: restore-original (batt=$T)"; }
-        else
-          lim=$cval
-          if [ "$CHARGE_CLAMP" = 1 ]; then
-            av=$(adapter_vote); [ "$av" -gt 0 ] && [ "$lim" -gt "$av" ] && lim=$av
-          fi
-          charge_limit "$lim"
-          if [ "$CH_MODE" != "limit:$lim" ]; then CH_MODE="limit:$lim"; log "charge: limit ${lim}mA (batt=$T raw=$cval)"; fi
+  # 台账可能晚挂载或失效；未就绪不允许保持强制限流/放行状态。
+  if [ -z "$VOTE" ] || [ ! -r "$VOTE/status" ] || [ ! -e "$VOTE/force_active" ]; then
+    VOTE=$(find_vote)
+  fi
+  CH_NEXT=original
+  if [ "$ENABLE" = 1 ] && [ "$CHARGE_ENABLE" = 1 ] && [ "$state" = ARMED ] && [ -n "$T" ]; then
+    if curve_lookup "$T" "$CHARGE_CURVE"; then
+      cval=$CURVE_VAL
+      if [ "$cval" != 0 ]; then
+        lim=$cval
+        if [ "$CHARGE_CLAMP" = 1 ]; then
+          av=$(adapter_vote); [ "$av" -gt 0 ] && [ "$lim" -gt "$av" ] && lim=$av
         fi
-      else
-        [ "$CH_MODE" != bypass ] && { charge_bypass; CH_MODE=bypass; log "charge: bypass (batt=$T)"; }
+        if charge_limit "$lim"; then
+          CH_NEXT="limit:$lim"
+        else
+          log "charge: limit failed; restoring original"
+        fi
       fi
-    fi
-  else
-    if [ "$state" = TRIPPED ]; then
-      [ "$CH_MODE" != original ] && { charge_original; CH_MODE=original; }
-    elif [ "$CH_MODE" != bypass ]; then
-      charge_bypass; CH_MODE=bypass; log "charge: disabled"
+    elif [ -n "$VOTE" ] && [ -r "$VOTE/status" ]; then
+      if charge_bypass; then CH_NEXT=bypass; fi
     fi
   fi
+  if [ "$CH_NEXT" = original ]; then
+    if ! charge_original; then CH_NEXT=error; log "charge: restore failed"; fi
+  fi
+  if [ "$CH_MODE" != "$CH_NEXT" ]; then log "charge: $CH_NEXT (batt=$T)"; fi
+  CH_MODE=$CH_NEXT
 
   # ---- ④ 状态文件（供 WebUI 读取） ----
   {
@@ -617,21 +630,16 @@ while :; do
   # ---- ⑤ 状态机 ----
   if [ "$state" = IDLE ]; then
     if [ "$ENABLE" = 1 ]; then
-      charge_bypass; state=ARMED; TRIP_REASON=""
+      state=ARMED; TRIP_REASON=""
       log "armed"
     fi
   elif [ "$state" = ARMED ]; then
     if [ "$ENABLE" != 1 ]; then
       runtime_release; RT_ACTIVE=0; RT_DESC="off"
-      charge_original; state=IDLE; CH_MODE=original
+      state=IDLE
       [ "$BOOST_ACTIVE" = 1 ] && { boost_restore; BOOST_ACTIVE=0; }
       log "disabled"
-    elif [ "$REASSERT" = 1 ]; then
-      now=$(date +%s)
-      if [ $((now - last_reassert)) -ge 30 ]; then
-        [ "$(cat "$WTR" 2>/dev/null | tr -d ' \r\n')" != 1 ] && { echo 1 > "$WTR" 2>/dev/null; log "reassert wired_thermal_remove=1"; }
-        last_reassert=$now
-      fi
+      # 充电动作统一由上方曲线分支每轮校核；不得绕过模式重写 WTR。
     fi
   elif [ "$state" = TRIPPED ]; then
     # 只等【触发它】的那个条件回落：

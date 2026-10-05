@@ -1,0 +1,31 @@
+
+/workspace/mounts/data/local/tmp/thermal_work/lmh-mechanism/firmware/pdp-code0.bin:     file format binary
+
+
+Disassembly of section .data:
+
+20001ac0 <.data+0x1ac0>:
+20001ac0:	2020      	movs	r0, #32
+20001ac2:	f380 8811 	msr	BASEPRI, r0
+20001ac6:	4808      	ldr	r0, [pc, #32]	@ (0x20001ae8)
+20001ac8:	f44f 6104 	mov.w	r1, #2112	@ 0x840
+20001acc:	1840      	adds	r0, r0, r1
+20001ace:	f380 8809 	msr	PSP, r0
+20001ad2:	f3ef 8014 	mrs	r0, CONTROL
+20001ad6:	2102      	movs	r1, #2
+20001ad8:	4308      	orrs	r0, r1
+20001ada:	f380 8814 	msr	CONTROL, r0
+20001ade:	f3bf 8f6f 	isb	sy
+20001ae2:	f000 f8f5 	bl	0x20001cd0
+20001ae6:	0000      	movs	r0, r0
+20001ae8:	e300      	b.n	0x200020ec
+20001aea:	2001      	movs	r0, #1
+20001aec:	4b08      	ldr	r3, [pc, #32]	@ (0x20001b10)
+20001aee:	689b      	ldr	r3, [r3, #8]
+20001af0:	4283      	cmp	r3, r0
+20001af2:	d10b      	bne.n	0x20001b0c
+20001af4:	f3ef 8305 	mrs	r3, IPSR
+20001af8:	b143      	cbz	r3, 0x20001b0c
+20001afa:	4b06      	ldr	r3, [pc, #24]	@ (0x20001b14)
+20001afc:	685a      	ldr	r2, [r3, #4]
+20001afe:	f042  	orr.w	r2, r2, #268435456	@ 0x10000000

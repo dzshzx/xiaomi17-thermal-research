@@ -1,0 +1,47 @@
+
+data/lmh-mechanism/firmware/chain/code0.bin:     file format binary
+
+
+Disassembly of section .data:
+
+20002b20 <.data+0x2b20>:
+20002b20:	4b05      	ldr	r3, [pc, #20]	@ (0x20002b38)
+20002b22:	f642 0290 	movw	r2, #10384	@ 0x2890
+20002b26:	681b      	ldr	r3, [r3, #0]
+20002b28:	681b      	ldr	r3, [r3, #0]
+20002b2a:	58d3      	ldr	r3, [r2, r3]
+20002b2c:	b29a      	uxth	r2, r3
+20002b2e:	f3c3 4300 	ubfx	r3, r3, #16, #1
+20002b32:	6002      	str	r2, [r0, #0]
+20002b34:	700b      	strb	r3, [r1, #0]
+20002b36:	4770      	bx	lr
+20002b38:	db2c      	blt.n	0x20002b94
+20002b3a:	2001      	movs	r0, #1
+20002b3c:	b538      	push	{r3, r4, r5, lr}
+20002b3e:	4b0f      	ldr	r3, [pc, #60]	@ (0x20002b7c)
+20002b40:	4605      	mov	r5, r0
+20002b42:	681b      	ldr	r3, [r3, #0]
+20002b44:	681b      	ldr	r3, [r3, #0]
+20002b46:	f8d3 4b90 	ldr.w	r4, [r3, #2960]	@ 0xb90
+20002b4a:	f3c4 4000 	ubfx	r0, r4, #16, #1
+20002b4e:	f404 3280 	and.w	r2, r4, #65536	@ 0x10000
+20002b52:	7008      	strb	r0, [r1, #0]
+20002b54:	b16a      	cbz	r2, 0x20002b72
+20002b56:	2317      	movs	r3, #23
+20002b58:	b2a4      	uxth	r4, r4
+20002b5a:	435c      	muls	r4, r3
+20002b5c:	235a      	movs	r3, #90	@ 0x5a
+20002b5e:	fbb4 f4f3 	udiv	r4, r4, r3
+20002b62:	602c      	str	r4, [r5, #0]
+20002b64:	f005 fd3e 	bl	0x200085e4
+20002b68:	3801      	subs	r0, #1
+20002b6a:	4284      	cmp	r4, r0
+20002b6c:	d202      	bcs.n	0x20002b74
+20002b6e:	6828      	ldr	r0, [r5, #0]
+20002b70:	6028      	str	r0, [r5, #0]
+20002b72:	bd38      	pop	{r3, r4, r5, pc}
+20002b74:	f005 fd36 	bl	0x200085e4
+20002b78:	3801      	subs	r0, #1
+20002b7a:	e7f9      	b.n	0x20002b70
+20002b7c:	db2c      	blt.n	0x20002bd8
+20002b7e:	2001      	movs	r0, #1

@@ -1,0 +1,134 @@
+# 模块候选与验收台账
+
+## 当前结论速览
+
+核对日期：**2026-10-05**。用户已刷入修复候选，手机守护运行；当前运行文件与候选包、工作区module/v2对应一致。候选包含运行/充电回退、GPU门控和零档修复，已获用户授权作为v2.0.8发布，远端结果由data/releases/v2.0.8/记录。
+
+- 候选：`xiaomi17_charge_thermal_v2.0.7_audit-test_10bec37e.zip`，12文件、32199字节。
+- SHA-256：`10bec37eb03cf7d18f452c3b0935c5b1c338a486cf2af2ebc7825f8ef12c4a93`。
+- 版本标记：v2.0.7 / versionCode 2007；身份核验使用ZIP哈希与文件内容，而非版本字符串。
+- 逐文件核验见`data/knowledge-closeout/20261005/deployment.json`。包内12文件均与源码一致；安装目录中11个对应文件一致，customize.sh为安装阶段文件，其安装后缺失单列记录。
+- 默认保险丝为电池48°C、CP die85°C；本次用户配置快照为55°C/110°C。现场配置属于用户实验选择，不当作默认建议。
+- 正式Release与本地未集成状态见项目README；本页统一维护验收结论和开放项。
+
+## 验收矩阵
+
+| 项目 | 证据 | 结论与范围 |
+|---|---|---|
+| 隔离回归 | scripts/test_safety.py、test_webui_units.js；audit-fix/android-tests.txt | shell18场景+打包1项、WebUI3组；Android模拟节点18项通过 |
+| 用户刷包 | 运行文件/ZIP/源码逐字节比较 | 已安装，守护ARMED |
+| WebUI数字 | 用户确认GPU频率正确 | 显示通过；2026-10-06真实WebUI原值保存落盘/重载通过，完整编辑场景仍待补验 |
+| 充电限流与关闭 | data/charge-acceptance/results.txt | 5000mA请求4次命中；关闭后14样本跨40秒保持原厂，配置精确恢复 |
+| 总开关/GPU | data/charge-acceptance/switch-gpu-results.txt | 关闭跨39秒持续恢复；GPU 578MHz和零档分别6/6命中 |
+| TERM退出/重启 | data/charge-acceptance/exit-results.txt | 4次节点检查通过，锁释放并重启；覆盖未接电、force_active原本为0的场景 |
+| 用户负载观察 | data/charge-acceptance/load-20261005/ | 135样本，体感最高44.1°C；停载后上限恢复；未覆盖50/54°C曲线跨档 |
+| 台账晚挂载 | 启动日志先MISSING，随后bypass | 重试路径有实机证据；运行中失效故障处理pending |
+| 保险丝/re-arm | 隔离分支测试 | 真实触发、来源升级、恢复时序仍pending |
+
+2026-10-06用户授权发布v2.0.8；手机安装仍标记候选v2.0.7，升级由用户刷正式包。当前工程优先事项与LMH研究开放问题分别记录，不把助手建议当作已采纳的排期。
+
+## 工程开放项
+
+1. **验收补齐**：WebUI完整编辑/异常输入、真实保险丝/re-arm、运行中台账失效、强制限流中退出、长时间稳定性。
+2. **传感器故障策略**：合成温度有35°C兜底；全量失效时的降级、节点写失败读回与异常恢复需系统审查。
+3. **状态与并发**：曲线迟滞、配置并发写入、秒级mtime漏重载、陈旧锁并发接管。
+4. **参数合同**：CPU旧单值零档与独立withdraw的兼容；配置严格格式、阈值关系及字段范围的统一校验。
+5. **充电语义**：5000mA强制限流与实际电流响应已验证；force_val=0和全过程单位/边界标定仍开放。
+6. **可观测性建议**：可分别显示模块上限、最终策略上限和固件上报限值；尚未实现，也不把频率读回自动当硬件测量。
+7. **发布过程**：本地release.sh的失败重试、同版本覆盖与CI并发仍应按实际阶段检查；详见release-flow.md。
+
+## 修复范围与验证留档
+
+以下为2026-10-05各阶段记录，保留当时的实验范围；当前状态统一以以上矩阵为准。
+
+### 修复范围
+
+
+- 总开关、充电曲线关闭、无电池读数、限流失败：恢复原厂，不再退化为放行。
+- 充电动作每轮按模式执行，移除状态机中无条件 REASSERT 写 1；旧配置键继续解析但不再控制独立重写路径。
+- 启动 IDLE -> ARMED 只改状态，不提前调用 bypass。
+- 退出 cleanup 恢复 wired_thermal_remove=0，并清除 force。
+- 台账未就绪时每轮重新发现；限流写入失败或读回不符时不再显示 limit 成功。
+- CP die 跳闸保留 CPU/GPU 曲线；电池跳闸仍撤回两者。GPU 与 CPU 共用 RT_ALLOW 判定。
+- GPU 曲线使用单值解析器，零值档明确映射 state 0，不再跳过；不等于交还原厂，交还仍使用 GPU_WITHDRAW。
+- GPU 编辑器 Hz -> MHz 除以 1000000，修复普通档和自定义当前值的标签。
+- 构建包加入 gpu_freq_table.conf；配置重载时同时重置 GPU 默认值，避免删键后沿用旧值。
+
+## 首次隔离验证
+
+`python3 scripts/test_safety.py` 从真实 run.sh 提取函数和分支，在临时普通文件上执行。
+覆盖 18 个状态/失败场景，加上真实打包器的 GPU 表入包断言，共 19 项。
+修复前最初的 9 项中 7 项失败、2 项对照通过；修复后全部通过。
+通过 EXPORT_SHELL 可导出相同 shell 用例到 Android 执行；仍仅使用临时普通文件。
+
+```sh
+python3 scripts/test_safety.py
+EXPORT_SHELL=/指定的共享路径/xtc_safety_test.sh python3 scripts/test_safety.py
+# 在 Android 中执行导出的脚本，不读写实际温控节点
+sh /对应的设备路径/xtc_safety_test.sh
+```
+
+Android Shell 的 18 项用例通过；限流写失败用例故意将 force_val 建为目录，预期出现写失败诊断。
+`node scripts/test_webui_units.js` 另有 3 组检查：页面 JS 语法、GPU 1200MHz/578MHz 标签、充电状态含恢复失败的显示；已接入 CI。
+仓库 9 项守卫通过；CI 和模板均接入隔离测试。
+
+这些测试不证明内核设备写入一定生效，不代替硬件负载测试，也不证明 KernelSU 桥接端到端正常。
+没有执行会停止真实守护并写 sysfs 的 scripts/test_module.sh。
+
+## 首次隔离验证时的开放项
+
+研究中的低 SOC force_val 语义、曲线迟滞、传感器异常整体降级策略、陈旧锁并发接管、
+配置并发写入/秒级 mtime 漏重载、旧 CPU 单值零档兼容等仍需独立审查与回归。
+不能把本轮通过解读为整个项目已无问题。
+
+## 安装后的受控充电验收
+
+用户已刷入候选包，并确认 GPU 频率数字显示正确（未据此推定保存按钮已验收）。
+安装后的 run.sh、WebUI、标定表与候选 ZIP 字节一致。
+经用户明确授权执行短时 5000mA 曲线及充电关闭测试，不改保险丝、不加负载。
+证据：`data/charge-acceptance/results.txt`。
+
+- 限流 4 次采样全部 force_active=1、force_val=5000、WTR=0；effective 为 DEBUG_FORCE_CLIENT v=5000。
+- 电池侧实际电流从约 8.45A 降到 2.88–3.51A；限流值不等于电池端精确定流。
+- 关闭后 14 次采样跨 40 秒，全部 force_active=0、WTR=0、ch_mode=original，thermal 投票接管（300–500mA）。
+- 全程 CPU/GPU active=1，未误撤运行曲线。
+- 已恢复原配置，config.before/config.after 字节完全一致；恢复后按原曲线进入 bypass。
+- 节点断言失败数为 0；未进行高温保险丝触发、真实台账丢失故障注入或退出清理的硬件测试。
+
+本节更新前文“尚未刷入”的阶段状态；仍未正式发布，也未承诺所有路径均完成硬件验收。
+
+## 总开关与 GPU 真机追加验收
+
+证据 `data/charge-acceptance/switch-gpu-results.txt`。用户授权继续验收，仅临时调整开关和 GPU 曲线，不改保险丝、不加负载。
+
+- 总开关关闭后 14 次采样跨 39 秒，持续 WTR=0、force_active=0、cpu_nolimit_temp=0，mode=IDLE，CPU/GPU active=0。
+- GPU 曲线设为 578MHz：6/6 样本 cur_state=8，max_gpuclk=578000000。
+- GPU 曲线设置后续零值档：6/6 样本 cur_state=0，max_gpuclk=1200000000，证明不再沿用上一限频档。
+- GPU 测试期间充电保持原厂保护；结束原配置逐字节恢复，模块恢复 ARMED 与原曲线。
+- 节点断言失败为 0。这里验证的是上限，不是负载下实际时钟。
+- 总开关关闭期间 GPU state=0 不表示原厂必然立即施加温度限制；这里只确认模块撤回持有，不能从该读数推断原厂策略刷新时序。
+
+仍未真机验收：主动终止守护的退出清理、保险丝触发/恢复、台账运行时消失、WebUI 保存链路。不得标为全部完成。
+
+## 守护退出与重新启动真机验收
+
+证据 `data/charge-acceptance/exit-results.txt`。本次未接电、不改配置；精确验证 PID 对应模块 run.sh 后发送 TERM。
+- 退出前 WTR=1、nolimit=51000；退出后四次采样均 WTR=0、nolimit=0、force_active=0、boost=1，锁目录消失。
+- 使用 ctl.sh restart 恢复，PID 4778 -> 11260，状态 ARMED、CPU/GPU active=1，按原曲线重新工作。
+- 配置前后逐字节一致，断言失败为 0。
+- 本次 force_active 原本为 0，因此未覆盖“强制电流生效中退出”的硬件场景。
+- 重启守护后的单点 p0_max/p6_max 未达请求上限；不能仅据此归因，也不把曲线请求值等同最终聚合值。
+- 本轮没有执行保险丝触发、台账失效注入或 WebUI 保存测试。
+
+## CPU/GPU 用户负载观测（2026-10-05）
+
+原始采样存 data/charge-acceptance/load-20261005/。用户运行负载，助手只读监控，未改曲线或保险丝。
+共 135 个采样；电池最高 40.4°C，合成体感最高 44.1°C，cpu_therm 最高 66.297°C。
+体感未达到 GPU 50°C 或 CPU 54°C 降档点，因此本轮不构成高温跨档/保险丝验收。
+负载期间模块仍请求满频，LMH 上限曾收紧；GPU 实际上限波动来源未单独隔离。
+结束后 CPU 上限与 LMH 恢复 3628800/4608000，GPU 上限恢复 1200000000，模块 ARMED，未见保险丝触发。
+用户告知结束后已停止监控后台任务 dm_e810231a。各节点顺序采样，不能假定同一行原子一致。
+
+## v2.0.8发布前WebUI验证
+
+真实SukiSU模块页面执行原值保存后，配置mtime从1791205916更新为1791217537，守护记录重载。前后内容SHA-256一致。证据：data/releases/v2.0.8/webui-save.json。验证范围为该原值保存操作，完整编辑与异常输入仍分开记录。

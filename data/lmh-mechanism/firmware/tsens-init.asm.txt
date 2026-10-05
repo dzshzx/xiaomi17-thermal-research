@@ -1,0 +1,73 @@
+
+/workspace/mounts/data/local/tmp/thermal_work/lmh-mechanism/firmware/pdp-code0.bin:     file format binary
+
+
+Disassembly of section .data:
+
+20005f58 <.data+0x5f58>:
+20005f58:	b51f      	push	{r0, r1, r2, r3, r4, lr}
+20005f5a:	4b10      	ldr	r3, [pc, #64]	@ (0x20005f9c)
+20005f5c:	4c10      	ldr	r4, [pc, #64]	@ (0x20005fa0)
+20005f5e:	681b      	ldr	r3, [r3, #0]
+20005f60:	f503 43c2 	add.w	r3, r3, #24832	@ 0x6100
+20005f64:	3311      	adds	r3, #17
+20005f66:	035b      	lsls	r3, r3, #13
+20005f68:	f103 0208 	add.w	r2, r3, #8
+20005f6c:	f503 5380 	add.w	r3, r3, #4096	@ 0x1000
+20005f70:	3308      	adds	r3, #8
+20005f72:	6022      	str	r2, [r4, #0]
+20005f74:	6063      	str	r3, [r4, #4]
+20005f76:	f7fb fbfb 	bl	0x20001770
+20005f7a:	460b      	mov	r3, r1
+20005f7c:	2140      	movs	r1, #64	@ 0x40
+20005f7e:	4602      	mov	r2, r0
+20005f80:	4808      	ldr	r0, [pc, #32]	@ (0x20005fa4)
+20005f82:	9103      	str	r1, [sp, #12]
+20005f84:	6861      	ldr	r1, [r4, #4]
+20005f86:	9102      	str	r1, [sp, #8]
+20005f88:	6821      	ldr	r1, [r4, #0]
+20005f8a:	9101      	str	r1, [sp, #4]
+20005f8c:	2149      	movs	r1, #73	@ 0x49
+20005f8e:	9100      	str	r1, [sp, #0]
+20005f90:	f005 f98c 	bl	0x2000b2ac
+20005f94:	2000      	movs	r0, #0
+20005f96:	b004      	add	sp, #16
+20005f98:	bd10      	pop	{r4, pc}
+20005f9a:	bf00      	nop
+20005f9c:	dc3c      	bgt.n	0x20006018
+20005f9e:	2001      	movs	r0, #1
+20005fa0:	deb8      	udf	#184	@ 0xb8
+20005fa2:	2001      	movs	r0, #1
+20005fa4:	f47c 2000 	orns	r0, ip, #524288	@ 0x80000
+20005fa8:	4a08      	ldr	r2, [pc, #32]	@ (0x20005fcc)
+20005faa:	6811      	ldr	r1, [r2, #0]
+20005fac:	680b      	ldr	r3, [r1, #0]
+20005fae:	6093      	str	r3, [r2, #8]
+20005fb0:	f023 03ff 	bic.w	r3, r3, #255	@ 0xff
+20005fb4:	f043 0340 	orr.w	r3, r3, #64	@ 0x40
+20005fb8:	600b      	str	r3, [r1, #0]
+20005fba:	6851      	ldr	r1, [r2, #4]
+20005fbc:	680b      	ldr	r3, [r1, #0]
+20005fbe:	60d3      	str	r3, [r2, #12]
+20005fc0:	f023 03ff 	bic.w	r3, r3, #255	@ 0xff
+20005fc4:	f043 0340 	orr.w	r3, r3, #64	@ 0x40
+20005fc8:	600b      	str	r3, [r1, #0]
+20005fca:	4770      	bx	lr
+20005fcc:	deb8      	udf	#184	@ 0xb8
+20005fce:	2001      	movs	r0, #1
+20005fd0:	4b07      	ldr	r3, [pc, #28]	@ (0x20005ff0)
+20005fd2:	6818      	ldr	r0, [r3, #0]
+20005fd4:	7a1a      	ldrb	r2, [r3, #8]
+20005fd6:	6801      	ldr	r1, [r0, #0]
+20005fd8:	f021 01ff 	bic.w	r1, r1, #255	@ 0xff
+20005fdc:	430a      	orrs	r2, r1
+20005fde:	6002      	str	r2, [r0, #0]
+20005fe0:	6859      	ldr	r1, [r3, #4]
+20005fe2:	7b1b      	ldrb	r3, [r3, #12]
+20005fe4:	680a      	ldr	r2, [r1, #0]
+20005fe6:	f022 02ff 	bic.w	r2, r2, #255	@ 0xff
+20005fea:	4313      	orrs	r3, r2
+20005fec:	600b      	str	r3, [r1, #0]
+20005fee:	4770      	bx	lr
+20005ff0:	deb8      	udf	#184	@ 0xb8
+20005ff2:	2001      	movs	r0, #1

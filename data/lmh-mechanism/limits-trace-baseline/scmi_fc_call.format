@@ -1,0 +1,15 @@
+name: scmi_fc_call
+ID: 1000
+format:
+	field:unsigned short common_type;	offset:0;	size:2;	signed:0;
+	field:unsigned char common_flags;	offset:2;	size:1;	signed:0;
+	field:unsigned char common_preempt_count;	offset:3;	size:1;	signed:0;
+	field:int common_pid;	offset:4;	size:4;	signed:1;
+
+	field:u8 protocol_id;	offset:8;	size:1;	signed:0;
+	field:u8 msg_id;	offset:9;	size:1;	signed:0;
+	field:u32 res_id;	offset:12;	size:4;	signed:0;
+	field:u32 val1;	offset:16;	size:4;	signed:0;
+	field:u32 val2;	offset:20;	size:4;	signed:0;
+
+print fmt: "pt=%02X msg_id=%02X res_id:%u vals=%u:%u", REC->protocol_id, REC->msg_id, REC->res_id, REC->val1, REC->val2
