@@ -111,15 +111,26 @@ token 必须具备 `workflow` scope。当前 token scope 为 `repo,gist,read:org
    `.github/workflows/release.yml` without `workflow` scope)
 ```
 
+为确保 `release.sh` 不受阻（它用 `git add -A`，会连带推送失败），
+workflow 目前以**模板**形式存放于 `ci/release.yml`，未放在 `.github/workflows/` 下。
+
 解决办法（二选一）：
 
 ```sh
-# 方式一：为 token 加 scope（设备上执行，需在浏览器完成 device flow 授权）
+# 方式一：为 token 加 scope（需在浏览器完成 device flow 授权）
 gh auth refresh -h github.com -s workflow
 
-# 方式二：在 GitHub 网页端手动创建该文件
-#   仓库 -> Add file -> Create new file -> 路径填 .github/workflows/release.yml
-#   内容取自本地 .github/workflows/release.yml
+# 方式二：在 GitHub 网页端手动创建
+#   仓库 -> Add file -> Create new file
+#   路径填 .github/workflows/release.yml
+#   内容取自 ci/release.yml
 ```
 
-授权后 `git add .github/workflows/release.yml && git push` 即可启用 CI。
+授权完成后执行以下命令启用 CI：
+
+```sh
+mkdir -p .github/workflows && cp ci/release.yml .github/workflows/release.yml
+git add .github && git commit -m "ci: 启用 GitHub Actions 自动发布" && git push
+```
+
+启用后 `ci/release.yml` 保留作为模板源，两者内容应保持一致。

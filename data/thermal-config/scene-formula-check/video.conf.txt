@@ -1,0 +1,198 @@
+[VIDEO-SS-CPU0]
+algo_type	ss
+sensor	VIRTUAL-SENSOR-FORMULA
+device	cpu0
+polling	1000
+trig	25000	35000	37000	39000	41000	43000	44000	45000	46000	47000	48000	49000	50000
+clr	23000	34000	35000	37000	39000	41000	43000	44000	45000	46000	47000	48000	49000
+target	1900800	1900800	1900800	1670400	1440000	1324800	1324800	1113600	1113600	1113600	1113600	998400	998400
+
+[VIDEO-SS-CPU6]
+algo_type	ss
+sensor	VIRTUAL-SENSOR-FORMULA
+device	cpu6
+polling	1000
+trig	25000	35000	37000	39000	40000	41000	42000	43000	44000	45000	46000	47000	48000	50000
+clr	23000	34000	35000	37000	39000	40000	41000	42000	43000	44000	45000	46000	47000	48000
+target	2112000	1862400	1862400	1632000	1267200	1267200	1267200	1267200	1267200	1017600	1017600	1017600	1017600	1017600
+
+[VIDEO-MONITOR-WIRELESS]
+algo_type	monitor
+sensor	VIRTUAL-SENSOR-FORMULA
+device	wireless_charge
+polling	2000
+trig	32000	34000	36000	38000	40000	42000	43000	45000
+clr	30000	32000	34000	36000	38000	40000	42000	43000
+target	404	606	909	1111	1212	1313	1414	1414
+
+[VIDEO-SIC-BAT]
+algo_type	sic
+sensor	VIRTUAL-SENSOR-FORMULA
+device	thermal_fcc_override
+polling	2000
+proportion	50
+trig	15000	33000	34000	37000	39500	41800	44000	45500	47000
+clr	14000	28000	33500	36500	39000	41500	43800	45000	46500
+target	0	33000	35200	38000	41200	43000	44000	45500	47000
+ks	0	0	3500000	3500000	3500000	3500000	3500000	3500000	3500000
+ki	0	0	30000	30000	30000	30000	30000	30000	30000
+kc	0	0	50000	50000	50000	50000	50000	50000	50000
+max	18400	10000	8000	8000	5000	4000	1600	1200	500
+min	18400	10000	2500	3000	2600	2200	1600	1200	500
+
+[VIDEO-MONITOR-TEMP_STATE]
+algo_type	monitor
+sensor	VIRTUAL-SENSOR-FORMULA
+device	temp_state
+polling	2000
+trig	45000	48000	50000	51000	53000
+clr	43000	46000	48000	50000	51000
+target	150100000	110100000	110300000	112310004	112520004
+
+[VIDEO-MONITOR-FLASH]
+algo_type	monitor
+sensor	flash_therm
+device	temp_state
+polling	2000
+trig	55000	60000
+clr	52000	57000
+target	110100003	110100004
+
+[VIDEO-MONITOR-CCC]
+algo_type	monitor
+sensor	VIRTUAL-SENSOR-FORMULA
+device	hotplug_cpu7+hotplug_cpu4+hotplug_cpu5
+polling	2000
+trig	50000	53000
+clr	48000	51000
+target	1+0+0	1+1+1
+
+[VIDEO-MONITOR-BOOST_LIMIT]
+algo_type	monitor
+sensor	VIRTUAL-SENSOR-FORMULA
+device	boost_limit
+polling	2000
+trig	48000
+clr	45000
+target	1
+
+[VIDEO-MONITOR-BCL]
+algo_type	monitor
+sensor	BAT_SOC
+device	cpu0+cpu6+hotplug_cpu7+hotplug_cpu4+hotplug_cpu3
+polling	2000
+trig	1	3
+clr	2	4
+target	1324800+1267200+1+1+1	1785600+1267200+1+1+0
+reverse	1
+
+[VIDEO-MONITOR-GPU]
+algo_type	monitor
+sensor	VIRTUAL-SENSOR-FORMULA
+device	gpu
+polling	1000
+trig	35000	37000	40000	45000	47000	50000
+clr	33000	35000	38000	43000	45000	48000
+target	5	6	8	11	13	15
+
+[VIDEO-MONITOR-BACKLIGHT]
+algo_type	monitor
+sensor	VIRTUAL-SENSOR-FORMULA
+device	thermal_max_brightness
+polling	2000
+trig	51000
+clr	49000
+target	160
+
+[VIDEO-MONITOR-POOR-MODEM-5GTO4G]
+algo_type	monitor
+sensor	VIRTUAL-SENSOR-FORMULA
+device	poor_modem_limit
+polling	2000
+trig	40000
+clr	37000
+target	1
+
+[VIDEO-MONITOR-PARALLEL-TO-SERIAL]
+algo_type	monitor
+sensor	VIRTUAL-SENSOR-FORMULA
+device	market_download_limit
+polling	2000
+trig	40000
+clr	37000
+target	1
+
+[VIDEO-MONITOR-WIFI-LIMIT]
+algo_type	monitor
+sensor	VIRTUAL-SENSOR-FORMULA
+device	wifi_limit
+polling	2000
+trig	42000	44000	45000	46000	47000
+clr	40000	42000	43000	44000	45000
+target	1000010000	1000020000	1000020800	1000030800	1000030808
+
+[VIDEO-MONITOR-MODEM-5GTO4G]
+algo_type	monitor
+sensor	VIRTUAL-SENSOR-FORMULA
+device	modem_limit
+polling	20000
+trig	47000
+clr	43000
+target	1
+
+[VIDEO-MONITOR-TORCH-LIMIT]
+algo_type	monitor
+sensor	flash_therm
+device	torch_level
+polling	2000
+trig	48000	52000
+clr	43000	48000
+target	1	2
+
+[VIDEO-MONITOR-MODEM-LEVEL]
+algo_type	monitor
+sensor	VIRTUAL-SENSOR-FORMULA
+device	modem_level
+polling	10000
+trig	41000	43000	45000	46000
+clr	39000	41000	42000	42500
+target	7	8	9	253
+
+[VIDEO-SS-LMH_CPU6]
+algo_type	ss
+sensor	VIRTUAL-SENSOR-FORMULA
+device	cpu-cluster1
+polling	1000
+trig	25000
+clr	23000
+target	0
+
+[VIDEO-MONITOR-BCL-AWARE]
+algo_type	monitor
+sensor	TEMP_AWARE
+device	cpu0+cpu6+hotplug_cpu7+hotplug_cpu4+hotplug_cpu3+boost_limit
+polling	2000
+trig	1	2
+clr	2	3
+target	1324800+1267200+1+1+1+1	1785600+1267200+1+1+0+1
+reverse	1
+
+[VIDEO-MONITOR-SPECIAL-CPU-LIMIT]
+algo_type	monitor
+sensor	SPECIAL_CPU_LIMIT
+device	cpu0+cpu6+boost_limit
+polling	2000
+trig	1
+clr	2
+target	537600+1132800+1
+reverse	1
+
+[VIDEO-DYNAMIC-TTJ]
+algo_type	monitor
+sensor	VIRTUAL-SENSOR-FORMULA
+device	dynamic_ttj
+polling	2000
+trig	10000
+clr	8000
+target	95000
+repeat 	1
