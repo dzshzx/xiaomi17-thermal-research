@@ -26,16 +26,19 @@ scripts/release.sh --dry-run
 | 2 | 工作区必须干净（无未提交改动） |
 | 3 | 标签不得已存在 |
 | 4 | 本地 `main` 必须与 `origin/main` 一致 |
-| 5 | 调 `scripts/build_module_zip.py` 打包，并生成 `.sha256` |
-| 6 | 提交产物、创建附注标签 |
+| 5 | 调 `scripts/build_module_zip.py` 打包到 `module/release/`（已 gitignore），并生成 `.sha256` |
+| 6 | 确认打包未改动工作区（产物不入库），创建附注标签 |
 | 7 | 推送 `main` + 标签，`gh release create --latest` 附 zip/校验和，notes 从 CHANGELOG 提取 |
 
-任一步失败即中止，不会留下半成品（打包在提交之前完成，失败时远端未被触碰）。
+任一步失败即中止，不会留下半成品（校验都在推送之前完成，失败时远端未被触碰）。
 
 ## 产物位置
 
-- `module/release/xiaomi17_charge_thermal_v<版本>.zip` —— 刷入包（纳入版本控制，便于追溯与直取）
-- `module/release/xiaomi17_charge_thermal_v<版本>.zip.sha256`
+`module/release/xiaomi17_charge_thermal_v<版本>.zip` 与同名 `.sha256` —— 这是**临时构建输出**，
+已被 `.gitignore` 排除，**不入库**。正式分发以 GitHub Release 资产为准
+（云端已有完整历史，本地重复保留没有意义且会污染仓库）。
+
+需要重新取用时：直接 `gh release download <tag>`，或重新跑一次构建脚本。
 
 zip 根目录结构（KernelSU / Magisk 通用，无需 META-INF）：
 

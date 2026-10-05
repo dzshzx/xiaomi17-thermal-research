@@ -56,15 +56,15 @@ ZIP="module/release/xiaomi17_charge_thermal_v${VER}.zip"
 ( cd "$(dirname "$ZIP")" && sha256sum "$(basename "$ZIP")" > "$(basename "$ZIP").sha256" )
 echo "OK: 已打包 $ZIP"
 
-# 6. 提交产物
-git add -A
+# 6. 打包产物不入库：本地仅作临时构建输出，正式分发以 GitHub Release 资产为准
 if [ -n "$(git status --porcelain)" ]; then
-  git commit -q -m "release: $TAG"
+  echo "ERR: 打包过程改动了工作区（应保持干净）："
+  git status --short
+  exit 1
 fi
 
 if [ "$DRY_RUN" = 1 ]; then
   echo "== DRY-RUN: 跳过标签/推送/发布。产物: $ZIP"
-  git reset -q --hard HEAD   # 演练不留改动
   exit 0
 fi
 
