@@ -1,6 +1,11 @@
 name: Release
 
-# 打 tag 即自动打包并发布（幂等：本地已发布过也能安全重跑）
+# 触发方式：
+#   1. 推送 v* 标签 —— 使用该标签作为发布版本（正常路径）
+#   2. 手动 workflow_dispatch —— 可指定标签；留空则用 module/v2/module.prop 的当前版本
+#
+# 幂等：Release 已存在则更新资产与说明，不会失败。本地 scripts/release.sh 发布过也能安全重跑。
+
 on:
   push:
     tags:
@@ -8,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: '要发布的标签（如 v2.0.1）；留空则用 module.prop 的当前版本'
+        description: '要发布的标签（如 v2.0.1）；留空则用 module/v2/module.prop 的当前版本'
         required: false
         default: ''
 
@@ -29,22 +34,47 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: 确定版本
+      - name: 确定版本并校验一致性
         id: ver
         run: |
           set -euo pipefail
-          V="$(sed -n 's/^version=//p' module/v2/module.prop | head -1)"
-          V="${V#v}"
+
+          # 优先手动输入的标签
+          TAG="${{ inputs.tag }}"
+
+          # 其次：tag 推送触发时用实际推送的标签
+          if [ -z "$TAG" ] && [ "${{ github.event_name }}" = "push" ]; then
+            TAG="${{ github.ref_name }}"
+          fi
+
+          # 回退：读 module.prop
+          PROP_V="$(sed -n 's/^version=//p' module/v2/module.prop | head -1)"
+          PROP_V="${PROP_V#v}"
+
+          if [ -z "$TAG" ]; then
+            TAG="v$PROP_V"
+          fi
+          V="${TAG#v}"
+
+          echo "触发方式: ${{ github.event_name }}  标签: $TAG  module.prop: $PROP_V"
+
+          # 一致性校验：标签版本必须与 module.prop 一致，避免打出错配的包
+          if [ "$V" != "$PROP_V" ]; then
+            echo "ERR: 标签版本 ($V) 与 module/v2/module.prop ($PROP_V) 不一致"
+            echo "     请先改 module.prop 的 version 再打标签"
+            exit 1
+          fi
+
           echo "version=$V" >> "$GITHUB_OUTPUT"
-          echo "tag=v$V"     >> "$GITHUB_OUTPUT"
-          echo "目标版本: $V"
+          echo "tag=$TAG"   >> "$GITHUB_OUTPUT"
+          echo "OK: $TAG (versionCode=$(sed -n 's/^versionCode=//p' module/v2/module.prop | head -1))"
 
       - name: 校验 CHANGELOG 有对应章节
         run: |
           set -euo pipefail
           TAG="${{ steps.ver.outputs.tag }}"
           grep -q "^## \[$TAG\]" CHANGELOG.md || {
-            echo "ERR: CHANGELOG.md 缺少 '$TAG' 章节"; exit 1; }
+            echo "ERR: CHANGELOG.md 缺少 '## [$TAG]' 章节"; exit 1; }
           echo "OK: CHANGELOG 有 $TAG 章节"
 
       - name: 打包模块
