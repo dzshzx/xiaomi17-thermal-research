@@ -16,13 +16,13 @@ DRY_RUN=0
 
 MODPROP=module/v2/module.prop
 get() { sed -n "s/^$1=//p" "$MODPROP" | head -1; }
-VER="$(get version)"; VCODE="$(get versionCode)"
-[ -n "$VER" ] || { echo "ERR: 读不到 version"; exit 1; }
-TAG="$VER"
-case "$TAG" in v*) ;; *) TAG="v$TAG" ;; esac
-NOTES_TAG="$TAG"
+RAWVER="$(get version)"; VCODE="$(get versionCode)"
+[ -n "$RAWVER" ] || { echo "ERR: 读不到 version"; exit 1; }
+VER="${RAWVER#v}"          # 规范化：不带前缀，用于文件名与校验
+TAG="v$VER"                # 标签统一带 v
+[ -n "$VCODE" ] || { echo "ERR: 读不到 versionCode"; exit 1; }
 
-echo "== 目标版本: $VER (versionCode=$VCODE) tag=$TAG"
+echo "== 目标版本: $RAWVER -> 规范化 $VER (versionCode=$VCODE) tag=$TAG"
 
 # 1. 版本一致性
 if ! grep -q "^## \[$TAG\]" CHANGELOG.md; then
@@ -75,7 +75,7 @@ echo "OK: 已推送 main 与 $TAG"
 
 # 7. 生成 release notes（从 CHANGELOG 抽取该版本章节）
 NOTES_FILE="$(mktemp)"
-awk -v tag="$NOTES_TAG" '
+awk -v tag="$TAG" '
   $0 ~ "^## \\[" tag "\\]" {f=1; next}
   f && /^## \[/ {exit}
   f {print}
