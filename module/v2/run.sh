@@ -271,7 +271,9 @@ adapter_vote() {
 
 # ============ 启动 ============
 load_conf
-log "start v2.0.0: ENABLE=$ENABLE RT=$RUNTIME_ENABLE/$RUNTIME_TRIGGER CH=$CHARGE_ENABLE/$CHARGE_CLAMP"
+VERSION=$(sed -n 's/^version=//p' "$SELFDIR/module.prop" 2>/dev/null | head -1)
+[ -n "$VERSION" ] || VERSION=unknown
+log "start $VERSION: ENABLE=$ENABLE RT=$RUNTIME_ENABLE/$RUNTIME_TRIGGER CH=$CHARGE_ENABLE/$CHARGE_CLAMP"
 log "  RT_CURVE=$RUNTIME_CURVE"
 log "  CH_CURVE=$CHARGE_CURVE"
 log "  FUSE=$FUSE_TEMP/$TDIE_FUSE rearm=$REARM_ENABLE/$REARM_TEMP/${REARM_HOLD}s"
@@ -400,12 +402,22 @@ while :; do
     echo "body=$BODY"
     echo "dirs=F:$DIR_F B:$DIR_B L:$DIR_L R:$DIR_R T:$DIR_T"
     echo "sensors=pa1:$(read_temp "$Z_PA1") ct:$(read_temp "$Z_CT") pa2:$(read_temp "$Z_PA2") qt:$(read_temp "$Z_QT") wt:$(read_temp "$Z_WT") bt:$(read_temp "$Z_BT") cu:$(read_temp "$Z_CU")"
-    echo "rt_enable=$RUNTIME_ENABLE rt_active=$RT_ACTIVE rt_desc=${RT_DESC:-off}"
+    # 注意：每行只放一个 key=value —— WebUI 侧按行解析，同一行多个键值只会读到第一个
+    echo "rt_enable=$RUNTIME_ENABLE"
+    echo "rt_active=$RT_ACTIVE"
+    echo "rt_desc=${RT_DESC:-off}"
     echo "nolimit=$(cat "$NLIMIT" 2>/dev/null)"
-    echo "cdev0=$(cat "$CD_L0/cur_state" 2>/dev/null) cdev1=$(cat "$CD_L1/cur_state" 2>/dev/null)"
-    echo "p0_max=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq 2>/dev/null) p0_min=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq 2>/dev/null)"
-    echo "p6_max=$(cat /sys/devices/system/cpu/cpufreq/policy6/scaling_max_freq 2>/dev/null) p6_min=$(cat /sys/devices/system/cpu/cpufreq/policy6/scaling_min_freq 2>/dev/null)"
-    echo "ch_enable=$CHARGE_ENABLE ch_mode=$CH_MODE batt=$T tdie=$CP usb=$(cat /sys/class/power_supply/usb/online 2>/dev/null)"
+    echo "cdev0=$(cat "$CD_L0/cur_state" 2>/dev/null)"
+    echo "cdev1=$(cat "$CD_L1/cur_state" 2>/dev/null)"
+    echo "p0_max=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq 2>/dev/null)"
+    echo "p0_min=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq 2>/dev/null)"
+    echo "p6_max=$(cat /sys/devices/system/cpu/cpufreq/policy6/scaling_max_freq 2>/dev/null)"
+    echo "p6_min=$(cat /sys/devices/system/cpu/cpufreq/policy6/scaling_min_freq 2>/dev/null)"
+    echo "ch_enable=$CHARGE_ENABLE"
+    echo "ch_mode=$CH_MODE"
+    echo "batt=$T"
+    echo "tdie=$CP"
+    echo "usb=$(cat /sys/class/power_supply/usb/online 2>/dev/null)"
     echo "ch_effective=$(sed -n 's/.*effective=\(.*\)/\1/p' "$VOTE/status" 2>/dev/null | head -1)"
     echo "sconfig=$(cat "$SCONF" 2>/dev/null)"
     echo "trip=$TRIP_REASON"
