@@ -289,3 +289,64 @@ mi_thermald-4270  setztrip: (thermal_zone_set_trip_temp+0x0/0xa4) comm="mi_therm
 3. 顺带发现值得注意：`TDIE_FUSE=850`（CP die 85°C）在**满载 + 充电**时容易触发，
    触发后 CPU 会被工厂表压到 1.5~1.7GHz 并可能反复 trip/re-arm 抖动。
    若用户长期在这种场景下使用，可考虑调高该阈值——但那是放宽保护，需用户自行权衡。
+
+## 追加：理论上唯一可能干预 LMH 的路径（已放弃，仅存档）
+
+用户要求"继续找"，于是把链查到了底。**理论路径存在，但主动放弃**（见文末理由）。
+
+### 机制（代码级确认）
+
+`scaling_driver = scmi`（编译进内核的 `scmi_cpufreq`，专有）。
+限值经 **SCMI vendor hook** 下发：
+
+```c
+/* include/trace/hooks/cpufreq.h，来自设备 /sys/kernel/kheaders.tar.xz */
+DECLARE_RESTRICTED_HOOK(android_rvh_scmi_limit_notify_cb,
+	TP_PROTO(bool *done, struct device *cpu_dev, unsigned int limit_freq_khz),
+	TP_ARGS(done, cpu_dev, limit_freq_khz), 1);
+```
+
+**关键**：第 1 个参数 `bool *done` —— 这是"已处理，跳过"标志。
+若回调把它置 1，后续处理（施加限值）就会被跳过。**语义上正是用来取代 LMH 限值的钩子。**
+
+### 实测：写入被硬性拒绝
+
+在 LMH 正在限频时写 `scaling_max_freq`：
+
+```
+写前: p0max=3033600 (lmh0=3033600)
+echo 3628800 > scaling_max_freq   →  rc=0
++1s ~ +3s: 3033600   （纹丝不动）
++4s: 2745600 (lmh0=2899200)      （还被继续压低）
+```
+
+**写入被接受但完全不生效** —— 限值以硬性 ceiling 形式压在上面。
+
+### 前置条件（都已确认具备）
+
+| 项 | 状态 |
+|---|---|
+| `android_rvh_probe_register` | **已导出**（`T` + `__ksymtab`），可被模块调用 |
+| 注册便捷宏 | 头文件提供 `register_trace_android_rvh_scmi_limit_notify_cb(probe, data)` |
+| 设备内核头 | `/sys/kernel/kheaders.tar.xz` **存在**（4.3MB）→ 可编译模块 |
+| `insmod` | 可用；`modules_disabled=0` |
+| **未验证的关键前置** | `CONFIG_MODULE_SIG_FORCE` 是否开启（若开启则未签名模块**不允许加载**，此路直接堵死）。本次**未去验证** |
+
+### 为什么放弃
+
+用户决定不冒这个风险。理由（记录在案，避免以后重复纠结）：
+
+1. **收益不确定**：LMH 本就是"功率高才介入"的机制，绕过它之后频率能否真上去并未验证；
+   而它存在意义是防过热，屏蔽等于让 SoC 长期跑 95~110°C。
+2. **风险实在**：手动 `insmod` 崩了只是重启一次；但**一旦做成开机自启，崩了就是 bootloop**。
+   对日常主力机，代价不划算。
+3. **既有的替代收益已经拿到**：模块已经把工厂表 1.1GHz 的档位抬到 2.9GHz（见 `power-limit.md`），
+   并且修掉了"保险丝连带撤销 CPU 曲线"的缺陷 —— **"充电时跑高负载"这个原始目标已由那批修复达成**，
+   不依赖动 LMH。
+
+### 若要重新评估，唯一可接受的流程
+
+1. 先只读验证 `CONFIG_MODULE_SIG_FORCE`（未签名模块是否可加载）
+2. 只做一个**空壳模块**（仅注册 hook、不改任何值）验证加载可行性
+3. 确认可加载后，再逐步加"置 `done=1`"的逻辑
+4. **绝不写开机自启** —— 崩了最多重启一次
