@@ -100,5 +100,5 @@ gh release create "$TAG" \
   --latest
 rm -f "$NOTES_FILE"
 echo "OK: GitHub Release $TAG 已发布"
-gh release view "$TAG" --json tagName,name,isLatest,assets \
+gh release view "$TAG" --json tagName,name,isDraft,isPrerelease,assets \
   --template '{{.tagName}} latest={{.isLatest}}{{"\n"}}{{range .assets}}  {{.name}} ({{.size}} bytes){{"\n"}}{{end}}'
