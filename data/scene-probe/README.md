@@ -8,6 +8,7 @@ Scene 版本 9.3.8（versionCode 920260712），包名 `com.omarea.vtools`。
 |---|---|
 | `profile.json` | **性能调节页（`activity_cpu_control`）的完整档位定义**：`alias`（节点别名）、`presets`（组合动作）、`schemes`（4 档：powersave/balance/performance/fast，各含 app/game 两套） |
 | `_Games.json` | 游戏（`*`）在各档下的 `@cpu_freqs_max`/`@cpu_freqs_min`/`@target_loads`/FAS 目标 |
+| `dynamic/` | 档位动态性对照实验（保屏 vs 熄屏、静置 vs 满载）与结论 |
 | `_Apps.json` | 普通应用在各档下的 active/inactive 参数 |
 
 配置文件读取路径（Debian 共享挂载）：

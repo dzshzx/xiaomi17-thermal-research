@@ -29,7 +29,7 @@
 | [thermal-verify.md](thermal-verify.md) | 已结案 | 全热控面 99.86% 吻合；`clr` 是迟滞阈值 |
 | [mca-events.md](mca-events.md) | 已结案 | mca 事件总线 (block, val) 路由表 |
 | [cloud-control.md](cloud-control.md) | 部分未解 | 云控位与端点已解；`CLOUD_DIRECT_CTRL_MODE` 未解 |
-| [scene-coexistence.md](scene-coexistence.md) | 边界文档 | Scene 性能页=`activity_cpu_control`；**GPU 旋钮在本机无节点（空旋钮）**；CPU 上限节点与模块互斥 |
+| [scene-coexistence.md](scene-coexistence.md) | 边界文档 | HP 档=动态：档位跟电源状态走（熄屏→powersave），负载下 p6 上限被反复收紧；模块 CPU 侧未参与 |
 | [gpu-thermal.md](gpu-thermal.md) | 阶段 2 侦察 | GPU 上限=冷却设备档位；原厂 35C 起压到 826MHz；场景层可钉死 461MHz |
 | [module-v2.md](module-v2.md) | 实现文档 | 模块设计、曲线语义、标定表、重启须重新发现的编号 |
 | [release-flow.md](release-flow.md) | 流程文档 | 发布流程、CI、产物策略 |
