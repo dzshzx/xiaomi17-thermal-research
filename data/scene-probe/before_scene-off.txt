@@ -1,0 +1,16 @@
+=== 关闭前基线 2026-10-05 16:34:49 ===
+wake=Awake
+front=io.github.mangi.eta/.ui.MainActivity t23461
+p0 min/max = 1113600 / 2899200
+p6 min/max = 1382400 / 3648000
+boost = 0
+sched_boost = 1
+cpu0 hispeed = 1555200
+cpu6 hispeed = 1747200
+cpu6 core_ctl min/max = 2 / 2
+nolimit = 51000
+cpu_limits = 
+body = 43995
+cdev0/cdev1 = 0 / 0
+gpu cdev = 8  max_gpuclk=578000000
+scene-daemon pid = 26030
