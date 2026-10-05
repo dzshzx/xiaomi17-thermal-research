@@ -58,9 +58,19 @@ else
       lpid=$(cat "$LOCK/pid" 2>/dev/null)
     done
   fi
+  # 判定锁持有者是否真的还活着：**必须校验 cmdline，不能只看 /proc/$pid 是否存在**。
+  # 重启后 PID 会重新分配，陈旧锁里的 PID 极易被新进程复用；
+  # 只检查存在性会导致守护误判"已有实例"并永久拒绝启动（实测复现）。
   if [ -n "$lpid" ] && [ -d "/proc/$lpid" ]; then
-    echo "$(date '+%Y-%m-%d %H:%M:%S') [run] another instance alive (pid=$lpid); exit" >> "$DATA/engine.log" 2>/dev/null
-    exit 0
+    case "$(cat "/proc/$lpid/cmdline" 2>/dev/null | tr '\0' ' ')" in
+      *"$SELFDIR/run.sh"*)
+        echo "$(date '+%Y-%m-%d %H:%M:%S') [run] another instance alive (pid=$lpid); exit" >> "$DATA/engine.log" 2>/dev/null
+        exit 0
+        ;;
+      *)
+        echo "$(date '+%Y-%m-%d %H:%M:%S') [run] stale lock (pid=$lpid is not run.sh); taking over" >> "$DATA/engine.log" 2>/dev/null
+        ;;
+    esac
   fi
   # 陈旧锁（持有者已死）：接管
   rm -rf "$LOCK" 2>/dev/null
