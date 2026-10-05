@@ -35,7 +35,7 @@ def load(n):
 
 
 out = {k: load(k + '.txt') for k in
-       ('alive', 'status', 'list', 'log', 'freqs', 'freqs6', 'boostfreqs', 'version')}
+       ('alive', 'status', 'list', 'log', 'freqs', 'freqs6', 'boostfreqs', 'version', 'gpfreqs')}
 
 # 只做一件事：按真实契约提供 window.ksu
 bridge = """

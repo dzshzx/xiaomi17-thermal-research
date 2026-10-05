@@ -114,6 +114,41 @@ pre{background:#0c0e12;border:1px solid var(--line);border-radius:8px;padding:9p
 </div>
 
 <div class="card">
+  <h2>GPU 上限曲线（独立开关，默认关闭）</h2>
+  <div class="row"><span class="k">开关</span><span id="gpu-sw">—</span></div>
+  <div class="row"><span class="k">内核实际值</span><span id="gpu-live">—</span></div>
+  <label>体感温度达到某档时限制 GPU 频率上限（不设档位=不限）</label>
+  <div class="chead">
+    <span class="ct">温度</span>
+    <span class="c0">GPU 上限</span>
+    <span class="cx"></span>
+  </div>
+  <div id="gpuRows"></div>
+  <button class="addrow" id="gpuAdd" onclick="gpuAddRow()">＋ 添加一档</button>
+  <div class="wd">
+    <label style="margin:0"><input type="checkbox" id="gpuWdOn"> 过热交还原厂</label>
+    达到 <input type="number" id="gpuWdTemp" min="30" max="90" step="0.5" inputmode="decimal" placeholder="57.0"> °C 后不再干预
+  </div>
+  <div class="presets">
+    <button class="sec" id="gpuP1" onclick="gpuPreset(1)">温和放宽</button>
+    <button class="sec" id="gpuP2" onclick="gpuPreset(2)">平衡</button>
+    <button class="sec" id="gpuP3" onclick="gpuPreset(3)">激进</button>
+    <button class="sec" id="gpuP4" onclick="gpuPreset(4)">仅保护</button>
+  </div>
+  <div class="btns">
+    <button id="gpuSave" onclick="saveGpu()">保存 GPU 曲线</button>
+    <button class="sec" id="gpuToggle" onclick="toggleGpu()">开 / 关</button>
+    <button class="sec" id="gpuRevert" onclick="reload()">还原</button>
+  </div>
+  <div class="hint">GPU 上限 = 冷却设备 <b>type=gpu</b> 的档位（0 = 满频 1200MHz，17 = 160MHz），
+  与 CPU 曲线互不影响。默认关闭，即完全保持原厂行为。<br>
+  原厂会按体感与场景<b>每秒改写</b>同一个节点（游戏/导航类场景甚至与温度无关地钉死），
+  所以开启后由守护持续持有；退出或保险丝触发时交还原厂。<br>
+  频率取值来自驱动频率表（18 档，与 CPU 不同：<b>没有 boost 档</b>）。
+  日常负载通常只用到 160–382MHz，本项只对游戏与图形密集应用有意义。</div>
+</div>
+
+<div class="card">
   <h2>省电选项（独立开关，不属于温控曲线）</h2>
   <div class="row"><span class="k">系统 boost</span><span id="boost-state">—</span></div>
   <div class="btns">
@@ -166,6 +201,7 @@ const CTLQ = "sh '" + CTL + "'";
 let RT_F0 = [];   // 性能核可选档位（Hz）
 let RT_F6 = [];   // Prime 核可选档位（Hz）
 let BOOST = [];   // Prime 核的 boost 档，仅用于显示标注
+let GPU_F = [];   // GPU 可选档位（Hz，降序）
 const CH_MA = [0, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000, 12000, 15000, 18400];
 
 // 预设：[温度(0.1°C), 性能核Hz或0, Prime核Hz或0, ...]
@@ -175,6 +211,12 @@ const PRESETS = {
     2: { rows: [[380,3187200,4262400],[420,2745600,3859200],[460,2227200,3129600],[500,1900800,2880000]], wd: 540 },
     3: { rows: [[480,3302400,4339200],[510,2745600,3859200],[540,2227200,3129600],[570,1900800,2880000]], wd: 600 },
     4: { rows: [[440,2745600,3859200],[480,2227200,3129600],[520,1900800,2880000]], wd: 0 }
+  },
+  gpu: {
+    1: { rows: [[450,1000000000],[480,826000000],[510,646000000],[540,500000000]], wd: 600 },
+    2: { rows: [[430,1050000000],[460,902000000],[480,726000000],[520,578000000]], wd: 600 },
+    3: { rows: [[400,1100000000],[450,1000000000],[480,826000000],[520,646000000]], wd: 620 },
+    4: { rows: [[500,578000000],[550,342000000]], wd: 0 }
   },
   ch: {
     1: [[400,8000],[450,5000],[480,0]],
@@ -386,7 +428,122 @@ function collectCurve(which, quiet){
   return out.map(r => r[0]+':'+r[1]).join(' ');
 }
 
-const curveDirty = {rt:false, ch:false};
+// ==================== GPU 曲线行编辑器 ====================
+function gpuOpts(curVal){
+  const list = [{v:'0', label:'不限制'}]
+    .concat(GPU_F.map(v=>({v:String(v), label:(v/1000).toFixed(0)+' MHz'})));
+  if (curVal !== undefined && curVal !== null && curVal !== '' && !list.some(o=>o.v===String(curVal))) {
+    list.push({v:String(curVal), label:(curVal/1000).toFixed(0)+' MHz（当前值）'});
+  }
+  return list;
+}
+
+function gpuAddRow(t, v){
+  const box = document.getElementById('gpuRows');
+  const div = document.createElement('div');
+  div.className = 'crow';
+
+  const inp = document.createElement('input');
+  inp.className = 'ct'; inp.type = 'number'; inp.step = '0.5';
+  inp.min = '20'; inp.max = '90'; inp.inputMode = 'decimal';
+  inp.value = (t === undefined) ? '' : (t/10).toFixed(1);
+  inp.addEventListener('input', ()=>markGpuDirty());
+  div.appendChild(inp);
+
+  const sel = mkSelect('c0', gpuOpts(v), v === undefined ? '0' : v);
+  sel.addEventListener('change', ()=>markGpuDirty());
+  div.appendChild(sel);
+
+  const del = document.createElement('button');
+  del.className = 'cdel'; del.textContent = '×'; del.title = '删除这一档';
+  del.onclick = ()=>{ div.remove(); markGpuDirty(); };
+  div.appendChild(del);
+
+  box.appendChild(div);
+  return div;
+}
+
+function renderGpu(rows){
+  const box = document.getElementById('gpuRows');
+  box.innerHTML = '';
+  if (!rows || !rows.length) {
+    const e = document.createElement('div');
+    e.className = 'empty';
+    e.textContent = '（暂无档位，点下方「添加一档」）';
+    box.appendChild(e);
+    return;
+  }
+  rows.forEach(r => gpuAddRow(r[0], r[1]));
+}
+
+// "450:1000000000 480:826000000" -> [[450,1000000000],[480,826000000]]
+function parseGpuCurve(str){
+  return (str||'').trim().split(/[ ]+/).filter(Boolean).map(p=>{
+    const a = p.split(':');
+    return a.length < 2 ? null : [parseInt(a[0],10), parseInt(a[1],10)];
+  }).filter(r=>r && isFinite(r[0]) && isFinite(r[1]));
+}
+
+function collectGpu(quiet){
+  const box = document.getElementById('gpuRows');
+  const rows = [];
+  for (const div of box.querySelectorAll('.crow')) {
+    const tv = parseFloat(div.querySelector('.ct').value);
+    if (!isFinite(tv)) { if(!quiet) toast('有档位的温度未填'); return null; }
+    if (tv < 20 || tv > 90) { if(!quiet) toast('温度 '+tv+'°C 超出范围（20–90°C）'); return null; }
+    rows.push([Math.round(tv*10), parseInt(div.querySelector('.c0').value,10) || 0]);
+  }
+  if (!rows.length) { if(!quiet) toast('至少需要一档'); return null; }
+  rows.sort((a,b)=>a[0]-b[0]);
+  const out = [];
+  rows.forEach(r => { if (out.length && out[out.length-1][0]===r[0]) out[out.length-1]=r; else out.push(r); });
+  return out.map(r => r[0]+':'+r[1]).join(' ');
+}
+
+function markGpuDirty(){
+  curveDirty.gpu = true;
+  document.getElementById('gpuRows').style.opacity = '.75';
+}
+
+function gpuPreset(n){
+  const p = PRESETS.gpu[n];
+  renderGpu(p.rows);
+  document.getElementById('gpuWdOn').checked = p.wd > 0;
+  document.getElementById('gpuWdTemp').value = p.wd > 0 ? (p.wd/10).toFixed(1) : '57.0';
+  markGpuDirty();
+  toast('已填入预设，记得保存');
+}
+
+async function saveGpu(){
+  const cfg = collectGpu();
+  if (!cfg) return;
+  try {
+    await run(CTLQ + ' gpu-curve "' + cfg + '"');
+    if (document.getElementById('gpuWdOn').checked) {
+      const wv = parseFloat(document.getElementById('gpuWdTemp').value);
+      if (!isFinite(wv) || wv < 30 || wv > 90) { toast('交还温度需在 30–90°C'); return; }
+      await run(CTLQ + ' set GPU_WITHDRAW ' + Math.round(wv*10));
+    } else {
+      await run(CTLQ + ' set GPU_WITHDRAW 0');
+    }
+    curveDirty.gpu = false;
+    document.getElementById('gpuRows').style.opacity = '1';
+    toast('GPU 曲线已保存（守护 2 秒内生效）');
+    setTimeout(refresh, 1500);
+  } catch(e) { toast(e.message); }
+}
+
+async function toggleGpu(){
+  try {
+    const conf = parseKv(await run(CTLQ + ' list'));
+    const next = conf.GPU_ENABLE === '1' ? '0' : '1';
+    await run(CTLQ + ' gpu-' + (next === '1' ? 'on' : 'off'));
+    toast('GPU 曲线已' + (next === '1' ? '启用' : '关闭（交还原厂）'));
+    setTimeout(refresh, 1000);
+  } catch(e) { toast(e.message); }
+}
+
+const curveDirty = {rt:false, ch:false, gpu:false};
 function markCurveDirty(which){
   curveDirty[which] = true;
   document.getElementById(which==='rt'?'rtRows':'chRows').style.opacity = '.75';
@@ -445,18 +602,23 @@ async function loadFreqs(){
     const c = await run(CTLQ + ' boostfreqs');
     BOOST = c.split('\n').map(s=>parseInt(s.trim(),10)).filter(n=>isFinite(n)&&n>0);
   } catch(e) { BOOST = []; }
+  try {
+    const d = await run(CTLQ + ' gpfreqs');
+    GPU_F = d.split('\n').map(s=>parseInt(s.trim(),10)).filter(n=>isFinite(n)&&n>0);
+  } catch(e) { GPU_F = []; }
 }
 
 async function reload(){
-  curveDirty.rt = false; curveDirty.ch = false;
-  clearDirty('fuseB'); clearDirty('fuseD'); clearDirty('rtWdTemp');
+  curveDirty.rt = false; curveDirty.ch = false; curveDirty.gpu = false;
+  clearDirty('fuseB'); clearDirty('fuseD'); clearDirty('rtWdTemp'); clearDirty('gpuWdTemp');
   document.getElementById('rtRows').style.opacity = '1';
   document.getElementById('chRows').style.opacity = '1';
+  document.getElementById('gpuRows').style.opacity = '1';
   await loadFreqs(); await refresh();
   toast('已还原为当前生效的配置');
 }
 
-let lastKey = {rt:null, ch:null};
+let lastKey = {rt:null, ch:null, gpu:null};
 
 // 版本号从 module.prop 读（唯一来源），不在页面里写死——避免与 module.prop 漂移
 async function loadVersion(){
@@ -531,6 +693,28 @@ async function refresh(){
   const k2 = JSON.stringify(chRows);
   if (!curveDirty.ch && k2 !== lastKey.ch) { renderCurve('ch', chRows); lastKey.ch = k2; }
 
+  // ---- GPU 曲线 ----
+  const gEna = conf.GPU_ENABLE === '1';
+  const gAct = (kv.gpu_active || '').trim();
+  const gDesc = (kv.gpu_desc || 'off').trim();
+  document.getElementById('gpu-sw').innerHTML = (gEna ? '<span class="badge b-on">已启用</span>'
+                                                     : '<span class="badge b-off">已关闭</span>') +
+    '<span style="color:var(--dim);font-size:11px"> ' + (gEna ? ('生效：' + gDesc) : '不干预（保持原厂行为）') + '</span>';
+  const gCdev = (kv.gpu_cdev || '').trim(), gMax = (kv.gpu_max || '').trim();
+  document.getElementById('gpu-live').innerHTML =
+    (gCdev === '' ? '—' : ('冷却设备 state ' + gCdev + '，上限 ' + fmtMHz(gMax))) +
+    (gAct === '1' && gCdev !== '0' ? '<span class="badge b-on" style="margin-left:6px">模块持有</span>'
+                                   : '<span class="badge b-off" style="margin-left:6px">原厂在管</span>');
+  const gRows = parseGpuCurve(conf.GPU_CURVE);
+  const k3 = JSON.stringify(gRows) + '|wd' + conf.GPU_WITHDRAW;
+  if (!curveDirty.gpu && k3 !== lastKey.gpu) {
+    renderGpu(gRows);
+    const gwd = parseInt(conf.GPU_WITHDRAW || '0', 10) || 0;
+    document.getElementById('gpuWdOn').checked = gwd > 0;
+    if (!dirty['gpuWdTemp'] && gwd > 0) document.getElementById('gpuWdTemp').value = (gwd/10).toFixed(1);
+    lastKey.gpu = k3;
+  }
+
   const A = document.activeElement;
   const setv = (id, val)=>{ if(!dirty[id] && A !== document.getElementById(id)) document.getElementById(id).value = val; };
   setv('fuseB', conf.FUSE_TEMP ? (parseInt(conf.FUSE_TEMP,10)/10).toFixed(1) : '');
@@ -584,6 +768,7 @@ document.querySelectorAll('input[id]').forEach(el=>{
   el.addEventListener('input', ()=>markDirty(el));
 });
 document.getElementById('rtWdOn').addEventListener('change', ()=>markCurveDirty('rt'));
+document.getElementById('gpuWdOn').addEventListener('change', ()=>markGpuDirty());
 
 (async () => { await loadVersion(); await loadFreqs(); await refresh(); })();
 setInterval(refresh, 5000);
