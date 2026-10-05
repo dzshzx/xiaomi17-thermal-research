@@ -1,0 +1,40 @@
+{
+  "assets": [
+    {
+      "apiUrl": "https://api.github.com/repos/dzshzx/xiaomi17-thermal-research/releases/assets/613092756",
+      "contentType": "application/zip",
+      "createdAt": "2026-10-05T16:30:47Z",
+      "downloadCount": 0,
+      "id": "RA_kwDOU7kuTM4kiw2U",
+      "label": "",
+      "name": "xiaomi17_charge_thermal_v2.0.8.zip",
+      "size": 32199,
+      "state": "uploaded",
+      "updatedAt": "2026-10-05T16:30:48Z",
+      "url": "https://github.com/dzshzx/xiaomi17-thermal-research/releases/download/v2.0.8/xiaomi17_charge_thermal_v2.0.8.zip"
+    },
+    {
+      "apiUrl": "https://api.github.com/repos/dzshzx/xiaomi17-thermal-research/releases/assets/613092757",
+      "contentType": "application/octet-stream",
+      "createdAt": "2026-10-05T16:30:47Z",
+      "downloadCount": 0,
+      "id": "RA_kwDOU7kuTM4kiw2V",
+      "label": "",
+      "name": "xiaomi17_charge_thermal_v2.0.8.zip.sha256",
+      "size": 101,
+      "state": "uploaded",
+      "updatedAt": "2026-10-05T16:30:48Z",
+      "url": "https://github.com/dzshzx/xiaomi17-thermal-research/releases/download/v2.0.8/xiaomi17_charge_thermal_v2.0.8.zip.sha256"
+    }
+  ],
+  "isDraft": false,
+  "isPrerelease": false,
+  "publishedAt": "2026-10-05T16:30:48Z",
+  "tagName": "v2.0.8",
+  "ci_run": 37341376324,
+  "ci_conclusion": "success",
+  "release_commit": "1538b60cc7631c251b7abcd7f205651e5ddac95e",
+  "download_verified_sha256": "bdeb31a8eead4749cf45636480accd17ab0ea35c6ff5d8f68a9119b5e0fd7cac",
+  "device_delivery": "/storage/emulated/0/Download/xiaomi17_charge_thermal_v2.0.8.zip",
+  "installed_version": "v2.0.7 candidate pending user upgrade"
+}

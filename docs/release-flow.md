@@ -2,7 +2,7 @@
 
 ## 当前结论速览
 
-2026-10-06已获v2.0.8发布授权，执行结果见data/releases/v2.0.8/；手机运行的是此前刷入的修复候选。当前部署与验收身份见[safety-audit.md](safety-audit.md)。
+2026-10-06 v2.0.8发布CI成功，资产下载校验一致，记录见data/releases/v2.0.8/；手机运行的是此前刷入的修复候选。当前部署与验收身份见[safety-audit.md](safety-audit.md)。
 
 ## 发布门槛
 
