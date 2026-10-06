@@ -1,0 +1,3 @@
+Source: charge-ring-021459.txt
+[02:14:59:636-I][29940][mca_quick_charge]mca_quick_charge_set_curr_max_limit:2549 rbus: 149, ibus: 583, max_adp_curr: 3000, adp_max_curr_voter: 12000, adp_cc_max: 0, pre_vstep: 20
+[02:14:59:636-E][29940][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[3]: adp_volt: 18080/17993, ibat: 8136/339/1280/6856, vbat: 4430/4423, ibus: 575/-100, time_diff: 8833/5889, final_vstep: 20

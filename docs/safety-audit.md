@@ -1,8 +1,10 @@
-# 模块候选与验收台账
+# 模块部署与验收台账
 
 ## 当前结论速览
 
-核对日期：**2026-10-05**。用户已刷入修复候选，手机守护运行；当前运行文件与候选包、工作区module/v2对应一致。候选包含运行/充电回退、GPU门控和零档修复，2026-10-06已作为v2.0.8正式发布，CI及资产校验记录见data/releases/v2.0.8/published.json。
+核对日期：**2026-10-06（UTC+08:00）**。手机守护运行，安装目录11个运行文件与正式v2.0.8/2008 ZIP逐字节一致；部署核验见data/module-runtime/20261006/deployment.json。正式包包含运行/充电回退、GPU门控和零档修复，CI及资产校验记录见data/releases/v2.0.8/published.json。
+
+既有真机验收来自以下2026-10-05安装候选；候选与正式包仅module.prop不同，验收范围仍按矩阵分别说明。
 
 - 候选：`xiaomi17_charge_thermal_v2.0.7_audit-test_10bec37e.zip`，12文件、32199字节。
 - SHA-256：`10bec37eb03cf7d18f452c3b0935c5b1c338a486cf2af2ebc7825f8ef12c4a93`。
@@ -16,7 +18,7 @@
 | 项目 | 证据 | 结论与范围 |
 |---|---|---|
 | 隔离回归 | scripts/test_safety.py、test_webui_units.js；audit-fix/android-tests.txt | shell18场景+打包1项、WebUI3组；Android模拟节点18项通过 |
-| 用户刷包 | 运行文件/ZIP/源码逐字节比较 | 已安装，守护ARMED |
+| 部署身份 | data/module-runtime/20261006/deployment.json | 11个运行文件与正式v2.0.8一致，守护ARMED；customize.sh为安装阶段文件 |
 | WebUI数字 | 用户确认GPU频率正确 | 显示通过；2026-10-06真实WebUI原值保存落盘/重载通过，完整编辑场景仍待补验 |
 | 充电限流与关闭 | data/charge-acceptance/results.txt | 5000mA请求4次命中；关闭后14样本跨40秒保持原厂，配置精确恢复 |
 | 总开关/GPU | data/charge-acceptance/switch-gpu-results.txt | 关闭跨39秒持续恢复；GPU 578MHz和零档分别6/6命中 |
@@ -25,7 +27,7 @@
 | 台账晚挂载 | 启动日志先MISSING，随后bypass | 重试路径有实机证据；运行中失效故障处理pending |
 | 保险丝/re-arm | 隔离分支测试 | 真实触发、来源升级、恢复时序仍pending |
 
-2026-10-06用户授权发布v2.0.8；手机安装仍标记候选v2.0.7，升级由用户刷正式包。当前工程优先事项与LMH研究开放问题分别记录，不把助手建议当作已采纳的排期。
+2026-10-06用户授权发布v2.0.8；本轮运行文件已与正式包逐字节核对一致。连续运行观察见[module-runtime-observation.md](module-runtime-observation.md)，不把观察到节点正常读数替代完整硬件验收。当前工程优先事项与LMH研究开放问题分别记录，不把助手建议当作已采纳的排期。
 
 ## 工程开放项
 

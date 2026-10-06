@@ -1,0 +1,29 @@
+{
+  "scope": "Captured batt_para_atl plus disassembled hot-end comparison; not a live branch trace.",
+  "tests": [
+    {
+      "name": "477 allowed",
+      "passed": true
+    },
+    {
+      "name": "480 disabled",
+      "passed": true
+    },
+    {
+      "name": "484 disabled",
+      "passed": true
+    },
+    {
+      "name": "473 hold",
+      "passed": true
+    },
+    {
+      "name": "463 hold",
+      "passed": true
+    },
+    {
+      "name": "459 reenter",
+      "passed": true
+    }
+  ]
+}

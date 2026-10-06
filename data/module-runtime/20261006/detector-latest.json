@@ -1,0 +1,1546 @@
+{
+  "signal": "OBSERVED",
+  "sample_count": 274,
+  "first_time": "2026-10-06 01:44:55",
+  "last_time": "2026-10-06 02:31:42",
+  "cpu_cap_below_target_count": 22,
+  "cpu_cap_below_target": [
+    {
+      "sample": 59,
+      "time": "2026-10-06 01:55:02",
+      "policy": "6",
+      "target_khz": 4608000,
+      "live_max_khz": 4185600,
+      "module_state_max_khz": "4608000",
+      "cdev_state": "0",
+      "body_deci_c": "501",
+      "battery_deci_c": "481"
+    },
+    {
+      "sample": 60,
+      "time": "2026-10-06 01:55:12",
+      "policy": "6",
+      "target_khz": 4608000,
+      "live_max_khz": 4185600,
+      "module_state_max_khz": "4608000",
+      "cdev_state": "0",
+      "body_deci_c": "492",
+      "battery_deci_c": "481"
+    },
+    {
+      "sample": 61,
+      "time": "2026-10-06 01:55:22",
+      "policy": "6",
+      "target_khz": 4608000,
+      "live_max_khz": 4185600,
+      "module_state_max_khz": "4608000",
+      "cdev_state": "0",
+      "body_deci_c": "480",
+      "battery_deci_c": "481"
+    },
+    {
+      "sample": 66,
+      "time": "2026-10-06 01:56:14",
+      "policy": "6",
+      "target_khz": 4608000,
+      "live_max_khz": 3974400,
+      "module_state_max_khz": "4608000",
+      "cdev_state": "0",
+      "body_deci_c": "471",
+      "battery_deci_c": "479"
+    },
+    {
+      "sample": 69,
+      "time": "2026-10-06 01:56:45",
+      "policy": "0",
+      "target_khz": 3628800,
+      "live_max_khz": 2745600,
+      "module_state_max_khz": "3628800",
+      "cdev_state": "0",
+      "body_deci_c": "462",
+      "battery_deci_c": "471"
+    },
+    {
+      "sample": 69,
+      "time": "2026-10-06 01:56:45",
+      "policy": "6",
+      "target_khz": 4608000,
+      "live_max_khz": 4396800,
+      "module_state_max_khz": "4608000",
+      "cdev_state": "0",
+      "body_deci_c": "462",
+      "battery_deci_c": "471"
+    },
+    {
+      "sample": 79,
+      "time": "2026-10-06 01:58:27",
+      "policy": "6",
+      "target_khz": 4608000,
+      "live_max_khz": 3398400,
+      "module_state_max_khz": "3648000",
+      "cdev_state": "0",
+      "body_deci_c": "460",
+      "battery_deci_c": "437"
+    },
+    {
+      "sample": 82,
+      "time": "2026-10-06 01:58:58",
+      "policy": "0",
+      "target_khz": 3628800,
+      "live_max_khz": 2745600,
+      "module_state_max_khz": "3628800",
+      "cdev_state": "0",
+      "body_deci_c": "464",
+      "battery_deci_c": "449"
+    },
+    {
+      "sample": 82,
+      "time": "2026-10-06 01:58:58",
+      "policy": "6",
+      "target_khz": 4608000,
+      "live_max_khz": 4396800,
+      "module_state_max_khz": "4608000",
+      "cdev_state": "0",
+      "body_deci_c": "464",
+      "battery_deci_c": "449"
+    },
+    {
+      "sample": 106,
+      "time": "2026-10-06 02:03:06",
+      "policy": "6",
+      "target_khz": 4608000,
+      "live_max_khz": 4185600,
+      "module_state_max_khz": "4608000",
+      "cdev_state": "0",
+      "body_deci_c": "476",
+      "battery_deci_c": "461"
+    },
+    {
+      "sample": 108,
+      "time": "2026-10-06 02:03:27",
+      "policy": "6",
+      "target_khz": 4608000,
+      "live_max_khz": 4185600,
+      "module_state_max_khz": "4608000",
+      "cdev_state": "0",
+      "body_deci_c": "476",
+      "battery_deci_c": "461"
+    },
+    {
+      "sample": 121,
+      "time": "2026-10-06 02:05:41",
+      "policy": "6",
+      "target_khz": 4608000,
+      "live_max_khz": 4185600,
+      "module_state_max_khz": "4608000",
+      "cdev_state": "0",
+      "body_deci_c": "473",
+      "battery_deci_c": "462"
+    },
+    {
+      "sample": 123,
+      "time": "2026-10-06 02:06:02",
+      "policy": "6",
+      "target_khz": 4608000,
+      "live_max_khz": 4185600,
+      "module_state_max_khz": "4608000",
+      "cdev_state": "0",
+      "body_deci_c": "471",
+      "battery_deci_c": "460"
+    },
+    {
+      "sample": 125,
+      "time": "2026-10-06 02:06:23",
+      "policy": "6",
+      "target_khz": 4608000,
+      "live_max_khz": 4185600,
+      "module_state_max_khz": "4608000",
+      "cdev_state": "0",
+      "body_deci_c": "469",
+      "battery_deci_c": "457"
+    },
+    {
+      "sample": 129,
+      "time": "2026-10-06 02:07:04",
+      "policy": "6",
+      "target_khz": 4608000,
+      "live_max_khz": 3974400,
+      "module_state_max_khz": "4396800",
+      "cdev_state": "0",
+      "body_deci_c": "473",
+      "battery_deci_c": "456"
+    },
+    {
+      "sample": 130,
+      "time": "2026-10-06 02:07:14",
+      "policy": "6",
+      "target_khz": 4608000,
+      "live_max_khz": 4512000,
+      "module_state_max_khz": "4608000",
+      "cdev_state": "0",
+      "body_deci_c": "474",
+      "battery_deci_c": "460"
+    },
+    {
+      "sample": 181,
+      "time": "2026-10-06 02:15:57",
+      "policy": "6",
+      "target_khz": 4608000,
+      "live_max_khz": 4185600,
+      "module_state_max_khz": "4608000",
+      "cdev_state": "0",
+      "body_deci_c": "424",
+      "battery_deci_c": "428"
+    },
+    {
+      "sample": 197,
+      "time": "2026-10-06 02:18:41",
+      "policy": "6",
+      "target_khz": 4608000,
+      "live_max_khz": 4396800,
+      "module_state_max_khz": "4608000",
+      "cdev_state": "0",
+      "body_deci_c": "425",
+      "battery_deci_c": "415"
+    },
+    {
+      "sample": 205,
+      "time": "2026-10-06 02:20:03",
+      "policy": "6",
+      "target_khz": 4608000,
+      "live_max_khz": 4262400,
+      "module_state_max_khz": "4262400",
+      "cdev_state": "0",
+      "body_deci_c": "418",
+      "battery_deci_c": "416"
+    },
+    {
+      "sample": 224,
+      "time": "2026-10-06 02:23:18",
+      "policy": "6",
+      "target_khz": 4608000,
+      "live_max_khz": 4262400,
+      "module_state_max_khz": "4608000",
+      "cdev_state": "0",
+      "body_deci_c": "415",
+      "battery_deci_c": "402"
+    },
+    {
+      "sample": 248,
+      "time": "2026-10-06 02:27:24",
+      "policy": "6",
+      "target_khz": 4608000,
+      "live_max_khz": 4185600,
+      "module_state_max_khz": "4608000",
+      "cdev_state": "0",
+      "body_deci_c": "405",
+      "battery_deci_c": "405"
+    },
+    {
+      "sample": 256,
+      "time": "2026-10-06 02:28:47",
+      "policy": "6",
+      "target_khz": 4608000,
+      "live_max_khz": 4185600,
+      "module_state_max_khz": "4608000",
+      "cdev_state": "0",
+      "body_deci_c": "402",
+      "battery_deci_c": "402"
+    }
+  ],
+  "low_net_battery_current_count": 69,
+  "low_net_battery_current": [
+    {
+      "sample": 59,
+      "time": "2026-10-06 01:55:02",
+      "battery_current_ua": 605000,
+      "battery_deci_c": "481",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 60,
+      "time": "2026-10-06 01:55:12",
+      "battery_current_ua": 650000,
+      "battery_deci_c": "481",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 61,
+      "time": "2026-10-06 01:55:22",
+      "battery_current_ua": 467000,
+      "battery_deci_c": "481",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 62,
+      "time": "2026-10-06 01:55:32",
+      "battery_current_ua": 526000,
+      "battery_deci_c": "481",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 63,
+      "time": "2026-10-06 01:55:43",
+      "battery_current_ua": 3000,
+      "battery_deci_c": "481",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 64,
+      "time": "2026-10-06 01:55:53",
+      "battery_current_ua": 439000,
+      "battery_deci_c": "484",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 65,
+      "time": "2026-10-06 01:56:04",
+      "battery_current_ua": 1000,
+      "battery_deci_c": "482",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 66,
+      "time": "2026-10-06 01:56:14",
+      "battery_current_ua": 242000,
+      "battery_deci_c": "479",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 67,
+      "time": "2026-10-06 01:56:24",
+      "battery_current_ua": 0,
+      "battery_deci_c": "478",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 68,
+      "time": "2026-10-06 01:56:34",
+      "battery_current_ua": 157000,
+      "battery_deci_c": "473",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 69,
+      "time": "2026-10-06 01:56:45",
+      "battery_current_ua": 80000,
+      "battery_deci_c": "471",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 70,
+      "time": "2026-10-06 01:56:55",
+      "battery_current_ua": 1000,
+      "battery_deci_c": "468",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 71,
+      "time": "2026-10-06 01:57:05",
+      "battery_current_ua": 0,
+      "battery_deci_c": "463",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 179,
+      "time": "2026-10-06 02:15:37",
+      "battery_current_ua": 3000,
+      "battery_deci_c": "426",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 180,
+      "time": "2026-10-06 02:15:47",
+      "battery_current_ua": 2000,
+      "battery_deci_c": "426",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 181,
+      "time": "2026-10-06 02:15:57",
+      "battery_current_ua": 0,
+      "battery_deci_c": "428",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 182,
+      "time": "2026-10-06 02:16:07",
+      "battery_current_ua": -279000,
+      "battery_deci_c": "429",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 221,
+      "time": "2026-10-06 02:22:47",
+      "battery_current_ua": -999000,
+      "battery_deci_c": "405",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 222,
+      "time": "2026-10-06 02:22:57",
+      "battery_current_ua": -989000,
+      "battery_deci_c": "403",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 223,
+      "time": "2026-10-06 02:23:08",
+      "battery_current_ua": -982000,
+      "battery_deci_c": "403",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 225,
+      "time": "2026-10-06 02:23:28",
+      "battery_current_ua": -970000,
+      "battery_deci_c": "406",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 226,
+      "time": "2026-10-06 02:23:38",
+      "battery_current_ua": -958000,
+      "battery_deci_c": "408",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 227,
+      "time": "2026-10-06 02:23:48",
+      "battery_current_ua": -950000,
+      "battery_deci_c": "409",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 228,
+      "time": "2026-10-06 02:23:59",
+      "battery_current_ua": -983000,
+      "battery_deci_c": "409",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 229,
+      "time": "2026-10-06 02:24:09",
+      "battery_current_ua": -941000,
+      "battery_deci_c": "409",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 230,
+      "time": "2026-10-06 02:24:19",
+      "battery_current_ua": -943000,
+      "battery_deci_c": "410",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 231,
+      "time": "2026-10-06 02:24:29",
+      "battery_current_ua": -930000,
+      "battery_deci_c": "409",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 232,
+      "time": "2026-10-06 02:24:40",
+      "battery_current_ua": -924000,
+      "battery_deci_c": "408",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 233,
+      "time": "2026-10-06 02:24:50",
+      "battery_current_ua": -917000,
+      "battery_deci_c": "407",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 234,
+      "time": "2026-10-06 02:25:00",
+      "battery_current_ua": -903000,
+      "battery_deci_c": "406",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 235,
+      "time": "2026-10-06 02:25:11",
+      "battery_current_ua": -914000,
+      "battery_deci_c": "405",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 236,
+      "time": "2026-10-06 02:25:21",
+      "battery_current_ua": -891000,
+      "battery_deci_c": "405",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 237,
+      "time": "2026-10-06 02:25:31",
+      "battery_current_ua": 519000,
+      "battery_deci_c": "405",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 238,
+      "time": "2026-10-06 02:25:41",
+      "battery_current_ua": -885000,
+      "battery_deci_c": "405",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 239,
+      "time": "2026-10-06 02:25:52",
+      "battery_current_ua": -880000,
+      "battery_deci_c": "409",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 240,
+      "time": "2026-10-06 02:26:02",
+      "battery_current_ua": -876000,
+      "battery_deci_c": "411",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 241,
+      "time": "2026-10-06 02:26:12",
+      "battery_current_ua": -858000,
+      "battery_deci_c": "410",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 242,
+      "time": "2026-10-06 02:26:22",
+      "battery_current_ua": -866000,
+      "battery_deci_c": "409",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 243,
+      "time": "2026-10-06 02:26:33",
+      "battery_current_ua": -859000,
+      "battery_deci_c": "408",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 244,
+      "time": "2026-10-06 02:26:43",
+      "battery_current_ua": -851000,
+      "battery_deci_c": "407",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 245,
+      "time": "2026-10-06 02:26:53",
+      "battery_current_ua": -846000,
+      "battery_deci_c": "406",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 246,
+      "time": "2026-10-06 02:27:03",
+      "battery_current_ua": -838000,
+      "battery_deci_c": "405",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 247,
+      "time": "2026-10-06 02:27:14",
+      "battery_current_ua": -836000,
+      "battery_deci_c": "405",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 248,
+      "time": "2026-10-06 02:27:24",
+      "battery_current_ua": -821000,
+      "battery_deci_c": "405",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 249,
+      "time": "2026-10-06 02:27:34",
+      "battery_current_ua": -822000,
+      "battery_deci_c": "404",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 250,
+      "time": "2026-10-06 02:27:45",
+      "battery_current_ua": -818000,
+      "battery_deci_c": "404",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 251,
+      "time": "2026-10-06 02:27:55",
+      "battery_current_ua": -818000,
+      "battery_deci_c": "403",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 252,
+      "time": "2026-10-06 02:28:05",
+      "battery_current_ua": -804000,
+      "battery_deci_c": "403",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 253,
+      "time": "2026-10-06 02:28:15",
+      "battery_current_ua": -797000,
+      "battery_deci_c": "403",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 254,
+      "time": "2026-10-06 02:28:26",
+      "battery_current_ua": -790000,
+      "battery_deci_c": "403",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 255,
+      "time": "2026-10-06 02:28:36",
+      "battery_current_ua": -785000,
+      "battery_deci_c": "402",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 256,
+      "time": "2026-10-06 02:28:47",
+      "battery_current_ua": -781000,
+      "battery_deci_c": "402",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 257,
+      "time": "2026-10-06 02:28:57",
+      "battery_current_ua": -777000,
+      "battery_deci_c": "402",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 258,
+      "time": "2026-10-06 02:29:07",
+      "battery_current_ua": -777000,
+      "battery_deci_c": "401",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 259,
+      "time": "2026-10-06 02:29:17",
+      "battery_current_ua": -764000,
+      "battery_deci_c": "400",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 260,
+      "time": "2026-10-06 02:29:28",
+      "battery_current_ua": -759000,
+      "battery_deci_c": "400",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 261,
+      "time": "2026-10-06 02:29:38",
+      "battery_current_ua": -755000,
+      "battery_deci_c": "400",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 262,
+      "time": "2026-10-06 02:29:48",
+      "battery_current_ua": -752000,
+      "battery_deci_c": "399",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 263,
+      "time": "2026-10-06 02:29:59",
+      "battery_current_ua": -748000,
+      "battery_deci_c": "400",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 264,
+      "time": "2026-10-06 02:30:09",
+      "battery_current_ua": -743000,
+      "battery_deci_c": "399",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 265,
+      "time": "2026-10-06 02:30:19",
+      "battery_current_ua": -735000,
+      "battery_deci_c": "399",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 266,
+      "time": "2026-10-06 02:30:30",
+      "battery_current_ua": -729000,
+      "battery_deci_c": "398",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 267,
+      "time": "2026-10-06 02:30:40",
+      "battery_current_ua": -721000,
+      "battery_deci_c": "397",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 268,
+      "time": "2026-10-06 02:30:50",
+      "battery_current_ua": -720000,
+      "battery_deci_c": "397",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 269,
+      "time": "2026-10-06 02:31:01",
+      "battery_current_ua": -721000,
+      "battery_deci_c": "397",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 270,
+      "time": "2026-10-06 02:31:11",
+      "battery_current_ua": -712000,
+      "battery_deci_c": "397",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 271,
+      "time": "2026-10-06 02:31:21",
+      "battery_current_ua": -699000,
+      "battery_deci_c": "397",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 272,
+      "time": "2026-10-06 02:31:31",
+      "battery_current_ua": -693000,
+      "battery_deci_c": "397",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 273,
+      "time": "2026-10-06 02:31:42",
+      "battery_current_ua": -692000,
+      "battery_deci_c": "397",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    }
+  ],
+  "high_charging_current_count": 92,
+  "high_charging_current": [
+    {
+      "sample": 0,
+      "time": "2026-10-06 01:44:55",
+      "battery_current_ua": -9147000,
+      "battery_deci_c": "333",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 1,
+      "time": "2026-10-06 01:45:05",
+      "battery_current_ua": -10131000,
+      "battery_deci_c": "333",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 2,
+      "time": "2026-10-06 01:45:16",
+      "battery_current_ua": -10483000,
+      "battery_deci_c": "334",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 3,
+      "time": "2026-10-06 01:45:26",
+      "battery_current_ua": -10551000,
+      "battery_deci_c": "337",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 4,
+      "time": "2026-10-06 01:45:37",
+      "battery_current_ua": -10704000,
+      "battery_deci_c": "339",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 5,
+      "time": "2026-10-06 01:45:47",
+      "battery_current_ua": -10910000,
+      "battery_deci_c": "341",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 6,
+      "time": "2026-10-06 01:45:57",
+      "battery_current_ua": -11112000,
+      "battery_deci_c": "344",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 7,
+      "time": "2026-10-06 01:46:07",
+      "battery_current_ua": -11223000,
+      "battery_deci_c": "348",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 8,
+      "time": "2026-10-06 01:46:18",
+      "battery_current_ua": -11349000,
+      "battery_deci_c": "352",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 9,
+      "time": "2026-10-06 01:46:28",
+      "battery_current_ua": -11352000,
+      "battery_deci_c": "354",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 10,
+      "time": "2026-10-06 01:46:38",
+      "battery_current_ua": -11273000,
+      "battery_deci_c": "358",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 11,
+      "time": "2026-10-06 01:46:49",
+      "battery_current_ua": -11151000,
+      "battery_deci_c": "361",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 12,
+      "time": "2026-10-06 01:46:59",
+      "battery_current_ua": -11219000,
+      "battery_deci_c": "366",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 13,
+      "time": "2026-10-06 01:47:09",
+      "battery_current_ua": -11306000,
+      "battery_deci_c": "368",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 14,
+      "time": "2026-10-06 01:47:20",
+      "battery_current_ua": -11231000,
+      "battery_deci_c": "373",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 15,
+      "time": "2026-10-06 01:47:30",
+      "battery_current_ua": -11029000,
+      "battery_deci_c": "375",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 16,
+      "time": "2026-10-06 01:47:40",
+      "battery_current_ua": -11348000,
+      "battery_deci_c": "378",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 17,
+      "time": "2026-10-06 01:47:50",
+      "battery_current_ua": -11339000,
+      "battery_deci_c": "381",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 18,
+      "time": "2026-10-06 01:48:01",
+      "battery_current_ua": -11256000,
+      "battery_deci_c": "384",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 19,
+      "time": "2026-10-06 01:48:11",
+      "battery_current_ua": -11234000,
+      "battery_deci_c": "388",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 20,
+      "time": "2026-10-06 01:48:21",
+      "battery_current_ua": -10883000,
+      "battery_deci_c": "393",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 21,
+      "time": "2026-10-06 01:48:31",
+      "battery_current_ua": -11169000,
+      "battery_deci_c": "395",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 22,
+      "time": "2026-10-06 01:48:42",
+      "battery_current_ua": -11332000,
+      "battery_deci_c": "398",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 23,
+      "time": "2026-10-06 01:48:52",
+      "battery_current_ua": -11251000,
+      "battery_deci_c": "401",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 24,
+      "time": "2026-10-06 01:49:02",
+      "battery_current_ua": -11275000,
+      "battery_deci_c": "404",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 25,
+      "time": "2026-10-06 01:49:13",
+      "battery_current_ua": -11203000,
+      "battery_deci_c": "407",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 26,
+      "time": "2026-10-06 01:49:23",
+      "battery_current_ua": -11317000,
+      "battery_deci_c": "410",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 27,
+      "time": "2026-10-06 01:49:33",
+      "battery_current_ua": -11293000,
+      "battery_deci_c": "413",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 28,
+      "time": "2026-10-06 01:49:43",
+      "battery_current_ua": -11252000,
+      "battery_deci_c": "414",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 29,
+      "time": "2026-10-06 01:49:54",
+      "battery_current_ua": -11273000,
+      "battery_deci_c": "416",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 30,
+      "time": "2026-10-06 01:50:04",
+      "battery_current_ua": -11346000,
+      "battery_deci_c": "419",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 31,
+      "time": "2026-10-06 01:50:14",
+      "battery_current_ua": -11228000,
+      "battery_deci_c": "421",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 32,
+      "time": "2026-10-06 01:50:24",
+      "battery_current_ua": -11346000,
+      "battery_deci_c": "424",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 33,
+      "time": "2026-10-06 01:50:35",
+      "battery_current_ua": -11256000,
+      "battery_deci_c": "426",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 34,
+      "time": "2026-10-06 01:50:45",
+      "battery_current_ua": -11222000,
+      "battery_deci_c": "429",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 35,
+      "time": "2026-10-06 01:50:55",
+      "battery_current_ua": -11217000,
+      "battery_deci_c": "431",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 36,
+      "time": "2026-10-06 01:51:06",
+      "battery_current_ua": -11158000,
+      "battery_deci_c": "433",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 37,
+      "time": "2026-10-06 01:51:16",
+      "battery_current_ua": -11175000,
+      "battery_deci_c": "436",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 38,
+      "time": "2026-10-06 01:51:26",
+      "battery_current_ua": -11314000,
+      "battery_deci_c": "439",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 39,
+      "time": "2026-10-06 01:51:36",
+      "battery_current_ua": -10897000,
+      "battery_deci_c": "441",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 40,
+      "time": "2026-10-06 01:51:47",
+      "battery_current_ua": -10948000,
+      "battery_deci_c": "449",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 41,
+      "time": "2026-10-06 01:51:57",
+      "battery_current_ua": -10974000,
+      "battery_deci_c": "454",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 42,
+      "time": "2026-10-06 01:52:07",
+      "battery_current_ua": -10901000,
+      "battery_deci_c": "457",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 43,
+      "time": "2026-10-06 01:52:17",
+      "battery_current_ua": -10727000,
+      "battery_deci_c": "458",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 44,
+      "time": "2026-10-06 01:52:28",
+      "battery_current_ua": -10617000,
+      "battery_deci_c": "460",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 45,
+      "time": "2026-10-06 01:52:38",
+      "battery_current_ua": -10432000,
+      "battery_deci_c": "461",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 46,
+      "time": "2026-10-06 01:52:48",
+      "battery_current_ua": -10511000,
+      "battery_deci_c": "463",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 47,
+      "time": "2026-10-06 01:52:58",
+      "battery_current_ua": -10290000,
+      "battery_deci_c": "463",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 48,
+      "time": "2026-10-06 01:53:09",
+      "battery_current_ua": -10216000,
+      "battery_deci_c": "464",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 49,
+      "time": "2026-10-06 01:53:19",
+      "battery_current_ua": -9850000,
+      "battery_deci_c": "465",
+      "effective_live": "adapter type=Min v=12000",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 50,
+      "time": "2026-10-06 01:53:29",
+      "battery_current_ua": -9737000,
+      "battery_deci_c": "466",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 51,
+      "time": "2026-10-06 01:53:40",
+      "battery_current_ua": -9775000,
+      "battery_deci_c": "466",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 52,
+      "time": "2026-10-06 01:53:50",
+      "battery_current_ua": -9740000,
+      "battery_deci_c": "468",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 53,
+      "time": "2026-10-06 01:54:00",
+      "battery_current_ua": -9771000,
+      "battery_deci_c": "468",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 54,
+      "time": "2026-10-06 01:54:10",
+      "battery_current_ua": -9784000,
+      "battery_deci_c": "471",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 55,
+      "time": "2026-10-06 01:54:21",
+      "battery_current_ua": -9837000,
+      "battery_deci_c": "471",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 56,
+      "time": "2026-10-06 01:54:31",
+      "battery_current_ua": -9632000,
+      "battery_deci_c": "473",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 57,
+      "time": "2026-10-06 01:54:41",
+      "battery_current_ua": -9178000,
+      "battery_deci_c": "474",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 58,
+      "time": "2026-10-06 01:54:51",
+      "battery_current_ua": -9515000,
+      "battery_deci_c": "477",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 76,
+      "time": "2026-10-06 01:57:56",
+      "battery_current_ua": -7594000,
+      "battery_deci_c": "440",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 77,
+      "time": "2026-10-06 01:58:06",
+      "battery_current_ua": -8315000,
+      "battery_deci_c": "440",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 78,
+      "time": "2026-10-06 01:58:17",
+      "battery_current_ua": -8987000,
+      "battery_deci_c": "438",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 79,
+      "time": "2026-10-06 01:58:27",
+      "battery_current_ua": -8663000,
+      "battery_deci_c": "437",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 80,
+      "time": "2026-10-06 01:58:37",
+      "battery_current_ua": -9333000,
+      "battery_deci_c": "440",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 81,
+      "time": "2026-10-06 01:58:47",
+      "battery_current_ua": -9285000,
+      "battery_deci_c": "445",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 82,
+      "time": "2026-10-06 01:58:58",
+      "battery_current_ua": -9065000,
+      "battery_deci_c": "449",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 83,
+      "time": "2026-10-06 01:59:08",
+      "battery_current_ua": -9336000,
+      "battery_deci_c": "449",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 84,
+      "time": "2026-10-06 01:59:18",
+      "battery_current_ua": -9052000,
+      "battery_deci_c": "452",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 85,
+      "time": "2026-10-06 01:59:28",
+      "battery_current_ua": -8972000,
+      "battery_deci_c": "455",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 86,
+      "time": "2026-10-06 01:59:38",
+      "battery_current_ua": -8929000,
+      "battery_deci_c": "454",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 87,
+      "time": "2026-10-06 01:59:49",
+      "battery_current_ua": -8760000,
+      "battery_deci_c": "455",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 88,
+      "time": "2026-10-06 01:59:59",
+      "battery_current_ua": -8586000,
+      "battery_deci_c": "456",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 89,
+      "time": "2026-10-06 02:00:09",
+      "battery_current_ua": -8594000,
+      "battery_deci_c": "456",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 90,
+      "time": "2026-10-06 02:00:20",
+      "battery_current_ua": -8426000,
+      "battery_deci_c": "457",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 91,
+      "time": "2026-10-06 02:00:30",
+      "battery_current_ua": -8379000,
+      "battery_deci_c": "457",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 92,
+      "time": "2026-10-06 02:00:40",
+      "battery_current_ua": -8371000,
+      "battery_deci_c": "459",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 93,
+      "time": "2026-10-06 02:00:50",
+      "battery_current_ua": -7980000,
+      "battery_deci_c": "463",
+      "effective_live": "jeita type=Min v=10170",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 94,
+      "time": "2026-10-06 02:01:01",
+      "battery_current_ua": -7884000,
+      "battery_deci_c": "464",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 95,
+      "time": "2026-10-06 02:01:11",
+      "battery_current_ua": -7675000,
+      "battery_deci_c": "465",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 96,
+      "time": "2026-10-06 02:01:22",
+      "battery_current_ua": -7644000,
+      "battery_deci_c": "462",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 97,
+      "time": "2026-10-06 02:01:32",
+      "battery_current_ua": -7302000,
+      "battery_deci_c": "463",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 98,
+      "time": "2026-10-06 02:01:42",
+      "battery_current_ua": -7410000,
+      "battery_deci_c": "462",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 99,
+      "time": "2026-10-06 02:01:53",
+      "battery_current_ua": -7446000,
+      "battery_deci_c": "464",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 100,
+      "time": "2026-10-06 02:02:03",
+      "battery_current_ua": -7550000,
+      "battery_deci_c": "464",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 101,
+      "time": "2026-10-06 02:02:14",
+      "battery_current_ua": -7457000,
+      "battery_deci_c": "463",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 102,
+      "time": "2026-10-06 02:02:24",
+      "battery_current_ua": -7466000,
+      "battery_deci_c": "463",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 103,
+      "time": "2026-10-06 02:02:35",
+      "battery_current_ua": -7325000,
+      "battery_deci_c": "462",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 104,
+      "time": "2026-10-06 02:02:45",
+      "battery_current_ua": -7507000,
+      "battery_deci_c": "462",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 105,
+      "time": "2026-10-06 02:02:55",
+      "battery_current_ua": -7445000,
+      "battery_deci_c": "462",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 106,
+      "time": "2026-10-06 02:03:06",
+      "battery_current_ua": -7138000,
+      "battery_deci_c": "461",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 107,
+      "time": "2026-10-06 02:03:16",
+      "battery_current_ua": -7109000,
+      "battery_deci_c": "462",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    },
+    {
+      "sample": 108,
+      "time": "2026-10-06 02:03:27",
+      "battery_current_ua": -7075000,
+      "battery_deci_c": "461",
+      "effective_live": "jeita type=Min v=8136",
+      "ch_mode": "bypass"
+    }
+  ],
+  "scope": "Sequential samples: read-back cap versus module target; battery current is net, not input power or causation."
+}

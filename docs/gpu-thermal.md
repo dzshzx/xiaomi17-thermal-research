@@ -22,6 +22,12 @@
 - **场景层比温度层更狠**：`cgame` 场景把上限**钉死**在 461MHz（`trig 15000` 恒真），
   `navigation` 钉 646MHz，`class0`（浏览器等）钉 902MHz。这几个才是游戏里真正吃到的上限。
 
+## 2026-10-06共享节点复核
+
+持续观察中的36个GPU较低上限样本，全部在附近原厂MONITOR-GPU/CLASS0等日志中找到同state决策；mi_thermald持type=gpu节点可读写FD。此节点由qti_devfreq_cdev的一条QoS请求和单个cur_state承载，模块与原厂共用它，不是每个写入者独立占一条请求。它强支持原厂场景输出与模块重写之间的短暂状态改写，逐次write/setter调用仍待闭环。
+
+本机probe将OPP Hz按ceil除1000构建内部表，DEV_PM_QOS请求为kHz；外部max_gpuclk及模块曲线为Hz。Perf另有GMU max_freq_mhz入口，当前-1，不能据该入口存在归因本次回落。指令、时间关联及单位见[module-runtime-observation.md](module-runtime-observation.md)末尾控制节点章节。
+
 ## 机制（源码 + 实测互证）
 
 ### 两路冷却设备

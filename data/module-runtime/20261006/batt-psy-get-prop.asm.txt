@@ -1,0 +1,332 @@
+
+/workspace/mounts/data/local/tmp/thermal_work/module-observation-20261006-020651/mca_business_battery_comp.ko:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+00000000000001d8 <batt_psy_get_prop>:
+ 1d8:	d503233f 	paciasp
+ 1dc:	d10143ff 	sub	sp, sp, #0x50
+ 1e0:	a9027bfd 	stp	x29, x30, [sp, #32]
+ 1e4:	a90357f6 	stp	x22, x21, [sp, #48]
+ 1e8:	a9044ff4 	stp	x20, x19, [sp, #64]
+ 1ec:	910083fd 	add	x29, sp, #0x20
+ 1f0:	d5384108 	mrs	x8, sp_el0
+ 1f4:	aa0203f4 	mov	x20, x2
+ 1f8:	2a0103f3 	mov	w19, w1
+ 1fc:	f9438908 	ldr	x8, [x8, #1808]
+ 200:	f81f83a8 	stur	x8, [x29, #-8]
+ 204:	94000000 	bl	0 <power_supply_get_drvdata>
+			204: R_AARCH64_CALL26	power_supply_get_drvdata
+ 208:	b90013ff 	str	wzr, [sp, #16]
+ 20c:	390033ff 	strb	wzr, [sp, #12]
+ 210:	b40017c0 	cbz	x0, 508 <batt_psy_get_prop+0x330>
+ 214:	f9403808 	ldr	x8, [x0, #112]
+ 218:	b4001768 	cbz	x8, 504 <batt_psy_get_prop+0x32c>
+ 21c:	b9408808 	ldr	w8, [x0, #136]
+ 220:	340001c8 	cbz	w8, 258 <batt_psy_get_prop+0x80>
+ 224:	7100367f 	cmp	w19, #0xd
+ 228:	b81f43bf 	stur	wzr, [x29, #-12]
+ 22c:	5400068d 	b.le	2fc <batt_psy_get_prop+0x124>
+ 230:	7100ba7f 	cmp	w19, #0x2e
+ 234:	5400082d 	b.le	338 <batt_psy_get_prop+0x160>
+ 238:	7100be7f 	cmp	w19, #0x2f
+ 23c:	54000c40 	b.eq	3c4 <batt_psy_get_prop+0x1ec>  // b.none
+ 240:	7100ce7f 	cmp	w19, #0x33
+ 244:	54001300 	b.eq	4a4 <batt_psy_get_prop+0x2cc>  // b.none
+ 248:	7100d27f 	cmp	w19, #0x34
+ 24c:	54000c01 	b.ne	3cc <batt_psy_get_prop+0x1f4>  // b.any
+ 250:	52801f48 	mov	w8, #0xfa                  	// #250
+ 254:	140000a2 	b	4dc <batt_psy_get_prop+0x304>
+ 258:	f9403408 	ldr	x8, [x0, #104]
+ 25c:	b5000148 	cbnz	x8, 284 <batt_psy_get_prop+0xac>
+ 260:	90000008 	adrp	x8, 0 <business_battery_psy_init-0x4>
+			260: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x27f
+ 264:	91000108 	add	x8, x8, #0x0
+			264: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x27f
+ 268:	aa0003f5 	mov	x21, x0
+ 26c:	aa0803e0 	mov	x0, x8
+ 270:	94000000 	bl	0 <power_supply_get_by_name>
+			270: R_AARCH64_CALL26	power_supply_get_by_name
+ 274:	aa0003e8 	mov	x8, x0
+ 278:	aa1503e0 	mov	x0, x21
+ 27c:	f90036a8 	str	x8, [x21, #104]
+ 280:	b4001428 	cbz	x8, 504 <batt_psy_get_prop+0x32c>
+ 284:	f9403c08 	ldr	x8, [x0, #120]
+ 288:	b5000148 	cbnz	x8, 2b0 <batt_psy_get_prop+0xd8>
+ 28c:	90000008 	adrp	x8, 0 <business_battery_psy_init-0x4>
+			28c: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x283
+ 290:	91000108 	add	x8, x8, #0x0
+			290: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x283
+ 294:	aa0003f5 	mov	x21, x0
+ 298:	aa0803e0 	mov	x0, x8
+ 29c:	94000000 	bl	0 <power_supply_get_by_name>
+			29c: R_AARCH64_CALL26	power_supply_get_by_name
+ 2a0:	aa0003e8 	mov	x8, x0
+ 2a4:	aa1503e0 	mov	x0, x21
+ 2a8:	f9003ea8 	str	x8, [x21, #120]
+ 2ac:	b40012c8 	cbz	x8, 504 <batt_psy_get_prop+0x32c>
+ 2b0:	7101267f 	cmp	w19, #0x49
+ 2b4:	54001448 	b.hi	53c <batt_psy_get_prop+0x364>  // b.pmore
+ 2b8:	2a1303e9 	mov	w9, w19
+ 2bc:	9000000a 	adrp	x10, 0 <business_battery_psy_init-0x4>
+			2bc: R_AARCH64_ADR_PREL_PG_HI21	.rodata
+ 2c0:	9100014a 	add	x10, x10, #0x0
+			2c0: R_AARCH64_ADD_ABS_LO12_NC	.rodata
+ 2c4:	100000cb 	adr	x11, 2dc <batt_psy_get_prop+0x104>
+ 2c8:	3869694c 	ldrb	w12, [x10, x9]
+ 2cc:	8b0c096b 	add	x11, x11, x12, lsl #2
+ 2d0:	aa0003e8 	mov	x8, x0
+ 2d4:	2a1f03e0 	mov	w0, wzr
+ 2d8:	d61f0160 	br	x11
+ 2dc:	aa1403e0 	mov	x0, x20
+ 2e0:	94000000 	bl	0 <strategy_class_fg_ops_get_voltage>
+			2e0: R_AARCH64_CALL26	strategy_class_fg_ops_get_voltage
+ 2e4:	b9400288 	ldr	w8, [x20]
+ 2e8:	52807d09 	mov	w9, #0x3e8                 	// #1000
+ 2ec:	2a0003f5 	mov	w21, w0
+ 2f0:	1b097d08 	mul	w8, w8, w9
+ 2f4:	b9000288 	str	w8, [x20]
+ 2f8:	14000082 	b	500 <batt_psy_get_prop+0x328>
+ 2fc:	71000a7f 	cmp	w19, #0x2
+ 300:	5400012c 	b.gt	324 <batt_psy_get_prop+0x14c>
+ 304:	34000373 	cbz	w19, 370 <batt_psy_get_prop+0x198>
+ 308:	7100067f 	cmp	w19, #0x1
+ 30c:	54000601 	b.ne	3cc <batt_psy_get_prop+0x1f4>  // b.any
+ 310:	d10033a1 	sub	x1, x29, #0xc
+ 314:	2a1f03e0 	mov	w0, wzr
+ 318:	94000000 	bl	0 <platform_class_buckchg_ops_get_chg_type>
+			318: R_AARCH64_CALL26	platform_class_buckchg_ops_get_chg_type
+ 31c:	b85f43a8 	ldur	w8, [x29, #-12]
+ 320:	1400006f 	b	4dc <batt_psy_get_prop+0x304>
+ 324:	71000e7f 	cmp	w19, #0x3
+ 328:	54000d80 	b.eq	4d8 <batt_psy_get_prop+0x300>  // b.none
+ 32c:	7100327f 	cmp	w19, #0xc
+ 330:	54000160 	b.eq	35c <batt_psy_get_prop+0x184>  // b.none
+ 334:	14000026 	b	3cc <batt_psy_get_prop+0x1f4>
+ 338:	71003a7f 	cmp	w19, #0xe
+ 33c:	54000100 	b.eq	35c <batt_psy_get_prop+0x184>  // b.none
+ 340:	7100467f 	cmp	w19, #0x11
+ 344:	54000441 	b.ne	3cc <batt_psy_get_prop+0x1f4>  // b.any
+ 348:	528bdc08 	mov	w8, #0x5ee0                	// #24288
+ 34c:	2a1f03e0 	mov	w0, wzr
+ 350:	72bfff08 	movk	w8, #0xfff8, lsl #16
+ 354:	b9000288 	str	w8, [x20]
+ 358:	1400006c 	b	508 <batt_psy_get_prop+0x330>
+ 35c:	528ea408 	mov	w8, #0x7520                	// #29984
+ 360:	2a1f03e0 	mov	w0, wzr
+ 364:	72a00708 	movk	w8, #0x38, lsl #16
+ 368:	b9000288 	str	w8, [x20]
+ 36c:	14000067 	b	508 <batt_psy_get_prop+0x330>
+ 370:	f9403408 	ldr	x8, [x0, #104]
+ 374:	b5000128 	cbnz	x8, 398 <batt_psy_get_prop+0x1c0>
+ 378:	90000008 	adrp	x8, 0 <business_battery_psy_init-0x4>
+			378: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x27f
+ 37c:	91000108 	add	x8, x8, #0x0
+			37c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x27f
+ 380:	aa0003f3 	mov	x19, x0
+ 384:	aa0803e0 	mov	x0, x8
+ 388:	94000000 	bl	0 <power_supply_get_by_name>
+			388: R_AARCH64_CALL26	power_supply_get_by_name
+ 38c:	aa0003e8 	mov	x8, x0
+ 390:	f9003660 	str	x0, [x19, #104]
+ 394:	b4000f80 	cbz	x0, 584 <batt_psy_get_prop+0x3ac>
+ 398:	aa0803e0 	mov	x0, x8
+ 39c:	52800081 	mov	w1, #0x4                   	// #4
+ 3a0:	aa1403e2 	mov	x2, x20
+ 3a4:	94000000 	bl	0 <power_supply_get_property>
+			3a4: R_AARCH64_CALL26	power_supply_get_property
+ 3a8:	b9400288 	ldr	w8, [x20]
+ 3ac:	2a1f03e0 	mov	w0, wzr
+ 3b0:	7100011f 	cmp	w8, #0x0
+ 3b4:	52800028 	mov	w8, #0x1                   	// #1
+ 3b8:	1a881508 	cinc	w8, w8, eq	// eq = none
+ 3bc:	b9000288 	str	w8, [x20]
+ 3c0:	14000052 	b	508 <batt_psy_get_prop+0x330>
+ 3c4:	528001e8 	mov	w8, #0xf                   	// #15
+ 3c8:	14000045 	b	4dc <batt_psy_get_prop+0x304>
+ 3cc:	90000000 	adrp	x0, 0 <business_battery_psy_init-0x4>
+			3cc: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x424
+ 3d0:	91000000 	add	x0, x0, #0x0
+			3d0: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x424
+ 3d4:	90000001 	adrp	x1, 0 <business_battery_psy_init-0x4>
+			3d4: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x380
+ 3d8:	91000021 	add	x1, x1, #0x0
+			3d8: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x380
+ 3dc:	528014e2 	mov	w2, #0xa7                  	// #167
+ 3e0:	2a1303e3 	mov	w3, w19
+ 3e4:	94000000 	bl	0 <__mca_log_info>
+			3e4: R_AARCH64_CALL26	__mca_log_info
+ 3e8:	14000047 	b	504 <batt_psy_get_prop+0x32c>
+ 3ec:	aa1403e0 	mov	x0, x20
+ 3f0:	94000000 	bl	0 <strategy_class_fg_get_comp_rm>
+			3f0: R_AARCH64_CALL26	strategy_class_fg_get_comp_rm
+ 3f4:	14000042 	b	4fc <batt_psy_get_prop+0x324>
+ 3f8:	94000000 	bl	0 <strategy_class_fg_ops_get_soc>
+			3f8: R_AARCH64_CALL26	strategy_class_fg_ops_get_soc
+ 3fc:	2a0003e8 	mov	w8, w0
+ 400:	528001e9 	mov	w9, #0xf                   	// #15
+ 404:	2a1f03e0 	mov	w0, wzr
+ 408:	7101911f 	cmp	w8, #0x64
+ 40c:	1a888128 	csel	w8, w9, w8, hi	// hi = pmore
+ 410:	b9000288 	str	w8, [x20]
+ 414:	1400003d 	b	508 <batt_psy_get_prop+0x330>
+ 418:	52800068 	mov	w8, #0x3                   	// #3
+ 41c:	14000030 	b	4dc <batt_psy_get_prop+0x304>
+ 420:	aa1403e0 	mov	x0, x20
+ 424:	94000000 	bl	0 <strategy_class_fg_ops_get_temperature>
+			424: R_AARCH64_CALL26	strategy_class_fg_ops_get_temperature
+ 428:	14000035 	b	4fc <batt_psy_get_prop+0x324>
+ 42c:	f9403500 	ldr	x0, [x8, #104]
+ 430:	52800101 	mov	w1, #0x8                   	// #8
+ 434:	1400000a 	b	45c <batt_psy_get_prop+0x284>
+ 438:	aa0803e0 	mov	x0, x8
+ 43c:	aa1403e1 	mov	x1, x20
+ 440:	940000b6 	bl	718 <get_prop_batt_capacity_level>
+ 444:	14000030 	b	504 <batt_psy_get_prop+0x32c>
+ 448:	aa1403e0 	mov	x0, x20
+ 44c:	94000000 	bl	0 <strategy_class_fg_ops_get_cyclecount>
+			44c: R_AARCH64_CALL26	strategy_class_fg_ops_get_cyclecount
+ 450:	1400002b 	b	4fc <batt_psy_get_prop+0x324>
+ 454:	f9403500 	ldr	x0, [x8, #104]
+ 458:	52800201 	mov	w1, #0x10                  	// #16
+ 45c:	aa1403e2 	mov	x2, x20
+ 460:	94000000 	bl	0 <power_supply_get_property>
+			460: R_AARCH64_CALL26	power_supply_get_property
+ 464:	14000026 	b	4fc <batt_psy_get_prop+0x324>
+ 468:	aa1403e0 	mov	x0, x20
+ 46c:	94000000 	bl	0 <strategy_class_fg_get_model_name>
+			46c: R_AARCH64_CALL26	strategy_class_fg_get_model_name
+ 470:	14000023 	b	4fc <batt_psy_get_prop+0x324>
+ 474:	f9404900 	ldr	x0, [x8, #144]
+ 478:	aa0803f6 	mov	x22, x8
+ 47c:	b50000c0 	cbnz	x0, 494 <batt_psy_get_prop+0x2bc>
+ 480:	90000000 	adrp	x0, 0 <business_battery_psy_init-0x4>
+			480: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x40d
+ 484:	91000000 	add	x0, x0, #0x0
+			484: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x40d
+ 488:	94000000 	bl	0 <mca_find_votable>
+			488: R_AARCH64_CALL26	mca_find_votable
+ 48c:	f9004ac0 	str	x0, [x22, #144]
+ 490:	b40007e0 	cbz	x0, 58c <batt_psy_get_prop+0x3b4>
+ 494:	90000001 	adrp	x1, 0 <business_battery_psy_init-0x4>
+			494: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x41b
+ 498:	91000021 	add	x1, x1, #0x0
+			498: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x41b
+ 49c:	94000000 	bl	0 <mca_get_client_vote>
+			49c: R_AARCH64_CALL26	mca_get_client_vote
+ 4a0:	34000760 	cbz	w0, 58c <batt_psy_get_prop+0x3b4>
+ 4a4:	52800048 	mov	w8, #0x2                   	// #2
+ 4a8:	1400000d 	b	4dc <batt_psy_get_prop+0x304>
+ 4ac:	910043e1 	add	x1, sp, #0x10
+ 4b0:	2a1f03e0 	mov	w0, wzr
+ 4b4:	94000000 	bl	0 <platform_class_buckchg_ops_get_chg_type>
+			4b4: R_AARCH64_CALL26	platform_class_buckchg_ops_get_chg_type
+ 4b8:	b94013e8 	ldr	w8, [sp, #16]
+ 4bc:	14000008 	b	4dc <batt_psy_get_prop+0x304>
+ 4c0:	aa1403e0 	mov	x0, x20
+ 4c4:	94000000 	bl	0 <strategy_class_fg_ops_get_current>
+			4c4: R_AARCH64_CALL26	strategy_class_fg_ops_get_current
+ 4c8:	1400000f 	b	504 <batt_psy_get_prop+0x32c>
+ 4cc:	aa1403e0 	mov	x0, x20
+ 4d0:	94000000 	bl	0 <strategy_class_fg_get_health>
+			4d0: R_AARCH64_CALL26	strategy_class_fg_get_health
+ 4d4:	340001a0 	cbz	w0, 508 <batt_psy_get_prop+0x330>
+ 4d8:	52800028 	mov	w8, #0x1                   	// #1
+ 4dc:	2a1f03e0 	mov	w0, wzr
+ 4e0:	b9000288 	str	w8, [x20]
+ 4e4:	14000009 	b	508 <batt_psy_get_prop+0x330>
+ 4e8:	aa1403e0 	mov	x0, x20
+ 4ec:	94000000 	bl	0 <strategy_class_fg_get_comp_fcc>
+			4ec: R_AARCH64_CALL26	strategy_class_fg_get_comp_fcc
+ 4f0:	14000003 	b	4fc <batt_psy_get_prop+0x324>
+ 4f4:	aa1403e0 	mov	x0, x20
+ 4f8:	94000000 	bl	0 <strategy_class_fg_get_dc>
+			4f8: R_AARCH64_CALL26	strategy_class_fg_get_dc
+ 4fc:	2a0003f5 	mov	w21, w0
+ 500:	37f802f5 	tbnz	w21, #31, 55c <batt_psy_get_prop+0x384>
+ 504:	2a1f03e0 	mov	w0, wzr
+ 508:	d5384108 	mrs	x8, sp_el0
+ 50c:	f9438908 	ldr	x8, [x8, #1808]
+ 510:	f85f83a9 	ldur	x9, [x29, #-8]
+ 514:	eb09011f 	cmp	x8, x9
+ 518:	54000781 	b.ne	608 <batt_psy_get_prop+0x430>  // b.any
+ 51c:	a9444ff4 	ldp	x20, x19, [sp, #64]
+ 520:	a94357f6 	ldp	x22, x21, [sp, #48]
+ 524:	a9427bfd 	ldp	x29, x30, [sp, #32]
+ 528:	910143ff 	add	sp, sp, #0x50
+ 52c:	d50323bf 	autiasp
+ 530:	d65f03c0 	ret
+ 534:	52800208 	mov	w8, #0x10                  	// #16
+ 538:	17ffffe9 	b	4dc <batt_psy_get_prop+0x304>
+ 53c:	90000000 	adrp	x0, 0 <business_battery_psy_init-0x4>
+			53c: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x424
+ 540:	91000000 	add	x0, x0, #0x0
+			540: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x424
+ 544:	90000001 	adrp	x1, 0 <business_battery_psy_init-0x4>
+			544: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x28c
+ 548:	91000021 	add	x1, x1, #0x0
+			548: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x28c
+ 54c:	528025e2 	mov	w2, #0x12f                 	// #303
+ 550:	2a1303e3 	mov	w3, w19
+ 554:	94000000 	bl	0 <__mca_log_err>
+			554: R_AARCH64_CALL26	__mca_log_err
+ 558:	128002b5 	mov	w21, #0xffffffea            	// #-22
+ 55c:	90000000 	adrp	x0, 0 <business_battery_psy_init-0x4>
+			55c: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x475
+ 560:	91000000 	add	x0, x0, #0x0
+			560: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x475
+ 564:	90000001 	adrp	x1, 0 <business_battery_psy_init-0x4>
+			564: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x28c
+ 568:	91000021 	add	x1, x1, #0x0
+			568: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x28c
+ 56c:	528026a2 	mov	w2, #0x135                 	// #309
+ 570:	2a1303e3 	mov	w3, w19
+ 574:	2a1503e4 	mov	w4, w21
+ 578:	94000000 	bl	0 <__mca_log_err>
+			578: R_AARCH64_CALL26	__mca_log_err
+ 57c:	12800780 	mov	w0, #0xffffffc3            	// #-61
+ 580:	17ffffe2 	b	508 <batt_psy_get_prop+0x330>
+ 584:	b900029f 	str	wzr, [x20]
+ 588:	17ffffdf 	b	504 <batt_psy_get_prop+0x32c>
+ 58c:	f94036c0 	ldr	x0, [x22, #104]
+ 590:	52800081 	mov	w1, #0x4                   	// #4
+ 594:	aa1403e2 	mov	x2, x20
+ 598:	94000000 	bl	0 <power_supply_get_property>
+			598: R_AARCH64_CALL26	power_supply_get_property
+ 59c:	2a0003f5 	mov	w21, w0
+ 5a0:	910033e0 	add	x0, sp, #0xc
+ 5a4:	94000000 	bl	0 <strategy_class_fg_ops_get_charging_done>
+			5a4: R_AARCH64_CALL26	strategy_class_fg_ops_get_charging_done
+ 5a8:	b9400288 	ldr	w8, [x20]
+ 5ac:	35000108 	cbnz	w8, 5cc <batt_psy_get_prop+0x3f4>
+ 5b0:	f9403ec0 	ldr	x0, [x22, #120]
+ 5b4:	52800081 	mov	w1, #0x4                   	// #4
+ 5b8:	aa1403e2 	mov	x2, x20
+ 5bc:	94000000 	bl	0 <power_supply_get_property>
+			5bc: R_AARCH64_CALL26	power_supply_get_property
+ 5c0:	b9400288 	ldr	w8, [x20]
+ 5c4:	2a0003f5 	mov	w21, w0
+ 5c8:	340001a8 	cbz	w8, 5fc <batt_psy_get_prop+0x424>
+ 5cc:	94000000 	bl	0 <strategy_class_fg_ops_get_soc>
+			5cc: R_AARCH64_CALL26	strategy_class_fg_ops_get_soc
+ 5d0:	7101901f 	cmp	w0, #0x64
+ 5d4:	540000e1 	b.ne	5f0 <batt_psy_get_prop+0x418>  // b.any
+ 5d8:	394033e8 	ldrb	w8, [sp, #12]
+ 5dc:	7100051f 	cmp	w8, #0x1
+ 5e0:	54000081 	b.ne	5f0 <batt_psy_get_prop+0x418>  // b.any
+ 5e4:	52800088 	mov	w8, #0x4                   	// #4
+ 5e8:	b9000288 	str	w8, [x20]
+ 5ec:	17ffffc5 	b	500 <batt_psy_get_prop+0x328>
+ 5f0:	52800028 	mov	w8, #0x1                   	// #1
+ 5f4:	b9000288 	str	w8, [x20]
+ 5f8:	17ffffc2 	b	500 <batt_psy_get_prop+0x328>
+ 5fc:	52800048 	mov	w8, #0x2                   	// #2
+ 600:	b9000288 	str	w8, [x20]
+ 604:	17ffffbf 	b	500 <batt_psy_get_prop+0x328>
+ 608:	94000000 	bl	0 <__stack_chk_fail>
+			608: R_AARCH64_CALL26	__stack_chk_fail
+
+Disassembly of section .init.text:
+
+Disassembly of section .exit.text:

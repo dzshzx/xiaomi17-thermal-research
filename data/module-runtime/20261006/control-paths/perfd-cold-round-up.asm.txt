@@ -1,0 +1,33 @@
+
+/workspace/mounts/data/local/tmp/thermal_work/control-paths-20261006/libqti-perfd.so:     file format elf64-littleaarch64
+
+
+Disassembly of section .text.cold:
+
+0000000000122044 <_ZN13PerfDataStoreD1Ev@@Base-0x5250>:
+  122044:	38df43a8 	ldursb	w8, [x29, #-12]
+  122048:	37f802e8 	tbnz	w8, #31, 1220a4 <_ZN21ThermalBreakDataStore20getPerfhintBreakinfoEiiiiRNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEERi@@Base+0x6d4c>
+  12204c:	385f03a9 	ldurb	w9, [x29, #-16]
+  122050:	373802a9 	tbnz	w9, #7, 1220a4 <_ZN21ThermalBreakDataStore20getPerfhintBreakinfoEiiiiRNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEERi@@Base+0x6d4c>
+  122054:	92401d15 	and	x21, x8, #0xff
+  122058:	6b0902bf 	cmp	w21, w9
+  12205c:	54fb9189 	b.ls	11928c <_ZN8OptsData23find_next_cpu_frequencyEaj@@Base+0x8c>  // b.plast
+  122060:	12800000 	mov	w0, #0xffffffff            	// #-1
+  122064:	17ffdca0 	b	1192e4 <_ZN8OptsData23find_next_cpu_frequencyEaj@@Base+0xe4>
+  122068:	386a6a6c 	ldrb	w12, [x19, x10]
+  12206c:	7100059f 	cmp	w12, #0x1
+  122070:	54000421 	b.ne	1220f4 <_ZN21ThermalBreakDataStore20getPerfhintBreakinfoEiiiiRNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEERi@@Base+0x6d9c>  // b.any
+  122074:	8b08026a 	add	x10, x19, x8
+  122078:	b976f94d 	ldr	w13, [x10, #14072]
+  12207c:	b976f54a 	ldr	w10, [x10, #14068]
+  122080:	6b0d015f 	cmp	w10, w13
+  122084:	54fb8e8c 	b.gt	119254 <_ZN8OptsData23find_next_cpu_frequencyEaj@@Base+0x54>
+  122088:	6b0a01bf 	cmp	w13, w10
+  12208c:	54fffea1 	b.ne	122060 <_ZN21ThermalBreakDataStore20getPerfhintBreakinfoEiiiiRNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEERi@@Base+0x6d08>  // b.any
+  122090:	7100054a 	subs	w10, w10, #0x1
+  122094:	540005a6 	b.vs	122148 <_ZN21ThermalBreakDataStore20getPerfhintBreakinfoEiiiiRNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEERi@@Base+0x6df0>
+  122098:	7100cd5f 	cmp	w10, #0x33
+  12209c:	54fb9103 	b.cc	1192bc <_ZN8OptsData23find_next_cpu_frequencyEaj@@Base+0xbc>  // b.lo, b.ul, b.last
+  1220a0:	94000f9b 	bl	125f0c <_ZN21ThermalBreakDataStore20getPerfhintBreakinfoEiiiiRNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEERi@@Base+0xabb4>
+  1220a4:	13001ea6 	sxtb	w6, w21
+  1220a8:	f0fff801 	adrp	x1, 25000 <_ZTSSt12out_of_range@@Base-0xb530>

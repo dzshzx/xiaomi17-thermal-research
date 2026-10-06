@@ -1,6 +1,6 @@
 # 文档索引
 
-核对日期：2026-10-05。项目交付状态见根README；候选验收见[safety-audit.md](safety-audit.md)，LMH机制见[lmh-mechanism.md](lmh-mechanism.md)。
+核对日期：2026-10-06（UTC+08:00）。项目交付状态见根README；候选验收见[safety-audit.md](safety-audit.md)，LMH机制见[lmh-mechanism.md](lmh-mechanism.md)。
 
 ## 阅读规则
 
@@ -13,8 +13,10 @@
 | 文档 | 状态 | 内容 |
 |---|---|---|
 | [module-v2.md](module-v2.md) | 当前实现 | 配置单位、运行/充电/GPU及桥接合同；标定与开发记录 |
-| [safety-audit.md](safety-audit.md) | 已安装候选，部分验收 | 候选身份、验收矩阵和工程开放项的权威清单 |
+| [safety-audit.md](safety-audit.md) | 已部署v2.0.8，部分验收 | 候选身份、验收矩阵和工程开放项的权威清单 |
 | [control-map.md](control-map.md) | 当前判读 | 区分模块请求、最终策略、固件上报与测频 |
+| [module-runtime-observation.md](module-runtime-observation.md) | 连续观察与控制路径 | MSM/SCMI及UI提示、GPU共享节点、48°C门控回放与采样口径 |
+| [community-research.md](community-research.md) | 社区原始项目对照 | 充电自定义门控目标、温控表/Perf/帧感知调度及跨机型边界 |
 | [release-flow.md](release-flow.md) | 当前流程 | 先验收和用户确认，再发布；本地脚本与CI的真实边界 |
 | [repo-checks.md](repo-checks.md) | 检查说明 | 9项守卫、离线回归与真机测试范围 |
 | [lmh-mechanism.md](lmh-mechanism.md) | 研究进行中 | PLM两路汇总、DVFS窗口及LEVEL_GET已分析；LLM硬件控制律待解 |

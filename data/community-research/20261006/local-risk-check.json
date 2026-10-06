@@ -1,0 +1,7 @@
+{
+  "driver": "mca_business_charger_comp.ko",
+  "sha256": "83a2877f342e4b2cf60424ddcf2bc7f0e0afddcc6107e081c719abfda947abe3",
+  "observed_call_address": "0xa6c",
+  "observed_callee": "charger_partition_write_remove_temp_limit",
+  "scope": "Static local code confirms persistent write route. Did not execute command; does not prove exact fake SOC/temp downstream behavior or community partition offsets on this device."
+}

@@ -1,0 +1,6 @@
+cpufreq-cpu0	/sys/class/thermal/cooling_device3
+cpu-cluster0	/sys/class/thermal/cooling_device30
+cpu-cluster1	/sys/class/thermal/cooling_device31
+kgsl	/sys/class/thermal/cooling_device34
+gpu	/sys/class/thermal/cooling_device36
+cpufreq-cpu6	/sys/class/thermal/cooling_device4

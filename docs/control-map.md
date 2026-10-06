@@ -31,6 +31,12 @@
 
 场景经sconfig选表；Scene等其他工具也可能提交CPU上限。判断谁在控制，优先证据是调用/请求与状态变化，频率数值匹配作为辅助。
 
+## 2026-10-06运行观察
+
+本机`/sys/kernel/msm_performance/parameters/cpu_max_freq`保存独立的per-CPU性能上限请求。设备msm_performance.ko的getter、setter与QoS注册路径已反汇编核验。重复采样显示CPU6/7请求4185600、policy6为4185600，而LMH6前后均为4608000；另有MSM释放时LMH上报4185600并与最终上限吻合的样本。请求提交进程仍待调用级证据。
+
+充电快充策略在48°C及以上有独立的0电流温度段，热端回差与本次降温恢复吻合；模块bypass只撤销特定投票，不接管快充状态机。USB current_now是buck侧电流，不能普遍代表CP充电时的总输入。GPU的type=gpu节点由一条QoS请求/单个state承载，原厂与模块共用；36个回落样本与ROM同档位输出对齐。CPU的Canoe UI提示0x11a0和现有perflock客户端记录为MSM双簇组合提供上游线索，仍缺payload/setter连接。详细时间窗、20项快充门控回放及归因边界见[module-runtime-observation.md](module-runtime-observation.md)。
+
 ## 研究过程与历史证据
 
 > 目的：把 CPU 频率与充电电流这两条链上的**所有控制方**列清，便于判断"某个数值是谁写的"。

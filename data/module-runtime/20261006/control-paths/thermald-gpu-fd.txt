@@ -1,0 +1,8 @@
+2026-10-06T14:31:09+0800
+mi_thermald
+/vendor/bin/mi_thermald
+/sys/devices/virtual/thermal/cooling_device36/cur_state
+pos:	0
+flags:	0400002
+mnt_id:	44
+ino:	169703

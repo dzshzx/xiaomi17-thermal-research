@@ -1,0 +1,27 @@
+{
+  "primary_sources": [
+    {
+      "repository": "MiCode/Xiaomi_Kernel_OpenSource",
+      "commit": "45705be1220b4cfa8100516ad86711656c0b634e",
+      "path": "drivers/thermal/qcom/qti_devfreq_cdev.c",
+      "url": "https://github.com/MiCode/Xiaomi_Kernel_OpenSource/blob/45705be1220b4cfa8100516ad86711656c0b634e/drivers/thermal/qcom/qti_devfreq_cdev.c",
+      "observed": "setter/getter structure; native KO independent verification"
+    },
+    {
+      "repository": "android/kernel/common",
+      "commit": "3a7d1771d4925a56f7eeb8a5ba1faff0c544a9ef",
+      "path": "drivers/thermal/thermal_sysfs.c",
+      "url": "https://android.googlesource.com/kernel/common/+/3a7d1771d4925a56f7eeb8a5ba1faff0c544a9ef/drivers/thermal/thermal_sysfs.c",
+      "observed": "cur_state_store direct setter call under lock; no per-writer request identity"
+    },
+    {
+      "repository": "MiCode/kernel_devicetree",
+      "commit": "667482462e15458b602a2688a94efd47a5010141",
+      "path": "qcom/pudding-charger-common.dtsi",
+      "local_archive": "references/kernel-source/pudding-charger-common.dtsi",
+      "observed": "table structure and official source boundaries; live device values are authoritative"
+    }
+  ],
+  "device_data_root": "/data/local/tmp/thermal_work/control-paths-20261006",
+  "scope": "All live controls unchanged; primary source structure is not an exact running-kernel build proof"
+}

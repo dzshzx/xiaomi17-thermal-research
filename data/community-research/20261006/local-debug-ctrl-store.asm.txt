@@ -1,0 +1,759 @@
+
+/workspace/mounts/data/local/tmp/thermal_work/module-observation-20261006-020651/mca_business_charger_comp.ko:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+00000000000005a4 <bussiness_charger_sysfs_store>:
+     5a4:	d503233f 	paciasp
+     5a8:	d10243ff 	sub	sp, sp, #0x90
+     5ac:	a9057bfd 	stp	x29, x30, [sp, #80]
+     5b0:	a9065ff8 	stp	x24, x23, [sp, #96]
+     5b4:	a90757f6 	stp	x22, x21, [sp, #112]
+     5b8:	a9084ff4 	stp	x20, x19, [sp, #128]
+     5bc:	910143fd 	add	x29, sp, #0x50
+     5c0:	d5384108 	mrs	x8, sp_el0
+     5c4:	aa0203f4 	mov	x20, x2
+     5c8:	52800162 	mov	w2, #0xb                   	// #11
+     5cc:	f9438908 	ldr	x8, [x8, #1808]
+     5d0:	aa0303f3 	mov	x19, x3
+     5d4:	f81f83a8 	stur	x8, [x29, #-8]
+     5d8:	f9404c15 	ldr	x21, [x0, #152]
+     5dc:	f9400020 	ldr	x0, [x1]
+     5e0:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			5e0: R_AARCH64_ADR_PREL_PG_HI21	bussiness_charger_sysfs_field_tbl
+     5e4:	91000021 	add	x1, x1, #0x0
+			5e4: R_AARCH64_ADD_ABS_LO12_NC	bussiness_charger_sysfs_field_tbl
+     5e8:	94000000 	bl	0 <mca_sysfs_lookup_attr>
+			5e8: R_AARCH64_CALL26	mca_sysfs_lookup_attr
+     5ec:	b40001c0 	cbz	x0, 624 <bussiness_charger_sysfs_store+0x80>
+     5f0:	b9402008 	ldr	w8, [x0, #32]
+     5f4:	7100191f 	cmp	w8, #0x6
+     5f8:	540001ad 	b.le	62c <bussiness_charger_sysfs_store+0x88>
+     5fc:	7100211f 	cmp	w8, #0x8
+     600:	5400050c 	b.gt	6a0 <bussiness_charger_sysfs_store+0xfc>
+     604:	71001d1f 	cmp	w8, #0x7
+     608:	54000e40 	b.eq	7d0 <bussiness_charger_sysfs_store+0x22c>  // b.none
+     60c:	7100211f 	cmp	w8, #0x8
+     610:	54001a01 	b.ne	950 <bussiness_charger_sysfs_store+0x3ac>  // b.any
+     614:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			614: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x18fb
+     618:	91000021 	add	x1, x1, #0x0
+			618: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x18fb
+     61c:	910e82a2 	add	x2, x21, #0x3a0
+     620:	1400006f 	b	7dc <bussiness_charger_sysfs_store+0x238>
+     624:	928002b3 	mov	x19, #0xffffffffffffffea    	// #-22
+     628:	140000ca 	b	950 <bussiness_charger_sysfs_store+0x3ac>
+     62c:	7100111f 	cmp	w8, #0x4
+     630:	54000a40 	b.eq	778 <bussiness_charger_sysfs_store+0x1d4>  // b.none
+     634:	7100151f 	cmp	w8, #0x5
+     638:	54001680 	b.eq	908 <bussiness_charger_sysfs_store+0x364>  // b.none
+     63c:	7100191f 	cmp	w8, #0x6
+     640:	54001881 	b.ne	950 <bussiness_charger_sysfs_store+0x3ac>  // b.any
+     644:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			644: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x18fb
+     648:	91000021 	add	x1, x1, #0x0
+			648: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x18fb
+     64c:	910e62a2 	add	x2, x21, #0x398
+     650:	aa1403e0 	mov	x0, x20
+     654:	94000000 	bl	0 <sscanf>
+			654: R_AARCH64_CALL26	sscanf
+     658:	b9439aa3 	ldr	w3, [x21, #920]
+     65c:	90000000 	adrp	x0, 0 <bussiness_charger_sysfs_show-0x4>
+			65c: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x13e2
+     660:	91000000 	add	x0, x0, #0x0
+			660: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x13e2
+     664:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			664: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1548
+     668:	91000021 	add	x1, x1, #0x0
+			668: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1548
+     66c:	5280cb42 	mov	w2, #0x65a                 	// #1626
+     670:	94000000 	bl	0 <__mca_log_info>
+			670: R_AARCH64_CALL26	__mca_log_info
+     674:	b9439ab4 	ldr	w20, [x21, #920]
+     678:	90000000 	adrp	x0, 0 <bussiness_charger_sysfs_show-0x4>
+			678: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x18fe
+     67c:	91000000 	add	x0, x0, #0x0
+			67c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x18fe
+     680:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			680: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xb26
+     684:	91000021 	add	x1, x1, #0x0
+			684: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xb26
+     688:	528065e2 	mov	w2, #0x32f                 	// #815
+     68c:	2a1403e3 	mov	w3, w20
+     690:	94000000 	bl	0 <__mca_log_info>
+			690: R_AARCH64_CALL26	__mca_log_info
+     694:	2a1f03e0 	mov	w0, wzr
+     698:	52800781 	mov	w1, #0x3c                  	// #60
+     69c:	140000ab 	b	948 <bussiness_charger_sysfs_store+0x3a4>
+     6a0:	7100251f 	cmp	w8, #0x9
+     6a4:	54000a60 	b.eq	7f0 <bussiness_charger_sysfs_store+0x24c>  // b.none
+     6a8:	7100291f 	cmp	w8, #0xa
+     6ac:	54001521 	b.ne	950 <bussiness_charger_sysfs_store+0x3ac>  // b.any
+     6b0:	790083ff 	strh	wzr, [sp, #64]
+     6b4:	a9037fff 	stp	xzr, xzr, [sp, #48]
+     6b8:	a9027fff 	stp	xzr, xzr, [sp, #32]
+     6bc:	a9017fff 	stp	xzr, xzr, [sp, #16]
+     6c0:	b4001634 	cbz	x20, 984 <bussiness_charger_sysfs_store+0x3e0>
+     6c4:	90000017 	adrp	x23, 0 <bussiness_charger_sysfs_show-0x4>
+			6c4: R_AARCH64_ADR_PREL_PG_HI21	.bss+0x8
+     6c8:	90000000 	adrp	x0, 0 <bussiness_charger_sysfs_show-0x4>
+			6c8: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xa3a
+     6cc:	91000000 	add	x0, x0, #0x0
+			6cc: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xa3a
+     6d0:	b94002f8 	ldr	w24, [x23]
+			6d0: R_AARCH64_LDST32_ABS_LO12_NC	.bss+0x8
+     6d4:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			6d4: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xf30
+     6d8:	91000021 	add	x1, x1, #0x0
+			6d8: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xf30
+     6dc:	5280b422 	mov	w2, #0x5a1                 	// #1441
+     6e0:	aa1403e3 	mov	x3, x20
+     6e4:	94000000 	bl	0 <__mca_log_info>
+			6e4: R_AARCH64_CALL26	__mca_log_info
+     6e8:	aa1403e0 	mov	x0, x20
+     6ec:	528007a1 	mov	w1, #0x3d                  	// #61
+     6f0:	94000000 	bl	0 <strchr>
+			6f0: R_AARCH64_CALL26	strchr
+     6f4:	b40018c0 	cbz	x0, a0c <bussiness_charger_sysfs_store+0x468>
+     6f8:	aa0003f5 	mov	x21, x0
+     6fc:	eb140008 	subs	x8, x0, x20
+     700:	54001ba0 	b.eq	a74 <bussiness_charger_sysfs_store+0x4d0>  // b.none
+     704:	f100c91f 	cmp	x8, #0x32
+     708:	54001b62 	b.cs	a74 <bussiness_charger_sysfs_store+0x4d0>  // b.hs, b.nlast
+     70c:	91000516 	add	x22, x8, #0x1
+     710:	aa1403e0 	mov	x0, x20
+     714:	aa1603e1 	mov	x1, x22
+     718:	94000000 	bl	0 <strnlen>
+			718: R_AARCH64_CALL26	strnlen
+     71c:	b100041f 	cmn	x0, #0x1
+     720:	54000061 	b.ne	72c <bussiness_charger_sysfs_store+0x188>  // b.any
+     724:	b10006df 	cmn	x22, #0x1
+     728:	54003661 	b.ne	df4 <bussiness_charger_sysfs_store+0x850>  // b.any
+     72c:	eb16001f 	cmp	x0, x22
+     730:	9a8006c2 	csinc	x2, x22, x0, eq	// eq = none
+     734:	f100cc5f 	cmp	x2, #0x33
+     738:	54003582 	b.cs	de8 <bussiness_charger_sysfs_store+0x844>  // b.hs, b.nlast
+     73c:	910043e0 	add	x0, sp, #0x10
+     740:	aa1403e1 	mov	x1, x20
+     744:	94000000 	bl	0 <sized_strscpy>
+			744: R_AARCH64_CALL26	sized_strscpy
+     748:	38401ea8 	ldrb	w8, [x21, #1]!
+     74c:	340000a8 	cbz	w8, 760 <bussiness_charger_sysfs_store+0x1bc>
+     750:	aa1503e0 	mov	x0, x21
+     754:	94000000 	bl	0 <strlen>
+			754: R_AARCH64_CALL26	strlen
+     758:	f100c41f 	cmp	x0, #0x31
+     75c:	540022c9 	b.ls	bb4 <bussiness_charger_sysfs_store+0x610>  // b.plast
+     760:	90000000 	adrp	x0, 0 <bussiness_charger_sysfs_show-0x4>
+			760: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1d09
+     764:	91000000 	add	x0, x0, #0x0
+			764: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1d09
+     768:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			768: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xf30
+     76c:	91000021 	add	x1, x1, #0x0
+			76c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xf30
+     770:	5280b622 	mov	w2, #0x5b1                 	// #1457
+     774:	140000c5 	b	a88 <bussiness_charger_sysfs_store+0x4e4>
+     778:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			778: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x18fb
+     77c:	91000021 	add	x1, x1, #0x0
+			77c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x18fb
+     780:	910e42a2 	add	x2, x21, #0x390
+     784:	aa1403e0 	mov	x0, x20
+     788:	94000000 	bl	0 <sscanf>
+			788: R_AARCH64_CALL26	sscanf
+     78c:	b94392b4 	ldr	w20, [x21, #912]
+     790:	90000000 	adrp	x0, 0 <bussiness_charger_sysfs_show-0x4>
+			790: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1f6e
+     794:	91000000 	add	x0, x0, #0x0
+			794: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1f6e
+     798:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			798: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xcdc
+     79c:	91000021 	add	x1, x1, #0x0
+			79c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xcdc
+     7a0:	528063a2 	mov	w2, #0x31d                 	// #797
+     7a4:	2a1403e3 	mov	w3, w20
+     7a8:	94000000 	bl	0 <__mca_log_info>
+			7a8: R_AARCH64_CALL26	__mca_log_info
+     7ac:	7100069f 	cmp	w20, #0x1
+     7b0:	52800020 	mov	w0, #0x1                   	// #1
+     7b4:	52800741 	mov	w1, #0x3a                  	// #58
+     7b8:	1a9f17f4 	cset	w20, eq	// eq = none
+     7bc:	2a1403e2 	mov	w2, w20
+     7c0:	94000000 	bl	0 <mca_strategy_func_process>
+			7c0: R_AARCH64_CALL26	mca_strategy_func_process
+     7c4:	2a1f03e0 	mov	w0, wzr
+     7c8:	52800741 	mov	w1, #0x3a                  	// #58
+     7cc:	1400005f 	b	948 <bussiness_charger_sysfs_store+0x3a4>
+     7d0:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			7d0: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x18fb
+     7d4:	91000021 	add	x1, x1, #0x0
+			7d4: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x18fb
+     7d8:	910e72a2 	add	x2, x21, #0x39c
+     7dc:	aa1403e0 	mov	x0, x20
+     7e0:	94000000 	bl	0 <sscanf>
+			7e0: R_AARCH64_CALL26	sscanf
+     7e4:	aa1503e0 	mov	x0, x21
+     7e8:	9400018c 	bl	e18 <business_charger_process_handle_logic>
+     7ec:	14000059 	b	950 <bussiness_charger_sysfs_store+0x3ac>
+     7f0:	90000000 	adrp	x0, 0 <bussiness_charger_sysfs_show-0x4>
+			7f0: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x2203
+     7f4:	91000000 	add	x0, x0, #0x0
+			7f4: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x2203
+     7f8:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			7f8: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1bff
+     7fc:	91000021 	add	x1, x1, #0x0
+			7fc: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1bff
+     800:	5280be82 	mov	w2, #0x5f4                 	// #1524
+     804:	aa1403e3 	mov	x3, x20
+     808:	b90023ff 	str	wzr, [sp, #32]
+     80c:	a9017fff 	stp	xzr, xzr, [sp, #16]
+     810:	f90007ff 	str	xzr, [sp, #8]
+     814:	94000000 	bl	0 <__mca_log_err>
+			814: R_AARCH64_CALL26	__mca_log_err
+     818:	90000000 	adrp	x0, 0 <bussiness_charger_sysfs_show-0x4>
+			818: R_AARCH64_ADR_PREL_PG_HI21	.data+0x1b8
+     81c:	91000000 	add	x0, x0, #0x0
+			81c: R_AARCH64_ADD_ABS_LO12_NC	.data+0x1b8
+     820:	52800281 	mov	w1, #0x14                  	// #20
+     824:	94000000 	bl	0 <strnlen>
+			824: R_AARCH64_CALL26	strnlen
+     828:	aa0003e2 	mov	x2, x0
+     82c:	f100541f 	cmp	x0, #0x15
+     830:	54002cc2 	b.cs	dc8 <bussiness_charger_sysfs_store+0x824>  // b.hs, b.nlast
+     834:	f100505f 	cmp	x2, #0x14
+     838:	54002d00 	b.eq	dd8 <bussiness_charger_sysfs_store+0x834>  // b.none
+     83c:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			83c: R_AARCH64_ADR_PREL_PG_HI21	.data+0x1b8
+     840:	91000021 	add	x1, x1, #0x0
+			840: R_AARCH64_ADD_ABS_LO12_NC	.data+0x1b8
+     844:	aa1403e0 	mov	x0, x20
+     848:	94000000 	bl	0 <strncmp>
+			848: R_AARCH64_CALL26	strncmp
+     84c:	34000b80 	cbz	w0, 9bc <bussiness_charger_sysfs_store+0x418>
+     850:	90000000 	adrp	x0, 0 <bussiness_charger_sysfs_show-0x4>
+			850: R_AARCH64_ADR_PREL_PG_HI21	.data+0x1e4
+     854:	91000000 	add	x0, x0, #0x0
+			854: R_AARCH64_ADD_ABS_LO12_NC	.data+0x1e4
+     858:	52800281 	mov	w1, #0x14                  	// #20
+     85c:	94000000 	bl	0 <strnlen>
+			85c: R_AARCH64_CALL26	strnlen
+     860:	aa0003e2 	mov	x2, x0
+     864:	f100501f 	cmp	x0, #0x14
+     868:	54002b08 	b.hi	dc8 <bussiness_charger_sysfs_store+0x824>  // b.pmore
+     86c:	54002b60 	b.eq	dd8 <bussiness_charger_sysfs_store+0x834>  // b.none
+     870:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			870: R_AARCH64_ADR_PREL_PG_HI21	.data+0x1e4
+     874:	91000021 	add	x1, x1, #0x0
+			874: R_AARCH64_ADD_ABS_LO12_NC	.data+0x1e4
+     878:	aa1403e0 	mov	x0, x20
+     87c:	94000000 	bl	0 <strncmp>
+			87c: R_AARCH64_CALL26	strncmp
+     880:	34000d20 	cbz	w0, a24 <bussiness_charger_sysfs_store+0x480>
+     884:	90000000 	adrp	x0, 0 <bussiness_charger_sysfs_show-0x4>
+			884: R_AARCH64_ADR_PREL_PG_HI21	.data+0x210
+     888:	91000000 	add	x0, x0, #0x0
+			888: R_AARCH64_ADD_ABS_LO12_NC	.data+0x210
+     88c:	52800281 	mov	w1, #0x14                  	// #20
+     890:	94000000 	bl	0 <strnlen>
+			890: R_AARCH64_CALL26	strnlen
+     894:	aa0003e2 	mov	x2, x0
+     898:	f100501f 	cmp	x0, #0x14
+     89c:	54002968 	b.hi	dc8 <bussiness_charger_sysfs_store+0x824>  // b.pmore
+     8a0:	540029c0 	b.eq	dd8 <bussiness_charger_sysfs_store+0x834>  // b.none
+     8a4:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			8a4: R_AARCH64_ADR_PREL_PG_HI21	.data+0x210
+     8a8:	91000021 	add	x1, x1, #0x0
+			8a8: R_AARCH64_ADD_ABS_LO12_NC	.data+0x210
+     8ac:	aa1403e0 	mov	x0, x20
+     8b0:	94000000 	bl	0 <strncmp>
+			8b0: R_AARCH64_CALL26	strncmp
+     8b4:	34000fe0 	cbz	w0, ab0 <bussiness_charger_sysfs_store+0x50c>
+     8b8:	90000000 	adrp	x0, 0 <bussiness_charger_sysfs_show-0x4>
+			8b8: R_AARCH64_ADR_PREL_PG_HI21	.data+0x23c
+     8bc:	91000000 	add	x0, x0, #0x0
+			8bc: R_AARCH64_ADD_ABS_LO12_NC	.data+0x23c
+     8c0:	52800281 	mov	w1, #0x14                  	// #20
+     8c4:	94000000 	bl	0 <strnlen>
+			8c4: R_AARCH64_CALL26	strnlen
+     8c8:	aa0003e2 	mov	x2, x0
+     8cc:	f100501f 	cmp	x0, #0x14
+     8d0:	540027c8 	b.hi	dc8 <bussiness_charger_sysfs_store+0x824>  // b.pmore
+     8d4:	54002820 	b.eq	dd8 <bussiness_charger_sysfs_store+0x834>  // b.none
+     8d8:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			8d8: R_AARCH64_ADR_PREL_PG_HI21	.data+0x23c
+     8dc:	91000021 	add	x1, x1, #0x0
+			8dc: R_AARCH64_ADD_ABS_LO12_NC	.data+0x23c
+     8e0:	aa1403e0 	mov	x0, x20
+     8e4:	94000000 	bl	0 <strncmp>
+			8e4: R_AARCH64_CALL26	strncmp
+     8e8:	34001300 	cbz	w0, b48 <bussiness_charger_sysfs_store+0x5a4>
+     8ec:	90000000 	adrp	x0, 0 <bussiness_charger_sysfs_show-0x4>
+			8ec: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xb4e
+     8f0:	91000000 	add	x0, x0, #0x0
+			8f0: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xb4e
+     8f4:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			8f4: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1bff
+     8f8:	91000021 	add	x1, x1, #0x0
+			8f8: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1bff
+     8fc:	5280bfa2 	mov	w2, #0x5fd                 	// #1533
+     900:	94000000 	bl	0 <__mca_log_err>
+			900: R_AARCH64_CALL26	__mca_log_err
+     904:	14000013 	b	950 <bussiness_charger_sysfs_store+0x3ac>
+     908:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			908: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x18fb
+     90c:	91000021 	add	x1, x1, #0x0
+			90c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x18fb
+     910:	910e52a2 	add	x2, x21, #0x394
+     914:	aa1403e0 	mov	x0, x20
+     918:	94000000 	bl	0 <sscanf>
+			918: R_AARCH64_CALL26	sscanf
+     91c:	b94396b4 	ldr	w20, [x21, #916]
+     920:	90000000 	adrp	x0, 0 <bussiness_charger_sysfs_show-0x4>
+			920: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x93b
+     924:	91000000 	add	x0, x0, #0x0
+			924: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x93b
+     928:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			928: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x50a
+     92c:	91000021 	add	x1, x1, #0x0
+			92c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x50a
+     930:	528064a2 	mov	w2, #0x325                 	// #805
+     934:	2a1403e3 	mov	w3, w20
+     938:	94000000 	bl	0 <__mca_log_info>
+			938: R_AARCH64_CALL26	__mca_log_info
+     93c:	34000334 	cbz	w20, 9a0 <bussiness_charger_sysfs_store+0x3fc>
+     940:	2a1f03e0 	mov	w0, wzr
+     944:	52800761 	mov	w1, #0x3b                  	// #59
+     948:	2a1403e2 	mov	w2, w20
+     94c:	94000000 	bl	0 <mca_strategy_func_process>
+			94c: R_AARCH64_CALL26	mca_strategy_func_process
+     950:	d5384108 	mrs	x8, sp_el0
+     954:	f9438908 	ldr	x8, [x8, #1808]
+     958:	f85f83a9 	ldur	x9, [x29, #-8]
+     95c:	eb09011f 	cmp	x8, x9
+     960:	54002321 	b.ne	dc4 <bussiness_charger_sysfs_store+0x820>  // b.any
+     964:	aa1303e0 	mov	x0, x19
+     968:	a9484ff4 	ldp	x20, x19, [sp, #128]
+     96c:	a94757f6 	ldp	x22, x21, [sp, #112]
+     970:	a9465ff8 	ldp	x24, x23, [sp, #96]
+     974:	a9457bfd 	ldp	x29, x30, [sp, #80]
+     978:	910243ff 	add	sp, sp, #0x90
+     97c:	d50323bf 	autiasp
+     980:	d65f03c0 	ret
+     984:	90000000 	adrp	x0, 0 <bussiness_charger_sysfs_show-0x4>
+			984: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x65b
+     988:	91000000 	add	x0, x0, #0x0
+			988: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x65b
+     98c:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			98c: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xf30
+     990:	91000021 	add	x1, x1, #0x0
+			990: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xf30
+     994:	5280b3a2 	mov	w2, #0x59d                 	// #1437
+     998:	94000000 	bl	0 <__mca_log_err>
+			998: R_AARCH64_CALL26	__mca_log_err
+     99c:	17ffffed 	b	950 <bussiness_charger_sysfs_store+0x3ac>
+     9a0:	90000000 	adrp	x0, 0 <bussiness_charger_sysfs_show-0x4>
+			9a0: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1ab1
+     9a4:	91000000 	add	x0, x0, #0x0
+			9a4: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1ab1
+     9a8:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			9a8: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x50a
+     9ac:	91000021 	add	x1, x1, #0x0
+			9ac: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x50a
+     9b0:	52806522 	mov	w2, #0x329                 	// #809
+     9b4:	94000000 	bl	0 <__mca_log_info>
+			9b4: R_AARCH64_CALL26	__mca_log_info
+     9b8:	17ffffe6 	b	950 <bussiness_charger_sysfs_store+0x3ac>
+     9bc:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			9bc: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xb78
+     9c0:	91000021 	add	x1, x1, #0x0
+			9c0: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xb78
+     9c4:	910043e2 	add	x2, sp, #0x10
+     9c8:	910033e3 	add	x3, sp, #0xc
+     9cc:	aa1403e0 	mov	x0, x20
+     9d0:	94000000 	bl	0 <sscanf>
+			9d0: R_AARCH64_CALL26	sscanf
+     9d4:	7100081f 	cmp	w0, #0x2
+     9d8:	540005e1 	b.ne	a94 <bussiness_charger_sysfs_store+0x4f0>  // b.any
+     9dc:	90000008 	adrp	x8, 0 <bussiness_charger_sysfs_show-0x4>
+			9dc: R_AARCH64_ADR_PREL_PG_HI21	.data+0x1d0
+     9e0:	b9400fe9 	ldr	w9, [sp, #12]
+     9e4:	b9400108 	ldr	w8, [x8]
+			9e4: R_AARCH64_LDST32_ABS_LO12_NC	.data+0x1d0
+     9e8:	6b08013f 	cmp	w9, w8
+     9ec:	54fffb20 	b.eq	950 <bussiness_charger_sysfs_store+0x3ac>  // b.none
+     9f0:	910033e2 	add	x2, sp, #0xc
+     9f4:	52800120 	mov	w0, #0x9                   	// #9
+     9f8:	52800961 	mov	w1, #0x4b                  	// #75
+     9fc:	94000000 	bl	0 <mca_event_block_notify>
+			9fc: R_AARCH64_CALL26	mca_event_block_notify
+     a00:	b9400fe0 	ldr	w0, [sp, #12]
+     a04:	94000000 	bl	0 <charger_partition_write_double85>
+			a04: R_AARCH64_CALL26	charger_partition_write_double85
+     a08:	17ffffd2 	b	950 <bussiness_charger_sysfs_store+0x3ac>
+     a0c:	90000000 	adrp	x0, 0 <bussiness_charger_sysfs_show-0x4>
+			a0c: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xc1c
+     a10:	91000000 	add	x0, x0, #0x0
+			a10: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xc1c
+     a14:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			a14: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xf30
+     a18:	91000021 	add	x1, x1, #0x0
+			a18: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xf30
+     a1c:	5280b482 	mov	w2, #0x5a4                 	// #1444
+     a20:	1400001a 	b	a88 <bussiness_charger_sysfs_store+0x4e4>
+     a24:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			a24: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xb78
+     a28:	91000021 	add	x1, x1, #0x0
+			a28: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xb78
+     a2c:	910043e2 	add	x2, sp, #0x10
+     a30:	910033e3 	add	x3, sp, #0xc
+     a34:	aa1403e0 	mov	x0, x20
+     a38:	94000000 	bl	0 <sscanf>
+			a38: R_AARCH64_CALL26	sscanf
+     a3c:	7100081f 	cmp	w0, #0x2
+     a40:	54000761 	b.ne	b2c <bussiness_charger_sysfs_store+0x588>  // b.any
+     a44:	90000008 	adrp	x8, 0 <bussiness_charger_sysfs_show-0x4>
+			a44: R_AARCH64_ADR_PREL_PG_HI21	.data+0x1fc
+     a48:	b9400fe9 	ldr	w9, [sp, #12]
+     a4c:	b9400108 	ldr	w8, [x8]
+			a4c: R_AARCH64_LDST32_ABS_LO12_NC	.data+0x1fc
+     a50:	6b08013f 	cmp	w9, w8
+     a54:	54fff7e0 	b.eq	950 <bussiness_charger_sysfs_store+0x3ac>  // b.none
+     a58:	910033e2 	add	x2, sp, #0xc
+     a5c:	52800120 	mov	w0, #0x9                   	// #9
+     a60:	52800981 	mov	w1, #0x4c                  	// #76
+     a64:	94000000 	bl	0 <mca_event_block_notify>
+			a64: R_AARCH64_CALL26	mca_event_block_notify
+     a68:	b9400fe0 	ldr	w0, [sp, #12]
+     a6c:	94000000 	bl	0 <charger_partition_write_remove_temp_limit>
+			a6c: R_AARCH64_CALL26	charger_partition_write_remove_temp_limit
+     a70:	17ffffb8 	b	950 <bussiness_charger_sysfs_store+0x3ac>
+     a74:	90000000 	adrp	x0, 0 <bussiness_charger_sysfs_show-0x4>
+			a74: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1e8f
+     a78:	91000000 	add	x0, x0, #0x0
+			a78: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1e8f
+     a7c:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			a7c: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xf30
+     a80:	91000021 	add	x1, x1, #0x0
+			a80: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xf30
+     a84:	5280b542 	mov	w2, #0x5aa                 	// #1450
+     a88:	aa1403e3 	mov	x3, x20
+     a8c:	94000000 	bl	0 <__mca_log_err>
+			a8c: R_AARCH64_CALL26	__mca_log_err
+     a90:	17ffffb0 	b	950 <bussiness_charger_sysfs_store+0x3ac>
+     a94:	90000000 	adrp	x0, 0 <bussiness_charger_sysfs_show-0x4>
+			a94: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x65b
+     a98:	91000000 	add	x0, x0, #0x0
+			a98: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x65b
+     a9c:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			a9c: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1bff
+     aa0:	91000021 	add	x1, x1, #0x0
+			aa0: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1bff
+     aa4:	5280c122 	mov	w2, #0x609                 	// #1545
+     aa8:	94000000 	bl	0 <__mca_log_err>
+			aa8: R_AARCH64_CALL26	__mca_log_err
+     aac:	17ffffa9 	b	950 <bussiness_charger_sysfs_store+0x3ac>
+     ab0:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			ab0: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x135d
+     ab4:	91000021 	add	x1, x1, #0x0
+			ab4: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x135d
+     ab8:	910043e2 	add	x2, sp, #0x10
+     abc:	910033e3 	add	x3, sp, #0xc
+     ac0:	910023e4 	add	x4, sp, #0x8
+     ac4:	aa1403e0 	mov	x0, x20
+     ac8:	94000000 	bl	0 <sscanf>
+			ac8: R_AARCH64_CALL26	sscanf
+     acc:	71000c1f 	cmp	w0, #0x3
+     ad0:	54000641 	b.ne	b98 <bussiness_charger_sysfs_store+0x5f4>  // b.any
+     ad4:	29410fe4 	ldp	w4, w3, [sp, #8]
+     ad8:	7101907f 	cmp	w3, #0x64
+     adc:	54000e28 	b.hi	ca0 <bussiness_charger_sysfs_store+0x6fc>  // b.pmore
+     ae0:	7101949f 	cmp	w4, #0x65
+     ae4:	54000de2 	b.cs	ca0 <bussiness_charger_sysfs_store+0x6fc>  // b.hs, b.nlast
+     ae8:	90000008 	adrp	x8, 0 <bussiness_charger_sysfs_show-0x4>
+			ae8: R_AARCH64_ADR_PREL_PG_HI21	.data+0x228
+     aec:	91000108 	add	x8, x8, #0x0
+			aec: R_AARCH64_ADD_ABS_LO12_NC	.data+0x228
+     af0:	b9400109 	ldr	w9, [x8]
+     af4:	6b09007f 	cmp	w3, w9
+     af8:	54000081 	b.ne	b08 <bussiness_charger_sysfs_store+0x564>  // b.any
+     afc:	b9400508 	ldr	w8, [x8, #4]
+     b00:	6b08009f 	cmp	w4, w8
+     b04:	54fff260 	b.eq	950 <bussiness_charger_sysfs_store+0x3ac>  // b.none
+     b08:	2a032088 	orr	w8, w4, w3, lsl #8
+     b0c:	910013e2 	add	x2, sp, #0x4
+     b10:	52800120 	mov	w0, #0x9                   	// #9
+     b14:	528009c1 	mov	w1, #0x4e                  	// #78
+     b18:	b90007e8 	str	w8, [sp, #4]
+     b1c:	94000000 	bl	0 <mca_event_block_notify>
+			b1c: R_AARCH64_CALL26	mca_event_block_notify
+     b20:	b94007e0 	ldr	w0, [sp, #4]
+     b24:	94000000 	bl	0 <charger_partition_write_soc_limit>
+			b24: R_AARCH64_CALL26	charger_partition_write_soc_limit
+     b28:	17ffff8a 	b	950 <bussiness_charger_sysfs_store+0x3ac>
+     b2c:	90000000 	adrp	x0, 0 <bussiness_charger_sysfs_show-0x4>
+			b2c: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x65b
+     b30:	91000000 	add	x0, x0, #0x0
+			b30: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x65b
+     b34:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			b34: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1bff
+     b38:	91000021 	add	x1, x1, #0x0
+			b38: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1bff
+     b3c:	5280c262 	mov	w2, #0x613                 	// #1555
+     b40:	94000000 	bl	0 <__mca_log_err>
+			b40: R_AARCH64_CALL26	__mca_log_err
+     b44:	17ffff83 	b	950 <bussiness_charger_sysfs_store+0x3ac>
+     b48:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			b48: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xb78
+     b4c:	91000021 	add	x1, x1, #0x0
+			b4c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xb78
+     b50:	910043e2 	add	x2, sp, #0x10
+     b54:	910033e3 	add	x3, sp, #0xc
+     b58:	aa1403e0 	mov	x0, x20
+     b5c:	94000000 	bl	0 <sscanf>
+			b5c: R_AARCH64_CALL26	sscanf
+     b60:	7100081f 	cmp	w0, #0x2
+     b64:	54000901 	b.ne	c84 <bussiness_charger_sysfs_store+0x6e0>  // b.any
+     b68:	90000008 	adrp	x8, 0 <bussiness_charger_sysfs_show-0x4>
+			b68: R_AARCH64_ADR_PREL_PG_HI21	.data+0x254
+     b6c:	b9400fe9 	ldr	w9, [sp, #12]
+     b70:	b9400108 	ldr	w8, [x8]
+			b70: R_AARCH64_LDST32_ABS_LO12_NC	.data+0x254
+     b74:	6b08013f 	cmp	w9, w8
+     b78:	54ffeec0 	b.eq	950 <bussiness_charger_sysfs_store+0x3ac>  // b.none
+     b7c:	910033e2 	add	x2, sp, #0xc
+     b80:	52800120 	mov	w0, #0x9                   	// #9
+     b84:	528009a1 	mov	w1, #0x4d                  	// #77
+     b88:	94000000 	bl	0 <mca_event_block_notify>
+			b88: R_AARCH64_CALL26	mca_event_block_notify
+     b8c:	b9400fe0 	ldr	w0, [sp, #12]
+     b90:	94000000 	bl	0 <charger_partition_write_memory_test>
+			b90: R_AARCH64_CALL26	charger_partition_write_memory_test
+     b94:	17ffff6f 	b	950 <bussiness_charger_sysfs_store+0x3ac>
+     b98:	90000000 	adrp	x0, 0 <bussiness_charger_sysfs_show-0x4>
+			b98: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x65b
+     b9c:	91000000 	add	x0, x0, #0x0
+			b9c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x65b
+     ba0:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			ba0: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1bff
+     ba4:	91000021 	add	x1, x1, #0x0
+			ba4: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1bff
+     ba8:	5280c542 	mov	w2, #0x62a                 	// #1578
+     bac:	94000000 	bl	0 <__mca_log_err>
+			bac: R_AARCH64_CALL26	__mca_log_err
+     bb0:	17ffff68 	b	950 <bussiness_charger_sysfs_store+0x3ac>
+     bb4:	b94002f6 	ldr	w22, [x23]
+			bb4: R_AARCH64_LDST32_ABS_LO12_NC	.bss+0x8
+     bb8:	710006df 	cmp	w22, #0x1
+     bbc:	5400052b 	b.lt	c60 <bussiness_charger_sysfs_store+0x6bc>  // b.tstop
+     bc0:	90000014 	adrp	x20, 0 <bussiness_charger_sysfs_show-0x4>
+			bc0: R_AARCH64_ADR_PREL_PG_HI21	.bss+0xc
+     bc4:	91000294 	add	x20, x20, #0x0
+			bc4: R_AARCH64_ADD_ABS_LO12_NC	.bss+0xc
+     bc8:	910043e1 	add	x1, sp, #0x10
+     bcc:	aa1403e0 	mov	x0, x20
+     bd0:	94000000 	bl	0 <strcmp>
+			bd0: R_AARCH64_CALL26	strcmp
+     bd4:	34000740 	cbz	w0, cbc <bussiness_charger_sysfs_store+0x718>
+     bd8:	710006df 	cmp	w22, #0x1
+     bdc:	54000420 	b.eq	c60 <bussiness_charger_sysfs_store+0x6bc>  // b.none
+     be0:	90000014 	adrp	x20, 0 <bussiness_charger_sysfs_show-0x4>
+			be0: R_AARCH64_ADR_PREL_PG_HI21	.bss+0x70
+     be4:	91000294 	add	x20, x20, #0x0
+			be4: R_AARCH64_ADD_ABS_LO12_NC	.bss+0x70
+     be8:	910043e1 	add	x1, sp, #0x10
+     bec:	aa1403e0 	mov	x0, x20
+     bf0:	94000000 	bl	0 <strcmp>
+			bf0: R_AARCH64_CALL26	strcmp
+     bf4:	34000680 	cbz	w0, cc4 <bussiness_charger_sysfs_store+0x720>
+     bf8:	71000adf 	cmp	w22, #0x2
+     bfc:	54000320 	b.eq	c60 <bussiness_charger_sysfs_store+0x6bc>  // b.none
+     c00:	90000014 	adrp	x20, 0 <bussiness_charger_sysfs_show-0x4>
+			c00: R_AARCH64_ADR_PREL_PG_HI21	.bss+0xd4
+     c04:	91000294 	add	x20, x20, #0x0
+			c04: R_AARCH64_ADD_ABS_LO12_NC	.bss+0xd4
+     c08:	910043e1 	add	x1, sp, #0x10
+     c0c:	aa1403e0 	mov	x0, x20
+     c10:	94000000 	bl	0 <strcmp>
+			c10: R_AARCH64_CALL26	strcmp
+     c14:	340005c0 	cbz	w0, ccc <bussiness_charger_sysfs_store+0x728>
+     c18:	71000edf 	cmp	w22, #0x3
+     c1c:	54000220 	b.eq	c60 <bussiness_charger_sysfs_store+0x6bc>  // b.none
+     c20:	90000014 	adrp	x20, 0 <bussiness_charger_sysfs_show-0x4>
+			c20: R_AARCH64_ADR_PREL_PG_HI21	.bss+0x138
+     c24:	91000294 	add	x20, x20, #0x0
+			c24: R_AARCH64_ADD_ABS_LO12_NC	.bss+0x138
+     c28:	910043e1 	add	x1, sp, #0x10
+     c2c:	aa1403e0 	mov	x0, x20
+     c30:	94000000 	bl	0 <strcmp>
+			c30: R_AARCH64_CALL26	strcmp
+     c34:	34000500 	cbz	w0, cd4 <bussiness_charger_sysfs_store+0x730>
+     c38:	710012df 	cmp	w22, #0x4
+     c3c:	54000120 	b.eq	c60 <bussiness_charger_sysfs_store+0x6bc>  // b.none
+     c40:	90000014 	adrp	x20, 0 <bussiness_charger_sysfs_show-0x4>
+			c40: R_AARCH64_ADR_PREL_PG_HI21	.bss+0x19c
+     c44:	91000294 	add	x20, x20, #0x0
+			c44: R_AARCH64_ADD_ABS_LO12_NC	.bss+0x19c
+     c48:	910043e1 	add	x1, sp, #0x10
+     c4c:	aa1403e0 	mov	x0, x20
+     c50:	94000000 	bl	0 <strcmp>
+			c50: R_AARCH64_CALL26	strcmp
+     c54:	34000440 	cbz	w0, cdc <bussiness_charger_sysfs_store+0x738>
+     c58:	710016df 	cmp	w22, #0x5
+     c5c:	54000dc1 	b.ne	e14 <bussiness_charger_sysfs_store+0x870>  // b.any
+     c60:	7100171f 	cmp	w24, #0x5
+     c64:	54000463 	b.cc	cf0 <bussiness_charger_sysfs_store+0x74c>  // b.lo, b.ul, b.last
+     c68:	90000000 	adrp	x0, 0 <bussiness_charger_sysfs_show-0x4>
+			c68: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xc52
+     c6c:	91000000 	add	x0, x0, #0x0
+			c6c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xc52
+     c70:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			c70: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xf30
+     c74:	91000021 	add	x1, x1, #0x0
+			c74: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xf30
+     c78:	5280b7e2 	mov	w2, #0x5bf                 	// #1471
+     c7c:	94000000 	bl	0 <__mca_log_err>
+			c7c: R_AARCH64_CALL26	__mca_log_err
+     c80:	17ffff34 	b	950 <bussiness_charger_sysfs_store+0x3ac>
+     c84:	90000000 	adrp	x0, 0 <bussiness_charger_sysfs_show-0x4>
+			c84: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x65b
+     c88:	91000000 	add	x0, x0, #0x0
+			c88: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x65b
+     c8c:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			c8c: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1bff
+     c90:	91000021 	add	x1, x1, #0x0
+			c90: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1bff
+     c94:	5280c3a2 	mov	w2, #0x61d                 	// #1565
+     c98:	94000000 	bl	0 <__mca_log_err>
+			c98: R_AARCH64_CALL26	__mca_log_err
+     c9c:	17ffff2d 	b	950 <bussiness_charger_sysfs_store+0x3ac>
+     ca0:	90000000 	adrp	x0, 0 <bussiness_charger_sysfs_show-0x4>
+			ca0: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x2235
+     ca4:	91000000 	add	x0, x0, #0x0
+			ca4: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x2235
+     ca8:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			ca8: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1bff
+     cac:	91000021 	add	x1, x1, #0x0
+			cac: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1bff
+     cb0:	5280c462 	mov	w2, #0x623                 	// #1571
+     cb4:	94000000 	bl	0 <__mca_log_err>
+			cb4: R_AARCH64_CALL26	__mca_log_err
+     cb8:	17ffff26 	b	950 <bussiness_charger_sysfs_store+0x3ac>
+     cbc:	aa1f03f8 	mov	x24, xzr
+     cc0:	14000008 	b	ce0 <bussiness_charger_sysfs_store+0x73c>
+     cc4:	52800038 	mov	w24, #0x1                   	// #1
+     cc8:	14000006 	b	ce0 <bussiness_charger_sysfs_store+0x73c>
+     ccc:	52800058 	mov	w24, #0x2                   	// #2
+     cd0:	14000004 	b	ce0 <bussiness_charger_sysfs_store+0x73c>
+     cd4:	52800078 	mov	w24, #0x3                   	// #3
+     cd8:	14000002 	b	ce0 <bussiness_charger_sysfs_store+0x73c>
+     cdc:	52800098 	mov	w24, #0x4                   	// #4
+     ce0:	9100ca80 	add	x0, x20, #0x32
+     ce4:	aa1503e1 	mov	x1, x21
+     ce8:	94000000 	bl	0 <strcmp>
+			ce8: R_AARCH64_CALL26	strcmp
+     cec:	34ffe320 	cbz	w0, 950 <bussiness_charger_sysfs_store+0x3ac>
+     cf0:	910043e0 	add	x0, sp, #0x10
+     cf4:	52800641 	mov	w1, #0x32                  	// #50
+     cf8:	94000000 	bl	0 <strnlen>
+			cf8: R_AARCH64_CALL26	strnlen
+     cfc:	f100cc1f 	cmp	x0, #0x33
+     d00:	54000822 	b.cs	e04 <bussiness_charger_sysfs_store+0x860>  // b.hs, b.nlast
+     d04:	f100c81f 	cmp	x0, #0x32
+     d08:	9a800402 	cinc	x2, x0, ne	// ne = any
+     d0c:	f100cc5f 	cmp	x2, #0x33
+     d10:	540006c2 	b.cs	de8 <bussiness_charger_sysfs_store+0x844>  // b.hs, b.nlast
+     d14:	52800c88 	mov	w8, #0x64                  	// #100
+     d18:	90000009 	adrp	x9, 0 <bussiness_charger_sysfs_show-0x4>
+			d18: R_AARCH64_ADR_PREL_PG_HI21	.bss+0xc
+     d1c:	91000129 	add	x9, x9, #0x0
+			d1c: R_AARCH64_ADD_ABS_LO12_NC	.bss+0xc
+     d20:	9ba82714 	umaddl	x20, w24, w8, x9
+     d24:	910043e1 	add	x1, sp, #0x10
+     d28:	aa1403e0 	mov	x0, x20
+     d2c:	94000000 	bl	0 <sized_strscpy>
+			d2c: R_AARCH64_CALL26	sized_strscpy
+     d30:	aa1503e0 	mov	x0, x21
+     d34:	52800641 	mov	w1, #0x32                  	// #50
+     d38:	94000000 	bl	0 <strnlen>
+			d38: R_AARCH64_CALL26	strnlen
+     d3c:	b100041f 	cmn	x0, #0x1
+     d40:	540005a0 	b.eq	df4 <bussiness_charger_sysfs_store+0x850>  // b.none
+     d44:	f100c81f 	cmp	x0, #0x32
+     d48:	9a800402 	cinc	x2, x0, ne	// ne = any
+     d4c:	f100cc5f 	cmp	x2, #0x33
+     d50:	540004c2 	b.cs	de8 <bussiness_charger_sysfs_store+0x844>  // b.hs, b.nlast
+     d54:	9100ca80 	add	x0, x20, #0x32
+     d58:	aa1503e1 	mov	x1, x21
+     d5c:	94000000 	bl	0 <sized_strscpy>
+			d5c: R_AARCH64_CALL26	sized_strscpy
+     d60:	b98002e8 	ldrsw	x8, [x23]
+			d60: R_AARCH64_LDST32_ABS_LO12_NC	.bss+0x8
+     d64:	eb08031f 	cmp	x24, x8
+     d68:	54000061 	b.ne	d74 <bussiness_charger_sysfs_store+0x7d0>  // b.any
+     d6c:	11000508 	add	w8, w8, #0x1
+     d70:	b90002e8 	str	w8, [x23]
+			d70: R_AARCH64_LDST32_ABS_LO12_NC	.bss+0x8
+     d74:	90000000 	adrp	x0, 0 <bussiness_charger_sysfs_show-0x4>
+			d74: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xf58
+     d78:	91000000 	add	x0, x0, #0x0
+			d78: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xf58
+     d7c:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			d7c: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xf30
+     d80:	91000021 	add	x1, x1, #0x0
+			d80: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xf30
+     d84:	9100ca84 	add	x4, x20, #0x32
+     d88:	5280b8e2 	mov	w2, #0x5c7                 	// #1479
+     d8c:	aa1403e3 	mov	x3, x20
+     d90:	94000000 	bl	0 <__mca_log_info>
+			d90: R_AARCH64_CALL26	__mca_log_info
+     d94:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			d94: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x192e
+     d98:	91000021 	add	x1, x1, #0x0
+			d98: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x192e
+     d9c:	aa1403e0 	mov	x0, x20
+     da0:	94000000 	bl	0 <strcmp>
+			da0: R_AARCH64_CALL26	strcmp
+     da4:	340000c0 	cbz	w0, dbc <bussiness_charger_sysfs_store+0x818>
+     da8:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			da8: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xf82
+     dac:	91000021 	add	x1, x1, #0x0
+			dac: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xf82
+     db0:	aa1403e0 	mov	x0, x20
+     db4:	94000000 	bl	0 <strcmp>
+			db4: R_AARCH64_CALL26	strcmp
+     db8:	35ffdcc0 	cbnz	w0, 950 <bussiness_charger_sysfs_store+0x3ac>
+     dbc:	940000df 	bl	1138 <business_charger_check_eu_model>
+     dc0:	17fffee4 	b	950 <bussiness_charger_sysfs_store+0x3ac>
+     dc4:	94000000 	bl	0 <__stack_chk_fail>
+			dc4: R_AARCH64_CALL26	__stack_chk_fail
+     dc8:	91000442 	add	x2, x2, #0x1
+     dcc:	52800040 	mov	w0, #0x2                   	// #2
+     dd0:	52800281 	mov	w1, #0x14                  	// #20
+     dd4:	94000000 	bl	0 <__fortify_panic>
+			dd4: R_AARCH64_CALL26	__fortify_panic
+     dd8:	52800080 	mov	w0, #0x4                   	// #4
+     ddc:	52800281 	mov	w1, #0x14                  	// #20
+     de0:	528002a2 	mov	w2, #0x15                  	// #21
+     de4:	94000000 	bl	0 <__fortify_panic>
+			de4: R_AARCH64_CALL26	__fortify_panic
+     de8:	528000e0 	mov	w0, #0x7                   	// #7
+     dec:	52800641 	mov	w1, #0x32                  	// #50
+     df0:	94000000 	bl	0 <__fortify_panic>
+			df0: R_AARCH64_CALL26	__fortify_panic
+     df4:	91000402 	add	x2, x0, #0x1
+     df8:	52800040 	mov	w0, #0x2                   	// #2
+     dfc:	92800001 	mov	x1, #0xffffffffffffffff    	// #-1
+     e00:	94000000 	bl	0 <__fortify_panic>
+			e00: R_AARCH64_CALL26	__fortify_panic
+     e04:	91000402 	add	x2, x0, #0x1
+     e08:	52800040 	mov	w0, #0x2                   	// #2
+     e0c:	52800641 	mov	w1, #0x32                  	// #50
+     e10:	94000000 	bl	0 <__fortify_panic>
+			e10: R_AARCH64_CALL26	__fortify_panic
+     e14:	d42aa240 	brk	#0x5512
+
+Disassembly of section .init.text:
+
+Disassembly of section .exit.text:

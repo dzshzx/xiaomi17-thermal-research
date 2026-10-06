@@ -1,0 +1,59 @@
+{
+  "scope": "Prediction using captured normal available frequency lists and observed legacy helper multiply-by-1000/round-up path; not the live perfd table/cache or call trace",
+  "profile": {
+    "id": "0x11a0",
+    "types": [
+      1,
+      2,
+      10,
+      11
+    ],
+    "target": "canoe"
+  },
+  "selected_resource_profile_rows": [
+    {
+      "Id": "0x000011A0",
+      "Type": "1",
+      "Enable": "true",
+      "Timeout": "500",
+      "Target": "canoe",
+      "Resources": "0x40C00000, 0x1, 0x40804000, 2707, 0x40804200, 0xEFFF,                        0x40800000, 2035, 0x40800200, 1766,                        0x42804000, 0x3, 0X42808000, 0x2, 0x5FCC0000, 0"
+    },
+    {
+      "Id": "0x000011A0",
+      "Type": "2",
+      "Enable": "true",
+      "Timeout": "500",
+      "Target": "canoe",
+      "Resources": "0x40C00000, 0x1, 0x40804000, 2707, 0x40804200, 0xEFFF,                        0x40800000, 2035, 0x40800200, 1766,                        0x42804000, 0x5, 0X42808000, 0x2, 0x5FCC0000, 0"
+    },
+    {
+      "Id": "0x000011A0",
+      "Type": "10",
+      "Enable": "true",
+      "Timeout": "500",
+      "Target": "canoe",
+      "Resources": "0x40C00000, 0x1, 0x40804000, 2707, 0x40804200, 0xEFFF,                        0x40800000, 2380, 0x40800200, 2284,                        0x42804000, 0x3, 0X42808000, 0x2, 0x5FCC0000, 0"
+    },
+    {
+      "Id": "0x000011A0",
+      "Type": "11",
+      "Enable": "true",
+      "Timeout": "500",
+      "Target": "canoe",
+      "Resources": "0x40C00000, 0x1, 0x40804000, 2707, 0x40804200, 0xEFFF,                        0x40800000, 2035, 0x40800200, 1766,                        0x42804000, 0x5, 0X42808000, 0x2, 0x5FCC0000, 0"
+    }
+  ],
+  "predicted_for_type1": {
+    "p0_max": 2745600,
+    "p0_min": 2112000,
+    "p6_min": 1862400,
+    "p6_max_with_large_legacy_value": 4396800
+  },
+  "observed_pair": {
+    "p0_max": 2745600,
+    "p0_min": 2112000,
+    "p6_max": 4396800,
+    "p6_min": 1862400
+  }
+}

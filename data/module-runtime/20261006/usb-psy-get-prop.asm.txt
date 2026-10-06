@@ -1,0 +1,146 @@
+
+references/disassembly/mca_business_charger_comp.analysis.ko:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+0000000000004010 <usb_psy_get_prop>:
+    4010:	d503233f 	paciasp
+    4014:	d10103ff 	sub	sp, sp, #0x40
+    4018:	a9017bfd 	stp	x29, x30, [sp, #16]
+    401c:	f90013f5 	str	x21, [sp, #32]
+    4020:	a9034ff4 	stp	x20, x19, [sp, #48]
+    4024:	910043fd 	add	x29, sp, #0x10
+    4028:	d5384108 	mrs	x8, sp_el0
+    402c:	aa0203f3 	mov	x19, x2
+    4030:	2a0103f5 	mov	w21, w1
+    4034:	f9438908 	ldr	x8, [x8, #1808]
+    4038:	2a1f03f4 	mov	w20, wzr
+    403c:	f90007e8 	str	x8, [sp, #8]
+    4040:	f90003ff 	str	xzr, [sp]
+    4044:	94000000 	bl	0 <power_supply_get_drvdata>
+			4044: R_AARCH64_CALL26	power_supply_get_drvdata
+    4048:	71003ebf 	cmp	w21, #0xf
+    404c:	540003ec 	b.gt	40c8 <usb_psy_get_prop+0xb8>
+    4050:	71001ebf 	cmp	w21, #0x7
+    4054:	5400050c 	b.gt	40f4 <usb_psy_get_prop+0xe4>
+    4058:	71000ebf 	cmp	w21, #0x3
+    405c:	54000860 	b.eq	4168 <usb_psy_get_prop+0x158>  // b.none
+    4060:	710012bf 	cmp	w21, #0x4
+    4064:	54000601 	b.ne	4124 <usb_psy_get_prop+0x114>  // b.any
+    4068:	aa0003f4 	mov	x20, x0
+    406c:	f9401000 	ldr	x0, [x0, #32]
+    4070:	b50000c0 	cbnz	x0, 4088 <usb_psy_get_prop+0x78>
+    4074:	90000000 	adrp	x0, 0 <bussiness_charger_sysfs_show-0x4>
+			4074: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x10c7
+    4078:	91000000 	add	x0, x0, #0x0
+			4078: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x10c7
+    407c:	94000000 	bl	0 <mca_find_votable>
+			407c: R_AARCH64_CALL26	mca_find_votable
+    4080:	f9001280 	str	x0, [x20, #32]
+    4084:	b40000a0 	cbz	x0, 4098 <usb_psy_get_prop+0x88>
+    4088:	90000001 	adrp	x1, 0 <bussiness_charger_sysfs_show-0x4>
+			4088: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x10d5
+    408c:	91000021 	add	x1, x1, #0x0
+			408c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x10d5
+    4090:	94000000 	bl	0 <mca_get_client_vote>
+			4090: R_AARCH64_CALL26	mca_get_client_vote
+    4094:	35000140 	cbnz	w0, 40bc <usb_psy_get_prop+0xac>
+    4098:	9100b282 	add	x2, x20, #0x2c
+    409c:	2a1f03e0 	mov	w0, wzr
+    40a0:	2a1f03e1 	mov	w1, wzr
+    40a4:	94000000 	bl	0 <mca_strategy_func_get_status>
+			40a4: R_AARCH64_CALL26	mca_strategy_func_get_status
+    40a8:	b9403289 	ldr	w9, [x20, #48]
+    40ac:	34000089 	cbz	w9, 40bc <usb_psy_get_prop+0xac>
+    40b0:	b9403689 	ldr	w9, [x20, #52]
+    40b4:	aa1403e8 	mov	x8, x20
+    40b8:	340008a9 	cbz	w9, 41cc <usb_psy_get_prop+0x1bc>
+    40bc:	2a1f03f4 	mov	w20, wzr
+    40c0:	b900027f 	str	wzr, [x19]
+    40c4:	14000036 	b	419c <usb_psy_get_prop+0x18c>
+    40c8:	710096bf 	cmp	w21, #0x25
+    40cc:	5400024c 	b.gt	4114 <usb_psy_get_prop+0x104>
+    40d0:	710042bf 	cmp	w21, #0x10
+    40d4:	54000640 	b.eq	419c <usb_psy_get_prop+0x18c>  // b.none
+    40d8:	710046bf 	cmp	w21, #0x11
+    40dc:	54000241 	b.ne	4124 <usb_psy_get_prop+0x114>  // b.any
+    40e0:	910003e1 	mov	x1, sp
+    40e4:	2a1f03e0 	mov	w0, wzr
+    40e8:	94000000 	bl	0 <platform_class_buckchg_ops_get_bus_curr>
+			40e8: R_AARCH64_CALL26	platform_class_buckchg_ops_get_bus_curr
+    40ec:	b94003e8 	ldr	w8, [sp]
+    40f0:	14000029 	b	4194 <usb_psy_get_prop+0x184>
+    40f4:	710022bf 	cmp	w21, #0x8
+    40f8:	54000460 	b.eq	4184 <usb_psy_get_prop+0x174>  // b.none
+    40fc:	710032bf 	cmp	w21, #0xc
+    4100:	54000121 	b.ne	4124 <usb_psy_get_prop+0x114>  // b.any
+    4104:	910013e1 	add	x1, sp, #0x4
+    4108:	2a1f03e0 	mov	w0, wzr
+    410c:	94000000 	bl	0 <platform_class_buckchg_ops_get_bus_volt>
+			410c: R_AARCH64_CALL26	platform_class_buckchg_ops_get_bus_volt
+    4110:	14000020 	b	4190 <usb_psy_get_prop+0x180>
+    4114:	71009abf 	cmp	w21, #0x26
+    4118:	54000420 	b.eq	419c <usb_psy_get_prop+0x18c>  // b.none
+    411c:	710102bf 	cmp	w21, #0x40
+    4120:	540003e0 	b.eq	419c <usb_psy_get_prop+0x18c>  // b.none
+    4124:	90000013 	adrp	x19, 0 <bussiness_charger_sysfs_show-0x4>
+			4124: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x54b
+    4128:	91000273 	add	x19, x19, #0x0
+			4128: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x54b
+    412c:	90000000 	adrp	x0, 0 <bussiness_charger_sysfs_show-0x4>
+			412c: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x8ff
+    4130:	91000000 	add	x0, x0, #0x0
+			4130: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x8ff
+    4134:	aa1303e1 	mov	x1, x19
+    4138:	52800c62 	mov	w2, #0x63                  	// #99
+    413c:	2a1503e3 	mov	w3, w21
+    4140:	94000000 	bl	0 <__mca_log_err>
+			4140: R_AARCH64_CALL26	__mca_log_err
+    4144:	90000000 	adrp	x0, 0 <bussiness_charger_sysfs_show-0x4>
+			4144: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xde0
+    4148:	91000000 	add	x0, x0, #0x0
+			4148: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xde0
+    414c:	aa1303e1 	mov	x1, x19
+    4150:	52800d22 	mov	w2, #0x69                  	// #105
+    4154:	2a1503e3 	mov	w3, w21
+    4158:	128002a4 	mov	w4, #0xffffffea            	// #-22
+    415c:	94000000 	bl	0 <__mca_log_err>
+			415c: R_AARCH64_CALL26	__mca_log_err
+    4160:	12800794 	mov	w20, #0xffffffc3            	// #-61
+    4164:	1400000e 	b	419c <usb_psy_get_prop+0x18c>
+    4168:	9100a002 	add	x2, x0, #0x28
+    416c:	aa0003f5 	mov	x21, x0
+    4170:	2a1f03e0 	mov	w0, wzr
+    4174:	2a1f03e1 	mov	w1, wzr
+    4178:	94000000 	bl	0 <mca_strategy_func_get_status>
+			4178: R_AARCH64_CALL26	mca_strategy_func_get_status
+    417c:	b9402aa8 	ldr	w8, [x21, #40]
+    4180:	14000005 	b	4194 <usb_psy_get_prop+0x184>
+    4184:	910013e1 	add	x1, sp, #0x4
+    4188:	2a1f03e0 	mov	w0, wzr
+    418c:	94000000 	bl	0 <platform_class_buckchg_ops_get_usb_sns_volt>
+			418c: R_AARCH64_CALL26	platform_class_buckchg_ops_get_usb_sns_volt
+    4190:	b94007e8 	ldr	w8, [sp, #4]
+    4194:	2a1f03f4 	mov	w20, wzr
+    4198:	b9000268 	str	w8, [x19]
+    419c:	d5384108 	mrs	x8, sp_el0
+    41a0:	f9438908 	ldr	x8, [x8, #1808]
+    41a4:	f94007e9 	ldr	x9, [sp, #8]
+    41a8:	eb09011f 	cmp	x8, x9
+    41ac:	54000141 	b.ne	41d4 <usb_psy_get_prop+0x1c4>  // b.any
+    41b0:	2a1403e0 	mov	w0, w20
+    41b4:	a9434ff4 	ldp	x20, x19, [sp, #48]
+    41b8:	f94013f5 	ldr	x21, [sp, #32]
+    41bc:	a9417bfd 	ldp	x29, x30, [sp, #16]
+    41c0:	910103ff 	add	sp, sp, #0x40
+    41c4:	d50323bf 	autiasp
+    41c8:	d65f03c0 	ret
+    41cc:	b842c108 	ldur	w8, [x8, #44]
+    41d0:	17fffff1 	b	4194 <usb_psy_get_prop+0x184>
+    41d4:	94000000 	bl	0 <__stack_chk_fail>
+			41d4: R_AARCH64_CALL26	__stack_chk_fail
+
+Disassembly of section .init.text:
+
+Disassembly of section .exit.text:

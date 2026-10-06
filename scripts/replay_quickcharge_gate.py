@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Bounded offline replay of captured AArch64 quick-charge temperature gate instructions.
+Executes .text+0x83a4..0x86a8 using synthetic driver/table memory, captured DT strings,
+and explicit substitutes for temperature, logging and FG fast-charge calls.
+No device nodes are read or written; not a live hardware test or full charging model.
+"""
+import argparse, hashlib, json, pathlib, re, struct, subprocess
+PIN='5a6ecc2235540296c1adf1f2356e075f4797ca2f960d1ca1714a703e12911a18'
+MASK=(1<<64)-1
+def signed(v,n=64):
+    v &= (1<<n)-1
+    return v-(1<<n) if v&(1<<(n-1)) else v
+def section(data,name):
+    off=struct.unpack_from('<Q',data,40)[0];es,n,si=struct.unpack_from('<HHH',data,58)
+    ss=[struct.unpack_from('<IIQQQQIIQQ',data,off+i*es) for i in range(n)]
+    s=ss[si]; names=data[s[4]:s[4]+s[5]]
+    s=next(s for s in ss if names[s[0]:].split(b'\0',1)[0].decode()==name)
+    return data[s[4]:s[4]+s[5]]
+def operands(s): return re.split(r',\s*(?![^\[]*\])',s)
+class Gate:
+    D=0x100000; T=0x200000; S=0x300000
+    def __init__(self,code,table,temp,previous,hys,already_running):
+        self.code=code;self.temp=temp;self.r={};self.mem={};self.path=[];self.calls=[];self.cmp=(0,0,64)
+        self.set('sp',self.S);self.set('x19',self.D);self.set('x20',previous);self.set('x23',self.T);self.set('w22',int(not already_running))
+        self.put(self.D+2328,len(table),4);self.put(self.D+2336,self.T,8)
+        self.put(self.D+2816,previous,4);self.put(self.D+2580,hys,4)
+        self.put(self.D+2716,int(table[previous][4]),4);self.put(self.D+2568,0,4)
+        for i,row in enumerate(table):
+            for j in range(5): self.put(self.T+i*72+j*4,int(row[j]),4)
+            # Minimal usable normal volt table, no FFC; the volt contents aren't read here.
+            self.put(self.T+i*72+24,0x400000 if int(row[4]) else 0,4)
+    def get(self,k):
+        if k.startswith('#'): return int(k[1:],0)
+        if k in ('xzr','wzr'):return 0
+        if k.startswith('w'):return self.r.get('x'+k[1:],0)&0xffffffff
+        return self.r.get(k,0)
+    def set(self,k,v):
+        if k in ('xzr','wzr'):return
+        self.r['x'+k[1:] if k.startswith('w') else k]=v&((1<<32)-1 if k.startswith('w') else MASK)
+    def put(self,a,v,n):
+        for i,b in enumerate((v&((1<<(n*8))-1)).to_bytes(n,'little')): self.mem[a+i]=b
+    def load(self,a,n): return int.from_bytes(bytes(self.mem.get(a+i,0) for i in range(n)),'little')
+    def address(self,s):
+        m=re.fullmatch(r'\[([^]]+)\](!?)',s);assert m,s
+        parts=operands(m[1]);base=parts[0];v=self.get(base)
+        if len(parts)>1:
+            delta=self.get(parts[1])
+            if len(parts)>2: delta=self.shift(delta,parts[2])
+            v+=delta
+        if m[2]:self.set(base,v)
+        return v
+    def shift(self,v,s):
+        typ,n=s.split();n=int(n.lstrip('#'),0)
+        if typ=='lsl': return (v<<n)&MASK
+        if typ=='lsr': return (v&MASK)>>n
+        if typ=='asr': return signed(v)>>n
+        raise RuntimeError(s)
+    def run(self):
+        pc=0x83a4
+        for _ in range(600):
+            if pc==0x84c0:
+                return {'return':signed(self.get('w0'),32),'degrees_c':signed(self.load(self.S+4,4),32),'new_index':signed(self.load(self.D+2816,4),32),'new_hys_direction':self.load(self.D+2580,4),'addresses':[hex(x) for x in self.path],'calls':self.calls}
+            self.path.append(pc);op,arg=self.code[pc];a=operands(arg.split('//')[0].strip());nxt=pc+4
+            if op=='bl':
+                name=re.search(r'<([^>]+)>',arg)[1]
+                if name=='strategy_class_fg_ops_get_temperature':self.put(self.get('x0'),self.temp,4);self.set('w0',0)
+                elif name in ('__mca_log_info','__mca_log_err'):self.set('w0',0)
+                elif name=='strategy_class_fg_set_fastcharge':self.calls.append({'name':name,'value':self.get('w0')});self.set('w0',0)
+                else:raise RuntimeError(('unsubstituted call',name))
+            elif op=='adrp':self.set(a[0],0)
+            elif op=='mov':self.set(a[0],self.get(a[1]))
+            elif op=='movk':
+                sh=int(a[2].split('#')[1]) if len(a)>2 else 0;self.set(a[0],(self.get(a[0])&~(0xffff<<sh))|(self.get(a[1])<<sh))
+            elif op in ('add','sub'):
+                v=self.get(a[2]);v=self.shift(v,a[3]) if len(a)>3 else v
+                self.set(a[0],self.get(a[1])+v if op=='add' else self.get(a[1])-v)
+            elif op in ('ldr','ldrb','ldrsw'):
+                dest=a[0];addr=self.address(a[1]);size=1 if op=='ldrb' else 4 if op=='ldrsw' or dest.startswith('w') else 8
+                v=self.load(addr,size);self.set(dest,signed(v,32) if op=='ldrsw' else v)
+            elif op in ('str','strb'):
+                size=1 if op=='strb' else 4 if a[0].startswith('w') else 8;self.put(self.address(a[1]),self.get(a[0]),size)
+            elif op=='cmp':self.cmp=(self.get(a[0]),self.get(a[1]),32 if a[0].startswith('w') else 64)
+            elif op=='smull':self.set(a[0],signed(self.get(a[1]),32)*signed(self.get(a[2]),32))
+            elif op=='smaddl':self.set(a[0],signed(self.get(a[1]),32)*signed(self.get(a[2]),32)+self.get(a[3]))
+            elif op in ('lsr','asr','lsl'):self.set(a[0],self.shift(self.get(a[1]),op+' '+a[2]))
+            elif op=='b':nxt=int(arg.split()[0],16)
+            elif op.startswith('b.'):
+                x,y,w=self.cmp;x=signed(x,w);y=signed(y,w);c=op[2:]
+                ok={'eq':x==y,'ne':x!=y,'lt':x<y,'ge':x>=y,'le':x<=y}[c]
+                if ok:nxt=int(arg.split()[0],16)
+            elif op in ('cbz','cbnz'):
+                if (self.get(a[0])==0)==(op=='cbz'):nxt=int(a[1].split()[0],16)
+            elif op in ('tbz','tbnz'):
+                bit=int(a[1][1:],0);on=bool(self.get(a[0])&(1<<bit))
+                if on==(op=='tbnz'):nxt=int(a[2].split()[0],16)
+            else:raise RuntimeError(('unsupported',hex(pc),op,arg))
+            pc=nxt
+        raise RuntimeError('budget exceeded')
+def main():
+    p=argparse.ArgumentParser();p.add_argument('driver');p.add_argument('table');p.add_argument('output');a=p.parse_args()
+    binary=pathlib.Path(a.driver).read_bytes();assert hashlib.sha256(binary).hexdigest()==PIN
+    asm=subprocess.check_output(['aarch64-linux-gnu-objdump','-dr','--disassemble=mca_quick_charge_can_tbat_do_charge',a.driver],text=True)
+    text=section(binary,'.text');code={}
+    for line in asm.splitlines():
+        m=re.match(r'\s*([0-9a-f]+):\s+([0-9a-f]{8})\s+(\S+)\s*(.*)',line)
+        if m:
+            addr=int(m[1],16);assert text[addr:addr+4]==bytes.fromhex(m[2])[::-1]
+            code[addr]=(m[3],m[4])
+    vals=pathlib.Path(a.table).read_bytes().decode().rstrip('\0').split('\0');table=[vals[i:i+9] for i in range(0,len(vals),9)]
+    hot=next(i for i,t in enumerate(table) if int(t[0])==48);cold=hot-1
+    cases=[]
+    for temp,prev,hys,run,expected in [(479,cold,0,True,0),(480,cold,0,True,-1),(481,cold,0,True,-1),(484,hot,1,False,-1),(479,hot,1,False,-1),(463,hot,1,False,-1),(460,hot,1,False,-1),(459,hot,1,False,0),(450,hot,1,False,0),(470,hot,0,False,0)]:
+        r=Gate(code,table,temp,prev,hys,run).run();r.update({'temp_deci_c':temp,'previous_index':prev,'hys_direction':hys,'already_running':run,'expected_return':expected,'passed':r['return']==expected});assert r['passed'],r;cases.append(r)
+    out={'driver_sha256':PIN,'table_sha256':hashlib.sha256(pathlib.Path(a.table).read_bytes()).hexdigest(),'scope':'Actual captured AArch64 instruction flow, synthetic driver/table memory, explicit external call substitutes; starts after prologue and ends before epilogue; not live state, not full monitor or hardware safety test.','start':'0x83a4','end_before':'0x84c0','case_count':len(cases),'cases':cases}
+    pathlib.Path(a.output).write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n')
+    print('GATE_INSTRUCTION_REPLAY:',len(cases),'PASS; 480 rejects; hot-hysteresis 460 rejects, 459 accepts.')
+if __name__=='__main__':main()

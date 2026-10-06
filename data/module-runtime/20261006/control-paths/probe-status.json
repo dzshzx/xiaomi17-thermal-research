@@ -1,0 +1,16 @@
+{
+  "initial_probe": {
+    "job": "job_438a310a",
+    "exit_code": 137,
+    "timed_out": true,
+    "captures": 0
+  },
+  "bounded_probe": {
+    "job": "job_26fba777",
+    "iterations": 150,
+    "exit_code": 0,
+    "captures": 0
+  },
+  "perflock_daemon": "dm_255efc47",
+  "original_continuous_collectors_untouched": true
+}

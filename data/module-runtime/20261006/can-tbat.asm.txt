@@ -1,0 +1,279 @@
+
+references/disassembly/mca_strategy_quickchg.analysis.ko:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+000000000000833c <mca_quick_charge_can_tbat_do_charge>:
+    833c:	d503233f 	paciasp
+    8340:	d10143ff 	sub	sp, sp, #0x50
+    8344:	a9017bfd 	stp	x29, x30, [sp, #16]
+    8348:	f90013f7 	str	x23, [sp, #32]
+    834c:	a90357f6 	stp	x22, x21, [sp, #48]
+    8350:	a9044ff4 	stp	x20, x19, [sp, #64]
+    8354:	910043fd 	add	x29, sp, #0x10
+    8358:	d5384108 	mrs	x8, sp_el0
+    835c:	2a0103f6 	mov	w22, w1
+    8360:	aa0003f3 	mov	x19, x0
+    8364:	f9438908 	ldr	x8, [x8, #1808]
+    8368:	f90007e8 	str	x8, [sp, #8]
+    836c:	b98b0014 	ldrsw	x20, [x0, #2816]
+    8370:	f9449017 	ldr	x23, [x0, #2336]
+    8374:	b90007ff 	str	wzr, [sp, #4]
+    8378:	36000161 	tbz	w1, #0, 83a4 <mca_quick_charge_can_tbat_do_charge+0x68>
+    837c:	b94a0a68 	ldr	w8, [x19, #2568]
+    8380:	7100311f 	cmp	w8, #0xc
+    8384:	54000101 	b.ne	83a4 <mca_quick_charge_can_tbat_do_charge+0x68>  // b.any
+    8388:	90000000 	adrp	x0, 0 <mca_quick_charge_probe-0x4>
+			8388: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x34d
+    838c:	91000000 	add	x0, x0, #0x0
+			838c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x34d
+    8390:	90000001 	adrp	x1, 0 <mca_quick_charge_probe-0x4>
+			8390: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x25bd
+    8394:	91000021 	add	x1, x1, #0x0
+			8394: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x25bd
+    8398:	52808042 	mov	w2, #0x402                 	// #1026
+    839c:	392ca27f 	strb	wzr, [x19, #2856]
+    83a0:	94000000 	bl	0 <__mca_log_info>
+			83a0: R_AARCH64_CALL26	__mca_log_info
+    83a4:	910013e0 	add	x0, sp, #0x4
+    83a8:	94000000 	bl	0 <strategy_class_fg_ops_get_temperature>
+			83a8: R_AARCH64_CALL26	strategy_class_fg_ops_get_temperature
+    83ac:	34000180 	cbz	w0, 83dc <mca_quick_charge_can_tbat_do_charge+0xa0>
+    83b0:	90000008 	adrp	x8, 0 <mca_quick_charge_probe-0x4>
+			83b0: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x14b9
+    83b4:	91000108 	add	x8, x8, #0x0
+			83b4: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x14b9
+    83b8:	90000001 	adrp	x1, 0 <mca_quick_charge_probe-0x4>
+			83b8: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x25bd
+    83bc:	91000021 	add	x1, x1, #0x0
+			83bc: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x25bd
+    83c0:	2a0003f3 	mov	w19, w0
+    83c4:	aa0803e0 	mov	x0, x8
+    83c8:	528080e2 	mov	w2, #0x407                 	// #1031
+    83cc:	2a1f03e3 	mov	w3, wzr
+    83d0:	94000000 	bl	0 <__mca_log_err>
+			83d0: R_AARCH64_CALL26	__mca_log_err
+    83d4:	2a1303e0 	mov	w0, w19
+    83d8:	1400003a 	b	84c0 <mca_quick_charge_can_tbat_do_charge+0x184>
+    83dc:	b98007e8 	ldrsw	x8, [sp, #4]
+    83e0:	528ccce9 	mov	w9, #0x6667                	// #26215
+    83e4:	72acccc9 	movk	w9, #0x6666, lsl #16
+    83e8:	9b297d08 	smull	x8, w8, w9
+    83ec:	d37ffd09 	lsr	x9, x8, #63
+    83f0:	9362fd0a 	asr	x10, x8, #34
+    83f4:	b9491a68 	ldr	w8, [x19, #2328]
+    83f8:	0b090143 	add	w3, w10, w9
+    83fc:	7100051f 	cmp	w8, #0x1
+    8400:	b90007e3 	str	w3, [sp, #4]
+    8404:	540004eb 	b.lt	84a0 <mca_quick_charge_can_tbat_do_charge+0x164>  // b.tstop
+    8408:	52800909 	mov	w9, #0x48                  	// #72
+    840c:	8b080d0b 	add	x11, x8, x8, lsl #3
+    8410:	f9449268 	ldr	x8, [x19, #2336]
+    8414:	9b295e8a 	smaddl	x10, w20, w9, x23
+    8418:	2a1f03f5 	mov	w21, wzr
+    841c:	aa1f03e9 	mov	x9, xzr
+    8420:	d37df16b 	lsl	x11, x11, #3
+    8424:	14000005 	b	8438 <mca_quick_charge_can_tbat_do_charge+0xfc>
+    8428:	91012129 	add	x9, x9, #0x48
+    842c:	110006b5 	add	w21, w21, #0x1
+    8430:	eb09017f 	cmp	x11, x9
+    8434:	54000360 	b.eq	84a0 <mca_quick_charge_can_tbat_do_charge+0x164>  // b.none
+    8438:	b869690c 	ldr	w12, [x8, x9]
+    843c:	6b0c007f 	cmp	w3, w12
+    8440:	54ffff4b 	b.lt	8428 <mca_quick_charge_can_tbat_do_charge+0xec>  // b.tstop
+    8444:	8b090117 	add	x23, x8, x9
+    8448:	b94006ec 	ldr	w12, [x23, #4]
+    844c:	6b0c007f 	cmp	w3, w12
+    8450:	54fffeca 	b.ge	8428 <mca_quick_charge_can_tbat_do_charge+0xec>  // b.tcont
+    8454:	b94012eb 	ldr	w11, [x23, #16]
+    8458:	340004cb 	cbz	w11, 84f0 <mca_quick_charge_can_tbat_do_charge+0x1b4>
+    845c:	36000736 	tbz	w22, #0, 8540 <mca_quick_charge_can_tbat_do_charge+0x204>
+    8460:	b94a166b 	ldr	w11, [x19, #2580]
+    8464:	7100097f 	cmp	w11, #0x2
+    8468:	54000920 	b.eq	858c <mca_quick_charge_can_tbat_do_charge+0x250>  // b.none
+    846c:	7100057f 	cmp	w11, #0x1
+    8470:	54000981 	b.ne	85a0 <mca_quick_charge_can_tbat_do_charge+0x264>  // b.any
+    8474:	b940014b 	ldr	w11, [x10]
+    8478:	b940094a 	ldr	w10, [x10, #8]
+    847c:	4b0a016a 	sub	w10, w11, w10
+    8480:	6b0a007f 	cmp	w3, w10
+    8484:	540008eb 	b.lt	85a0 <mca_quick_charge_can_tbat_do_charge+0x264>  // b.tstop
+    8488:	90000000 	adrp	x0, 0 <mca_quick_charge_probe-0x4>
+			8488: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x3b03
+    848c:	91000000 	add	x0, x0, #0x0
+			848c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x3b03
+    8490:	90000001 	adrp	x1, 0 <mca_quick_charge_probe-0x4>
+			8490: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x25bd
+    8494:	91000021 	add	x1, x1, #0x0
+			8494: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x25bd
+    8498:	52808622 	mov	w2, #0x431                 	// #1073
+    849c:	14000062 	b	8624 <mca_quick_charge_can_tbat_do_charge+0x2e8>
+    84a0:	90000000 	adrp	x0, 0 <mca_quick_charge_probe-0x4>
+			84a0: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1ccb
+    84a4:	91000000 	add	x0, x0, #0x0
+			84a4: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1ccb
+    84a8:	90000001 	adrp	x1, 0 <mca_quick_charge_probe-0x4>
+			84a8: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x25bd
+    84ac:	91000021 	add	x1, x1, #0x0
+			84ac: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x25bd
+    84b0:	528082a2 	mov	w2, #0x415                 	// #1045
+    84b4:	2a1f03e3 	mov	w3, wzr
+    84b8:	94000000 	bl	0 <__mca_log_err>
+			84b8: R_AARCH64_CALL26	__mca_log_err
+    84bc:	12800000 	mov	w0, #0xffffffff            	// #-1
+    84c0:	d5384108 	mrs	x8, sp_el0
+    84c4:	f9438908 	ldr	x8, [x8, #1808]
+    84c8:	f94007e9 	ldr	x9, [sp, #8]
+    84cc:	eb09011f 	cmp	x8, x9
+    84d0:	54000ee1 	b.ne	86ac <mca_quick_charge_can_tbat_do_charge+0x370>  // b.any
+    84d4:	a9444ff4 	ldp	x20, x19, [sp, #64]
+    84d8:	f94013f7 	ldr	x23, [sp, #32]
+    84dc:	a94357f6 	ldp	x22, x21, [sp, #48]
+    84e0:	a9417bfd 	ldp	x29, x30, [sp, #16]
+    84e4:	910143ff 	add	sp, sp, #0x50
+    84e8:	d50323bf 	autiasp
+    84ec:	d65f03c0 	ret
+    84f0:	90000000 	adrp	x0, 0 <mca_quick_charge_probe-0x4>
+			84f0: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x4af
+    84f4:	91000000 	add	x0, x0, #0x0
+			84f4: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x4af
+    84f8:	90000001 	adrp	x1, 0 <mca_quick_charge_probe-0x4>
+			84f8: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x25bd
+    84fc:	91000021 	add	x1, x1, #0x0
+			84fc: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x25bd
+    8500:	52808342 	mov	w2, #0x41a                 	// #1050
+    8504:	94000000 	bl	0 <__mca_log_info>
+			8504: R_AARCH64_CALL26	__mca_log_info
+    8508:	2a1f03e0 	mov	w0, wzr
+    850c:	b90b1a7f 	str	wzr, [x19, #2840]
+    8510:	94000000 	bl	0 <strategy_class_fg_set_fastcharge>
+			8510: R_AARCH64_CALL26	strategy_class_fg_set_fastcharge
+    8514:	3707fd56 	tbnz	w22, #0, 84bc <mca_quick_charge_can_tbat_do_charge+0x180>
+    8518:	6b15029f 	cmp	w20, w21
+    851c:	5400006a 	b.ge	8528 <mca_quick_charge_can_tbat_do_charge+0x1ec>  // b.tcont
+    8520:	52800028 	mov	w8, #0x1                   	// #1
+    8524:	b90a1668 	str	w8, [x19, #2580]
+    8528:	6b15029f 	cmp	w20, w21
+    852c:	5400006d 	b.le	8538 <mca_quick_charge_can_tbat_do_charge+0x1fc>
+    8530:	52800048 	mov	w8, #0x2                   	// #2
+    8534:	b90a1668 	str	w8, [x19, #2580]
+    8538:	b90b0275 	str	w21, [x19, #2816]
+    853c:	17ffffe0 	b	84bc <mca_quick_charge_can_tbat_do_charge+0x180>
+    8540:	6b15029f 	cmp	w20, w21
+    8544:	54000b00 	b.eq	86a4 <mca_quick_charge_can_tbat_do_charge+0x368>  // b.none
+    8548:	b94a9e6b 	ldr	w11, [x19, #2716]
+    854c:	34000acb 	cbz	w11, 86a4 <mca_quick_charge_can_tbat_do_charge+0x368>
+    8550:	6b15029f 	cmp	w20, w21
+    8554:	540000ca 	b.ge	856c <mca_quick_charge_can_tbat_do_charge+0x230>  // b.tcont
+    8558:	b940054b 	ldr	w11, [x10, #4]
+    855c:	b9400d4c 	ldr	w12, [x10, #12]
+    8560:	0b0b018b 	add	w11, w12, w11
+    8564:	6b0b007f 	cmp	w3, w11
+    8568:	540009eb 	b.lt	86a4 <mca_quick_charge_can_tbat_do_charge+0x368>  // b.tstop
+    856c:	6b15029f 	cmp	w20, w21
+    8570:	540001ad 	b.le	85a4 <mca_quick_charge_can_tbat_do_charge+0x268>
+    8574:	b940014b 	ldr	w11, [x10]
+    8578:	b940094a 	ldr	w10, [x10, #8]
+    857c:	4b0a016a 	sub	w10, w11, w10
+    8580:	6b0a007f 	cmp	w3, w10
+    8584:	5400010b 	b.lt	85a4 <mca_quick_charge_can_tbat_do_charge+0x268>  // b.tstop
+    8588:	14000047 	b	86a4 <mca_quick_charge_can_tbat_do_charge+0x368>
+    858c:	b940054b 	ldr	w11, [x10, #4]
+    8590:	b9400d4a 	ldr	w10, [x10, #12]
+    8594:	0b0b014a 	add	w10, w10, w11
+    8598:	6b0a007f 	cmp	w3, w10
+    859c:	540003ad 	b.le	8610 <mca_quick_charge_can_tbat_do_charge+0x2d4>
+    85a0:	b90a167f 	str	wzr, [x19, #2580]
+    85a4:	5280002a 	mov	w10, #0x1                   	// #1
+    85a8:	b90b0275 	str	w21, [x19, #2816]
+    85ac:	b90b1e6a 	str	w10, [x19, #2844]
+    85b0:	b94a0a6a 	ldr	w10, [x19, #2568]
+    85b4:	b94012eb 	ldr	w11, [x23, #16]
+    85b8:	7100315f 	cmp	w10, #0xc
+    85bc:	b90a9e6b 	str	w11, [x19, #2716]
+    85c0:	540000e1 	b.ne	85dc <mca_quick_charge_can_tbat_do_charge+0x2a0>  // b.any
+    85c4:	8b09010a 	add	x10, x8, x9
+    85c8:	b8430d4b 	ldr	w11, [x10, #48]!
+    85cc:	3400008b 	cbz	w11, 85dc <mca_quick_charge_can_tbat_do_charge+0x2a0>
+    85d0:	3978126b 	ldrb	w11, [x19, #3588]
+    85d4:	7100057f 	cmp	w11, #0x1
+    85d8:	540002a1 	b.ne	862c <mca_quick_charge_can_tbat_do_charge+0x2f0>  // b.any
+    85dc:	8b09010a 	add	x10, x8, x9
+    85e0:	b8418d48 	ldr	w8, [x10, #24]!
+    85e4:	34000068 	cbz	w8, 85f0 <mca_quick_charge_can_tbat_do_charge+0x2b4>
+    85e8:	2a1f03e7 	mov	w7, wzr
+    85ec:	14000011 	b	8630 <mca_quick_charge_can_tbat_do_charge+0x2f4>
+    85f0:	90000000 	adrp	x0, 0 <mca_quick_charge_probe-0x4>
+			85f0: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x216a
+    85f4:	91000000 	add	x0, x0, #0x0
+			85f4: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x216a
+    85f8:	90000001 	adrp	x1, 0 <mca_quick_charge_probe-0x4>
+			85f8: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x25bd
+    85fc:	91000021 	add	x1, x1, #0x0
+			85fc: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x25bd
+    8600:	52808b02 	mov	w2, #0x458                 	// #1112
+    8604:	94000000 	bl	0 <__mca_log_err>
+			8604: R_AARCH64_CALL26	__mca_log_err
+    8608:	b90b1a7f 	str	wzr, [x19, #2840]
+    860c:	17ffffac 	b	84bc <mca_quick_charge_can_tbat_do_charge+0x180>
+    8610:	90000000 	adrp	x0, 0 <mca_quick_charge_probe-0x4>
+			8610: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x3b03
+    8614:	91000000 	add	x0, x0, #0x0
+			8614: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x3b03
+    8618:	90000001 	adrp	x1, 0 <mca_quick_charge_probe-0x4>
+			8618: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x25bd
+    861c:	91000021 	add	x1, x1, #0x0
+			861c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x25bd
+    8620:	528086e2 	mov	w2, #0x437                 	// #1079
+    8624:	94000000 	bl	0 <__mca_log_info>
+			8624: R_AARCH64_CALL26	__mca_log_info
+    8628:	17ffffa5 	b	84bc <mca_quick_charge_can_tbat_do_charge+0x180>
+    862c:	52800027 	mov	w7, #0x1                   	// #1
+    8630:	b94d9268 	ldr	w8, [x19, #3472]
+    8634:	b90b1a67 	str	w7, [x19, #2840]
+    8638:	f905fe6a 	str	x10, [x19, #3064]
+    863c:	340000a8 	cbz	w8, 8650 <mca_quick_charge_can_tbat_do_charge+0x314>
+    8640:	b94012e8 	ldr	w8, [x23, #16]
+    8644:	b94d8e69 	ldr	w9, [x19, #3468]
+    8648:	6b09011f 	cmp	w8, w9
+    864c:	5400006a 	b.ge	8658 <mca_quick_charge_can_tbat_do_charge+0x31c>  // b.tcont
+    8650:	3936727f 	strb	wzr, [x19, #3484]
+    8654:	1400000b 	b	8680 <mca_quick_charge_can_tbat_do_charge+0x344>
+    8658:	52800028 	mov	w8, #0x1                   	// #1
+    865c:	90000000 	adrp	x0, 0 <mca_quick_charge_probe-0x4>
+			865c: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x96d
+    8660:	91000000 	add	x0, x0, #0x0
+			8660: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x96d
+    8664:	90000001 	adrp	x1, 0 <mca_quick_charge_probe-0x4>
+			8664: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x25bd
+    8668:	91000021 	add	x1, x1, #0x0
+			8668: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x25bd
+    866c:	52808be2 	mov	w2, #0x45f                 	// #1119
+    8670:	39367268 	strb	w8, [x19, #3484]
+    8674:	94000000 	bl	0 <__mca_log_info>
+			8674: R_AARCH64_CALL26	__mca_log_info
+    8678:	b94007e3 	ldr	w3, [sp, #4]
+    867c:	b94b1a67 	ldr	w7, [x19, #2840]
+    8680:	b94012e6 	ldr	w6, [x23, #16]
+    8684:	90000000 	adrp	x0, 0 <mca_quick_charge_probe-0x4>
+			8684: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x30a0
+    8688:	91000000 	add	x0, x0, #0x0
+			8688: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x30a0
+    868c:	90000001 	adrp	x1, 0 <mca_quick_charge_probe-0x4>
+			868c: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x25bd
+    8690:	91000021 	add	x1, x1, #0x0
+			8690: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x25bd
+    8694:	52808ca2 	mov	w2, #0x465                 	// #1125
+    8698:	2a1403e4 	mov	w4, w20
+    869c:	2a1503e5 	mov	w5, w21
+    86a0:	94000000 	bl	0 <__mca_log_info>
+			86a0: R_AARCH64_CALL26	__mca_log_info
+    86a4:	2a1f03e0 	mov	w0, wzr
+    86a8:	17ffff86 	b	84c0 <mca_quick_charge_can_tbat_do_charge+0x184>
+    86ac:	94000000 	bl	0 <__stack_chk_fail>
+			86ac: R_AARCH64_CALL26	__stack_chk_fail
+
+Disassembly of section .init.text:
+
+Disassembly of section .exit.text:

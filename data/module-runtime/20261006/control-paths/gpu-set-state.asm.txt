@@ -1,0 +1,57 @@
+
+/workspace/mounts/data/local/tmp/thermal_work/control-paths-20261006/drivers/qti_devfreq_cdev.ko:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+00000000000002d0 <devfreq_cdev_set_state>:
+ 2d0:	d503233f 	paciasp
+ 2d4:	a9bd7bfd 	stp	x29, x30, [sp, #-48]!
+ 2d8:	a90157f6 	stp	x22, x21, [sp, #16]
+ 2dc:	a9024ff4 	stp	x20, x19, [sp, #32]
+ 2e0:	910003fd 	mov	x29, sp
+ 2e4:	f941d814 	ldr	x20, [x0, #944]
+ 2e8:	b9802688 	ldrsw	x8, [x20, #36]
+ 2ec:	eb01011f 	cmp	x8, x1
+ 2f0:	54000062 	b.cs	2fc <devfreq_cdev_set_state+0x2c>  // b.hs, b.nlast
+ 2f4:	128002a0 	mov	w0, #0xffffffea            	// #-22
+ 2f8:	14000010 	b	338 <devfreq_cdev_set_state+0x68>
+ 2fc:	b9802288 	ldrsw	x8, [x20, #32]
+ 300:	eb01011f 	cmp	x8, x1
+ 304:	54000061 	b.ne	310 <devfreq_cdev_set_state+0x40>  // b.any
+ 308:	2a1f03e0 	mov	w0, wzr
+ 30c:	1400000b 	b	338 <devfreq_cdev_set_state+0x68>
+ 310:	f9400e88 	ldr	x8, [x20, #24]
+ 314:	aa0003f5 	mov	x21, x0
+ 318:	aa0103f6 	mov	x22, x1
+ 31c:	9100c280 	add	x0, x20, #0x30
+ 320:	f8617913 	ldr	x19, [x8, x1, lsl #3]
+ 324:	2a1303e1 	mov	w1, w19
+ 328:	94000000 	bl	0 <dev_pm_qos_update_request>
+			328: R_AARCH64_CALL26	dev_pm_qos_update_request
+ 32c:	37f80100 	tbnz	w0, #31, 34c <devfreq_cdev_set_state+0x7c>
+ 330:	2a1f03e0 	mov	w0, wzr
+ 334:	b9002296 	str	w22, [x20, #32]
+ 338:	a9424ff4 	ldp	x20, x19, [sp, #32]
+ 33c:	a94157f6 	ldp	x22, x21, [sp, #16]
+ 340:	a8c37bfd 	ldp	x29, x30, [sp], #48
+ 344:	d50323bf 	autiasp
+ 348:	d65f03c0 	ret
+ 34c:	f9400688 	ldr	x8, [x20, #8]
+ 350:	f94006a3 	ldr	x3, [x21, #8]
+ 354:	2a0003f4 	mov	w20, w0
+ 358:	90000001 	adrp	x1, 0 <devfreq_cdev_probe-0x4>
+			358: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x63
+ 35c:	91000021 	add	x1, x1, #0x0
+			35c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x63
+ 360:	aa1303e2 	mov	x2, x19
+ 364:	aa0803e0 	mov	x0, x8
+ 368:	2a1403e4 	mov	w4, w20
+ 36c:	94000000 	bl	0 <_dev_err>
+			36c: R_AARCH64_CALL26	_dev_err
+ 370:	2a1403e0 	mov	w0, w20
+ 374:	17fffff1 	b	338 <devfreq_cdev_set_state+0x68>
+
+Disassembly of section .init.text:
+
+Disassembly of section .exit.text:

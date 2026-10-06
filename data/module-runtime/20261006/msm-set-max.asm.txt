@@ -1,0 +1,210 @@
+
+/workspace/mounts/data/local/tmp/thermal_work/module-observation-20261006-020651/msm_performance.ko:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+00000000000008d0 <set_cpu_max_freq>:
+     8d0:	d503233f 	paciasp
+     8d4:	d10203ff 	sub	sp, sp, #0x80
+     8d8:	a9027bfd 	stp	x29, x30, [sp, #32]
+     8dc:	a9036ffc 	stp	x28, x27, [sp, #48]
+     8e0:	a90467fa 	stp	x26, x25, [sp, #64]
+     8e4:	a9055ff8 	stp	x24, x23, [sp, #80]
+     8e8:	a90657f6 	stp	x22, x21, [sp, #96]
+     8ec:	a9074ff4 	stp	x20, x19, [sp, #112]
+     8f0:	910083fd 	add	x29, sp, #0x20
+     8f4:	d5384108 	mrs	x8, sp_el0
+     8f8:	90000000 	adrp	x0, 0 <msm_perf_events_update-0x4>
+			8f8: R_AARCH64_ADR_PREL_PG_HI21	.data+0x98
+     8fc:	91000000 	add	x0, x0, #0x0
+			8fc: R_AARCH64_ADD_ABS_LO12_NC	.data+0x98
+     900:	f9438908 	ldr	x8, [x8, #1808]
+     904:	aa0303f6 	mov	x22, x3
+     908:	aa0203f4 	mov	x20, x2
+     90c:	f81f83a8 	stur	x8, [x29, #-8]
+     910:	b81f43bf 	stur	wzr, [x29, #-12]
+     914:	b90013ff 	str	wzr, [sp, #16]
+     918:	94000000 	bl	0 <mutex_lock>
+			918: R_AARCH64_CALL26	mutex_lock
+     91c:	90000013 	adrp	x19, 0 <msm_perf_events_update-0x4>
+			91c: R_AARCH64_ADR_PREL_PG_HI21	.bss+0x4030
+     920:	39400268 	ldrb	w8, [x19]
+			920: R_AARCH64_LDST8_ABS_LO12_NC	.bss+0x4030
+     924:	370000a8 	tbnz	w8, #0, 938 <set_cpu_max_freq+0x68>
+     928:	97ffff32 	bl	5f0 <freq_qos_request_init>
+     92c:	35000460 	cbnz	w0, 9b8 <set_cpu_max_freq+0xe8>
+     930:	52800028 	mov	w8, #0x1                   	// #1
+     934:	39000268 	strb	w8, [x19]
+			934: R_AARCH64_LDST8_ABS_LO12_NC	.bss+0x4030
+     938:	90000000 	adrp	x0, 0 <msm_perf_events_update-0x4>
+			938: R_AARCH64_ADR_PREL_PG_HI21	.data+0x98
+     93c:	91000000 	add	x0, x0, #0x0
+			93c: R_AARCH64_ADD_ABS_LO12_NC	.data+0x98
+     940:	94000000 	bl	0 <mutex_unlock>
+			940: R_AARCH64_CALL26	mutex_unlock
+     944:	12800019 	mov	w25, #0xffffffff            	// #-1
+     948:	90000015 	adrp	x21, 0 <msm_perf_events_update-0x4>
+			948: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x28c
+     94c:	910002b5 	add	x21, x21, #0x0
+			94c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x28c
+     950:	aa1403e0 	mov	x0, x20
+     954:	91000400 	add	x0, x0, #0x1
+     958:	aa1503e1 	mov	x1, x21
+     95c:	94000000 	bl	0 <strpbrk>
+			95c: R_AARCH64_CALL26	strpbrk
+     960:	11000739 	add	w25, w25, #0x1
+     964:	b5ffff80 	cbnz	x0, 954 <set_cpu_max_freq+0x84>
+     968:	37000079 	tbnz	w25, #0, 974 <set_cpu_max_freq+0xa4>
+     96c:	928002a0 	mov	x0, #0xffffffffffffffea    	// #-22
+     970:	14000063 	b	afc <set_cpu_max_freq+0x22c>
+     974:	f90007f6 	str	x22, [sp, #8]
+     978:	90000016 	adrp	x22, 0 <msm_perf_events_update-0x4>
+			978: R_AARCH64_ADR_PREL_PG_HI21	.bss+0x4018
+     97c:	7100073f 	cmp	w25, #0x1
+     980:	90000017 	adrp	x23, 0 <__per_cpu_offset>
+			980: R_AARCH64_ADR_PREL_PG_HI21	__per_cpu_offset
+     984:	910002f7 	add	x23, x23, #0x0
+			984: R_AARCH64_ADD_ABS_LO12_NC	__per_cpu_offset
+     988:	90000018 	adrp	x24, 0 <msm_perf_events_update-0x4>
+			988: R_AARCH64_ADR_PREL_PG_HI21	.data..percpu+0x4
+     98c:	91000318 	add	x24, x24, #0x0
+			98c: R_AARCH64_ADD_ABS_LO12_NC	.data..percpu+0x4
+     990:	f90002df 	str	xzr, [x22]
+			990: R_AARCH64_LDST64_ABS_LO12_NC	.bss+0x4018
+     994:	540008ab 	b.lt	aa8 <set_cpu_max_freq+0x1d8>  // b.tstop
+     998:	2a1f03fa 	mov	w26, wzr
+     99c:	90000015 	adrp	x21, 0 <msm_perf_events_update-0x4>
+			99c: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x19a
+     9a0:	910002b5 	add	x21, x21, #0x0
+			9a0: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x19a
+     9a4:	9000001b 	adrp	x27, 0 <nr_cpu_ids>
+			9a4: R_AARCH64_ADR_PREL_PG_HI21	nr_cpu_ids
+     9a8:	9000001c 	adrp	x28, 0 <__cpu_possible_mask>
+			9a8: R_AARCH64_ADR_PREL_PG_HI21	__cpu_possible_mask
+     9ac:	9100039c 	add	x28, x28, #0x0
+			9ac: R_AARCH64_ADD_ABS_LO12_NC	__cpu_possible_mask
+     9b0:	12b00013 	mov	w19, #0x7fffffff            	// #2147483647
+     9b4:	1400001e 	b	a2c <set_cpu_max_freq+0x15c>
+     9b8:	2a0003f5 	mov	w21, w0
+     9bc:	90000000 	adrp	x0, 0 <msm_perf_events_update-0x4>
+			9bc: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x114
+     9c0:	91000000 	add	x0, x0, #0x0
+			9c0: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x114
+     9c4:	90000001 	adrp	x1, 0 <msm_perf_events_update-0x4>
+			9c4: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x26b
+     9c8:	91000021 	add	x1, x1, #0x0
+			9c8: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x26b
+     9cc:	2a1503e2 	mov	w2, w21
+     9d0:	94000000 	bl	0 <_printk>
+			9d0: R_AARCH64_CALL26	_printk
+     9d4:	90000000 	adrp	x0, 0 <msm_perf_events_update-0x4>
+			9d4: R_AARCH64_ADR_PREL_PG_HI21	.data+0x98
+     9d8:	91000000 	add	x0, x0, #0x0
+			9d8: R_AARCH64_ADD_ABS_LO12_NC	.data+0x98
+     9dc:	94000000 	bl	0 <mutex_unlock>
+			9dc: R_AARCH64_CALL26	mutex_unlock
+     9e0:	93407ea0 	sxtw	x0, w21
+     9e4:	14000046 	b	afc <set_cpu_max_freq+0x22c>
+     9e8:	9000000b 	adrp	x11, 0 <msm_perf_events_update-0x4>
+			9e8: R_AARCH64_ADR_PREL_PG_HI21	.bss+0x4018
+     9ec:	9100016b 	add	x11, x11, #0x0
+			9ec: R_AARCH64_ADD_ABS_LO12_NC	.bss+0x4018
+     9f0:	f9800171 	prfm	pstl1strm, [x11]
+     9f4:	c85f7d69 	ldxr	x9, [x11]
+     9f8:	aa080129 	orr	x9, x9, x8
+     9fc:	c80a7d69 	stxr	w10, x9, [x11]
+     a00:	35ffffaa 	cbnz	w10, 9f4 <set_cpu_max_freq+0x124>
+     a04:	aa1403e0 	mov	x0, x20
+     a08:	94000000 	bl	0 <strlen>
+			a08: R_AARCH64_CALL26	strlen
+     a0c:	aa0003e1 	mov	x1, x0
+     a10:	aa1403e0 	mov	x0, x20
+     a14:	52800402 	mov	w2, #0x20                  	// #32
+     a18:	94000000 	bl	0 <strnchr>
+			a18: R_AARCH64_CALL26	strnchr
+     a1c:	11000b5a 	add	w26, w26, #0x2
+     a20:	91000414 	add	x20, x0, #0x1
+     a24:	6b19035f 	cmp	w26, w25
+     a28:	5400040a 	b.ge	aa8 <set_cpu_max_freq+0x1d8>  // b.tcont
+     a2c:	910043e2 	add	x2, sp, #0x10
+     a30:	d10033a3 	sub	x3, x29, #0xc
+     a34:	aa1403e0 	mov	x0, x20
+     a38:	aa1503e1 	mov	x1, x21
+     a3c:	94000000 	bl	0 <sscanf>
+			a3c: R_AARCH64_CALL26	sscanf
+     a40:	7100081f 	cmp	w0, #0x2
+     a44:	54fff941 	b.ne	96c <set_cpu_max_freq+0x9c>  // b.any
+     a48:	b94013e8 	ldr	w8, [sp, #16]
+     a4c:	b9400369 	ldr	w9, [x27]
+			a4c: R_AARCH64_LDST32_ABS_LO12_NC	nr_cpu_ids
+     a50:	6b09011f 	cmp	w8, w9
+     a54:	540002a2 	b.cs	aa8 <set_cpu_max_freq+0x1d8>  // b.hs, b.nlast
+     a58:	d343fd09 	lsr	x9, x8, #3
+     a5c:	927d6529 	and	x9, x9, #0x1ffffff8
+     a60:	f8696b89 	ldr	x9, [x28, x9]
+     a64:	9ac82529 	lsr	x9, x9, x8
+     a68:	3607fce9 	tbz	w9, #0, a04 <set_cpu_max_freq+0x134>
+     a6c:	7100811f 	cmp	w8, #0x20
+     a70:	54000622 	b.cs	b34 <set_cpu_max_freq+0x264>  // b.hs, b.nlast
+     a74:	b85f43a9 	ldur	w9, [x29, #-12]
+     a78:	f8687aea 	ldr	x10, [x23, x8, lsl #3]
+     a7c:	5280002b 	mov	w11, #0x1                   	// #1
+     a80:	9ac82168 	lsl	x8, x11, x8
+     a84:	6b13013f 	cmp	w9, w19
+     a88:	8b18014a 	add	x10, x10, x24
+     a8c:	1a933129 	csel	w9, w9, w19, cc	// cc = lo, ul, last
+     a90:	b9000549 	str	w9, [x10, #4]
+     a94:	17ffffd5 	b	9e8 <set_cpu_max_freq+0x118>
+     a98:	90000009 	adrp	x9, 0 <msm_perf_events_update-0x4>
+			a98: R_AARCH64_ADR_PREL_PG_HI21	.bss+0x4018
+     a9c:	91000129 	add	x9, x9, #0x0
+			a9c: R_AARCH64_ADD_ABS_LO12_NC	.bss+0x4018
+     aa0:	f828313f 	stset	x8, [x9]
+     aa4:	17ffffd8 	b	a04 <set_cpu_max_freq+0x134>
+     aa8:	94000000 	bl	0 <cpus_read_lock>
+			aa8: R_AARCH64_CALL26	cpus_read_lock
+     aac:	aa1f03e8 	mov	x8, xzr
+     ab0:	92800013 	mov	x19, #0xffffffffffffffff    	// #-1
+     ab4:	90000014 	adrp	x20, 0 <msm_perf_events_update-0x4>
+			ab4: R_AARCH64_ADR_PREL_PG_HI21	.data..percpu+0x50
+     ab8:	91000294 	add	x20, x20, #0x0
+			ab8: R_AARCH64_ADD_ABS_LO12_NC	.data..percpu+0x50
+     abc:	b94002c9 	ldr	w9, [x22]
+			abc: R_AARCH64_LDST32_ABS_LO12_NC	.bss+0x4018
+     ac0:	9ac82268 	lsl	x8, x19, x8
+     ac4:	6a090108 	ands	w8, w8, w9
+     ac8:	54000160 	b.eq	af4 <set_cpu_max_freq+0x224>  // b.none
+     acc:	dac00108 	rbit	x8, x8
+     ad0:	dac01115 	clz	x21, x8
+     ad4:	f8757ae8 	ldr	x8, [x23, x21, lsl #3]
+     ad8:	8b180109 	add	x9, x8, x24
+     adc:	8b140100 	add	x0, x8, x20
+     ae0:	b9400521 	ldr	w1, [x9, #4]
+     ae4:	94000000 	bl	0 <freq_qos_update_request>
+			ae4: R_AARCH64_CALL26	freq_qos_update_request
+     ae8:	f1007ebf 	cmp	x21, #0x1f
+     aec:	910006a8 	add	x8, x21, #0x1
+     af0:	54fffe63 	b.cc	abc <set_cpu_max_freq+0x1ec>  // b.lo, b.ul, b.last
+     af4:	94000000 	bl	0 <cpus_read_unlock>
+			af4: R_AARCH64_CALL26	cpus_read_unlock
+     af8:	f94007e0 	ldr	x0, [sp, #8]
+     afc:	d5384108 	mrs	x8, sp_el0
+     b00:	f9438908 	ldr	x8, [x8, #1808]
+     b04:	f85f83a9 	ldur	x9, [x29, #-8]
+     b08:	eb09011f 	cmp	x8, x9
+     b0c:	54000161 	b.ne	b38 <set_cpu_max_freq+0x268>  // b.any
+     b10:	a9474ff4 	ldp	x20, x19, [sp, #112]
+     b14:	a94657f6 	ldp	x22, x21, [sp, #96]
+     b18:	a9455ff8 	ldp	x24, x23, [sp, #80]
+     b1c:	a94467fa 	ldp	x26, x25, [sp, #64]
+     b20:	a9436ffc 	ldp	x28, x27, [sp, #48]
+     b24:	a9427bfd 	ldp	x29, x30, [sp, #32]
+     b28:	910203ff 	add	sp, sp, #0x80
+     b2c:	d50323bf 	autiasp
+     b30:	d65f03c0 	ret
+     b34:	d42aa240 	brk	#0x5512
+     b38:	94000000 	bl	0 <__stack_chk_fail>
+			b38: R_AARCH64_CALL26	__stack_chk_fail
+
+Disassembly of section .init.text:

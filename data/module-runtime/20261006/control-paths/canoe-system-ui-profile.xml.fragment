@@ -1,0 +1,6 @@
+        <Config
+            Id="0x000011A0" Type="1" Enable="true" Timeout="500" Target="canoe"
+            Resources="0x40C00000, 0x1, 0x40804000, 2707, 0x40804200, 0xEFFF,
+                       0x40800000, 2035, 0x40800200, 1766,
+                       0x42804000, 0x3, 0X42808000, 0x2, 0x5FCC0000, 0"/>
+

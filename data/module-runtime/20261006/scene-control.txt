@@ -1,0 +1,7 @@
+dynamic_control=    <boolean name="dynamic_control" value="false" />
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <int name="charge_limit_ma" value="22000" />
+    <boolean name="sleep_time" value="false" />
+    <boolean name="qc_booster" value="false" />
+</map>

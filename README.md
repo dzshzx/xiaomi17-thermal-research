@@ -1,7 +1,7 @@
 # Xiaomi 17（pudding）温控研究
 
 Xiaomi 17 的充电、CPU/GPU 温控机制研究，以及可配置、可回退的 KernelSU 模块。
-设备：SM8850/canoe，Android 16，内核 6.12.69；以下状态核对日期为 **2026-10-05**。
+设备：SM8850/canoe，Android 16，内核 6.12.69；以下状态核对日期为 **2026-10-06（UTC+08:00）**。
 
 ## 当前交付状态
 
@@ -9,15 +9,15 @@ Xiaomi 17 的充电、CPU/GPU 温控机制研究，以及可配置、可回退�
 |---|---|
 | GitHub 正式分发 | **v2.0.8 / 2008已发布**；CI成功，下载资产与本地构建哈希一致 |
 | 本地源码 | `main`，v2.0.8标签指向`1538b60`；修复、研究证据及知识收尾已推送 |
-| 手机安装 | 用户已刷入 `xiaomi17_charge_thermal_v2.0.7_audit-test_10bec37e.zip`，版本标记仍为 v2.0.7/2007 |
-| 运行态 | 守护运行，运行文件与候选包及 `module/v2` 一致；安装阶段的 `customize.sh` 单独记录 |
+| 手机安装 | 11个运行文件与正式v2.0.8/2008 ZIP逐字节一致；customize.sh为安装阶段文件 |
+| 运行态 | 守护ARMED；连续观察抓到MSM性能上限请求、SCMI限值及充电短时回落，见运行观察文档 |
 | 验收 | 充电限流/关闭、总开关关闭、GPU限频与零档、TERM退出重启通过；WebUI数字显示获用户确认，原值保存落盘/重载通过 |
 | 尚待验收 | WebUI完整编辑场景、真实保险丝触发/恢复、台账运行中失效、强制限流中退出等 |
 
-候选的详细身份、逐项验收与工程待办以 [safety-audit.md](docs/safety-audit.md) 为准。
+部署身份、逐项验收与工程待办以 [safety-audit.md](docs/safety-audit.md) 为准；本轮逐文件核验见`data/module-runtime/20261006/deployment.json`。
 2026-10-05收尾基线见`data/knowledge-closeout/20261005/`；2026-10-06发布记录见`data/releases/v2.0.8/`。
 
-## 模块能力（当前候选）
+## 模块能力（v2.0.8）
 
 | 能力 | 行为 |
 |---|---|
@@ -34,9 +34,11 @@ Xiaomi 17 的充电、CPU/GPU 温控机制研究，以及可配置、可回退�
 ## 研究入口
 
 - [控制方关系图](docs/control-map.md)：如何区分模块请求、最终策略、固件上报与实测频率。
+- [模块运行观察](docs/module-runtime-observation.md)：MSM/SCMI、UI性能提示、GPU共享节点与48°C快充门控指令回放；持续只读采集。
 - [模块实现](docs/module-v2.md)：配置、单位、冷却设备标定、桥接和状态机。
 - [日常温控](docs/daily-thermal.md)、[场景](docs/scenario-switching.md)、[充电投票](docs/charging-voter.md)：ROM策略及其数据依据。
 - [LMH机制](docs/lmh-mechanism.md)：PDP/SCMI、PLM上报与直接目标、DVFS窗口。固定镜像离线回放为140项PLM及21项窗口用例；运行时赢家、实际硬件时钟及LLM控制律继续研究。
+- [社区研究对照](docs/community-research.md)：自定义快充温度许可目标、10个原始项目的可复用方法与本机移植边界。
 - [文档索引](docs/README.md)：现役说明与历史实验的完整导航。
 
 模块工程与LMH探索分别记录。后续研发优先级仍需用户决定；深层研究的未解项不自动成为模块交付前置条件。

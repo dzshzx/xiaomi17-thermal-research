@@ -1,0 +1,645 @@
+{
+  "scope": "ROM decision log and shared-cdev sample near time; not write-call trace",
+  "matches": [
+    {
+      "sample": "3",
+      "time": "2026-10-06T02:07:00+0800",
+      "live_state": "11",
+      "live_max_hz": "422000000",
+      "sconfig": "0",
+      "body_dC": "466",
+      "logs": [
+        {
+          "time": "10-06 02:06:58",
+          "scene": "MONITOR-GPU",
+          "state": 11,
+          "sample_minus_log_seconds": 2.0,
+          "line": "10-06 02:06:58[MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 46691] {[gpu 11][sic_output 0][current -5097000][brigntness 335][dbv_brigntness 300][ambient_temp 5096][pa_therm1 51600][pa_therm2 50664][quiet_therm 47896][conn_therm 44234][conn_therm2 44224][wireless_therm 52713][flash_therm 49856][charger_therm 57923][wifi_therm 51779][battery 51100][cpu_therm 53725][display_therm 45062][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    },
+    {
+      "sample": "94",
+      "time": "2026-10-06T02:10:33+0800",
+      "live_state": "11",
+      "live_max_hz": "422000000",
+      "sconfig": "11",
+      "body_dC": "449",
+      "logs": [
+        {
+          "time": "10-06 02:10:33",
+          "scene": "VIDEO-MONITOR-GPU",
+          "state": 11,
+          "sample_minus_log_seconds": 0.0,
+          "line": "10-06 02:10:33[VIDEO-MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 44976] {[gpu 11][sic_output 0][current -3694000][brigntness 111][dbv_brigntness 100][ambient_temp 5096][pa_therm1 50306][pa_therm2 49334][quiet_therm 46064][conn_therm 43361][conn_therm2 43353][wireless_therm 51456][flash_therm 47957][charger_therm 54998][wifi_therm 50044][battery 47900][cpu_therm 52528][display_therm 44204][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    },
+    {
+      "sample": "159",
+      "time": "2026-10-06T02:13:07+0800",
+      "live_state": "8",
+      "live_max_hz": "578000000",
+      "sconfig": "0",
+      "body_dC": "436",
+      "logs": [
+        {
+          "time": "10-06 02:13:06",
+          "scene": "MONITOR-GPU",
+          "state": 8,
+          "sample_minus_log_seconds": 1.0,
+          "line": "10-06 02:13:06[MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 43619] {[gpu 8][sic_output 0][current -2697000][brigntness 111][dbv_brigntness 100][ambient_temp 5096][pa_therm1 48580][pa_therm2 47695][quiet_therm 44695][conn_therm 42163][conn_therm2 42121][wireless_therm 49667][flash_therm 46340][charger_therm 52315][wifi_therm 48163][battery 45800][cpu_therm 50594][display_therm 43012][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    },
+    {
+      "sample": "161",
+      "time": "2026-10-06T02:13:12+0800",
+      "live_state": "11",
+      "live_max_hz": "422000000",
+      "sconfig": "11",
+      "body_dC": "450",
+      "logs": [
+        {
+          "time": "10-06 02:13:12",
+          "scene": "VIDEO-MONITOR-GPU",
+          "state": 11,
+          "sample_minus_log_seconds": 0.0,
+          "line": "10-06 02:13:12[VIDEO-MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 45016] {[gpu 11][sic_output 0][current -1356000][brigntness 111][dbv_brigntness 100][ambient_temp 5096][pa_therm1 49415][pa_therm2 48261][quiet_therm 45036][conn_therm 42141][conn_therm2 42074][wireless_therm 52427][flash_therm 46384][charger_therm 56993][wifi_therm 49696][battery 45800][cpu_therm 56191][display_therm 42978][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    },
+    {
+      "sample": "197",
+      "time": "2026-10-06T02:14:38+0800",
+      "live_state": "8",
+      "live_max_hz": "578000000",
+      "sconfig": "11",
+      "body_dC": "429",
+      "logs": [
+        {
+          "time": "10-06 02:14:38",
+          "scene": "VIDEO-MONITOR-GPU",
+          "state": 8,
+          "sample_minus_log_seconds": 0.0,
+          "line": "10-06 02:14:38[VIDEO-MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 42973] {[gpu 8][sic_output 0][current -1487000][brigntness 111][dbv_brigntness 100][ambient_temp 5096][pa_therm1 47868][pa_therm2 47169][quiet_therm 44150][conn_therm 41574][conn_therm2 41512][wireless_therm 48753][flash_therm 45518][charger_therm 50222][wifi_therm 47602][battery 44400][cpu_therm 49522][display_therm 42312][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    },
+    {
+      "sample": "656",
+      "time": "2026-10-06T02:32:34+0800",
+      "live_state": "6",
+      "live_max_hz": "726000000",
+      "sconfig": "0",
+      "body_dC": "393",
+      "logs": [
+        {
+          "time": "10-06 02:32:33",
+          "scene": "MONITOR-GPU",
+          "state": 6,
+          "sample_minus_log_seconds": 1.0,
+          "line": "10-06 02:32:33[MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 39370] {[gpu 6][sic_output 0][current 612000][brigntness 390][dbv_brigntness 340][ambient_temp 5096][pa_therm1 43720][pa_therm2 43116][quiet_therm 40686][conn_therm 39010][conn_therm2 38852][wireless_therm 44269][flash_therm 41658][charger_therm 45090][wifi_therm 44106][battery 40200][cpu_therm 45142][display_therm 39334][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    },
+    {
+      "sample": "657",
+      "time": "2026-10-06T02:32:37+0800",
+      "live_state": "8",
+      "live_max_hz": "578000000",
+      "sconfig": "0",
+      "body_dC": "399",
+      "logs": [
+        {
+          "time": "10-06 02:32:35",
+          "scene": "MONITOR-GPU",
+          "state": 8,
+          "sample_minus_log_seconds": 2.0,
+          "line": "10-06 02:32:35[MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 40103] {[gpu 8][sic_output 0][current 3045000][brigntness 314][dbv_brigntness 286][ambient_temp 5096][pa_therm1 43737][pa_therm2 43187][quiet_therm 40653][conn_therm 38953][conn_therm2 38855][wireless_therm 44814][flash_therm 41627][charger_therm 46198][wifi_therm 44050][battery 40200][cpu_therm 47565][display_therm 39331][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    },
+    {
+      "sample": "660",
+      "time": "2026-10-06T02:32:44+0800",
+      "live_state": "6",
+      "live_max_hz": "726000000",
+      "sconfig": "11",
+      "body_dC": "399",
+      "logs": [
+        {
+          "time": "10-06 02:32:42",
+          "scene": "VIDEO-MONITOR-GPU",
+          "state": 6,
+          "sample_minus_log_seconds": 2.0,
+          "line": "10-06 02:32:42[VIDEO-MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 39931] {[gpu 6][sic_output 0][current 1848000][brigntness 190][dbv_brigntness 175][ambient_temp 5096][pa_therm1 44272][pa_therm2 43419][quiet_therm 40643][conn_therm 38941][conn_therm2 38829][wireless_therm 45690][flash_therm 41729][charger_therm 47415][wifi_therm 44398][battery 40100][cpu_therm 47863][display_therm 39310][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    },
+    {
+      "sample": "979",
+      "time": "2026-10-06T02:45:19+0800",
+      "live_state": "5",
+      "live_max_hz": "826000000",
+      "sconfig": "0",
+      "body_dC": "366",
+      "logs": [
+        {
+          "time": "10-06 02:45:18",
+          "scene": "MONITOR-GPU",
+          "state": 5,
+          "sample_minus_log_seconds": 1.0,
+          "line": "10-06 02:45:18[MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 36642] {[gpu 5][sic_output 0][current 1192000][brigntness 642][dbv_brigntness 596][ambient_temp 6282][pa_therm1 39894][pa_therm2 39250][quiet_therm 37372][conn_therm 35953][conn_therm2 35832][wireless_therm 41219][flash_therm 38096][charger_therm 43695][wifi_therm 40419][battery 36600][cpu_therm 43757][display_therm 36297][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        },
+        {
+          "time": "10-06 02:45:19",
+          "scene": "VIDEO-MONITOR-GPU",
+          "state": 5,
+          "sample_minus_log_seconds": 0.0,
+          "line": "10-06 02:45:19[VIDEO-MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 36379] {[gpu 5][sic_output 0][current 1376000][brigntness 774][dbv_brigntness 712][ambient_temp 6282][pa_therm1 40055][pa_therm2 39357][quiet_therm 37620][conn_therm 35947][conn_therm2 35814][wireless_therm 41515][flash_therm 38145][charger_therm 44169][wifi_therm 42548][battery 36600][cpu_therm 44248][display_therm 36291][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    },
+    {
+      "sample": "1015",
+      "time": "2026-10-06T02:46:41+0800",
+      "live_state": "6",
+      "live_max_hz": "726000000",
+      "sconfig": "0",
+      "body_dC": "374",
+      "logs": [
+        {
+          "time": "10-06 02:46:41",
+          "scene": "MONITOR-GPU",
+          "state": 6,
+          "sample_minus_log_seconds": 0.0,
+          "line": "10-06 02:46:41[MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 37435] {[gpu 6][sic_output 0][current -1162000][brigntness 68][dbv_brigntness 55][ambient_temp 6282][pa_therm1 41243][pa_therm2 40500][quiet_therm 37542][conn_therm 35351][conn_therm2 35291][wireless_therm 43122][flash_therm 38700][charger_therm 44204][wifi_therm 40642][battery 37300][cpu_therm 45269][display_therm 35995][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    },
+    {
+      "sample": "1214",
+      "time": "2026-10-06T02:54:25+0800",
+      "live_state": "5",
+      "live_max_hz": "826000000",
+      "sconfig": "0",
+      "body_dC": "349",
+      "logs": [
+        {
+          "time": "10-06 02:54:24",
+          "scene": "MONITOR-GPU",
+          "state": 5,
+          "sample_minus_log_seconds": 1.0,
+          "line": "10-06 02:54:24[MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 34995] {[gpu 5][sic_output 0][current -726000][brigntness 0][dbv_brigntness 0][ambient_temp 6282][pa_therm1 38581][pa_therm2 38223][quiet_therm 35879][conn_therm 32421][conn_therm2 32399][wireless_therm 38880][flash_therm 36184][charger_therm 38475][wifi_therm 37604][battery 35200][cpu_therm 38993][display_therm 33111][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    },
+    {
+      "sample": "10084",
+      "time": "2026-10-06T08:36:22+0800",
+      "live_state": "5",
+      "live_max_hz": "826000000",
+      "sconfig": "0",
+      "body_dC": "349",
+      "logs": [
+        {
+          "time": "10-06 08:36:22",
+          "scene": "MONITOR-GPU",
+          "state": 5,
+          "sample_minus_log_seconds": 0.0,
+          "line": "10-06 08:36:22[MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 35003] {[gpu 5][sic_output 0][current 3000][brigntness 0][dbv_brigntness 0][ambient_temp 6286][pa_therm1 39798][pa_therm2 39017][quiet_therm 35909][conn_therm 31184][conn_therm2 31101][wireless_therm 40989][flash_therm 36898][charger_therm 43264][wifi_therm 39821][battery 34600][cpu_therm 42911][display_therm 31590][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    },
+    {
+      "sample": "10164",
+      "time": "2026-10-06T08:39:22+0800",
+      "live_state": "5",
+      "live_max_hz": "826000000",
+      "sconfig": "0",
+      "body_dC": "350",
+      "logs": [
+        {
+          "time": "10-06 08:39:22",
+          "scene": "MONITOR-GPU",
+          "state": 5,
+          "sample_minus_log_seconds": 0.0,
+          "line": "10-06 08:39:22[MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 34995] {[gpu 5][sic_output 0][current 0][brigntness 0][dbv_brigntness 0][ambient_temp 6286][pa_therm1 37620][pa_therm2 37396][quiet_therm 36184][conn_therm 32944][conn_therm2 32878][wireless_therm 37692][flash_therm 36704][charger_therm 37225][wifi_therm 37122][battery 35000][cpu_therm 37762][display_therm 33451][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    },
+    {
+      "sample": "11194",
+      "time": "2026-10-06T09:18:19+0800",
+      "live_state": "5",
+      "live_max_hz": "826000000",
+      "sconfig": "0",
+      "body_dC": "350",
+      "logs": [
+        {
+          "time": "10-06 09:18:17",
+          "scene": "MONITOR-GPU",
+          "state": 5,
+          "sample_minus_log_seconds": 2.0,
+          "line": "10-06 09:18:17[MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 35090] {[gpu 5][sic_output 0][current 0][brigntness 0][dbv_brigntness 0][ambient_temp 6284][pa_therm1 39901][pa_therm2 39134][quiet_therm 35978][conn_therm 30526][conn_therm2 30491][wireless_therm 40887][flash_therm 37692][charger_therm 43211][wifi_therm 39952][battery 35200][cpu_therm 42697][display_therm 31126][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    },
+    {
+      "sample": "12241",
+      "time": "2026-10-06T09:57:55+0800",
+      "live_state": "5",
+      "live_max_hz": "826000000",
+      "sconfig": "0",
+      "body_dC": "349",
+      "logs": [
+        {
+          "time": "10-06 09:57:54",
+          "scene": "MONITOR-GPU",
+          "state": 5,
+          "sample_minus_log_seconds": 1.0,
+          "line": "10-06 09:57:54[MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 35041] {[gpu 5][sic_output 0][current -1000][brigntness 0][dbv_brigntness 0][ambient_temp 6285][pa_therm1 39727][pa_therm2 38897][quiet_therm 35837][conn_therm 30736][conn_therm2 30696][wireless_therm 40945][flash_therm 37554][charger_therm 43890][wifi_therm 39885][battery 34800][cpu_therm 43421][display_therm 31307][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    },
+    {
+      "sample": "14367",
+      "time": "2026-10-06T11:17:58+0800",
+      "live_state": "5",
+      "live_max_hz": "826000000",
+      "sconfig": "0",
+      "body_dC": "349",
+      "logs": [
+        {
+          "time": "10-06 11:17:58",
+          "scene": "MONITOR-GPU",
+          "state": 5,
+          "sample_minus_log_seconds": 0.0,
+          "line": "10-06 11:17:58[MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 35000] {[gpu 5][sic_output 0][current 0][brigntness 0][dbv_brigntness 0][ambient_temp 5172][pa_therm1 39756][pa_therm2 38987][quiet_therm 35972][conn_therm 30656][conn_therm2 30618][wireless_therm 40651][flash_therm 37636][charger_therm 42839][wifi_therm 39809][battery 34900][cpu_therm 42323][display_therm 31263][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    },
+    {
+      "sample": "14927",
+      "time": "2026-10-06T11:39:12+0800",
+      "live_state": "4",
+      "live_max_hz": "902000000",
+      "sconfig": "7",
+      "body_dC": "332",
+      "logs": [
+        {
+          "time": "10-06 11:39:12",
+          "scene": "CLASS0-MONITOR-GPU",
+          "state": 4,
+          "sample_minus_log_seconds": 0.0,
+          "line": "10-06 11:39:12[CLASS0-MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 33342] {[gpu 4][sic_output 0][current 2192000][brigntness 1132][dbv_brigntness 1041][ambient_temp 6285][pa_therm1 36579][pa_therm2 36204][quiet_therm 34359][conn_therm 31507][conn_therm2 31401][wireless_therm 37158][flash_therm 35426][charger_therm 37513][wifi_therm 36724][battery 33700][cpu_therm 37893][display_therm 31946][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    },
+    {
+      "sample": "14941",
+      "time": "2026-10-06T11:39:47+0800",
+      "live_state": "5",
+      "live_max_hz": "826000000",
+      "sconfig": "0",
+      "body_dC": "354",
+      "logs": [
+        {
+          "time": "10-06 11:39:45",
+          "scene": "MONITOR-GPU",
+          "state": 5,
+          "sample_minus_log_seconds": 2.0,
+          "line": "10-06 11:39:45[MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 35398] {[gpu 5][sic_output 0][current 2154000][brigntness 401][dbv_brigntness 349][ambient_temp 6285][pa_therm1 40319][pa_therm2 39145][quiet_therm 35739][conn_therm 32255][conn_therm2 32169][wireless_therm 42556][flash_therm 36606][charger_therm 47152][wifi_therm 41021][battery 34300][cpu_therm 46870][display_therm 32651][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    },
+    {
+      "sample": "15561",
+      "time": "2026-10-06T12:03:35+0800",
+      "live_state": "5",
+      "live_max_hz": "826000000",
+      "sconfig": "11",
+      "body_dC": "366",
+      "logs": [
+        {
+          "time": "10-06 12:03:34",
+          "scene": "MONITOR-GPU",
+          "state": 5,
+          "sample_minus_log_seconds": 1.0,
+          "line": "10-06 12:03:34[MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 36666] {[gpu 5][sic_output 0][current 338000][brigntness 996][dbv_brigntness 914][ambient_temp 5138][pa_therm1 40039][pa_therm2 39635][quiet_therm 37738][conn_therm 36595][conn_therm2 36576][wireless_therm 40206][flash_therm 38666][charger_therm 40642][wifi_therm 39702][battery 37500][cpu_therm 40752][display_therm 37039][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        },
+        {
+          "time": "10-06 12:03:35",
+          "scene": "VIDEO-MONITOR-GPU",
+          "state": 5,
+          "sample_minus_log_seconds": 0.0,
+          "line": "10-06 12:03:35[VIDEO-MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 36873] {[gpu 5][sic_output 0][current 2048000][brigntness 1087][dbv_brigntness 998][ambient_temp 5138][pa_therm1 40029][pa_therm2 39702][quiet_therm 37729][conn_therm 36628][conn_therm2 36598][wireless_therm 40446][flash_therm 38654][charger_therm 40888][wifi_therm 39741][battery 37500][cpu_therm 41521][display_therm 37039][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    },
+    {
+      "sample": "15562",
+      "time": "2026-10-06T12:03:37+0800",
+      "live_state": "6",
+      "live_max_hz": "726000000",
+      "sconfig": "11",
+      "body_dC": "370",
+      "logs": [
+        {
+          "time": "10-06 12:03:37",
+          "scene": "VIDEO-MONITOR-GPU",
+          "state": 6,
+          "sample_minus_log_seconds": 0.0,
+          "line": "10-06 12:03:37[VIDEO-MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 37349] {[gpu 6][sic_output 0][current 1127000][brigntness 1087][dbv_brigntness 998][ambient_temp 5138][pa_therm1 40193][pa_therm2 39780][quiet_therm 37771][conn_therm 36628][conn_therm2 36576][wireless_therm 41209][flash_therm 38593][charger_therm 42417][wifi_therm 40132][battery 37500][cpu_therm 43651][display_therm 37057][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    },
+    {
+      "sample": "16907",
+      "time": "2026-10-06T12:55:56+0800",
+      "live_state": "6",
+      "live_max_hz": "726000000",
+      "sconfig": "11",
+      "body_dC": "371",
+      "logs": [
+        {
+          "time": "10-06 12:55:55",
+          "scene": "VIDEO-MONITOR-GPU",
+          "state": 6,
+          "sample_minus_log_seconds": 1.0,
+          "line": "10-06 12:55:55[VIDEO-MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 37103] {[gpu 6][sic_output 0][current 2617000][brigntness 433][dbv_brigntness 376][ambient_temp 6278][pa_therm1 40602][pa_therm2 40139][quiet_therm 37568][conn_therm 33622][conn_therm2 33538][wireless_therm 42176][flash_therm 38018][charger_therm 44204][wifi_therm 41243][battery 36700][cpu_therm 45798][display_therm 34072][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    },
+    {
+      "sample": "17006",
+      "time": "2026-10-06T12:59:47+0800",
+      "live_state": "6",
+      "live_max_hz": "726000000",
+      "sconfig": "0",
+      "body_dC": "388",
+      "logs": [
+        {
+          "time": "10-06 12:59:46",
+          "scene": "MONITOR-GPU",
+          "state": 6,
+          "sample_minus_log_seconds": 1.0,
+          "line": "10-06 12:59:46[MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 38767] {[gpu 6][sic_output 0][current 1361000][brigntness 2001][dbv_brigntness 1874][ambient_temp 6271][pa_therm1 45220][pa_therm2 44131][quiet_therm 38841][conn_therm 34866][conn_therm2 34804][wireless_therm 47262][flash_therm 40039][charger_therm 49982][wifi_therm 44206][battery 38300][cpu_therm 50440][display_therm 35367][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    },
+    {
+      "sample": "17019",
+      "time": "2026-10-06T13:00:17+0800",
+      "live_state": "8",
+      "live_max_hz": "578000000",
+      "sconfig": "0",
+      "body_dC": "396",
+      "logs": [
+        {
+          "time": "10-06 13:00:17",
+          "scene": "MONITOR-GPU",
+          "state": 8,
+          "sample_minus_log_seconds": 0.0,
+          "line": "10-06 13:00:17[MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 40185] {[gpu 8][sic_output 0][current 2924000][brigntness 8353][dbv_brigntness 8054][ambient_temp 6271][pa_therm1 47405][pa_therm2 46280][quiet_therm 39900][conn_therm 35426][conn_therm2 35389][wireless_therm 49503][flash_therm 41745][charger_therm 50716][wifi_therm 45591][battery 39800][cpu_therm 52459][display_therm 36219][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    },
+    {
+      "sample": "17182",
+      "time": "2026-10-06T13:06:27+0800",
+      "live_state": "4",
+      "live_max_hz": "902000000",
+      "sconfig": "7",
+      "body_dC": "397",
+      "logs": [
+        {
+          "time": "10-06 13:06:26",
+          "scene": "CLASS0-MONITOR-GPU",
+          "state": 4,
+          "sample_minus_log_seconds": 1.0,
+          "line": "10-06 13:06:26[CLASS0-MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 39725] {[gpu 4][sic_output 0][current 1400000][brigntness 1075][dbv_brigntness 987][ambient_temp 6271][pa_therm1 44127][pa_therm2 43372][quiet_therm 39787][conn_therm 38139][conn_therm2 38055][wireless_therm 45634][flash_therm 40524][charger_therm 46380][wifi_therm 43122][battery 39600][cpu_therm 48073][display_therm 38540][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    },
+    {
+      "sample": "17189",
+      "time": "2026-10-06T13:06:44+0800",
+      "live_state": "4",
+      "live_max_hz": "902000000",
+      "sconfig": "7",
+      "body_dC": "397",
+      "logs": [
+        {
+          "time": "10-06 13:06:44",
+          "scene": "CLASS0-MONITOR-GPU",
+          "state": 4,
+          "sample_minus_log_seconds": 0.0,
+          "line": "10-06 13:06:44[CLASS0-MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 39686] {[gpu 4][sic_output 0][current 1359000][brigntness 1075][dbv_brigntness 987][ambient_temp 6271][pa_therm1 45895][pa_therm2 44864][quiet_therm 40386][conn_therm 37871][conn_therm2 37760][wireless_therm 47037][flash_therm 41366][charger_therm 48454][wifi_therm 45153][battery 40100][cpu_therm 48701][display_therm 38275][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    },
+    {
+      "sample": "17210",
+      "time": "2026-10-06T13:07:31+0800",
+      "live_state": "6",
+      "live_max_hz": "726000000",
+      "sconfig": "0",
+      "body_dC": "390",
+      "logs": [
+        {
+          "time": "10-06 13:07:30",
+          "scene": "MONITOR-GPU",
+          "state": 6,
+          "sample_minus_log_seconds": 1.0,
+          "line": "10-06 13:07:30[MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 39013] {[gpu 6][sic_output 0][current 2606000][brigntness 558][dbv_brigntness 508][ambient_temp 6271][pa_therm1 43281][pa_therm2 42538][quiet_therm 39584][conn_therm 37416][conn_therm2 37335][wireless_therm 44208][flash_therm 40575][charger_therm 44878][wifi_therm 42654][battery 39500][cpu_therm 45757][display_therm 37834][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        },
+        {
+          "time": "10-06 13:07:31",
+          "scene": "VIDEO-MONITOR-GPU",
+          "state": 6,
+          "sample_minus_log_seconds": 0.0,
+          "line": "10-06 13:07:31[VIDEO-MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 39516] {[gpu 6][sic_output 0][current 3353000][brigntness 573][dbv_brigntness 527][ambient_temp 6271][pa_therm1 43489][pa_therm2 42717][quiet_therm 39550][conn_therm 37407][conn_therm2 37364][wireless_therm 44916][flash_therm 40572][charger_therm 46063][wifi_therm 42616][battery 39500][cpu_therm 47830][display_therm 37814][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    },
+    {
+      "sample": "18103",
+      "time": "2026-10-06T13:42:02+0800",
+      "live_state": "6",
+      "live_max_hz": "726000000",
+      "sconfig": "0",
+      "body_dC": "374",
+      "logs": [
+        {
+          "time": "10-06 13:42:02",
+          "scene": "MONITOR-GPU",
+          "state": 6,
+          "sample_minus_log_seconds": 0.0,
+          "line": "10-06 13:42:02[MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 37495] {[gpu 6][sic_output 0][current 2399000][brigntness 926][dbv_brigntness 849][ambient_temp 6271][pa_therm1 40731][pa_therm2 40302][quiet_therm 38438][conn_therm 36642][conn_therm2 36617][wireless_therm 40977][flash_therm 39213][charger_therm 41921][wifi_therm 40405][battery 38000][cpu_therm 42180][display_therm 37126][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        },
+        {
+          "time": "10-06 13:42:03",
+          "scene": "VIDEO-MONITOR-GPU",
+          "state": 6,
+          "sample_minus_log_seconds": -1.0,
+          "line": "10-06 13:42:03[VIDEO-MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 37867] {[gpu 6][sic_output 0][current 3007000][brigntness 996][dbv_brigntness 914][ambient_temp 6271][pa_therm1 40761][pa_therm2 40275][quiet_therm 38438][conn_therm 36664][conn_therm2 36627][wireless_therm 41294][flash_therm 39216][charger_therm 42700][wifi_therm 40435][battery 38000][cpu_therm 43444][display_therm 37132][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    },
+    {
+      "sample": "18111",
+      "time": "2026-10-06T13:42:22+0800",
+      "live_state": "4",
+      "live_max_hz": "902000000",
+      "sconfig": "7",
+      "body_dC": "379",
+      "logs": [
+        {
+          "time": "10-06 13:42:22",
+          "scene": "CLASS0-MONITOR-GPU",
+          "state": 4,
+          "sample_minus_log_seconds": 0.0,
+          "line": "10-06 13:42:22[CLASS0-MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 38149] {[gpu 4][sic_output 0][current 621000][brigntness 1420][dbv_brigntness 1311][ambient_temp 6271][pa_therm1 42627][pa_therm2 41829][quiet_therm 38952][conn_therm 36909][conn_therm2 36863][wireless_therm 43380][flash_therm 40052][charger_therm 44262][wifi_therm 42138][battery 38400][cpu_therm 44902][display_therm 37385][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    },
+    {
+      "sample": "18122",
+      "time": "2026-10-06T13:42:47+0800",
+      "live_state": "6",
+      "live_max_hz": "726000000",
+      "sconfig": "0",
+      "body_dC": "379",
+      "logs": [
+        {
+          "time": "10-06 13:42:46",
+          "scene": "MONITOR-GPU",
+          "state": 6,
+          "sample_minus_log_seconds": 1.0,
+          "line": "10-06 13:42:46[MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 37909] {[gpu 6][sic_output 0][current 451000][brigntness 1809][dbv_brigntness 1686][ambient_temp 6271][pa_therm1 42298][pa_therm2 41673][quiet_therm 39007][conn_therm 37048][conn_therm2 36980][wireless_therm 42657][flash_therm 40134][charger_therm 43110][wifi_therm 41908][battery 38700][cpu_therm 43334][display_therm 37512][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    },
+    {
+      "sample": "18280",
+      "time": "2026-10-06T13:48:54+0800",
+      "live_state": "4",
+      "live_max_hz": "902000000",
+      "sconfig": "7",
+      "body_dC": "345",
+      "logs": [
+        {
+          "time": "10-06 13:48:53",
+          "scene": "CLASS0-MONITOR-GPU",
+          "state": 4,
+          "sample_minus_log_seconds": 1.0,
+          "line": "10-06 13:48:53[CLASS0-MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 34540] {[gpu 4][sic_output 0][current 2294000][brigntness 2040][dbv_brigntness 1918][ambient_temp 6283][pa_therm1 36693][pa_therm2 36484][quiet_therm 35653][conn_therm 34023][conn_therm2 33941][wireless_therm 36935][flash_therm 35960][charger_therm 37340][wifi_therm 36730][battery 34800][cpu_therm 37560][display_therm 34426][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    },
+    {
+      "sample": "18779",
+      "time": "2026-10-06T14:08:03+0800",
+      "live_state": "4",
+      "live_max_hz": "902000000",
+      "sconfig": "7",
+      "body_dC": "326",
+      "logs": [
+        {
+          "time": "10-06 14:08:02",
+          "scene": "CLASS0-MONITOR-GPU",
+          "state": 4,
+          "sample_minus_log_seconds": 1.0,
+          "line": "10-06 14:08:02[CLASS0-MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 32885] {[gpu 4][sic_output 0][current 4195000][brigntness 2770][dbv_brigntness 2607][ambient_temp 5187][pa_therm1 33752][pa_therm2 33473][quiet_therm 33196][conn_therm 31792][conn_therm2 31717][wireless_therm 35325][flash_therm 33009][charger_therm 36951][wifi_therm 35361][battery 31800][cpu_therm 39102][display_therm 32166][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    },
+    {
+      "sample": "18848",
+      "time": "2026-10-06T14:10:39+0800",
+      "live_state": "4",
+      "live_max_hz": "902000000",
+      "sconfig": "7",
+      "body_dC": "361",
+      "logs": [
+        {
+          "time": "10-06 14:10:39",
+          "scene": "CLASS0-MONITOR-GPU",
+          "state": 4,
+          "sample_minus_log_seconds": 0.0,
+          "line": "10-06 14:10:39[CLASS0-MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 36777] {[gpu 4][sic_output 0][current 4097000][brigntness 1677][dbv_brigntness 1557][ambient_temp 5151][pa_therm1 42935][pa_therm2 42047][quiet_therm 37408][conn_therm 34621][conn_therm2 34558][wireless_therm 44078][flash_therm 38568][charger_therm 45257][wifi_therm 42232][battery 36500][cpu_therm 46005][display_therm 35007][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    },
+    {
+      "sample": "18857",
+      "time": "2026-10-06T14:11:03+0800",
+      "live_state": "6",
+      "live_max_hz": "726000000",
+      "sconfig": "0",
+      "body_dC": "377",
+      "logs": [
+        {
+          "time": "10-06 14:11:03",
+          "scene": "MONITOR-GPU",
+          "state": 6,
+          "sample_minus_log_seconds": 0.0,
+          "line": "10-06 14:11:03[MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 37677] {[gpu 6][sic_output 0][current 1129000][brigntness 1509][dbv_brigntness 1396][ambient_temp 5151][pa_therm1 45010][pa_therm2 43924][quiet_therm 38718][conn_therm 35047][conn_therm2 34964][wireless_therm 46058][flash_therm 40212][charger_therm 46736][wifi_therm 44474][battery 37900][cpu_therm 46963][display_therm 35439][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    },
+    {
+      "sample": "18915",
+      "time": "2026-10-06T14:13:15+0800",
+      "live_state": "4",
+      "live_max_hz": "902000000",
+      "sconfig": "7",
+      "body_dC": "352",
+      "logs": [
+        {
+          "time": "10-06 14:13:14",
+          "scene": "CLASS0-MONITOR-GPU",
+          "state": 4,
+          "sample_minus_log_seconds": 1.0,
+          "line": "10-06 14:13:14[CLASS0-MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 35255] {[gpu 4][sic_output 0][current 204000][brigntness 2116][dbv_brigntness 1985][ambient_temp 5151][pa_therm1 37255][pa_therm2 37125][quiet_therm 36513][conn_therm 34489][conn_therm2 34433][wireless_therm 37284][flash_therm 36695][charger_therm 37450][wifi_therm 37367][battery 35700][cpu_therm 37654][display_therm 34901][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    },
+    {
+      "sample": "18937",
+      "time": "2026-10-06T14:14:04+0800",
+      "live_state": "6",
+      "live_max_hz": "726000000",
+      "sconfig": "0",
+      "body_dC": "369",
+      "logs": [
+        {
+          "time": "10-06 14:14:04",
+          "scene": "MONITOR-GPU",
+          "state": 6,
+          "sample_minus_log_seconds": 0.0,
+          "line": "10-06 14:14:04[MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 37250] {[gpu 6][sic_output 0][current 2757000][brigntness 2452][dbv_brigntness 2304][ambient_temp 5151][pa_therm1 40640][pa_therm2 40034][quiet_therm 37881][conn_therm 35606][conn_therm2 35542][wireless_therm 42007][flash_therm 38315][charger_therm 43040][wifi_therm 40820][battery 36800][cpu_therm 44479][display_therm 35996][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    },
+    {
+      "sample": "18939",
+      "time": "2026-10-06T14:14:08+0800",
+      "live_state": "4",
+      "live_max_hz": "902000000",
+      "sconfig": "7",
+      "body_dC": "379",
+      "logs": [
+        {
+          "time": "10-06 14:14:08",
+          "scene": "CLASS0-MONITOR-GPU",
+          "state": 4,
+          "sample_minus_log_seconds": 0.0,
+          "line": "10-06 14:14:08[CLASS0-MONITOR-GPU][VIRTUAL-SENSOR-FORMULA 37917] {[gpu 4][sic_output 0][current 2513000][brigntness 2452][dbv_brigntness 2304][ambient_temp 5151][pa_therm1 41757][pa_therm2 41043][quiet_therm 38111][conn_therm 35688][conn_therm2 35619][wireless_therm 43744][flash_therm 38473][charger_therm 45734][wifi_therm 41906][battery 36800][cpu_therm 47197][display_therm 36101][charger_temp 8000][board_sensor_temp_comp 0][cpu_nolimit_temp 51000]}"
+        }
+      ]
+    }
+  ]
+}

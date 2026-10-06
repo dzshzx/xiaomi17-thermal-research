@@ -1,0 +1,32 @@
+[
+  {
+    "name": "msm_performance",
+    "sha256": "04a17126118e01957e33b4417c696607be5e1c840d9f87b55394c0594c20abc9"
+  },
+  {
+    "name": "mca_strategy_quickchg",
+    "sha256": "5a6ecc2235540296c1adf1f2356e075f4797ca2f960d1ca1714a703e12911a18",
+    "matches_archived_sections": {
+      ".text": true,
+      ".rodata": true,
+      ".rela.text": true
+    }
+  },
+  {
+    "name": "mca_business_charger_comp",
+    "sha256": "83a2877f342e4b2cf60424ddcf2bc7f0e0afddcc6107e081c719abfda947abe3",
+    "matches_archived_sections": {
+      ".text": true,
+      ".rodata": true,
+      ".rela.text": true
+    }
+  },
+  {
+    "name": "mca_business_battery_comp",
+    "sha256": "963345f6a33e10fef22a0ee2139d9c2991d823b95855d6710af858bef1222646"
+  },
+  {
+    "name": "mca_strategy_fg_comp",
+    "sha256": "e321c0e3a883715f16cc7149e15f16e0c4f9dd8100de6d87b5909bf8061afc9e"
+  }
+]

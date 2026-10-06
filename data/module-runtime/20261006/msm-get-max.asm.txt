@@ -1,0 +1,78 @@
+
+/workspace/mounts/data/local/tmp/thermal_work/module-observation-20261006-020651/msm_performance.ko:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+00000000000007e8 <get_cpu_max_freq>:
+     7e8:	d503233f 	paciasp
+     7ec:	a9ba7bfd 	stp	x29, x30, [sp, #-96]!
+     7f0:	f9000bfb 	str	x27, [sp, #16]
+     7f4:	a90267fa 	stp	x26, x25, [sp, #32]
+     7f8:	a9035ff8 	stp	x24, x23, [sp, #48]
+     7fc:	a90457f6 	stp	x22, x21, [sp, #64]
+     800:	a9054ff4 	stp	x20, x19, [sp, #80]
+     804:	910003fd 	mov	x29, sp
+     808:	aa0203f3 	mov	x19, x2
+     80c:	aa1f03e8 	mov	x8, xzr
+     810:	2a1f03f6 	mov	w22, wzr
+     814:	90000017 	adrp	x23, 0 <__cpu_present_mask>
+			814: R_AARCH64_ADR_PREL_PG_HI21	__cpu_present_mask
+     818:	90000018 	adrp	x24, 0 <__per_cpu_offset>
+			818: R_AARCH64_ADR_PREL_PG_HI21	__per_cpu_offset
+     81c:	91000318 	add	x24, x24, #0x0
+			81c: R_AARCH64_ADD_ABS_LO12_NC	__per_cpu_offset
+     820:	92800019 	mov	x25, #0xffffffffffffffff    	// #-1
+     824:	9000001a 	adrp	x26, 0 <msm_perf_events_update-0x4>
+			824: R_AARCH64_ADR_PREL_PG_HI21	.data..percpu+0x4
+     828:	9100035a 	add	x26, x26, #0x0
+			828: R_AARCH64_ADD_ABS_LO12_NC	.data..percpu+0x4
+     82c:	5282001b 	mov	w27, #0x1000                	// #4096
+     830:	90000014 	adrp	x20, 0 <msm_perf_events_update-0x4>
+			830: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x219
+     834:	91000294 	add	x20, x20, #0x0
+			834: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x219
+     838:	b94002e9 	ldr	w9, [x23]
+			838: R_AARCH64_LDST32_ABS_LO12_NC	__cpu_present_mask
+     83c:	9ac82328 	lsl	x8, x25, x8
+     840:	6a090108 	ands	w8, w8, w9
+     844:	54000200 	b.eq	884 <get_cpu_max_freq+0x9c>  // b.none
+     848:	dac00108 	rbit	x8, x8
+     84c:	93407ec9 	sxtw	x9, w22
+     850:	aa1403e2 	mov	x2, x20
+     854:	dac01115 	clz	x21, x8
+     858:	cb090361 	sub	x1, x27, x9
+     85c:	8b090260 	add	x0, x19, x9
+     860:	f8757b08 	ldr	x8, [x24, x21, lsl #3]
+     864:	2a1503e3 	mov	w3, w21
+     868:	8b1a0108 	add	x8, x8, x26
+     86c:	b9400504 	ldr	w4, [x8, #4]
+     870:	94000000 	bl	0 <scnprintf>
+			870: R_AARCH64_CALL26	scnprintf
+     874:	f1007ebf 	cmp	x21, #0x1f
+     878:	0b160016 	add	w22, w0, w22
+     87c:	910006a8 	add	x8, x21, #0x1
+     880:	54fffdc3 	b.cc	838 <get_cpu_max_freq+0x50>  // b.lo, b.ul, b.last
+     884:	2a1603e8 	mov	w8, w22
+     888:	52820009 	mov	w9, #0x1000                	// #4096
+     88c:	90000002 	adrp	x2, 0 <msm_perf_events_update-0x4>
+			88c: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x286
+     890:	91000042 	add	x2, x2, #0x0
+			890: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x286
+     894:	93407d08 	sxtw	x8, w8
+     898:	cb080121 	sub	x1, x9, x8
+     89c:	8b080260 	add	x0, x19, x8
+     8a0:	94000000 	bl	0 <scnprintf>
+			8a0: R_AARCH64_CALL26	scnprintf
+     8a4:	0b160008 	add	w8, w0, w22
+     8a8:	93407d00 	sxtw	x0, w8
+     8ac:	a9454ff4 	ldp	x20, x19, [sp, #80]
+     8b0:	f9400bfb 	ldr	x27, [sp, #16]
+     8b4:	a94457f6 	ldp	x22, x21, [sp, #64]
+     8b8:	a9435ff8 	ldp	x24, x23, [sp, #48]
+     8bc:	a94267fa 	ldp	x26, x25, [sp, #32]
+     8c0:	a8c67bfd 	ldp	x29, x30, [sp], #96
+     8c4:	d50323bf 	autiasp
+     8c8:	d65f03c0 	ret
+
+Disassembly of section .init.text:

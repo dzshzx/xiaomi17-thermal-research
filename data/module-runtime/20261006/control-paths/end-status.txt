@@ -1,0 +1,11 @@
+2026-10-06T14:45:26+0800
+perflock_records_observer=dm_255efc47
+ 7658 sh               sh /data/local/tmp/eta/charge_ring_observe.sh /data/local/tmp/thermal_work/module-observation-20261006-020651
+18792 sh               sh /data/local/tmp/eta/perflock_records_observe.sh /data/local/tmp/thermal_work/control-paths-20261006
+22808 sh               sh -c sh /data/local/tmp/eta/module_observe.sh /data/local/tmp/thermal_work/module-observation-$(date +%Y%m%d-%H%M%S)
+22810 sh               sh /data/local/tmp/eta/module_observe.sh /data/local/tmp/thermal_work/module-observation-20261006-020651
+30114 sh               sh /data/local/tmp/eta/perf_requests_observe.sh /data/local/tmp/thermal_work/module-observation-20261006-020651
+tracing_on:
+0
+config:
+4d435b215ee3ef6122f832a045f53ad26c2bcab45bc74edc392a7b79b1fefc01  /data/adb/xiaomi_charge_thermal/config.conf

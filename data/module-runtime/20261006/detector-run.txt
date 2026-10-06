@@ -1,0 +1,16 @@
+OBSERVED: samples=274 interval=2026-10-06 01:44:55..2026-10-06 02:31:42
+CPU cap below target: 22 observations
+{"sample": 181, "time": "2026-10-06 02:15:57", "policy": "6", "target_khz": 4608000, "live_max_khz": 4185600, "module_state_max_khz": "4608000", "cdev_state": "0", "body_deci_c": "424", "battery_deci_c": "428"}
+{"sample": 197, "time": "2026-10-06 02:18:41", "policy": "6", "target_khz": 4608000, "live_max_khz": 4396800, "module_state_max_khz": "4608000", "cdev_state": "0", "body_deci_c": "425", "battery_deci_c": "415"}
+{"sample": 205, "time": "2026-10-06 02:20:03", "policy": "6", "target_khz": 4608000, "live_max_khz": 4262400, "module_state_max_khz": "4262400", "cdev_state": "0", "body_deci_c": "418", "battery_deci_c": "416"}
+{"sample": 224, "time": "2026-10-06 02:23:18", "policy": "6", "target_khz": 4608000, "live_max_khz": 4262400, "module_state_max_khz": "4608000", "cdev_state": "0", "body_deci_c": "415", "battery_deci_c": "402"}
+{"sample": 248, "time": "2026-10-06 02:27:24", "policy": "6", "target_khz": 4608000, "live_max_khz": 4185600, "module_state_max_khz": "4608000", "cdev_state": "0", "body_deci_c": "405", "battery_deci_c": "405"}
+{"sample": 256, "time": "2026-10-06 02:28:47", "policy": "6", "target_khz": 4608000, "live_max_khz": 4185600, "module_state_max_khz": "4608000", "cdev_state": "0", "body_deci_c": "402", "battery_deci_c": "402"}
+Low net battery current with USB online and bypass: 69; <=-7A samples: 92
+{"sample": 271, "time": "2026-10-06 02:31:21", "battery_current_ua": -699000, "battery_deci_c": "397", "effective_live": "jeita type=Min v=8136", "ch_mode": "bypass"}
+{"sample": 272, "time": "2026-10-06 02:31:31", "battery_current_ua": -693000, "battery_deci_c": "397", "effective_live": "jeita type=Min v=8136", "ch_mode": "bypass"}
+{"sample": 273, "time": "2026-10-06 02:31:42", "battery_current_ua": -692000, "battery_deci_c": "397", "effective_live": "jeita type=Min v=8136", "ch_mode": "bypass"}
+{"sample": 106, "time": "2026-10-06 02:03:06", "battery_current_ua": -7138000, "battery_deci_c": "461", "effective_live": "jeita type=Min v=8136", "ch_mode": "bypass"}
+{"sample": 107, "time": "2026-10-06 02:03:16", "battery_current_ua": -7109000, "battery_deci_c": "462", "effective_live": "jeita type=Min v=8136", "ch_mode": "bypass"}
+{"sample": 108, "time": "2026-10-06 02:03:27", "battery_current_ua": -7075000, "battery_deci_c": "461", "effective_live": "jeita type=Min v=8136", "ch_mode": "bypass"}
+detector_exit=1

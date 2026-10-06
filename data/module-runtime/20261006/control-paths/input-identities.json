@@ -1,0 +1,42 @@
+[
+  {
+    "file": "drivers/qti_devfreq_cdev.ko",
+    "bytes": 15744,
+    "sha256": "587c0a5eedc40eac9dbddf5960527b35e963b1c1ec42e5af2f2d63de72c78c3b"
+  },
+  {
+    "file": "drivers/msm_performance.ko",
+    "bytes": 46648,
+    "sha256": "04a17126118e01957e33b4417c696607be5e1c840d9f87b55394c0594c20abc9"
+  },
+  {
+    "file": "drivers/mca_strategy_quickchg.ko",
+    "bytes": 168536,
+    "sha256": "5a6ecc2235540296c1adf1f2356e075f4797ca2f960d1ca1714a703e12911a18"
+  },
+  {
+    "file": "libqti-perfd.so",
+    "bytes": 1424288,
+    "sha256": "7f797731939b567c3c109359666c47f92944f588f45bb5a3e4f9859d974f19dd"
+  },
+  {
+    "file": "libperfconfig.so",
+    "bytes": 152744,
+    "sha256": "6f03ebb69ab88e91d5cdb4178e39148e83979994fdb8ea8a59043ee9d38674d4"
+  },
+  {
+    "file": "perf/targetresourceconfigs.xml",
+    "bytes": 20160,
+    "sha256": "cbf039d1a8454f87524e1fb5d6bf7b61ff1d89fa649becd92aeacb549a0f1c78"
+  },
+  {
+    "file": "perf/perfboostselection.xml",
+    "bytes": 91914,
+    "sha256": "f9dcdd4ef79e3e6178fd9145312f1b47a2ba40a4b75f183741bd08c56b77a99d"
+  },
+  {
+    "file": "perf/targetconfig.xml",
+    "bytes": 5738,
+    "sha256": "3a23dd94578e64a0937ec8d916ea5020aa0753b9f678587c95553193a9ff4e84"
+  }
+]

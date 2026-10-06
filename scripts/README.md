@@ -75,3 +75,19 @@
 `pdp_plm_trace.py`：固定PDP镜像的PLM请求、两路汇总、通知门控和普通LEVEL_GET有界回放；含140项定向/固定种子组合检查，依赖`pdp_window_trace.py`解释器。用法 `python3 scripts/pdp_plm_trace.py 固件副本 输出目录`。
 
 `check_docs.py`：全仓Markdown本地链接、表格分行检查；`--self-test`用临时夹具验证断链和折叠表格会失败。由check.sh第4项调用。
+
+## 模块连续运行观察
+
+`module_observe.sh`：Android持续只读采集，睡眠2秒，按type发现CPU/GPU/内部传感器，双读LMH；详情约每5轮和CPU异常转换时记录，写到新的证据目录。无负载、无sysfs或追踪控制写入。
+
+`perf_requests_observe.sh`：在已创建的证据目录持续采集MSM性能请求、CPU策略、LMH前后读数，睡眠1秒。只读节点，按小时分输出文件。
+
+`charge_ring_observe.sh`：在已创建的证据目录读取默认已启用的MCA充电缓冲和charge_info，睡眠2秒；不修改日志开关/等级。缓冲抽样不是完整事件流。
+
+上述采集持续到停止、进程退出或重启，不自动删除证据。应留意存储占用。
+
+`module_incident_detect.py`：离线读取旧10秒module-monitor日志，检测目标之外的CPU上限及低净电池电流；返回1表示已观察到症状，0表示本数据未检出，不能用来证明因果或完整验收通过。
+
+`replay_quickcharge_gate.py`：对固定SHA-256本机quickchg KO的温度门控核心做有界AArch64指令执行，读取捕获的NUL分隔温度表，使用合成驱动内存/显式读温度、日志、FG调用替身；各表10项断言。用法 `python3 scripts/replay_quickcharge_gate.py KO副本 温度表副本 输出.json`，需要已安装的aarch64-linux-gnu-objdump。不读写实时节点，不代替高温硬件验收。
+
+`perflock_records_observe.sh`：Android持续只读增量采集系统已有`/proc/perflock_records`，睡眠20秒，不开启记录/trace、不改属性，原文时间为UTC。输出到已存在的新证据目录；每小时新文件，环覆盖/重置时标记可能缺口。停止或重启结束，不自动删除历史。

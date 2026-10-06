@@ -1,0 +1,198 @@
+{
+  "date": "2026-10-06",
+  "timezone": "Asia/Shanghai UTC+08:00",
+  "goal": "Custom quick-charge temperature permission and temperature/current policy, with explicit entry/exit/recovery; CPU/GPU software-controller coordination.",
+  "scope": "Public community search and original project review; no third-party modules executed or installed",
+  "sources": [
+    {
+      "id": "S01",
+      "repository": "HankAviator/ChargeSpeedAdjuster",
+      "url": "https://github.com/HankAviator/ChargeSpeedAdjuster",
+      "head_at_inspection": "0bcb05e682f9d48d3aa74325ee0e0ce67a1704a1",
+      "source_snapshot": true,
+      "review_scope": "Author README and selected source; no execution",
+      "selected_files": [
+        {
+          "path": "README.md",
+          "sha256": "7b798f1e1d19bb4b003caa5cacf9a55a9ffcda39861b9801bdeace71ec76ad6f",
+          "bytes": 7928,
+          "url": "https://github.com/HankAviator/ChargeSpeedAdjuster/blob/0bcb05e682f9d48d3aa74325ee0e0ce67a1704a1/README.md"
+        },
+        {
+          "path": "service.sh",
+          "sha256": "a3622ff69eb00c7b82a378210d21d4d1f982ec69d46f1c3c173f9ff9abeb662f",
+          "bytes": 3593,
+          "url": "https://github.com/HankAviator/ChargeSpeedAdjuster/blob/0bcb05e682f9d48d3aa74325ee0e0ce67a1704a1/service.sh"
+        },
+        {
+          "path": "edit.sh",
+          "sha256": "d01990cfe427e2b5357215c45c7807f7fda9a4d495162f5bb4bba04901b03bb4",
+          "bytes": 16748,
+          "url": "https://github.com/HankAviator/ChargeSpeedAdjuster/blob/0bcb05e682f9d48d3aa74325ee0e0ce67a1704a1/edit.sh"
+        }
+      ],
+      "commit_time": "2026-08-07T12:57:23+08:00"
+    },
+    {
+      "id": "S02",
+      "repository": "hyq18T/mi15p-unlimited-thermal",
+      "url": "https://github.com/hyq18T/mi15p-unlimited-thermal",
+      "head_at_inspection": "51d9ce32f79fba9b5a28f8280fb0cfe8acc5a5ad",
+      "source_snapshot": true,
+      "review_scope": "Author README and selected source; no execution",
+      "selected_files": [
+        {
+          "path": "README.md",
+          "sha256": "f7453a540df9328ccfebc758658551413245e82fcaac56fb4124711f8f783f01",
+          "bytes": 2871,
+          "url": "https://github.com/hyq18T/mi15p-unlimited-thermal/blob/51d9ce32f79fba9b5a28f8280fb0cfe8acc5a5ad/README.md"
+        },
+        {
+          "path": "source/service.sh",
+          "sha256": "e4994053842c19565f1aff544709bd7f92a14f9d7793d941439c081fecbc7b89",
+          "bytes": 5971,
+          "url": "https://github.com/hyq18T/mi15p-unlimited-thermal/blob/51d9ce32f79fba9b5a28f8280fb0cfe8acc5a5ad/source/service.sh"
+        },
+        {
+          "path": "docs/卡55电量50度修复说明.md",
+          "sha256": "0b046949f9369a537ff7e5786407f3f3b928122d7dd6a78e0ce2fbdc7424ca81",
+          "bytes": 1663,
+          "url": "https://github.com/hyq18T/mi15p-unlimited-thermal/blob/51d9ce32f79fba9b5a28f8280fb0cfe8acc5a5ad/docs/卡55电量50度修复说明.md"
+        }
+      ],
+      "commit_time": "2026-08-23T11:56:43+08:00"
+    },
+    {
+      "id": "S03",
+      "repository": "VR-25/acc",
+      "url": "https://github.com/VR-25/acc",
+      "head_at_inspection": "908a5a4b716b7f2506a2e1426429293a11f42ab3",
+      "source_snapshot": false,
+      "review_scope": "Author README only",
+      "selected_files": []
+    },
+    {
+      "id": "S04",
+      "repository": "ArianK16a/qcom-perf-parser",
+      "url": "https://github.com/ArianK16a/qcom-perf-parser",
+      "head_at_inspection": "54439226410f4ca609382faa8aa4ca80399bc838",
+      "source_snapshot": true,
+      "review_scope": "Author README and selected source; no execution",
+      "selected_files": [
+        {
+          "path": "main.py",
+          "sha256": "c2c7427185f021ac11f15bf995bd70a34e49f58bc999517a9dcd7070489dc0c6",
+          "bytes": 6128,
+          "url": "https://github.com/ArianK16a/qcom-perf-parser/blob/54439226410f4ca609382faa8aa4ca80399bc838/main.py"
+        },
+        {
+          "path": "perf_parser/models.py",
+          "sha256": "aef37470cad30b0d51c440b565717a8ba102b95b15c4eaf9bfdac406ea7eecaf",
+          "bytes": 1238,
+          "url": "https://github.com/ArianK16a/qcom-perf-parser/blob/54439226410f4ca609382faa8aa4ca80399bc838/perf_parser/models.py"
+        },
+        {
+          "path": "perf_parser/parsers/boostsconfig.py",
+          "sha256": "6f95a1e5cc5e2336097a1318b6a15757aa8e6de5a435af5af5dc21f3cc179e55",
+          "bytes": 1751,
+          "url": "https://github.com/ArianK16a/qcom-perf-parser/blob/54439226410f4ca609382faa8aa4ca80399bc838/perf_parser/parsers/boostsconfig.py"
+        },
+        {
+          "path": "perf_parser/resource_resolvers/msm_perf.py",
+          "sha256": "e664767ccdfa735549d5e157893024cf7a08006b57e24f5e070f2889bda579b3",
+          "bytes": 571,
+          "url": "https://github.com/ArianK16a/qcom-perf-parser/blob/54439226410f4ca609382faa8aa4ca80399bc838/perf_parser/resource_resolvers/msm_perf.py"
+        }
+      ],
+      "commit_time": "2026-02-28T23:05:57+01:00"
+    },
+    {
+      "id": "S05",
+      "repository": "yc9559/perfd-opt",
+      "url": "https://github.com/yc9559/perfd-opt",
+      "head_at_inspection": "b7e365414114cd5419fc075dc69a93b144fb9831",
+      "source_snapshot": false,
+      "review_scope": "Author README only",
+      "selected_files": []
+    },
+    {
+      "id": "S06",
+      "repository": "yc9559/uperf",
+      "url": "https://github.com/yc9559/uperf",
+      "head_at_inspection": "49c7f877d6dac0e33c90f81725e0e708098051bd",
+      "source_snapshot": false,
+      "review_scope": "Author README only",
+      "selected_files": []
+    },
+    {
+      "id": "S07",
+      "repository": "shadow3aaa/fas-rs",
+      "url": "https://github.com/shadow3aaa/fas-rs",
+      "head_at_inspection": "09ba876fcdf378004305f30243e979c7cea346dc",
+      "source_snapshot": false,
+      "review_scope": "Author README only",
+      "selected_files": []
+    },
+    {
+      "id": "S08",
+      "repository": "adithya2306/mi-thermal-crypt",
+      "url": "https://github.com/adithya2306/mi-thermal-crypt",
+      "head_at_inspection": "d4f518f76166d0a0c7d25d7a43fb50548065f056",
+      "source_snapshot": true,
+      "review_scope": "Author README and selected source; no execution",
+      "selected_files": [
+        {
+          "path": "README.md",
+          "sha256": "9467c71d3966f32c7681949f4ad1f04f0d10bee2361d60128be8501ced63d10a",
+          "bytes": 829,
+          "url": "https://github.com/adithya2306/mi-thermal-crypt/blob/d4f518f76166d0a0c7d25d7a43fb50548065f056/README.md"
+        },
+        {
+          "path": "mi-thermal-crypt.c",
+          "sha256": "da0a9ed251958ea437158a627f8c780fc6825b04011ff3fd32ac208690675877",
+          "bytes": 1810,
+          "url": "https://github.com/adithya2306/mi-thermal-crypt/blob/d4f518f76166d0a0c7d25d7a43fb50548065f056/mi-thermal-crypt.c"
+        }
+      ],
+      "commit_time": "2026-03-24T14:38:12+05:30"
+    },
+    {
+      "id": "S09",
+      "repository": "Inventor365/mi-thermal-tools",
+      "url": "https://github.com/Inventor365/mi-thermal-tools",
+      "head_at_inspection": "589e5dfa7a89785e288833dff42d7f0d30e1528d",
+      "source_snapshot": false,
+      "review_scope": "Author README only",
+      "selected_files": []
+    },
+    {
+      "id": "S10",
+      "repository": "L-aros/HyperThermal",
+      "url": "https://github.com/L-aros/HyperThermal",
+      "head_at_inspection": "68b824c133206baab7bd7e125e398d1746e663cc",
+      "source_snapshot": true,
+      "review_scope": "Author README and selected source; no execution",
+      "selected_files": [
+        {
+          "path": "README.md",
+          "sha256": "59bd41f90e0339423dfbdfa2898acfe188d3221ec7dc924b690f85064fc4e14d",
+          "bytes": 9357,
+          "url": "https://github.com/L-aros/HyperThermal/blob/68b824c133206baab7bd7e125e398d1746e663cc/README.md"
+        },
+        {
+          "path": "service.sh",
+          "sha256": "8adaaec22dd1caca9009d544f43ea6aa5e75c26424f5ca1394f88fc4acffff10",
+          "bytes": 2859,
+          "url": "https://github.com/L-aros/HyperThermal/blob/68b824c133206baab7bd7e125e398d1746e663cc/service.sh"
+        }
+      ],
+      "commit_time": "2026-05-20T20:59:58+08:00"
+    }
+  ],
+  "coverage_limits": [
+    "Not a complete private Coolapk/Telegram survey",
+    "Deleted/inaccessible forum snippets not treated as implementation evidence",
+    "Older platform data not a compatibility proof for SM8850/Android16/MCA/SCMI"
+  ],
+  "device_raw_root": "/data/local/tmp/thermal_work/community-research-20261006"
+}

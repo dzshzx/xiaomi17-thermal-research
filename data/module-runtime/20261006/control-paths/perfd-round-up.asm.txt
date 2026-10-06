@@ -1,0 +1,71 @@
+
+/workspace/mounts/data/local/tmp/thermal_work/control-paths-20261006/libqti-perfd.so:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+0000000000119200 <_ZN8OptsData23find_next_cpu_frequencyEaj@@Base>:
+  119200:	d503233f 	paciasp
+  119204:	d10183ff 	sub	sp, sp, #0x60
+  119208:	a9037bfd 	stp	x29, x30, [sp, #48]
+  11920c:	a90457f6 	stp	x22, x21, [sp, #64]
+  119210:	a9054ff4 	stp	x20, x19, [sp, #80]
+  119214:	9100c3fd 	add	x29, sp, #0x30
+  119218:	d53bd056 	mrs	x22, tpidr_el0
+  11921c:	aa0003f3 	mov	x19, x0
+  119220:	f0fffc80 	adrp	x0, ac000 <memmove@plt+0x1c60>
+  119224:	f94016c8 	ldr	x8, [x22, #40]
+  119228:	2a0203f4 	mov	w20, w2
+  11922c:	d10033a2 	sub	x2, x29, #0xc
+  119230:	d10043a3 	sub	x3, x29, #0x10
+  119234:	2a0103f5 	mov	w21, w1
+  119238:	f81f83a8 	stur	x8, [x29, #-8]
+  11923c:	381f43bf 	sturb	wzr, [x29, #-12]
+  119240:	381f03bf 	sturb	wzr, [x29, #-16]
+  119244:	f9444c00 	ldr	x0, [x0, #2200]
+  119248:	97fe4072 	bl	a9410 <_ZN8OptsData21init_devfreq_freqlistEPc@plt>
+  11924c:	37380560 	tbnz	w0, #7, 1192f8 <_ZN8OptsData23find_next_cpu_frequencyEaj@@Base+0xf8>
+  119250:	1400237d 	b	122044 <_ZN21ThermalBreakDataStore20getPerfhintBreakinfoEiiiiRNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEERi@@Base+0x6cec>
+  119254:	7100c9bf 	cmp	w13, #0x32
+  119258:	5280064b 	mov	w11, #0x32                  	// #50
+  11925c:	8b0d0a6c 	add	x12, x19, x13, lsl #2
+  119260:	1a8b81ae 	csel	w14, w13, w11, hi	// hi = pmore
+  119264:	4b0d014b 	sub	w11, w10, w13
+  119268:	8b09018c 	add	x12, x12, x9
+  11926c:	cb0d01cd 	sub	x13, x14, x13
+  119270:	14000005 	b	119284 <_ZN8OptsData23find_next_cpu_frequencyEaj@@Base+0x84>
+  119274:	5100056b 	sub	w11, w11, #0x1
+  119278:	9100118c 	add	x12, x12, #0x4
+  11927c:	d10005ad 	sub	x13, x13, #0x1
+  119280:	3404708b 	cbz	w11, 122090 <_ZN21ThermalBreakDataStore20getPerfhintBreakinfoEiiiiRNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEERi@@Base+0x6d38>
+  119284:	b40470ed 	cbz	x13, 1220a0 <_ZN21ThermalBreakDataStore20getPerfhintBreakinfoEiiiiRNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEERi@@Base+0x6d48>
+  119288:	14000014 	b	1192d8 <_ZN8OptsData23find_next_cpu_frequencyEaj@@Base+0xd8>
+  11928c:	52801b0a 	mov	w10, #0xd8                  	// #216
+  119290:	5286c589 	mov	w9, #0x362c                	// #13868
+  119294:	5286e00b 	mov	w11, #0x3700                	// #14080
+  119298:	9baa7ea8 	umull	x8, w21, w10
+  11929c:	710022bf 	cmp	w21, #0x8
+  1192a0:	9baa26a9 	umaddl	x9, w21, w10, x9
+  1192a4:	9baa2eaa 	umaddl	x10, w21, w10, x11
+  1192a8:	5280010b 	mov	w11, #0x8                   	// #8
+  1192ac:	1a8b82ab 	csel	w11, w21, w11, hi	// hi = pmore
+  1192b0:	eb15017f 	cmp	x11, x21
+  1192b4:	54046f60 	b.eq	1220a0 <_ZN21ThermalBreakDataStore20getPerfhintBreakinfoEiiiiRNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEERi@@Base+0x6d48>  // b.none
+  1192b8:	1400236c 	b	122068 <_ZN21ThermalBreakDataStore20getPerfhintBreakinfoEiiiiRNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEERi@@Base+0x6d10>
+  1192bc:	8b2a4a6a 	add	x10, x19, w10, uxtw #2
+  1192c0:	8b080268 	add	x8, x19, x8
+  1192c4:	b976fd08 	ldr	w8, [x8, #14076]
+  1192c8:	b8696949 	ldr	w9, [x10, x9]
+  1192cc:	6b09011f 	cmp	w8, w9
+  1192d0:	1a89c100 	csel	w0, w8, w9, gt
+  1192d4:	14000004 	b	1192e4 <_ZN8OptsData23find_next_cpu_frequencyEaj@@Base+0xe4>
+  1192d8:	b9400180 	ldr	w0, [x12]
+  1192dc:	6b14001f 	cmp	w0, w20
+  1192e0:	54fffca3 	b.cc	119274 <_ZN8OptsData23find_next_cpu_frequencyEaj@@Base+0x74>  // b.lo, b.ul, b.last
+  1192e4:	f94016c8 	ldr	x8, [x22, #40]
+  1192e8:	f85f83a9 	ldur	x9, [x29, #-8]
+  1192ec:	eb09011f 	cmp	x8, x9
+  1192f0:	54046fe1 	b.ne	1220ec <_ZN21ThermalBreakDataStore20getPerfhintBreakinfoEiiiiRNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEERi@@Base+0x6d94>  // b.any
+  1192f4:	14002378 	b	1220d4 <_ZN21ThermalBreakDataStore20getPerfhintBreakinfoEiiiiRNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEERi@@Base+0x6d7c>
+  1192f8:	1400236b 	b	1220a4 <_ZN21ThermalBreakDataStore20getPerfhintBreakinfoEiiiiRNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEERi@@Base+0x6d4c>
+  1192fc:	d503201f 	nop

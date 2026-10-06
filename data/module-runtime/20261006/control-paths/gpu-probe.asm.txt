@@ -1,0 +1,187 @@
+
+/workspace/mounts/data/local/tmp/thermal_work/control-paths-20261006/drivers/qti_devfreq_cdev.ko:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+0000000000000004 <devfreq_cdev_probe>:
+   4:	d503233f 	paciasp
+   8:	d102c3ff 	sub	sp, sp, #0xb0
+   c:	a9067bfd 	stp	x29, x30, [sp, #96]
+  10:	a90767fa 	stp	x26, x25, [sp, #112]
+  14:	a9085ff8 	stp	x24, x23, [sp, #128]
+  18:	a90957f6 	stp	x22, x21, [sp, #144]
+  1c:	a90a4ff4 	stp	x20, x19, [sp, #160]
+  20:	910183fd 	add	x29, sp, #0x60
+  24:	d5384108 	mrs	x8, sp_el0
+  28:	91004015 	add	x21, x0, #0x10
+  2c:	aa0003f4 	mov	x20, x0
+  30:	f9438908 	ldr	x8, [x8, #1808]
+  34:	92800009 	mov	x9, #0xffffffffffffffff    	// #-1
+  38:	aa1503e0 	mov	x0, x21
+  3c:	52801101 	mov	w1, #0x88                  	// #136
+  40:	5281b802 	mov	w2, #0xdc0                 	// #3520
+  44:	f81f83a8 	stur	x8, [x29, #-8]
+  48:	f90003e9 	str	x9, [sp]
+  4c:	94000000 	bl	0 <devm_kmalloc>
+			4c: R_AARCH64_CALL26	devm_kmalloc
+  50:	b4000bc0 	cbz	x0, 1c8 <devfreq_cdev_probe+0x1c4>
+  54:	aa0003f3 	mov	x19, x0
+  58:	f9000415 	str	x21, [x0, #8]
+  5c:	f9417e80 	ldr	x0, [x20, #760]
+  60:	90000001 	adrp	x1, 0 <devfreq_cdev_probe-0x4>
+			60: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x30
+  64:	91000021 	add	x1, x1, #0x0
+			64: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x30
+  68:	910023e5 	add	x5, sp, #0x8
+  6c:	aa1f03e2 	mov	x2, xzr
+  70:	2a1f03e3 	mov	w3, wzr
+  74:	2a1f03e4 	mov	w4, wzr
+  78:	a904ffff 	stp	xzr, xzr, [sp, #72]
+  7c:	a903ffff 	stp	xzr, xzr, [sp, #56]
+  80:	a902ffff 	stp	xzr, xzr, [sp, #40]
+  84:	a901ffff 	stp	xzr, xzr, [sp, #24]
+  88:	a900ffff 	stp	xzr, xzr, [sp, #8]
+  8c:	94000000 	bl	0 <__of_parse_phandle_with_args>
+			8c: R_AARCH64_CALL26	__of_parse_phandle_with_args
+  90:	f94007e8 	ldr	x8, [sp, #8]
+  94:	7100001f 	cmp	w0, #0x0
+  98:	9a9f0100 	csel	x0, x8, xzr, eq	// eq = none
+  9c:	f9000260 	str	x0, [x19]
+  a0:	94000000 	bl	0 <of_find_device_by_node>
+			a0: R_AARCH64_CALL26	of_find_device_by_node
+  a4:	b4000ac0 	cbz	x0, 1fc <devfreq_cdev_probe+0x1f8>
+  a8:	f9400678 	ldr	x24, [x19, #8]
+  ac:	91004015 	add	x21, x0, #0x10
+  b0:	52800402 	mov	w2, #0x20                  	// #32
+  b4:	aa1503e1 	mov	x1, x21
+  b8:	aa1803e0 	mov	x0, x24
+  bc:	94000000 	bl	0 <device_link_add>
+			bc: R_AARCH64_CALL26	device_link_add
+  c0:	aa0003f6 	mov	x22, x0
+  c4:	aa1503e0 	mov	x0, x21
+  c8:	94000000 	bl	0 <put_device>
+			c8: R_AARCH64_CALL26	put_device
+  cc:	b4000916 	cbz	x22, 1ec <devfreq_cdev_probe+0x1e8>
+  d0:	b943c2c8 	ldr	w8, [x22, #960]
+  d4:	340007e8 	cbz	w8, 1d0 <devfreq_cdev_probe+0x1cc>
+  d8:	aa1503e0 	mov	x0, x21
+  dc:	f9000a75 	str	x21, [x19, #16]
+  e0:	94000000 	bl	0 <dev_pm_opp_get_opp_count>
+			e0: R_AARCH64_CALL26	dev_pm_opp_get_opp_count
+  e4:	37f80720 	tbnz	w0, #31, 1c8 <devfreq_cdev_probe+0x1c4>
+  e8:	2a0003f6 	mov	w22, w0
+  ec:	aa1803e0 	mov	x0, x24
+  f0:	5281b802 	mov	w2, #0xdc0                 	// #3520
+  f4:	d37d7ed7 	ubfiz	x23, x22, #3, #32
+  f8:	aa1703e1 	mov	x1, x23
+  fc:	94000000 	bl	0 <devm_kmalloc>
+			fc: R_AARCH64_CALL26	devm_kmalloc
+ 100:	b4000640 	cbz	x0, 1c8 <devfreq_cdev_probe+0x1c4>
+ 104:	aa0003f8 	mov	x24, x0
+ 108:	92800008 	mov	x8, #0xffffffffffffffff    	// #-1
+ 10c:	f90003e8 	str	x8, [sp]
+ 110:	34000336 	cbz	w22, 174 <devfreq_cdev_probe+0x170>
+ 114:	d29ef9fa 	mov	x26, #0xf7cf                	// #63439
+ 118:	aa1f03f9 	mov	x25, xzr
+ 11c:	f2bc6a7a 	movk	x26, #0xe353, lsl #16
+ 120:	f2d374ba 	movk	x26, #0x9ba5, lsl #32
+ 124:	f2e4189a 	movk	x26, #0x20c4, lsl #48
+ 128:	910003e1 	mov	x1, sp
+ 12c:	aa1503e0 	mov	x0, x21
+ 130:	94000000 	bl	0 <dev_pm_opp_find_freq_floor>
+			130: R_AARCH64_CALL26	dev_pm_opp_find_freq_floor
+ 134:	b13ffc1f 	cmn	x0, #0xfff
+ 138:	54000642 	b.cs	200 <devfreq_cdev_probe+0x1fc>  // b.hs, b.nlast
+ 13c:	94000000 	bl	0 <dev_pm_opp_put>
+			13c: R_AARCH64_CALL26	dev_pm_opp_put
+ 140:	eb1902ff 	cmp	x23, x25
+ 144:	540008a9 	b.ls	258 <devfreq_cdev_probe+0x254>  // b.plast
+ 148:	f94003e8 	ldr	x8, [sp]
+ 14c:	910f9d09 	add	x9, x8, #0x3e7
+ 150:	d1000508 	sub	x8, x8, #0x1
+ 154:	d343fd29 	lsr	x9, x9, #3
+ 158:	f90003e8 	str	x8, [sp]
+ 15c:	9bda7d29 	umulh	x9, x9, x26
+ 160:	d344fd29 	lsr	x9, x9, #4
+ 164:	f8396b09 	str	x9, [x24, x25]
+ 168:	91002339 	add	x25, x25, #0x8
+ 16c:	eb1902ff 	cmp	x23, x25
+ 170:	54fffdc1 	b.ne	128 <devfreq_cdev_probe+0x124>  // b.any
+ 174:	510006c8 	sub	w8, w22, #0x1
+ 178:	9100c261 	add	x1, x19, #0x30
+ 17c:	aa1503e0 	mov	x0, x21
+ 180:	52800082 	mov	w2, #0x4                   	// #4
+ 184:	12b00003 	mov	w3, #0x7fffffff            	// #2147483647
+ 188:	b9002668 	str	w8, [x19, #36]
+ 18c:	f9000e78 	str	x24, [x19, #24]
+ 190:	94000000 	bl	0 <dev_pm_qos_add_request>
+			190: R_AARCH64_CALL26	dev_pm_qos_add_request
+ 194:	37f80220 	tbnz	w0, #31, 1d8 <devfreq_cdev_probe+0x1d4>
+ 198:	90000000 	adrp	x0, 0 <devfreq_cdev_probe-0x4>
+			198: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1a
+ 19c:	91000000 	add	x0, x0, #0x0
+			19c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1a
+ 1a0:	90000002 	adrp	x2, 0 <devfreq_cdev_probe-0x4>
+			1a0: R_AARCH64_ADR_PREL_PG_HI21	.data+0xf0
+ 1a4:	91000042 	add	x2, x2, #0x0
+			1a4: R_AARCH64_ADD_ABS_LO12_NC	.data+0xf0
+ 1a8:	aa1303e1 	mov	x1, x19
+ 1ac:	94000000 	bl	0 <thermal_cooling_device_register>
+			1ac: R_AARCH64_CALL26	thermal_cooling_device_register
+ 1b0:	b13ffc1f 	cmn	x0, #0xfff
+ 1b4:	f9004260 	str	x0, [x19, #128]
+ 1b8:	540003e2 	b.cs	234 <devfreq_cdev_probe+0x230>  // b.hs, b.nlast
+ 1bc:	2a1f03e0 	mov	w0, wzr
+ 1c0:	f9005693 	str	x19, [x20, #168]
+ 1c4:	1400000f 	b	200 <devfreq_cdev_probe+0x1fc>
+ 1c8:	12800160 	mov	w0, #0xfffffff4            	// #-12
+ 1cc:	1400000d 	b	200 <devfreq_cdev_probe+0x1fc>
+ 1d0:	12804080 	mov	w0, #0xfffffdfb            	// #-517
+ 1d4:	1400000b 	b	200 <devfreq_cdev_probe+0x1fc>
+ 1d8:	aa0003f4 	mov	x20, x0
+ 1dc:	9100c260 	add	x0, x19, #0x30
+ 1e0:	94000000 	bl	0 <dev_pm_qos_remove_request>
+			1e0: R_AARCH64_CALL26	dev_pm_qos_remove_request
+ 1e4:	aa1403e0 	mov	x0, x20
+ 1e8:	14000006 	b	200 <devfreq_cdev_probe+0x1fc>
+ 1ec:	90000001 	adrp	x1, 0 <devfreq_cdev_probe-0x4>
+			1ec: R_AARCH64_ADR_PREL_PG_HI21	.rodata
+ 1f0:	91000021 	add	x1, x1, #0x0
+			1f0: R_AARCH64_ADD_ABS_LO12_NC	.rodata
+ 1f4:	aa1803e0 	mov	x0, x24
+ 1f8:	94000000 	bl	0 <_dev_err>
+			1f8: R_AARCH64_CALL26	_dev_err
+ 1fc:	12800240 	mov	w0, #0xffffffed            	// #-19
+ 200:	d5384108 	mrs	x8, sp_el0
+ 204:	f9438908 	ldr	x8, [x8, #1808]
+ 208:	f85f83a9 	ldur	x9, [x29, #-8]
+ 20c:	eb09011f 	cmp	x8, x9
+ 210:	54000261 	b.ne	25c <devfreq_cdev_probe+0x258>  // b.any
+ 214:	a94a4ff4 	ldp	x20, x19, [sp, #160]
+ 218:	a94957f6 	ldp	x22, x21, [sp, #144]
+ 21c:	a9485ff8 	ldp	x24, x23, [sp, #128]
+ 220:	a94767fa 	ldp	x26, x25, [sp, #112]
+ 224:	a9467bfd 	ldp	x29, x30, [sp, #96]
+ 228:	9102c3ff 	add	sp, sp, #0xb0
+ 22c:	d50323bf 	autiasp
+ 230:	d65f03c0 	ret
+ 234:	f9400668 	ldr	x8, [x19, #8]
+ 238:	aa0003f4 	mov	x20, x0
+ 23c:	90000001 	adrp	x1, 0 <devfreq_cdev_probe-0x4>
+			23c: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x3d
+ 240:	91000021 	add	x1, x1, #0x0
+			240: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x3d
+ 244:	2a1403e2 	mov	w2, w20
+ 248:	aa0803e0 	mov	x0, x8
+ 24c:	94000000 	bl	0 <_dev_err>
+			24c: R_AARCH64_CALL26	_dev_err
+ 250:	f900427f 	str	xzr, [x19, #128]
+ 254:	17ffffe2 	b	1dc <devfreq_cdev_probe+0x1d8>
+ 258:	d4200020 	brk	#0x1
+ 25c:	94000000 	bl	0 <__stack_chk_fail>
+			25c: R_AARCH64_CALL26	__stack_chk_fail
+
+Disassembly of section .init.text:
+
+Disassembly of section .exit.text:
