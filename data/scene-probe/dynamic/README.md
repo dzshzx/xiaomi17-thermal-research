@@ -24,7 +24,7 @@
 3. **`p0min` 的松紧与负载无关**：静置与满载都在 `883200 ↔ 384000` 之间跳。
 4. **模块全程未参与**：两个 CPU 冷却设备 `cur_state` 恒为 0，`cpu_limits` 为空。
 
-## 未解（如实记录）
+## 本组未解项
 
 收紧 `p6max` 的 `2668800` / `2438400` **不在 Scene 任何配置文件里**
 （已对 `profile.json`/`_Games.json`/`_Apps.json`/`features/*.conf` 逐一 grep）。

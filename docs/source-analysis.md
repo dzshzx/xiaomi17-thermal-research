@@ -29,8 +29,7 @@ Android Common Kernel的SCMI CPUFreq源码与本机符号已对照；精确构�
 | **`mi_thermal_interface`（`thermal_message/cpu_limits` 提供者）** | | 全树检索 `cpu_limits` / `thermal_message` 无命中；`drivers/xiaomi/` 下 128 个文件也无 thermal 相关 |
 | cpufreq 核心（`drivers/cpufreq/cpufreq.c`） | | OSS 树只有 `qcom-cpufreq-hw.c` / `qcom-cpufreq-thermal.c` / `qcom-cpufreq-hw-debug.c` |
 
-**结论**：小米 17 **确实开源**（内核 + 设备树），但**充电驱动与小米热接口均为专有二进制**。这解释了为什么 mca 侧只能靠反汇编：
-不是方法选择，而是没有源码。可反证范围 = 设备树 + 内核通用框架；不可反证 = 驱动实现细节。
+**证据范围**：已核对的小米开源仓库包含内核与设备树；其中mca驱动路径指向缺失的vendor目录，小米热接口实现也未在所查树中取得。设备树数值和通用框架以源码核对，MCA及小米热接口的实现细节以本机二进制反汇编补证。
 
 ## 2. 降温机制：谁能限制 `scaling_max_freq`（源码枚举）
 

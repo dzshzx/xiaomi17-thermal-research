@@ -19,6 +19,7 @@
 | [community-research.md](community-research.md) | 社区原始项目对照 | 充电自定义门控目标、温控表/Perf/帧感知调度及跨机型边界 |
 | [strategy-engineering.md](strategy-engineering.md) | 离线工程原型 | BAA有限许可边界、本机编解码、GPU/Perf最小配置候选与回归 |
 | [charge-permission-lease.md](charge-permission-lease.md) | 隔离合同与接口缺口 | 期限/传感器/代际/停机确认模型、真实指令回放与内核兼容性；未实现适配器 |
+| [charge-shadow-lifetime.md](charge-shadow-lifetime.md) | 生命周期接入审查 | 持久别名/status读者、工作项/停止上下文、协作回收模型和版本边界 |
 | [release-flow.md](release-flow.md) | 当前流程 | 先验收和用户确认，再发布；本地脚本与CI的真实边界 |
 | [repo-checks.md](repo-checks.md) | 检查说明 | 9项守卫、离线回归与真机测试范围 |
 | [lmh-mechanism.md](lmh-mechanism.md) | 研究进行中 | PLM两路汇总、DVFS窗口及LEVEL_GET已分析；LLM硬件控制律待解 |
@@ -54,4 +55,4 @@
 
 ## 知识与清场
 
-本次文档盘点、运行文件哈希、Git/Release状态及复核记录在`data/knowledge-closeout/20261005/`。项目目录中的历史样本和固件原始副本承担复现用途，清理应逐项审查并经用户确认。
+当前知识凭证见[2026-10-06收尾索引](../data/knowledge-closeout/20261006/README.md)，包括Git/正式Release/部署核验、事实矩阵、规则检查、回归和只读清理预览。2026-10-05收尾作为历史保留。生命周期工程、表述审查和知识同步按用户授权归档；汇报后获准删除8个辅助脚本，结果见cleanup-result.json。原始研究输入、运行监控和复核凭证继续保留。

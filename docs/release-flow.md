@@ -2,7 +2,7 @@
 
 ## 当前结论速览
 
-2026-10-06 v2.0.8发布CI成功，资产下载校验一致，记录见data/releases/v2.0.8/；手机运行的是此前刷入的修复候选。当前部署与验收身份见[safety-audit.md](safety-audit.md)。
+2026-10-06：正式v2.0.8仍为GitHub latest，非draft/prerelease，发布CI成功；重新下载资产与本地ZIP及安装运行文件核对一致，当前核验见data/knowledge-closeout/20261006/。原发布阶段记录保留在data/releases/v2.0.8/；部署与验收身份见[safety-audit.md](safety-audit.md)。
 
 ## 发布门槛
 
@@ -28,7 +28,7 @@ python3 scripts/build_module_zip.py
 
 ## 版本与CI路径
 
-- version/versionCode以module/v2/module.prop为源；versionCode必须单调递增。已发布记录v2.0.0..v2.0.7对应2000..2007，不以曾出现的“修订号乘10”推算。
+- version/versionCode以module/v2/module.prop为源；versionCode必须单调递增。已发布记录v2.0.0..v2.0.8对应2000..2008，不以曾出现的“修订号乘10”推算。
 - 标签统一为vX.Y.Z，资产名为xiaomi17_charge_thermal_vX.Y.Z.zip及.sha256。
 - `.github/workflows/release.yml`与`ci/release.yml`内容保持一致。
 - 推送v*标签或人工workflow_dispatch可启动CI。CI按输入/实际标签/module.prop解析版本，并校验CHANGELOG。

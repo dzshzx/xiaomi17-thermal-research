@@ -2,7 +2,7 @@
 
 ## 当前结论速览
 
-2026-10-05：当前候选已刷入；源码、ZIP与运行文件内容一致。交付身份和每项验收状态统一见[safety-audit.md](safety-audit.md)，以下是当前实现合同。
+2026-10-06：现役正式v2.0.8/2008的12个源码文件及11个安装运行文件已与重新下载的正式ZIP核对一致。交付身份和每项验收状态统一见[safety-audit.md](safety-audit.md)，以下是当前实现合同。
 
 | 项 | 当前行为 |
 |---|---|
@@ -402,7 +402,7 @@ KernelSU 管理器 → 模块 → **从存储安装** → 选择该 zip → 重�
 `customize.sh` 在安装阶段执行：创建 `/data/adb/xiaomi_charge_thermal`；
 **若已有 config.conf 则保留不动**，仅在缺失时写入 `config.default.conf`。因此重复刷入不会丢配置。
 
-### 当前设备状态（重要）
+### 2026-10-05早期原地升级快照
 本机是**原地升级**而来，不是通过刷 zip：v1.0 已装在
 `/data/adb/modules/xiaomi17_charge_thermal`，2026-10-05 11:35 直接替换文件并热切换守护。
 KernelSU 已正确识别（`ksud module list` 中 `id=xiaomi17_charge_thermal` / `versionCode=2000`）。

@@ -1,6 +1,6 @@
-# 场景切换链路：完整验证与一处重要更正（2026-10-05）
+# 场景切换链路：源码与运行时验证（2026-10-05）
 
-本文修正此前一个**错误结论**，并给出经运行时验证的完整链路。
+本文记录PowerKeeper经`sconfig`驱动mi_thermald场景切换的链路与运行证据。
 
 ## 当前结论速览
 
@@ -20,22 +20,16 @@
 99 = 要求空闲、97 = 未知/不适用；两者都命中时取 **id 较大**者。
 
 
-## 0. 更正：自动场景切换**并未中断**
+## 0. 控制通道与运行时证据
 
-此前（`daily-thermal.md` 与 `cloud-control.md`）记有：
+自动场景切换的运行证据（见 §2、§3）：
 
-> "内核节点 `foreground_app_name` 在本机不存在 → PowerKeeper 写入失败 → **按应用切场景整条链是断的**"
+1. PowerKeeper的`ThermalService`正在运行，13个监听器全部注册；
+2. `SwitchProcessor.writeThermalId()`通过`sconfig`写入场景id；
+3. 设备观测到`sconfig`从7变为0，与`dumpsys`报告的场景号一致。
 
-**该结论错误。** 依据是三条实测证据（见 §2、§3）：
-
-1. PowerKeeper 的 `ThermalService` **正在运行**，13 个监听器全部注册，场景引擎持续工作；
-2. 它是通过 **`sconfig`** 切场景的，**不是** `foreground_app_name`；
-3. 设备实测 `sconfig` 随场景变化（观测到 7 → 0），与 `dumpsys` 报告的场景号一致。
-
-**错误的根源**：把 `foreground_app_name` 当成了切换通道。反编译后确认那是
-`ThermalLogManager`（混淆类 `Lu/r;`）用于**写日志**的节点（失败日志原文：
-`powerSingle changed, write to thermal log fg app file failed!`），与场景切换无关。
-而 `SwitchProcessor.writeThermalId()` 写的是 `sconfig`——那个节点是存在的。
+`ThermalLogManager`（混淆类`Lu/r;`）使用`foreground_app_name`记录日志，失败日志为
+`powerSingle changed, write to thermal log fg app file failed!`。日志通道与`sconfig`控制通道分别处理；场景切换的证据来自后者。
 
 ## 1. 完整链路（已验证）
 
@@ -132,10 +126,10 @@ Element list :
 
 ## 4. 对"日常降频"结论的影响
 
-此前结论（SS 表是唯一实际限频者）**不受本次更正影响，反而被加强**：
+运行证据将场景输入与SS表输出连接起来：
 
 - 场景**会**随前台应用自动切换，CPU 天花板随之变化；
-- 因此"设备认为你在干什么"是一个**真实且动态**的因素，而非此前以为的固定 normal；
+- 前台应用和监听器状态共同影响场景选择，场景切换是动态过程；
 - 但 `sconfig` 只是 mi_thermald 的**输入**，最终限频仍由该场景的 SS 表执行；
 - QoS/Predict 链路在本机仍闲置（`vendor.thermal.predict_temp` 为空，见 `mithermald-analysis.md`）。
 

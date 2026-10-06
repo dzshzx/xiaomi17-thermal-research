@@ -1,0 +1,32 @@
+2026-10-06T17:23:20+08:00
+
+---DEPLOYED IDENTITY---
+8b09a34cb52f56024fc5da610d9bac7306080fc9554815d94dd43391bb5a519c  /data/adb/modules/xiaomi17_charge_thermal/run.sh
+4d435b215ee3ef6122f832a045f53ad26c2bcab45bc74edc392a7b79b1fefc01  /data/adb/xiaomi_charge_thermal/config.conf
+
+---STATE---
+ts=2026-10-06 17:23:18
+mode=ARMED
+ch_mode=bypass
+usb=0
+trip=
+
+---MONITOR PIDS---
+22808 sh -c sh /data/local/tmp/eta/module_observe.sh /data/local/tmp/thermal_work/module-observation-$(date +%Y%m%d-%H%M%S)
+30114 sh /data/local/tmp/eta/perf_requests_observe.sh /data/local/tmp/thermal_work/module-observation-20261006-020651
+7658 sh /data/local/tmp/eta/charge_ring_observe.sh /data/local/tmp/thermal_work/module-observation-20261006-020651
+18792 sh /data/local/tmp/eta/perflock_records_observe.sh /data/local/tmp/thermal_work/control-paths-20261006
+
+---NEW SAMPLES---
+total 139112
+-rw-r--r--    1 root     root        938827 Oct  6 17:23 charge-ring-000014.log
+-rw-r--r--    1 root     root        899844 Oct  6 17:23 perf-requests-000014.csv
+-rw-r--r--    1 root     root        752296 Oct  6 17:23 details-000013.log
+-rw-r--r--    1 root     root        165339 Oct  6 17:23 samples-000013.csv
+-rw-r--r--    1 root     root        153240 Oct  6 17:23 temperatures-000013.tsv
+-rw-r--r--    1 root     root           130 Oct  6 17:22 heartbeat.txt
+-rw-r--r--    1 root     root        439438 Oct  6 17:23 /data/local/tmp/thermal_work/control-paths-20261006/perflock-history-000002.log
+-rw-r--r--    1 root     root        747688 Oct  6 16:43 /data/local/tmp/thermal_work/control-paths-20261006/perflock-history-000001.log
+
+---TRACE---
+0

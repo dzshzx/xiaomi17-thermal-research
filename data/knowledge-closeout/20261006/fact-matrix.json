@@ -1,0 +1,115 @@
+{
+  "checked_date": "2026-10-06",
+  "baseline_commit": "5f8efd7b0cdfee4c49a7fdeb2a786671a1fa614a",
+  "rows": [
+    {
+      "topic": "正式包与安装身份",
+      "authority": "deployment.json; module/v2/; docs/safety-audit.md",
+      "code": "verified-current",
+      "runtime": "verified-current",
+      "docs": "changed-and-verified",
+      "action": "再次下载正式资产，12源码和11运行文件逐字节比较；customize.sh按安装阶段单列"
+    },
+    {
+      "topic": "Git与本地生命周期工程",
+      "authority": "git-release.json; git status; docs/charge-shadow-lifetime.md",
+      "code": "verified-current",
+      "runtime": "not-applicable",
+      "docs": "changed-and-verified",
+      "action": "收尾起点main/HEAD为5f8efd7；后续工程与文档按本次授权归档，最终身份以包含本凭证的Git提交及推送读回为准。"
+    },
+    {
+      "topic": "正式Release及已发布CI",
+      "authority": "git-release.json; release-download/*",
+      "code": "verified-current",
+      "runtime": "verified-current",
+      "docs": "changed-and-verified",
+      "action": "v2.0.8 latest非draft/prerelease，已发布CI成功；未启动新CI或更新Release"
+    },
+    {
+      "topic": "GPU零档与withdraw语义",
+      "authority": "module/v2/run.sh:GPU branch; docs/module-v2.md",
+      "code": "verified-current",
+      "runtime": "verified-current",
+      "docs": "changed-and-verified",
+      "action": "README明确零值写state0，GPU_WITHDRAW控制交还；读回状态与已有零档真机验收分开"
+    },
+    {
+      "topic": "默认/现场配置注释",
+      "authority": "module/v2/config.default.conf; deployment.json config_values; run.sh branches",
+      "code": "pending",
+      "runtime": "verified-current",
+      "docs": "changed-and-verified",
+      "action": "CPU注释Hz/kHz与保险丝来源漂移列工程开放项；正确语义从实际分支裁决，源码/现场配置保持原字节"
+    },
+    {
+      "topic": "有限许可与持久引用生命周期",
+      "authority": "docs/charge-permission-lease.md; docs/charge-shadow-lifetime.md; scripts/charge_*; data/charge-*",
+      "code": "verified-current",
+      "runtime": "pending",
+      "docs": "changed-and-verified",
+      "action": "隔离规范及真实指令回放已形成；实际timer、锁/RCU、原厂读写者登记和CP读回未实现，部署验收保持开放"
+    },
+    {
+      "topic": "持续监控与已完成采集",
+      "authority": "runtime-final.txt; daemon_list result; active monitor outputs",
+      "code": "verified-current",
+      "runtime": "verified-current",
+      "docs": "changed-and-verified",
+      "action": "旧一小时采集已完成；四持续任务与新样本核验，不重复启动或停止"
+    },
+    {
+      "topic": "真实WebUI端到端验收",
+      "authority": "docs/safety-audit.md; data/releases/v2.0.8/webui-save.json",
+      "code": "verified-current",
+      "runtime": "pending",
+      "docs": "verified-current",
+      "action": "保留既有数字/原值保存验收；完整编辑和异常输入仍待，新收尾没有重放GUI"
+    },
+    {
+      "topic": "项目规则与门禁",
+      "authority": "AGENTS.md; scripts/check.sh; docs/repo-checks.md",
+      "code": "verified-current",
+      "runtime": "not-applicable",
+      "docs": "changed-and-verified",
+      "rules": "changed-and-verified",
+      "action": "唯一项目AGENTS无上级同名规则；保持47行，补监控复用与保留边界；CI模板同源，规则路径及门禁验证"
+    },
+    {
+      "topic": "Eta持久记忆",
+      "authority": "memory_get/memory_write published control plane; docs indexes",
+      "code": "not-applicable",
+      "runtime": "not-applicable",
+      "docs": "verified-current",
+      "memory": "changed-and-verified",
+      "action": "用授权工具将策略/许可/生命周期机制缩为权威专题索引，纠正提交和工作区状态；写后revision核对，未编辑宿主私有文件"
+    },
+    {
+      "topic": "工作区及清理",
+      "authority": "cleanup-preview.json; git worktree/branch/status; inventory-start.json",
+      "code": "verified-current",
+      "runtime": "verified-current",
+      "docs": "changed-and-verified",
+      "workspace": "changed-and-verified",
+      "action": "完整汇报后用户授权清场和提交推送；8个已列辅助脚本删除核验，100个固定输入哈希保持；生命周期代码与原始证据继续保留并归档。"
+    },
+    {
+      "topic": "范围外表面",
+      "authority": "本次用户请求和平台工具范围",
+      "code": "out-of-scope",
+      "runtime": "out-of-scope",
+      "docs": "out-of-scope",
+      "action": "未审计其它项目、数据库隐私语义、完整历史二进制行为或重跑真实高温/WebUI完整测试；不更改全局Skills/平台配置"
+    }
+  ],
+  "faces": {
+    "code": "verified-current",
+    "runtime": "verified-current",
+    "docs": "changed-and-verified",
+    "rules": "changed-and-verified",
+    "memory": "changed-and-verified",
+    "workspace": "changed-and-verified"
+  },
+  "face_limits": "Code/runtime status refers to existing shipped module identity and low-risk offline contracts; open acceptance and future adapter remain pending per topic.",
+  "snapshot_scope": "Facts established at knowledge-closeout phase, supplemented by post-report approval/cleanup below."
+}

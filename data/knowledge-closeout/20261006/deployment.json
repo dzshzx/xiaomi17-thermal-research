@@ -1,0 +1,183 @@
+{
+  "checked_at": "2026-10-06T09:42:59.494628+00:00",
+  "zip": "xiaomi17_charge_thermal_v2.0.8.zip",
+  "download_sha256": "bdeb31a8eead4749cf45636480accd17ab0ea35c6ff5d8f68a9119b5e0fd7cac",
+  "local_sha256": "bdeb31a8eead4749cf45636480accd17ab0ea35c6ff5d8f68a9119b5e0fd7cac",
+  "bytes": 32199,
+  "download_matches_local": true,
+  "files": [
+    {
+      "path": "module.prop",
+      "zip_sha256": "e010c3d341e167cc36c416a31a080ac43316e0455a4e28d94972679b6fc275b3",
+      "installed_sha256": "e010c3d341e167cc36c416a31a080ac43316e0455a4e28d94972679b6fc275b3",
+      "source_sha256": "e010c3d341e167cc36c416a31a080ac43316e0455a4e28d94972679b6fc275b3",
+      "source_matches_zip": true,
+      "installed_matches_zip": true,
+      "install_only": false
+    },
+    {
+      "path": "service.sh",
+      "zip_sha256": "09668c05c71a4cd1e739dd9a24c203c4dc485914ceb916ce6a9fec84b298a3d4",
+      "installed_sha256": "09668c05c71a4cd1e739dd9a24c203c4dc485914ceb916ce6a9fec84b298a3d4",
+      "source_sha256": "09668c05c71a4cd1e739dd9a24c203c4dc485914ceb916ce6a9fec84b298a3d4",
+      "source_matches_zip": true,
+      "installed_matches_zip": true,
+      "install_only": false
+    },
+    {
+      "path": "action.sh",
+      "zip_sha256": "7b4be48b2109f6426e127c5eea92c4febe5ab94450106ea54bf769bc8dedbc01",
+      "installed_sha256": "7b4be48b2109f6426e127c5eea92c4febe5ab94450106ea54bf769bc8dedbc01",
+      "source_sha256": "7b4be48b2109f6426e127c5eea92c4febe5ab94450106ea54bf769bc8dedbc01",
+      "source_matches_zip": true,
+      "installed_matches_zip": true,
+      "install_only": false
+    },
+    {
+      "path": "uninstall.sh",
+      "zip_sha256": "13c5dbae72674b73157b1c40fba269154e7afba70ea46586491bc2a25f5cca05",
+      "installed_sha256": "13c5dbae72674b73157b1c40fba269154e7afba70ea46586491bc2a25f5cca05",
+      "source_sha256": "13c5dbae72674b73157b1c40fba269154e7afba70ea46586491bc2a25f5cca05",
+      "source_matches_zip": true,
+      "installed_matches_zip": true,
+      "install_only": false
+    },
+    {
+      "path": "run.sh",
+      "zip_sha256": "8b09a34cb52f56024fc5da610d9bac7306080fc9554815d94dd43391bb5a519c",
+      "installed_sha256": "8b09a34cb52f56024fc5da610d9bac7306080fc9554815d94dd43391bb5a519c",
+      "source_sha256": "8b09a34cb52f56024fc5da610d9bac7306080fc9554815d94dd43391bb5a519c",
+      "source_matches_zip": true,
+      "installed_matches_zip": true,
+      "install_only": false
+    },
+    {
+      "path": "ctl.sh",
+      "zip_sha256": "34c6e4bb18da53046fe8db93e7205312d2bb857808a16e5971c05fad7d058912",
+      "installed_sha256": "34c6e4bb18da53046fe8db93e7205312d2bb857808a16e5971c05fad7d058912",
+      "source_sha256": "34c6e4bb18da53046fe8db93e7205312d2bb857808a16e5971c05fad7d058912",
+      "source_matches_zip": true,
+      "installed_matches_zip": true,
+      "install_only": false
+    },
+    {
+      "path": "clean.sh",
+      "zip_sha256": "ee673c8e1a28ac8e51d9a7764ff7e5d52d0845345bb91ca0daf91a97ae83e96f",
+      "installed_sha256": "ee673c8e1a28ac8e51d9a7764ff7e5d52d0845345bb91ca0daf91a97ae83e96f",
+      "source_sha256": "ee673c8e1a28ac8e51d9a7764ff7e5d52d0845345bb91ca0daf91a97ae83e96f",
+      "source_matches_zip": true,
+      "installed_matches_zip": true,
+      "install_only": false
+    },
+    {
+      "path": "customize.sh",
+      "zip_sha256": "0e3d40a3f625de8434f78c2d477be3572189262f8d8b20c15bc6165ddc6bb813",
+      "installed_sha256": null,
+      "source_sha256": "0e3d40a3f625de8434f78c2d477be3572189262f8d8b20c15bc6165ddc6bb813",
+      "source_matches_zip": true,
+      "installed_matches_zip": false,
+      "install_only": true
+    },
+    {
+      "path": "config.default.conf",
+      "zip_sha256": "730401a555dbf7f01cd20ecd09cafbb7da86245680958c6ad22fa158d254d605",
+      "installed_sha256": "730401a555dbf7f01cd20ecd09cafbb7da86245680958c6ad22fa158d254d605",
+      "source_sha256": "730401a555dbf7f01cd20ecd09cafbb7da86245680958c6ad22fa158d254d605",
+      "source_matches_zip": true,
+      "installed_matches_zip": true,
+      "install_only": false
+    },
+    {
+      "path": "freq_table.conf",
+      "zip_sha256": "8bb357816b43ece26f767f56f4fa9ee203e75cd2de5ff2a4222a6657e2a85e58",
+      "installed_sha256": "8bb357816b43ece26f767f56f4fa9ee203e75cd2de5ff2a4222a6657e2a85e58",
+      "source_sha256": "8bb357816b43ece26f767f56f4fa9ee203e75cd2de5ff2a4222a6657e2a85e58",
+      "source_matches_zip": true,
+      "installed_matches_zip": true,
+      "install_only": false
+    },
+    {
+      "path": "gpu_freq_table.conf",
+      "zip_sha256": "5cc07f6cfd5729a182920a76ffc7bdf0bee609f589a251cf8ece77db6a757e0f",
+      "installed_sha256": "5cc07f6cfd5729a182920a76ffc7bdf0bee609f589a251cf8ece77db6a757e0f",
+      "source_sha256": "5cc07f6cfd5729a182920a76ffc7bdf0bee609f589a251cf8ece77db6a757e0f",
+      "source_matches_zip": true,
+      "installed_matches_zip": true,
+      "install_only": false
+    },
+    {
+      "path": "webroot/index.html",
+      "zip_sha256": "a91d2b8e4060a262fa5f0f9ed25d92815496c94fdfba89ad17b2751f28a3e571",
+      "installed_sha256": "a91d2b8e4060a262fa5f0f9ed25d92815496c94fdfba89ad17b2751f28a3e571",
+      "source_sha256": "a91d2b8e4060a262fa5f0f9ed25d92815496c94fdfba89ad17b2751f28a3e571",
+      "source_matches_zip": true,
+      "installed_matches_zip": true,
+      "install_only": false
+    }
+  ],
+  "runtime_all_match": true,
+  "source_all_match": true,
+  "installed_customize_missing": true,
+  "unexpected_installed_files": [],
+  "config_sha256": "4d435b215ee3ef6122f832a045f53ad26c2bcab45bc74edc392a7b79b1fefc01",
+  "config_values": {
+    "ENABLE": "1",
+    "RUNTIME_ENABLE": "1",
+    "RUNTIME_TRIGGER": "51000",
+    "RUNTIME_CURVE": "200:3628800/4608000 540:3513600/4396800 570:3398400/4396800",
+    "RUNTIME_WITHDRAW": "600",
+    "BOOST_ENABLE": "1",
+    "CHARGE_ENABLE": "1",
+    "CHARGE_CLAMP": "1",
+    "CHARGE_CURVE": "500:18400 550:0",
+    "FUSE_TEMP": "550",
+    "TDIE_FUSE": "1100",
+    "TDIE_REARM": "750",
+    "REARM_ENABLE": "1",
+    "REARM_TEMP": "430",
+    "REARM_HOLD": "120",
+    "REASSERT": "1",
+    "GPU_CURVE": "200:1200000000 550:1100000000",
+    "GPU_ENABLE": "1",
+    "GPU_WITHDRAW": "580"
+  },
+  "state_values": {
+    "ts": "2026-10-06 17:42:58",
+    "mode": "ARMED",
+    "body": "384",
+    "dirs": "F:377 B:384 L:373 R:374 T:372",
+    "sensors": "pa1:41964 ct:42288 pa2:41602 qt:39882 wt:42303 bt:39200 cu:42483",
+    "rt_enable": "1",
+    "rt_active": "1",
+    "rt_desc": "p0:3628800 p6:4608000",
+    "trip_src": "",
+    "nolimit": "51000",
+    "cdev0": "0",
+    "cdev1": "0",
+    "gpu_enable": "1",
+    "gpu_active": "1",
+    "gpu_desc": "cap 1200000000(s0)",
+    "gpu_cdev": "0",
+    "gpu_max": "1200000000",
+    "p0_max": "3628800",
+    "p0_min": "787200",
+    "p6_max": "4608000",
+    "p6_min": "883200",
+    "ch_enable": "1",
+    "ch_mode": "bypass",
+    "batt": "387",
+    "tdie": "400",
+    "usb": "0",
+    "ch_effective": "jeita type=Min v=8136",
+    "boost_enable": "1",
+    "boost": "1",
+    "sconfig": "7",
+    "trip": ""
+  },
+  "known_config_comment_mismatches": [
+    "Runtime frequency comment labels Hz; values and parser use kHz.",
+    "Insurance comment says both sources withdraw runtime; current CP-die branch withdraws charging only."
+  ],
+  "config_not_modified": true,
+  "live_webui_retested": false
+}

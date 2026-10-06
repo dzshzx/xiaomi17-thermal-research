@@ -1,0 +1,45 @@
+{
+  "scope": "4 defects in temporary copies of the cooperative model; not real kernel faults.",
+  "cases": [
+    {
+      "name": "retire while alias retained",
+      "detected": true,
+      "exit_code": 1,
+      "failure_signals": [
+        "FAIL: test_all_release_orderings (__main__.Lifetimes.test_all_release_orderings)",
+        "FAIL: test_retained_alias_blocks_free (__main__.Lifetimes.test_retained_alias_blocks_free)",
+        "FAILED (failures=2)"
+      ]
+    },
+    {
+      "name": "retire while reader active",
+      "detected": true,
+      "exit_code": 1,
+      "failure_signals": [
+        "FAIL: test_all_release_orderings (__main__.Lifetimes.test_all_release_orderings)",
+        "FAIL: test_existing_status_reader_pins_retired_shadow (__main__.Lifetimes.test_existing_status_reader_pins_retired_shadow)",
+        "FAILED (failures=2)"
+      ]
+    },
+    {
+      "name": "allow VFC self cancellation",
+      "detected": true,
+      "exit_code": 1,
+      "failure_signals": [
+        "FAIL: test_vfc_self_cancel_rejected (__main__.Contexts.test_vfc_self_cancel_rejected)",
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "name": "allow unchecked stop readback",
+      "detected": true,
+      "exit_code": 1,
+      "failure_signals": [
+        "FAIL: test_ack_boolean_strict (__main__.Lifetimes.test_ack_boolean_strict)",
+        "FAIL: test_adapter_voltage_unconfirmed (__main__.Lifetimes.test_adapter_voltage_unconfirmed)",
+        "FAIL: test_cp_ack_failure_pins_shadow (__main__.Lifetimes.test_cp_ack_failure_pins_shadow)",
+        "FAILED (failures=3)"
+      ]
+    }
+  ]
+}

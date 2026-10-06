@@ -3,7 +3,7 @@
 ## 项目与权威入口
 
 Xiaomi 17（pudding）的温控研究与KernelSU模块。先读README，再按docs/README.md定位主题。
-当前模块行为/验收以docs/module-v2.md、docs/safety-audit.md为准；LMH研究以docs/lmh-mechanism.md为准。
+当前模块行为/验收以docs/module-v2.md、docs/safety-audit.md为准；LMH研究以docs/lmh-mechanism.md为准。Git/正式包/部署与工作区身份见data/knowledge-closeout/20261006/，操作前重新核对。
 带“当前结论速览”的研究文档先读速览，再按需要读证据章节；原始实验和历史推理保留，现役摘要就地更新。
 
 ## 环境与目录
@@ -14,13 +14,14 @@ Xiaomi 17（pudding）的温控研究与KernelSU模块。先读README，再按do
 - 长脚本先用文件工具写入已确认的共享路径，再在对应环境执行。
 - `module/v2/`是当前源码；`module/`顶层是v1.0历史；构建ZIP留在已忽略的`module/release/`。
 - scripts/README.md登记工具及其副作用；data/README.md登记证据主题。原始固件副本留设备工作区，仓库存摘要、哈希与复现工具。
+- 持续采集先查既有任务与新样本，避免重复启动；知识收尾保持监控运行，原始输入和未集成产物保留到汇报后明确确认。
 
 ## 执行与发布边界
 
 - 先做隔离验证，提供候选ZIP由用户刷入；以文件哈希区分候选和同版本号正式包。
 - 真实WebUI改动需用户在模块页面验收；显示通过不自动等于保存链路通过。
 - 用户确认后才升版本、commit/push、打tag、发Release；知识整理只同步文档/规则/获准记忆。
-- 工作区已有未提交模块和研究改动，按本次diff归属处理，保留复核现场；清场需完整汇报后的明确确认。
+- 每次任务开始核对Git状态，按diff归属保留已有改动与复核现场；清场需完整汇报后的明确确认。
 - 研究LMH使用只读证据或离线回放；硬件参数、负载、固件日志与trace观测分别说明和授权。
 - 项目文档、脚本、提交信息使用文字，不使用emoji。
 

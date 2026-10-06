@@ -1,0 +1,33 @@
+{
+  "baseline_commit": "5f8efd7b0cdfee4c49a7fdeb2a786671a1fa614a",
+  "inventory_files": 3344,
+  "text_files_scanned": 3300,
+  "prose_files_revised": 15,
+  "bounded_prose_edits": 43,
+  "unchanged_files": 3329,
+  "missing_files": [],
+  "new_repo_files": 0,
+  "starting_untracked_files_retained": 24,
+  "code_and_raw_evidence_hashes_unchanged": true,
+  "release_package_hash_unchanged": true,
+  "exact_phrase_scan_status": "PASS",
+  "semantic_review": "Manual review of project titles/openings, candidate contexts, scope and preservation; no isolated independent reviewer.",
+  "commit_subjects": 100,
+  "local_tags": 9,
+  "git_history_rewritten": false,
+  "committed_or_pushed": false,
+  "tests": {
+    "repo_guard_warnings": 0,
+    "shadow_lifetime": 37,
+    "permission_lease": 46,
+    "strategy": 43,
+    "safety": 19,
+    "webui_groups": 3
+  },
+  "limits": [
+    "44 binary/non-UTF8 inputs received path/string and integrity review; whole executable/data semantics are outside this editorial audit.",
+    "Historical evidence and required safety/methodology contrasts are retained.",
+    "Local working tree, locally available Git metadata and local release package reviewed; remote PR/Release descriptions not read."
+  ],
+  "scope_note": "Prior editorial audit; its start inventory predates this knowledge closeout."
+}

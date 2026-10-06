@@ -1,0 +1,72 @@
+{
+  "date": "2026-10-06",
+  "timezone": "Asia/Shanghai UTC+08:00",
+  "phase": "knowledge closed; authorized helper cleanup completed; included in archive commit",
+  "baseline_commit": "5f8efd7b0cdfee4c49a7fdeb2a786671a1fa614a",
+  "current_head": "5f8efd7b0cdfee4c49a7fdeb2a786671a1fa614a",
+  "states": {
+    "existing_module": "deployed identity verified",
+    "existing_release": "published/latest verified",
+    "new_lifecycle_engineering": "locally verified; included in authorized archive commit; not deployed",
+    "knowledge": "changed-and-verified",
+    "cleanup": "completed: eight authorized helper files deleted and absence verified"
+  },
+  "facts_faces": {
+    "code": "verified-current",
+    "runtime": "verified-current",
+    "docs": "changed-and-verified",
+    "rules": "changed-and-verified",
+    "memory": "changed-and-verified",
+    "workspace": "changed-and-verified"
+  },
+  "reconciled_knowledge_files": [
+    "AGENTS.md",
+    "MANIFEST.md",
+    "README.md",
+    "data/README.md",
+    "data/module-runtime/20261006/README.md",
+    "docs/README.md",
+    "docs/module-v2.md",
+    "docs/release-flow.md",
+    "docs/safety-audit.md",
+    "docs/strategy-engineering.md"
+  ],
+  "formal_version": "v2.0.8/2008",
+  "module_zip_sha256": "bdeb31a8eead4749cf45636480accd17ab0ea35c6ff5d8f68a9119b5e0fd7cac",
+  "source_files_matching_zip": 12,
+  "runtime_files_matching_zip": 11,
+  "config_sha256": "4d435b215ee3ef6122f832a045f53ad26c2bcab45bc74edc392a7b79b1fefc01",
+  "runtime_final_checked_at": "2026-10-06T17:53:18+08:00",
+  "runtime_state": "ARMED",
+  "usb_online": 0,
+  "tracing_on": 0,
+  "continuous_monitor_pids": [
+    22808,
+    30114,
+    7658,
+    18792
+  ],
+  "monitor_new_samples_verified": true,
+  "memory_control": "Eta memory tools; detailed research graduated to topic pointers, write revision read back.",
+  "memory_revision": "43b3dce592d12d19adfd449e7cb33719c7f0a0a11e0013068c4de8367b21cc34",
+  "cleanup_candidates": 8,
+  "cleanup_candidate_bytes": 104669,
+  "cleanup_deleted": 8,
+  "cleanup_authorized": true,
+  "pending": [
+    "Actual kernel adapter, registered readers/writers and CP stop/voltage acknowledgement",
+    "Complete live WebUI editing, real fuse/rearm, runtime votable loss and forced-current exit",
+    "Shipped/现场 config and runtime header comment alignment in next candidate"
+  ],
+  "out_of_scope": [
+    "Other projects and global platform configuration",
+    "Privacy/security content audit of archived databases and full binaries",
+    "New hardware/high-temperature experiments"
+  ],
+  "evidence": "See fact-matrix.json, governance.json, deployment.json, git-release.json, checks.json, scope-diff.json and cleanup-preview.json.",
+  "commit_push_authorized": true,
+  "release_or_deploy_actions": 0,
+  "git_identity_scope": "baseline_commit/current_head describe pre-archive snapshot; the commit containing this receipt is the archive identity, verified after push in device-side post-push-verification.json.",
+  "post_report_authorization": "cleanup-authorization.json",
+  "cleanup_verification": "cleanup-result.json; cleanup-execution.txt"
+}

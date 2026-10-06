@@ -82,7 +82,7 @@ GPU 序列本身就是迟滞的教科书示例：
 **注意语义差异**：SS 段（`algo_type=ss`）的 `target` 是**频率**；
 monitor 段的 `target` 是**冷却设备档位**（GPU 档位 5/6/8/11/13/15，max_state=17）。
 
-### 3.3 `reverse 1` 段不是机制不明
+### 3.3 `reverse 1`段的阈值与默认状态
 
 4 个段带 `reverse 1`：`MONITOR-BCL`、`MONITOR-BCL-AWARE`、
 `MONITOR-SPECIAL-CPU-LIMIT`、`MONITOR-DDR-MIN-FREQ`。

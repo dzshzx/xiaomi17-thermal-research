@@ -117,3 +117,15 @@
 `test_charge_lease_mutations.py`：临时副本植入五种故障，确保上述测试能失败；输出到新的JSON文件，不修改仓库实现。
 
 `replay_quickcharge_baa.py`新增可选分配失败注入；默认回放行为保持。全部副作用为新隔离文件/报告，详情见docs/charge-permission-lease.md。
+
+## 充电影子表生命周期（离线）
+
+`audit_charge_lifetime.py`：固定quickchg/smart ELF，逐指令核对字节、16固定锚点与5工作项映射，枚举直接调用和保守D偏移提示；不是完整CFG/别名/锁序证明。只读KO副本，输出到新目录。
+
+`replay_charge_retained_alias.py`：实际门控/status核心指令与合成内存，证明切根后仍保留子表别名、同index新表未重绑；不free真实内存。`--require-root-only-contract`预期退出1。只写新JSON。
+
+`charge_shadow_lifetime.py`：协作回收线性化模型，覆盖别名/读者/工作/BAA写者、stop/grace代际与上下文预条件；不实现真实锁/RCU/工作队列或CP读回。
+
+`test_charge_shadow_lifetime.py`：37项，含720次序、静态解析/重定位优先级/错误字节拒绝；不为内核并发验收。
+
+`test_charge_lifetime_mutations.py`：临时模型副本四种故障检查，要求测试级失败，源文件保持不变，输出新JSON。说明见docs/charge-shadow-lifetime.md。

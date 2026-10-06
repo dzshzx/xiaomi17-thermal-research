@@ -1,0 +1,3221 @@
+{
+  "scope": "Pinned full quickchg/smart ELF text verified against objdump bytes; explicit anchors and callback relocations. Linear D-offset hints discard state at branches. No complete alias/CFG/concurrency proof.",
+  "quickchg_sha256": "5a6ecc2235540296c1adf1f2356e075f4797ca2f960d1ca1714a703e12911a18",
+  "smart_sha256": "e3d1084fac9bb906b9463bf5769cde4b0aa23d8256232c48a2584eb734705f64",
+  "instruction_counts": {
+    "quickchg": 11361,
+    "smart": 3779
+  },
+  "work_items": [
+    {
+      "driver_offset": 40,
+      "callback": "mca_quick_charge_monitor_work",
+      "callback_section_address": "0x189c",
+      "function_pointer_offset": 64,
+      "store": {
+        "function": "mca_quick_charge_probe",
+        "address": "0x1270",
+        "op": "str",
+        "arg": "x8, [x19, #64]",
+        "machine_word": "f9002268"
+      }
+    },
+    {
+      "driver_offset": 144,
+      "callback": "mca_quick_charge_pps_ptf_work",
+      "callback_section_address": "0x2658",
+      "function_pointer_offset": 168,
+      "store": {
+        "function": "mca_quick_charge_probe",
+        "address": "0x12a4",
+        "op": "str",
+        "arg": "x8, [x19, #168]",
+        "machine_word": "f9005668"
+      }
+    },
+    {
+      "driver_offset": 248,
+      "callback": "mca_quick_charge_vfc_work",
+      "callback_section_address": "0x2770",
+      "function_pointer_offset": 272,
+      "store": {
+        "function": "mca_quick_charge_probe",
+        "address": "0x12d8",
+        "op": "str",
+        "arg": "x8, [x19, #272]",
+        "machine_word": "f9008a68"
+      }
+    },
+    {
+      "driver_offset": 352,
+      "callback": "mca_quick_charge_delay_enable_pmic_work",
+      "callback_section_address": "0x2bb0",
+      "function_pointer_offset": 376,
+      "store": {
+        "function": "mca_quick_charge_probe",
+        "address": "0x130c",
+        "op": "str",
+        "arg": "x8, [x19, #376]",
+        "machine_word": "f900be68"
+      }
+    },
+    {
+      "driver_offset": 456,
+      "callback": "mca_quick_charge_ovp_monitor_work",
+      "callback_section_address": "0x2c2c",
+      "function_pointer_offset": 480,
+      "store": {
+        "function": "mca_quick_charge_probe",
+        "address": "0x1340",
+        "op": "str",
+        "arg": "x8, [x19, #480]",
+        "machine_word": "f900f268"
+      }
+    }
+  ],
+  "stop_cancelled_work_driver_offset": 248,
+  "monitor_work_driver_offset": 40,
+  "stop_self_cancel_for_existing_monitor": false,
+  "gate_retained_alias_driver_offset": 3064,
+  "parallel_retained_alias_driver_offsets": [
+    3080,
+    3088
+  ],
+  "root_pointer_swap_alone_is_lifetime_solution": false,
+  "direct_calls_into_selected_functions": [
+    {
+      "source": "mca_quick_charge_monitor_work",
+      "address": "0x1eec",
+      "target": "mca_quick_charge_stop_charging",
+      "x0_driver_offset": null,
+      "x2_driver_offset": null
+    },
+    {
+      "source": "mca_quick_charge_monitor_work",
+      "address": "0x2158",
+      "target": "mca_quick_charge_can_tbat_do_charge",
+      "x0_driver_offset": null,
+      "x2_driver_offset": null
+    },
+    {
+      "source": "mca_quick_charge_monitor_work",
+      "address": "0x218c",
+      "target": "mca_quick_get_parallel_volt_para",
+      "x0_driver_offset": null,
+      "x2_driver_offset": null
+    },
+    {
+      "source": "mca_quick_charge_monitor_work",
+      "address": "0x219c",
+      "target": "mca_quick_get_parallel_volt_para",
+      "x0_driver_offset": null,
+      "x2_driver_offset": null
+    },
+    {
+      "source": "mca_quick_charge_monitor_work",
+      "address": "0x22dc",
+      "target": "mca_quick_charge_select_stage",
+      "x0_driver_offset": null,
+      "x2_driver_offset": null
+    },
+    {
+      "source": "mca_quick_charge_monitor_work",
+      "address": "0x2570",
+      "target": "mca_qc_quick_charge_regulation",
+      "x0_driver_offset": null,
+      "x2_driver_offset": null
+    },
+    {
+      "source": "mca_quick_charge_monitor_work",
+      "address": "0x2578",
+      "target": "mca_quick_charge_regulation",
+      "x0_driver_offset": null,
+      "x2_driver_offset": null
+    },
+    {
+      "source": "mca_quick_charge_ovp_monitor_work",
+      "address": "0x2d48",
+      "target": "mca_quick_charge_stop_charging",
+      "x0_driver_offset": null,
+      "x2_driver_offset": null
+    },
+    {
+      "source": "mca_quick_charge_process_event",
+      "address": "0x2ed4",
+      "target": "mca_quick_charge_stop_charging",
+      "x0_driver_offset": null,
+      "x2_driver_offset": null
+    },
+    {
+      "source": "mca_quick_charge_process_event",
+      "address": "0x3278",
+      "target": "mca_quick_charge_stop_charging",
+      "x0_driver_offset": null,
+      "x2_driver_offset": null
+    },
+    {
+      "source": "mca_quick_charge_process_event",
+      "address": "0x3344",
+      "target": "mca_quick_charge_stop_charging",
+      "x0_driver_offset": null,
+      "x2_driver_offset": null
+    },
+    {
+      "source": "mca_quick_charge_process_event",
+      "address": "0x3728",
+      "target": "mca_quick_charge_update_work_mode_para",
+      "x0_driver_offset": null,
+      "x2_driver_offset": null
+    },
+    {
+      "source": "mca_quick_charge_process_event",
+      "address": "0x3880",
+      "target": "mca_quick_charge_update_work_mode_para",
+      "x0_driver_offset": null,
+      "x2_driver_offset": null
+    },
+    {
+      "source": "mca_quick_charge_process_event",
+      "address": "0x38ac",
+      "target": "mca_quick_charge_start_charging",
+      "x0_driver_offset": null,
+      "x2_driver_offset": null
+    },
+    {
+      "source": "mca_quick_charge_chg_disable_voter_cb",
+      "address": "0x4c58",
+      "target": "mca_quick_charge_stop_charging",
+      "x0_driver_offset": null,
+      "x2_driver_offset": null
+    },
+    {
+      "source": "mca_quick_charge_chg_en_voter_cb",
+      "address": "0x4cc0",
+      "target": "mca_quick_charge_stop_charging",
+      "x0_driver_offset": null,
+      "x2_driver_offset": null
+    },
+    {
+      "source": "mca_quick_charge_sysfs_store",
+      "address": "0x5fb4",
+      "target": "mca_quick_charge_stop_charging",
+      "x0_driver_offset": null,
+      "x2_driver_offset": null
+    },
+    {
+      "source": "mca_quick_charge_regulation",
+      "address": "0x6e14",
+      "target": "mca_quick_get_parallel_volt_para",
+      "x0_driver_offset": null,
+      "x2_driver_offset": null
+    },
+    {
+      "source": "mca_quick_charge_regulation",
+      "address": "0x6e20",
+      "target": "mca_quick_get_parallel_volt_para",
+      "x0_driver_offset": null,
+      "x2_driver_offset": null
+    },
+    {
+      "source": "mca_quick_charge_start_charging",
+      "address": "0x9868",
+      "target": "mca_quick_charge_can_tbat_do_charge",
+      "x0_driver_offset": null,
+      "x2_driver_offset": null
+    },
+    {
+      "source": "mca_quick_charge_start_charging",
+      "address": "0x9a7c",
+      "target": "mca_quick_get_parallel_volt_para",
+      "x0_driver_offset": null,
+      "x2_driver_offset": null
+    },
+    {
+      "source": "mca_quick_charge_start_charging",
+      "address": "0x9a8c",
+      "target": "mca_quick_get_parallel_volt_para",
+      "x0_driver_offset": null,
+      "x2_driver_offset": null
+    },
+    {
+      "source": "mca_quick_charge_start_charging",
+      "address": "0x9ab8",
+      "target": "mca_quick_charge_select_stage",
+      "x0_driver_offset": null,
+      "x2_driver_offset": null
+    }
+  ],
+  "quickchg_direct_mutex_calls": [
+    {
+      "source": "mca_quick_charge_process_event",
+      "address": "0x3248",
+      "target": "mutex_lock",
+      "x0_driver_offset": null,
+      "x2_driver_offset": null
+    },
+    {
+      "source": "mca_quick_charge_process_event",
+      "address": "0x3280",
+      "target": "mutex_unlock",
+      "x0_driver_offset": null,
+      "x2_driver_offset": null
+    },
+    {
+      "source": "mca_quick_charge_process_event",
+      "address": "0x3888",
+      "target": "mutex_lock",
+      "x0_driver_offset": null,
+      "x2_driver_offset": null
+    },
+    {
+      "source": "mca_quick_charge_process_event",
+      "address": "0x38b4",
+      "target": "mutex_unlock",
+      "x0_driver_offset": null,
+      "x2_driver_offset": null
+    }
+  ],
+  "selected_functions": {
+    "mca_quick_charge_probe": {
+      "linear_hint_seed": {},
+      "calls": [
+        {
+          "address": "0x50",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x54",
+          "target": "strategy_class_fg_ops_is_init_ok",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x70",
+          "target": "devm_kmalloc",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x84",
+          "target": "platform_class_cp_get_chip_vendor",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x98",
+          "target": "platform_class_cp_get_probe_ok",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xa4",
+          "target": "platform_class_cp_get_probe_ok",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xc4",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xec",
+          "target": "mca_find_votable",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x100",
+          "target": "mca_find_votable",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x114",
+          "target": "mca_find_votable",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x128",
+          "target": "mca_find_votable",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x158",
+          "target": "mca_parse_dts_u32",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x170",
+          "target": "mca_parse_dts_u32",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x188",
+          "target": "mca_parse_dts_u32",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1a0",
+          "target": "mca_parse_dts_u32",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1b8",
+          "target": "mca_parse_dts_u32",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1d0",
+          "target": "mca_parse_dts_u32",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1e8",
+          "target": "mca_parse_dts_u32",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x200",
+          "target": "mca_parse_dts_u32",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x218",
+          "target": "mca_parse_dts_u32",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x230",
+          "target": "mca_parse_dts_u32",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x248",
+          "target": "mca_parse_dts_u32",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x260",
+          "target": "mca_parse_dts_u32",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x278",
+          "target": "mca_parse_dts_u32",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x290",
+          "target": "mca_parse_dts_u32",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2a8",
+          "target": "mca_parse_dts_u32",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2c0",
+          "target": "mca_parse_dts_u32",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2d8",
+          "target": "mca_parse_dts_u32",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2f0",
+          "target": "mca_parse_dts_u32",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x308",
+          "target": "mca_parse_dts_u32",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x320",
+          "target": "mca_parse_dts_u32",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x338",
+          "target": "mca_parse_dts_u32",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x350",
+          "target": "mca_parse_dts_u32",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x368",
+          "target": "mca_parse_dts_u32",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x380",
+          "target": "mca_parse_dts_u32",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x398",
+          "target": "mca_parse_dts_u32",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x3b0",
+          "target": "mca_parse_dts_u32",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x3c8",
+          "target": "mca_parse_dts_u32",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x3e0",
+          "target": "mca_parse_dts_u32",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x3f8",
+          "target": "mca_parse_dts_u32",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x40c",
+          "target": "of_find_property",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x42c",
+          "target": "of_find_property",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x44c",
+          "target": "of_find_property",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x46c",
+          "target": "of_find_property",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x48c",
+          "target": "of_find_property",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x4b4",
+          "target": "mca_parse_dts_u32_array",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x4d0",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x4ec",
+          "target": "mca_parse_dts_u32",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x508",
+          "target": "mca_parse_dts_u32",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x528",
+          "target": "mca_parse_dts_u32_array",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x560",
+          "target": "mca_parse_dts_u32_array",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x598",
+          "target": "mca_parse_dts_u32_array",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x5e0",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x600",
+          "target": "mca_parse_dts_u32_array",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x688",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x6ec",
+          "target": "mca_parse_dts_u32_array",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x758",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x770",
+          "target": "mca_parse_dts_u32_array",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x7b8",
+          "target": "mca_parse_dts_u32_array",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x800",
+          "target": "mca_parse_dts_u32_array",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x884",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x89c",
+          "target": "mca_parse_dts_u32_array",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x8e4",
+          "target": "mca_parse_dts_u32_array",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x950",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x968",
+          "target": "mca_parse_dts_u32_array",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x9b0",
+          "target": "mca_parse_dts_u32_array",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xa1c",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xa34",
+          "target": "mca_parse_dts_u32_array",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xa7c",
+          "target": "mca_parse_dts_u32_array",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xab8",
+          "target": "mca_parse_dts_u32",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xaf4",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xb04",
+          "target": "memset",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xb20",
+          "target": "mca_parse_dts_string_array",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xb50",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xc24",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xc54",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xcb4",
+          "target": "mca_parse_dts_string_array",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xce8",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xd88",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xdbc",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xdc8",
+          "target": "mca_quick_charge_parse_vstep_para",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xdd8",
+          "target": "memset",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xdf4",
+          "target": "mca_parse_dts_string_array",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xe9c",
+          "target": "mca_parse_dts_string_array",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xf04",
+          "target": "mca_parse_dts_string_array",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xfa4",
+          "target": "mca_quick_charge_parse_batt_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xfc4",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xfd0",
+          "target": "mca_quick_charge_parse_batt_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1014",
+          "target": "mca_parse_dts_u32",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1038",
+          "target": "mca_parse_dts_string_array",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x11ac",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x11c0",
+          "target": "of_find_property",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x11ec",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1204",
+          "target": "mca_quick_charge_create_voter",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1210",
+          "target": "mca_quick_charge_init_data",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x121c",
+          "target": "mca_quick_charge_create_group",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1234",
+          "target": "__mutex_init",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1274",
+          "target": "init_timer_key",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x12a8",
+          "target": "init_timer_key",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x12dc",
+          "target": "init_timer_key",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1310",
+          "target": "init_timer_key",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1344",
+          "target": "init_timer_key",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1364",
+          "target": "mca_strategy_ops_register",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1374",
+          "target": "mca_charge_if_ops_register",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1384",
+          "target": "mca_smartchg_if_ops_register",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x13a0",
+          "target": "register_reboot_notifier",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x13bc",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x13d4",
+          "target": "mca_vote",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x13d8",
+          "target": "mca_bmd_is_batt_missing",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x13f4",
+          "target": "mca_vote",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x13f8",
+          "target": "mca_bmd_force_detection",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1404",
+          "target": "platform_class_buckchg_ops_get_online",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1424",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1434",
+          "target": "mca_event_block_notify",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1440",
+          "target": "platform_class_buckchg_ops_get_otg_wls_mutex",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1458",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x146c",
+          "target": "_printk",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1488",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1494",
+          "target": "__stack_chk_fail",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        }
+      ],
+      "driver_access_hints": [],
+      "direct_mutex_call_count": 0
+    },
+    "mca_quick_charge_remove": {
+      "linear_hint_seed": {},
+      "calls": [
+        {
+          "address": "0x14c8",
+          "target": "mca_sysfs_remove_link_group",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        }
+      ],
+      "driver_access_hints": [],
+      "direct_mutex_call_count": 0
+    },
+    "mca_quick_charge_monitor_work": {
+      "linear_hint_seed": {
+        "x0": 40
+      },
+      "calls": [
+        {
+          "address": "0x18c8",
+          "target": "strategy_class_fg_is_chip_ok",
+          "x0_driver_offset": 40,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x18d8",
+          "target": "strategy_class_fg_ops_get_voltage",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x18e4",
+          "target": "strategy_class_fg_ops_get_current",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1900",
+          "target": "platform_fg_ops_get_curr",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1910",
+          "target": "platform_fg_ops_get_curr",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x197c",
+          "target": "mca_quick_charge_update_ibus",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1984",
+          "target": "strategy_class_fg_ops_get_cyclecount",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x19b4",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x19d0",
+          "target": "platform_fg_ops_get_volt",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x19e0",
+          "target": "platform_fg_ops_get_volt",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1a24",
+          "target": "mca_vote",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1ab4",
+          "target": "__mca_log_debug",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1b4c",
+          "target": "__mca_log_debug",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1b78",
+          "target": "platform_class_cp_get_charging_enabled",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1c44",
+          "target": "strategy_class_fg_ops_get_soc",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1c8c",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1ca8",
+          "target": "platform_class_cp_get_charging_enabled",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1cb4",
+          "target": "platform_class_cp_get_charging_enabled",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1ce0",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1d14",
+          "target": "platform_class_cp_dump_register",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1d1c",
+          "target": "platform_class_cp_dump_register",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1d3c",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1d5c",
+          "target": "platform_class_cp_get_charging_enabled",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1d74",
+          "target": "platform_fg_ops_get_error_state",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1d88",
+          "target": "platform_fg_ops_get_error_state",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1db0",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1e30",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1e70",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1e94",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1e9c",
+          "target": "platform_class_cp_dump_register",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1edc",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1eec",
+          "target": "mca_quick_charge_stop_charging",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x1f84",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2034",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2068",
+          "target": "strategy_class_fg_ops_set_charging_done",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2084",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x20bc",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x20e8",
+          "target": "mca_vote",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x20fc",
+          "target": "mca_vote",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2104",
+          "target": "strategy_class_fg_set_fastcharge",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2120",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2130",
+          "target": "__msecs_to_jiffies",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2148",
+          "target": "queue_delayed_work_on",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2158",
+          "target": "mca_quick_charge_can_tbat_do_charge",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2174",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x218c",
+          "target": "mca_quick_get_parallel_volt_para",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x219c",
+          "target": "mca_quick_get_parallel_volt_para",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x21bc",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2268",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2298",
+          "target": "ktime_get_coarse_with_offset",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x22dc",
+          "target": "mca_quick_charge_select_stage",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x22e0",
+          "target": "strategy_class_fg_get_fastcharge",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x22f8",
+          "target": "strategy_class_fg_set_fastcharge",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2328",
+          "target": "__mca_log_debug",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2344",
+          "target": "ktime_get_with_offset",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2378",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x23ac",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x23c0",
+          "target": "mca_quick_charge_update_ibus",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x23f0",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2430",
+          "target": "platform_class_cp_set_charging_enable",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x243c",
+          "target": "platform_class_cp_enable_adc",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2458",
+          "target": "mca_vote",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2464",
+          "target": "mca_quick_charge_update_ibus",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x24a4",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x24dc",
+          "target": "platform_class_cp_enable_adc",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x24e8",
+          "target": "platform_class_cp_set_mode",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2504",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2514",
+          "target": "platform_class_cp_set_charging_enable",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2520",
+          "target": "mca_quick_charge_msleep",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2530",
+          "target": "platform_class_cp_get_bus_current",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x254c",
+          "target": "platform_class_cp_set_charging_enable",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2570",
+          "target": "mca_qc_quick_charge_regulation",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2578",
+          "target": "mca_quick_charge_regulation",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2590",
+          "target": "strategy_class_fg_ops_get_rsoc",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x25c0",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x25e4",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x25fc",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x260c",
+          "target": "__msecs_to_jiffies",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2624",
+          "target": "queue_delayed_work_on",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x264c",
+          "target": "__stack_chk_fail",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        }
+      ],
+      "driver_access_hints": [],
+      "direct_mutex_call_count": 0
+    },
+    "mca_quick_charge_vfc_work": {
+      "linear_hint_seed": {
+        "x0": 248
+      },
+      "calls": [
+        {
+          "address": "0x2838",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x284c",
+          "target": "platform_class_cp_get_fsw_step",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2860",
+          "target": "platform_class_cp_get_fsw",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2884",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x28c4",
+          "target": "platform_class_cp_set_fsw",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x28f4",
+          "target": "platform_class_cp_set_fsw",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2910",
+          "target": "platform_class_cp_get_fsw",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2930",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2948",
+          "target": "queue_delayed_work_on",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2ad0",
+          "target": "__stack_chk_fail",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        }
+      ],
+      "driver_access_hints": [],
+      "direct_mutex_call_count": 0
+    },
+    "mca_quick_charge_pps_ptf_work": {
+      "linear_hint_seed": {
+        "x0": 144
+      },
+      "calls": [
+        {
+          "address": "0x2678",
+          "target": "mca_strategy_is_support_pps_100w",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2690",
+          "target": "protocol_class_get_adapter_pps_ptf",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x26e4",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2710",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x272c",
+          "target": "queue_delayed_work_on",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2758",
+          "target": "mca_strategy_func_process",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        }
+      ],
+      "driver_access_hints": [],
+      "direct_mutex_call_count": 0
+    },
+    "mca_quick_charge_delay_enable_pmic_work": {
+      "linear_hint_seed": {
+        "x0": 352
+      },
+      "calls": [
+        {
+          "address": "0x2bdc",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2bfc",
+          "target": "mca_vote",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2c14",
+          "target": "mca_vote",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        }
+      ],
+      "driver_access_hints": [],
+      "direct_mutex_call_count": 0
+    },
+    "mca_quick_charge_ovp_monitor_work": {
+      "linear_hint_seed": {
+        "x0": 456
+      },
+      "calls": [
+        {
+          "address": "0x2c70",
+          "target": "strategy_class_fg_ops_get_voltage",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2c7c",
+          "target": "strategy_class_fg_ops_get_cyclecount",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2cb8",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2cdc",
+          "target": "cancel_delayed_work_sync",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2cfc",
+          "target": "platform_fg_ops_get_volt",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2d0c",
+          "target": "platform_fg_ops_get_volt",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2d38",
+          "target": "cancel_delayed_work_sync",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2d48",
+          "target": "mca_quick_charge_stop_charging",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x2d64",
+          "target": "queue_delayed_work_on",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        }
+      ],
+      "driver_access_hints": [],
+      "direct_mutex_call_count": 0
+    },
+    "mca_quick_charge_can_tbat_do_charge": {
+      "linear_hint_seed": {
+        "x0": 0
+      },
+      "calls": [
+        {
+          "address": "0x83a0",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x83a8",
+          "target": "strategy_class_fg_ops_get_temperature",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x83d0",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x84b8",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x8504",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x8510",
+          "target": "strategy_class_fg_set_fastcharge",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x8604",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x8624",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x8674",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x86a0",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x86ac",
+          "target": "__stack_chk_fail",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        }
+      ],
+      "driver_access_hints": [
+        {
+          "address": "0x836c",
+          "driver_offset": 2816,
+          "kind": "read",
+          "instruction": "836c:\tb98b0014 \tldrsw\tx20, [x0, #2816]"
+        },
+        {
+          "address": "0x8370",
+          "driver_offset": 2336,
+          "kind": "read",
+          "instruction": "8370:\tf9449017 \tldr\tx23, [x0, #2336]"
+        }
+      ],
+      "direct_mutex_call_count": 0
+    },
+    "mca_quick_get_parallel_volt_para": {
+      "linear_hint_seed": {
+        "x0": 0
+      },
+      "calls": [
+        {
+          "address": "0x86f4",
+          "target": "platform_fg_ops_get_temp",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x8714",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x8754",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x87e8",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x882c",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x8860",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x889c",
+          "target": "__stack_chk_fail",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        }
+      ],
+      "driver_access_hints": [],
+      "direct_mutex_call_count": 0
+    },
+    "mca_quick_charge_start_charging": {
+      "linear_hint_seed": {
+        "x0": 0
+      },
+      "calls": [
+        {
+          "address": "0x97e4",
+          "target": "strategy_class_fg_ops_get_voltage",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x9818",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x9830",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x9868",
+          "target": "mca_quick_charge_can_tbat_do_charge",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x9888",
+          "target": "strategy_class_fg_ops_get_soc",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x98b8",
+          "target": "strategy_class_fg_ops_get_voltage",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x98c4",
+          "target": "strategy_class_fg_ops_get_cyclecount",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x98e4",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x9934",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x9998",
+          "target": "strategy_class_fg_ops_get_rsoc",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x99c8",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x99ec",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x9a7c",
+          "target": "mca_quick_get_parallel_volt_para",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x9a8c",
+          "target": "mca_quick_get_parallel_volt_para",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x9aac",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x9ab8",
+          "target": "mca_quick_charge_select_stage",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x9ad0",
+          "target": "platform_class_cp_set_fsw",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x9ae4",
+          "target": "platform_class_cp_set_fsw",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x9af0",
+          "target": "platform_class_cp_enable_busucp",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x9b00",
+          "target": "mca_qc_quick_charge_open_path",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x9b0c",
+          "target": "mca_quick_charge_open_path",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x9b20",
+          "target": "platform_class_cp_enable_busucp",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x9b4c",
+          "target": "mca_vote",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x9b60",
+          "target": "mca_vote",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x9b6c",
+          "target": "platform_class_cp_set_charging_enable",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x9b78",
+          "target": "mca_quick_charge_req_adp_volt_and_cur",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x9b94",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x9ba0",
+          "target": "strategy_class_fg_get_is_support_fast_mode",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x9bd0",
+          "target": "ktime_get_coarse_with_offset",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x9c00",
+          "target": "strategy_class_fg_set_fastcharge",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x9c20",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x9c38",
+          "target": "queue_delayed_work_on",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x9c4c",
+          "target": "queue_delayed_work_on",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x9c68",
+          "target": "queue_delayed_work_on",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x9c84",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x9cb4",
+          "target": "__stack_chk_fail",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        }
+      ],
+      "driver_access_hints": [],
+      "direct_mutex_call_count": 0
+    },
+    "mca_quick_charge_stop_charging": {
+      "linear_hint_seed": {
+        "x0": 0
+      },
+      "calls": [
+        {
+          "address": "0x4ec0",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x4ecc",
+          "target": "platform_class_cp_set_charging_enable",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x4ed8",
+          "target": "platform_class_cp_set_charging_enable",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x4ee0",
+          "target": "cancel_delayed_work_sync",
+          "x0_driver_offset": 248,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x4ef4",
+          "target": "platform_class_cp_set_default_fsw",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x4efc",
+          "target": "platform_class_cp_set_default_fsw",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x4f30",
+          "target": "memset",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x4f58",
+          "target": "memset",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x4f80",
+          "target": "memset",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x4fa8",
+          "target": "memset",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x4fe4",
+          "target": "mca_strategy_is_support_pps_100w",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x5044",
+          "target": "msleep",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x5058",
+          "target": "platform_class_cp_get_bus_voltage",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x506c",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x5080",
+          "target": "mca_quick_charge_req_adp_volt_and_cur",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x5094",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x50b0",
+          "target": "protocol_class_pd_get_otg_plugin_status",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x50e4",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x5108",
+          "target": "platform_class_cp_set_mode",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x5114",
+          "target": "platform_class_cp_set_mode",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x5144",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x5150",
+          "target": "platform_class_buckchg_ops_set_buck_fsw",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x5168",
+          "target": "mca_vote",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x5184",
+          "target": "mca_vote_override",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x5198",
+          "target": "mca_vote_override",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x51b8",
+          "target": "mca_vote",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x51cc",
+          "target": "mca_vote",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x51e4",
+          "target": "mca_vote",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x51fc",
+          "target": "mca_vote",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x5214",
+          "target": "mca_vote",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x5234",
+          "target": "mca_vote",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x5250",
+          "target": "mca_vote_override",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x5264",
+          "target": "mca_vote_override",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x5270",
+          "target": "platform_class_cp_enable_adc",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x527c",
+          "target": "platform_class_cp_enable_adc",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x52cc",
+          "target": "__stack_chk_fail",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        }
+      ],
+      "driver_access_hints": [],
+      "direct_mutex_call_count": 0
+    },
+    "mca_quick_charge_get_status": {
+      "linear_hint_seed": {
+        "x2": 0
+      },
+      "calls": [],
+      "driver_access_hints": [],
+      "direct_mutex_call_count": 0
+    },
+    "mca_quick_charge_select_stage": {
+      "linear_hint_seed": {
+        "x0": 0
+      },
+      "calls": [
+        {
+          "address": "0x612c",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x61f4",
+          "target": "ktime_get_coarse_with_offset",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x6204",
+          "target": "platform_class_cp_get_charging_enabled",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x6274",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x6284",
+          "target": "mca_quick_charge_jump_stage",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x628c",
+          "target": "strategy_class_fg_get_fastcharge",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x62d0",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x634c",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x6384",
+          "target": "mca_quick_charge_jump_stage",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x638c",
+          "target": "strategy_class_fg_get_fastcharge",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x63c8",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x6444",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x647c",
+          "target": "mca_quick_charge_jump_stage",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x6484",
+          "target": "strategy_class_fg_get_fastcharge",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x64c0",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x64fc",
+          "target": "__stack_chk_fail",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        }
+      ],
+      "driver_access_hints": [],
+      "direct_mutex_call_count": 0
+    },
+    "mca_quick_charge_regulation": {
+      "linear_hint_seed": {
+        "x0": 0
+      },
+      "calls": [
+        {
+          "address": "0x6980",
+          "target": "ktime_get_with_offset",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x69a8",
+          "target": "mca_quick_charge_update_ibus",
+          "x0_driver_offset": 0,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x69c4",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x69e8",
+          "target": "mca_strategy_is_support_pps_100w",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x6a9c",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x6af0",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x6b28",
+          "target": "ktime_get_coarse_with_offset",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x6b8c",
+          "target": "mca_vote",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x6ba0",
+          "target": "ktime_get_coarse_with_offset",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x6bdc",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x6c0c",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x6c60",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x6c98",
+          "target": "charger_partition_read_batt_safe_ilim",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x6cc0",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x6d08",
+          "target": "mca_vote",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x6d58",
+          "target": "mca_vote",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x6d64",
+          "target": "platform_class_cp_get_tdie",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x6d98",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x6da8",
+          "target": "mca_strategy_is_support_pps_100w",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x6dc8",
+          "target": "mca_vote",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x6e00",
+          "target": "mca_vote",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x6e14",
+          "target": "mca_quick_get_parallel_volt_para",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x6e20",
+          "target": "mca_quick_get_parallel_volt_para",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x6ef8",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x6f2c",
+          "target": "mca_vote",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x6ff0",
+          "target": "platform_class_loadsw_set_ibat_limit",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x7024",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x71a4",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x7228",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x7390",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x7474",
+          "target": "ktime_get_coarse_with_offset",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x74bc",
+          "target": "mca_quick_charge_update_ibus",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x7510",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x751c",
+          "target": "platform_class_buckchg_ops_set_buck_fsw",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x7534",
+          "target": "mca_vote",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x7550",
+          "target": "mca_vote_override",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x7564",
+          "target": "mca_vote_override",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x75ac",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x75b8",
+          "target": "platform_class_buckchg_ops_set_buck_fsw",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x75d0",
+          "target": "mca_vote",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x75f0",
+          "target": "mca_vote_override",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x7604",
+          "target": "mca_vote_override",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x7640",
+          "target": "platform_class_cp_get_bus_current",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x7650",
+          "target": "platform_class_cp_get_bus_current",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x765c",
+          "target": "platform_class_buckchg_ops_get_bus_curr",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x7668",
+          "target": "platform_class_buckchg_ops_get_icl_status",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x768c",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x76f0",
+          "target": "mca_vote",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x770c",
+          "target": "mca_vote_override",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x7720",
+          "target": "mca_vote_override",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x7750",
+          "target": "platform_class_cp_get_bus_voltage",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x7830",
+          "target": "__mca_log_debug",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x7838",
+          "target": "mca_quick_charge_is_second_consecutive_increase",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x7888",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x78c0",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x79e0",
+          "target": "__mca_log_debug",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x79e8",
+          "target": "mca_quick_charge_is_second_consecutive_increase",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x7a38",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x7a70",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x7ac0",
+          "target": "mca_vote",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x7b38",
+          "target": "mca_vote",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x7b50",
+          "target": "mca_vote_override",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x7b68",
+          "target": "mca_vote_override",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x7b74",
+          "target": "platform_class_buckchg_ops_set_restart_aicl",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x7b94",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x7bc8",
+          "target": "mca_get_client_vote",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x7bf8",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x7c7c",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x7dbc",
+          "target": "mca_vote",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x7dd4",
+          "target": "mca_vote_override",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x7dec",
+          "target": "mca_vote_override",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x7df8",
+          "target": "platform_class_buckchg_ops_set_restart_aicl",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x7e1c",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x80c8",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x8130",
+          "target": "mca_vote",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x8144",
+          "target": "mca_quick_charge_req_adp_volt_and_cur",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x819c",
+          "target": "__stack_chk_fail",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        }
+      ],
+      "driver_access_hints": [
+        {
+          "address": "0x6958",
+          "driver_offset": 3064,
+          "kind": "read",
+          "instruction": "6958:\tf945fc09 \tldr\tx9, [x0, #3064]"
+        },
+        {
+          "address": "0x6984",
+          "driver_offset": 3064,
+          "kind": "read",
+          "instruction": "6984:\tf945fe68 \tldr\tx8, [x19, #3064]"
+        }
+      ],
+      "direct_mutex_call_count": 0
+    },
+    "mca_qc_quick_charge_regulation": {
+      "linear_hint_seed": {
+        "x0": 0
+      },
+      "calls": [
+        {
+          "address": "0x6560",
+          "target": "mca_quick_charge_update_ibus",
+          "x0_driver_offset": 0,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x658c",
+          "target": "platform_class_cp_get_bus_voltage",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x65b4",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x6618",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x6684",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x682c",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x684c",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x6858",
+          "target": "protocol_class_qc_set_volt_cmd",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x68b4",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x6904",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x6918",
+          "target": "__stack_chk_fail",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        }
+      ],
+      "driver_access_hints": [
+        {
+          "address": "0x6538",
+          "driver_offset": 3064,
+          "kind": "read",
+          "instruction": "6538:\tf945fc08 \tldr\tx8, [x0, #3064]"
+        }
+      ],
+      "direct_mutex_call_count": 0
+    },
+    "mca_quick_charge_update_work_mode_para": {
+      "linear_hint_seed": {
+        "x0": 0
+      },
+      "calls": [
+        {
+          "address": "0x94c8",
+          "target": "mca_vote",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x94f4",
+          "target": "mca_vote",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x9514",
+          "target": "mca_vote",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x9524",
+          "target": "mca_strategy_is_support_pps_100w",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x9540",
+          "target": "mca_vote",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0x9568",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        }
+      ],
+      "driver_access_hints": [],
+      "direct_mutex_call_count": 0
+    },
+    "strategy_quickchg_smartchg_update_baa_para": {
+      "linear_hint_seed": {
+        "x0": 0
+      },
+      "calls": [
+        {
+          "address": "0xad84",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xade4",
+          "target": "memcpy",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xae5c",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xae88",
+          "target": "__kmalloc_noprof",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xaed0",
+          "target": "__mca_log_debug",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xafcc",
+          "target": "__mca_log_info",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xb03c",
+          "target": "kfree",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xb07c",
+          "target": "__kmalloc_noprof",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xb0a4",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xb0d0",
+          "target": "__mca_log_err",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xb124",
+          "target": "__fortify_panic",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        },
+        {
+          "address": "0xb128",
+          "target": "__stack_chk_fail",
+          "x0_driver_offset": null,
+          "x2_driver_offset": null
+        }
+      ],
+      "driver_access_hints": [],
+      "direct_mutex_call_count": 0
+    }
+  },
+  "anchors": [
+    {
+      "function": "mca_quick_charge_monitor_work",
+      "address": "0x18bc",
+      "op": "sub",
+      "arg": "x20, x0, #0x28",
+      "machine_word": "d100a014"
+    },
+    {
+      "function": "mca_quick_charge_monitor_work",
+      "address": "0x1ee4",
+      "op": "mov",
+      "arg": "x0, x20",
+      "machine_word": "aa1403e0"
+    },
+    {
+      "function": "mca_quick_charge_stop_charging",
+      "address": "0x4edc",
+      "op": "add",
+      "arg": "x0, x19, #0xf8",
+      "machine_word": "9103e260"
+    },
+    {
+      "function": "mca_quick_charge_can_tbat_do_charge",
+      "address": "0x8638",
+      "op": "str",
+      "arg": "x10, [x19, #3064]",
+      "machine_word": "f905fe6a"
+    },
+    {
+      "function": "mca_quick_charge_can_tbat_do_charge",
+      "address": "0x85e0",
+      "op": "ldr",
+      "arg": "w8, [x10, #24]!",
+      "machine_word": "b8418d48"
+    },
+    {
+      "function": "mca_quick_charge_can_tbat_do_charge",
+      "address": "0x85c8",
+      "op": "ldr",
+      "arg": "w11, [x10, #48]!",
+      "machine_word": "b8430d4b"
+    },
+    {
+      "function": "strategy_quickchg_smartchg_update_baa_para",
+      "address": "0xaffc",
+      "op": "str",
+      "arg": "x9, [x28, #16]",
+      "machine_word": "f9000b89"
+    },
+    {
+      "function": "strategy_quickchg_smartchg_update_baa_para",
+      "address": "0xb004",
+      "op": "str",
+      "arg": "w8, [x28]",
+      "machine_word": "b9000388"
+    },
+    {
+      "function": "mca_quick_charge_get_status",
+      "address": "0x3a4c",
+      "op": "ldr",
+      "arg": "x8, [x2, #3064]",
+      "machine_word": "f945fc48"
+    },
+    {
+      "function": "mca_quick_charge_get_status",
+      "address": "0x3a60",
+      "op": "ldr",
+      "arg": "x8, [x8, #16]",
+      "machine_word": "f9400908"
+    },
+    {
+      "function": "mca_quick_charge_start_charging",
+      "address": "0x988c",
+      "op": "ldr",
+      "arg": "x8, [x19, #3064]",
+      "machine_word": "f945fe68"
+    },
+    {
+      "function": "mca_quick_charge_start_charging",
+      "address": "0x98a0",
+      "op": "ldr",
+      "arg": "x8, [x8, #16]",
+      "machine_word": "f9400908"
+    },
+    {
+      "function": "mca_quick_charge_regulation",
+      "address": "0x6958",
+      "op": "ldr",
+      "arg": "x9, [x0, #3064]",
+      "machine_word": "f945fc09"
+    },
+    {
+      "function": "mca_quick_charge_regulation",
+      "address": "0x696c",
+      "op": "ldr",
+      "arg": "x9, [x9, #16]",
+      "machine_word": "f9400929"
+    },
+    {
+      "function": "mca_quick_get_parallel_volt_para",
+      "address": "0x8800",
+      "op": "str",
+      "arg": "x8, [x9, #3080]",
+      "machine_word": "f9060528"
+    },
+    {
+      "function": "mca_quick_get_parallel_volt_para",
+      "address": "0x8844",
+      "op": "str",
+      "arg": "x8, [x9, #3080]",
+      "machine_word": "f9060528"
+    }
+  ],
+  "limits": [
+    "D-offset seeds are explicit ABI interpretations, not runtime structure reads.",
+    "No mutex calls in selected reader/updater does not prove callers or other synchronization are absent.",
+    "Every indirect call and untracked data-flow remains outside completeness claims.",
+    "No live race/UAF/deadlock observed or injected."
+  ]
+}

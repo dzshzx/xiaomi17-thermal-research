@@ -1,0 +1,50 @@
+{
+  "head": "5f8efd7b0cdfee4c49a7fdeb2a786671a1fa614a",
+  "branch": "main",
+  "remote_refs": [
+    "5f8efd7b0cdfee4c49a7fdeb2a786671a1fa614a\trefs/heads/main",
+    "0d2e3333358b0917c6f105eaaa95b83d1c5174fa\trefs/tags/v2.0.8",
+    "1538b60cc7631c251b7abcd7f205651e5ddac95e\trefs/tags/v2.0.8^{}"
+  ],
+  "release_latest": {
+    "assets": [
+      {
+        "digest": "sha256:bdeb31a8eead4749cf45636480accd17ab0ea35c6ff5d8f68a9119b5e0fd7cac",
+        "name": "xiaomi17_charge_thermal_v2.0.8.zip",
+        "size": 32199,
+        "state": "uploaded"
+      },
+      {
+        "digest": "sha256:07faf4c4f34dd18d2dc4efb3e7e69fc655181f2ff9d23f9aedb9d02ca7cf6a34",
+        "name": "xiaomi17_charge_thermal_v2.0.8.zip.sha256",
+        "size": 101,
+        "state": "uploaded"
+      }
+    ],
+    "draft": false,
+    "id": 403918186,
+    "prerelease": false,
+    "published_at": "2026-10-05T16:30:48Z",
+    "tag_name": "v2.0.8"
+  },
+  "release_ci": {
+    "conclusion": "success",
+    "event": "push",
+    "head_branch": "v2.0.8",
+    "head_sha": "1538b60cc7631c251b7abcd7f205651e5ddac95e",
+    "id": 37341376324,
+    "status": "completed"
+  },
+  "open_prs": [],
+  "worktrees": [
+    "worktree /workspace/repos/xiaomi17-thermal-research",
+    "HEAD 5f8efd7b0cdfee4c49a7fdeb2a786671a1fa614a",
+    "branch refs/heads/main",
+    ""
+  ],
+  "local_branches": [
+    "main 5f8efd7b0cdfee4c49a7fdeb2a786671a1fa614a"
+  ],
+  "release_tag_commit": "1538b60cc7631c251b7abcd7f205651e5ddac95e",
+  "new_ci_triggered": false
+}

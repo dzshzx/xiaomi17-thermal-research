@@ -1,0 +1,44 @@
+{
+  "date": "2026-10-06",
+  "timezone": "Asia/Shanghai UTC+08:00",
+  "baseline_commit": "5f8efd7b0cdfee4c49a7fdeb2a786671a1fa614a",
+  "scope": "Pinned static ELF anchors, synthetic real-instruction alias replay and cooperative lifecycle specification; no kernel adapter or live faults.",
+  "work_item_mappings": 5,
+  "fixed_instruction_anchors": 16,
+  "verified_instruction_words": 15140,
+  "retained_alias_replay_violations_per_table": 2,
+  "root_only_expected_red_exit_code": 1,
+  "model_tests": 37,
+  "release_interleavings": 720,
+  "mutation_tests_detected": 4,
+  "findings": [
+    "Selected normal/FFC subtable alias D+3064 remains after root withdrawal; real status core still dereferences old shadow.",
+    "Same-index successful gate can retain old alias after a new shadow root is selected.",
+    "Original stop cancels VFC at D+248, not monitor at D+40; baseline monitor does not self-cancel through this call.",
+    "Selected original functions are not enrolled in a new adapter lock/RCU protocol; reader/writer coverage remains an integration requirement."
+  ],
+  "kernel_adapter_implemented": false,
+  "actual_readers_enrolled": false,
+  "hardware_stop_readback_validated": false,
+  "running_kernel_source_confirmed": false,
+  "reference_source_version": "6.12.93 (API reference only)",
+  "module_implementation_changed": false,
+  "new_temperature_boundary_approved": false,
+  "raw_android_root": "/data/local/tmp/thermal_work/charge-lifetime-audit-20261006-170457",
+  "final_runtime_check": {
+    "checked_at": "2026-10-06T17:23:20+08:00",
+    "state_ts": "2026-10-06 17:23:18",
+    "mode": "ARMED",
+    "usb_online": 0,
+    "monitor_pids_present": [
+      22808,
+      30114,
+      7658,
+      18792
+    ],
+    "monitor_files_updated_through_local_minute": "2026-10-06 17:23",
+    "tracing_on": 0,
+    "installed_run_sha256": "8b09a34cb52f56024fc5da610d9bac7306080fc9554815d94dd43391bb5a519c",
+    "config_sha256": "4d435b215ee3ef6122f832a045f53ad26c2bcab45bc74edc392a7b79b1fefc01"
+  }
+}

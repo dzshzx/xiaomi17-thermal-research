@@ -1,0 +1,33 @@
+{
+  "repository_guard": "PASS",
+  "repository_warnings": 0,
+  "diff_check": "PASS",
+  "model_tests": {
+    "shadow_lifetime": 37,
+    "permission_lease": 46,
+    "strategy_engineering": 43,
+    "safety": 19,
+    "webui_groups": 3
+  },
+  "mutation_tests": {
+    "lifetime_detected": 4,
+    "lease_detected": 5
+  },
+  "fixed_firmware_replays": {
+    "window": 21,
+    "plm": 140
+  },
+  "all_original_code_hashes_preserved": true,
+  "all_installed_run_files_preserved": true,
+  "config_preserved": true,
+  "live_webui_or_high_temperature_retested": false,
+  "doc_links": "Verified by check.sh/check_docs.py including self-test; current receipt checked again after publication.",
+  "pending_warnings": [
+    "Shipped config/default/legacy comments use stale units or insurance-source description; authoritative docs and next-candidate follow-up recorded."
+  ],
+  "surface_postflight": {
+    "status": "PASS",
+    "text_paths": 3314,
+    "scope": "Directed exact terms plus manual review; not a guarantee of whole-binary semantic review."
+  }
+}

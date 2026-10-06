@@ -34,7 +34,7 @@ ACK 与设备符号、driver 名称相符是实现证据，不是精确构建匹
 - scmi-cpufreq：取 range_max_freq / 1000，默认更新 limits_freq_req。
 - lmh_stats：取相同频率，记录当前值、驻留时间、通知次数，发 thermal_hw_freq_limit trace。
 
-scmi-cpufreq 初始化 limits_freq_req 时类型是 FREQ_QOS_MAX。因此在该默认路径下，LMH 上报限值不是绕过所有 Linux QoS 的神秘 policy 写入，而是独立的上限请求；其他客户和它共同约束最终策略。
+scmi-cpufreq初始化limits_freq_req时类型为FREQ_QOS_MAX。该默认路径将SCMI上报限值转换为独立上限请求，与其他QoS客户共同约束最终策略。
 
 调高用户侧请求不等于移除其他客户更严的上限。lmh_stats 当前值也不必等于最终 scaling_max_freq：别的客户可能更严，顺序采样还有时差。
 
@@ -83,13 +83,13 @@ get_temp -> qcom_scmi_vp_get_trip_temp 回读同参数，所以 cpu-hw-trip-0/1 
 - cpu_therm 单列，cpu-hw-trip-* 仅作为阈值列入原始记录，不纳入热点最大值。
 - 每轮记录开始/结束 uptime，LMH 在读取传感器前后各读一次，以识别轮内变化。
 - 记录 powercap 分项功耗、两簇策略上限、GPU 上限、dynamic_tj、供电、状态文件年龄。
-- 输出逐传感器原始值及路径映射；无热点读数时保留负值哨兵，不伪装成正常温度。
+- 输出逐传感器原始值及路径映射；无热点读数时保留负值哨兵，供识别缺失样本。
 
 已在本机空闲状态跑 6 个样本，输出 data/lmh-mechanism/baseline/；单轮约几十毫秒，不是原子快照。
 下一轮应分开 CPU-only、GPU-only 和混合负载，按两簇热点分别对齐首次限频与释放时刻。
 保持配置与供电条件固定；先查热相关与跨域共享约束，再决定是否需追踪限值事件及 freq_qos 调用客户。
 
-未解项：固件确切输入/传感器映射、回差和时间常数、功率/电压约束是否共同参与、固件内部限频与 Linux QoS 执行各自贡献。本轮不宣称机制全部解开。
+未解项：固件确切输入/传感器映射、回差和时间常数、功率/电压约束是否共同参与、固件内部限频与 Linux QoS 执行各自贡献。
 
 ## 固件侧只读侦察：PDP 与 CPUCP（2026-10-05）
 
@@ -117,7 +117,7 @@ CPUCP 副本另有 dyntj、LLMH、LMPST_HYST、DRAM Tj、CORE TEMP EWMA 等字�
 ### 可观测入口
 
 debugfs 实际挂在 /dev 下随机目录，旧文“未挂载”错误。读取 available_modules 得到 LOG_CPUEVENTS、LOG_MPAM、LOG_STM；pdp_log/pdp0 与 pdp1 下有 log_enabled。
-cpucp_log.c 将日志接入 cpucp/pdp0/pdp1 trace event，而不是普通可直接 cat 的日志正文文件。本机相关 trace enable 为 0，本轮没有打开，也没有假称取得固件运行原因日志。
+cpucp_log.c将日志接入cpucp/pdp0/pdp1 trace event。本机相关trace enable为0，观察阶段保持关闭，取得的是日志接口信息。
 
 ### 下一步边界
 
@@ -254,7 +254,7 @@ LLM硬件状态读取 0x20002b3c
 ### 7. 本轮仍未闭合的部分
 
 - LLM硬件内部输入、传感器映射与控制方程，寄存器默认值的来源。
-- 来源编号20/6之外完整枚举名与各来源启用状态；本轮根据代码位置建立用途关联，但不伪造官方枚举名称。
+- 来源编号20/6之外的完整枚举名与各来源启用状态；现有用途关联以代码位置记录，官方枚举名称待确认。
 - 活动CPU簇初始化选择了哪些硬件参数/熔丝值。
 - 上一轮负载具体哪一个来源胜出。当前SCMI载荷无法回答，需要另外的运行时来源证据。
 
@@ -323,7 +323,7 @@ OL/IL寄存器字段的一手说明尚缺，已确认结论以本机固件和来
 
 对OL_TJ/0x2a60的联网检索未取得能确认字段含义的一手寄存器说明。继续优先分析固件中温度数据路径和TSENS控制调用时序，而不是把候选90/85解释升级为事实。
 
-## TSENS字段控制属于CL5时序，不能冒充温度读取路径
+## TSENS字段控制的CL5保存与恢复时序
 
 对0x20005fa8（保存并设置低字节0x40）和0x20005fd0（恢复低字节）的直接调用追踪：
 - 0x2000c0a4包装器在保存限制状态后调用前者。

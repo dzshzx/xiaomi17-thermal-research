@@ -1,0 +1,210 @@
+
+检查通过（0 项警告）
+test_atomic_rejected (__main__.Contexts.test_atomic_rejected) ... ok
+test_dedicated_worker_precondition (__main__.Contexts.test_dedicated_worker_precondition) ... ok
+test_monitor_does_not_self_cancel_vfc (__main__.Contexts.test_monitor_does_not_self_cancel_vfc) ... ok
+test_probe_rejected (__main__.Contexts.test_probe_rejected) ... ok
+test_process_requires_no_adapter_held_mutex (__main__.Contexts.test_process_requires_no_adapter_held_mutex) ... ok
+test_timer_rejected (__main__.Contexts.test_timer_rejected) ... ok
+test_vfc_self_cancel_rejected (__main__.Contexts.test_vfc_self_cancel_rejected) ... ok
+test_ack_boolean_strict (__main__.Lifetimes.test_ack_boolean_strict) ... ok
+test_active_admission (__main__.Lifetimes.test_active_admission) ... ok
+test_adapter_voltage_unconfirmed (__main__.Lifetimes.test_adapter_voltage_unconfirmed) ... ok
+test_alias_attach_blocked_after_revoke (__main__.Lifetimes.test_alias_attach_blocked_after_revoke) ... ok
+test_alias_rebind_requires_stop (__main__.Lifetimes.test_alias_rebind_requires_stop) ... ok
+test_all_release_orderings (__main__.Lifetimes.test_all_release_orderings) ... ok
+test_bad_shadow_never_published (__main__.Lifetimes.test_bad_shadow_never_published) ... ok
+test_cp_ack_failure_pins_shadow (__main__.Lifetimes.test_cp_ack_failure_pins_shadow) ... ok
+test_double_reader_exit (__main__.Lifetimes.test_double_reader_exit) ... ok
+test_duplicate_worker_not_silently_coalesced (__main__.Lifetimes.test_duplicate_worker_not_silently_coalesced) ... ok
+test_duplicate_writer_not_silently_coalesced (__main__.Lifetimes.test_duplicate_writer_not_silently_coalesced) ... ok
+test_existing_status_reader_pins_retired_shadow (__main__.Lifetimes.test_existing_status_reader_pins_retired_shadow) ... ok
+test_grace_ack_before_stop (__main__.Lifetimes.test_grace_ack_before_stop) ... ok
+test_new_worker_rejected (__main__.Lifetimes.test_new_worker_rejected) ... ok
+test_new_writer_rejected (__main__.Lifetimes.test_new_writer_rejected) ... ok
+test_no_replacement_before_retirement (__main__.Lifetimes.test_no_replacement_before_retirement) ... ok
+test_old_ack_not_applied_to_new_epoch (__main__.Lifetimes.test_old_ack_not_applied_to_new_epoch) ... ok
+test_retained_alias_blocks_free (__main__.Lifetimes.test_retained_alias_blocks_free) ... ok
+test_root_reader_blocked_after_revoke (__main__.Lifetimes.test_root_reader_blocked_after_revoke) ... ok
+test_root_swap_blocks_new_admission (__main__.Lifetimes.test_root_swap_blocks_new_admission) ... ok
+test_root_swap_not_free (__main__.Lifetimes.test_root_swap_not_free) ... ok
+test_status_reader_after_alias_detach_blocked (__main__.Lifetimes.test_status_reader_after_alias_detach_blocked) ... ok
+test_successful_retirement_allows_next_epoch (__main__.Lifetimes.test_successful_retirement_allows_next_epoch) ... ok
+test_worker_pin_blocks_retirement (__main__.Lifetimes.test_worker_pin_blocks_retirement) ... ok
+test_writer_pin_blocks_retirement (__main__.Lifetimes.test_writer_pin_blocks_retirement) ... ok
+test_bad_machine_bytes_rejected (__main__.StaticParser.test_bad_machine_bytes_rejected) ... ok
+test_relocation_beats_label (__main__.StaticParser.test_relocation_beats_label) ... ok
+test_stale_anchor_rejected (__main__.StaticParser.test_stale_anchor_rejected) ... ok
+test_verify_bytes (__main__.StaticParser.test_verify_bytes) ... ok
+test_work_relative_seed (__main__.StaticParser.test_work_relative_seed) ... ok
+
+----------------------------------------------------------------------
+Ran 37 tests in 0.007s
+
+OK
+LIFETIME_MUTATIONS: 4 DETECTED
+test_above_cutoff (__main__.LeaseTests.test_above_cutoff) ... ok
+test_battery_hysteresis_strict (__main__.LeaseTests.test_battery_hysteresis_strict) ... ok
+test_boolean_temperature (__main__.LeaseTests.test_boolean_temperature) ... ok
+test_boot_token_not_reused (__main__.LeaseTests.test_boot_token_not_reused) ... ok
+test_charge_disable (__main__.LeaseTests.test_charge_disable) ... ok
+test_clock_regression (__main__.LeaseTests.test_clock_regression) ... ok
+test_controller_death_independent_expiry (__main__.LeaseTests.test_controller_death_independent_expiry) ... ok
+test_cp_cutoff (__main__.LeaseTests.test_cp_cutoff) ... ok
+test_cp_hysteresis_strict (__main__.LeaseTests.test_cp_hysteresis_strict) ... ok
+test_current_cap_unconfirmed (__main__.LeaseTests.test_current_cap_unconfirmed) ... ok
+test_deadline_overflow (__main__.LeaseTests.test_deadline_overflow) ... ok
+test_disable (__main__.LeaseTests.test_disable) ... ok
+test_exact_cutoff (__main__.LeaseTests.test_exact_cutoff) ... ok
+test_exact_deadline (__main__.LeaseTests.test_exact_deadline) ... ok
+test_exact_max_age (__main__.LeaseTests.test_exact_max_age) ... ok
+test_fault_not_cleared_by_clock_progress (__main__.LeaseTests.test_fault_not_cleared_by_clock_progress) ... ok
+test_fractional_degree_below_cutoff (__main__.LeaseTests.test_fractional_degree_below_cutoff) ... ok
+test_future_sample (__main__.LeaseTests.test_future_sample) ... ok
+test_identity_change (__main__.LeaseTests.test_identity_change) ... ok
+test_inside_interval (__main__.LeaseTests.test_inside_interval) ... ok
+test_last_ms (__main__.LeaseTests.test_last_ms) ... ok
+test_missing_battery (__main__.LeaseTests.test_missing_battery) ... ok
+test_missing_cp (__main__.LeaseTests.test_missing_cp) ... ok
+test_negative_clock (__main__.LeaseTests.test_negative_clock) ... ok
+test_old_generation_cannot_revoke_new_lease (__main__.LeaseTests.test_old_generation_cannot_revoke_new_lease) ... ok
+test_old_stop_ack_cannot_clear_new_epoch (__main__.LeaseTests.test_old_stop_ack_cannot_clear_new_epoch) ... ok
+test_out_of_range_temperature (__main__.LeaseTests.test_out_of_range_temperature) ... ok
+test_pending_stop_blocks_rearm (__main__.LeaseTests.test_pending_stop_blocks_rearm) ... ok
+test_pending_stop_never_admits (__main__.LeaseTests.test_pending_stop_never_admits) ... ok
+test_policy_invalid (__main__.LeaseTests.test_policy_invalid) ... ok
+test_renew_at_expiry_rejected (__main__.LeaseTests.test_renew_at_expiry_rejected) ... ok
+test_renew_before_expiry (__main__.LeaseTests.test_renew_before_expiry) ... ok
+test_sample_read_error (__main__.LeaseTests.test_sample_read_error) ... ok
+test_second_owner_busy (__main__.LeaseTests.test_second_owner_busy) ... ok
+test_seeded_trace_invariant (__main__.LeaseTests.test_seeded_trace_invariant) ... ok
+test_stale_admission_rejected (__main__.LeaseTests.test_stale_admission_rejected) ... ok
+test_stale_battery (__main__.LeaseTests.test_stale_battery) ... ok
+test_stale_cp (__main__.LeaseTests.test_stale_cp) ... ok
+test_stale_generation_acquire (__main__.LeaseTests.test_stale_generation_acquire) ... ok
+test_stale_owner_renew (__main__.LeaseTests.test_stale_owner_renew) ... ok
+test_stop_ack_failure_stays_fault (__main__.LeaseTests.test_stop_ack_failure_stays_fault) ... ok
+test_stop_ack_success (__main__.LeaseTests.test_stop_ack_success) ... ok
+test_suspend_jump (__main__.LeaseTests.test_suspend_jump) ... ok
+test_trip_sources_independent (__main__.LeaseTests.test_trip_sources_independent) ... ok
+test_valid_decision_does_not_claim_hardware_running (__main__.LeaseTests.test_valid_decision_does_not_claim_hardware_running) ... ok
+test_withdraw (__main__.LeaseTests.test_withdraw) ... ok
+
+----------------------------------------------------------------------
+Ran 46 tests in 0.006s
+
+OK
+MUTATIONS: 5 DETECTED
+test_binary_false_plaintext_refused (__main__.Codec.test_binary_false_plaintext_refused) ... ok
+test_block_lengths (__main__.Codec.test_block_lengths) ... ok
+test_invalid_padding (__main__.Codec.test_invalid_padding) ... ok
+test_known_cipher_matches_independent_normal (__main__.Codec.test_known_cipher_matches_independent_normal) ... ok
+test_legacy_source_roundtrip (__main__.Codec.test_legacy_source_roundtrip) ... ok
+test_plain_passthrough (__main__.Codec.test_plain_passthrough) ... ok
+test_truncated_cipher (__main__.Codec.test_truncated_cipher) ... ok
+test_wrong_pin (__main__.Codec.test_wrong_pin) ... ok
+test_above_ordinary_table (__main__.Perf.test_above_ordinary_table) ... ok
+test_bits_raw_logical_cluster (__main__.Perf.test_bits_raw_logical_cluster) ... ok
+test_negative_not_predicted (__main__.Perf.test_negative_not_predicted) ... ok
+test_numeric_grammar (__main__.Perf.test_numeric_grammar) ... ok
+test_reject_bad_numeric (__main__.Perf.test_reject_bad_numeric) ... ok
+test_reject_empty_token (__main__.Perf.test_reject_empty_token) ... ok
+test_reject_huge_length (__main__.Perf.test_reject_huge_length) ... ok
+test_reject_misaligned_opcode (__main__.Perf.test_reject_misaligned_opcode) ... ok
+test_reject_truncated_scalar (__main__.Perf.test_reject_truncated_scalar) ... ok
+test_reject_truncated_vector (__main__.Perf.test_reject_truncated_vector) ... ok
+test_reject_unsupported_prefix (__main__.Perf.test_reject_unsupported_prefix) ... ok
+test_reject_zero_length (__main__.Perf.test_reject_zero_length) ... ok
+test_round_up_not_nearest (__main__.Perf.test_round_up_not_nearest) ... ok
+test_scalar_and_vector_boundaries (__main__.Perf.test_scalar_and_vector_boundaries) ... ok
+test_target_filter (__main__.Perf.test_target_filter) ... ok
+test_crlf_and_unicode_non_gpu_bytes (__main__.Profiles.test_crlf_and_unicode_non_gpu_bytes) ... ok
+test_neighbor_reference_preserved (__main__.Profiles.test_neighbor_reference_preserved) ... ok
+test_no_gpu_identity (__main__.Profiles.test_no_gpu_identity) ... ok
+test_only_dedicated_removed (__main__.Profiles.test_only_dedicated_removed) ... ok
+test_patch_idempotent (__main__.Profiles.test_patch_idempotent) ... ok
+test_reject_binary (__main__.Profiles.test_reject_binary) ... ok
+test_reject_duplicate_field (__main__.Profiles.test_reject_duplicate_field) ... ok
+test_reject_duplicate_section (__main__.Profiles.test_reject_duplicate_section) ... ok
+test_reject_invalid_poll (__main__.Profiles.test_reject_invalid_poll) ... ok
+test_reject_length_mismatch (__main__.Profiles.test_reject_length_mismatch) ... ok
+test_reject_missing_target (__main__.Profiles.test_reject_missing_target) ... ok
+test_reject_state_range (__main__.Profiles.test_reject_state_range) ... ok
+test_reject_unknown_controller (__main__.Profiles.test_reject_unknown_controller) ... ok
+test_reject_unknown_field (__main__.Profiles.test_reject_unknown_field) ... ok
+test_reject_unknown_sensor (__main__.Profiles.test_reject_unknown_sensor) ... ok
+test_stock_writer_signal_and_candidate (__main__.Profiles.test_stock_writer_signal_and_candidate) ... ok
+test_ambiguous_ui_shape_rejected (__main__.UiCandidate.test_ambiguous_ui_shape_rejected) ... ok
+test_missing_profile_refused (__main__.UiCandidate.test_missing_profile_refused) ... ok
+test_only_ui_max_removed (__main__.UiCandidate.test_only_ui_max_removed) ... ok
+test_other_platform_not_modified (__main__.UiCandidate.test_other_platform_not_modified) ... ok
+
+----------------------------------------------------------------------
+Ran 43 tests in 0.169s
+
+OK
+总开关关闭后的第二轮: PASS
+  expected: WTR=0 mode=IDLE
+  actual:   WTR=0 mode=IDLE
+充电曲线关闭: PASS
+  expected: WTR=0 CH_MODE=original
+  actual:   WTR=0 CH_MODE=original
+退出清理: PASS
+  expected: WTR=0
+  actual:   WTR=0
+热端回原厂后REASSERT: PASS
+  expected: WTR=0 CH_MODE=original
+  actual:   WTR=0 CH_MODE=original
+tdie跳闸保留GPU: PASS
+  expected: GPU_ACTIVE=1 GPU_DESC=cap 578000000(s1)
+  actual:   GPU_ACTIVE=1 GPU_DESC=cap 578000000(s1)
+GPU零值档: PASS
+  expected: GPU_STATE=0
+  actual:   GPU_STATE=0
+投票台账缺失: PASS
+  expected: WTR=0 CH_MODE=original
+  actual:   WTR=0 CH_MODE=original
+对照：回原厂且未运行REASSERT: PASS
+  expected: WTR=0 CH_MODE=original
+  actual:   WTR=0 CH_MODE=original
+对照：ARMED时GPU保留: PASS
+  expected: GPU_ACTIVE=1 GPU_DESC=cap 578000000(s1)
+  actual:   GPU_ACTIVE=1 GPU_DESC=cap 578000000(s1)
+限流成功: PASS
+  expected: WTR=0 MODE=limit:5000 FORCE=5000 ACTIVE=1
+  actual:   WTR=0 MODE=limit:5000 FORCE=5000 ACTIVE=1
+限流写失败: PASS
+  expected: WTR=0 CH_MODE=original
+  actual:   WTR=0 CH_MODE=original
+  stderr: sh: 113: cannot create /tmp/xtc_audit__7bp4cq4/vote/force_val: Is a directory
+电池读数缺失恢复原厂: PASS
+  expected: WTR=0 CH_MODE=original
+  actual:   WTR=0 CH_MODE=original
+启动武装不提前放行: PASS
+  expected: WTR=0 mode=ARMED
+  actual:   WTR=0 mode=ARMED
+台账晚挂载恢复限流: PASS
+  expected: WTR=0 CH_MODE=limit:5000
+  actual:   WTR=0 CH_MODE=limit:5000
+电池跳闸撤回GPU: PASS
+  expected: GPU_ACTIVE=0 GPU_DESC=off
+  actual:   GPU_ACTIVE=0 GPU_DESC=off
+充电绕过正向对照: PASS
+  expected: WTR=1 CH_MODE=bypass
+  actual:   WTR=1 CH_MODE=bypass
+GPU删键后重载默认值: PASS
+  expected: GPU=0 CURVE= WITHDRAW=0
+  actual:   GPU=0 CURVE= WITHDRAW=0
+恢复失败不报原厂成功: PASS
+  expected: CH_MODE=error
+  actual:   CH_MODE=error
+  stderr: sh: 125: cannot create /tmp/xtc_audit__7bp4cq4/wtr: Is a directory
+GPU table packaged: PASS
+SUMMARY: 19 PASS, 0 FAIL
+PASS full page syntax
+PASS GPU frequency labels
+PASS charge status labels
+BAA_GATE_REPLAY: 12 PASS; normal-only denies; combined permits open-ended hot tail; finite custom cutoff absent.
+BAA_GATE_REPLAY: 12 PASS; normal-only denies; combined permits open-ended hot tail; finite custom cutoff absent.
+LEASE_INSTRUCTION_REPLAY: 27 PASS; 700 stock comparisons; BAA-only violations 2
+LEASE_INSTRUCTION_REPLAY: 27 PASS; 700 stock comparisons; BAA-only violations 2

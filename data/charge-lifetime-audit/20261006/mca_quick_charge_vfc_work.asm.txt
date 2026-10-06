@@ -1,0 +1,306 @@
+
+/workspace/mounts/data/local/tmp/thermal_work/strategy-engineering-20261006/drivers/mca_strategy_quickchg.ko:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+0000000000002770 <mca_quick_charge_vfc_work>:
+    2770:	d503233f 	paciasp
+    2774:	d10183ff 	sub	sp, sp, #0x60
+    2778:	a9027bfd 	stp	x29, x30, [sp, #32]
+    277c:	f9001bf7 	str	x23, [sp, #48]
+    2780:	a90457f6 	stp	x22, x21, [sp, #64]
+    2784:	a9054ff4 	stp	x20, x19, [sp, #80]
+    2788:	910083fd 	add	x29, sp, #0x20
+    278c:	d5384108 	mrs	x8, sp_el0
+    2790:	f9438908 	ldr	x8, [x8, #1808]
+    2794:	f81f83a8 	stur	x8, [x29, #-8]
+    2798:	b9486008 	ldr	w8, [x0, #2144]
+    279c:	34000d88 	cbz	w8, 294c <mca_quick_charge_vfc_work+0x1dc>
+    27a0:	b94bf808 	ldr	w8, [x0, #3064]
+    27a4:	b9493c09 	ldr	w9, [x0, #2364]
+    27a8:	aa0003f3 	mov	x19, x0
+    27ac:	b9497804 	ldr	w4, [x0, #2424]
+    27b0:	7100011f 	cmp	w8, #0x0
+    27b4:	1a88a50a 	cinc	w10, w8, lt	// lt = tstop
+    27b8:	7100093f 	cmp	w9, #0x2
+    27bc:	13017d4a 	asr	w10, w10, #1
+    27c0:	1a880143 	csel	w3, w10, w8, eq	// eq = none
+    27c4:	b9486408 	ldr	w8, [x0, #2148]
+    27c8:	1b047c65 	mul	w5, w3, w4
+    27cc:	7100051f 	cmp	w8, #0x1
+    27d0:	5400012b 	b.lt	27f4 <mca_quick_charge_vfc_work+0x84>  // b.tstop
+    27d4:	b9486a69 	ldr	w9, [x19, #2152]
+    27d8:	6b0900bf 	cmp	w5, w9
+    27dc:	5400012d 	b.le	2800 <mca_quick_charge_vfc_work+0x90>
+    27e0:	aa1f03e8 	mov	x8, xzr
+    27e4:	9121a269 	add	x9, x19, #0x868
+    27e8:	8b080d29 	add	x9, x9, x8, lsl #3
+    27ec:	b9400534 	ldr	w20, [x9, #4]
+    27f0:	14000008 	b	2810 <mca_quick_charge_vfc_work+0xa0>
+    27f4:	aa1f03e8 	mov	x8, xzr
+    27f8:	52803c14 	mov	w20, #0x1e0                 	// #480
+    27fc:	14000005 	b	2810 <mca_quick_charge_vfc_work+0xa0>
+    2800:	7100051f 	cmp	w8, #0x1
+    2804:	54000bc1 	b.ne	297c <mca_quick_charge_vfc_work+0x20c>  // b.any
+    2808:	52803c14 	mov	w20, #0x1e0                 	// #480
+    280c:	52800028 	mov	w8, #0x1                   	// #1
+    2810:	8b080e68 	add	x8, x19, x8, lsl #3
+    2814:	b90a2a65 	str	w5, [x19, #2600]
+    2818:	90000000 	adrp	x0, 0 <mca_quick_charge_probe-0x4>
+			2818: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1626
+    281c:	91000000 	add	x0, x0, #0x0
+			281c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1626
+    2820:	90000001 	adrp	x1, 0 <mca_quick_charge_probe-0x4>
+			2820: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x222a
+    2824:	91000021 	add	x1, x1, #0x0
+			2824: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x222a
+    2828:	b9486906 	ldr	w6, [x8, #2152]
+    282c:	b9486d07 	ldr	w7, [x8, #2156]
+    2830:	52826e82 	mov	w2, #0x1374                	// #4980
+    2834:	b90003f4 	str	w20, [sp]
+    2838:	94000000 	bl	0 <__mca_log_info>
+			2838: R_AARCH64_CALL26	__mca_log_info
+    283c:	910043e1 	add	x1, sp, #0x10
+    2840:	2a1f03e0 	mov	w0, wzr
+    2844:	b81f43bf 	stur	wzr, [x29, #-12]
+    2848:	b90013ff 	str	wzr, [sp, #16]
+    284c:	94000000 	bl	0 <platform_class_cp_get_fsw_step>
+			284c: R_AARCH64_CALL26	platform_class_cp_get_fsw_step
+    2850:	b9493e68 	ldr	w8, [x19, #2364]
+    2854:	d10033a1 	sub	x1, x29, #0xc
+    2858:	7100091f 	cmp	w8, #0x2
+    285c:	1a8803e0 	csel	w0, wzr, w8, eq	// eq = none
+    2860:	94000000 	bl	0 <platform_class_cp_get_fsw>
+			2860: R_AARCH64_CALL26	platform_class_cp_get_fsw
+    2864:	b85f43a4 	ldur	w4, [x29, #-12]
+    2868:	b94013e5 	ldr	w5, [sp, #16]
+    286c:	90000000 	adrp	x0, 0 <mca_quick_charge_probe-0x4>
+			286c: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x4e7b
+    2870:	91000000 	add	x0, x0, #0x0
+			2870: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x4e7b
+    2874:	90000001 	adrp	x1, 0 <mca_quick_charge_probe-0x4>
+			2874: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x51c0
+    2878:	91000021 	add	x1, x1, #0x0
+			2878: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x51c0
+    287c:	528270e2 	mov	w2, #0x1387                	// #4999
+    2880:	2a1403e3 	mov	w3, w20
+    2884:	94000000 	bl	0 <__mca_log_info>
+			2884: R_AARCH64_CALL26	__mca_log_info
+    2888:	b85f43a8 	ldur	w8, [x29, #-12]
+    288c:	6b080288 	subs	w8, w20, w8
+    2890:	54000520 	b.eq	2934 <mca_quick_charge_vfc_work+0x1c4>  // b.none
+    2894:	7100011f 	cmp	w8, #0x0
+    2898:	b94013e9 	ldr	w9, [sp, #16]
+    289c:	5a88550a 	cneg	w10, w8, mi	// mi = first
+    28a0:	131f7d08 	asr	w8, w8, #31
+    28a4:	1ac90d56 	sdiv	w22, w10, w9
+    28a8:	32000114 	orr	w20, w8, #0x1
+    28ac:	110006c9 	add	w9, w22, #0x1
+    28b0:	7100093f 	cmp	w9, #0x2
+    28b4:	5400026b 	b.lt	2900 <mca_quick_charge_vfc_work+0x190>  // b.tstop
+    28b8:	2a1403f7 	mov	w23, w20
+    28bc:	14000006 	b	28d4 <mca_quick_charge_vfc_work+0x164>
+    28c0:	2a1503e1 	mov	w1, w21
+    28c4:	94000000 	bl	0 <platform_class_cp_set_fsw>
+			28c4: R_AARCH64_CALL26	platform_class_cp_set_fsw
+    28c8:	710006d6 	subs	w22, w22, #0x1
+    28cc:	0b1402f7 	add	w23, w23, w20
+    28d0:	54000180 	b.eq	2900 <mca_quick_charge_vfc_work+0x190>  // b.none
+    28d4:	b94013e8 	ldr	w8, [sp, #16]
+    28d8:	b9493e60 	ldr	w0, [x19, #2364]
+    28dc:	b85f43a9 	ldur	w9, [x29, #-12]
+    28e0:	1b0826f5 	madd	w21, w23, w8, w9
+    28e4:	7100081f 	cmp	w0, #0x2
+    28e8:	54fffec1 	b.ne	28c0 <mca_quick_charge_vfc_work+0x150>  // b.any
+    28ec:	2a1f03e0 	mov	w0, wzr
+    28f0:	2a1503e1 	mov	w1, w21
+    28f4:	94000000 	bl	0 <platform_class_cp_set_fsw>
+			28f4: R_AARCH64_CALL26	platform_class_cp_set_fsw
+    28f8:	52800020 	mov	w0, #0x1                   	// #1
+    28fc:	17fffff1 	b	28c0 <mca_quick_charge_vfc_work+0x150>
+    2900:	b9493e68 	ldr	w8, [x19, #2364]
+    2904:	d10033a1 	sub	x1, x29, #0xc
+    2908:	7100091f 	cmp	w8, #0x2
+    290c:	1a8803e0 	csel	w0, wzr, w8, eq	// eq = none
+    2910:	94000000 	bl	0 <platform_class_cp_get_fsw>
+			2910: R_AARCH64_CALL26	platform_class_cp_get_fsw
+    2914:	b85f43a3 	ldur	w3, [x29, #-12]
+    2918:	90000000 	adrp	x0, 0 <mca_quick_charge_probe-0x4>
+			2918: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x441f
+    291c:	91000000 	add	x0, x0, #0x0
+			291c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x441f
+    2920:	90000001 	adrp	x1, 0 <mca_quick_charge_probe-0x4>
+			2920: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x51c0
+    2924:	91000021 	add	x1, x1, #0x0
+			2924: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x51c0
+    2928:	52827322 	mov	w2, #0x1399                	// #5017
+    292c:	2a1403e4 	mov	w4, w20
+    2930:	94000000 	bl	0 <__mca_log_info>
+			2930: R_AARCH64_CALL26	__mca_log_info
+    2934:	90000008 	adrp	x8, 0 <system_wq>
+			2934: R_AARCH64_ADR_PREL_PG_HI21	system_wq
+    2938:	52800400 	mov	w0, #0x20                  	// #32
+    293c:	aa1303e2 	mov	x2, x19
+    2940:	f9400101 	ldr	x1, [x8]
+			2940: R_AARCH64_LDST64_ABS_LO12_NC	system_wq
+    2944:	52809c43 	mov	w3, #0x4e2                 	// #1250
+    2948:	94000000 	bl	0 <queue_delayed_work_on>
+			2948: R_AARCH64_CALL26	queue_delayed_work_on
+    294c:	d5384108 	mrs	x8, sp_el0
+    2950:	f9438908 	ldr	x8, [x8, #1808]
+    2954:	f85f83a9 	ldur	x9, [x29, #-8]
+    2958:	eb09011f 	cmp	x8, x9
+    295c:	54000ba1 	b.ne	2ad0 <mca_quick_charge_vfc_work+0x360>  // b.any
+    2960:	a9454ff4 	ldp	x20, x19, [sp, #80]
+    2964:	f9401bf7 	ldr	x23, [sp, #48]
+    2968:	a94457f6 	ldp	x22, x21, [sp, #64]
+    296c:	a9427bfd 	ldp	x29, x30, [sp, #32]
+    2970:	910183ff 	add	sp, sp, #0x60
+    2974:	d50323bf 	autiasp
+    2978:	d65f03c0 	ret
+    297c:	b9487269 	ldr	w9, [x19, #2160]
+    2980:	6b0900bf 	cmp	w5, w9
+    2984:	5400006d 	b.le	2990 <mca_quick_charge_vfc_work+0x220>
+    2988:	52800028 	mov	w8, #0x1                   	// #1
+    298c:	17ffff96 	b	27e4 <mca_quick_charge_vfc_work+0x74>
+    2990:	7100091f 	cmp	w8, #0x2
+    2994:	54000081 	b.ne	29a4 <mca_quick_charge_vfc_work+0x234>  // b.any
+    2998:	52803c14 	mov	w20, #0x1e0                 	// #480
+    299c:	52800048 	mov	w8, #0x2                   	// #2
+    29a0:	17ffff9c 	b	2810 <mca_quick_charge_vfc_work+0xa0>
+    29a4:	b9487a69 	ldr	w9, [x19, #2168]
+    29a8:	6b0900bf 	cmp	w5, w9
+    29ac:	5400006d 	b.le	29b8 <mca_quick_charge_vfc_work+0x248>
+    29b0:	52800048 	mov	w8, #0x2                   	// #2
+    29b4:	17ffff8c 	b	27e4 <mca_quick_charge_vfc_work+0x74>
+    29b8:	71000d1f 	cmp	w8, #0x3
+    29bc:	54000081 	b.ne	29cc <mca_quick_charge_vfc_work+0x25c>  // b.any
+    29c0:	52803c14 	mov	w20, #0x1e0                 	// #480
+    29c4:	52800068 	mov	w8, #0x3                   	// #3
+    29c8:	17ffff92 	b	2810 <mca_quick_charge_vfc_work+0xa0>
+    29cc:	b9488269 	ldr	w9, [x19, #2176]
+    29d0:	6b0900bf 	cmp	w5, w9
+    29d4:	5400006d 	b.le	29e0 <mca_quick_charge_vfc_work+0x270>
+    29d8:	52800068 	mov	w8, #0x3                   	// #3
+    29dc:	17ffff82 	b	27e4 <mca_quick_charge_vfc_work+0x74>
+    29e0:	7100111f 	cmp	w8, #0x4
+    29e4:	54000081 	b.ne	29f4 <mca_quick_charge_vfc_work+0x284>  // b.any
+    29e8:	52803c14 	mov	w20, #0x1e0                 	// #480
+    29ec:	52800088 	mov	w8, #0x4                   	// #4
+    29f0:	17ffff88 	b	2810 <mca_quick_charge_vfc_work+0xa0>
+    29f4:	b9488a69 	ldr	w9, [x19, #2184]
+    29f8:	6b0900bf 	cmp	w5, w9
+    29fc:	5400006d 	b.le	2a08 <mca_quick_charge_vfc_work+0x298>
+    2a00:	52800088 	mov	w8, #0x4                   	// #4
+    2a04:	17ffff78 	b	27e4 <mca_quick_charge_vfc_work+0x74>
+    2a08:	7100151f 	cmp	w8, #0x5
+    2a0c:	54000081 	b.ne	2a1c <mca_quick_charge_vfc_work+0x2ac>  // b.any
+    2a10:	52803c14 	mov	w20, #0x1e0                 	// #480
+    2a14:	528000a8 	mov	w8, #0x5                   	// #5
+    2a18:	17ffff7e 	b	2810 <mca_quick_charge_vfc_work+0xa0>
+    2a1c:	b9489269 	ldr	w9, [x19, #2192]
+    2a20:	6b0900bf 	cmp	w5, w9
+    2a24:	5400006d 	b.le	2a30 <mca_quick_charge_vfc_work+0x2c0>
+    2a28:	528000a8 	mov	w8, #0x5                   	// #5
+    2a2c:	17ffff6e 	b	27e4 <mca_quick_charge_vfc_work+0x74>
+    2a30:	7100191f 	cmp	w8, #0x6
+    2a34:	54000081 	b.ne	2a44 <mca_quick_charge_vfc_work+0x2d4>  // b.any
+    2a38:	52803c14 	mov	w20, #0x1e0                 	// #480
+    2a3c:	528000c8 	mov	w8, #0x6                   	// #6
+    2a40:	17ffff74 	b	2810 <mca_quick_charge_vfc_work+0xa0>
+    2a44:	b9489a69 	ldr	w9, [x19, #2200]
+    2a48:	6b0900bf 	cmp	w5, w9
+    2a4c:	5400006d 	b.le	2a58 <mca_quick_charge_vfc_work+0x2e8>
+    2a50:	528000c8 	mov	w8, #0x6                   	// #6
+    2a54:	17ffff64 	b	27e4 <mca_quick_charge_vfc_work+0x74>
+    2a58:	71001d1f 	cmp	w8, #0x7
+    2a5c:	54000081 	b.ne	2a6c <mca_quick_charge_vfc_work+0x2fc>  // b.any
+    2a60:	52803c14 	mov	w20, #0x1e0                 	// #480
+    2a64:	528000e8 	mov	w8, #0x7                   	// #7
+    2a68:	17ffff6a 	b	2810 <mca_quick_charge_vfc_work+0xa0>
+    2a6c:	b948a269 	ldr	w9, [x19, #2208]
+    2a70:	6b0900bf 	cmp	w5, w9
+    2a74:	5400006d 	b.le	2a80 <mca_quick_charge_vfc_work+0x310>
+    2a78:	528000e8 	mov	w8, #0x7                   	// #7
+    2a7c:	17ffff5a 	b	27e4 <mca_quick_charge_vfc_work+0x74>
+    2a80:	7100211f 	cmp	w8, #0x8
+    2a84:	54000081 	b.ne	2a94 <mca_quick_charge_vfc_work+0x324>  // b.any
+    2a88:	52803c14 	mov	w20, #0x1e0                 	// #480
+    2a8c:	52800108 	mov	w8, #0x8                   	// #8
+    2a90:	17ffff60 	b	2810 <mca_quick_charge_vfc_work+0xa0>
+    2a94:	b948aa69 	ldr	w9, [x19, #2216]
+    2a98:	6b0900bf 	cmp	w5, w9
+    2a9c:	5400006d 	b.le	2aa8 <mca_quick_charge_vfc_work+0x338>
+    2aa0:	52800108 	mov	w8, #0x8                   	// #8
+    2aa4:	17ffff50 	b	27e4 <mca_quick_charge_vfc_work+0x74>
+    2aa8:	7100251f 	cmp	w8, #0x9
+    2aac:	54000081 	b.ne	2abc <mca_quick_charge_vfc_work+0x34c>  // b.any
+    2ab0:	52803c14 	mov	w20, #0x1e0                 	// #480
+    2ab4:	52800128 	mov	w8, #0x9                   	// #9
+    2ab8:	17ffff56 	b	2810 <mca_quick_charge_vfc_work+0xa0>
+    2abc:	b948b269 	ldr	w9, [x19, #2224]
+    2ac0:	6b0900bf 	cmp	w5, w9
+    2ac4:	5400008d 	b.le	2ad4 <mca_quick_charge_vfc_work+0x364>
+    2ac8:	52800128 	mov	w8, #0x9                   	// #9
+    2acc:	17ffff46 	b	27e4 <mca_quick_charge_vfc_work+0x74>
+    2ad0:	94000000 	bl	0 <__stack_chk_fail>
+			2ad0: R_AARCH64_CALL26	__stack_chk_fail
+    2ad4:	7100291f 	cmp	w8, #0xa
+    2ad8:	54000081 	b.ne	2ae8 <mca_quick_charge_vfc_work+0x378>  // b.any
+    2adc:	52803c14 	mov	w20, #0x1e0                 	// #480
+    2ae0:	52800148 	mov	w8, #0xa                   	// #10
+    2ae4:	17ffff4b 	b	2810 <mca_quick_charge_vfc_work+0xa0>
+    2ae8:	b948ba69 	ldr	w9, [x19, #2232]
+    2aec:	6b0900bf 	cmp	w5, w9
+    2af0:	5400006d 	b.le	2afc <mca_quick_charge_vfc_work+0x38c>
+    2af4:	52800148 	mov	w8, #0xa                   	// #10
+    2af8:	17ffff3b 	b	27e4 <mca_quick_charge_vfc_work+0x74>
+    2afc:	71002d1f 	cmp	w8, #0xb
+    2b00:	54000081 	b.ne	2b10 <mca_quick_charge_vfc_work+0x3a0>  // b.any
+    2b04:	52803c14 	mov	w20, #0x1e0                 	// #480
+    2b08:	52800168 	mov	w8, #0xb                   	// #11
+    2b0c:	17ffff41 	b	2810 <mca_quick_charge_vfc_work+0xa0>
+    2b10:	b948c269 	ldr	w9, [x19, #2240]
+    2b14:	6b0900bf 	cmp	w5, w9
+    2b18:	5400006d 	b.le	2b24 <mca_quick_charge_vfc_work+0x3b4>
+    2b1c:	52800168 	mov	w8, #0xb                   	// #11
+    2b20:	17ffff31 	b	27e4 <mca_quick_charge_vfc_work+0x74>
+    2b24:	7100311f 	cmp	w8, #0xc
+    2b28:	54000081 	b.ne	2b38 <mca_quick_charge_vfc_work+0x3c8>  // b.any
+    2b2c:	52803c14 	mov	w20, #0x1e0                 	// #480
+    2b30:	52800188 	mov	w8, #0xc                   	// #12
+    2b34:	17ffff37 	b	2810 <mca_quick_charge_vfc_work+0xa0>
+    2b38:	b948ca69 	ldr	w9, [x19, #2248]
+    2b3c:	6b0900bf 	cmp	w5, w9
+    2b40:	5400006d 	b.le	2b4c <mca_quick_charge_vfc_work+0x3dc>
+    2b44:	52800188 	mov	w8, #0xc                   	// #12
+    2b48:	17ffff27 	b	27e4 <mca_quick_charge_vfc_work+0x74>
+    2b4c:	7100351f 	cmp	w8, #0xd
+    2b50:	54000081 	b.ne	2b60 <mca_quick_charge_vfc_work+0x3f0>  // b.any
+    2b54:	52803c14 	mov	w20, #0x1e0                 	// #480
+    2b58:	528001a8 	mov	w8, #0xd                   	// #13
+    2b5c:	17ffff2d 	b	2810 <mca_quick_charge_vfc_work+0xa0>
+    2b60:	b948d269 	ldr	w9, [x19, #2256]
+    2b64:	6b0900bf 	cmp	w5, w9
+    2b68:	5400006d 	b.le	2b74 <mca_quick_charge_vfc_work+0x404>
+    2b6c:	528001a8 	mov	w8, #0xd                   	// #13
+    2b70:	17ffff1d 	b	27e4 <mca_quick_charge_vfc_work+0x74>
+    2b74:	7100391f 	cmp	w8, #0xe
+    2b78:	54000081 	b.ne	2b88 <mca_quick_charge_vfc_work+0x418>  // b.any
+    2b7c:	52803c14 	mov	w20, #0x1e0                 	// #480
+    2b80:	528001c8 	mov	w8, #0xe                   	// #14
+    2b84:	17ffff23 	b	2810 <mca_quick_charge_vfc_work+0xa0>
+    2b88:	b948da69 	ldr	w9, [x19, #2264]
+    2b8c:	6b0900bf 	cmp	w5, w9
+    2b90:	5400006d 	b.le	2b9c <mca_quick_charge_vfc_work+0x42c>
+    2b94:	528001c8 	mov	w8, #0xe                   	// #14
+    2b98:	17ffff13 	b	27e4 <mca_quick_charge_vfc_work+0x74>
+    2b9c:	71003d1f 	cmp	w8, #0xf
+    2ba0:	54000041 	b.ne	2ba8 <mca_quick_charge_vfc_work+0x438>  // b.any
+    2ba4:	b90a2a65 	str	w5, [x19, #2600]
+    2ba8:	d42aa240 	brk	#0x5512
+
+Disassembly of section .init.text:
+
+Disassembly of section .exit.text:
