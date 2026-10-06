@@ -1,0 +1,26 @@
+88583.41 574958.64 restore_targets min=883200 max=4608000 dyntj=95000
+88583.44 574958.82 step=b95-p7 fixf= dyntj= cool_wait=0 c1=55200 c0=51900 batt=378
+DONE /data/local/tmp/thermal_work/load-thermal-20261007c/b95-p7 rows=1278 aborted=0
+88626.56 575159.40 step=d100-p7 fixf= dyntj=100000 cool_wait=0 c1=48200 c0=51500 batt=387
+DONE /data/local/tmp/thermal_work/load-thermal-20261007c/d100-p7 rows=1196 aborted=0
+88670.33 575362.81 step=d105-p7 fixf= dyntj=105000 cool_wait=0 c1=49000 c0=53500 batt=393
+DONE /data/local/tmp/thermal_work/load-thermal-20261007c/d105-p7 rows=1241 aborted=0
+88713.74 575563.97 step=d97-p7 fixf= dyntj=97000 cool_wait=0 c1=49000 c0=53100 batt=399
+DONE /data/local/tmp/thermal_work/load-thermal-20261007c/d97-p7 rows=1239 aborted=0
+88756.31 575759.74 step=d103-p7 fixf= dyntj=103000 cool_wait=0 c1=52100 c0=55400 batt=401
+DONE /data/local/tmp/thermal_work/load-thermal-20261007c/d103-p7 rows=1267 aborted=0
+88799.45 575963.07 step=b95r-p7 fixf= dyntj= cool_wait=0 c1=49400 c0=52700 batt=407
+DONE /data/local/tmp/thermal_work/load-thermal-20261007c/b95r-p7 rows=1211 aborted=0
+88842.63 576159.28 step=b95-sha fixf= dyntj= cool_wait=0 c1=49400 c0=52700 batt=409
+DONE /data/local/tmp/thermal_work/load-thermal-20261007c/b95-sha rows=1218 aborted=0
+88885.93 576340.01 step=d100-sha fixf= dyntj=100000 cool_wait=0 c1=52900 c0=59300 batt=413
+DONE /data/local/tmp/thermal_work/load-thermal-20261007c/d100-sha rows=1294 aborted=0
+88928.97 576520.72 step=d105-sha fixf= dyntj=105000 cool_wait=0 c1=53200 c0=58500 batt=417
+DONE /data/local/tmp/thermal_work/load-thermal-20261007c/d105-sha rows=1331 aborted=0
+88971.49 576700.19 step=d97-sha fixf= dyntj=97000 cool_wait=0 c1=57900 c0=61200 batt=422
+DONE /data/local/tmp/thermal_work/load-thermal-20261007c/d97-sha rows=1394 aborted=0
+89012.76 576884.94 step=d103-sha fixf= dyntj=103000 cool_wait=0 c1=53200 c0=58900 batt=428
+DONE /data/local/tmp/thermal_work/load-thermal-20261007c/d103-sha rows=1189 aborted=0
+89062.10 577102.75 step=b95r-sha fixf= dyntj= cool_wait=6 c1=55600 c0=58500 batt=429
+DONE /data/local/tmp/thermal_work/load-thermal-20261007c/b95r-sha rows=1230 aborted=0
+MATRIX DONE 89104.91 577280.61

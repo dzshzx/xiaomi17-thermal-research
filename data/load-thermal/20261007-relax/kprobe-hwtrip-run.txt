@@ -1,0 +1,84 @@
+# tracer: nop
+#
+# entries-in-buffer/entries-written: 72/72   #P:8
+#
+#                                _-----=> irqs-off/BH-disabled
+#                               / _----=> need-resched
+#                              | / _---=> hardirq/softirq
+#                              || / _--=> preempt-depth
+#                              ||| / _-=> migrate-disable
+#                              |||| /     delay
+#           TASK-PID     CPU#  |||||  TIMESTAMP  FUNCTION
+#              | |         |   |||||     |         |
+           <...>-5148    [005] d.... 89563.300589: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=100000
+           <...>-5148    [005] d..1. 89563.308448: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=0
+           <...>-5148    [005] d.... 89563.308451: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=100000
+           <...>-5148    [005] d.... 89563.308548: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=100000
+           <...>-5148    [005] d..1. 89563.308597: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=0
+           <...>-5148    [005] d.... 89563.308598: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=100000
+           <...>-5148    [005] d.... 89605.253847: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=95000
+           <...>-5148    [005] d..1. 89605.254002: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=0
+           <...>-5148    [005] d.... 89605.254006: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=95000
+           <...>-5148    [005] d.... 89605.254298: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=95000
+           <...>-5148    [005] d..1. 89605.254681: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=0
+           <...>-5148    [005] d.... 89605.254683: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=95000
+              sh-12957   [005] d.... 89606.142023: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=105000
+              sh-12957   [005] d..1. 89606.148467: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=0
+              sh-12957   [005] d.... 89606.148470: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=105000
+              sh-12957   [005] d.... 89606.148552: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=105000
+              sh-12957   [005] d..1. 89606.148600: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=0
+              sh-12957   [005] d.... 89606.148601: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=105000
+              sh-12957   [005] d.... 89648.498413: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=95000
+              sh-12957   [005] d..1. 89648.498514: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=0
+              sh-12957   [005] d.... 89648.498517: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=95000
+              sh-12957   [005] d.... 89648.498635: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=95000
+              sh-12957   [005] d..1. 89648.498717: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=0
+              sh-12957   [005] d.... 89648.498719: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=95000
+              sh-19691   [005] d.... 89649.336965: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=103000
+              sh-19691   [005] d..1. 89649.344458: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=0
+              sh-19691   [005] d.... 89649.344462: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=103000
+              sh-19691   [005] d.... 89649.344551: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=103000
+              sh-19691   [005] d..1. 89649.344648: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=0
+              sh-19691   [005] d.... 89649.344648: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=103000
+              sh-19691   [005] d.... 89691.934866: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=95000
+              sh-19691   [005] d..1. 89691.934970: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=0
+              sh-19691   [005] d.... 89691.934973: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=95000
+              sh-19691   [005] d.... 89691.935073: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=95000
+              sh-19691   [005] d..1. 89691.935153: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=0
+              sh-19691   [005] d.... 89691.935153: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=95000
+              sh-12470   [005] d.... 89790.760567: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=100000
+              sh-12470   [005] d..1. 89790.768448: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=0
+              sh-12470   [005] d.... 89790.768451: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=100000
+              sh-12470   [005] d.... 89790.768531: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=100000
+              sh-12470   [005] d..1. 89790.768586: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=0
+              sh-12470   [005] d.... 89790.768586: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=100000
+              sh-12470   [005] d.... 89832.502150: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=95000
+              sh-12470   [005] d..1. 89832.502271: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=0
+              sh-12470   [005] d.... 89832.502274: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=95000
+              sh-12470   [005] d.... 89832.502391: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=95000
+              sh-12470   [005] d..1. 89832.502489: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=0
+              sh-12470   [005] d.... 89832.502490: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=95000
+              sh-21403   [005] d.... 89851.756557: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=105000
+              sh-21403   [005] d..1. 89851.762841: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=0
+              sh-21403   [005] d.... 89851.762845: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=105000
+              sh-21403   [005] d.... 89851.762914: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=105000
+              sh-21403   [005] d..1. 89851.762995: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=0
+              sh-21403   [005] d.... 89851.762995: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=105000
+              sh-21403   [005] d.... 89890.988276: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=95000
+              sh-21403   [005] d..1. 89890.988385: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=0
+              sh-21403   [005] d.... 89890.988387: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=95000
+              sh-21403   [005] d.... 89890.988484: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=95000
+              sh-21403   [005] d..1. 89890.988545: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=0
+              sh-21403   [005] d.... 89890.988545: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=95000
+              sh-10090   [005] d.... 89995.632271: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=103000
+              sh-10090   [005] d..1. 89995.640435: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=0
+              sh-10090   [005] d.... 89995.640438: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=103000
+              sh-10090   [005] d.... 89995.640538: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=103000
+              sh-10090   [005] d..1. 89995.640588: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=0
+              sh-10090   [005] d.... 89995.640588: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=103000
+              sh-10090   [005] d.... 90037.429418: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=95000
+              sh-10090   [005] d..1. 90037.429493: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=0
+              sh-10090   [005] d.... 90037.429495: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=95000
+              sh-10090   [005] d.... 90037.429624: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=95000
+              sh-10090   [005] d..1. 90037.429678: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=0
+              sh-10090   [005] d.... 90037.429679: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=95000

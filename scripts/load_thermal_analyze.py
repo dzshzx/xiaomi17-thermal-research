@@ -143,7 +143,7 @@ def summarize(d):
     cyc, ins, ev = counters(d, 'cpu-cycles'), counters(d, 'instructions'), trace(d)
     load = [r for r in rows if t0 <= r['uptime'] < t1]
     tail = [r for r in load if r['uptime'] >= t1 - 8]
-    s = {k: m.get(k) for k in ('label', 'cpus', 'kind', 'fixf', 'dyntj', 'usb', 'batt_temp', 'aborted', 'abort')}
+    s = {k: m.get(k) for k in ('label', 'cpus', 'kind', 'fixf', 'dyntj', 'hwtrip', 'abort_tj', 'usb', 'batt_temp', 'aborted', 'abort')}
     s['samples'] = len(rows)
     s['load_s'] = round(t1 - t0, 2)
     for key, tj in (('lmh6', 'tj1_max'), ('lmh0', 'tj0_max')):
@@ -156,6 +156,11 @@ def summarize(d):
             s[tj + '_tail_p90_c'] = round(sorted(r[tj] for r in tail)[int(0.9 * len(tail))] / 1000, 1)
     # per-sensor leaders in the tail window (v2 layout only)
     sensors = [h for h in hdr if h.startswith(('cpu-', 'cpullc-'))]
+    if sensors and load:
+        pk = max(load, key=lambda r: max(r[h] for h in sensors))
+        ph = max(sensors, key=lambda h: pk[h])
+        s['load_peak_sensor'] = [ph, pk[ph] / 1000, round(pk['uptime'] - t0, 2)]
+        s['load_samples_ge_105c'] = sum(1 for r in load if max(r[h] for h in sensors) >= 105000)
     if sensors and tail:
         med = {h: st.median(r[h] for r in tail) / 1000 for h in sensors}
         lead = {}
@@ -178,6 +183,7 @@ def summarize(d):
         lines = open(hl).read().splitlines()
         s['hold_rewrites_dyntj'] = sum('set dyntj' in l for l in lines)
         s['hold_rewrites_policy6'] = sum('set policy6' in l for l in lines)
+        s['hold_rewrites_hwtrip'] = sum('set hwtrip' in l for l in lines)
     s['windows'] = {}
     for c in cpus:
         if c in (0, 6, 7):

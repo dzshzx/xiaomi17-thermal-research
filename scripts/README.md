@@ -68,9 +68,11 @@
 
 `map_tsens.py`：只读解析保存的live DTB，输出TSENS控制器、thermal-sensors引用与传感器编号映射。用法：`python3 scripts/map_tsens.py live.dtb 输出.json`。
 
-`lmh_step.sh`：Android单步负载采集。绑核生成spin或sha负载，约40Hz记录两簇逐传感器温度、LMH上报、policy上下限与请求、dynTj，独立ftrace实例记录限值与请求事件，simpleperf每100ms记录每核cycles与instructions。可选`FIXF`固定policy6频率、`DYNTJ`保持dynTj（80000–95000），步结束及异常退出时恢复；电池45°C、USB接入或CPU传感器97°C中止。用法 `sh lmh_step.sh 输出目录 标签 核列表 spin|sha|idle 负载秒 [前置秒] [后置秒]`。
+`lmh_step.sh`：Android单步负载采集。绑核生成spin或sha负载，约40Hz记录两簇逐传感器温度、LMH上报、policy上下限与请求、dynTj，独立ftrace实例记录限值与请求事件，simpleperf每100ms记录每核cycles与instructions。可选`FIXF`固定policy6频率；`DYNTJ`保持dynTj，或`HWTRIP`直写cpu-hw-trip-0/1（二者互斥，80000–105000）；步结束及异常退出时恢复。安全检查为40Hz：电池45°C、USB接入或CPU传感器达到97°C中止，阈值高于95°C时中止线为目标+2°C、最高106°C。用法 `sh lmh_step.sh 输出目录 标签 核列表 spin|sha|idle 负载秒 [前置秒] [后置秒]`。
 
-`lmh_matrix.sh`：按步调度`lmh_step.sh`，每步前等待两簇低于给定温度且电池低于43°C；整组开始前捕获一次恢复目标，任一步中止即停止。步格式 `标签:核列表:负载:秒[:固定频率kHz[:dynTj毫摄氏度]]`。
+`trip_kprobe.sh`：Android只读kprobe，挂在dynamic_tj store、`thermal_zone_set_trip_temp`和`qcom_dynamic_hw_set_trip_temp`（含返回值）上，记录谁在何时写入哪个温度。用法 `sh trip_kprobe.sh start`，结束时 `sh trip_kprobe.sh stop 输出文件`，stop会删除探针和实例。
+
+`lmh_matrix.sh`：按步调度`lmh_step.sh`，每步前等待两簇低于给定温度且电池低于43°C；整组开始前捕获一次恢复目标，任一步中止即停止。步格式 `标签:核列表:负载:秒[:固定频率kHz[:dynTj毫摄氏度[:hwtrip毫摄氏度]]]`。
 
 `load_thermal_analyze.py`：离线分析上述输出，给出稳态温度与主导传感器、LMH首次下降、三个时间窗的请求/LMH上报/PMU时钟/IPC。用法 `python3 scripts/load_thermal_analyze.py 根目录 步骤...`。
 

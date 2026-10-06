@@ -1,0 +1,40 @@
+label=d97-sha cpus=6,7 kind=sha load_s=20 pre_s=3 post_s=10 sampler_cpu=5 fixf=none dyntj=97000 abort_tj=99000 abort_batt=450
+orig policy6_min=883200 policy6_max=4608000 dyntj=95000 trip1=95000
+usb=0 batt_temp=422 cap=50 status=Discharging
+msm_cpu_max=0:2147483647 1:2147483647 2:2147483647 3:2147483647 4:2147483647 5:2147483647 6:2147483647 7:2147483647 
+state.ts=2026-10-07 01:19:10
+state.mode=ARMED
+state.body=426
+state.dirs=F:412 B:426 L:404 R:404 T:399
+state.sensors=pa1:48908 ct:52366 pa2:47889 qt:43552 wt:49044 bt:43400 cu:52224
+state.rt_enable=1
+state.rt_active=1
+state.rt_desc=p0:3628800 p6:4608000
+state.trip_src=
+state.nolimit=51000
+state.cdev0=0
+state.cdev1=0
+state.gpu_enable=1
+state.gpu_active=1
+state.gpu_desc=cap 1200000000(s0)
+state.gpu_cdev=0
+state.gpu_max=1200000000
+state.p0_max=3628800
+state.p0_min=537600
+state.p6_max=4608000
+state.p6_min=883200
+state.ch_enable=1
+state.ch_mode=limit:9000
+state.batt=422
+state.tdie=515
+state.usb=0
+state.ch_effective=DEBUG_FORCE_CLIENT type=Min v=9000
+state.boost_enable=1
+state.boost=1
+state.sconfig=0
+state.trip=re-armed
+uptime_start=88972.15 576704.26
+pre_load trip1=97000 dyntj=97000 p6=883200/4608000
+load_start=88975.97 576723.67
+load_end=89000.13 576816.86
+uptime_end=89012.70 576884.75 aborted=0 final policy6=883200/4608000 dyntj=95000

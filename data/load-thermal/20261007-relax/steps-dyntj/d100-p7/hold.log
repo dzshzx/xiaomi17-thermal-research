@@ -1,0 +1,4 @@
+88627.32 set dyntj was=95000 -> 100000 trip1=100000
+88628.76 set dyntj was=95000 -> 100000 trip1=100000
+88630.81 set dyntj was=95000 -> 100000 trip1=100000
+88670.22 restore dyntj=95000 trip1=95000

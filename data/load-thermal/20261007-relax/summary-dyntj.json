@@ -1,0 +1,1746 @@
+[
+ {
+  "label": "b95-p7",
+  "cpus": "7",
+  "kind": "spin",
+  "fixf": "none",
+  "dyntj": "none",
+  "hwtrip": null,
+  "abort_tj": "97000",
+  "usb": "0",
+  "batt_temp": "378",
+  "aborted": "0",
+  "abort": null,
+  "samples": 1278,
+  "load_s": 20.0,
+  "lmh6_first_drop": {
+   "dt_s": 0.12,
+   "limit": 4339200.0,
+   "tj_c": 89.6
+  },
+  "lmh6_tail_median": 3974400.0,
+  "tj1_max_tail_median_c": 91.1,
+  "tj1_max_tail_p90_c": 91.5,
+  "lmh0_first_drop": {
+   "dt_s": 5.95,
+   "limit": 3513600.0,
+   "tj_c": 92.7
+  },
+  "lmh0_tail_median": 3628800.0,
+  "tj0_max_tail_median_c": 75.2,
+  "tj0_max_tail_p90_c": 82.6,
+  "load_peak_sensor": [
+   "cpu-0-0-1",
+   93.0,
+   6.05
+  ],
+  "load_samples_ge_105c": 0,
+  "sensor_tail_median_top": [
+   [
+    "cpu-1-1-1",
+    91.1
+   ],
+   [
+    "cpu-1-1-0",
+    83.0
+   ],
+   [
+    "cpullc-1-1",
+    75.2
+   ],
+   [
+    "cpu-0-0-1",
+    75.2
+   ],
+   [
+    "cpu-0-4-1",
+    74.0
+   ],
+   [
+    "cpu-0-0-0",
+    72.9
+   ]
+  ],
+  "sensor_tail_leader_counts": [
+   [
+    "cpu-1-1-1",
+    282
+   ],
+   [
+    "cpu-0-0-1",
+    239
+   ],
+   [
+    "cpu-0-4-1",
+    42
+   ],
+   [
+    "cpu-0-2-1",
+    1
+   ]
+  ],
+  "dyntj_readback_frac_target": null,
+  "p6_max_tail_median": 3974400.0,
+  "windows": {
+   "7": [
+    {
+     "win": [
+      0.2,
+      1.2
+     ],
+     "req_ghz": 4.136,
+     "lmh_ghz": 4.138,
+     "pmu_ghz": 3.56,
+     "pmu_over_req": 0.861,
+     "ipc": 6.62,
+     "tj_median_c": 90.3
+    },
+    {
+     "win": [
+      1.2,
+      4.0
+     ],
+     "req_ghz": 4.066,
+     "lmh_ghz": 4.068,
+     "pmu_ghz": 3.383,
+     "pmu_over_req": 0.832,
+     "ipc": 6.61,
+     "tj_median_c": 90.7
+    },
+    {
+     "win": [
+      12.0,
+      20.0
+     ],
+     "req_ghz": 3.942,
+     "lmh_ghz": 3.969,
+     "pmu_ghz": 2.996,
+     "pmu_over_req": 0.76,
+     "ipc": 6.6,
+     "tj_median_c": 91.1
+    }
+   ]
+  },
+  "lmh6_release_dt_s": 0.06,
+  "lmh0_release_dt_s": 0.02
+ },
+ {
+  "label": "d97-p7",
+  "cpus": "7",
+  "kind": "spin",
+  "fixf": "none",
+  "dyntj": "97000",
+  "hwtrip": null,
+  "abort_tj": "99000",
+  "usb": "0",
+  "batt_temp": "399",
+  "aborted": "0",
+  "abort": null,
+  "samples": 1239,
+  "load_s": 20.0,
+  "lmh6_first_drop": {
+   "dt_s": 0.08,
+   "limit": 4396800.0,
+   "tj_c": 90.7
+  },
+  "lmh6_tail_median": 3974400.0,
+  "tj1_max_tail_median_c": 93.0,
+  "tj1_max_tail_p90_c": 93.4,
+  "lmh0_first_drop": null,
+  "lmh0_tail_median": 3628800.0,
+  "tj0_max_tail_median_c": 77.1,
+  "tj0_max_tail_p90_c": 79.9,
+  "load_peak_sensor": [
+   "cpu-1-1-1",
+   93.8,
+   7.46
+  ],
+  "load_samples_ge_105c": 0,
+  "sensor_tail_median_top": [
+   [
+    "cpu-1-1-1",
+    93.0
+   ],
+   [
+    "cpu-1-1-0",
+    84.9
+   ],
+   [
+    "cpu-0-0-1",
+    76.8
+   ],
+   [
+    "cpullc-1-1",
+    76.7
+   ],
+   [
+    "cpu-0-4-1",
+    76.0
+   ],
+   [
+    "cpu-0-0-0",
+    74.8
+   ]
+  ],
+  "sensor_tail_leader_counts": [
+   [
+    "cpu-1-1-1",
+    291
+   ],
+   [
+    "cpu-0-0-1",
+    251
+   ],
+   [
+    "cpu-0-4-1",
+    40
+   ]
+  ],
+  "dyntj_readback_frac_target": 1.0,
+  "p6_max_tail_median": 3974400.0,
+  "hold_rewrites_dyntj": 3,
+  "hold_rewrites_policy6": 0,
+  "hold_rewrites_hwtrip": 0,
+  "windows": {
+   "7": [
+    {
+     "win": [
+      0.2,
+      1.2
+     ],
+     "req_ghz": 4.148,
+     "lmh_ghz": 4.152,
+     "pmu_ghz": 3.583,
+     "pmu_over_req": 0.864,
+     "ipc": 6.64,
+     "tj_median_c": 92.3
+    },
+    {
+     "win": [
+      1.2,
+      4.0
+     ],
+     "req_ghz": 4.034,
+     "lmh_ghz": 4.043,
+     "pmu_ghz": 3.258,
+     "pmu_over_req": 0.808,
+     "ipc": 6.62,
+     "tj_median_c": 92.6
+    },
+    {
+     "win": [
+      12.0,
+      20.0
+     ],
+     "req_ghz": 3.962,
+     "lmh_ghz": 3.975,
+     "pmu_ghz": 3.017,
+     "pmu_over_req": 0.761,
+     "ipc": 6.63,
+     "tj_median_c": 93.0
+    }
+   ]
+  },
+  "lmh6_release_dt_s": 0.04,
+  "lmh0_release_dt_s": 0.02
+ },
+ {
+  "label": "d100-p7",
+  "cpus": "7",
+  "kind": "spin",
+  "fixf": "none",
+  "dyntj": "100000",
+  "hwtrip": null,
+  "abort_tj": "102000",
+  "usb": "0",
+  "batt_temp": "387",
+  "aborted": "0",
+  "abort": null,
+  "samples": 1196,
+  "load_s": 20.0,
+  "lmh6_first_drop": {
+   "dt_s": 0.2,
+   "limit": 4262400.0,
+   "tj_c": 93.8
+  },
+  "lmh6_tail_median": 3974400.0,
+  "tj1_max_tail_median_c": 95.7,
+  "tj1_max_tail_p90_c": 95.7,
+  "lmh0_first_drop": null,
+  "lmh0_tail_median": 3628800.0,
+  "tj0_max_tail_median_c": 77.5,
+  "tj0_max_tail_p90_c": 83.3,
+  "load_peak_sensor": [
+   "cpu-1-1-1",
+   96.5,
+   10.38
+  ],
+  "load_samples_ge_105c": 0,
+  "sensor_tail_median_top": [
+   [
+    "cpu-1-1-1",
+    95.7
+   ],
+   [
+    "cpu-1-1-0",
+    86.9
+   ],
+   [
+    "cpullc-1-1",
+    77.9
+   ],
+   [
+    "cpu-0-0-1",
+    77.5
+   ],
+   [
+    "cpu-0-4-1",
+    76.8
+   ],
+   [
+    "cpu-0-0-0",
+    75.6
+   ]
+  ],
+  "sensor_tail_leader_counts": [
+   [
+    "cpu-1-1-1",
+    277
+   ],
+   [
+    "cpu-0-0-1",
+    247
+   ],
+   [
+    "cpu-0-4-1",
+    30
+   ]
+  ],
+  "dyntj_readback_frac_target": 1.0,
+  "p6_max_tail_median": 3974400.0,
+  "hold_rewrites_dyntj": 3,
+  "hold_rewrites_policy6": 0,
+  "hold_rewrites_hwtrip": 0,
+  "windows": {
+   "7": [
+    {
+     "win": [
+      0.2,
+      1.2
+     ],
+     "req_ghz": 4.199,
+     "lmh_ghz": 4.202,
+     "pmu_ghz": 3.694,
+     "pmu_over_req": 0.88,
+     "ipc": 6.61,
+     "tj_median_c": 95.0
+    },
+    {
+     "win": [
+      1.2,
+      4.0
+     ],
+     "req_ghz": 4.071,
+     "lmh_ghz": 4.073,
+     "pmu_ghz": 3.413,
+     "pmu_over_req": 0.839,
+     "ipc": 6.6,
+     "tj_median_c": 95.3
+    },
+    {
+     "win": [
+      12.0,
+      20.0
+     ],
+     "req_ghz": 3.997,
+     "lmh_ghz": 4.012,
+     "pmu_ghz": 3.144,
+     "pmu_over_req": 0.787,
+     "ipc": 6.6,
+     "tj_median_c": 95.7
+    }
+   ]
+  },
+  "lmh6_release_dt_s": 0.08,
+  "lmh0_release_dt_s": 0.0
+ },
+ {
+  "label": "d103-p7",
+  "cpus": "7",
+  "kind": "spin",
+  "fixf": "none",
+  "dyntj": "103000",
+  "hwtrip": null,
+  "abort_tj": "105000",
+  "usb": "0",
+  "batt_temp": "401",
+  "aborted": "0",
+  "abort": null,
+  "samples": 1267,
+  "load_s": 20.0,
+  "lmh6_first_drop": {
+   "dt_s": 0.13,
+   "limit": 4262400.0,
+   "tj_c": 96.9
+  },
+  "lmh6_tail_median": 3974400.0,
+  "tj1_max_tail_median_c": 98.4,
+  "tj1_max_tail_p90_c": 98.4,
+  "lmh0_first_drop": null,
+  "lmh0_tail_median": 3628800.0,
+  "tj0_max_tail_median_c": 80.6,
+  "tj0_max_tail_p90_c": 89.2,
+  "load_peak_sensor": [
+   "cpu-1-1-1",
+   99.2,
+   8.45
+  ],
+  "load_samples_ge_105c": 0,
+  "sensor_tail_median_top": [
+   [
+    "cpu-1-1-1",
+    98.4
+   ],
+   [
+    "cpu-1-1-0",
+    89.6
+   ],
+   [
+    "cpullc-1-1",
+    80.6
+   ],
+   [
+    "cpu-0-0-1",
+    80.6
+   ],
+   [
+    "cpu-0-4-1",
+    79.5
+   ],
+   [
+    "cpu-0-0-0",
+    78.3
+   ]
+  ],
+  "sensor_tail_leader_counts": [
+   [
+    "cpu-1-1-1",
+    294
+   ],
+   [
+    "cpu-0-0-1",
+    255
+   ],
+   [
+    "cpu-0-4-1",
+    38
+   ],
+   [
+    "cpu-0-2-1",
+    1
+   ]
+  ],
+  "dyntj_readback_frac_target": 0.993,
+  "p6_max_tail_median": 3974400.0,
+  "hold_rewrites_dyntj": 5,
+  "hold_rewrites_policy6": 0,
+  "hold_rewrites_hwtrip": 0,
+  "windows": {
+   "7": [
+    {
+     "win": [
+      0.2,
+      1.2
+     ],
+     "req_ghz": 4.194,
+     "lmh_ghz": 4.198,
+     "pmu_ghz": 3.658,
+     "pmu_over_req": 0.872,
+     "ipc": 6.65,
+     "tj_median_c": 97.7
+    },
+    {
+     "win": [
+      1.2,
+      4.0
+     ],
+     "req_ghz": 4.057,
+     "lmh_ghz": 4.061,
+     "pmu_ghz": 3.306,
+     "pmu_over_req": 0.815,
+     "ipc": 6.64,
+     "tj_median_c": 98.1
+    },
+    {
+     "win": [
+      12.0,
+      20.0
+     ],
+     "req_ghz": 3.984,
+     "lmh_ghz": 4.01,
+     "pmu_ghz": 3.11,
+     "pmu_over_req": 0.781,
+     "ipc": 6.65,
+     "tj_median_c": 98.4
+    }
+   ]
+  },
+  "lmh6_release_dt_s": 0.05,
+  "lmh0_release_dt_s": 0.02
+ },
+ {
+  "label": "d105-p7",
+  "cpus": "7",
+  "kind": "spin",
+  "fixf": "none",
+  "dyntj": "105000",
+  "hwtrip": null,
+  "abort_tj": "106000",
+  "usb": "0",
+  "batt_temp": "393",
+  "aborted": "0",
+  "abort": null,
+  "samples": 1241,
+  "load_s": 20.0,
+  "lmh6_first_drop": {
+   "dt_s": 0.1,
+   "limit": 4339200.0,
+   "tj_c": 100.4
+  },
+  "lmh6_tail_median": 3648000.0,
+  "tj1_max_tail_median_c": 102.7,
+  "tj1_max_tail_p90_c": 103.1,
+  "lmh0_first_drop": null,
+  "lmh0_tail_median": 3628800.0,
+  "tj0_max_tail_median_c": 83.0,
+  "tj0_max_tail_p90_c": 87.6,
+  "load_peak_sensor": [
+   "cpu-1-1-1",
+   103.5,
+   9.55
+  ],
+  "load_samples_ge_105c": 0,
+  "sensor_tail_median_top": [
+   [
+    "cpu-1-1-1",
+    102.7
+   ],
+   [
+    "cpu-1-1-0",
+    93.0
+   ],
+   [
+    "cpu-0-0-1",
+    83.0
+   ],
+   [
+    "cpullc-1-1",
+    82.9
+   ],
+   [
+    "cpu-0-4-1",
+    81.8
+   ],
+   [
+    "cpu-0-0-0",
+    80.2
+   ]
+  ],
+  "sensor_tail_leader_counts": [
+   [
+    "cpu-1-1-1",
+    288
+   ],
+   [
+    "cpu-0-0-1",
+    266
+   ],
+   [
+    "cpu-0-4-1",
+    22
+   ]
+  ],
+  "dyntj_readback_frac_target": 1.0,
+  "p6_max_tail_median": 3648000.0,
+  "hold_rewrites_dyntj": 4,
+  "hold_rewrites_policy6": 0,
+  "hold_rewrites_hwtrip": 0,
+  "windows": {
+   "7": [
+    {
+     "win": [
+      0.2,
+      1.2
+     ],
+     "req_ghz": 4.022,
+     "lmh_ghz": 4.023,
+     "pmu_ghz": 3.806,
+     "pmu_over_req": 0.946,
+     "ipc": 6.64,
+     "tj_median_c": 101.5
+    },
+    {
+     "win": [
+      1.2,
+      4.0
+     ],
+     "req_ghz": 3.816,
+     "lmh_ghz": 3.831,
+     "pmu_ghz": 3.564,
+     "pmu_over_req": 0.934,
+     "ipc": 6.63,
+     "tj_median_c": 102.3
+    },
+    {
+     "win": [
+      12.0,
+      20.0
+     ],
+     "req_ghz": 3.653,
+     "lmh_ghz": 3.658,
+     "pmu_ghz": 3.326,
+     "pmu_over_req": 0.911,
+     "ipc": 6.63,
+     "tj_median_c": 102.7
+    }
+   ]
+  },
+  "lmh6_release_dt_s": 0.05,
+  "lmh0_release_dt_s": 0.0
+ },
+ {
+  "label": "b95r-p7",
+  "cpus": "7",
+  "kind": "spin",
+  "fixf": "none",
+  "dyntj": "none",
+  "hwtrip": null,
+  "abort_tj": "97000",
+  "usb": "0",
+  "batt_temp": "407",
+  "aborted": "0",
+  "abort": null,
+  "samples": 1211,
+  "load_s": 20.0,
+  "lmh6_first_drop": {
+   "dt_s": 0.07,
+   "limit": 4339200.0,
+   "tj_c": 89.9
+  },
+  "lmh6_tail_median": 3974400.0,
+  "tj1_max_tail_median_c": 91.1,
+  "tj1_max_tail_p90_c": 91.1,
+  "lmh0_first_drop": {
+   "dt_s": 7.45,
+   "limit": 3513600.0,
+   "tj_c": 92.7
+  },
+  "lmh0_tail_median": 3628800.0,
+  "tj0_max_tail_median_c": 76.0,
+  "tj0_max_tail_p90_c": 77.5,
+  "load_peak_sensor": [
+   "cpu-0-4-1",
+   93.0,
+   7.46
+  ],
+  "load_samples_ge_105c": 0,
+  "sensor_tail_median_top": [
+   [
+    "cpu-1-1-1",
+    91.1
+   ],
+   [
+    "cpu-1-1-0",
+    83.4
+   ],
+   [
+    "cpu-0-0-1",
+    76.0
+   ],
+   [
+    "cpullc-1-1",
+    75.9
+   ],
+   [
+    "cpu-0-4-1",
+    74.8
+   ],
+   [
+    "cpu-0-0-0",
+    74.0
+   ]
+  ],
+  "sensor_tail_leader_counts": [
+   [
+    "cpu-1-1-1",
+    277
+   ],
+   [
+    "cpu-0-0-1",
+    250
+   ],
+   [
+    "cpu-0-4-1",
+    26
+   ],
+   [
+    "cpu-0-2-1",
+    1
+   ]
+  ],
+  "dyntj_readback_frac_target": null,
+  "p6_max_tail_median": 3974400.0,
+  "windows": {
+   "7": [
+    {
+     "win": [
+      0.2,
+      1.2
+     ],
+     "req_ghz": 4.097,
+     "lmh_ghz": 4.097,
+     "pmu_ghz": 3.469,
+     "pmu_over_req": 0.847,
+     "ipc": 6.65,
+     "tj_median_c": 90.7
+    },
+    {
+     "win": [
+      1.2,
+      4.0
+     ],
+     "req_ghz": 3.996,
+     "lmh_ghz": 4.008,
+     "pmu_ghz": 3.135,
+     "pmu_over_req": 0.785,
+     "ipc": 6.65,
+     "tj_median_c": 90.7
+    },
+    {
+     "win": [
+      12.0,
+      20.0
+     ],
+     "req_ghz": 3.873,
+     "lmh_ghz": 3.975,
+     "pmu_ghz": 2.923,
+     "pmu_over_req": 0.755,
+     "ipc": 6.64,
+     "tj_median_c": 91.1
+    }
+   ]
+  },
+  "lmh6_release_dt_s": 0.06,
+  "lmh0_release_dt_s": 0.02
+ },
+ {
+  "label": "b95-sha",
+  "cpus": "6,7",
+  "kind": "sha",
+  "fixf": "none",
+  "dyntj": "none",
+  "hwtrip": null,
+  "abort_tj": "97000",
+  "usb": "0",
+  "batt_temp": "409",
+  "aborted": "0",
+  "abort": null,
+  "samples": 1218,
+  "load_s": 20.0,
+  "lmh6_first_drop": {
+   "dt_s": 2.86,
+   "limit": 4339200.0,
+   "tj_c": 89.2
+  },
+  "lmh6_tail_median": 4185600.0,
+  "tj1_max_tail_median_c": 90.3,
+  "tj1_max_tail_p90_c": 90.7,
+  "lmh0_first_drop": {
+   "dt_s": 12.32,
+   "limit": 3513600.0,
+   "tj_c": 90.7
+  },
+  "lmh0_tail_median": 3628800.0,
+  "tj0_max_tail_median_c": 81.4,
+  "tj0_max_tail_p90_c": 88.8,
+  "load_peak_sensor": [
+   "cpu-0-4-1",
+   93.4,
+   14.4
+  ],
+  "load_samples_ge_105c": 0,
+  "sensor_tail_median_top": [
+   [
+    "cpu-1-1-1",
+    90.3
+   ],
+   [
+    "cpu-1-0-1",
+    88.4
+   ],
+   [
+    "cpu-1-1-0",
+    87.6
+   ],
+   [
+    "cpullc-1-1",
+    85.7
+   ],
+   [
+    "cpullc-1-0",
+    84.5
+   ],
+   [
+    "cpu-1-0-0",
+    84.5
+   ]
+  ],
+  "sensor_tail_leader_counts": [
+   [
+    "cpu-1-1-1",
+    298
+   ],
+   [
+    "cpu-0-4-1",
+    277
+   ],
+   [
+    "cpu-0-0-1",
+    16
+   ],
+   [
+    "cpu-0-2-1",
+    5
+   ]
+  ],
+  "dyntj_readback_frac_target": null,
+  "p6_max_tail_median": 4185600.0,
+  "windows": {
+   "6": [
+    {
+     "win": [
+      0.2,
+      1.2
+     ],
+     "req_ghz": 4.401,
+     "lmh_ghz": 4.608,
+     "pmu_ghz": 4.272,
+     "pmu_over_req": 0.971,
+     "ipc": 1.64,
+     "tj_median_c": 82.4
+    },
+    {
+     "win": [
+      1.2,
+      4.0
+     ],
+     "req_ghz": 4.463,
+     "lmh_ghz": 4.464,
+     "pmu_ghz": 4.027,
+     "pmu_over_req": 0.902,
+     "ipc": 1.64,
+     "tj_median_c": 89.6
+    },
+    {
+     "win": [
+      12.0,
+      20.0
+     ],
+     "req_ghz": 4.156,
+     "lmh_ghz": 4.158,
+     "pmu_ghz": 3.608,
+     "pmu_over_req": 0.868,
+     "ipc": 1.64,
+     "tj_median_c": 90.3
+    }
+   ],
+   "7": [
+    {
+     "win": [
+      0.2,
+      1.2
+     ],
+     "req_ghz": 4.401,
+     "lmh_ghz": 4.608,
+     "pmu_ghz": 4.272,
+     "pmu_over_req": 0.971,
+     "ipc": 1.64,
+     "tj_median_c": 82.4
+    },
+    {
+     "win": [
+      1.2,
+      4.0
+     ],
+     "req_ghz": 4.463,
+     "lmh_ghz": 4.464,
+     "pmu_ghz": 4.027,
+     "pmu_over_req": 0.902,
+     "ipc": 1.64,
+     "tj_median_c": 89.6
+    },
+    {
+     "win": [
+      12.0,
+      20.0
+     ],
+     "req_ghz": 4.156,
+     "lmh_ghz": 4.158,
+     "pmu_ghz": 3.608,
+     "pmu_over_req": 0.868,
+     "ipc": 1.64,
+     "tj_median_c": 90.3
+    }
+   ]
+  },
+  "lmh6_release_dt_s": 0.09,
+  "lmh0_release_dt_s": 0.02
+ },
+ {
+  "label": "d97-sha",
+  "cpus": "6,7",
+  "kind": "sha",
+  "fixf": "none",
+  "dyntj": "97000",
+  "hwtrip": null,
+  "abort_tj": "99000",
+  "usb": "0",
+  "batt_temp": "422",
+  "aborted": "0",
+  "abort": null,
+  "samples": 1394,
+  "load_s": 20.0,
+  "lmh6_first_drop": {
+   "dt_s": 0.96,
+   "limit": 4262400.0,
+   "tj_c": 91.5
+  },
+  "lmh6_tail_median": 4070400.0,
+  "tj1_max_tail_median_c": 92.3,
+  "tj1_max_tail_p90_c": 92.6,
+  "lmh0_first_drop": {
+   "dt_s": 0.96,
+   "limit": 3513600.0,
+   "tj_c": 94.6
+  },
+  "lmh0_tail_median": 3628800.0,
+  "tj0_max_tail_median_c": 86.8,
+  "tj0_max_tail_p90_c": 93.4,
+  "load_peak_sensor": [
+   "cpu-0-4-1",
+   96.1,
+   13.61
+  ],
+  "load_samples_ge_105c": 0,
+  "sensor_tail_median_top": [
+   [
+    "cpu-1-1-1",
+    92.3
+   ],
+   [
+    "cpu-1-1-0",
+    89.9
+   ],
+   [
+    "cpu-1-0-1",
+    89.6
+   ],
+   [
+    "cpullc-1-1",
+    88.0
+   ],
+   [
+    "cpullc-1-0",
+    86.8
+   ],
+   [
+    "cpu-0-4-1",
+    86.8
+   ]
+  ],
+  "sensor_tail_leader_counts": [
+   [
+    "cpu-1-1-1",
+    356
+   ],
+   [
+    "cpu-0-4-1",
+    330
+   ],
+   [
+    "cpu-0-0-1",
+    17
+   ],
+   [
+    "cpu-0-2-1",
+    7
+   ],
+   [
+    "cpu-0-5-1",
+    1
+   ],
+   [
+    "cpu-0-3-1",
+    1
+   ]
+  ],
+  "dyntj_readback_frac_target": 1.0,
+  "p6_max_tail_median": 4070400.0,
+  "hold_rewrites_dyntj": 2,
+  "hold_rewrites_policy6": 0,
+  "hold_rewrites_hwtrip": 0,
+  "windows": {
+   "6": [
+    {
+     "win": [
+      0.2,
+      1.2
+     ],
+     "req_ghz": 4.36,
+     "lmh_ghz": 4.525,
+     "pmu_ghz": 4.131,
+     "pmu_over_req": 0.947,
+     "ipc": 1.62,
+     "tj_median_c": 91.1
+    },
+    {
+     "win": [
+      1.2,
+      4.0
+     ],
+     "req_ghz": 4.232,
+     "lmh_ghz": 4.233,
+     "pmu_ghz": 3.799,
+     "pmu_over_req": 0.898,
+     "ipc": 1.63,
+     "tj_median_c": 91.9
+    },
+    {
+     "win": [
+      12.0,
+      20.0
+     ],
+     "req_ghz": 4.067,
+     "lmh_ghz": 4.071,
+     "pmu_ghz": 3.426,
+     "pmu_over_req": 0.842,
+     "ipc": 1.63,
+     "tj_median_c": 92.3
+    }
+   ],
+   "7": [
+    {
+     "win": [
+      0.2,
+      1.2
+     ],
+     "req_ghz": 4.36,
+     "lmh_ghz": 4.525,
+     "pmu_ghz": 4.131,
+     "pmu_over_req": 0.948,
+     "ipc": 1.64,
+     "tj_median_c": 91.1
+    },
+    {
+     "win": [
+      1.2,
+      4.0
+     ],
+     "req_ghz": 4.232,
+     "lmh_ghz": 4.233,
+     "pmu_ghz": 3.799,
+     "pmu_over_req": 0.898,
+     "ipc": 1.64,
+     "tj_median_c": 91.9
+    },
+    {
+     "win": [
+      12.0,
+      20.0
+     ],
+     "req_ghz": 4.067,
+     "lmh_ghz": 4.071,
+     "pmu_ghz": 3.426,
+     "pmu_over_req": 0.842,
+     "ipc": 1.63,
+     "tj_median_c": 92.3
+    }
+   ]
+  },
+  "lmh6_release_dt_s": 0.07,
+  "lmh0_release_dt_s": 0.02
+ },
+ {
+  "label": "d100-sha",
+  "cpus": "6,7",
+  "kind": "sha",
+  "fixf": "none",
+  "dyntj": "100000",
+  "hwtrip": null,
+  "abort_tj": "102000",
+  "usb": "0",
+  "batt_temp": "413",
+  "aborted": "0",
+  "abort": null,
+  "samples": 1294,
+  "load_s": 20.0,
+  "lmh6_first_drop": {
+   "dt_s": 1.19,
+   "limit": 4512000.0,
+   "tj_c": 88.8
+  },
+  "lmh6_tail_median": 4185600.0,
+  "tj1_max_tail_median_c": 90.3,
+  "tj1_max_tail_p90_c": 90.7,
+  "lmh0_first_drop": null,
+  "lmh0_tail_median": 3628800.0,
+  "tj0_max_tail_median_c": 81.8,
+  "tj0_max_tail_p90_c": 87.6,
+  "load_peak_sensor": [
+   "cpu-0-4-1",
+   94.2,
+   10.69
+  ],
+  "load_samples_ge_105c": 0,
+  "sensor_tail_median_top": [
+   [
+    "cpu-1-1-1",
+    90.3
+   ],
+   [
+    "cpu-1-0-1",
+    88.4
+   ],
+   [
+    "cpu-1-1-0",
+    88.0
+   ],
+   [
+    "cpullc-1-1",
+    85.7
+   ],
+   [
+    "cpullc-1-0",
+    84.9
+   ],
+   [
+    "cpu-1-0-0",
+    84.5
+   ]
+  ],
+  "sensor_tail_leader_counts": [
+   [
+    "cpu-1-1-1",
+    301
+   ],
+   [
+    "cpu-0-4-1",
+    277
+   ],
+   [
+    "cpu-0-0-1",
+    20
+   ],
+   [
+    "cpu-0-2-1",
+    4
+   ]
+  ],
+  "dyntj_readback_frac_target": 0.967,
+  "p6_max_tail_median": 4185600.0,
+  "hold_rewrites_dyntj": 21,
+  "hold_rewrites_policy6": 0,
+  "hold_rewrites_hwtrip": 0,
+  "windows": {
+   "6": [
+    {
+     "win": [
+      0.2,
+      1.2
+     ],
+     "req_ghz": 4.442,
+     "lmh_ghz": 4.606,
+     "pmu_ghz": 4.293,
+     "pmu_over_req": 0.967,
+     "ipc": 1.64,
+     "tj_median_c": 84.1
+    },
+    {
+     "win": [
+      1.2,
+      4.0
+     ],
+     "req_ghz": 4.276,
+     "lmh_ghz": 4.278,
+     "pmu_ghz": 3.892,
+     "pmu_over_req": 0.91,
+     "ipc": 1.63,
+     "tj_median_c": 89.9
+    },
+    {
+     "win": [
+      12.0,
+      20.0
+     ],
+     "req_ghz": 4.145,
+     "lmh_ghz": 4.15,
+     "pmu_ghz": 3.597,
+     "pmu_over_req": 0.868,
+     "ipc": 1.64,
+     "tj_median_c": 90.3
+    }
+   ],
+   "7": [
+    {
+     "win": [
+      0.2,
+      1.2
+     ],
+     "req_ghz": 4.442,
+     "lmh_ghz": 4.606,
+     "pmu_ghz": 4.294,
+     "pmu_over_req": 0.967,
+     "ipc": 1.64,
+     "tj_median_c": 84.1
+    },
+    {
+     "win": [
+      1.2,
+      4.0
+     ],
+     "req_ghz": 4.276,
+     "lmh_ghz": 4.278,
+     "pmu_ghz": 3.892,
+     "pmu_over_req": 0.91,
+     "ipc": 1.63,
+     "tj_median_c": 89.9
+    },
+    {
+     "win": [
+      12.0,
+      20.0
+     ],
+     "req_ghz": 4.145,
+     "lmh_ghz": 4.15,
+     "pmu_ghz": 3.597,
+     "pmu_over_req": 0.868,
+     "ipc": 1.63,
+     "tj_median_c": 90.3
+    }
+   ]
+  },
+  "lmh6_release_dt_s": 0.08,
+  "lmh0_release_dt_s": 0.02
+ },
+ {
+  "label": "d103-sha",
+  "cpus": "6,7",
+  "kind": "sha",
+  "fixf": "none",
+  "dyntj": "103000",
+  "hwtrip": null,
+  "abort_tj": "105000",
+  "usb": "0",
+  "batt_temp": "428",
+  "aborted": "0",
+  "abort": null,
+  "samples": 1189,
+  "load_s": 20.0,
+  "lmh6_first_drop": {
+   "dt_s": 6.12,
+   "limit": 4185600.0,
+   "tj_c": 97.7
+  },
+  "lmh6_tail_median": 4185600.0,
+  "tj1_max_tail_median_c": 97.7,
+  "tj1_max_tail_p90_c": 97.7,
+  "lmh0_first_drop": {
+   "dt_s": 9.4,
+   "limit": 3398400.0,
+   "tj_c": 100.4
+  },
+  "lmh0_tail_median": 3628800.0,
+  "tj0_max_tail_median_c": 86.4,
+  "tj0_max_tail_p90_c": 92.7,
+  "load_peak_sensor": [
+   "cpu-0-0-1",
+   101.2,
+   9.48
+  ],
+  "load_samples_ge_105c": 0,
+  "sensor_tail_median_top": [
+   [
+    "cpu-1-1-1",
+    97.7
+   ],
+   [
+    "cpu-1-0-1",
+    95.3
+   ],
+   [
+    "cpu-1-1-0",
+    94.6
+   ],
+   [
+    "cpullc-1-1",
+    91.9
+   ],
+   [
+    "cpullc-1-0",
+    91.1
+   ],
+   [
+    "cpu-1-0-0",
+    90.3
+   ]
+  ],
+  "sensor_tail_leader_counts": [
+   [
+    "cpu-1-1-1",
+    289
+   ],
+   [
+    "cpu-0-4-1",
+    261
+   ],
+   [
+    "cpu-0-0-1",
+    22
+   ],
+   [
+    "cpu-0-2-1",
+    6
+   ]
+  ],
+  "dyntj_readback_frac_target": 0.99,
+  "p6_max_tail_median": 4185600.0,
+  "hold_rewrites_dyntj": 6,
+  "hold_rewrites_policy6": 0,
+  "hold_rewrites_hwtrip": 0,
+  "windows": {
+   "6": [
+    {
+     "win": [
+      0.2,
+      1.2
+     ],
+     "req_ghz": 4.428,
+     "lmh_ghz": 4.608,
+     "pmu_ghz": 4.297,
+     "pmu_over_req": 0.971,
+     "ipc": 1.64,
+     "tj_median_c": 83.2
+    },
+    {
+     "win": [
+      1.2,
+      4.0
+     ],
+     "req_ghz": 4.608,
+     "lmh_ghz": 4.608,
+     "pmu_ghz": 4.201,
+     "pmu_over_req": 0.912,
+     "ipc": 1.64,
+     "tj_median_c": 96.5
+    },
+    {
+     "win": [
+      12.0,
+      20.0
+     ],
+     "req_ghz": 4.194,
+     "lmh_ghz": 4.202,
+     "pmu_ghz": 3.745,
+     "pmu_over_req": 0.893,
+     "ipc": 1.64,
+     "tj_median_c": 97.7
+    }
+   ],
+   "7": [
+    {
+     "win": [
+      0.2,
+      1.2
+     ],
+     "req_ghz": 4.428,
+     "lmh_ghz": 4.608,
+     "pmu_ghz": 4.297,
+     "pmu_over_req": 0.97,
+     "ipc": 1.65,
+     "tj_median_c": 83.2
+    },
+    {
+     "win": [
+      1.2,
+      4.0
+     ],
+     "req_ghz": 4.608,
+     "lmh_ghz": 4.608,
+     "pmu_ghz": 4.201,
+     "pmu_over_req": 0.912,
+     "ipc": 1.64,
+     "tj_median_c": 96.5
+    },
+    {
+     "win": [
+      12.0,
+      20.0
+     ],
+     "req_ghz": 4.194,
+     "lmh_ghz": 4.202,
+     "pmu_ghz": 3.745,
+     "pmu_over_req": 0.893,
+     "ipc": 1.64,
+     "tj_median_c": 97.7
+    }
+   ]
+  },
+  "lmh6_release_dt_s": 0.06,
+  "lmh0_release_dt_s": 0.02
+ },
+ {
+  "label": "d105-sha",
+  "cpus": "6,7",
+  "kind": "sha",
+  "fixf": "none",
+  "dyntj": "105000",
+  "hwtrip": null,
+  "abort_tj": "106000",
+  "usb": "0",
+  "batt_temp": "417",
+  "aborted": "0",
+  "abort": null,
+  "samples": 1331,
+  "load_s": 20.0,
+  "lmh6_first_drop": {
+   "dt_s": 2.01,
+   "limit": 4185600.0,
+   "tj_c": 89.9
+  },
+  "lmh6_tail_median": 4070400.0,
+  "tj1_max_tail_median_c": 90.7,
+  "tj1_max_tail_p90_c": 91.1,
+  "lmh0_first_drop": {
+   "dt_s": 20.04,
+   "limit": 2496000.0,
+   "tj_c": 94.6
+  },
+  "lmh0_tail_median": 3628800.0,
+  "tj0_max_tail_median_c": 84.5,
+  "tj0_max_tail_p90_c": 94.2,
+  "load_peak_sensor": [
+   "cpu-0-1-1",
+   102.4,
+   19.97
+  ],
+  "load_samples_ge_105c": 0,
+  "sensor_tail_median_top": [
+   [
+    "cpu-1-1-1",
+    90.7
+   ],
+   [
+    "cpu-1-0-1",
+    88.0
+   ],
+   [
+    "cpu-1-1-0",
+    88.0
+   ],
+   [
+    "cpullc-1-1",
+    86.1
+   ],
+   [
+    "cpullc-1-0",
+    85.3
+   ],
+   [
+    "cpu-1-0-0",
+    84.5
+   ]
+  ],
+  "sensor_tail_leader_counts": [
+   [
+    "cpu-1-1-1",
+    335
+   ],
+   [
+    "cpu-0-4-1",
+    283
+   ],
+   [
+    "cpu-0-0-1",
+    22
+   ],
+   [
+    "cpu-0-1-1",
+    16
+   ],
+   [
+    "cpu-0-2-1",
+    12
+   ],
+   [
+    "cpu-0-5-1",
+    2
+   ]
+  ],
+  "dyntj_readback_frac_target": 0.965,
+  "p6_max_tail_median": 4070400.0,
+  "hold_rewrites_dyntj": 18,
+  "hold_rewrites_policy6": 0,
+  "hold_rewrites_hwtrip": 0,
+  "windows": {
+   "6": [
+    {
+     "win": [
+      0.2,
+      1.2
+     ],
+     "req_ghz": 4.415,
+     "lmh_ghz": 4.608,
+     "pmu_ghz": 4.322,
+     "pmu_over_req": 0.979,
+     "ipc": 1.64,
+     "tj_median_c": 82.8
+    },
+    {
+     "win": [
+      1.2,
+      4.0
+     ],
+     "req_ghz": 4.323,
+     "lmh_ghz": 4.33,
+     "pmu_ghz": 3.93,
+     "pmu_over_req": 0.909,
+     "ipc": 1.64,
+     "tj_median_c": 90.3
+    },
+    {
+     "win": [
+      12.0,
+      20.0
+     ],
+     "req_ghz": 4.056,
+     "lmh_ghz": 4.064,
+     "pmu_ghz": 3.395,
+     "pmu_over_req": 0.837,
+     "ipc": 1.63,
+     "tj_median_c": 90.7
+    }
+   ],
+   "7": [
+    {
+     "win": [
+      0.2,
+      1.2
+     ],
+     "req_ghz": 4.415,
+     "lmh_ghz": 4.608,
+     "pmu_ghz": 4.322,
+     "pmu_over_req": 0.979,
+     "ipc": 1.64,
+     "tj_median_c": 82.8
+    },
+    {
+     "win": [
+      1.2,
+      4.0
+     ],
+     "req_ghz": 4.323,
+     "lmh_ghz": 4.33,
+     "pmu_ghz": 3.93,
+     "pmu_over_req": 0.909,
+     "ipc": 1.64,
+     "tj_median_c": 90.3
+    },
+    {
+     "win": [
+      12.0,
+      20.0
+     ],
+     "req_ghz": 4.056,
+     "lmh_ghz": 4.064,
+     "pmu_ghz": 3.395,
+     "pmu_over_req": 0.837,
+     "ipc": 1.63,
+     "tj_median_c": 90.7
+    }
+   ]
+  },
+  "lmh6_release_dt_s": 0.08,
+  "lmh0_release_dt_s": 0.0
+ },
+ {
+  "label": "b95r-sha",
+  "cpus": "6,7",
+  "kind": "sha",
+  "fixf": "none",
+  "dyntj": "none",
+  "hwtrip": null,
+  "abort_tj": "97000",
+  "usb": "0",
+  "batt_temp": "429",
+  "aborted": "0",
+  "abort": null,
+  "samples": 1230,
+  "load_s": 20.0,
+  "lmh6_first_drop": {
+   "dt_s": 2.54,
+   "limit": 4262400.0,
+   "tj_c": 89.9
+  },
+  "lmh6_tail_median": 4070400.0,
+  "tj1_max_tail_median_c": 90.7,
+  "tj1_max_tail_p90_c": 91.1,
+  "lmh0_first_drop": {
+   "dt_s": 5.24,
+   "limit": 3398400.0,
+   "tj_c": 92.7
+  },
+  "lmh0_tail_median": 3628800.0,
+  "tj0_max_tail_median_c": 83.0,
+  "tj0_max_tail_p90_c": 92.7,
+  "load_peak_sensor": [
+   "cpu-0-4-1",
+   94.2,
+   19.07
+  ],
+  "load_samples_ge_105c": 0,
+  "sensor_tail_median_top": [
+   [
+    "cpu-1-1-1",
+    90.7
+   ],
+   [
+    "cpu-1-0-1",
+    88.8
+   ],
+   [
+    "cpu-1-1-0",
+    88.0
+   ],
+   [
+    "cpullc-1-1",
+    86.1
+   ],
+   [
+    "cpullc-1-0",
+    85.3
+   ],
+   [
+    "cpu-1-0-0",
+    84.9
+   ]
+  ],
+  "sensor_tail_leader_counts": [
+   [
+    "cpu-1-1-1",
+    310
+   ],
+   [
+    "cpu-0-4-1",
+    275
+   ],
+   [
+    "cpu-0-0-1",
+    17
+   ],
+   [
+    "cpu-0-2-1",
+    12
+   ],
+   [
+    "cpu-0-1-1",
+    5
+   ],
+   [
+    "cpu-0-4-0",
+    1
+   ]
+  ],
+  "dyntj_readback_frac_target": null,
+  "p6_max_tail_median": 4070400.0,
+  "windows": {
+   "6": [
+    {
+     "win": [
+      0.2,
+      1.2
+     ],
+     "req_ghz": 4.428,
+     "lmh_ghz": 4.608,
+     "pmu_ghz": 4.249,
+     "pmu_over_req": 0.96,
+     "ipc": 1.63,
+     "tj_median_c": 88.2
+    },
+    {
+     "win": [
+      1.2,
+      4.0
+     ],
+     "req_ghz": 4.39,
+     "lmh_ghz": 4.392,
+     "pmu_ghz": 3.847,
+     "pmu_over_req": 0.876,
+     "ipc": 1.64,
+     "tj_median_c": 89.9
+    },
+    {
+     "win": [
+      12.0,
+      20.0
+     ],
+     "req_ghz": 4.078,
+     "lmh_ghz": 4.09,
+     "pmu_ghz": 3.448,
+     "pmu_over_req": 0.846,
+     "ipc": 1.64,
+     "tj_median_c": 90.7
+    }
+   ],
+   "7": [
+    {
+     "win": [
+      0.2,
+      1.2
+     ],
+     "req_ghz": 4.428,
+     "lmh_ghz": 4.608,
+     "pmu_ghz": 4.249,
+     "pmu_over_req": 0.96,
+     "ipc": 1.64,
+     "tj_median_c": 88.2
+    },
+    {
+     "win": [
+      1.2,
+      4.0
+     ],
+     "req_ghz": 4.39,
+     "lmh_ghz": 4.392,
+     "pmu_ghz": 3.847,
+     "pmu_over_req": 0.876,
+     "ipc": 1.64,
+     "tj_median_c": 89.9
+    },
+    {
+     "win": [
+      12.0,
+      20.0
+     ],
+     "req_ghz": 4.078,
+     "lmh_ghz": 4.09,
+     "pmu_ghz": 3.448,
+     "pmu_over_req": 0.846,
+     "ipc": 1.63,
+     "tj_median_c": 90.7
+    }
+   ]
+  },
+  "lmh6_release_dt_s": 0.08,
+  "lmh0_release_dt_s": 0.0
+ }
+]

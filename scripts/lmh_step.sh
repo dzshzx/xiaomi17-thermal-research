@@ -5,17 +5,30 @@
 #   KIND: spin (shell busy loop) | sha (sha256sum /dev/zero) | idle
 # Optional env (writes; restored on exit):
 #   FIXF=<kHz>   pin policy6 min=max=FIXF from PRE start until load end
-#   DYNTJ=<mC>   hold thermal_message/dynamic_tj at DYNTJ until step end
+#   DYNTJ=<mC>   hold thermal_message/dynamic_tj at DYNTJ until step end (80000..105000);
+#                mi_thermald propagates it to cpu-hw-trip-* and also GPU/NSP trips
+#   HWTRIP=<mC>  hold cpu-hw-trip-0/1 trip_point_0_temp directly (80000..105000);
+#                CPU only, dynamic_tj and other zones untouched
 # Safety: aborts load if battery >= ABORT_BATT (0.1C, default 450),
-#   USB online, or any CPU sensor >= ABORT_TJ (mC, default 97000).
+#   USB online, or any CPU sensor >= ABORT_TJ (mC). ABORT_TJ defaults to
+#   97000, or min(DYNTJ+2000, 106000) when DYNTJ is above 95000.
 OUT=$1; LABEL=$2; CPUS=$3; KIND=$4; LOAD=$5; PRE=${6:-3}; POST=${7:-10}
 [ -n "$OUT" ] && [ -n "$LABEL" ] && [ -n "$CPUS" ] && [ -n "$KIND" ] && [ -n "$LOAD" ] || { echo usage; exit 2; }
 case "$LOAD" in ''|*[!0-9]*) exit 2;; esac
 [ "$LOAD" -le 120 ] || exit 2
-ABORT_BATT=${ABORT_BATT:-450}; ABORT_TJ=${ABORT_TJ:-97000}
+ABORT_BATT=${ABORT_BATT:-450}
 case "${FIXF:-0}" in *[!0-9]*) exit 2;; esac
 case "${DYNTJ:-0}" in *[!0-9]*) exit 2;; esac
-if [ -n "$DYNTJ" ]; then [ "$DYNTJ" -ge 80000 ] && [ "$DYNTJ" -le 95000 ] || { echo "DYNTJ out of 80000..95000"; exit 2; }; fi
+case "${HWTRIP:-0}" in *[!0-9]*) exit 2;; esac
+[ -n "$DYNTJ" ] && [ -n "$HWTRIP" ] && { echo "DYNTJ and HWTRIP are exclusive"; exit 2; }
+if [ -n "$HWTRIP" ]; then [ "$HWTRIP" -ge 80000 ] && [ "$HWTRIP" -le 105000 ] || { echo "HWTRIP out of 80000..105000"; exit 2; }; fi
+if [ -n "$DYNTJ" ]; then [ "$DYNTJ" -ge 80000 ] && [ "$DYNTJ" -le 105000 ] || { echo "DYNTJ out of 80000..105000"; exit 2; }; fi
+if [ -z "$ABORT_TJ" ]; then
+  ABORT_TJ=97000
+  if [ -n "$DYNTJ" ] && [ "$DYNTJ" -gt 95000 ]; then ABORT_TJ=$((DYNTJ+2000)); [ "$ABORT_TJ" -gt 106000 ] && ABORT_TJ=106000; fi
+  if [ -n "$HWTRIP" ] && [ "$HWTRIP" -gt 95000 ]; then ABORT_TJ=$((HWTRIP+2000)); [ "$ABORT_TJ" -gt 106000 ] && ABORT_TJ=106000; fi
+fi
+[ "$ABORT_TJ" -le 106000 ] || { echo "ABORT_TJ above 106000"; exit 2; }
 D=$OUT/$LABEL
 [ -e "$D" ] && { echo "exists $D"; exit 1; }
 mkdir -p "$D" || exit 1
@@ -28,7 +41,12 @@ USB=/sys/class/power_supply/usb/online
 # scaling_min/max read back the aggregate of all QoS clients, not our own request;
 # lmh_matrix.sh captures them once before any write and passes them in.
 ORIG_MIN=${RESTORE_MIN:-$(cat $P6/scaling_min_freq)}; ORIG_MAX=${RESTORE_MAX:-$(cat $P6/scaling_max_freq)}; ORIG_DTJ=${RESTORE_DTJ:-$(cat $DTJ)}
-TRIP1=""; for z in /sys/class/thermal/thermal_zone*; do [ "$(cat $z/type)" = cpu-hw-trip-1 ] && TRIP1=$z/temp; done
+TRIP1=""; HT0=""; HT1=""
+for z in /sys/class/thermal/thermal_zone*; do
+  case "$(cat $z/type)" in cpu-hw-trip-0) HT0=$z/trip_point_0_temp;; cpu-hw-trip-1) HT1=$z/trip_point_0_temp; TRIP1=$z/temp;; esac
+done
+if [ -n "$HWTRIP" ]; then [ -n "$HT0" ] && [ -n "$HT1" ] || { echo "cpu-hw-trip zones not found"; exit 1; }; fi
+ORIG_HT0=${RESTORE_HT0:-$(cat $HT0 2>/dev/null)}; ORIG_HT1=${RESTORE_HT1:-$(cat $HT1 2>/dev/null)}
 LP=""
 log() { echo "$(cut -d' ' -f1 /proc/uptime) $*" >> "$D/hold.log"; }
 
@@ -42,8 +60,12 @@ restore() {
     echo "$ORIG_DTJ" > $DTJ
     log "restore dyntj=$(cat $DTJ) trip1=$(cat $TRIP1 2>/dev/null)"
   fi
+  if [ -n "$HWTRIP" ]; then
+    echo "$ORIG_HT0" > $HT0; echo "$ORIG_HT1" > $HT1
+    log "restore hwtrip=$(cat $HT0)/$(cat $HT1) dyntj=$(cat $DTJ)"
+  fi
 }
-cleanup() { restore; FIXF=""; DYNTJ=""; }
+cleanup() { restore; FIXF=""; DYNTJ=""; HWTRIP=""; }
 trap cleanup EXIT
 trap 'cleanup; exit 130' INT TERM HUP
 
@@ -70,8 +92,8 @@ echo power:cpu_frequency >> $TI/set_event
 echo 1 > $TI/tracing_on
 
 {
-  echo "label=$LABEL cpus=$CPUS kind=$KIND load_s=$LOAD pre_s=$PRE post_s=$POST sampler_cpu=$SAMPLER_CPU fixf=${FIXF:-none} dyntj=${DYNTJ:-none}"
-  echo "orig policy6_min=$ORIG_MIN policy6_max=$ORIG_MAX dyntj=$ORIG_DTJ trip1=$(cat $TRIP1 2>/dev/null)"
+  echo "label=$LABEL cpus=$CPUS kind=$KIND load_s=$LOAD pre_s=$PRE post_s=$POST sampler_cpu=$SAMPLER_CPU fixf=${FIXF:-none} dyntj=${DYNTJ:-none} hwtrip=${HWTRIP:-none} abort_tj=$ABORT_TJ abort_batt=$ABORT_BATT"
+  echo "orig policy6_min=$ORIG_MIN policy6_max=$ORIG_MAX dyntj=$ORIG_DTJ trip1=$(cat $TRIP1 2>/dev/null) hwtrip0=$ORIG_HT0 hwtrip1=$ORIG_HT1"
   echo "usb=$(cat $USB) batt_temp=$(cat $BATT) cap=$(cat /sys/class/power_supply/battery/capacity) status=$(cat /sys/class/power_supply/battery/status)"
   echo "msm_cpu_max=$(cat /sys/kernel/msm_performance/parameters/cpu_max_freq 2>/dev/null)"
   sed 's/^/state./' /data/adb/xiaomi_charge_thermal/state.txt 2>/dev/null
@@ -120,6 +142,13 @@ enforce() {
       echo "$DYNTJ" > $DTJ; log "set dyntj was=$a -> $(cat $DTJ) trip1=$(cat $TRIP1 2>/dev/null)"
     fi
   fi
+  if [ -n "$HWTRIP" ]; then
+    read a < $HT0; read b < $HT1
+    if [ "$a" != "$HWTRIP" ] || [ "$b" != "$HWTRIP" ]; then
+      echo "$HWTRIP" > $HT0; echo "$HWTRIP" > $HT1
+      log "set hwtrip was=$a/$b -> $(cat $HT0)/$(cat $HT1) fw=$(cat $TRIP1) dyntj=$(cat $DTJ)"
+    fi
+  fi
 }
 safe() {
   read b < $BATT; read u < $USB; t=$(maxtj)
@@ -128,9 +157,13 @@ safe() {
   fi
   return 0
 }
-hold_for() { # seconds, at 10 Hz
+hold_for() { # seconds; enforce at 10 Hz, safety check at 40 Hz
   n=$(( $1 * 10 )); i=0
-  while [ $i -lt $n ]; do enforce; safe || return 1; usleep 100000; i=$((i+1)); done
+  while [ $i -lt $n ]; do
+    enforce
+    j=0; while [ $j -lt 4 ]; do safe || return 1; usleep 25000; j=$((j+1)); done
+    i=$((i+1))
+  done
   return 0
 }
 
@@ -164,6 +197,6 @@ kill $PP 2>/dev/null; wait $PP 2>/dev/null
 echo 0 > $TI/tracing_on
 cat $TI/trace > "$D/trace.txt"
 echo > $TI/set_event
-echo "uptime_end=$(cat /proc/uptime) aborted=$ABORTED final policy6=$(cat $P6/scaling_min_freq)/$(cat $P6/scaling_max_freq) dyntj=$(cat $DTJ)" >> "$D/meta.txt"
+echo "uptime_end=$(cat /proc/uptime) aborted=$ABORTED final policy6=$(cat $P6/scaling_min_freq)/$(cat $P6/scaling_max_freq) dyntj=$(cat $DTJ) hwtrip=$(cat $HT0 2>/dev/null)/$(cat $HT1 2>/dev/null)" >> "$D/meta.txt"
 echo "DONE $D rows=$(($(wc -l < "$D/fast.csv")-1)) aborted=$ABORTED"
 [ $ABORTED = 0 ]
