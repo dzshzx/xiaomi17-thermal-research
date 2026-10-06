@@ -1,0 +1,11 @@
+87561.19 set dyntj was=95000 -> 90000 trip1=90000
+87562.11 set dyntj was=95000 -> 90000 trip1=90000
+87564.14 set dyntj was=95000 -> 90000 trip1=90000
+87566.17 set dyntj was=95000 -> 90000 trip1=90000
+87568.07 set dyntj was=95000 -> 90000 trip1=90000
+87570.19 set dyntj was=95000 -> 90000 trip1=90000
+87572.12 set dyntj was=95000 -> 90000 trip1=90000
+87574.10 set dyntj was=95000 -> 90000 trip1=90000
+87576.17 set dyntj was=95000 -> 90000 trip1=90000
+87578.10 set dyntj was=95000 -> 90000 trip1=90000
+87599.20 restore dyntj=95000 trip1=95000

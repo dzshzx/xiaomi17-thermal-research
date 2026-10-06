@@ -1,0 +1,1 @@
+post-run restore: policy6 scaling_min_freq user request was left at 1017600 (restore wrote an aggregated readback). Verified 0 -> effective 768000 (no other min client), then wrote 883200 (pre-experiment effective value). Final policy6 883200/4608000, dyntj 95000, trip0/1 95000, trace instance removed, module ARMED.

@@ -1,0 +1,7 @@
+87251.21 set policy6 was max=4608000 min=883200 -> 2438400/2438400
+87251.23 set dyntj was=95000 -> 90000 trip1=90000
+87253.29 set dyntj was=95000 -> 90000 trip1=90000
+87255.26 set dyntj was=95000 -> 90000 trip1=90000
+87255.89 release policy6 min=883200 max=4608000
+87257.31 set dyntj was=95000 -> 90000 trip1=90000
+87258.23 restore dyntj=95000 trip1=95000

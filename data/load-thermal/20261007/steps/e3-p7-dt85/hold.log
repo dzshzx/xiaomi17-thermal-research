@@ -1,0 +1,3 @@
+87602.04 set dyntj was=95000 -> 85000 trip1=85000
+87602.40 set dyntj was=95000 -> 85000 trip1=85000
+87640.42 restore dyntj=95000 trip1=95000

@@ -33,6 +33,7 @@
 | `charge-gate/20261006/` | 48°C门控三次真机退出、同会话回差与重插清零、在用ATL表核对、运行时改表与dtbo两条路线的只读可行性 | docs/module-runtime-observation.md |
 | `charge-acceptance/` | 候选真机验收：限流、开关、GPU、退出及用户负载 | docs/safety-audit.md |
 | `lmh-mechanism/` | 源码/固件静态、回放、传感器映射与20秒trace基线 | docs/lmh-mechanism.md |
+| `load-thermal/20261007/` | Prime负载阶梯、固定频率与dynTj 95/90/85对照：稳态温度、主导传感器、请求/LMH上报/PMU时钟 | docs/lmh-mechanism.md |
 | `knowledge-closeout/20261005/` | 2026-10-05历史知识收尾、确认与清场记录 | 根README |
 | `knowledge-closeout/20261006/` | 当前Git/Release/部署复核、知识事实矩阵、规则/回归与只读清理预览 | 根README、docs/safety-audit.md |
 

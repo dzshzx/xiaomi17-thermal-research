@@ -1,0 +1,25 @@
+87273.50 567915.80 step=e1-p7-spin fixf= dyntj= cool_wait=0 c1=60200 c0=55400 batt=381
+DONE /data/local/tmp/thermal_work/load-thermal-20261007b/e1-p7-spin rows=1609 aborted=0
+87312.27 568135.64 step=e1-p67-spin fixf= dyntj= cool_wait=0 c1=46300 c0=49600 batt=386
+DONE /data/local/tmp/thermal_work/load-thermal-20261007b/e1-p67-spin rows=1442 aborted=0
+87352.11 568341.43 step=e1-p67-sha fixf= dyntj= cool_wait=0 c1=49000 c0=55400 batt=395
+DONE /data/local/tmp/thermal_work/load-thermal-20261007b/e1-p67-sha rows=1499 aborted=0
+87391.03 568556.43 step=e2-p7-f2438 fixf=2438400 dyntj= cool_wait=0 c1=50500 c0=54600 batt=395
+DONE /data/local/tmp/thermal_work/load-thermal-20261007b/e2-p7-f2438 rows=1607 aborted=0
+87431.81 568788.91 step=e2-p7-f3130 fixf=3129600 dyntj= cool_wait=2 c1=52900 c0=54600 batt=398
+DONE /data/local/tmp/thermal_work/load-thermal-20261007b/e2-p7-f3130 rows=1582 aborted=0
+87483.06 569068.77 step=e2-p7-f3648 fixf=3648000 dyntj= cool_wait=12 c1=55200 c0=57000 batt=398
+DONE /data/local/tmp/thermal_work/load-thermal-20261007b/e2-p7-f3648 rows=1640 aborted=0
+87521.81 569280.08 step=e2-p67sha-f3130 fixf=3129600 dyntj= cool_wait=0 c1=56300 c0=60500 batt=408
+DONE /data/local/tmp/thermal_work/load-thermal-20261007b/e2-p67sha-f3130 rows=1629 aborted=0
+87560.53 569481.74 step=e3-p7-dt90 fixf= dyntj=90000 cool_wait=0 c1=51700 c0=57000 batt=409
+DONE /data/local/tmp/thermal_work/load-thermal-20261007b/e3-p7-dt90 rows=1633 aborted=0
+87601.34 569714.63 step=e3-p7-dt85 fixf= dyntj=85000 cool_wait=2 c1=52500 c0=51500 batt=410
+DONE /data/local/tmp/thermal_work/load-thermal-20261007b/e3-p7-dt85 rows=1581 aborted=0
+87640.53 569934.83 step=e3-p67sha-dt90 fixf= dyntj=90000 cool_wait=0 c1=49400 c0=54600 batt=411
+DONE /data/local/tmp/thermal_work/load-thermal-20261007b/e3-p67sha-dt90 rows=1637 aborted=0
+87683.32 570152.25 step=e3-p67sha-dt85 fixf= dyntj=85000 cool_wait=4 c1=56700 c0=60100 batt=413
+DONE /data/local/tmp/thermal_work/load-thermal-20261007b/e3-p67sha-dt85 rows=1632 aborted=0
+87727.43 570368.97 step=e1r-p7-spin fixf= dyntj= cool_wait=6 c1=58700 c0=60100 batt=419
+DONE /data/local/tmp/thermal_work/load-thermal-20261007b/e1r-p7-spin rows=1711 aborted=0
+MATRIX DONE 87765.35 570564.26

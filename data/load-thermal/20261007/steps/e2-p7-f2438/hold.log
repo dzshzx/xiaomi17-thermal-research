@@ -1,0 +1,2 @@
+87391.71 set policy6 was max=4608000 min=883200 -> 2438400/2438400
+87417.77 release policy6 min=883200 max=4608000

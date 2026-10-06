@@ -68,6 +68,12 @@
 
 `map_tsens.py`：只读解析保存的live DTB，输出TSENS控制器、thermal-sensors引用与传感器编号映射。用法：`python3 scripts/map_tsens.py live.dtb 输出.json`。
 
+`lmh_step.sh`：Android单步负载采集。绑核生成spin或sha负载，约40Hz记录两簇逐传感器温度、LMH上报、policy上下限与请求、dynTj，独立ftrace实例记录限值与请求事件，simpleperf每100ms记录每核cycles与instructions。可选`FIXF`固定policy6频率、`DYNTJ`保持dynTj（80000–95000），步结束及异常退出时恢复；电池45°C、USB接入或CPU传感器97°C中止。用法 `sh lmh_step.sh 输出目录 标签 核列表 spin|sha|idle 负载秒 [前置秒] [后置秒]`。
+
+`lmh_matrix.sh`：按步调度`lmh_step.sh`，每步前等待两簇低于给定温度且电池低于43°C；整组开始前捕获一次恢复目标，任一步中止即停止。步格式 `标签:核列表:负载:秒[:固定频率kHz[:dynTj毫摄氏度]]`。
+
+`load_thermal_analyze.py`：离线分析上述输出，给出稳态温度与主导传感器、LMH首次下降、三个时间窗的请求/LMH上报/PMU时钟/IPC。用法 `python3 scripts/load_thermal_analyze.py 根目录 步骤...`。
+
 `trace_lmh_limits.sh`：Android短时独立trace实例，同时观察SCMI PERF普通/快速通道的LIMITS_SET和LEVEL_SET及LMH事件；20秒后保存并清理。不修改温控配置，不制造负载。
 
 `pdp_window_trace.py`：固定PDP镜像的DVFS窗口、LLM来源6/20有界指令回放；使用合成内存，生成21个用例的路径与请求记录。用法 `python3 scripts/pdp_window_trace.py 固件副本 输出目录`。

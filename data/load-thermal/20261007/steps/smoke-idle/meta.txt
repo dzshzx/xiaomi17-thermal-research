@@ -1,0 +1,40 @@
+label=smoke-idle cpus=7 kind=idle load_s=3 pre_s=1 post_s=2 sampler_cpu=5 fixf=2438400 dyntj=90000
+orig policy6_min=883200 policy6_max=4608000 dyntj=95000 trip1=95000
+usb=0 batt_temp=383 cap=58 status=Discharging
+msm_cpu_max=0:2147483647 1:2147483647 2:2147483647 3:2147483647 4:2147483647 5:2147483647 6:2147483647 7:2147483647 
+state.ts=2026-10-07 00:50:29
+state.mode=ARMED
+state.body=384
+state.dirs=F:375 B:384 L:372 R:370 T:369
+state.sensors=pa1:43272 ct:44378 pa2:42545 qt:39632 wt:42880 bt:39100 cu:44414
+state.rt_enable=1
+state.rt_active=1
+state.rt_desc=p0:3628800 p6:4608000
+state.trip_src=
+state.nolimit=51000
+state.cdev0=0
+state.cdev1=0
+state.gpu_enable=1
+state.gpu_active=1
+state.gpu_desc=cap 1200000000(s0)
+state.gpu_cdev=0
+state.gpu_max=1200000000
+state.p0_max=3628800
+state.p0_min=787200
+state.p6_max=4608000
+state.p6_min=883200
+state.ch_enable=1
+state.ch_mode=bypass
+state.batt=383
+state.tdie=425
+state.usb=0
+state.ch_effective=thermal type=Min v=300
+state.boost_enable=1
+state.boost=1
+state.sconfig=0
+state.trip=re-armed
+uptime_start=87251.17 567781.82
+pre_load trip1=90000 dyntj=90000 p6=2438400/2438400
+load_start=87252.37 567789.79
+load_end=87255.87 567810.01
+uptime_end=87258.26 567823.55 aborted=0 final policy6=883200/4608000 dyntj=95000
