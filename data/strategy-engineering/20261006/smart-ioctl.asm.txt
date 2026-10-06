@@ -1,0 +1,146 @@
+
+/workspace/mounts/data/local/tmp/thermal_work/strategy-engineering-20261006/drivers/mca_smart_charge.ko:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+000000000000333c <smart_charge_ioctl>:
+    333c:	d503233f 	paciasp
+    3340:	a9be7bfd 	stp	x29, x30, [sp, #-32]!
+    3344:	a9014ff4 	stp	x20, x19, [sp, #16]
+    3348:	910003fd 	mov	x29, sp
+    334c:	52820028 	mov	w8, #0x1001                	// #4097
+    3350:	72ba0008 	movk	w8, #0xd000, lsl #16
+    3354:	6b08003f 	cmp	w1, w8
+    3358:	540006c1 	b.ne	3430 <smart_charge_ioctl+0xf4>  // b.any
+    335c:	f9401008 	ldr	x8, [x0, #32]
+    3360:	f9434913 	ldr	x19, [x8, #1680]
+    3364:	b4000733 	cbz	x19, 3448 <smart_charge_ioctl+0x10c>
+    3368:	d5384108 	mrs	x8, sp_el0
+    336c:	39411909 	ldrb	w9, [x8, #70]
+    3370:	37280089 	tbnz	w9, #5, 3380 <smart_charge_ioctl+0x44>
+    3374:	f940010a 	ldr	x10, [x8]
+    3378:	aa0203e9 	mov	x9, x2
+    337c:	36d0006a 	tbz	w10, #26, 3388 <smart_charge_ioctl+0x4c>
+    3380:	d378dc49 	lsl	x9, x2, #8
+    3384:	8a892049 	and	x9, x2, x9, asr #8
+    3388:	b2746bea 	mov	x10, #0x7ffffff000          	// #549755809792
+    338c:	eb0a013f 	cmp	x9, x10
+    3390:	540006c8 	b.hi	3468 <smart_charge_ioctl+0x12c>  // b.pmore
+    3394:	d503201f 	nop
+    3398:	d503201f 	nop
+    339c:	d53b4229 	mrs	x9, daif
+    33a0:	d50343df 	msr	daifset, #0x3
+    33a4:	f9400508 	ldr	x8, [x8, #8]
+    33a8:	d538202a 	mrs	x10, ttbr1_el1
+    33ac:	aa0803eb 	mov	x11, x8
+    33b0:	b340bd4b 	bfxil	x11, x10, #0, #48
+    33b4:	d518202b 	msr	ttbr1_el1, x11
+    33b8:	d5182008 	msr	ttbr0_el1, x8
+    33bc:	d5033fdf 	isb
+    33c0:	d503201f 	nop
+    33c4:	d51b4229 	msr	daif, x9
+    33c8:	9248f841 	and	x1, x2, #0xff7fffffffffffff
+    33cc:	aa1303e0 	mov	x0, x19
+    33d0:	52820002 	mov	w2, #0x1000                	// #4096
+    33d4:	94000000 	bl	0 <__arch_copy_from_user>
+			33d4: R_AARCH64_CALL26	__arch_copy_from_user
+    33d8:	aa0003f4 	mov	x20, x0
+    33dc:	d503201f 	nop
+    33e0:	d503201f 	nop
+    33e4:	d53b4228 	mrs	x8, daif
+    33e8:	d50343df 	msr	daifset, #0x3
+    33ec:	d5382029 	mrs	x9, ttbr1_el1
+    33f0:	9240bd29 	and	x9, x9, #0xffffffffffff
+    33f4:	d140052a 	sub	x10, x9, #0x1, lsl #12
+    33f8:	d518200a 	msr	ttbr0_el1, x10
+    33fc:	d5182029 	msr	ttbr1_el1, x9
+    3400:	d5033fdf 	isb
+    3404:	d503201f 	nop
+    3408:	d51b4228 	msr	daif, x8
+    340c:	b5000314 	cbnz	x20, 346c <smart_charge_ioctl+0x130>
+    3410:	90000000 	adrp	x0, 0 <mca_smartchg_if_ops_register-0x4>
+			3410: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x13e7
+    3414:	91000000 	add	x0, x0, #0x0
+			3414: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x13e7
+    3418:	90000001 	adrp	x1, 0 <mca_smartchg_if_ops_register-0x4>
+			3418: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x660
+    341c:	91000021 	add	x1, x1, #0x0
+			341c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x660
+    3420:	5280b6a2 	mov	w2, #0x5b5                 	// #1461
+    3424:	2a1f03e3 	mov	w3, wzr
+    3428:	94000000 	bl	0 <__mca_log_info>
+			3428: R_AARCH64_CALL26	__mca_log_info
+    342c:	1400001d 	b	34a0 <smart_charge_ioctl+0x164>
+    3430:	90000000 	adrp	x0, 0 <mca_smartchg_if_ops_register-0x4>
+			3430: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x359
+    3434:	91000000 	add	x0, x0, #0x0
+			3434: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x359
+    3438:	90000001 	adrp	x1, 0 <mca_smartchg_if_ops_register-0x4>
+			3438: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x660
+    343c:	91000021 	add	x1, x1, #0x0
+			343c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x660
+    3440:	5280b742 	mov	w2, #0x5ba                 	// #1466
+    3444:	14000006 	b	345c <smart_charge_ioctl+0x120>
+    3448:	90000000 	adrp	x0, 0 <mca_smartchg_if_ops_register-0x4>
+			3448: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x8a1
+    344c:	91000000 	add	x0, x0, #0x0
+			344c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x8a1
+    3450:	90000001 	adrp	x1, 0 <mca_smartchg_if_ops_register-0x4>
+			3450: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x660
+    3454:	91000021 	add	x1, x1, #0x0
+			3454: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x660
+    3458:	5280b622 	mov	w2, #0x5b1                 	// #1457
+    345c:	94000000 	bl	0 <__mca_log_err>
+			345c: R_AARCH64_CALL26	__mca_log_err
+    3460:	928002a0 	mov	x0, #0xffffffffffffffea    	// #-22
+    3464:	14000010 	b	34a4 <smart_charge_ioctl+0x168>
+    3468:	52820014 	mov	w20, #0x1000                	// #4096
+    346c:	cb140268 	sub	x8, x19, x20
+    3470:	2a1f03e1 	mov	w1, wzr
+    3474:	aa1403e2 	mov	x2, x20
+    3478:	91400500 	add	x0, x8, #0x1, lsl #12
+    347c:	94000000 	bl	0 <memset>
+			347c: R_AARCH64_CALL26	memset
+    3480:	90000000 	adrp	x0, 0 <mca_smartchg_if_ops_register-0x4>
+			3480: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x13e7
+    3484:	91000000 	add	x0, x0, #0x0
+			3484: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x13e7
+    3488:	90000001 	adrp	x1, 0 <mca_smartchg_if_ops_register-0x4>
+			3488: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x660
+    348c:	91000021 	add	x1, x1, #0x0
+			348c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x660
+    3490:	5280b6a2 	mov	w2, #0x5b5                 	// #1461
+    3494:	2a1403e3 	mov	w3, w20
+    3498:	94000000 	bl	0 <__mca_log_info>
+			3498: R_AARCH64_CALL26	__mca_log_info
+    349c:	35fffe34 	cbnz	w20, 3460 <smart_charge_ioctl+0x124>
+    34a0:	aa1f03e0 	mov	x0, xzr
+    34a4:	a9414ff4 	ldp	x20, x19, [sp, #16]
+    34a8:	a8c27bfd 	ldp	x29, x30, [sp], #32
+    34ac:	d50323bf 	autiasp
+    34b0:	d65f03c0 	ret
+    34b4:	d5384609 	mrs	x9, icc_pmr_el1
+    34b8:	f103813f 	cmp	x9, #0xe0
+    34bc:	54fff741 	b.ne	33a4 <smart_charge_ioctl+0x68>  // b.any
+    34c0:	52801809 	mov	w9, #0xc0                  	// #192
+    34c4:	d5184609 	msr	icc_pmr_el1, x9
+    34c8:	52801c09 	mov	w9, #0xe0                  	// #224
+    34cc:	17ffffb6 	b	33a4 <smart_charge_ioctl+0x68>
+    34d0:	d5184609 	msr	icc_pmr_el1, x9
+    34d4:	d5033f9f 	dsb	sy
+    34d8:	17ffffbc 	b	33c8 <smart_charge_ioctl+0x8c>
+    34dc:	d5384608 	mrs	x8, icc_pmr_el1
+    34e0:	f103811f 	cmp	x8, #0xe0
+    34e4:	54fff841 	b.ne	33ec <smart_charge_ioctl+0xb0>  // b.any
+    34e8:	52801808 	mov	w8, #0xc0                  	// #192
+    34ec:	d5184608 	msr	icc_pmr_el1, x8
+    34f0:	52801c08 	mov	w8, #0xe0                  	// #224
+    34f4:	17ffffbe 	b	33ec <smart_charge_ioctl+0xb0>
+    34f8:	d5184608 	msr	icc_pmr_el1, x8
+    34fc:	d5033f9f 	dsb	sy
+    3500:	17ffffc3 	b	340c <smart_charge_ioctl+0xd0>
+
+Disassembly of section .init.text:
+
+Disassembly of section .exit.text:

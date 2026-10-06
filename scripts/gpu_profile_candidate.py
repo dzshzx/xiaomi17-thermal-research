@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Build an OFFLINE profile candidate for shared-GPU ownership review.
+Removes only validated monitor/device=gpu/composite-body sections. Preserves mixed
+BCL/TEMP_AWARE sections and all retained plaintext bytes. Optional checked codec
+re-encodes to separate output. Never mounts, installs, reloads mi_thermald or writes
+a control node. Unknown schemas and unverified source formats fail.
+"""
+import argparse, dataclasses, hashlib, json, pathlib, re
+class ProfileError(ValueError):pass
+@dataclasses.dataclass
+class Block:
+    name:str
+    start:int
+    end:int
+    raw:bytes
+    fields:dict
+    duplicate_keys:list
+
+def blocks(blob):
+    try:s=blob.decode('utf-8')
+    except UnicodeError as e:raise ProfileError('source is not confirmed UTF-8 plaintext') from e
+    if any(ord(c)<32 and c not in '\n\r\t' for c in s):raise ProfileError('source contains binary controls')
+    headers=list(re.finditer(rb'(?m)^\[([^\]\r\n]+)\][ \t]*\r?$',blob));result=[];names=[]
+    if not headers:raise ProfileError('source lacks profile sections')
+    for i,h in enumerate(headers):
+        end=headers[i+1].start() if i+1<len(headers) else len(blob)
+        raw=blob[h.start():end];fields={};dups=[]
+        for line in raw.decode().splitlines()[1:]:
+            clean=line.split('#',1)[0].strip()
+            if not clean:continue
+            parts=clean.split();k=parts[0]
+            if k in fields:dups.append(k)
+            fields[k]=parts[1:]
+        name=h[1].decode()
+        if name in names:raise ProfileError('duplicate section '+name)
+        names.append(name);result.append(Block(name,h.start(),end,raw,fields,dups))
+    return result
+
+def devices(b):return '+'.join(b.fields.get('device',[])).split('+')
+def validate_gpu(b):
+    f=b.fields
+    if b.duplicate_keys:raise ProfileError('duplicate field in GPU section '+b.name)
+    if f.get('algo_type')!=['monitor'] or f.get('sensor')!=['VIRTUAL-SENSOR-FORMULA']:raise ProfileError('unsupported dedicated GPU controller '+b.name)
+    allowed={'algo_type','sensor','device','polling','trig','clr','target','reverse'}
+    if set(f)-allowed:raise ProfileError('unknown dedicated GPU fields '+b.name)
+    def ints(key):
+        try:return [int(x) for x in f[key]]
+        except (ValueError,KeyError) as e:raise ProfileError('invalid '+key+' in '+b.name) from e
+    trig,clr,target=(ints(k) for k in ('trig','clr','target'))
+    if not trig or not len(trig)==len(clr)==len(target):raise ProfileError('GPU threshold/target length mismatch')
+    if len(f.get('polling',[]))!=1 or ints('polling')[0]<=0:raise ProfileError('invalid GPU polling')
+    if any(v<0 or v>17 for v in target):raise ProfileError('GPU state outside inspected 0..17 table')
+    if f.get('reverse',['0']) not in (['0'],['1']):raise ProfileError('invalid reverse flag')
+
+def patch(blob):
+    src=blocks(blob);remove=[];mixed=[]
+    for b in src:
+        dev=devices(b)
+        if dev==['gpu']:
+            validate_gpu(b);remove.append(b)
+        elif 'gpu' in dev:mixed.append(b)
+    result=bytearray();cursor=0
+    for b in remove:result.extend(blob[cursor:b.start]);cursor=b.end
+    result.extend(blob[cursor:]);out=bytes(result)
+    before=[b for b in src if b not in remove];after=blocks(out) if before else []
+    if [(b.name,b.raw) for b in before]!=[(b.name,b.raw) for b in after]:raise ProfileError('retained section bytes changed')
+    if any(devices(b)==['gpu'] for b in after):raise ProfileError('dedicated GPU writer still present')
+    return out,{'removed':[{'section':b.name,'sha256':hashlib.sha256(b.raw).hexdigest(),'targets':b.fields['target']} for b in remove],'retained_mixed_gpu_sections':[{'section':b.name,'devices':devices(b)} for b in mixed],'non_gpu_sections_byte_identical':True,'remaining_section_count':len(after)}
+
+def main():
+    p=argparse.ArgumentParser();p.add_argument('input_directory');p.add_argument('new_output_directory');p.add_argument('--encoded-sources');p.add_argument('--codec-elf');a=p.parse_args()
+    src=pathlib.Path(a.input_directory).resolve();dst=pathlib.Path(a.new_output_directory).resolve()
+    if dst==src or src in dst.parents:raise ProfileError('output must be separate from source tree')
+    if dst.exists():raise ProfileError('output must not exist')
+    if bool(a.encoded_sources)!=bool(a.codec_elf):raise ProfileError('encoded source and codec must be provided together')
+    codec=None
+    if a.codec_elf:
+        from xiaomi_thermal_codec import ThermalCodec
+        codec=ThermalCodec(a.codec_elf);encoded=pathlib.Path(a.encoded_sources).resolve()
+        if dst==encoded or encoded in dst.parents:raise ProfileError('encoded output must be separate from source')
+    # Prepare every result before publication, so a schema failure creates no candidate.
+    files=sorted(src.glob('*.conf'));prepared=[]
+    if not files:raise ProfileError('no input profiles')
+    for f in files:
+        if f.is_symlink():raise ProfileError('symlink source refused')
+        b=f.read_bytes()
+        if re.fullmatch(r"thermal-(?:map(?:-[a-z]+)?|region-map)\.conf",f.name):
+            out=b;record={'removed':[],'retained_mixed_gpu_sections':[],'non_gpu_sections_byte_identical':True,'control_file_byte_identical':True}
+        else:out,record=patch(b)
+        record.update({'file':f.name,'plaintext_source_sha256':hashlib.sha256(b).hexdigest(),'plaintext_candidate_sha256':hashlib.sha256(out).hexdigest()})
+        if codec is not None:
+            original=(encoded/f.name).read_bytes()
+            if record.get('control_file_byte_identical'):
+                if original!=b:raise ProfileError('control source mismatch')
+                publish=original;kind='control-passthrough'
+            else:
+                checked,kind=codec.decode(original)
+                if checked!=b:raise ProfileError('decoded source differs from captured encoded input')
+                publish=original if out==b else codec.encrypt(out,kind)
+                verified,verified_kind=codec.decode(publish)
+                if verified!=out or verified_kind!=kind:raise ProfileError('candidate encode/decode mismatch')
+            record.update({'codec':kind,'source_sha256':hashlib.sha256(original).hexdigest(),'candidate_sha256':hashlib.sha256(publish).hexdigest(),'candidate_roundtrip_verified':True})
+        else:publish=out
+        prepared.append((f.name,publish,record))
+    dst.mkdir(parents=True)
+    for name,out,_ in prepared:(dst/name).write_bytes(out)
+    report={'scope':'OFFLINE configuration candidate only; no installer, runtime ownership switching or reload/rollback integration. Dedicated composite GPU monitor removed; mixed safety GPU writers retained.', 'encoded':codec is not None,'input_profiles':len(prepared),'removed_dedicated_sections':sum(len(x[2]['removed']) for x in prepared),'retained_mixed_gpu_sections':sum(len(x[2]['retained_mixed_gpu_sections']) for x in prepared),'profiles':[x[2] for x in prepared]}
+    (dst/'manifest.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
+    print('GPU_OFFLINE_CANDIDATE_PASS:',report['input_profiles'],'profiles;',report['removed_dedicated_sections'],'dedicated sections;',report['retained_mixed_gpu_sections'],'mixed safety sections retained')
+if __name__=='__main__':main()

@@ -1,0 +1,22 @@
+[
+  {
+    "file": "mca_smart_charge.ko",
+    "bytes": 83200,
+    "sha256": "e3d1084fac9bb906b9463bf5769cde4b0aa23d8256232c48a2584eb734705f64"
+  },
+  {
+    "file": "mca_strategy_class.ko",
+    "bytes": 15656,
+    "sha256": "8ac8f9dcd5f7577650d6ff16b09e8e0b6290335192bbff7bbc8186b4c3eb6d05"
+  },
+  {
+    "file": "mca_strategy_quickchg.ko",
+    "bytes": 168536,
+    "sha256": "5a6ecc2235540296c1adf1f2356e075f4797ca2f960d1ca1714a703e12911a18"
+  },
+  {
+    "file": "mi_thermald",
+    "bytes": 860232,
+    "sha256": "adb34daeffe08d621173460796281420fa31c2d8489360294f21a3322b1e88a9"
+  }
+]

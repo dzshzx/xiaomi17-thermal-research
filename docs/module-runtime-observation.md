@@ -232,3 +232,7 @@ qti_devfreq_cdev的probe以`ceil(OPP Hz/1000)`构建内部表，QoS请求使用k
 - 20项门控指令回放、36个GPU日志对齐是本轮新增的可复核结果；并非高温硬件验收或精确写入者trace。
 
 后续优先：把MSM请求、perflock客户端/handle/资源payload和setter连接；GPU写入者调用闭环；自然再次跨48°C时捕获温度段拒绝、CP停用、适配器退压和恢复。工程上分别协调Perf的独立上限、GPU共享节点的原厂输出和充电状态机温度许可，不能把三者当成一个开关处理。
+
+## 后续工程产物
+
+2026-10-06已将观测推进为可复算工程原型：BAA运行更新到许可字段的24项合成回放、本机white-box配置路径、105文件GPU候选、4个UI提示CPU MAX最小候选及43项正反例。新增结果与有限许可/部署恢复边界统一见[strategy-engineering.md](strategy-engineering.md)。本页保留上述各采样窗口原始范围。

@@ -1,0 +1,39 @@
+
+/workspace/mounts/data/local/tmp/thermal_work/strategy-engineering-20261006/drivers/mca_strategy_class.ko:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+0000000000000240 <mca_strategy_ops_register>:
+ 240:	7100281f 	cmp	w0, #0xa
+ 244:	54000069 	b.ls	250 <mca_strategy_ops_register+0x10>  // b.plast
+ 248:	12800000 	mov	w0, #0xffffffff            	// #-1
+ 24c:	d65f03c0 	ret
+ 250:	2a0003e8 	mov	w8, w0
+ 254:	5280010a 	mov	w10, #0x8                   	// #8
+ 258:	d37b7c09 	ubfiz	x9, x0, #5, #32
+ 25c:	b37b7d0a 	bfi	x10, x8, #5, #32
+ 260:	90000008 	adrp	x8, 0 <mca_strategy_func_get_status-0x4>
+			260: R_AARCH64_ADR_PREL_PG_HI21	.bss
+ 264:	91000108 	add	x8, x8, #0x0
+			264: R_AARCH64_ADD_ABS_LO12_NC	.bss
+ 268:	8b090108 	add	x8, x8, x9
+ 26c:	f105815f 	cmp	x10, #0x160
+ 270:	f9000101 	str	x1, [x8]
+ 274:	54000188 	b.hi	2a4 <mca_strategy_ops_register+0x64>  // b.pmore
+ 278:	b27c012a 	orr	x10, x9, #0x10
+ 27c:	f9000502 	str	x2, [x8, #8]
+ 280:	f105815f 	cmp	x10, #0x160
+ 284:	54000108 	b.hi	2a4 <mca_strategy_ops_register+0x64>  // b.pmore
+ 288:	b27d0529 	orr	x9, x9, #0x18
+ 28c:	f9000903 	str	x3, [x8, #16]
+ 290:	f105813f 	cmp	x9, #0x160
+ 294:	54000088 	b.hi	2a4 <mca_strategy_ops_register+0x64>  // b.pmore
+ 298:	2a1f03e0 	mov	w0, wzr
+ 29c:	f9000d04 	str	x4, [x8, #24]
+ 2a0:	d65f03c0 	ret
+ 2a4:	d4200020 	brk	#0x1
+
+Disassembly of section .init.text:
+
+Disassembly of section .exit.text:

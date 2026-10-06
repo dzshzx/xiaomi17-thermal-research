@@ -26,6 +26,7 @@
 | `scene-probe/` | Scene配置、节点与关闭/重启取证 | docs/scene-coexistence.md |
 | `module-runtime/20261006/` | 正式部署核验、MSM/SCMI限频、48°C快充门控与持续观察阶段证据 | docs/module-runtime-observation.md |
 | `community-research/20261006/` | 10个原始社区项目、选读源文件哈希、充电持久化路径静态补查 | docs/community-research.md |
+| `strategy-engineering/20261006/` | BAA许可24项回放、GPU/Perf候选manifest、105文件编解码及43项回归 | docs/strategy-engineering.md |
 | `charge-acceptance/` | 候选真机验收：限流、开关、GPU、退出及用户负载 | docs/safety-audit.md |
 | `lmh-mechanism/` | 源码/固件静态、回放、传感器映射与20秒trace基线 | docs/lmh-mechanism.md |
 | `knowledge-closeout/20261005/` | 文档/规则/记忆收尾的事实矩阵、文件哈希、门禁与清场预览 | 根README |

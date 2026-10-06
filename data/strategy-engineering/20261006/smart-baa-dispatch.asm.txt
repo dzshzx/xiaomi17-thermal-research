@@ -1,0 +1,46 @@
+    3810:	b94002a8 	ldr	w8, [x21]
+    3814:	6b08027f 	cmp	w19, w8
+    3818:	54000441 	b.ne	38a0 <smart_charge_file_close+0x198>  // b.any
+    381c:	b9432288 	ldr	w8, [x20, #800]
+    3820:	340004c8 	cbz	w8, 38b8 <smart_charge_file_close+0x1b0>
+    3824:	f9434695 	ldr	x21, [x20, #1672]
+    3828:	b4001355 	cbz	x21, 3a90 <smart_charge_file_close+0x388>
+    382c:	90000008 	adrp	x8, 0 <mca_smartchg_if_ops_register-0x4>
+			382c: R_AARCH64_ADR_PREL_PG_HI21	.bss+0x20
+    3830:	90000016 	adrp	x22, 0 <mca_smartchg_if_ops_register-0x4>
+			3830: R_AARCH64_ADR_PREL_PG_HI21	.bss+0xf0
+    3834:	f9400108 	ldr	x8, [x8]
+			3834: R_AARCH64_LDST64_ABS_LO12_NC	.bss+0x20
+    3838:	f90002c8 	str	x8, [x22]
+			3838: R_AARCH64_LDST64_ABS_LO12_NC	.bss+0xf0
+    383c:	b4000608 	cbz	x8, 38fc <smart_charge_file_close+0x1f4>
+    3840:	f9402508 	ldr	x8, [x8, #72]
+    3844:	b40005c8 	cbz	x8, 38fc <smart_charge_file_close+0x1f4>
+    3848:	294196a4 	ldp	w4, w5, [x21, #12]
+    384c:	90000000 	adrp	x0, 0 <mca_smartchg_if_ops_register-0x4>
+			384c: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x8f4
+    3850:	91000000 	add	x0, x0, #0x0
+			3850: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x8f4
+    3854:	90000001 	adrp	x1, 0 <mca_smartchg_if_ops_register-0x4>
+			3854: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x18de
+    3858:	91000021 	add	x1, x1, #0x0
+			3858: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x18de
+    385c:	5280a322 	mov	w2, #0x519                 	// #1305
+    3860:	52800483 	mov	w3, #0x24                  	// #36
+    3864:	94000000 	bl	0 <__mca_log_info>
+			3864: R_AARCH64_CALL26	__mca_log_info
+    3868:	f94002c8 	ldr	x8, [x22]
+			3868: R_AARCH64_LDST64_ABS_LO12_NC	.bss+0xf0
+    386c:	29418ea2 	ldp	w2, w3, [x21, #12]
+    3870:	f9402509 	ldr	x9, [x8, #72]
+    3874:	f9400500 	ldr	x0, [x8, #8]
+    3878:	f9434688 	ldr	x8, [x20, #1672]
+    387c:	91009101 	add	x1, x8, #0x24
+    3880:	b85fc130 	ldur	w16, [x9, #-4]
+    3884:	7285c8f1 	movk	w17, #0x2e47
+    3888:	72b79831 	movk	w17, #0xbcc1, lsl #16
+    388c:	6b11021f 	cmp	w16, w17
+    3890:	54000040 	b.eq	3898 <smart_charge_file_close+0x190>  // b.none
+    3894:	d4304520 	brk	#0x8229
+    3898:	d63f0120 	blr	x9
+    389c:	1400001e 	b	3914 <smart_charge_file_close+0x20c>

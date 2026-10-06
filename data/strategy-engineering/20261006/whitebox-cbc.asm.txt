@@ -1,0 +1,101 @@
+
+references/disassembly/mi_thermald:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+00000000000c797c <.text+0x2797c>:
+   c797c:	d101c3ff 	sub	sp, sp, #0x70
+   c7980:	a9067bfd 	stp	x29, x30, [sp, #96]
+   c7984:	910183fd 	add	x29, sp, #0x60
+   c7988:	f9000fe0 	str	x0, [sp, #24]
+   c798c:	f9000be1 	str	x1, [sp, #16]
+   c7990:	f90007e2 	str	x2, [sp, #8]
+   c7994:	f90003e3 	str	x3, [sp]
+   c7998:	b0000020 	adrp	x0, cc000 <pthread_join@plt+0x3e10>
+   c799c:	f9437800 	ldr	x0, [x0, #1776]
+   c79a0:	f9400001 	ldr	x1, [x0]
+   c79a4:	f9002fe1 	str	x1, [sp, #88]
+   c79a8:	d2800001 	mov	x1, #0x0                   	// #0
+   c79ac:	f9400fe0 	ldr	x0, [sp, #24]
+   c79b0:	a9400400 	ldp	x0, x1, [x0]
+   c79b4:	a90487e0 	stp	x0, x1, [sp, #72]
+   c79b8:	f90017ff 	str	xzr, [sp, #40]
+   c79bc:	1400002f 	b	c7a78 <__libc_init@plt-0xa8>
+   c79c0:	f9400be1 	ldr	x1, [sp, #16]
+   c79c4:	f94017e0 	ldr	x0, [sp, #40]
+   c79c8:	8b000021 	add	x1, x1, x0
+   c79cc:	f94017e0 	ldr	x0, [sp, #40]
+   c79d0:	92400c00 	and	x0, x0, #0xf
+   c79d4:	39400022 	ldrb	w2, [x1]
+   c79d8:	9100e3e1 	add	x1, sp, #0x38
+   c79dc:	38206822 	strb	w2, [x1, x0]
+   c79e0:	f94017e0 	ldr	x0, [sp, #40]
+   c79e4:	92400c00 	and	x0, x0, #0xf
+   c79e8:	f1003c1f 	cmp	x0, #0xf
+   c79ec:	54000401 	b.ne	c7a6c <__libc_init@plt-0xb4>  // b.any
+   c79f0:	9100e3e0 	add	x0, sp, #0x38
+   c79f4:	97fff4a9 	bl	c4c98 <__libc_init@plt-0x2e88>
+   c79f8:	f9001bff 	str	xzr, [sp, #48]
+   c79fc:	14000013 	b	c7a48 <__libc_init@plt-0xd8>
+   c7a00:	f9401be0 	ldr	x0, [sp, #48]
+   c7a04:	9100e3e1 	add	x1, sp, #0x38
+   c7a08:	38606822 	ldrb	w2, [x1, x0]
+   c7a0c:	f9401be0 	ldr	x0, [sp, #48]
+   c7a10:	910123e1 	add	x1, sp, #0x48
+   c7a14:	38606821 	ldrb	w1, [x1, x0]
+   c7a18:	f94017e3 	ldr	x3, [sp, #40]
+   c7a1c:	f9401be0 	ldr	x0, [sp, #48]
+   c7a20:	8b000060 	add	x0, x3, x0
+   c7a24:	d1003c00 	sub	x0, x0, #0xf
+   c7a28:	f94003e3 	ldr	x3, [sp]
+   c7a2c:	8b000060 	add	x0, x3, x0
+   c7a30:	4a010041 	eor	w1, w2, w1
+   c7a34:	12001c21 	and	w1, w1, #0xff
+   c7a38:	39000001 	strb	w1, [x0]
+   c7a3c:	f9401be0 	ldr	x0, [sp, #48]
+   c7a40:	91000400 	add	x0, x0, #0x1
+   c7a44:	f9001be0 	str	x0, [sp, #48]
+   c7a48:	f9401be0 	ldr	x0, [sp, #48]
+   c7a4c:	f1003c1f 	cmp	x0, #0xf
+   c7a50:	54fffd89 	b.ls	c7a00 <__libc_init@plt-0x120>  // b.plast
+   c7a54:	f94017e0 	ldr	x0, [sp, #40]
+   c7a58:	d1003c00 	sub	x0, x0, #0xf
+   c7a5c:	f9400be1 	ldr	x1, [sp, #16]
+   c7a60:	8b000020 	add	x0, x1, x0
+   c7a64:	a9400400 	ldp	x0, x1, [x0]
+   c7a68:	a90487e0 	stp	x0, x1, [sp, #72]
+   c7a6c:	f94017e0 	ldr	x0, [sp, #40]
+   c7a70:	91000400 	add	x0, x0, #0x1
+   c7a74:	f90017e0 	str	x0, [sp, #40]
+   c7a78:	f94017e1 	ldr	x1, [sp, #40]
+   c7a7c:	f94007e0 	ldr	x0, [sp, #8]
+   c7a80:	eb00003f 	cmp	x1, x0
+   c7a84:	54fff9e3 	b.cc	c79c0 <__libc_init@plt-0x160>  // b.lo, b.ul, b.last
+   c7a88:	f94007e0 	ldr	x0, [sp, #8]
+   c7a8c:	d1000400 	sub	x0, x0, #0x1
+   c7a90:	f94003e1 	ldr	x1, [sp]
+   c7a94:	8b000020 	add	x0, x1, x0
+   c7a98:	39400000 	ldrb	w0, [x0]
+   c7a9c:	39009fe0 	strb	w0, [sp, #39]
+   c7aa0:	39409fe0 	ldrb	w0, [sp, #39]
+   c7aa4:	7100401f 	cmp	w0, #0x10
+   c7aa8:	54000069 	b.ls	c7ab4 <__libc_init@plt-0x6c>  // b.plast
+   c7aac:	d2800000 	mov	x0, #0x0                   	// #0
+   c7ab0:	14000004 	b	c7ac0 <__libc_init@plt-0x60>
+   c7ab4:	39409fe0 	ldrb	w0, [sp, #39]
+   c7ab8:	f94007e1 	ldr	x1, [sp, #8]
+   c7abc:	cb000020 	sub	x0, x1, x0
+   c7ac0:	aa0003e1 	mov	x1, x0
+   c7ac4:	b0000020 	adrp	x0, cc000 <pthread_join@plt+0x3e10>
+   c7ac8:	f9437800 	ldr	x0, [x0, #1776]
+   c7acc:	f9402fe3 	ldr	x3, [sp, #88]
+   c7ad0:	f9400002 	ldr	x2, [x0]
+   c7ad4:	eb020063 	subs	x3, x3, x2
+   c7ad8:	d2800002 	mov	x2, #0x0                   	// #0
+   c7adc:	54000040 	b.eq	c7ae4 <__libc_init@plt-0x3c>  // b.none
+   c7ae0:	9400003c 	bl	c7bd0 <__stack_chk_fail@plt>
+   c7ae4:	aa0103e0 	mov	x0, x1
+   c7ae8:	a9467bfd 	ldp	x29, x30, [sp, #96]
+   c7aec:	9101c3ff 	add	sp, sp, #0x70
+   c7af0:	d65f03c0 	ret

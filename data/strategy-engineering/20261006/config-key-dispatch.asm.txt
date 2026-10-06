@@ -1,0 +1,69 @@
+   a1f64:	1a9f07e8 	cset	w8, ne	// ne = any
+   a1f68:	f100001f 	cmp	x0, #0x0
+   a1f6c:	1a9f07f6 	cset	w22, ne	// ne = any
+   a1f70:	b4000b54 	cbz	x20, a20d8 <__libc_init@plt-0x25a48>
+   a1f74:	b4000b35 	cbz	x21, a20d8 <__libc_init@plt-0x25a48>
+   a1f78:	f0000173 	adrp	x19, d0000 <pthread_join@plt+0x7e10>
+   a1f7c:	39406268 	ldrb	w8, [x19, #24]
+   a1f80:	7100051f 	cmp	w8, #0x1
+   a1f84:	54000421 	b.ne	a2008 <__libc_init@plt-0x25b18>  // b.any
+   a1f88:	911183e0 	add	x0, sp, #0x460
+   a1f8c:	52800401 	mov	w1, #0x20                  	// #32
+   a1f90:	f90237ff 	str	xzr, [sp, #1128]
+   a1f94:	f90233ff 	str	xzr, [sp, #1120]
+   a1f98:	9400440b 	bl	b2fc4 <__libc_init@plt-0x14b5c>
+   a1f9c:	911183e3 	add	x3, sp, #0x460
+   a1fa0:	911183e4 	add	x4, sp, #0x460
+   a1fa4:	1400001d 	b	a2018 <__libc_init@plt-0x25b08>
+   a1fa8:	52800888 	mov	w8, #0x44                  	// #68
+   a1fac:	f9468aaa 	ldr	x10, [x21, #3344]
+   a1fb0:	f0000169 	adrp	x9, d0000 <pthread_join@plt+0x7e10>
+   a1fb4:	9ba82b08 	umaddl	x8, w24, w8, x10
+   a1fb8:	b90d3933 	str	w19, [x9, #3384]
+   a1fbc:	b0000189 	adrp	x9, d2000 <pthread_join@plt+0x9e10>
+   a1fc0:	2a1403e0 	mov	w0, w20
+   a1fc4:	2a1303e1 	mov	w1, w19
+   a1fc8:	b902f933 	str	w19, [x9, #760]
+   a1fcc:	91001102 	add	x2, x8, #0x4
+   a1fd0:	94004c2a 	bl	b5078 <__libc_init@plt-0x12aa8>
+   a1fd4:	b94d3328 	ldr	w8, [x25, #3376]
+   a1fd8:	340044e8 	cbz	w8, a2874 <__libc_init@plt-0x252ac>
+   a1fdc:	d503201f 	nop
+   a1fe0:	1017f8d3 	adr	x19, d1ef8 <pthread_join@plt+0x9d08>
+   a1fe4:	d0fffb01 	adrp	x1, 3000 <__libc_init@plt-0xc4b20>
+   a1fe8:	91108821 	add	x1, x1, #0x422
+--
+   a3d14:	54000281 	b.ne	a3d64 <__libc_init@plt-0x23dbc>  // b.any
+   a3d18:	3934b11f 	strb	wzr, [x8, #3372]
+   a3d1c:	14000012 	b	a3d64 <__libc_init@plt-0x23dbc>
+   a3d20:	b4000074 	cbz	x20, a3d2c <__libc_init@plt-0x23df4>
+   a3d24:	aa1403e0 	mov	x0, x20
+   a3d28:	94008ff6 	bl	c7d00 <fclose@plt>
+   a3d2c:	b4fff953 	cbz	x19, a3c54 <__libc_init@plt-0x23ecc>
+   a3d30:	aa1303e0 	mov	x0, x19
+   a3d34:	94008ff3 	bl	c7d00 <fclose@plt>
+   a3d38:	17ffffc7 	b	a3c54 <__libc_init@plt-0x23ecc>
+   a3d3c:	910023e0 	add	x0, sp, #0x8
+   a3d40:	52800401 	mov	w1, #0x20                  	// #32
+   a3d44:	a900ffff 	stp	xzr, xzr, [sp, #8]
+   a3d48:	94003c9f 	bl	b2fc4 <__libc_init@plt-0x14b5c>
+   a3d4c:	35fff840 	cbnz	w0, a3c54 <__libc_init@plt-0x23ecc>
+   a3d50:	910023e3 	add	x3, sp, #0x8
+   a3d54:	910023e4 	add	x4, sp, #0x8
+   a3d58:	aa1403e1 	mov	x1, x20
+   a3d5c:	aa1303e2 	mov	x2, x19
+   a3d60:	94003c42 	bl	b2e68 <__libc_init@plt-0x14cb8>
+   a3d64:	aa1403e0 	mov	x0, x20
+   a3d68:	94008fe6 	bl	c7d00 <fclose@plt>
+   a3d6c:	aa1303e0 	mov	x0, x19
+   a3d70:	94008fe4 	bl	c7d00 <fclose@plt>
+   a3d74:	394062c8 	ldrb	w8, [x22, #24]
+   a3d78:	7100051f 	cmp	w8, #0x1
+   a3d7c:	54000061 	b.ne	a3d88 <__libc_init@plt-0x23d98>  // b.any
+   a3d80:	97fffbdd 	bl	a2cf4 <__libc_init@plt-0x24e2c>
+   a3d84:	35fff680 	cbnz	w0, a3c54 <__libc_init@plt-0x23ecc>
+   a3d88:	b0fffb33 	adrp	x19, 8000 <__libc_init@plt-0xbfb20>
+   a3d8c:	9139d273 	add	x19, x19, #0xe74
+   a3d90:	b0000174 	adrp	x20, d0000 <pthread_join@plt+0x7e10>
+   a3d94:	52800028 	mov	w8, #0x1                   	// #1
+   a3d98:	b90d3688 	str	w8, [x20, #3380]

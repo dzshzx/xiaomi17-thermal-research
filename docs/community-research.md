@@ -48,7 +48,7 @@ ACC实现用户态充电电流/温度/电压与暂停/恢复管理，文档强�
 
 来源：`https://github.com/ArianK16a/qcom-perf-parser`。
 
-固定HEAD `54439226410f4ca609382faa8aa4ca80399bc838`（2026-02-28）。实际阅读main.py、models.py、boostsconfig.py和msm_perf.py。工具解析平台、boost配置与resource配置，把opcode/cluster/原始参数转成sysfs路径和值。其MSM resolver明确对旧式原始频率乘1000，再按cluster可用频率取档，最后生成各CPU的请求值。[S04]
+固定HEAD `54439226410f4ca609382faa8aa4ca80399bc838`（2026-02-28）。实际阅读main.py、models.py、boostsconfig.py和msm_perf.py。工具解析平台、boost配置与resource配置，把opcode/cluster/原始参数转成sysfs路径和值。其MSM resolver明确对旧式原始频率乘1000，再调用频率helper生成各CPU请求值；后续源码复核确认该helper按差值最近取档，与本机已分析的向上取档不同。[S04]
 
 **直接价值**：可借其数据模型扩展我们本机Hint→资源→MSM请求的离线审计，和已有0x11a0配置预测交叉检查。
 
@@ -163,3 +163,7 @@ S08/S09/S10提供的是mi_thermald配置上游工具链。结合本机36个同st
 | S08 | adithya2306/mi-thermal-crypt | README、C加解密实现；源码快照 |
 | S09 | Inventor365/mi-thermal-tools | README、Peridot范围与配置分析方法 |
 | S10 | L-aros/HyperThermal | README、service.sh的路径探测；源码快照 |
+
+## 研究向工程的转化
+
+社区方法已用于本机离线原型，具体路径与兼容差异见[strategy-engineering.md](strategy-engineering.md)：本机多数配置需要先处理white-box包裹材料，不能直接套固定AES材料；Perf还需变长资源和logical/physical cluster审计；BAA更新到许可字段不等于已提供有限、安全可恢复的新门控。

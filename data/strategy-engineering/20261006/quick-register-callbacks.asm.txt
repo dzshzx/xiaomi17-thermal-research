@@ -1,0 +1,28 @@
+    1348:	90000001 	adrp	x1, 0 <mca_quick_charge_probe-0x4>
+			1348: R_AARCH64_ADR_PREL_PG_HI21	.text+0x2d80
+    134c:	91000021 	add	x1, x1, #0x0
+			134c: R_AARCH64_ADD_ABS_LO12_NC	.text+0x2d80
+    1350:	90000002 	adrp	x2, 0 <mca_quick_charge_probe-0x4>
+			1350: R_AARCH64_ADR_PREL_PG_HI21	.text+0x3968
+    1354:	91000042 	add	x2, x2, #0x0
+			1354: R_AARCH64_ADD_ABS_LO12_NC	.text+0x3968
+    1358:	52800020 	mov	w0, #0x1                   	// #1
+    135c:	aa1f03e3 	mov	x3, xzr
+    1360:	aa1303e4 	mov	x4, x19
+    1364:	94000000 	bl	0 <mca_strategy_ops_register>
+			1364: R_AARCH64_CALL26	mca_strategy_ops_register
+    1368:	90000000 	adrp	x0, 0 <mca_quick_charge_probe-0x4>
+			1368: R_AARCH64_ADR_PREL_PG_HI21	.data+0xf0
+    136c:	91000000 	add	x0, x0, #0x0
+			136c: R_AARCH64_ADD_ABS_LO12_NC	.data+0xf0
+    1370:	f9000413 	str	x19, [x0, #8]
+    1374:	94000000 	bl	0 <mca_charge_if_ops_register>
+			1374: R_AARCH64_CALL26	mca_charge_if_ops_register
+    1378:	90000000 	adrp	x0, 0 <mca_quick_charge_probe-0x4>
+			1378: R_AARCH64_ADR_PREL_PG_HI21	.data+0x398
+    137c:	91000000 	add	x0, x0, #0x0
+			137c: R_AARCH64_ADD_ABS_LO12_NC	.data+0x398
+    1380:	f9000413 	str	x19, [x0, #8]
+    1384:	94000000 	bl	0 <mca_smartchg_if_ops_register>
+			1384: R_AARCH64_CALL26	mca_smartchg_if_ops_register
+    1388:	90000008 	adrp	x8, 0 <mca_quick_charge_probe-0x4>

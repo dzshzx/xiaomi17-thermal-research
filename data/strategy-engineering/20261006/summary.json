@@ -1,0 +1,125 @@
+{
+  "date": "2026-10-06",
+  "timezone": "Asia/Shanghai UTC+08:00",
+  "baseline_commit": "0672dc70abfa816fc257614015162dc96d26ae1b",
+  "scope": "Offline engineering prototypes; no ioctl/mmap, mounts, daemon restarts, live node/DT/partition changes",
+  "raw_android_root": "/data/local/tmp/thermal_work/strategy-engineering-20261006",
+  "known_plaintext_oracles": [
+    {
+      "file": "4k.conf",
+      "matches": true,
+      "known_plain_sha256": "456bd6b74d53ce30955c3a7d16c599f385ee90684e6e22f7a3d7b99d8198dbba"
+    },
+    {
+      "file": "arvr.conf",
+      "matches": true,
+      "known_plain_sha256": "b536fc9b84ccd4dd3e27acfd7f60f99356d7eb7be504b608d74c3ad5de36428e"
+    },
+    {
+      "file": "camera.conf",
+      "matches": true,
+      "known_plain_sha256": "fb8c939c9e8f9433247a5628dfff4e246684128615b1601d6b506e83f26038c7"
+    },
+    {
+      "file": "cclassvideo.conf",
+      "matches": true,
+      "known_plain_sha256": "c19eadd1da355c0072bb64ea0480574b441aa70588fa79b0fa78b6629ce8c597"
+    },
+    {
+      "file": "cgame.conf",
+      "matches": true,
+      "known_plain_sha256": "92dac42098fb9f9ed88674940d68af43f23d7fd3fac1cc772865bbb39392a7a0"
+    },
+    {
+      "file": "charge.conf",
+      "matches": true,
+      "known_plain_sha256": "eaf2befa56780b8cfcdc448c4f68cbce8ae7b7169fb1d99dfa74c8c03d683d9e"
+    },
+    {
+      "file": "class0.conf",
+      "matches": true,
+      "known_plain_sha256": "42b4edd41eed7413139bb9162b8208db16556c9c5c7f38acc82f90b48d2ec15b"
+    },
+    {
+      "file": "huanji.conf",
+      "matches": true,
+      "known_plain_sha256": "26ba81a1c262ab924ff7759cad6a23f3fe9dfd72ba3e16baa23fe57bd9ff0e03"
+    },
+    {
+      "file": "mgame.conf",
+      "matches": true,
+      "known_plain_sha256": "f3f952d8b748e8fae8daa4d50215c5ecc3b310964409e94e56d6064c8853d615"
+    },
+    {
+      "file": "navigation.conf",
+      "matches": true,
+      "known_plain_sha256": "e366794427280fc61fc480442ea359fa117e7d779a663b9c593d6205bbfcbcda"
+    },
+    {
+      "file": "nolimits.conf",
+      "matches": true,
+      "known_plain_sha256": "85c91b79cd1d0b38a9894b16383ef9b276efffd445091a7d24cdc3acaf0e7ab4"
+    },
+    {
+      "file": "normal.conf",
+      "matches": true,
+      "known_plain_sha256": "6bd4020421f73040048a7bbb3b68fbf056dbcbc88071f0b04c81ddcfafd2a41f"
+    },
+    {
+      "file": "phone.conf",
+      "matches": true,
+      "known_plain_sha256": "bf2343f716e214910dc04fbf41b537079c26d827fc8089e08ddcf4e0bd2108c3"
+    },
+    {
+      "file": "recharge.conf",
+      "matches": true,
+      "known_plain_sha256": "9f36ac513a922759394a8800755d4acee79fba7522ef7263d300e9175bafb17a"
+    },
+    {
+      "file": "tgame.conf",
+      "matches": true,
+      "known_plain_sha256": "5096c1e78efe7ce2978ca2529676d0df8b695fc088b73f41c9e7a8156d8e276d"
+    },
+    {
+      "file": "video.conf",
+      "matches": true,
+      "known_plain_sha256": "02c30904bacaff015f308c3cecaedc60b8860771b633ee339a46cd148c7b5090"
+    },
+    {
+      "file": "videochat.conf",
+      "matches": true,
+      "known_plain_sha256": "e1e05af612389660846bc98a066af963db5cb30029b788b63f9d9b9fbc94a819"
+    }
+  ],
+  "crypto_counts": {
+    "wrapped_aes_cbc": 97,
+    "legacy_aes_cbc": 3,
+    "plaintext": 2,
+    "control_passthrough": 3
+  },
+  "gpu_candidate": {
+    "files": 105,
+    "removed_dedicated_sections": 102,
+    "mixed_gpu_safety_sections_retained": 32,
+    "not_runtime_integrated": true
+  },
+  "perf_audit": {
+    "configs": 137,
+    "scalar": 1106,
+    "opaque_length_payloads": 132,
+    "legacy_frequency_predictions": 67,
+    "logical_cluster_binding": "explicit analyst input 0:0,2:1; not runtime-cache readback"
+  },
+  "perf_candidate": {
+    "exact_canoe_ui_profiles": 4,
+    "max_resources_removed": 8,
+    "other_resource_semantics_preserved": true,
+    "not_deployed": true
+  },
+  "tests": {
+    "unit_cases": 43,
+    "local_baa_update_gate_cases": 12,
+    "global_baa_update_gate_cases": 12
+  },
+  "charging_boundary": "BAA mutates shared permission current/voltage rows but cannot alone provide a new finite upper bound or exact rollback; all inputs/80C probes are synthetic, not safety approval"
+}

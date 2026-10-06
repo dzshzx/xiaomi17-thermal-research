@@ -1,0 +1,48 @@
+test_binary_false_plaintext_refused (__main__.Codec.test_binary_false_plaintext_refused) ... ok
+test_block_lengths (__main__.Codec.test_block_lengths) ... ok
+test_invalid_padding (__main__.Codec.test_invalid_padding) ... ok
+test_known_cipher_matches_independent_normal (__main__.Codec.test_known_cipher_matches_independent_normal) ... ok
+test_legacy_source_roundtrip (__main__.Codec.test_legacy_source_roundtrip) ... ok
+test_plain_passthrough (__main__.Codec.test_plain_passthrough) ... ok
+test_truncated_cipher (__main__.Codec.test_truncated_cipher) ... ok
+test_wrong_pin (__main__.Codec.test_wrong_pin) ... ok
+test_above_ordinary_table (__main__.Perf.test_above_ordinary_table) ... ok
+test_bits_raw_logical_cluster (__main__.Perf.test_bits_raw_logical_cluster) ... ok
+test_negative_not_predicted (__main__.Perf.test_negative_not_predicted) ... ok
+test_numeric_grammar (__main__.Perf.test_numeric_grammar) ... ok
+test_reject_bad_numeric (__main__.Perf.test_reject_bad_numeric) ... ok
+test_reject_empty_token (__main__.Perf.test_reject_empty_token) ... ok
+test_reject_huge_length (__main__.Perf.test_reject_huge_length) ... ok
+test_reject_misaligned_opcode (__main__.Perf.test_reject_misaligned_opcode) ... ok
+test_reject_truncated_scalar (__main__.Perf.test_reject_truncated_scalar) ... ok
+test_reject_truncated_vector (__main__.Perf.test_reject_truncated_vector) ... ok
+test_reject_unsupported_prefix (__main__.Perf.test_reject_unsupported_prefix) ... ok
+test_reject_zero_length (__main__.Perf.test_reject_zero_length) ... ok
+test_round_up_not_nearest (__main__.Perf.test_round_up_not_nearest) ... ok
+test_scalar_and_vector_boundaries (__main__.Perf.test_scalar_and_vector_boundaries) ... ok
+test_target_filter (__main__.Perf.test_target_filter) ... ok
+test_crlf_and_unicode_non_gpu_bytes (__main__.Profiles.test_crlf_and_unicode_non_gpu_bytes) ... ok
+test_neighbor_reference_preserved (__main__.Profiles.test_neighbor_reference_preserved) ... ok
+test_no_gpu_identity (__main__.Profiles.test_no_gpu_identity) ... ok
+test_only_dedicated_removed (__main__.Profiles.test_only_dedicated_removed) ... ok
+test_patch_idempotent (__main__.Profiles.test_patch_idempotent) ... ok
+test_reject_binary (__main__.Profiles.test_reject_binary) ... ok
+test_reject_duplicate_field (__main__.Profiles.test_reject_duplicate_field) ... ok
+test_reject_duplicate_section (__main__.Profiles.test_reject_duplicate_section) ... ok
+test_reject_invalid_poll (__main__.Profiles.test_reject_invalid_poll) ... ok
+test_reject_length_mismatch (__main__.Profiles.test_reject_length_mismatch) ... ok
+test_reject_missing_target (__main__.Profiles.test_reject_missing_target) ... ok
+test_reject_state_range (__main__.Profiles.test_reject_state_range) ... ok
+test_reject_unknown_controller (__main__.Profiles.test_reject_unknown_controller) ... ok
+test_reject_unknown_field (__main__.Profiles.test_reject_unknown_field) ... ok
+test_reject_unknown_sensor (__main__.Profiles.test_reject_unknown_sensor) ... ok
+test_stock_writer_signal_and_candidate (__main__.Profiles.test_stock_writer_signal_and_candidate) ... ok
+test_ambiguous_ui_shape_rejected (__main__.UiCandidate.test_ambiguous_ui_shape_rejected) ... ok
+test_missing_profile_refused (__main__.UiCandidate.test_missing_profile_refused) ... ok
+test_only_ui_max_removed (__main__.UiCandidate.test_only_ui_max_removed) ... ok
+test_other_platform_not_modified (__main__.UiCandidate.test_other_platform_not_modified) ... ok
+
+----------------------------------------------------------------------
+Ran 43 tests in 0.231s
+
+OK

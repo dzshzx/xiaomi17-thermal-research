@@ -1,0 +1,602 @@
+{
+  "scope": "Actual updater/gate instruction windows; synthetic memory and explicit external-call substitutes. Fixture voltage/current values are not device settings; no ioctl or mmap performed.",
+  "driver_sha256": "5a6ecc2235540296c1adf1f2356e075f4797ca2f960d1ca1714a703e12911a18",
+  "table_sha256": "f52192a72e0c47f169e8161cac4dc5323c73c45b67abbe2990dc27ce9ce492c6",
+  "finding": "BAA interface can mutate shared max_current/voltage rows, but has no own high-temperature boundary or exact rollback guarantee. Raising the open-ended hot tail permits beyond any desired new finite cutoff; unsuitable as a standalone target-B controller.",
+  "case_count": 12,
+  "cases": [
+    {
+      "name": "normal voltage rows do not change permission current",
+      "passed": true,
+      "details": {
+        "max_current": 0
+      }
+    },
+    {
+      "name": "normal-only update still rejects 48C",
+      "passed": true,
+      "details": {
+        "gate_return": -1
+      }
+    },
+    {
+      "name": "FFC update can change shared max_current",
+      "passed": true,
+      "details": {
+        "max_current": 1000
+      }
+    },
+    {
+      "name": "FFC alone leaves normal voltage path missing",
+      "passed": true,
+      "details": {
+        "gate_return": -1,
+        "normal_count": 0
+      }
+    },
+    {
+      "name": "populating zero-current hot tail admits 48.0C",
+      "passed": true,
+      "details": {
+        "temp_deci_c": 480,
+        "gate_return": 0
+      }
+    },
+    {
+      "name": "populating zero-current hot tail admits 49.0C",
+      "passed": true,
+      "details": {
+        "temp_deci_c": 490,
+        "gate_return": 0
+      }
+    },
+    {
+      "name": "populating zero-current hot tail admits 55.0C",
+      "passed": true,
+      "details": {
+        "temp_deci_c": 550,
+        "gate_return": 0
+      }
+    },
+    {
+      "name": "populating zero-current hot tail admits 80.0C",
+      "passed": true,
+      "details": {
+        "temp_deci_c": 800,
+        "gate_return": 0
+      }
+    },
+    {
+      "name": "normal updater keeps all temperature bounds and hysteresis",
+      "passed": true,
+      "details": {
+        "temperature_and_hysteresis_bytes_unchanged": true
+      }
+    },
+    {
+      "name": "FFC updater keeps all temperature bounds and hysteresis",
+      "passed": true,
+      "details": {
+        "temperature_and_hysteresis_bytes_unchanged": true
+      }
+    },
+    {
+      "name": "combined updater keeps all temperature bounds and hysteresis",
+      "passed": true,
+      "details": {
+        "temperature_and_hysteresis_bytes_unchanged": true
+      }
+    },
+    {
+      "name": "zero FCC restores deny but not original voltage memory",
+      "passed": true,
+      "details": {
+        "gate_return": -1,
+        "normal_count_after_restore": 1
+      }
+    }
+  ],
+  "updater_trace": [
+    "0xad1c",
+    "0xad20",
+    "0xad24",
+    "0xad28",
+    "0xad2c",
+    "0xad30",
+    "0xad34",
+    "0xad38",
+    "0xad3c",
+    "0xad40",
+    "0xad44",
+    "0xad48",
+    "0xad4c",
+    "0xad50",
+    "0xad54",
+    "0xad58",
+    "0xad5c",
+    "0xad60",
+    "0xada0",
+    "0xada4",
+    "0xada8",
+    "0xadac",
+    "0xadb0",
+    "0xadb4",
+    "0xadb8",
+    "0xadbc",
+    "0xadc0",
+    "0xadc4",
+    "0xadc8",
+    "0xadcc",
+    "0xadd0",
+    "0xadd4",
+    "0xadd8",
+    "0xaddc",
+    "0xade0",
+    "0xade4",
+    "0xade8",
+    "0xadec",
+    "0xadf0",
+    "0xadf4",
+    "0xadf8",
+    "0xadfc",
+    "0xae00",
+    "0xae04",
+    "0xae08",
+    "0xae0c",
+    "0xae10",
+    "0xae14",
+    "0xae18",
+    "0xae1c",
+    "0xae20",
+    "0xae24",
+    "0xae28",
+    "0xae2c",
+    "0xae30",
+    "0xae34",
+    "0xae38",
+    "0xae3c",
+    "0xae40",
+    "0xae44",
+    "0xae48",
+    "0xae4c",
+    "0xae50",
+    "0xae54",
+    "0xae58",
+    "0xae5c",
+    "0xae60",
+    "0xae64",
+    "0xae68",
+    "0xae6c",
+    "0xae70",
+    "0xae74",
+    "0xae78",
+    "0xae7c",
+    "0xae80",
+    "0xae84",
+    "0xae88",
+    "0xae8c",
+    "0xae90",
+    "0xae94",
+    "0xae98",
+    "0xae9c",
+    "0xaea0",
+    "0xaea4",
+    "0xaee8",
+    "0xaeec",
+    "0xaef0",
+    "0xaef4",
+    "0xaef8",
+    "0xaefc",
+    "0xaf00",
+    "0xaf04",
+    "0xaf08",
+    "0xaf0c",
+    "0xaf10",
+    "0xaf14",
+    "0xaf18",
+    "0xaf1c",
+    "0xaf20",
+    "0xaf24",
+    "0xaf28",
+    "0xaf2c",
+    "0xaf30",
+    "0xaf34",
+    "0xaf38",
+    "0xaf3c",
+    "0xaf40",
+    "0xaf44",
+    "0xaf48",
+    "0xaf4c",
+    "0xaf50",
+    "0xaf54",
+    "0xaf58",
+    "0xaf5c",
+    "0xaf60",
+    "0xaf64",
+    "0xaf68",
+    "0xaf6c",
+    "0xaf70",
+    "0xaf74",
+    "0xaf78",
+    "0xaf7c",
+    "0xaf80",
+    "0xaf84",
+    "0xaf88",
+    "0xaf8c",
+    "0xaf90",
+    "0xaf94",
+    "0xaf98",
+    "0xaf9c",
+    "0xafa0",
+    "0xafa4",
+    "0xafa8",
+    "0xafac",
+    "0xafb0",
+    "0xafb4",
+    "0xafb8",
+    "0xafbc",
+    "0xafc0",
+    "0xafc4",
+    "0xafc8",
+    "0xafcc",
+    "0xafd0",
+    "0xafd4",
+    "0xafd8",
+    "0xafdc",
+    "0xafe0",
+    "0xafe4",
+    "0xafe8",
+    "0xafec",
+    "0xaff0",
+    "0xaff4",
+    "0xaff8",
+    "0xaffc",
+    "0xb000",
+    "0xb004",
+    "0xb008",
+    "0xb00c",
+    "0xb010",
+    "0xb014",
+    "0xb018",
+    "0xb01c",
+    "0xb020",
+    "0xb024",
+    "0xb028",
+    "0xb02c",
+    "0xb030",
+    "0xb034",
+    "0xb038",
+    "0xb03c",
+    "0xb040",
+    "0xb0a8",
+    "0xb0ac",
+    "0xad88",
+    "0xad8c",
+    "0xad90",
+    "0xad94",
+    "0xad98",
+    "0xad9c"
+  ],
+  "updater_writes": [
+    [
+      5242880,
+      4,
+      0
+    ],
+    [
+      5242884,
+      4,
+      1
+    ],
+    [
+      5242888,
+      4,
+      6
+    ],
+    [
+      5242892,
+      4,
+      0
+    ],
+    [
+      5242896,
+      4,
+      0
+    ],
+    [
+      5242900,
+      4,
+      1
+    ],
+    [
+      5242904,
+      4,
+      4000
+    ],
+    [
+      5242908,
+      4,
+      1000
+    ],
+    [
+      5242912,
+      4,
+      100
+    ],
+    [
+      7341840,
+      8,
+      0
+    ],
+    [
+      3145768,
+      8,
+      7340032
+    ],
+    [
+      3145784,
+      8,
+      1048576
+    ],
+    [
+      3145792,
+      8,
+      5242880
+    ],
+    [
+      3145780,
+      4,
+      1
+    ],
+    [
+      3145904,
+      8,
+      0
+    ],
+    [
+      3145912,
+      8,
+      0
+    ],
+    [
+      3145888,
+      8,
+      0
+    ],
+    [
+      3145896,
+      8,
+      0
+    ],
+    [
+      3145872,
+      8,
+      0
+    ],
+    [
+      3145880,
+      8,
+      0
+    ],
+    [
+      3145856,
+      8,
+      0
+    ],
+    [
+      3145864,
+      8,
+      0
+    ],
+    [
+      3145840,
+      8,
+      0
+    ],
+    [
+      3145848,
+      8,
+      0
+    ],
+    [
+      3145824,
+      8,
+      0
+    ],
+    [
+      3145832,
+      8,
+      0
+    ],
+    [
+      3145824,
+      1,
+      160
+    ],
+    [
+      3145825,
+      1,
+      15
+    ],
+    [
+      3145826,
+      1,
+      0
+    ],
+    [
+      3145827,
+      1,
+      0
+    ],
+    [
+      3145828,
+      1,
+      232
+    ],
+    [
+      3145829,
+      1,
+      3
+    ],
+    [
+      3145830,
+      1,
+      0
+    ],
+    [
+      3145831,
+      1,
+      0
+    ],
+    [
+      3145832,
+      1,
+      100
+    ],
+    [
+      3145833,
+      1,
+      0
+    ],
+    [
+      3145834,
+      1,
+      0
+    ],
+    [
+      3145835,
+      1,
+      0
+    ],
+    [
+      5242904,
+      8,
+      3145824
+    ],
+    [
+      3145816,
+      8,
+      1
+    ],
+    [
+      3145800,
+      8,
+      2097584
+    ],
+    [
+      3145736,
+      4,
+      65535
+    ],
+    [
+      3145752,
+      4,
+      0
+    ],
+    [
+      3145744,
+      4,
+      0
+    ],
+    [
+      3145728,
+      4,
+      48
+    ],
+    [
+      6356992,
+      1,
+      0
+    ],
+    [
+      6356993,
+      1,
+      0
+    ],
+    [
+      6356994,
+      1,
+      0
+    ],
+    [
+      6356995,
+      1,
+      0
+    ],
+    [
+      6356996,
+      1,
+      0
+    ],
+    [
+      6356997,
+      1,
+      0
+    ],
+    [
+      6356998,
+      1,
+      0
+    ],
+    [
+      6356999,
+      1,
+      0
+    ],
+    [
+      6357000,
+      1,
+      0
+    ],
+    [
+      6357001,
+      1,
+      0
+    ],
+    [
+      6357002,
+      1,
+      0
+    ],
+    [
+      6357003,
+      1,
+      0
+    ],
+    [
+      3145808,
+      8,
+      6356992
+    ],
+    [
+      6356992,
+      4,
+      4000
+    ],
+    [
+      6356996,
+      4,
+      1000
+    ],
+    [
+      6357000,
+      4,
+      100
+    ],
+    [
+      2097648,
+      8,
+      6356992
+    ],
+    [
+      2097632,
+      4,
+      1
+    ],
+    [
+      2097600,
+      4,
+      1000
+    ]
+  ]
+}

@@ -1,0 +1,48 @@
+
+/workspace/mounts/data/local/tmp/thermal_work/strategy-engineering-20261006/drivers/mca_strategy_class.ko:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+0000000000000118 <mca_strategy_func_set_config>:
+ 118:	2a0003e8 	mov	w8, w0
+ 11c:	7100281f 	cmp	w0, #0xa
+ 120:	12800000 	mov	w0, #0xffffffff            	// #-1
+ 124:	540003c8 	b.hi	19c <mca_strategy_func_set_config+0x84>  // b.pmore
+ 128:	d37b7d09 	ubfiz	x9, x8, #5, #32
+ 12c:	90000008 	adrp	x8, 0 <mca_strategy_func_get_status-0x4>
+			12c: R_AARCH64_ADR_PREL_PG_HI21	.bss
+ 130:	91000108 	add	x8, x8, #0x0
+			130: R_AARCH64_ADD_ABS_LO12_NC	.bss
+ 134:	8b090108 	add	x8, x8, x9
+ 138:	b4000328 	cbz	x8, 19c <mca_strategy_func_set_config+0x84>
+ 13c:	b27c012a 	orr	x10, x9, #0x10
+ 140:	f105815f 	cmp	x10, #0x160
+ 144:	540002e8 	b.hi	1a0 <mca_strategy_func_set_config+0x88>  // b.pmore
+ 148:	f940090a 	ldr	x10, [x8, #16]
+ 14c:	b400028a 	cbz	x10, 19c <mca_strategy_func_set_config+0x84>
+ 150:	b27d0529 	orr	x9, x9, #0x18
+ 154:	f105813f 	cmp	x9, #0x160
+ 158:	54000248 	b.hi	1a0 <mca_strategy_func_set_config+0x88>  // b.pmore
+ 15c:	d503233f 	paciasp
+ 160:	a9bf7bfd 	stp	x29, x30, [sp, #-16]!
+ 164:	910003fd 	mov	x29, sp
+ 168:	f9400d08 	ldr	x8, [x8, #24]
+ 16c:	2a0103e0 	mov	w0, w1
+ 170:	2a0203e1 	mov	w1, w2
+ 174:	aa0803e2 	mov	x2, x8
+ 178:	b85fc150 	ldur	w16, [x10, #-4]
+ 17c:	728e6b91 	movk	w17, #0x735c
+ 180:	72a73891 	movk	w17, #0x39c4, lsl #16
+ 184:	6b11021f 	cmp	w16, w17
+ 188:	54000040 	b.eq	190 <mca_strategy_func_set_config+0x78>  // b.none
+ 18c:	d4304540 	brk	#0x822a
+ 190:	d63f0140 	blr	x10
+ 194:	a8c17bfd 	ldp	x29, x30, [sp], #16
+ 198:	d50323bf 	autiasp
+ 19c:	d65f03c0 	ret
+ 1a0:	d4200020 	brk	#0x1
+
+Disassembly of section .init.text:
+
+Disassembly of section .exit.text:

@@ -1,0 +1,125 @@
+{
+  "scope": "Offline scoped XML candidate; XML serialization may normalize whitespace, unrelated element/attribute/resource semantics checked; no active Perf reload or node change",
+  "source_sha256": "f9dcdd4ef79e3e6178fd9145312f1b47a2ba40a4b75f183741bd08c56b77a99d",
+  "candidate_sha256": "5d1a0d04bf1753ba6529527f8560b78987c491bc32cba93d029c33c4f4ae3b1d",
+  "hint_count": 4,
+  "removed_max_resource_count": 8,
+  "changes": [
+    {
+      "id": "0x000011A0",
+      "type": "1",
+      "target": "canoe",
+      "removed": [
+        {
+          "kind": "scalar",
+          "value": 2707,
+          "opcode": "0x40804000",
+          "major": 2,
+          "minor": 1,
+          "cluster": 0,
+          "token_start": 2,
+          "token_end": 4
+        },
+        {
+          "kind": "scalar",
+          "value": 61439,
+          "opcode": "0x40804200",
+          "major": 2,
+          "minor": 1,
+          "cluster": 2,
+          "token_start": 4,
+          "token_end": 6
+        }
+      ],
+      "resources_before": "0x40C00000, 0x1, 0x40804000, 2707, 0x40804200, 0xEFFF,                        0x40800000, 2035, 0x40800200, 1766,                        0x42804000, 0x3, 0X42808000, 0x2, 0x5FCC0000, 0",
+      "resources_after": "0x40C00000, 0x1, 0x40800000, 2035, 0x40800200, 1766, 0x42804000, 0x3, 0X42808000, 0x2, 0x5FCC0000, 0"
+    },
+    {
+      "id": "0x000011A0",
+      "type": "2",
+      "target": "canoe",
+      "removed": [
+        {
+          "kind": "scalar",
+          "value": 2707,
+          "opcode": "0x40804000",
+          "major": 2,
+          "minor": 1,
+          "cluster": 0,
+          "token_start": 2,
+          "token_end": 4
+        },
+        {
+          "kind": "scalar",
+          "value": 61439,
+          "opcode": "0x40804200",
+          "major": 2,
+          "minor": 1,
+          "cluster": 2,
+          "token_start": 4,
+          "token_end": 6
+        }
+      ],
+      "resources_before": "0x40C00000, 0x1, 0x40804000, 2707, 0x40804200, 0xEFFF,                        0x40800000, 2035, 0x40800200, 1766,                        0x42804000, 0x5, 0X42808000, 0x2, 0x5FCC0000, 0",
+      "resources_after": "0x40C00000, 0x1, 0x40800000, 2035, 0x40800200, 1766, 0x42804000, 0x5, 0X42808000, 0x2, 0x5FCC0000, 0"
+    },
+    {
+      "id": "0x000011A0",
+      "type": "10",
+      "target": "canoe",
+      "removed": [
+        {
+          "kind": "scalar",
+          "value": 2707,
+          "opcode": "0x40804000",
+          "major": 2,
+          "minor": 1,
+          "cluster": 0,
+          "token_start": 2,
+          "token_end": 4
+        },
+        {
+          "kind": "scalar",
+          "value": 61439,
+          "opcode": "0x40804200",
+          "major": 2,
+          "minor": 1,
+          "cluster": 2,
+          "token_start": 4,
+          "token_end": 6
+        }
+      ],
+      "resources_before": "0x40C00000, 0x1, 0x40804000, 2707, 0x40804200, 0xEFFF,                        0x40800000, 2380, 0x40800200, 2284,                        0x42804000, 0x3, 0X42808000, 0x2, 0x5FCC0000, 0",
+      "resources_after": "0x40C00000, 0x1, 0x40800000, 2380, 0x40800200, 2284, 0x42804000, 0x3, 0X42808000, 0x2, 0x5FCC0000, 0"
+    },
+    {
+      "id": "0x000011A0",
+      "type": "11",
+      "target": "canoe",
+      "removed": [
+        {
+          "kind": "scalar",
+          "value": 2707,
+          "opcode": "0x40804000",
+          "major": 2,
+          "minor": 1,
+          "cluster": 0,
+          "token_start": 2,
+          "token_end": 4
+        },
+        {
+          "kind": "scalar",
+          "value": 61439,
+          "opcode": "0x40804200",
+          "major": 2,
+          "minor": 1,
+          "cluster": 2,
+          "token_start": 4,
+          "token_end": 6
+        }
+      ],
+      "resources_before": "0x40C00000, 0x1, 0x40804000, 2707, 0x40804200, 0xEFFF,                        0x40800000, 2035, 0x40800200, 1766,                        0x42804000, 0x5, 0X42808000, 0x2, 0x5FCC0000, 0",
+      "resources_after": "0x40C00000, 0x1, 0x40800000, 2035, 0x40800200, 1766, 0x42804000, 0x5, 0X42808000, 0x2, 0x5FCC0000, 0"
+    }
+  ]
+}

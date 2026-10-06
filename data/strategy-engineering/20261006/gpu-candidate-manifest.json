@@ -1,0 +1,2666 @@
+{
+  "scope": "OFFLINE configuration candidate only; no installer, runtime ownership switching or reload/rollback integration. Dedicated composite GPU monitor removed; mixed safety GPU writers retained.",
+  "encoded": true,
+  "input_profiles": 105,
+  "removed_dedicated_sections": 102,
+  "retained_mixed_gpu_sections": 32,
+  "profiles": [
+    {
+      "removed": [
+        {
+          "section": "4K-MONITOR-GPU",
+          "sha256": "b0bcbed847bf4b6419dcaa26ff0427827f09ccb3b7040f24a51827d21c1021f8",
+          "targets": [
+            "4",
+            "5"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 19,
+      "file": "thermal-4k.conf",
+      "plaintext_source_sha256": "456bd6b74d53ce30955c3a7d16c599f385ee90684e6e22f7a3d7b99d8198dbba",
+      "plaintext_candidate_sha256": "167b72163332fb9e1398dc4e7cb89e7853629331e80d72a149a18a89912a5bfc",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "e0d60bc7c2f618febc5a92b45e8f6496a8ab861b2a07d06bba9da2191df873b2",
+      "candidate_sha256": "f29e12ce7dbb7ebb8bb8bfea8f49fda273eb4cb3e7eb3f6425a95844deaeb3a3",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "ARVR-MONITOR-GPU",
+          "sha256": "06302fcafc1d4104c8a07c39f0ef1a3cbe8e61846a744ee19d790391243ce8e0",
+          "targets": [
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "10",
+            "12",
+            "13",
+            "15"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 17,
+      "file": "thermal-arvr.conf",
+      "plaintext_source_sha256": "b536fc9b84ccd4dd3e27acfd7f60f99356d7eb7be504b608d74c3ad5de36428e",
+      "plaintext_candidate_sha256": "ca940a85ce5a915e36b232569a62fca9bb87a3d03f8849b687c20692a3948cc7",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "4bba91ba7b9bec648fc0762fbd50cee7c39def4d45c5af8b603967ff4a17281c",
+      "candidate_sha256": "2777c2f13a31df71a6b2394f8477f257ec98c658d4a71966bbe5f097ff23cccb",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "BACKUP-MONITOR-GPU",
+          "sha256": "f66b62a870c0ed0be3c5cf69904eafe4fb15e9e45c36e7a54ed351c532408958",
+          "targets": [
+            "3"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 32,
+      "file": "thermal-backup.conf",
+      "plaintext_source_sha256": "bb91283ed8094bbbde80f89b88a1a3cf75952597059f1fe78fde459436857e34",
+      "plaintext_candidate_sha256": "041208c67957845a6a569a080d4402291862d4b46a666e873ac59831dcdaac0a",
+      "codec": "legacy-aes-cbc",
+      "source_sha256": "fa3e7d744707df8eaf8fb14c468f475f2be87b2945638866fdaecc87415439e5",
+      "candidate_sha256": "8d9af805c2a0114f2d3630aa2ec13aba141d966f359eff91763caef3bcd88854",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "CAMERA-MONITOR-GPU",
+          "sha256": "0298950c15ee55baec0a514f97125ad92f8b553aff1e487cd73dccc9f14758f9",
+          "targets": [
+            "4",
+            "5"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 19,
+      "file": "thermal-camera.conf",
+      "plaintext_source_sha256": "fb8c939c9e8f9433247a5628dfff4e246684128615b1601d6b506e83f26038c7",
+      "plaintext_candidate_sha256": "b71e72d793cd4bc6200dce778b67ebaabbdc347512006470b76b6fa223725415",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "3a4156070ac6fcbe11f3931e3b0220f7eaf7fdc22b84e75f626573c265dc0114",
+      "candidate_sha256": "3b6b8eb13cd5731e7b85ed98acd4f593bf622d6a312c09649220cbcf30d60c40",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "CCLASSVIDEO-MONITOR-GPU",
+          "sha256": "88fe11a309f551fa4a81b5d91eb7d596bde0e773859e5d0e3bd4a5cc22284d8c",
+          "targets": [
+            "4"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 21,
+      "file": "thermal-cclassvideo.conf",
+      "plaintext_source_sha256": "c19eadd1da355c0072bb64ea0480574b441aa70588fa79b0fa78b6629ce8c597",
+      "plaintext_candidate_sha256": "59ef78bacd023dd3ecdffe466b806a9b1c0824dbd5e9c0a4d75dace288e11f4f",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "d179512b11cb64ab403d150c9b0eba41aadc278fd71ae8a2d9fecbf18aa7d0c7",
+      "candidate_sha256": "8a27261aceb0ffe84d5d53d59d88d32ed78785452c8b0b0ed0d905d174d0272a",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "CGAME-MONITOR-GPU",
+          "sha256": "3a69f471f8c6af446b2417c314ee1ecdcf3fa84ef27fb9aca3d229d023cbf39f",
+          "targets": [
+            "10"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [
+        {
+          "section": "CGAME-MONITOR-BCL",
+          "devices": [
+            "gpu",
+            "cpu0",
+            "cpu6",
+            "hotplug_cpu7",
+            "hotplug_cpu3",
+            "hotplug_cpu4",
+            "hotplug_cpu2"
+          ]
+        },
+        {
+          "section": "CGAME-MONITOR-BCL-AWARE",
+          "devices": [
+            "gpu",
+            "cpu0",
+            "cpu6",
+            "hotplug_cpu7",
+            "hotplug_cpu3",
+            "hotplug_cpu4",
+            "hotplug_cpu2",
+            "boost_limit"
+          ]
+        }
+      ],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 17,
+      "file": "thermal-cgame.conf",
+      "plaintext_source_sha256": "92dac42098fb9f9ed88674940d68af43f23d7fd3fac1cc772865bbb39392a7a0",
+      "plaintext_candidate_sha256": "cd3e0a507fe5fd55e34b2025279f5dabf5b007ffcf6789adde727e6aa3537161",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "92fca81406cc5ed2d0d3b6f8baf4cc8c9a6df79899c3f3cf23859087a6c9c232",
+      "candidate_sha256": "05f2febb9794f23b991d1db75bd7ca1cac6e8951a5e0c248daea638c2a571b11",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "CHARGE-MONITOR-GPU",
+          "sha256": "e131ff797eb80cbdbe954063bce248d0089ce4167e5727a5add940bf87329e78",
+          "targets": [
+            "4"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 21,
+      "file": "thermal-charge.conf",
+      "plaintext_source_sha256": "eaf2befa56780b8cfcdc448c4f68cbce8ae7b7169fb1d99dfa74c8c03d683d9e",
+      "plaintext_candidate_sha256": "7674fbb18671acf08380b13a0d742637c653a0e6a72ac5855311c7c35826d2d9",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "604528f3ea57b648e9d3d200acf6916b0e800b37b5ee79ba4d9e50e4f2c223e2",
+      "candidate_sha256": "6f3ebf3b8188f338844a230914a142a8baad939121741fa90b62e04958837b77",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "CHEJI-MONITOR-GPU",
+          "sha256": "671d7fed407ad73cedf8313dcd8e93ed857ce10073fbc6226b6da2ddad72e3f0",
+          "targets": [
+            "2"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 20,
+      "file": "thermal-cheji.conf",
+      "plaintext_source_sha256": "98caabad37d827d69fcbedcd8eb775d4a94ea8dcaae817c373100a82517c2e20",
+      "plaintext_candidate_sha256": "270de36b74209313cb3ec7c5031a3d578780d270f3ab16d04139df9621df97fc",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "d2179854a32c544930bbd2f7ba815e155338379f3cd2a2e5c8787f48361f5cad",
+      "candidate_sha256": "2fba6c6d936f228991de248092c26840462d4df3e5018b21c1d0de26bbb9f770",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "CHG-ONLY-MONITOR-GPU",
+          "sha256": "d5ed2e55ce173f51753de1b884b980e721d135374e0aaced7235a79b53330741",
+          "targets": [
+            "4"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 14,
+      "file": "thermal-chg-only.conf",
+      "plaintext_source_sha256": "ee9b3288e46cb357f81ce6aef53fc2333fc92d3ddbe368f29632a792ab3cfa94",
+      "plaintext_candidate_sha256": "59498593690166d19c7ec038e95882f993563bc5f998c73785d74f24df2ec74a",
+      "codec": "plaintext",
+      "source_sha256": "ee9b3288e46cb357f81ce6aef53fc2333fc92d3ddbe368f29632a792ab3cfa94",
+      "candidate_sha256": "59498593690166d19c7ec038e95882f993563bc5f998c73785d74f24df2ec74a",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "CLASS0-MONITOR-GPU",
+          "sha256": "a2243275ca98b148f613ce2ed9ab9b843b9a8117f6128426b3bd0f22f614920c",
+          "targets": [
+            "4"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 20,
+      "file": "thermal-class0.conf",
+      "plaintext_source_sha256": "42b4edd41eed7413139bb9162b8208db16556c9c5c7f38acc82f90b48d2ec15b",
+      "plaintext_candidate_sha256": "e461782e5428ec907b90a369fe01ff6e4b6e59d8c88a90e28125bca184e332d1",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "07ff86c8721f1288029c3ae3e911c158c04a2d7d9cad3093eb56ceaa726d2c65",
+      "candidate_sha256": "d699d06823235bcea92bd4141c9364c3626bd24c7d20092177515e6cc6097e2c",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "4K-DEMO-MONITOR-GPU",
+          "sha256": "df71edc9d618b8811b3dbb7524a6476816c6d7c1fbfb185804a5e98dec2e248c",
+          "targets": [
+            "4",
+            "5"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 19,
+      "file": "thermal-demo-ind-4k.conf",
+      "plaintext_source_sha256": "39433b4f070f12031d02c32737cda511e6bd0122b67cf962c3eb922e1588d68a",
+      "plaintext_candidate_sha256": "5d0fec5a8d21c40aed45407680fca2cc27f89a3dce0bcb832a7ee8ecfaafe94c",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "c254fe90a8ba62d53a35bd6ba638b0b13a78a44746df59b2c76fbbcb6912ec7a",
+      "candidate_sha256": "b35552c33c6652a856662c8e79ee6b0e04e29ccd5b5c3cf69cd5b1dba5d4e329",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "ARVR-DEMO-MONITOR-GPU",
+          "sha256": "79f650d01dfbebe092de8ada2e0b4b6e4feadfc3702e82f7e610136c8fcf8489",
+          "targets": [
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "10",
+            "12",
+            "13",
+            "15"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 17,
+      "file": "thermal-demo-ind-arvr.conf",
+      "plaintext_source_sha256": "a7c388d811ed82eeff2c11e39c61d2e4524586749f3f8b4b22a0356bb587586e",
+      "plaintext_candidate_sha256": "168860273ff18170c0c21861e546caa2be495713ea5f3c2e6399d5b51d47dae5",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "6dfdfa08a91d1574a6847e50eb5a1fba65d717551b5049043b76e9030082e64f",
+      "candidate_sha256": "71c421ac38228c3d9f88769a635c8b640d904692e6e557e57a90a9888836937a",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "BACKUP-DEMO-MONITOR-GPU",
+          "sha256": "41c0c6d1d1f8e3ae70c27f48c7af761cc2622d039b89e5922771c71c1f0295ab",
+          "targets": [
+            "3"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 30,
+      "file": "thermal-demo-ind-backup.conf",
+      "plaintext_source_sha256": "4bbdc788a1284553459f5820fdbf38b33289e36c4bc0feb72365dd86b8821456",
+      "plaintext_candidate_sha256": "859939d5383b0c1ee3d2ba165e16163a9a8385569b71660950c42110c69d2fc4",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "148ef9b3427e4110eaad3a5f4d009fb12365b9511ba16ba6524f4955aa2dc3f3",
+      "candidate_sha256": "86378d8e3d1cc21f3db5b637553d3f8da78d440cc1cff5f75ed6c4eedfdb7d99",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "CAMERA-DEMO-MONITOR-GPU",
+          "sha256": "3bb7b9c77fee021e32f4034f032e291afa884d47b2963db39f71ac2ac8ae5409",
+          "targets": [
+            "4",
+            "5"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 19,
+      "file": "thermal-demo-ind-camera.conf",
+      "plaintext_source_sha256": "5edd1bc44c15144e9625a273f7a8e5e3ecbae1d9a3d44890d17a53c3c155f850",
+      "plaintext_candidate_sha256": "3f1fc6b2990a297d85021f923a96180911397360a926ebec393f77600d1a7633",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "4f9b2fc46622fea146a2ed2f122b1929e7f2b380177cd0488475536c15121211",
+      "candidate_sha256": "b764e09e93be7bb3544acf3851c8fbdfbf9ccb98a7e5d120ccef478ddd4d1833",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "CCLASSVIDEO-DEMO--MONITOR-GPU",
+          "sha256": "3ab256567b9f53707c1b3e82d6570e3fa26356bf762f0bb414b2986b5a9f7e76",
+          "targets": [
+            "4"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 21,
+      "file": "thermal-demo-ind-cclassvideo.conf",
+      "plaintext_source_sha256": "8c805904a11090280e8d54a1954f04b5c5e0c83bc2d0bdce07a561de2569474d",
+      "plaintext_candidate_sha256": "062d1c54ca87d69c069e5c216d5627918e43b2193662f581b24259885a21b075",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "35186e293b8f2fe9ebe16e0376c5112150945fd16d0218286f3710fb7ff016e9",
+      "candidate_sha256": "ac1710e127334a6ea16231735673afcda7732cc8759f52162fd2c37dfa8e79a2",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "CGAME-DEMO-MONITOR-GPU",
+          "sha256": "3a0db0051ea90db3a9af30c91e1e870cdb5f864a23f3911b4d09e96ab174bdca",
+          "targets": [
+            "10"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [
+        {
+          "section": "CGAME-DEMO-MONITOR-BCL",
+          "devices": [
+            "gpu",
+            "cpu0",
+            "cpu6",
+            "hotplug_cpu7",
+            "hotplug_cpu3",
+            "hotplug_cpu4",
+            "hotplug_cpu2"
+          ]
+        },
+        {
+          "section": "CGAME-DEMO-MONITOR-BCL-AWARE",
+          "devices": [
+            "gpu",
+            "cpu0",
+            "cpu6",
+            "hotplug_cpu7",
+            "hotplug_cpu3",
+            "hotplug_cpu4",
+            "hotplug_cpu2",
+            "boost_limit"
+          ]
+        }
+      ],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 17,
+      "file": "thermal-demo-ind-cgame.conf",
+      "plaintext_source_sha256": "f8039f30b551a9deecc7f73c2ce7295ea2edd274894899eb6535744758a5e98d",
+      "plaintext_candidate_sha256": "f55b4dbf87ea32431ea8526afd2c4ed6e916a9e27d4b6b7fe89627e5a8ea43ec",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "ec419f3177fef7e9476cda14ccdb5bde80c4c42c192abc41e1da14217b4acd05",
+      "candidate_sha256": "d777ff84f00111c60bce8aa202128706aaabb095aeab04231d7d8f3d5d03bc98",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "CHARGE-DEMO-MONITOR-GPU",
+          "sha256": "e96cf588fccc6475fa7d80265479b5645b1919cfe650eaaa42b546772bac47ae",
+          "targets": [
+            "4"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 21,
+      "file": "thermal-demo-ind-charge.conf",
+      "plaintext_source_sha256": "14df3ab89a0849902dc050372eec21e2fd01721744ca2a4808eae3ad06d7c6f9",
+      "plaintext_candidate_sha256": "1ef7abb112339d42c37e8166a6a93a41a7063fb4267fab5bdf8062c530a0dfb0",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "03f8555d16d8654bdd937236b2b0770d2e2917f58d92b8ab47ebf7c3872547af",
+      "candidate_sha256": "1670e13767107bbb90ce243b6bd9fb23511952c8f346cdd173aa439b70b8fd8e",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "CHG-ONLY-DEMO-MONITOR-GPU",
+          "sha256": "7f70656488fc345aea94b411977455b7d8051222e33244e8b2f461551404731d",
+          "targets": [
+            "4"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 14,
+      "file": "thermal-demo-ind-chg-only.conf",
+      "plaintext_source_sha256": "29497b2e1835064777e411a9bd8e70599fc6c63df7ec5cadd29d2414c3e4ee2b",
+      "plaintext_candidate_sha256": "087eb44858726447b3b9bd3acb391c751b4c5abbd7b83bdf858d143927019a39",
+      "codec": "plaintext",
+      "source_sha256": "29497b2e1835064777e411a9bd8e70599fc6c63df7ec5cadd29d2414c3e4ee2b",
+      "candidate_sha256": "087eb44858726447b3b9bd3acb391c751b4c5abbd7b83bdf858d143927019a39",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "CLASS0-DEMO-MONITOR-GPU",
+          "sha256": "aca9f2e236ff18e141dfada8566826aea0aac2e8dc300869dd2b5a78bc98ac58",
+          "targets": [
+            "4"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 20,
+      "file": "thermal-demo-ind-class0.conf",
+      "plaintext_source_sha256": "82ed02e5b9c223774b0537fef66d8d48a7c2c8e67f5ce6ca6d35874654b010f7",
+      "plaintext_candidate_sha256": "0e8f0032eefe2eddc2aeb2899cc0825f4c7330d7478dc4c3747167b92b7bb5e8",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "7c1121261a84a047a2cec2eab6c3cc63233160c44fc996f1db08ee273f4bee84",
+      "candidate_sha256": "076cdbe15f29bf8738d451b3bbb181765cab9bf103a61121ce1edd2387665479",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "HP-MGAME-DEMO-MONITOR-GPU",
+          "sha256": "bf529b26b78964730cb1c8d85166253cd7172c404cf9b49c0a24841849c01464",
+          "targets": [
+            "5"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [
+        {
+          "section": "HP-MGAME-DEMO-MONITOR-BCL",
+          "devices": [
+            "gpu",
+            "cpu0",
+            "cpu6",
+            "hotplug_cpu7",
+            "hotplug_cpu3",
+            "hotplug_cpu4",
+            "hotplug_cpu2"
+          ]
+        },
+        {
+          "section": "HP-MGAME-DEMO-MONITOR-BCL-AWARE",
+          "devices": [
+            "gpu",
+            "cpu0",
+            "cpu6",
+            "hotplug_cpu7",
+            "hotplug_cpu3",
+            "hotplug_cpu4",
+            "hotplug_cpu2",
+            "boost_limit"
+          ]
+        }
+      ],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 19,
+      "file": "thermal-demo-ind-hp-mgame.conf",
+      "plaintext_source_sha256": "c5df246f6988d26d5d34fba6f9461449591a2dad300f84ce49f96a6a5c9cd557",
+      "plaintext_candidate_sha256": "08ee08995ec8156767824964cd44d90e87ac65b1817bf3f271f7a14b75f216a3",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "eb910f457ab82f9a95e46c27f0e6e700b1ab8fe3cfc6f8d57c962499f1dc0d26",
+      "candidate_sha256": "893db29bff621ee42e0f9146d3899f5302a106574f182b5ffb30db8c575cbc69",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "HP-NORMAL-DEMO-MONITOR-GPU",
+          "sha256": "dad20761cfb3a7a48a7628fe7ca93607ffb7604adc17ef9aaa303b43b7845617",
+          "targets": [
+            "4"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 22,
+      "file": "thermal-demo-ind-hp-normal.conf",
+      "plaintext_source_sha256": "88bbfb6a0dfb869eb370458e5f0176541d3789ec2b31c76e911316898fde4afb",
+      "plaintext_candidate_sha256": "42b762705f5736030cb774a780df9dbf47193a86739205bb1c2b74dcf71d093e",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "eaad466c35732c6be1c0ea49d0b1041732b658677c34eb25019eafe49ce0a19d",
+      "candidate_sha256": "6147b70255696798b2a506a90852a12a724292b42df468e8aff4da2b6828ed98",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "HUANJI-DEMO-MONITOR-GPU",
+          "sha256": "80b203edf719c62944b09c1b4870b9056a5bc2239bbee93739185f1bd920b00b",
+          "targets": [
+            "7"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 18,
+      "file": "thermal-demo-ind-huanji.conf",
+      "plaintext_source_sha256": "91ba0522b8baecad1bbb4926a42c06f6a70cd1cddcd7b2159afca54748771685",
+      "plaintext_candidate_sha256": "3c61a26d60aa60898a23510225e8e7955ea9fad50a8b0958bf44982e106dabc2",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "2f075a41ac4a92169349904d8b8c2fc55b9567d6d48757169f6b089b7b9a0f57",
+      "candidate_sha256": "e8e443f3e988b0c8b12c699138cdcea812d2b17fc61b1b26d3b3773aa7dd67e8",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "MGAME-DEMO-MONITOR-GPU",
+          "sha256": "61fdc12551984f9cc09afd0e78b29a8ea94dfbd424ed3685817e25615ba0d4f7",
+          "targets": [
+            "5"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [
+        {
+          "section": "MGAME-DEMO-MONITOR-BCL",
+          "devices": [
+            "gpu",
+            "cpu0",
+            "cpu6",
+            "hotplug_cpu7",
+            "hotplug_cpu3",
+            "hotplug_cpu4",
+            "hotplug_cpu2"
+          ]
+        },
+        {
+          "section": "MGAME-DEMO-MONITOR-BCL-AWARE",
+          "devices": [
+            "gpu",
+            "cpu0",
+            "cpu6",
+            "hotplug_cpu7",
+            "hotplug_cpu3",
+            "hotplug_cpu4",
+            "hotplug_cpu2",
+            "boost_limit"
+          ]
+        }
+      ],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 16,
+      "file": "thermal-demo-ind-mgame.conf",
+      "plaintext_source_sha256": "89a16f9966a9b272d9e7c16ac9442fae0e83d50b1291c975dc8cdf52aadf0472",
+      "plaintext_candidate_sha256": "eff73ae519e8488f00df321976d3f5ce395139b5b590086db6c4a127ca281e92",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "3776018fc0876704e2ddff3d399aa4fcc7b888114d48b6b47b73c550d5586288",
+      "candidate_sha256": "0d18c5f70bcd28d9873f6fc69f1000bcdb57cdcf50a160659a7ecd319a8bf596",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "NAVIGATION-DEMO-MONITOR-GPU",
+          "sha256": "76287b5695acf2fc877772b944be96192229bac7528d15f73b6e3688a2f6772e",
+          "targets": [
+            "7"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 19,
+      "file": "thermal-demo-ind-navigation.conf",
+      "plaintext_source_sha256": "76061bae6ea34e37b7d5b8d1b03f36088239fe9899ec1a41a197574f148387a7",
+      "plaintext_candidate_sha256": "5f73ea0e0450ed92f477829595e6040c3b1ae3a75e8f85114c90af6e2fea17e7",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "ed663e09195e4d126eb2e522b84b2db990919dff7429cf13431a3971b4f78eaa",
+      "candidate_sha256": "13d198700521777c567688fdfd933be2bb63f2663d5fa27a859ecb435a05501f",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "NOLIMITS-DEMO-MONITOR-GPU",
+          "sha256": "8b6f2b33218cdb7069ea282ef95ee50a153d3b700b07d12015a1786d37b0806c",
+          "targets": [
+            "3"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 11,
+      "file": "thermal-demo-ind-nolimits.conf",
+      "plaintext_source_sha256": "176cc90e6aeb533d95e8ee915c752b53cd5ba6249e19fad6e73832e8545d7879",
+      "plaintext_candidate_sha256": "695bb854c19d784d1d86edf393891c63c5295f54287973080c39f35944a8f37a",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "d67ec3f424946e82abaa9f2d1fdf689c418ff5c09018b9b54384b5fcca6ed277",
+      "candidate_sha256": "a4aa7773a36615c8e08a298544b5ee32ef7fcf08c33ee339f95dafcfa920cdbb",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "DEMO-MONITOR-GPU",
+          "sha256": "79e921c513188366ec0d5fc1c8be4e6b189fd4668364daafdbb1ec0adab40d6b",
+          "targets": [
+            "3"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 30,
+      "file": "thermal-demo-ind-normal.conf",
+      "plaintext_source_sha256": "f8910592d5723224de8e76a7520e3a5fdc950c6ec069abd6ad8fbcc963624c1f",
+      "plaintext_candidate_sha256": "2ae2aad8468bcde384af465bcee4a91cf0815f4a51ed5e1cea81d9c67b70b50b",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "831171e103c04f2a0856d880b14d0d715ec87ddd7599ac636f1a5ccfcaada6b8",
+      "candidate_sha256": "5b1c0847aff84dfcd7de65e3704f768f6919a1ca874df8af3c21bc16febb5aa3",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "PER-CLASS0-DEMO-MONITOR-GPU",
+          "sha256": "3234f994da5159926551f0c96d3ad0d2fb6a219f0ef686f9a53aa4ccc08b8dab",
+          "targets": [
+            "3"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 20,
+      "file": "thermal-demo-ind-per-class0.conf",
+      "plaintext_source_sha256": "a98aadb42638f198c1d7952807769bda70aca2b8a400169ff23cde054b1cb31e",
+      "plaintext_candidate_sha256": "fe7e15198942af016b0d79dad703701f5d13895eaebad5a6c16c81149ddccc1e",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "1b632bc29eba983ad7ab6a428b4ff8cd34cd7a7647f25144ea212c715accb031",
+      "candidate_sha256": "5139255f3c34bb2f102539a923803e4e70cd28840130f827a7329ad82f4199ae",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "PER-NORMAL-DEMO-MONITOR-GPU",
+          "sha256": "1fe6c247e92217eaaee358c35d23445cd7b326c5a907a8bd5bbcebb66f685462",
+          "targets": [
+            "3"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 30,
+      "file": "thermal-demo-ind-per-normal.conf",
+      "plaintext_source_sha256": "104b3d6b42d4bda4159526d1949671b4712381929199bc8502ca0deb75df3663",
+      "plaintext_candidate_sha256": "f756244a1ff712a24326c31ab01f0bb030d305aa747a3752d5e7b3ddfadedc2e",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "a69128743bfd22452bbe197a124bffe0d042341548305823fd8e254dbd898160",
+      "candidate_sha256": "8e81dddb3563e42a7d0ff638c7aa8d24f00d734eaa01f590f613666bd8731f90",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "PER-VIDEO-DEMO-MONITOR-GPU",
+          "sha256": "d5d2a72f0c9feefd3641633be1e7e101cc1f5073ccf4b207590ff374826c2f0b",
+          "targets": [
+            "3"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 20,
+      "file": "thermal-demo-ind-per-video.conf",
+      "plaintext_source_sha256": "bb000843cc251ca78bd1fe4aa5a8bc0f45a8970f6fbdf7c80948020c4cb9186b",
+      "plaintext_candidate_sha256": "d0fd4eb68a4c1a344883d6eaac05212229ccf2bc894b78ba53724dcf5f97e1ea",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "6e7fdbcd72d605a59ba4dcbeb136eefa7284be2a916e2d6aaed7311cbe215784",
+      "candidate_sha256": "b9db5900a49dbfdc20daf2c2034250df7e46a195f1568c2b3e5f2116d35fa5bc",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "PHONE-DEMO-MONITOR-GPU",
+          "sha256": "89d88251b51f8d38b576366ba9b4cc08bd44e085224dae043878e5bd629e1f0e",
+          "targets": [
+            "5"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 19,
+      "file": "thermal-demo-ind-phone.conf",
+      "plaintext_source_sha256": "7e63320b8856c7d22819f1db79c64d84bd4e4fb9659bdf242cfa5d3923866821",
+      "plaintext_candidate_sha256": "3769ecdb283bf803c2369e90f9440b8873a36360b2460dc759ee9e3c8f524b36",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "6c0617c0a1fc0913674d7cbd344511820f17ec2abb294a4faf36e23c08eb1232",
+      "candidate_sha256": "99533e45e654096f67ca73e95445e0eafb48220352d494e32c3684641d23665b",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "RECHARGE-DEMO-MONITOR-GPU",
+          "sha256": "7a7437d465de87fbec281b73b98e56c1b57461a001d40879bbf76cc8659e8c55",
+          "targets": [
+            "3"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 22,
+      "file": "thermal-demo-ind-recharge.conf",
+      "plaintext_source_sha256": "ce4197377bde3b78559dbc3238f88ffc2f0387d75ceeacaa4859092a677f9473",
+      "plaintext_candidate_sha256": "f1c0c96088f5d11c949bbdccb809dbb90f01c7d9e2dc3251b594491133d86f8b",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "4cf29167887b430c43ff0edcd9f1688a419cbda211ae4a98411c0f4564b7d412",
+      "candidate_sha256": "40faeab6b0d0ff4a33c5b6ee3c430c66587fb1aab662ef6fbba34696e4992b76",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "TGAME-DEMO-MONITOR-GPU",
+          "sha256": "86fbf08c4cad4032f8458f6e722f4be1db82a346db6cf5eb61ba333b5e5c009b",
+          "targets": [
+            "5"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [
+        {
+          "section": "TGAME-DEMO-MONITOR-BCL",
+          "devices": [
+            "gpu",
+            "cpu0",
+            "cpu6",
+            "hotplug_cpu7",
+            "hotplug_cpu3",
+            "hotplug_cpu4",
+            "hotplug_cpu2"
+          ]
+        },
+        {
+          "section": "TGAME-DEMO-MONITOR-BCL-AWARE",
+          "devices": [
+            "gpu",
+            "cpu0",
+            "cpu6",
+            "hotplug_cpu7",
+            "hotplug_cpu3",
+            "hotplug_cpu4",
+            "hotplug_cpu2",
+            "boost_limit"
+          ]
+        }
+      ],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 16,
+      "file": "thermal-demo-ind-tgame.conf",
+      "plaintext_source_sha256": "55f1bdb1875b8310d9e6409fa1a6e4de3171de0607c6271673e3281d7320763e",
+      "plaintext_candidate_sha256": "cd6e53b348a93c26e83e92f8cc9452835a4d1198032826f9c51cbb7ab787ddab",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "551a3ba9a2bdd1c9f0391c0a82fe4ee0c959f8ef2227054152bb7d3766d6e1fa",
+      "candidate_sha256": "c01139f7ce67f8c33b1708c8d2ee7021355afc8a6f9a8e4daae8d9d162bc0adf",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "VIDEO-DEMO-MONITOR-GPU",
+          "sha256": "8aeed1935b1710fe88e4250b1ee57bb370c8b1ad6277bfbf33689c50d6d784e1",
+          "targets": [
+            "4"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 20,
+      "file": "thermal-demo-ind-video.conf",
+      "plaintext_source_sha256": "6badfd6df36c5c3c732ee2b1f17ed408f774685caee4705c5ccc400633c3137c",
+      "plaintext_candidate_sha256": "9309c59be552eec35ce904cc0f4476b79b052fb29c3ca91ec9727c3b38f7f765",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "ed610afc363142d1e53a586b758b288c14376e250580cac14e64355287a5c45f",
+      "candidate_sha256": "79943c9e41706a978e0b770f4ea0fa75fd378cd0e8ed8340474404a6280dda06",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "VIDEOCHAT-DEMO-MONITOR-GPU",
+          "sha256": "c5d1ac5a12d92a94e5497c5d0d7eb95737050085a32df073d9a862bc9f6f7698",
+          "targets": [
+            "4"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 20,
+      "file": "thermal-demo-ind-videochat.conf",
+      "plaintext_source_sha256": "8ff2fc6bae04a816bc07795a0c1321a725edda0c669cca2f6638aecc724ee6e1",
+      "plaintext_candidate_sha256": "0c371e19a97cab07997f0f78cea56bce8c54099e70bb7b02bd712d7a5bf71a57",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "903aeb5babc56d97e040c15353ade53ea6c104f14a7ed08e0ede8ccc9effcf9c",
+      "candidate_sha256": "561dc13497092e343ecb23dbc53ea06d1e7210e11caf10948ed7a758f0a96f49",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "GL-4K-MONITOR-GPU",
+          "sha256": "21b5e83143510e366ab92f02a9f3c07af4b2e537fc5ebd128a32b3a423e1171c",
+          "targets": [
+            "4",
+            "5"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 19,
+      "file": "thermal-gl-4k.conf",
+      "plaintext_source_sha256": "c6f66114f4ecb9b306455b159854144e4151cf21b50fa96609f370ff999de12e",
+      "plaintext_candidate_sha256": "ef22c8978e8c6289f14530654e2b031c9c3d96c40cf77c874ac65a9d790ce3cd",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "3e6c1054e9e364f92aef7e31a1ef6bf85a9b35538e6b0c8b977399f55640737c",
+      "candidate_sha256": "dc6e13690a5a918842be5480fe0e3cb114a67247cfc4e7ad5dd57407152a15aa",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "GL-ARVR-MONITOR-GPU",
+          "sha256": "371e297a529330a1287c007a89eb4efc88796eaa9aa41f61395392961ae786e9",
+          "targets": [
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "10",
+            "12",
+            "13",
+            "15"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 17,
+      "file": "thermal-gl-arvr.conf",
+      "plaintext_source_sha256": "959a48684c7749fad845abc07b7f585ecb0438e52b1ab52bfbc6cd09381c3114",
+      "plaintext_candidate_sha256": "573e370258e29e0544aaadfe6d5797a7c39e636784531ed560a42e5eace98ce2",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "942c3e39a283d1578695fb8d1872de3f0db256520af0f6d2f5bbc6753ab9d34b",
+      "candidate_sha256": "dbccaa2298ec28756fae2191dc2dcd8ea51b6d320fe9f55ef4c46de25dd85dbc",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "GL-BACKUP-MONITOR-GPU",
+          "sha256": "3a3169845282cd6491b6b4ced171b7960cd00088a5caa218e82a28c3007d7749",
+          "targets": [
+            "3"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 31,
+      "file": "thermal-gl-backup.conf",
+      "plaintext_source_sha256": "5232044d99e8df6d2351a5db7a64a733c2fd57125b61ecada33ff94fd7079fc4",
+      "plaintext_candidate_sha256": "2150b7494c944259016d23f5d5f8674cfb773d0e5f4e215ab32159368d2fc115",
+      "codec": "legacy-aes-cbc",
+      "source_sha256": "2409b52f4b5eba9fd9ee8848f341e7213b5ffaa38ec8561ca0bfab8bee99992e",
+      "candidate_sha256": "c3325ec4e61363f680a882af509d3e227812db13ee5fdbf7ffbb4cadb3f4c850",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "GL-CAMERA-MONITOR-GPU",
+          "sha256": "03e0122e8a44b7a3e32a074345805649c358efeba4fd2d36276151568e37871b",
+          "targets": [
+            "4",
+            "5"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 19,
+      "file": "thermal-gl-camera.conf",
+      "plaintext_source_sha256": "b1e515bc7bb33e29339f3d4fcd9992ca81d396c5d6cb6a8126ed77b1877d6717",
+      "plaintext_candidate_sha256": "37deb444fdfeabe6fd0397f14233b0f470011f540e289ca98da437b427bec77c",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "133da2a477829ce4bcbd2ad3f843dde76d193c1f091d321dd545973b40b2f11a",
+      "candidate_sha256": "b795b3149359c44291333fba9f43f7224c42e1a7981cf8d88f7a8874a4ad40d2",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "GL-CCLASSVIDEO-MONITOR-GPU",
+          "sha256": "3c2d0ee483d0fd70f30b98dc8d85a8b09caebbb62c7f6f2f4ad6d87e653f75de",
+          "targets": [
+            "4"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 21,
+      "file": "thermal-gl-cclassvideo.conf",
+      "plaintext_source_sha256": "8949c35488572d9e01fa4283f7975124be12cd7d41990fa2a4c2823ca42dac8b",
+      "plaintext_candidate_sha256": "42fa87df22c0c655f2ed97f8b227bfc8ef3ff89e1b30efbf0f38aaad60e63043",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "28a08e1debd712fc5a4d98e3f150a8bda8b965d996ded27da974cb10c749ff53",
+      "candidate_sha256": "e233a7e3cadc65b00cc58c3ee850bb0078525d261a051a9d526f76b01868c61c",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "GL-CGAME-MONITOR-GPU",
+          "sha256": "95d48353eb349e819e3cd67b2bdf595c3ee7de3e333a0bfa681fe79feab30101",
+          "targets": [
+            "10"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [
+        {
+          "section": "GL-CGAME-MONITOR-BCL",
+          "devices": [
+            "gpu",
+            "cpu0",
+            "cpu6",
+            "hotplug_cpu7",
+            "hotplug_cpu3",
+            "hotplug_cpu4",
+            "hotplug_cpu2"
+          ]
+        },
+        {
+          "section": "GL-CGAME-MONITOR-BCL-AWARE",
+          "devices": [
+            "gpu",
+            "cpu0",
+            "cpu6",
+            "hotplug_cpu7",
+            "hotplug_cpu3",
+            "hotplug_cpu4",
+            "hotplug_cpu2",
+            "boost_limit"
+          ]
+        }
+      ],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 17,
+      "file": "thermal-gl-cgame.conf",
+      "plaintext_source_sha256": "8104c257de3fc420b4133f0c4c87b9a4b61a719396760665902e35770fcde1f4",
+      "plaintext_candidate_sha256": "88392f1cc46c2e2b1c62690ea167a036c768fbf9559821f91dd2962ef2b2379f",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "6044c6c571c98a8d837e8cbabbed1fac17219a4e388fde814f29d70e9f98a997",
+      "candidate_sha256": "13823477df4611226ac94f9f8ca69a3b1832aa38fb6ee664544f2fba57f2d11b",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "GL-CHARGE-MONITOR-GPU",
+          "sha256": "38710e52732373f119efbcf493ac710b56d14f65de4c12f039adbe7b5df14e77",
+          "targets": [
+            "4"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 21,
+      "file": "thermal-gl-charge.conf",
+      "plaintext_source_sha256": "afa8d7a922fee4c2415b0e15c51c7d4f246943eac626d76e1cd66b1858f35d3e",
+      "plaintext_candidate_sha256": "143a7c09cd369d1d7a456fbe1a24566adf453cb58084345b877bf836b2d664d5",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "74853186d7c3cc073ae4494b2a872b4e5ece00be1c08b963ea5117ffc5bc1d7a",
+      "candidate_sha256": "98558dd895ba3967db2318a22e4e8869721cde91b43ce8967183b623c46a7992",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "GL-CHEJI-MONITOR-GPU",
+          "sha256": "18342fe522514817d7ec58d591dc02e5a5d6119ffc43a3a9559720347fbc80de",
+          "targets": [
+            "3"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 20,
+      "file": "thermal-gl-cheji.conf",
+      "plaintext_source_sha256": "f6e6dff8b07207924851d68ae73e687bda3e0164e126ecd3185e08f787f34cf8",
+      "plaintext_candidate_sha256": "9e6a5fd0149618167430f1c7a52dcdca4f568667ba0295fb77cc78cdb4aab782",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "b5c4322e91e837681d522a92318a5a8279e0685cc81452e3b21be893ba7bf6df",
+      "candidate_sha256": "75b7b8ef856ed131ed81321018fe06b6f61a24fb086a984535501be6462a1eaf",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "GL-CHG-ONLY-MONITOR-GPU",
+          "sha256": "c88292d7a8da91724e069d839b1307acf4415f247390a85f2817b0906e9b36cd",
+          "targets": [
+            "4"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 14,
+      "file": "thermal-gl-chg-only.conf",
+      "plaintext_source_sha256": "5d513af2ad5424fdb14ed89aef8223af9b7807fac608970bd2d1da173f26c6d4",
+      "plaintext_candidate_sha256": "d4ed52686bb64523c545006bb869bc1e5a2ad241262ca64a7758794b44e74128",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "d3337a517905576daa30d421b9cbc06e0e180c90781c83ef2e22616862ec8693",
+      "candidate_sha256": "7db3f4be979cd1f6caa8bf1cd73ab7f6d5d2475fc58dac4e283a8f2ad80dc47f",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "GL-CLASS0-MONITOR-GPU",
+          "sha256": "7621fae7856e09f3620b41af2876f926d6fdc8044d1af50f5074b542072dcffb",
+          "targets": [
+            "4"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 20,
+      "file": "thermal-gl-class0.conf",
+      "plaintext_source_sha256": "95923c142f4d92e82789393624749958f57e88219f3d7548aac1d40c0b9e04a5",
+      "plaintext_candidate_sha256": "096e3d04305aa89adb79dfbdb2bb1c73abafd72a71f3a4387e9a844ab7131009",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "0e1fe18f823b6d2fdfc0de73efbce8125bf6ac8b1b3c15055cecb505c9eef755",
+      "candidate_sha256": "0e3575cf99c022fe36dfd14786e9dbf4d971e99360d1be2ee9f85368414d7071",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "GL-HP-MGAME-MONITOR-GPU",
+          "sha256": "cea1febfe2c0b36abea00dcfde4792b18820e0784b8ea370214a40a35da2056b",
+          "targets": [
+            "5"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [
+        {
+          "section": "GL-HP-MGAME-MONITOR-BCL",
+          "devices": [
+            "gpu",
+            "cpu0",
+            "cpu6",
+            "hotplug_cpu7",
+            "hotplug_cpu3",
+            "hotplug_cpu4",
+            "hotplug_cpu2"
+          ]
+        },
+        {
+          "section": "GL-HP-MGAME-MONITOR-BCL-AWARE",
+          "devices": [
+            "gpu",
+            "cpu0",
+            "cpu6",
+            "hotplug_cpu7",
+            "hotplug_cpu3",
+            "hotplug_cpu4",
+            "hotplug_cpu2",
+            "boost_limit"
+          ]
+        }
+      ],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 19,
+      "file": "thermal-gl-hp-mgame.conf",
+      "plaintext_source_sha256": "0af7a12f62cb334b21f5e73327b475c73b854ad3c310c6ec2a2db8f81f5c6766",
+      "plaintext_candidate_sha256": "5297969d2a0a36ba04cb6a84852eeb9edd6666e6a711953cbf6a8e2f5d9cb3f2",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "d4fe4f3c1dd4b5ff6d0c684fb9daf1d8af9efe24b1af2fdbc8f91d3b49546c07",
+      "candidate_sha256": "e898a153fda16215e419d30b033f71283b3165a9cb220acfbe38346fd80561b7",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "GL-HP-NORMAL-MONITOR-GPU",
+          "sha256": "d6ac55971cc7260412df5b6a5c2702f4f55adddbf67f91bc1798d5ef7281eeed",
+          "targets": [
+            "4"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 22,
+      "file": "thermal-gl-hp-normal.conf",
+      "plaintext_source_sha256": "08a7e00b5e578a97a53fe46357fc4c0fd5fa433c850d670f0844ad66f002ea4a",
+      "plaintext_candidate_sha256": "9763bb4295523c095203ecf92cb9d1f51c583fd7c221faf7a64be46c0ac86f1c",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "49315e8d404e9d6f1c6eceebabf9debe595a6f65f98de8cd157fc7f1ddc9f39e",
+      "candidate_sha256": "d6dd14ca0950482256cc92c2dac2190fb6de88143312727e30ad17c956557479",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "GL-HUANJI-MONITOR-GPU",
+          "sha256": "28004fe0f2ac1495bce87d1ac8dfffcc433cf1e72d455a17bb41826115cba2dc",
+          "targets": [
+            "7"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 18,
+      "file": "thermal-gl-huanji.conf",
+      "plaintext_source_sha256": "c5beb79e8fe427f071a2b6bedfeea74dd6a17ca76d7c44c780f55c2d4231f9aa",
+      "plaintext_candidate_sha256": "f1397361ea1f680c58b3054fa3d97a5549e2b56a3cdce08a21d4ebb95f56386b",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "313728c0c02d70bf6d29bc6792c8558b6ea3e91716e5a1ab2d877ba22fc2d2cc",
+      "candidate_sha256": "70511c99420b6f692edce1666550fc46a704e0fd4d4021a253a0ff0a388f3fa6",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "GL-MGAME-MONITOR-GPU",
+          "sha256": "987ad26a53cf6fcdd8f0385453aed11057fddc9451b01cdea0509bdcc8c9df04",
+          "targets": [
+            "5"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [
+        {
+          "section": "GL-MGAME-MONITOR-BCL",
+          "devices": [
+            "gpu",
+            "cpu0",
+            "cpu6",
+            "hotplug_cpu7",
+            "hotplug_cpu3",
+            "hotplug_cpu4",
+            "hotplug_cpu2"
+          ]
+        },
+        {
+          "section": "GL-MGAME-MONITOR-BCL-AWARE",
+          "devices": [
+            "gpu",
+            "cpu0",
+            "cpu6",
+            "hotplug_cpu7",
+            "hotplug_cpu3",
+            "hotplug_cpu4",
+            "hotplug_cpu2",
+            "boost_limit"
+          ]
+        }
+      ],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 16,
+      "file": "thermal-gl-mgame.conf",
+      "plaintext_source_sha256": "d4584e821324ad171671af2bc5093caee7ea9516cb4f2eaab714ba7511abd16e",
+      "plaintext_candidate_sha256": "23f85ab4fa5e101c5978eeb15461961cfc4546918ce5f761cab35a0cd485be1d",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "f0018b6d89eaafdd73e41d87b118b9cd8942b560b3155544931b45183c26f1dd",
+      "candidate_sha256": "871dc0c2e6176eea26d382f43e2432a6c6e68b9bae0897bdd8caf6fc675be9ee",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "GL-NAVIGATION-MONITOR-GPU",
+          "sha256": "d6e4a8424ea0f8d15f2d6526ce581473f98bb6160dd5edc576359bd7576075aa",
+          "targets": [
+            "7"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 19,
+      "file": "thermal-gl-navigation.conf",
+      "plaintext_source_sha256": "bb7fbee34ffd9014603d9da7decb61397faaf1dbed7cd2daeed9747459caa347",
+      "plaintext_candidate_sha256": "22fe075c21a68c28bdab8d142174a3047ed60427fb398b75185d7f1fff0e120f",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "2e23954db1905663a4e15b84e7930702d6ceee712dcd606fc8e286e709d31258",
+      "candidate_sha256": "77fddc7d546301c2dd514a73e1369a1d2358dfea13a6a3382c5cb61acd398da1",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "GL-NOLIMITS-MONITOR-GPU",
+          "sha256": "5b5d8b842fd0cb93fc9835a16da3dca90a24106bbdd9c3e38b027e00c5401fa6",
+          "targets": [
+            "3"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 11,
+      "file": "thermal-gl-nolimits.conf",
+      "plaintext_source_sha256": "21642a1e24187d1883096ef34d981ad7ed5abe82e7081414bc8d08fe341fd670",
+      "plaintext_candidate_sha256": "07273928f6299eb8f31a002c59427991fed56cce7880079cebfeaf9b4d9d8e5d",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "b6ccba879518fbb7038151acd6e4c7f9011eb45256f33f86ddb1d7ee06fcf28f",
+      "candidate_sha256": "f365c2f416d746d7b27bffc4e76d8cf9751901b66e45f3f16e74448f4e526ffd",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "GL-NORMAL-MONITOR-GPU",
+          "sha256": "4380f38ed60cb431a833a6e2348799121f27653e9d7c54a71f1131160dc6cded",
+          "targets": [
+            "3"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 31,
+      "file": "thermal-gl-normal.conf",
+      "plaintext_source_sha256": "fddc640a43a33fff5632199707269cef6c2c44b1096b58b0110c9c9ba2ffd599",
+      "plaintext_candidate_sha256": "07aacdbee35e34c03efc041ad9757043640beda369108ab8c1e17b660d85a396",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "5f4bf7cf1b1a9f9b13fd72b4739ad91ffe623fe3dfb3bec9af73bb0c13e6ed5b",
+      "candidate_sha256": "ab5a50f3bf450dde836b2776a9c7f3e60276b2af141e72eefea42960bd0b9c70",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "GL-PER-CLASS0-MONITOR-GPU",
+          "sha256": "2ddd7fa8f5175e41db84c7baee533c3adfc366e8c66d2b7b5c0bbbc549378697",
+          "targets": [
+            "3"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 20,
+      "file": "thermal-gl-per-class0.conf",
+      "plaintext_source_sha256": "4af3fd4333546294d1f9569a8440727727c83ac84051ba611a4f0a20ebe3b649",
+      "plaintext_candidate_sha256": "3b472e991b2c8a4a8f108878d08289c5401eaa7e4365a3489f54df0b3d3e7f42",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "97cfa84633da21559ba45ae330f0240f12ea315590173c34869eb5f74a0e1935",
+      "candidate_sha256": "ae8562f992e265327191d8dead57fde1da481806adf88607703cd0fcf98ed23a",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "GL-PER-NORMAL-MONITOR-GPU",
+          "sha256": "a781fe02eb41b84d3a04633198ab6e538a6274b89d7c4300e2a53be17b228c41",
+          "targets": [
+            "3"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 31,
+      "file": "thermal-gl-per-normal.conf",
+      "plaintext_source_sha256": "512f6f4aeb7dc39fa9e3cf56587e3a215cf4114c55836ef80752c2f758c737dd",
+      "plaintext_candidate_sha256": "433936392fec9d1dc90fb2ee26c26d002fb1c3661c6ba1b8c06149fa78e88f5e",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "ec8d0e84046482548449d5b24ea5b57ac8273053c51997742c0b9e84714356f5",
+      "candidate_sha256": "334769634321239385ba0402cc79475110d1fb3eb3198fed8583a238d7aa4007",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "GL-PER-VIDEO-MONITOR-GPU",
+          "sha256": "e2618ef105a9efe15524ef48a65d30e09f92573a7b9903a3fcb83d5d8b19dc31",
+          "targets": [
+            "3"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 20,
+      "file": "thermal-gl-per-video.conf",
+      "plaintext_source_sha256": "384d5f1cfc8863c521657a7eceab477815a5572987ce4022952d6e89b8cb64b9",
+      "plaintext_candidate_sha256": "27d7f48c3b032d4efdc8b024891d605ac5f1b265e3a1e92123e7cbcdf777df05",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "d0d259fb288021c490ba1475964f35707e7f5a967607be2852adfb482f3566fd",
+      "candidate_sha256": "7b8e6bd47f7d19b69d877d7eccf08c20f48c9fb9e46e667dcd7ead3892a37556",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "GL-PHONE-MONITOR-GPU",
+          "sha256": "7597f28b8d147446e30801c23dbc8db63addf62364fb8909ed45f4680fe9ab7c",
+          "targets": [
+            "5"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 20,
+      "file": "thermal-gl-phone.conf",
+      "plaintext_source_sha256": "20f3969f5454b4e1367a0f9abc2cbf594b1fb144b00ac59930e1f71160988d79",
+      "plaintext_candidate_sha256": "3f73a73b6f0a7cec188e0015950ffb60108f2b02afa6256c9db34d8238695fa0",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "67243108323d0d4470b7a5174c864b80650610c076e4ed9353f624f2db5fc460",
+      "candidate_sha256": "6f9d322273da5f004eaec8fa1e74e15c4780136f1253ac2bd49008cc8b7db833",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "GL-RECHARGE-MONITOR-GPU",
+          "sha256": "dff97cef75af0d758e2d9e6fc8b30c0ce3df4e28c5cde741a9c3d17b55a72775",
+          "targets": [
+            "3"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 23,
+      "file": "thermal-gl-recharge.conf",
+      "plaintext_source_sha256": "e546a0d067c7a7341cb43f93d425813191fe3ad5227cd32ff819004503679fa5",
+      "plaintext_candidate_sha256": "7db2ff52dd411d7378cdc60158e8600bd3d766bb2d183b3832ebb6355916a614",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "d512268d5d67a55189dd58590070a12920e44e37cb37933f589ce773b7ff4da0",
+      "candidate_sha256": "54bb6476bd42e3e6f41e7570a130a7bf230f322c8fd10249c089cd890617fe83",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "GL-SPEEDOMETER-MONITOR-GPU",
+          "sha256": "6a297ff7820cd537495bdd5256ef369c06b88b26e012fead33bdba3b62e4bffd",
+          "targets": [
+            "4"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 20,
+      "file": "thermal-gl-speedometer.conf",
+      "plaintext_source_sha256": "71e0ad6ca10beadf1da8013288d52c1337adf217dafd0668efd3ce4e98d38eed",
+      "plaintext_candidate_sha256": "14101e08e999a2876f8fc65d3e858cb481d186f239d37aa89c887c37c8e3fdfa",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "03a36869d5cb39f759e835a811e00c368ec3b475465a734423c1091ad809b84a",
+      "candidate_sha256": "402f867db41eb68501e1a2786d62d3ee8d244a01183c5c1727f15dcb6bb52629",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "GL-TGAME-MONITOR-GPU",
+          "sha256": "f4549f445d510b70d8860a43f8322dde2c348bfb0594b4f2571036ef60d5e09f",
+          "targets": [
+            "5"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [
+        {
+          "section": "GL-TGAME-MONITOR-BCL",
+          "devices": [
+            "gpu",
+            "cpu0",
+            "cpu6",
+            "hotplug_cpu7",
+            "hotplug_cpu3",
+            "hotplug_cpu4",
+            "hotplug_cpu2"
+          ]
+        },
+        {
+          "section": "GL-TGAME-MONITOR-BCL-AWARE",
+          "devices": [
+            "gpu",
+            "cpu0",
+            "cpu6",
+            "hotplug_cpu7",
+            "hotplug_cpu3",
+            "hotplug_cpu4",
+            "hotplug_cpu2",
+            "boost_limit"
+          ]
+        }
+      ],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 16,
+      "file": "thermal-gl-tgame.conf",
+      "plaintext_source_sha256": "b1d51849e303064e8b0b7ac924b064f2ca076cabcc8835b531d52de58dd245c2",
+      "plaintext_candidate_sha256": "136e34f7f8ccb2a4c9c5c0e89ce4fee64b61fa618980680bff2def2da91ac33d",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "b10ff308643a83f05b4ad5e4ab7f1ffb63dcc7764365f6dcbd40a03b9a31637d",
+      "candidate_sha256": "dfb187e72079e73dc25b130c0d72eab06ab3cb00a01559fa44ffdededbdae284",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "GL-VIDEO-MONITOR-GPU",
+          "sha256": "ef0b95ef5467abaa36c790967c39e3ebaf47cbcd1b0d29f2458ea140e77eb540",
+          "targets": [
+            "4"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 20,
+      "file": "thermal-gl-video.conf",
+      "plaintext_source_sha256": "beceff65aee82fce1b45c17d92fc202e68e5bce0f007a19d9d945254fbd7d841",
+      "plaintext_candidate_sha256": "fca3171ae9ae9c0b18b2095d3b7941f20c6477b1346ccb58d7b039554cdcdb89",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "1194f2e534e15da032bb907e4cc3b5420471f71e9665796a7badd6bb95ed17d4",
+      "candidate_sha256": "351236a5d535a47c1df9cd61efaf0fe91303e38b0cd4102edf4bec54c001139f",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "GL-VIDEOCHAT-MONITOR-GPU",
+          "sha256": "61dd856677a118e998f25e2fd2eb145a91c9e10ff88c313247b86971ccb198d5",
+          "targets": [
+            "4"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 21,
+      "file": "thermal-gl-videochat.conf",
+      "plaintext_source_sha256": "5dc7c7653c789c7d0446e5603be74acc9affe7aca966ccc59920b4509e6aeac2",
+      "plaintext_candidate_sha256": "106962b7ec36aba38cc7cf15905bbeab99815b15549bf2e64f04ce6ddff36a5e",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "11bb29f1134285f6c621999b12f38a3c0659e221834855905f5d2528c342b5eb",
+      "candidate_sha256": "2e5acae9b18280c68c6ab68ba77acd0324f562afc3090d7ce160c4249a59c715",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "HP-MGAME-MONITOR-GPU",
+          "sha256": "7b9c945e2812500282319742077067b0f78df44d6b5228a1116daed2b003267d",
+          "targets": [
+            "5"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [
+        {
+          "section": "HP-MGAME-MONITOR-BCL",
+          "devices": [
+            "gpu",
+            "cpu0",
+            "cpu6",
+            "hotplug_cpu7",
+            "hotplug_cpu3",
+            "hotplug_cpu4",
+            "hotplug_cpu2"
+          ]
+        },
+        {
+          "section": "HP-MGAME-MONITOR-BCL-AWARE",
+          "devices": [
+            "gpu",
+            "cpu0",
+            "cpu6",
+            "hotplug_cpu7",
+            "hotplug_cpu3",
+            "hotplug_cpu4",
+            "hotplug_cpu2",
+            "boost_limit"
+          ]
+        }
+      ],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 19,
+      "file": "thermal-hp-mgame.conf",
+      "plaintext_source_sha256": "fe292e5aa6c874b13459d5df1bb251bfff29ead263fb316f3cb7197fdd19d774",
+      "plaintext_candidate_sha256": "db57ddc269d5939ae3f0c984dc651e53bc3dea5058ac5809a9fe8f106dbce3c1",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "bb366f72ced77f402dbaf6dfb1abe5f54551ff281c62bde6cf0c42dab0700944",
+      "candidate_sha256": "082856a51844baa509b1cefc237b1247276123eede1b343beb191c0e157c4759",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "HP-NORMAL-MONITOR-GPU",
+          "sha256": "560264c972aeb69405f3d98145430aafea806f23a157b055c8ec37cbf0d886c5",
+          "targets": [
+            "4"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 22,
+      "file": "thermal-hp-normal.conf",
+      "plaintext_source_sha256": "0bf8356689de6a58acb9044f0dad9a0662e5e2f1b74bb22434fb1bc10e9055e9",
+      "plaintext_candidate_sha256": "5f3708112cb001dd6cffa93c263d338b87e1a9c5445ceb273cdc08c3af774c4f",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "1ff3cf8b5db0e03f4043acf9d667bc23162ddd369a31dc22e4c78fee39bb10c8",
+      "candidate_sha256": "eae8a9403be2e634d345fcc7cc838a8512f8548a10ab9c6a2763e20e9e87a3d9",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "HUANJI-MONITOR-GPU",
+          "sha256": "af40cc6f6418fade6ff4e6aaefc00f3876d4d207b4a5ad4aeaff47b9c002660e",
+          "targets": [
+            "7"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 18,
+      "file": "thermal-huanji.conf",
+      "plaintext_source_sha256": "26ba81a1c262ab924ff7759cad6a23f3fe9dfd72ba3e16baa23fe57bd9ff0e03",
+      "plaintext_candidate_sha256": "e5b7c9f38c9aa2ceb585e5037874768b7f24cf67018a64ccb5773bb2c37ec6ca",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "48eb20376032e88a8f0bc4a899287c79c798f3a9bc67ad55966c582b1b4f6921",
+      "candidate_sha256": "39eaeccb6683cda62f0b580a66d3c40721950b44f2a479c3c935430a0f2d2649",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "IND-4K-MONITOR-GPU",
+          "sha256": "b2c27ab4f1859c5d48184f74567135b0be144c7094192f2046158cc114108526",
+          "targets": [
+            "4",
+            "5"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 19,
+      "file": "thermal-ind-4k.conf",
+      "plaintext_source_sha256": "e78a357e4cf9054e221486753f4cce9e3561826bcef27d8af5f3ef1d57c523ad",
+      "plaintext_candidate_sha256": "1c212c0eed159ef348152ca3ae29adcc3971a76520a64af15c4e93281764ee04",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "756b91c093b63e9bfd6ba94966e15b907f00e9c3ec1a0579ae658d2b0962ebde",
+      "candidate_sha256": "eebe353f9a56daf3134850d8cb7e3d243d3d1290374496bc0352c0d621b770f8",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "IND-ARVR-MONITOR-GPU",
+          "sha256": "5225713c2fa973c7d501e73d904c3f2a7bc0a75cc14de6180098a006ddf8ace4",
+          "targets": [
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "10",
+            "12",
+            "13",
+            "15"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 17,
+      "file": "thermal-ind-arvr.conf",
+      "plaintext_source_sha256": "9615b3a0afe4a4ff7b53a433e55aec4c59406b49963b2ecc48e97e8128b294ab",
+      "plaintext_candidate_sha256": "8a243f9044b0d33cc577e938f949abbfa62772e0aabf14bc19518d9da90ea954",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "e3b03cc0f46f43dbaa0b460d36a52ce104da4dbb02b17695f06fc803cb888cc3",
+      "candidate_sha256": "15b2772a2a22404520d11511edd68c754d5992cf7a3fe6893e7e7ac99c312981",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "IND-BACKUP-MONITOR-GPU",
+          "sha256": "95526b829028162e705b61cc9840afa7791978d3628b85af8cf83162df85be14",
+          "targets": [
+            "3"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 31,
+      "file": "thermal-ind-backup.conf",
+      "plaintext_source_sha256": "480f9c923ea4958b577b3540b15f6c84c95917b719673838a4e0ff4eaa20e9f3",
+      "plaintext_candidate_sha256": "19caa2112e5ffe7330f70fe642c956d5a803a88d1e3be7a3510fa70b6e1a5bf7",
+      "codec": "legacy-aes-cbc",
+      "source_sha256": "d82f7dfa45a4e9fc934c5bb1851ccd0bd6e9df8e9786841830545de5c085706b",
+      "candidate_sha256": "ab771709729659340461cbcf7e7fc67c63a27a122f6b5a6612189b09c55e88b7",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "IND-CAMERA-MONITOR-GPU",
+          "sha256": "a02b823159a64e9e1f4830ffad985295de5970c77db86db116250a83b7326068",
+          "targets": [
+            "4",
+            "5"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 19,
+      "file": "thermal-ind-camera.conf",
+      "plaintext_source_sha256": "988423bc897218f6acb93bab6cea710948c644c0dab6a20b5f1033dcc07d6f16",
+      "plaintext_candidate_sha256": "08ff419c9137f430cd2d4aa2e7543081b5e97b4699b88c338354c0cd72336024",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "9dd271692ce535ec4cd140a9ae0e93e86e97341abb56817f7537b2d3d9a3b44a",
+      "candidate_sha256": "2d6edbeec730c76ec15d0811bf0bbd2784459d2ea57db3945eb7283c1c4be1ac",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "IND-CCLASSVIDEO-MONITOR-GPU",
+          "sha256": "9cc8bbc77c53ecb0164edff2729fb8dc578b687c15a6eb4a0171aaac5f6481f8",
+          "targets": [
+            "4"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 21,
+      "file": "thermal-ind-cclassvideo.conf",
+      "plaintext_source_sha256": "71d3a29f514e582e6ee748e4ebd9e02d3bc7dd993847f1d5b0705cf0c42f85b7",
+      "plaintext_candidate_sha256": "d616ac8007ea8d0feec359d0536b19bdd07d44552025da609ffccdcfaf7537da",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "388d8c2c5ed42d36e627004acb6677ba4812bf389cdadaf563f4ce3ace70ec53",
+      "candidate_sha256": "7d2957c7a0c613197d50d58fecd8b11892c223bac701492f822194f442360b1f",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "IND-CGAME-MONITOR-GPU",
+          "sha256": "d228dfcb87d1511cb0a2b66048961679cd134d2b091e91f89231e891ad62dce1",
+          "targets": [
+            "10"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [
+        {
+          "section": "IND-CGAME-MONITOR-BCL",
+          "devices": [
+            "gpu",
+            "cpu0",
+            "cpu6",
+            "hotplug_cpu7",
+            "hotplug_cpu3",
+            "hotplug_cpu4",
+            "hotplug_cpu2"
+          ]
+        },
+        {
+          "section": "IND-CGAME-MONITOR-BCL-AWARE",
+          "devices": [
+            "gpu",
+            "cpu0",
+            "cpu6",
+            "hotplug_cpu7",
+            "hotplug_cpu3",
+            "hotplug_cpu4",
+            "hotplug_cpu2",
+            "boost_limit"
+          ]
+        }
+      ],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 17,
+      "file": "thermal-ind-cgame.conf",
+      "plaintext_source_sha256": "1c627a63c3f15ccdc7ed2c0bf9ac862d61ba1d57a9d5c665b3d3eb7a2f40f1bb",
+      "plaintext_candidate_sha256": "b1c93f9e1ed73a97794ca29f17a35facf659468d1b63a4bd4b6959bf7e4dcf19",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "6425e1131101bdcfbed056e98bd9397dd8c66cc20b10a9deef6641a9fcffdf3b",
+      "candidate_sha256": "0ff92bf550173b9ffdfd09ad78679ae5dd0913d022a52f8b710e355043448a9d",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "IND-CHARGE-MONITOR-GPU",
+          "sha256": "af0070aa34e7a77fe237bb29d0352794107c91cded54479cf99f8091066f5a4d",
+          "targets": [
+            "4"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 21,
+      "file": "thermal-ind-charge.conf",
+      "plaintext_source_sha256": "d77658dab3a5ccb011a6651fb820be5838b3eea39ca249a57033eb45a63c4628",
+      "plaintext_candidate_sha256": "9827a60fa077f7c17ae1f392384b84fa86366109a9fa15a663e0b452a0b8a389",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "679d39777cf740d6437f6e54845871f901f25f95e852a09a12cf8176d0d7ac68",
+      "candidate_sha256": "766457de07f7b295a0e8d8b9ce39a76e574ec86a5bdc965d10fd8970f67b1f6f",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "IND-CHEJI-MONITOR-GPU",
+          "sha256": "96678e64696bbdd1314510eb4e9e1cdbc95e7c590b8c4240da32febdfb6b9615",
+          "targets": [
+            "3"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 20,
+      "file": "thermal-ind-cheji.conf",
+      "plaintext_source_sha256": "6c6db48f20719cddd5ef3961bc1a15d68e56db9d24ec29ce0fae4ad3ca2d3164",
+      "plaintext_candidate_sha256": "a8249381c6c65ce903e7062e3cc99a68f9bb5b8b53312957e0cfb21fcd48ee8c",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "0db686039ba7ce320cbfd8069e775bdfe2ec7d02ccc5916e2b84597eecf73088",
+      "candidate_sha256": "719b19fe36c1d85351b592dd924ced80c9df82e26170675dd953da3bec643052",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "IND-CHG-ONLY-MONITOR-GPU",
+          "sha256": "26452a85a28624f73bf15419d38e71e951d5d3b70800ae943d4699aed3505b15",
+          "targets": [
+            "4"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 14,
+      "file": "thermal-ind-chg-only.conf",
+      "plaintext_source_sha256": "c52cb4d9fd347674fcc19404cd3aa6dd304437d53e8eab4941a8b01bca3c0c76",
+      "plaintext_candidate_sha256": "4a028a07bf934608213f337eb0f07137c4100c0370439f6c4f9b931e43cc72c7",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "7bed4659a40e2589cc7fcb3c653f868052554b74b21f2a1179c177436d12a48a",
+      "candidate_sha256": "f3d6e66e0bc6cc0a6481716a649c4dea067db149a72797beb4c657fb81ec2b52",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "IND-CLASS0-MONITOR-GPU",
+          "sha256": "e1c7c4d47801fd01ecc1d7c2306323f648affc14b98a232e61295d58c79f2d29",
+          "targets": [
+            "4"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 20,
+      "file": "thermal-ind-class0.conf",
+      "plaintext_source_sha256": "91d7107b03431c5eb68b162b2b7369df02d609b06dfba72561cf1bb7e400c93b",
+      "plaintext_candidate_sha256": "aefa78826acdcf527cd986f173b42d50373acdd1bb6ba9542ca84da1a2e27dc3",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "a0b34f6fc78d3fc64f3e91bbb04c98bab755c15b6e6c21d791895ed24cc6729e",
+      "candidate_sha256": "7fafa015f8306411cf4bad1d3072d1dfac2353667756c05d78e51b7860ffd236",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "IND-HP-MGAME-MONITOR-GPU",
+          "sha256": "7d1c87fd4db9945b50a8201e90b1e9dd36cc3201fadd5e6640ccfa17e84d07e0",
+          "targets": [
+            "5"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [
+        {
+          "section": "IND-HP-MGAME-MONITOR-BCL",
+          "devices": [
+            "gpu",
+            "cpu0",
+            "cpu6",
+            "hotplug_cpu7",
+            "hotplug_cpu3",
+            "hotplug_cpu4",
+            "hotplug_cpu2"
+          ]
+        },
+        {
+          "section": "IND-HP-MGAME-MONITOR-BCL-AWARE",
+          "devices": [
+            "gpu",
+            "cpu0",
+            "cpu6",
+            "hotplug_cpu7",
+            "hotplug_cpu3",
+            "hotplug_cpu4",
+            "hotplug_cpu2",
+            "boost_limit"
+          ]
+        }
+      ],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 19,
+      "file": "thermal-ind-hp-mgame.conf",
+      "plaintext_source_sha256": "fce3df3676390acb07d98fca6f699035c0b1b77199ca779674bd6221b69e72c9",
+      "plaintext_candidate_sha256": "c021b0ad761c7c6c764cb48a0db75e83e2144def1d8d86ba0c9a300919449794",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "53fe6355d1346c80d10ccc9144204bb5f5575eef14604f40948eacdcdceef58f",
+      "candidate_sha256": "149ece78720888815193b47692b04fb9d9622840da212d837bfa4a0f98ccab1f",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "IND-HP-NORMAL-MONITOR-GPU",
+          "sha256": "c93e3f040e7d85c971eb9ec3a5c8442effb9718991f568909f3fdd1757b1019c",
+          "targets": [
+            "4"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 22,
+      "file": "thermal-ind-hp-normal.conf",
+      "plaintext_source_sha256": "ec3d2a43dc29edecfcc3121c1761796160ae48a6312682836c81f0be75acf086",
+      "plaintext_candidate_sha256": "0cbbde1e3e73ae73107bd64a95aeb84951ee7f502c9d0b49011eb7748aa32394",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "1fb057f308a947c2f4b574add4525961e773589f2edcccb70a8989385b674c32",
+      "candidate_sha256": "eecf0eb54a5699ecafa8147e83d3b62eecbfeb80d168ca32ff2f0e6635ec3f55",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "IND-HUANJI-MONITOR-GPU",
+          "sha256": "74e40f6baa31e25000b71137a0082c159d1ebd673037f769cdea280ca6751df8",
+          "targets": [
+            "7"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 18,
+      "file": "thermal-ind-huanji.conf",
+      "plaintext_source_sha256": "f4761acf052928a09194d5eb753b4ad6bdb700c7833184845ffab6d2788d30fa",
+      "plaintext_candidate_sha256": "ebb3da1597a98158e6471a93ac5164a22bd680036c236f84fd2be5ca07db6f16",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "7bb1318d3194aa2e197a471afeb3753f6cd0eb7c6d5604109278e1dd1af3921e",
+      "candidate_sha256": "6be3835eeaf84212d07656c89df7684d3e88f66535fff71714a6a9c1453bb94c",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "IND-MGAME-MONITOR-GPU",
+          "sha256": "6e0a373eed26ed1ed52627775694030659b423cd480b090768795dcf1b73f9d8",
+          "targets": [
+            "5"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [
+        {
+          "section": "IND-MGAME-MONITOR-BCL",
+          "devices": [
+            "gpu",
+            "cpu0",
+            "cpu6",
+            "hotplug_cpu7",
+            "hotplug_cpu3",
+            "hotplug_cpu4",
+            "hotplug_cpu2"
+          ]
+        },
+        {
+          "section": "IND-MGAME-MONITOR-BCL-AWARE",
+          "devices": [
+            "gpu",
+            "cpu0",
+            "cpu6",
+            "hotplug_cpu7",
+            "hotplug_cpu3",
+            "hotplug_cpu4",
+            "hotplug_cpu2",
+            "boost_limit"
+          ]
+        }
+      ],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 16,
+      "file": "thermal-ind-mgame.conf",
+      "plaintext_source_sha256": "f6f25557dd31fe150d1188b1c56492ad38effcc2712b1f9cbd30d69f294dcc50",
+      "plaintext_candidate_sha256": "face94e4cc956f5c7d9fe6fb016f1ed0f2070b117e889c5949005acb4d0d695e",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "7042eb2fb0fc685eda3a97d612aed8c0ca92b7f0880e200f5cf6f3e50f92dc27",
+      "candidate_sha256": "76208c06855c0b92d635e811eb4bfdf2cb0dd4d2b9eb50adde76ffa58d936f4e",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "IND-NAVIGATION-MONITOR-GPU",
+          "sha256": "61d213bc97c666e6bda9125cb2b1f01dce9a065214a2cd3aa6fc0c676d5d904a",
+          "targets": [
+            "7"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 19,
+      "file": "thermal-ind-navigation.conf",
+      "plaintext_source_sha256": "cd1395f9a118e4c167f893d413a833a419cebf388675d44d8c5dc461978f400a",
+      "plaintext_candidate_sha256": "c57cb2fb0ae77fcff87e22e4b3acf1eab57a5fa2393e73165490d31647d12685",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "dc897122e3c5f3028df94fe4cc6bfe5375b83d33459c4778853acf9da38f366d",
+      "candidate_sha256": "8785873c9d81f78f68ee2b775f965ec7ec4872397307bd99e4a99b345f1856a0",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "IND-NOLIMITS-MONITOR-GPU",
+          "sha256": "f28968ab6384e83772896ea27346a7a5f3fb91b39bcb6d35a5b46172d63db3d0",
+          "targets": [
+            "3"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 11,
+      "file": "thermal-ind-nolimits.conf",
+      "plaintext_source_sha256": "3478c41d47bdf52bf5fb56d5ebb2d78f886a6d67e03d10cb310c5fd31c6f2ae7",
+      "plaintext_candidate_sha256": "d67284f203bebff298c05b2ad55b43bc1eb69eeb298448b9ac4a1a7fbddb7152",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "f12e6ea4ff78e520d58fa6c87eb8ea78c42a4631be6dde8682abbf3f15c2d3e4",
+      "candidate_sha256": "84171c98e8447db928da5ee8e9af639991c18a115de66ecfdda0c2159fb1258a",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "IND-NORMAL-MONITOR-GPU",
+          "sha256": "8fe9325d373c1299d03d7fecdf385c9c6cd63e2206087eccf0a95b5f5e318a3e",
+          "targets": [
+            "3"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 31,
+      "file": "thermal-ind-normal.conf",
+      "plaintext_source_sha256": "fa837c63f936a14e5a3cfe1d721cfd3396dd08e202131b4c1a0cb1470c7eb73c",
+      "plaintext_candidate_sha256": "8af4ec78df9d8ec2b42166e5230ba607ebbc6c6c2f68c3d2832502886853db20",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "26e1ef0a3fb7da63978876da90fd8c9d718fd4c5f6fbc3ffd5e49cb12ecb645a",
+      "candidate_sha256": "6027454a9c7ec3daf3e92993366edb1e70ee16f5a42711fa918fda2d77bfc579",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "IND-PER-CLASS0-MONITOR-GPU",
+          "sha256": "cbcb9eacad5b91aac88638d5701c9a8d7a2f91c13d11dcc4be3ff87ded9d401a",
+          "targets": [
+            "3"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 20,
+      "file": "thermal-ind-per-class0.conf",
+      "plaintext_source_sha256": "8f6af8932f6db3873c5f2b1c5e4e1c589af0ca7a67cf932eecda642b520a1e71",
+      "plaintext_candidate_sha256": "ad71ff433832beff6b2bbfcafe08f9b5378215a0b3f03602e08b90071d07b1aa",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "4b1a85f0c7b707eb4675f736a1807a0b7fd7cc0747fe9f25f0c1ad470c49c893",
+      "candidate_sha256": "6ac8ce16dc7df1494474ea9bcbaef8e6c96f323a2772d06c03f426815dba580f",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "IND-PER-NORMAL-MONITOR-GPU",
+          "sha256": "721d3e60adbb4a2636f1902d06cb5fa2f99b4a70a486e4d4acf3a7da3631f662",
+          "targets": [
+            "3"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 31,
+      "file": "thermal-ind-per-normal.conf",
+      "plaintext_source_sha256": "33cdaa192457fef41f169f2480a9d2a53c0da48b091ff4a1dbdde0a2b75a8d5d",
+      "plaintext_candidate_sha256": "c8de31cf54b851e2f271b005d0bebabe32f29b340ae41759cd2254309f5573f7",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "0c8f6a3bff18b011a27e75ec2cdb8a774d8d2b656361d7b8dd6e6d89172f998a",
+      "candidate_sha256": "5442589b4689ff90e43fd2a9e0d636365ea49fddecd25d73ee137dc08d3ab1aa",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "IND-PER-VIDEO-MONITOR-GPU",
+          "sha256": "c38b51c0b056a0503e473dba6f6bd6d7ed3d8901b702d1bcd17ba3318240263f",
+          "targets": [
+            "3"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 20,
+      "file": "thermal-ind-per-video.conf",
+      "plaintext_source_sha256": "d050e8d301d595753251b632a86ff0cc325ea2c88e939ae75084e441a7114173",
+      "plaintext_candidate_sha256": "4416497539efec8b701227eecbfe864e426c4e6df39449fec64d22a3212e40a7",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "5e117de02d2ae87c086c63a6d1bd3c73567f699af3d229e246b59e6a22e97fa4",
+      "candidate_sha256": "e399eb30e0765c3785469b040bcd0f6c64f69c5af22acbeae878231317c9abd4",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "IND-PHONE-MONITOR-GPU",
+          "sha256": "590c70af381942c83d079641722c38103949bb1c80298ca2a4f337fcf499affb",
+          "targets": [
+            "5"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 20,
+      "file": "thermal-ind-phone.conf",
+      "plaintext_source_sha256": "eb918c7077caad35780be03755a998dbf6460601b1814a2c10e86950e91b0975",
+      "plaintext_candidate_sha256": "1350370f8e6f4b79de0cacdf9a05d95397ea3b892f2d9889a487b3aad798bcee",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "c98aa5f737f57c2302a14f872b6894475792999c8495181593abeb8e8e54dc20",
+      "candidate_sha256": "debab7f9f003dd89e227e57a358887dd6e0d44b9acf02237cd64b0fa8323fc1e",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "IND-RECHARGE-MONITOR-GPU",
+          "sha256": "3446c0d9748d9ce81ad51e43c58381c26924daa133bbc2fd1d4da090ec2764ed",
+          "targets": [
+            "3"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 23,
+      "file": "thermal-ind-recharge.conf",
+      "plaintext_source_sha256": "3f9a2c208b8f5fa955351273a6b73d6f68e2fe68485f6dea2d6774632bb46663",
+      "plaintext_candidate_sha256": "67a090845b19e096793ff4116177e11effd8196dc9d37f69e3687231110e60a4",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "b94e627344b83aa48a5599833929aca5ed13750782f0083e6e86974193677d92",
+      "candidate_sha256": "bc41d1bd091b86783c458961175558bd5ac2ba99d9d0fc785b7231b0bec4c94d",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "IND-SPEEDOMETER-MONITOR-GPU",
+          "sha256": "c79e3ba620bbec36836fc7cde483fe01d397a5db20aefcd3b7d971c68b68f5af",
+          "targets": [
+            "4"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 20,
+      "file": "thermal-ind-speedometer.conf",
+      "plaintext_source_sha256": "de1ce7af6976ef15474cce74e572ef6c683a3cc825ffe90260fedfbf9b700f73",
+      "plaintext_candidate_sha256": "16a46f8ba5d52ef741bd68936f049e13e7730fd22d89fddb09e87d2e5e526689",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "a861b32cdd5c93ced357f4c2fab6eca40c0fce90bc17632a9f3df414f5718bd2",
+      "candidate_sha256": "2bca8eaf8b61732e75d30420a5be89df5458a5ece0afffe95cf0f2bf82fa8010",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "IND-TGAME-MONITOR-GPU",
+          "sha256": "91bb41b734df6f9f30b467cff38c91fc16017f93a3a5a280f3948a888bedec27",
+          "targets": [
+            "5"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [
+        {
+          "section": "IND-TGAME-MONITOR-BCL",
+          "devices": [
+            "gpu",
+            "cpu0",
+            "cpu6",
+            "hotplug_cpu7",
+            "hotplug_cpu3",
+            "hotplug_cpu4",
+            "hotplug_cpu2"
+          ]
+        },
+        {
+          "section": "IND-TGAME-MONITOR-BCL-AWARE",
+          "devices": [
+            "gpu",
+            "cpu0",
+            "cpu6",
+            "hotplug_cpu7",
+            "hotplug_cpu3",
+            "hotplug_cpu4",
+            "hotplug_cpu2",
+            "boost_limit"
+          ]
+        }
+      ],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 16,
+      "file": "thermal-ind-tgame.conf",
+      "plaintext_source_sha256": "3473ab607ba0849079b1abc66bd1e58aa6f3de72b9b098d3aa709395f35553ad",
+      "plaintext_candidate_sha256": "57c6212bcb3b879af331e1a03ae336b32ddf9e4bb8cd84ef46e0b16886911462",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "d4e7c4b935c311372bbca9b44da782fbbb5f6b29121c933b06b2c26b2f55a920",
+      "candidate_sha256": "49ccabb754d48ccf40937c8eefc23943dd114407428f64f44135050c018a3187",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "IND-VIDEO-MONITOR-GPU",
+          "sha256": "e9309b4a76da53b87c9dd64ec434219d4b3d27eea2f5126383d40ce04eaf6c24",
+          "targets": [
+            "4"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 20,
+      "file": "thermal-ind-video.conf",
+      "plaintext_source_sha256": "ea528b598ba1809a28491db0eda1eabde7aca810eafd771ba93aa4a4692f89a4",
+      "plaintext_candidate_sha256": "11368e5fdad21dd85a228d518c113800f81f9d4a397f41051cca70edbdb0df47",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "a8042708d20892247184eba8c4dd57be09ee720586b05b17647cde05e7debebb",
+      "candidate_sha256": "3b328e90ca28f0368a6334325ed756a48a4659d4b2c4c1883d0134a9928af818",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "IND-VIDEOCHAT-MONITOR-GPU",
+          "sha256": "5587ac8c0d52888a5112ecedea7aaf2db8db9c27985ef955b87905e5bf5f905b",
+          "targets": [
+            "4"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 21,
+      "file": "thermal-ind-videochat.conf",
+      "plaintext_source_sha256": "f8686c14b091f1d813d0c2307c1837354ca8c1ffd7791dc3d6f4275f1f8e7f8a",
+      "plaintext_candidate_sha256": "63ba3f3a2479e4efd690a1c6ddc58aa98b95defb3735cc62d7f8d514d65999c8",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "411eb7350852ad756d2037a8c9eb20823e5b19372a5e81aebb4f1427041e7f1a",
+      "candidate_sha256": "30475236b081c599e51962589f52d0a6da2022b7e1d2db99575ef81aec0b9d9d",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "control_file_byte_identical": true,
+      "file": "thermal-map-gl.conf",
+      "plaintext_source_sha256": "84bc47608ef57b96e26761276559c2a838e957f469c289c69d542873dca3fff1",
+      "plaintext_candidate_sha256": "84bc47608ef57b96e26761276559c2a838e957f469c289c69d542873dca3fff1",
+      "codec": "control-passthrough",
+      "source_sha256": "84bc47608ef57b96e26761276559c2a838e957f469c289c69d542873dca3fff1",
+      "candidate_sha256": "84bc47608ef57b96e26761276559c2a838e957f469c289c69d542873dca3fff1",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "control_file_byte_identical": true,
+      "file": "thermal-map-ind.conf",
+      "plaintext_source_sha256": "f198c02e499732b67acac59b3b76d060a7ad031a7df63f69a36283d03cb2c9cd",
+      "plaintext_candidate_sha256": "f198c02e499732b67acac59b3b76d060a7ad031a7df63f69a36283d03cb2c9cd",
+      "codec": "control-passthrough",
+      "source_sha256": "f198c02e499732b67acac59b3b76d060a7ad031a7df63f69a36283d03cb2c9cd",
+      "candidate_sha256": "f198c02e499732b67acac59b3b76d060a7ad031a7df63f69a36283d03cb2c9cd",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "MGAME-MONITOR-GPU",
+          "sha256": "f3b35034cce3d7b3a1e0234ffe183fd6c383dd317c6b734710a3bcca0d262e2c",
+          "targets": [
+            "5"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [
+        {
+          "section": "MGAME-MONITOR-BCL",
+          "devices": [
+            "gpu",
+            "cpu0",
+            "cpu6",
+            "hotplug_cpu7",
+            "hotplug_cpu3",
+            "hotplug_cpu4",
+            "hotplug_cpu2"
+          ]
+        },
+        {
+          "section": "MGAME-MONITOR-BCL-AWARE",
+          "devices": [
+            "gpu",
+            "cpu0",
+            "cpu6",
+            "hotplug_cpu7",
+            "hotplug_cpu3",
+            "hotplug_cpu4",
+            "hotplug_cpu2",
+            "boost_limit"
+          ]
+        }
+      ],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 16,
+      "file": "thermal-mgame.conf",
+      "plaintext_source_sha256": "f3f952d8b748e8fae8daa4d50215c5ecc3b310964409e94e56d6064c8853d615",
+      "plaintext_candidate_sha256": "3cda7149c79b3bf516dd40627b7adbf00f11249a856272580addc6c5a517454a",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "f7feb5ec0e323d1c409d4212b8a7494eb6f2e5055bb0011e2403d6cc9d275473",
+      "candidate_sha256": "c305c6ab85027843db2ea443db8290a07d676a85873247f4d071217ef50f572b",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "NAVIGATION-MONITOR-GPU",
+          "sha256": "6f488a01b75d24953876cda82a6faa614b803045403264c34dc00b06d0d3480f",
+          "targets": [
+            "7"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 19,
+      "file": "thermal-navigation.conf",
+      "plaintext_source_sha256": "e366794427280fc61fc480442ea359fa117e7d779a663b9c593d6205bbfcbcda",
+      "plaintext_candidate_sha256": "f0feddb7c90b479b65b8776fd911ff29f737fb2c6123c8f8fe631789da524c17",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "44cae24dd45c35b8d8788f4d372e45e532fb715c84f2007d306ae41c0f449f69",
+      "candidate_sha256": "f67f49d47e6e54d41c6d2f5cd431af8692a2f70b07d4d57fcbbbec06d0b98b94",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "NOLIMITS-MONITOR-GPU",
+          "sha256": "c1aae1bc19ba83002352a5da9403f6b2e1db4012a2906a169bbd7467f18d5a74",
+          "targets": [
+            "3"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 11,
+      "file": "thermal-nolimits.conf",
+      "plaintext_source_sha256": "85c91b79cd1d0b38a9894b16383ef9b276efffd445091a7d24cdc3acaf0e7ab4",
+      "plaintext_candidate_sha256": "37b9e8e38748e0d6dc6fa9d20a05bc176153faff3457bd1c5c5a48520d524911",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "ced4f5b37b206cffe6d6fe38c9aee784556468cd1b86508d11ffeb164268c969",
+      "candidate_sha256": "ae0001bfcc47d52dc2ee239be1e618cfba50eb46ab6f8782c19090cb5b99b527",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "MONITOR-GPU",
+          "sha256": "66a9890bd6e6f7bdb403cf5eacc75f15d42efbe2768fa99a6ae8dc3b1b941f67",
+          "targets": [
+            "5",
+            "6",
+            "8",
+            "11",
+            "13",
+            "15"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 32,
+      "file": "thermal-normal.conf",
+      "plaintext_source_sha256": "6bd4020421f73040048a7bbb3b68fbf056dbcbc88071f0b04c81ddcfafd2a41f",
+      "plaintext_candidate_sha256": "25b709b73f1ed65c3750b978bcca1ddb54907fd52eff818080b29720bb938238",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "9d67bc8b2e59e195c0ccad8ccd4fcef656228d05f56cd1af8f664efef38a2492",
+      "candidate_sha256": "647ab93257d9c6e8b7a74a8d7ce12e414addd18fcc6635c2ee639a6e94612ec6",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "PER-CLASS0-MONITOR-GPU",
+          "sha256": "3cee06e69fcd823a932ec6a66cbc2156c87b4d90fa875c38fc26452b5cee036e",
+          "targets": [
+            "3"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 20,
+      "file": "thermal-per-class0.conf",
+      "plaintext_source_sha256": "30360847a69cb28979edff17d1a5b9ffc140f16722093e3a9661e03e52be86be",
+      "plaintext_candidate_sha256": "d8e45234c602f2bbdccd189c8c876c629dc1a86c6fc27afb0190be46a32d5a92",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "20656d1f5251a9fc6ef9d03ec3ea6f33984beb05f431728171d7e4d0dfa699a1",
+      "candidate_sha256": "37d3b930d56d723191f48bf43078359e94b5370baea51b626d695c953f07c78c",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "PER-NORMAL-MONITOR-GPU",
+          "sha256": "550e1a45c4482d6fc3bdc14741961319c83f4619725a5f650df5c4f4c76cf8c4",
+          "targets": [
+            "5",
+            "6",
+            "8",
+            "11",
+            "13",
+            "15"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 32,
+      "file": "thermal-per-normal.conf",
+      "plaintext_source_sha256": "d81bc5175e5e21adc39582edeb05669341192580a5f62a8278ab75c566bf7879",
+      "plaintext_candidate_sha256": "513fd0e76945f8ce890e1e26841595e315a1c51f72784b5f09f08d2163c6346e",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "a19800dd4d8050ce450d36d7aa51d1a06ace881341aaa1811fa20a1818e63963",
+      "candidate_sha256": "2082a6ded3b9aa838cada489d833c00c0dcb1fbb0b10d6204ec100092ab535db",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "PER-VIDEO-MONITOR-GPU",
+          "sha256": "1ecf837370d71cf911df9b08bbf940e4cbf1788e21f27d8d1b29818f1d2be44b",
+          "targets": [
+            "5",
+            "6",
+            "8",
+            "11",
+            "13",
+            "15"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 20,
+      "file": "thermal-per-video.conf",
+      "plaintext_source_sha256": "82a3341345c1a91f6f065c08b802a1774858d72e7a74afb58e6ad2e1c5b5685f",
+      "plaintext_candidate_sha256": "8d2e108442492db46b251973cbe019bf955f8dd4257bae4e919c874c3bc274ac",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "dd9d5ff6721e329d43bbb328aafb242e40aca4f7b72a58505d20a33d288fb538",
+      "candidate_sha256": "3d7cf26763ebf56b132d81979f6e8ba29cf5476e6706a8bea1a2ce16f4c446d1",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "PHONE-MONITOR-GPU",
+          "sha256": "7cda503591aef08e87d64ffb7fe1016e5beab96114c7d41f22ed7b773e0c3c9b",
+          "targets": [
+            "5"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 20,
+      "file": "thermal-phone.conf",
+      "plaintext_source_sha256": "bf2343f716e214910dc04fbf41b537079c26d827fc8089e08ddcf4e0bd2108c3",
+      "plaintext_candidate_sha256": "91fe440607080f46d16d9748059000ece77e2379035c2a272becc73516c3d233",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "72633de4b6a3147bb7519161be723e2591c79e6921da442cd34cdb7421b2eded",
+      "candidate_sha256": "7aa9948a4ed20187d1e9fec898b03a1cccbb46a7f8b4927252920a01334cf9da",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "RECHARGE-MONITOR-GPU",
+          "sha256": "8e2b570887655015938aa3dc9ca119bca82b00783fa253ce112eebacd20102e8",
+          "targets": [
+            "3"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 23,
+      "file": "thermal-recharge.conf",
+      "plaintext_source_sha256": "9f36ac513a922759394a8800755d4acee79fba7522ef7263d300e9175bafb17a",
+      "plaintext_candidate_sha256": "84cdc87ea043d6d03bfbb9a7ad8729f5fe3cb12699ed97f03951791a26d195b2",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "afee1083f0c420a7bf57f5e7c503c84a95e6947df21b08a30d89deb8ec48b83d",
+      "candidate_sha256": "34e29e021d6604278ae5d4868b2b54d18d1113bee2f1084139a3fb713376e5d8",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "control_file_byte_identical": true,
+      "file": "thermal-region-map.conf",
+      "plaintext_source_sha256": "2c7ea898150f5116796117be136288f9a2e8817cc6b15550f69626a4dca939de",
+      "plaintext_candidate_sha256": "2c7ea898150f5116796117be136288f9a2e8817cc6b15550f69626a4dca939de",
+      "codec": "control-passthrough",
+      "source_sha256": "2c7ea898150f5116796117be136288f9a2e8817cc6b15550f69626a4dca939de",
+      "candidate_sha256": "2c7ea898150f5116796117be136288f9a2e8817cc6b15550f69626a4dca939de",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "SPEEDOMETER-MONITOR-GPU",
+          "sha256": "7536dccf835c941e6aa8dbfe5bd6a8e04300a8939c838a51d0f1dce46f6e301a",
+          "targets": [
+            "0"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 20,
+      "file": "thermal-speedometer.conf",
+      "plaintext_source_sha256": "0936d5bdeb085ce4906c3301fd99d7879bdacd21872a2185e2c9a52109fcdb60",
+      "plaintext_candidate_sha256": "aefcd7440a4b34c430f13ff6eb822abeea495db80d83e8d4a0ab085d65189d5c",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "a161424ceea7ccaaf81de4c8158fb83556ce866170549b1e6d0e8ab235a1d7f0",
+      "candidate_sha256": "27bfcf93644ec933f574d205dc32897bf1ad9810518efe650142eb77cdfb2442",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "TGAME-MONITOR-GPU",
+          "sha256": "c54b10dd5851aa09e334d7097bc65bb434099580f14af12dfbf8ca3d6c7ce353",
+          "targets": [
+            "5"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [
+        {
+          "section": "TGAME-MONITOR-BCL",
+          "devices": [
+            "gpu",
+            "cpu0",
+            "cpu6",
+            "hotplug_cpu7",
+            "hotplug_cpu3",
+            "hotplug_cpu4",
+            "hotplug_cpu2"
+          ]
+        },
+        {
+          "section": "TGAME-MONITOR-BCL-AWARE",
+          "devices": [
+            "gpu",
+            "cpu0",
+            "cpu6",
+            "hotplug_cpu7",
+            "hotplug_cpu3",
+            "hotplug_cpu4",
+            "hotplug_cpu2",
+            "boost_limit"
+          ]
+        }
+      ],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 16,
+      "file": "thermal-tgame.conf",
+      "plaintext_source_sha256": "5096c1e78efe7ce2978ca2529676d0df8b695fc088b73f41c9e7a8156d8e276d",
+      "plaintext_candidate_sha256": "14cf92d0f8c75fbd2f7a21062a937573136720287a2696e19872435f7590345a",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "91c8202c44d8e9fa1d252c18ff095dd6fd5ebaf71c868391c375aceacc315b3f",
+      "candidate_sha256": "5491a81d5a58ebc538efb118b4bd4af44212dc49a59eace79642cb0af9f1f601",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "VIDEO-MONITOR-GPU",
+          "sha256": "e1033fc476549947337d8a792706353e641c43f0ed428d0f0403cf6e662e86bb",
+          "targets": [
+            "5",
+            "6",
+            "8",
+            "11",
+            "13",
+            "15"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 20,
+      "file": "thermal-video.conf",
+      "plaintext_source_sha256": "02c30904bacaff015f308c3cecaedc60b8860771b633ee339a46cd148c7b5090",
+      "plaintext_candidate_sha256": "beb4322122822d441f97635e47264a6d186af457867d3158df4eb386daea214e",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "588f09340e963a198a9cd30260279d3c9cd227bee48eb52ec4779552011dddee",
+      "candidate_sha256": "430606d37cc49ad9643847365ae665c8148e533bca75061f9176d3efae164963",
+      "candidate_roundtrip_verified": true
+    },
+    {
+      "removed": [
+        {
+          "section": "VIDEOCHAT-MONITOR-GPU",
+          "sha256": "ab56c2b6d9efedc2b72fc86391017d3fcac74b5f1533135afda7e7f3fea2aa6f",
+          "targets": [
+            "4"
+          ]
+        }
+      ],
+      "retained_mixed_gpu_sections": [],
+      "non_gpu_sections_byte_identical": true,
+      "remaining_section_count": 21,
+      "file": "thermal-videochat.conf",
+      "plaintext_source_sha256": "e1e05af612389660846bc98a066af963db5cb30029b788b63f9d9b9fbc94a819",
+      "plaintext_candidate_sha256": "83b2df975ff048122d9cf66a820955b482d1cd56441fb35fc035f857765fd3fc",
+      "codec": "wrapped-aes-cbc",
+      "source_sha256": "f7fb6ea9308f62f7ffe1f49a7f696c91882549ee7d00172bd1dd3c48c9b45ddf",
+      "candidate_sha256": "353209efa88c9ca2e0445a078d0b59bb1e4476feb2bafb755d23b22396f79347",
+      "candidate_roundtrip_verified": true
+    }
+  ]
+}

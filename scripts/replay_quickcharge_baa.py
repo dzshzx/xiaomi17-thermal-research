@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""Offline bounded execution of the real MCA BAA updater and temperature gate.
+Uses synthetic memory and explicit allocation/log/copy/free substitutes. Never opens
+or writes smart_charge_cdev, sysfs, a live driver, or a partition. Fixture currents
+are algorithm inputs, not approved charging settings or device deployment values.
+"""
+import argparse, hashlib, json, pathlib, re, subprocess
+from replay_quickcharge_gate import Gate, PIN, section, operands, signed
+SMART_PIN='e3d1084fac9bb906b9463bf5769cde4b0aa23d8256232c48a2584eb734705f64'
+
+def load_code(path, function):
+    blob=pathlib.Path(path).read_bytes()
+    if hashlib.sha256(blob).hexdigest()!=PIN: raise ValueError('driver identity mismatch')
+    text=section(blob,'.text')
+    out=subprocess.check_output(['aarch64-linux-gnu-objdump','-dr','--disassemble='+function,str(path)],text=True)
+    code={}
+    for l in out.splitlines():
+        m=re.match(r'\s*([0-9a-f]+):\s+([0-9a-f]{8})\s+(\S+)\s*(.*)',l)
+        if m:
+            a=int(m[1],16)
+            if text[a:a+4]!=bytes.fromhex(m[2])[::-1]:raise ValueError('disassembly bytes mismatch')
+            code[a]=(m[3],m[4])
+    return code
+
+class Update(Gate):
+    def __init__(self,code,table,index,ffc,rows):
+        super().__init__(code,table,480,len(table)-2,0,True)
+        self.set('x0',self.D); self.set('x1',0x500000)
+        self.set('w2',1); self.set('w3',0); self.set('x29',self.S+0xd0)
+        self.next_alloc=0x600000;self.writes=[];self.frees=[]
+        self.payload=0x500000
+        for j,v in enumerate([0,int(ffc),index,0,0,len(rows)]):self.put(self.payload+j*4,v,4)
+        for i,row in enumerate(rows):
+            for j,v in enumerate(row):self.put(self.payload+24+i*12+j*4,v,4)
+        self.put(0x700000+1808,0,8)
+    def put(self,a,v,n):
+        super().put(a,v,n)
+        if hasattr(self,'writes'):self.writes.append((a,n,v))
+    def run(self):
+        pc=0xad1c;steps=0
+        while steps<4000:
+            if pc==0xb0dc: return {'return':0,'steps':steps,'writes':self.writes,'frees':self.frees}
+            if pc in (0xb118,0xb11c):raise ValueError('driver guard rejected synthetic payload')
+            self.path.append(pc);op,arg=self.code[pc];a=operands(arg.split('//')[0].strip());nxt=pc+4;steps+=1
+            if op=='bl':
+                name=re.search(r'<([^>]+)>',arg)[1]
+                if name in ('__mca_log_info','__mca_log_err','__mca_log_debug'):self.set('w0',0)
+                elif name=='memcpy':
+                    dst,src,n=(self.get(x) for x in ('x0','x1','x2'))
+                    if n>96:raise ValueError('copy budget')
+                    b=[self.load(src+i,1) for i in range(n)]
+                    for i,v in enumerate(b):self.put(dst+i,v,1)
+                    self.set('x0',dst)
+                elif name=='__kmalloc_noprof':
+                    n=self.get('x0')
+                    if not 1<=n<=96:raise ValueError('allocation fixture out of scope')
+                    addr=self.next_alloc;self.next_alloc+=256
+                    for i in range(n):self.put(addr+i,0,1)
+                    self.set('x0',addr)
+                elif name=='kfree':self.frees.append(self.get('x0'));self.set('x0',0)
+                else:raise ValueError('unsubstituted call '+name)
+            elif op=='mrs':self.set(a[0],0x700000)
+            elif op=='adrp':self.set(a[0],0)
+            elif op=='mov':self.set(a[0],self.get(a[1]))
+            elif op in ('add','sub','subs'):
+                v=self.get(a[2]);v=self.shift(v,a[3]) if len(a)>3 else v
+                left=self.get(a[1]);self.set(a[0],left+v if op=='add' else left-v)
+                if op=='subs':self.cmp=(left,v,64 if a[0].startswith('x') else 32)
+            elif op in ('ldr','ldrb','ldrsw','ldur'):
+                n=1 if op=='ldrb' else 4 if op=='ldrsw' or a[0].startswith('w') else 8
+                v=self.load(self.address(a[1]),n);self.set(a[0],signed(v,32) if op=='ldrsw' else v)
+            elif op in ('str','strb','stur'):
+                n=1 if op=='strb' else 4 if a[0].startswith('w') else 8
+                self.put(self.address(a[1]),self.get(a[0]),n)
+            elif op in ('ldp','stp'):
+                n=4 if a[0].startswith('w') else 8;addr=self.address(a[2])
+                for i,k in enumerate(a[:2]):
+                    if op=='ldp':self.set(k,self.load(addr+i*n,n))
+                    else:self.put(addr+i*n,self.get(k),n)
+            elif op=='cmp':self.cmp=(self.get(a[0]),self.get(a[1]),32 if a[0].startswith('w') else 64)
+            elif op in ('cset','csel'):
+                if op=='cset':self.set(a[0],int(self.condition(a[1])))
+                else:self.set(a[0],self.get(a[1]) if self.condition(a[3]) else self.get(a[2]))
+            elif op in ('lsr','asr','lsl'):self.set(a[0],self.shift(self.get(a[1]),op+' '+a[2]))
+            elif op=='umulh':self.set(a[0],((self.get(a[1])*self.get(a[2]))>>64))
+            elif op in ('umaddl','smaddl'):
+                u,v=self.get(a[1])&0xffffffff,self.get(a[2])&0xffffffff
+                if op=='smaddl':u,v=signed(u,32),signed(v,32)
+                self.set(a[0],u*v+self.get(a[3]))
+            elif op=='and':self.set(a[0],self.get(a[1])&self.get(a[2]))
+            elif op in ('cbz','cbnz'):
+                if (self.get(a[0])==0)==(op=='cbz'):nxt=int(a[1].split()[0],16)
+            elif op in ('tbz','tbnz'):
+                on=bool(self.get(a[0])&(1<<int(a[1][1:],0)))
+                if on==(op=='tbnz'):nxt=int(a[2].split()[0],16)
+            elif op=='b':nxt=int(arg.split()[0],16)
+            elif op.startswith('b.'):
+                if self.condition(op[2:]):nxt=int(arg.split()[0],16)
+            elif op=='nop':pass
+            else:raise ValueError(('unsupported updater opcode',hex(pc),op,arg))
+            pc=nxt
+        raise ValueError('updater instruction budget exhausted')
+    def shift(self,v,s):
+        if s=='sxtw':return signed(v,32)
+        return super().shift(v,s)
+    def condition(self,c):
+        u,v,n=self.cmp;a,b=signed(u,n),signed(v,n)
+        return {'eq':u==v,'ne':u!=v,'lt':a<b,'ge':a>=b,'le':a<=b,'gt':a>b,'cc':u<v,'cs':u>=v}[c]
+
+def gate_from(updater, gatecode, temp, previous, hys, running):
+    g=Gate(gatecode,updater.table,temp,previous,hys,running)
+    # All copied memory is synthetic; preserve updater's new voltage tables.
+    g.mem=dict(updater.mem)
+    g.put(g.D+2816,previous,4);g.put(g.D+2580,hys,4)
+    g.set('x20',previous);g.set('x23',g.T);g.set('w22',int(not running))
+    return g.run()
+
+def main():
+    p=argparse.ArgumentParser();p.add_argument('driver');p.add_argument('table');p.add_argument('output');args=p.parse_args()
+    tablevals=pathlib.Path(args.table).read_bytes().decode().rstrip('\0').split('\0')
+    table=[tablevals[i:i+9] for i in range(0,len(tablevals),9)]
+    ucode=load_code(args.driver,'strategy_quickchg_smartchg_update_baa_para');gcode=load_code(args.driver,'mca_quick_charge_can_tbat_do_charge')
+    hot=next(i for i,r in enumerate(table) if int(r[0])==48);cold=hot-1;cases=[]
+    def create(ffc,cur=1000):
+        u=Update(ucode,table,hot,ffc,[(4000,cur,100)]);u.table=table;u.run();return u
+    def check(name,condition,details):
+        if not condition:raise AssertionError((name,details))
+        cases.append({'name':name,'passed':True,'details':details})
+    normal=create(False)
+    check('normal voltage rows do not change permission current',normal.load(normal.T+hot*72+16,4)==0,{'max_current':normal.load(normal.T+hot*72+16,4)})
+    r=gate_from(normal,gcode,480,cold,0,True)
+    check('normal-only update still rejects 48C',r['return']==-1,{'gate_return':r['return']})
+    ffc=create(True)
+    check('FFC update can change shared max_current',ffc.load(ffc.T+hot*72+16,4)==1000,{'max_current':ffc.load(ffc.T+hot*72+16,4)})
+    r=gate_from(ffc,gcode,480,cold,0,True)
+    check('FFC alone leaves normal voltage path missing',r['return']==-1,{'gate_return':r['return'],'normal_count':ffc.load(ffc.T+hot*72+24,4)})
+    both=create(False)
+    # Retain this updater's payload and allocator, but copy the first synthetic update's table.
+    u=Update(ucode,table,hot,True,[(4000,1000,100)]);u.table=table
+    for i in range(72):u.mem[u.T+hot*72+i]=both.mem.get(both.T+hot*72+i,0)
+    u.next_alloc=0x610000;u.run()
+    for temp in [480,490,550,800]:
+        r=gate_from(u,gcode,temp,cold,0,True)
+        check('populating zero-current hot tail admits '+str(temp/10)+'C',r['return']==0,{'temp_deci_c':temp,'gate_return':r['return']})
+    for node,label in [(normal,'normal'),(ffc,'FFC'),(u,'combined')]:
+        original=b''.join(int(v).to_bytes(4,'little',signed=True) for row in table for v in row[:4])
+        actual=b''.join(bytes(node.mem.get(node.T+i*72+j,0) for j in range(16)) for i in range(len(table)))
+        check(label+' updater keeps all temperature bounds and hysteresis',actual==original,{'temperature_and_hysteresis_bytes_unchanged':actual==original})
+    u0=Update(ucode,table,hot,True,[(4000,0,100)]);u0.table=table
+    for i in range(72):u0.mem[u0.T+hot*72+i]=u.mem.get(u.T+hot*72+i,0)
+    u0.next_alloc=0x620000;u0.run();r=gate_from(u0,gcode,490,cold,0,True)
+    check('zero FCC restores deny but not original voltage memory',r['return']==-1 and u0.load(u0.T+hot*72+24,4)==1,{'gate_return':r['return'],'normal_count_after_restore':u0.load(u0.T+hot*72+24,4)})
+    output={'scope':'Actual updater/gate instruction windows; synthetic memory and explicit external-call substitutes. Fixture voltage/current values are not device settings; no ioctl or mmap performed.','driver_sha256':PIN,'table_sha256':hashlib.sha256(pathlib.Path(args.table).read_bytes()).hexdigest(),'finding':'BAA interface can mutate shared max_current/voltage rows, but has no own high-temperature boundary or exact rollback guarantee. Raising the open-ended hot tail permits beyond any desired new finite cutoff; unsuitable as a standalone target-B controller.','case_count':len(cases),'cases':cases,'updater_trace':[hex(a) for a in u.path],'updater_writes':u.writes}
+    pathlib.Path(args.output).write_text(json.dumps(output,ensure_ascii=False,indent=2)+'\n')
+    print('BAA_GATE_REPLAY:',len(cases),'PASS; normal-only denies; combined permits open-ended hot tail; finite custom cutoff absent.')
+if __name__=='__main__':main()
