@@ -23,11 +23,12 @@ def load_code(path, function):
     return code
 
 class Update(Gate):
-    def __init__(self,code,table,index,ffc,rows):
+    def __init__(self,code,table,index,ffc,rows,allocation_fail_at=None):
         super().__init__(code,table,480,len(table)-2,0,True)
         self.set('x0',self.D); self.set('x1',0x500000)
         self.set('w2',1); self.set('w3',0); self.set('x29',self.S+0xd0)
         self.next_alloc=0x600000;self.writes=[];self.frees=[]
+        self.allocations=0;self.allocation_fail_at=allocation_fail_at;self.table=table
         self.payload=0x500000
         for j,v in enumerate([0,int(ffc),index,0,0,len(rows)]):self.put(self.payload+j*4,v,4)
         for i,row in enumerate(rows):
@@ -54,9 +55,13 @@ class Update(Gate):
                 elif name=='__kmalloc_noprof':
                     n=self.get('x0')
                     if not 1<=n<=96:raise ValueError('allocation fixture out of scope')
-                    addr=self.next_alloc;self.next_alloc+=256
-                    for i in range(n):self.put(addr+i,0,1)
-                    self.set('x0',addr)
+                    self.allocations+=1
+                    if self.allocations==self.allocation_fail_at:
+                        self.set('x0',0)
+                    else:
+                        addr=self.next_alloc;self.next_alloc+=256
+                        for i in range(n):self.put(addr+i,0,1)
+                        self.set('x0',addr)
                 elif name=='kfree':self.frees.append(self.get('x0'));self.set('x0',0)
                 else:raise ValueError('unsubstituted call '+name)
             elif op=='mrs':self.set(a[0],0x700000)

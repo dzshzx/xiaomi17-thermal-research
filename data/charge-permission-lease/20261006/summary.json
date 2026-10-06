@@ -1,0 +1,38 @@
+{
+  "date": "2026-10-06",
+  "timezone": "Asia/Shanghai UTC+08:00",
+  "baseline_commit": "524e250c838b50637236380a8d46801d5ab69538",
+  "scope": "Offline specification model plus pinned real MCA instruction replay; read-only kernel compatibility inspection.",
+  "unit_tests": 46,
+  "seeded_combinations": 2000,
+  "mutation_tests_detected": 5,
+  "instruction_cases_per_table": 27,
+  "stock_differential_comparisons_per_table": 700,
+  "baa_only_contract_violations": 2,
+  "baa_expected_red_exit_code": 1,
+  "new_driver_findings": [
+    "Allocation failure can return 0 without a complete normal/FFC update.",
+    "Replacing a nonempty voltage buffer calls kfree on the original pointer; raw pointer rollback is invalid.",
+    "close processes the submitted update and frees staging storage; it is not an established lifetime-bound permission lease."
+  ],
+  "kernel_adapter_implemented": false,
+  "live_stop_or_restore_validated": false,
+  "new_temperature_boundary_approved": false,
+  "module_implementation_changed": false,
+  "raw_android_root": "/data/local/tmp/thermal_work/charge-permission-lease-20261006-163751",
+  "final_runtime_check": {
+    "device_state_ts": "2026-10-06 16:51:35 +08:00",
+    "mode": "ARMED",
+    "usb_online": 0,
+    "monitor_tasks_running": [
+      "dm_ea21cd15",
+      "dm_3ccb895c",
+      "dm_8af5b51d",
+      "dm_255efc47"
+    ],
+    "monitor_files_updated_through_local_minute": "2026-10-06 16:51",
+    "tracing_on": 0,
+    "installed_run_sha256": "8b09a34cb52f56024fc5da610d9bac7306080fc9554815d94dd43391bb5a519c",
+    "config_sha256": "4d435b215ee3ef6122f832a045f53ad26c2bcab45bc74edc392a7b79b1fefc01"
+  }
+}

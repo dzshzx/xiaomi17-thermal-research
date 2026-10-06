@@ -120,4 +120,4 @@ python3 scripts/perf_ui_cap_candidate.py perfboostselection.xml副本 新候选�
 
 命令输入均为副本或只读源，输出目录必须新建并与输入分离。本机原厂ELF已按SHA-256固定，OTA后不能靠修改PIN绕过身份审查。BAA回放还依赖已安装的AArch64 objdump；编解码依赖已安装的OpenSSL。
 
-原四项监控保持运行。模块实现、配置、DT、充电分区、Perf/GPU控制节点和全局trace均未改。该工程原型尚未commit/push，也未发布；下一步是有限许可/故障恢复设计和隔离集成，随后再申请有边界的实机验收。
+原四项监控保持运行。模块实现、配置、DT、充电分区、Perf/GPU控制节点和全局trace均未改。该工程原型已提交并推送为524e250，未部署或发布；后续新增的[充电有限许可隔离工程](charge-permission-lease.md)已完成规范模型、故障注入及真实指令组合验证，内核适配与真实停机/恢复仍未实现。后续有限许可隔离工程也按用户授权提交归档，提交身份以Git记录为准。

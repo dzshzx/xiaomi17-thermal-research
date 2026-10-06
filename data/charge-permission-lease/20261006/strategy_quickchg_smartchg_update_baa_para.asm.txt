@@ -1,0 +1,315 @@
+
+/workspace/mounts/data/local/tmp/thermal_work/strategy-engineering-20261006/drivers/mca_strategy_quickchg.ko:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+000000000000acec <strategy_quickchg_smartchg_update_baa_para>:
+    acec:	d503233f 	paciasp
+    acf0:	d104c3ff 	sub	sp, sp, #0x130
+    acf4:	a90d7bfd 	stp	x29, x30, [sp, #208]
+    acf8:	a90e6ffc 	stp	x28, x27, [sp, #224]
+    acfc:	a90f67fa 	stp	x26, x25, [sp, #240]
+    ad00:	a9105ff8 	stp	x24, x23, [sp, #256]
+    ad04:	a91157f6 	stp	x22, x21, [sp, #272]
+    ad08:	a9124ff4 	stp	x20, x19, [sp, #288]
+    ad0c:	910343fd 	add	x29, sp, #0xd0
+    ad10:	d5384108 	mrs	x8, sp_el0
+    ad14:	f9438908 	ldr	x8, [x8, #1808]
+    ad18:	f81f03a8 	stur	x8, [x29, #-16]
+    ad1c:	b4001d00 	cbz	x0, b0bc <strategy_quickchg_smartchg_update_baa_para+0x3d0>
+    ad20:	aa0103f5 	mov	x21, x1
+    ad24:	b4001cc1 	cbz	x1, b0bc <strategy_quickchg_smartchg_update_baa_para+0x3d0>
+    ad28:	0b020078 	add	w24, w3, w2
+    ad2c:	7100071f 	cmp	w24, #0x1
+    ad30:	54001d6b 	b.lt	b0dc <strategy_quickchg_smartchg_update_baa_para+0x3f0>  // b.tstop
+    ad34:	aa0003f7 	mov	x23, x0
+    ad38:	aa1f03e8 	mov	x8, xzr
+    ad3c:	2a1f03fb 	mov	w27, wzr
+    ad40:	d2c0031a 	mov	x26, #0x1800000000          	// #103079215104
+    ad44:	90000016 	adrp	x22, 0 <mca_quick_charge_probe-0x4>
+			ad44: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x16ed
+    ad48:	910002d6 	add	x22, x22, #0x0
+			ad48: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x16ed
+    ad4c:	910183f9 	add	x25, sp, #0x60
+    ad50:	d5384109 	mrs	x9, sp_el0
+    ad54:	f90017e9 	str	x9, [sp, #40]
+    ad58:	a903d7e0 	stp	x0, x21, [sp, #56]
+    ad5c:	b90037f8 	str	w24, [sp, #52]
+    ad60:	14000010 	b	ada0 <strategy_quickchg_smartchg_update_baa_para+0xb4>
+    ad64:	6b0800bf 	cmp	w5, w8
+    ad68:	90000000 	adrp	x0, 0 <mca_quick_charge_probe-0x4>
+			ad68: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x11a4
+    ad6c:	91000000 	add	x0, x0, #0x0
+			ad6c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x11a4
+    ad70:	1a9fb7e3 	cset	w3, ge	// ge = tcont
+    ad74:	90000001 	adrp	x1, 0 <mca_quick_charge_probe-0x4>
+			ad74: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1f29
+    ad78:	91000021 	add	x1, x1, #0x0
+			ad78: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1f29
+    ad7c:	528284a2 	mov	w2, #0x1425                	// #5157
+    ad80:	2a0503e4 	mov	w4, w5
+    ad84:	94000000 	bl	0 <__mca_log_err>
+			ad84: R_AARCH64_CALL26	__mca_log_err
+    ad88:	f9402fe9 	ldr	x9, [sp, #88]
+    ad8c:	52800188 	mov	w8, #0xc                   	// #12
+    ad90:	1100077b 	add	w27, w27, #0x1
+    ad94:	6b18037f 	cmp	w27, w24
+    ad98:	9ba85128 	umaddl	x8, w9, w8, x20
+    ad9c:	54001a00 	b.eq	b0dc <strategy_quickchg_smartchg_update_baa_para+0x3f0>  // b.none
+    ada0:	8b28c2b3 	add	x19, x21, w8, sxtw
+    ada4:	a90b7fff 	stp	xzr, xzr, [sp, #176]
+    ada8:	a90a7fff 	stp	xzr, xzr, [sp, #160]
+    adac:	b9801669 	ldrsw	x9, [x19, #20]
+    adb0:	a9097fff 	stp	xzr, xzr, [sp, #144]
+    adb4:	a9087fff 	stp	xzr, xzr, [sp, #128]
+    adb8:	8b090529 	add	x9, x9, x9, lsl #1
+    adbc:	a9077fff 	stp	xzr, xzr, [sp, #112]
+    adc0:	a9067fff 	stp	xzr, xzr, [sp, #96]
+    adc4:	d37ef522 	lsl	x2, x9, #2
+    adc8:	f101845f 	cmp	x2, #0x61
+    adcc:	54001a82 	b.cs	b11c <strategy_quickchg_smartchg_update_baa_para+0x430>  // b.hs, b.nlast
+    add0:	d3607d08 	lsl	x8, x8, #32
+    add4:	910183e0 	add	x0, sp, #0x60
+    add8:	8b1a0108 	add	x8, x8, x26
+    addc:	9360fd14 	asr	x20, x8, #32
+    ade0:	8b1402a1 	add	x1, x21, x20
+    ade4:	94000000 	bl	0 <memcpy>
+			ade4: R_AARCH64_CALL26	memcpy
+    ade8:	f9000e79 	str	x25, [x19, #24]
+    adec:	b9400a65 	ldr	w5, [x19, #8]
+    adf0:	b9401667 	ldr	w7, [x19, #20]
+    adf4:	b9491ae8 	ldr	w8, [x23, #2328]
+    adf8:	f9002fe7 	str	x7, [sp, #88]
+    adfc:	37fffb45 	tbnz	w5, #31, ad64 <strategy_quickchg_smartchg_update_baa_para+0x78>
+    ae00:	6b0800bf 	cmp	w5, w8
+    ae04:	54fffb0a 	b.ge	ad64 <strategy_quickchg_smartchg_update_baa_para+0x78>  // b.tcont
+    ae08:	29401263 	ldp	w3, w4, [x19]
+    ae0c:	52800909 	mov	w9, #0x48                  	// #72
+    ae10:	f94492e8 	ldr	x8, [x23, #2336]
+    ae14:	90000000 	adrp	x0, 0 <mca_quick_charge_probe-0x4>
+			ae14: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x3934
+    ae18:	91000000 	add	x0, x0, #0x0
+			ae18: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x3934
+    ae1c:	9ba920aa 	umaddl	x10, w5, w9, x8
+    ae20:	52800608 	mov	w8, #0x30                  	// #48
+    ae24:	7100009f 	cmp	w4, #0x0
+    ae28:	52800309 	mov	w9, #0x18                  	// #24
+    ae2c:	aa1603e1 	mov	x1, x22
+    ae30:	9a880128 	csel	x8, x9, x8, eq	// eq = none
+    ae34:	52827d62 	mov	w2, #0x13eb                	// #5099
+    ae38:	8b08015c 	add	x28, x10, x8
+    ae3c:	f90027ea 	str	x10, [sp, #72]
+    ae40:	29402548 	ldp	w8, w9, [x10]
+    ae44:	2941ae6a 	ldp	w10, w11, [x19, #12]
+    ae48:	b9400386 	ldr	w6, [x28]
+    ae4c:	b9000be9 	str	w9, [sp, #8]
+    ae50:	b9001beb 	str	w11, [sp, #24]
+    ae54:	b90013ea 	str	w10, [sp, #16]
+    ae58:	b90003e8 	str	w8, [sp]
+    ae5c:	94000000 	bl	0 <__mca_log_info>
+			ae5c: R_AARCH64_CALL26	__mca_log_info
+    ae60:	d503201f 	nop
+    ae64:	b9801668 	ldrsw	x8, [x19, #20]
+    ae68:	52800189 	mov	w9, #0xc                   	// #12
+    ae6c:	9bc97d09 	umulh	x9, x8, x9
+    ae70:	eb0903ff 	cmp	xzr, x9
+    ae74:	54001101 	b.ne	b094 <strategy_quickchg_smartchg_update_baa_para+0x3a8>  // b.any
+    ae78:	8b080508 	add	x8, x8, x8, lsl #1
+    ae7c:	5281b801 	mov	w1, #0xdc0                 	// #3520
+    ae80:	d37ef519 	lsl	x25, x8, #2
+    ae84:	aa1903e0 	mov	x0, x25
+    ae88:	94000000 	bl	0 <__kmalloc_noprof>
+			ae88: R_AARCH64_CALL26	__kmalloc_noprof
+    ae8c:	b4001040 	cbz	x0, b094 <strategy_quickchg_smartchg_update_baa_para+0x3a8>
+    ae90:	b9400388 	ldr	w8, [x28]
+    ae94:	90000017 	adrp	x23, 0 <mca_quick_charge_probe-0x4>
+			ae94: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x508b
+    ae98:	910002f7 	add	x23, x23, #0x0
+			ae98: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x508b
+    ae9c:	f9002be0 	str	x0, [sp, #80]
+    aea0:	7100051f 	cmp	w8, #0x1
+    aea4:	5400022b 	b.lt	aee8 <strategy_quickchg_smartchg_update_baa_para+0x1fc>  // b.tstop
+    aea8:	aa1f03f5 	mov	x21, xzr
+    aeac:	aa1f03fa 	mov	x26, xzr
+    aeb0:	f9400b88 	ldr	x8, [x28, #16]
+    aeb4:	aa1703e0 	mov	x0, x23
+    aeb8:	aa1603e1 	mov	x1, x22
+    aebc:	52827ec2 	mov	w2, #0x13f6                	// #5110
+    aec0:	2a1a03e3 	mov	w3, w26
+    aec4:	8b150108 	add	x8, x8, x21
+    aec8:	29401504 	ldp	w4, w5, [x8]
+    aecc:	b9400906 	ldr	w6, [x8, #8]
+    aed0:	94000000 	bl	0 <__mca_log_debug>
+			aed0: R_AARCH64_CALL26	__mca_log_debug
+    aed4:	b9800388 	ldrsw	x8, [x28]
+    aed8:	9100075a 	add	x26, x26, #0x1
+    aedc:	910032b5 	add	x21, x21, #0xc
+    aee0:	eb08035f 	cmp	x26, x8
+    aee4:	54fffe6b 	b.lt	aeb0 <strategy_quickchg_smartchg_update_baa_para+0x1c4>  // b.tstop
+    aee8:	b9401668 	ldr	w8, [x19, #20]
+    aeec:	7100051f 	cmp	w8, #0x1
+    aef0:	540007cb 	b.lt	afe8 <strategy_quickchg_smartchg_update_baa_para+0x2fc>  // b.tstop
+    aef4:	f9402be8 	ldr	x8, [sp, #80]
+    aef8:	aa1f03f5 	mov	x21, xzr
+    aefc:	aa1f03fa 	mov	x26, xzr
+    af00:	aa1903f7 	mov	x23, x25
+    af04:	91001118 	add	x24, x8, #0x4
+    af08:	eb15033f 	cmp	x25, x21
+    af0c:	54001063 	b.cc	b118 <strategy_quickchg_smartchg_update_baa_para+0x42c>  // b.lo, b.ul, b.last
+    af10:	f10012ff 	cmp	x23, #0x4
+    af14:	54001023 	b.cc	b118 <strategy_quickchg_smartchg_update_baa_para+0x42c>  // b.lo, b.ul, b.last
+    af18:	b7f81015 	tbnz	x21, #63, b118 <strategy_quickchg_smartchg_update_baa_para+0x42c>
+    af1c:	eb15033f 	cmp	x25, x21
+    af20:	54000fc3 	b.cc	b118 <strategy_quickchg_smartchg_update_baa_para+0x42c>  // b.lo, b.ul, b.last
+    af24:	f10012e9 	subs	x9, x23, #0x4
+    af28:	54000f83 	b.cc	b118 <strategy_quickchg_smartchg_update_baa_para+0x42c>  // b.lo, b.ul, b.last
+    af2c:	f9400e68 	ldr	x8, [x19, #24]
+    af30:	910012aa 	add	x10, x21, #0x4
+    af34:	8b15030b 	add	x11, x24, x21
+    af38:	eb0a033f 	cmp	x25, x10
+    af3c:	b8756904 	ldr	w4, [x8, x21]
+    af40:	b81fc164 	stur	w4, [x11, #-4]
+    af44:	54000ea3 	b.cc	b118 <strategy_quickchg_smartchg_update_baa_para+0x42c>  // b.lo, b.ul, b.last
+    af48:	f100113f 	cmp	x9, #0x4
+    af4c:	54000e63 	b.cc	b118 <strategy_quickchg_smartchg_update_baa_para+0x42c>  // b.lo, b.ul, b.last
+    af50:	910012aa 	add	x10, x21, #0x4
+    af54:	b7f80e2a 	tbnz	x10, #63, b118 <strategy_quickchg_smartchg_update_baa_para+0x42c>
+    af58:	eb0a033f 	cmp	x25, x10
+    af5c:	54000de3 	b.cc	b118 <strategy_quickchg_smartchg_update_baa_para+0x42c>  // b.lo, b.ul, b.last
+    af60:	f100113f 	cmp	x9, #0x4
+    af64:	54000da3 	b.cc	b118 <strategy_quickchg_smartchg_update_baa_para+0x42c>  // b.lo, b.ul, b.last
+    af68:	8b150108 	add	x8, x8, x21
+    af6c:	910022a9 	add	x9, x21, #0x8
+    af70:	b9400505 	ldr	w5, [x8, #4]
+    af74:	eb09033f 	cmp	x25, x9
+    af78:	b8356b05 	str	w5, [x24, x21]
+    af7c:	54000ce3 	b.cc	b118 <strategy_quickchg_smartchg_update_baa_para+0x42c>  // b.lo, b.ul, b.last
+    af80:	d10022e8 	sub	x8, x23, #0x8
+    af84:	f100111f 	cmp	x8, #0x4
+    af88:	54000c83 	b.cc	b118 <strategy_quickchg_smartchg_update_baa_para+0x42c>  // b.lo, b.ul, b.last
+    af8c:	910022a9 	add	x9, x21, #0x8
+    af90:	b7f80c49 	tbnz	x9, #63, b118 <strategy_quickchg_smartchg_update_baa_para+0x42c>
+    af94:	eb09033f 	cmp	x25, x9
+    af98:	54000c03 	b.cc	b118 <strategy_quickchg_smartchg_update_baa_para+0x42c>  // b.lo, b.ul, b.last
+    af9c:	f100111f 	cmp	x8, #0x4
+    afa0:	54000bc3 	b.cc	b118 <strategy_quickchg_smartchg_update_baa_para+0x42c>  // b.lo, b.ul, b.last
+    afa4:	f9400e68 	ldr	x8, [x19, #24]
+    afa8:	90000000 	adrp	x0, 0 <mca_quick_charge_probe-0x4>
+			afa8: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1c1c
+    afac:	91000000 	add	x0, x0, #0x0
+			afac: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1c1c
+    afb0:	aa1603e1 	mov	x1, x22
+    afb4:	52827fc2 	mov	w2, #0x13fe                	// #5118
+    afb8:	2a1a03e3 	mov	w3, w26
+    afbc:	8b150108 	add	x8, x8, x21
+    afc0:	b9400906 	ldr	w6, [x8, #8]
+    afc4:	8b150308 	add	x8, x24, x21
+    afc8:	b9000506 	str	w6, [x8, #4]
+    afcc:	94000000 	bl	0 <__mca_log_info>
+			afcc: R_AARCH64_CALL26	__mca_log_info
+    afd0:	b9801668 	ldrsw	x8, [x19, #20]
+    afd4:	9100075a 	add	x26, x26, #0x1
+    afd8:	d10032f7 	sub	x23, x23, #0xc
+    afdc:	910032b5 	add	x21, x21, #0xc
+    afe0:	eb08035f 	cmp	x26, x8
+    afe4:	54fff92b 	b.lt	af08 <strategy_quickchg_smartchg_update_baa_para+0x21c>  // b.tstop
+    afe8:	f9402be9 	ldr	x9, [sp, #80]
+    afec:	f9400b80 	ldr	x0, [x28, #16]
+    aff0:	d2c0031a 	mov	x26, #0x1800000000          	// #103079215104
+    aff4:	a943d7f7 	ldp	x23, x21, [sp, #56]
+    aff8:	b94037f8 	ldr	w24, [sp, #52]
+    affc:	f9000b89 	str	x9, [x28, #16]
+    b000:	b9401668 	ldr	w8, [x19, #20]
+    b004:	b9000388 	str	w8, [x28]
+    b008:	b9400668 	ldr	w8, [x19, #4]
+    b00c:	34000188 	cbz	w8, b03c <strategy_quickchg_smartchg_update_baa_para+0x350>
+    b010:	f100133f 	cmp	x25, #0x4
+    b014:	54000823 	b.cc	b118 <strategy_quickchg_smartchg_update_baa_para+0x42c>  // b.lo, b.ul, b.last
+    b018:	927ef728 	and	x8, x25, #0xfffffffffffffffc
+    b01c:	f100111f 	cmp	x8, #0x4
+    b020:	540007c0 	b.eq	b118 <strategy_quickchg_smartchg_update_baa_para+0x42c>  // b.none
+    b024:	927ef728 	and	x8, x25, #0xfffffffffffffffc
+    b028:	f100111f 	cmp	x8, #0x4
+    b02c:	54000760 	b.eq	b118 <strategy_quickchg_smartchg_update_baa_para+0x42c>  // b.none
+    b030:	b9400528 	ldr	w8, [x9, #4]
+    b034:	f94027e9 	ldr	x9, [sp, #72]
+    b038:	b9001128 	str	w8, [x9, #16]
+    b03c:	94000000 	bl	0 <kfree>
+			b03c: R_AARCH64_CALL26	kfree
+    b040:	1400001a 	b	b0a8 <strategy_quickchg_smartchg_update_baa_para+0x3bc>
+    b044:	f94017e9 	ldr	x9, [sp, #40]
+    b048:	90000008 	adrp	x8, 0 <mca_quick_charge_probe-0x4>
+			b048: R_AARCH64_ADR_PREL_PG_HI21	.codetag.alloc_tags+0x78
+    b04c:	91000108 	add	x8, x8, #0x0
+			b04c: R_AARCH64_ADD_ABS_LO12_NC	.codetag.alloc_tags+0x78
+    b050:	f9402935 	ldr	x21, [x9, #80]
+    b054:	f9002928 	str	x8, [x9, #80]
+    b058:	52800189 	mov	w9, #0xc                   	// #12
+    b05c:	b9801668 	ldrsw	x8, [x19, #20]
+    b060:	9bc97d09 	umulh	x9, x8, x9
+    b064:	eb0903ff 	cmp	xzr, x9
+    b068:	54000241 	b.ne	b0b0 <strategy_quickchg_smartchg_update_baa_para+0x3c4>  // b.any
+    b06c:	8b080508 	add	x8, x8, x8, lsl #1
+    b070:	5281b801 	mov	w1, #0xdc0                 	// #3520
+    b074:	d37ef519 	lsl	x25, x8, #2
+    b078:	aa1903e0 	mov	x0, x25
+    b07c:	94000000 	bl	0 <__kmalloc_noprof>
+			b07c: R_AARCH64_CALL26	__kmalloc_noprof
+    b080:	f94017e8 	ldr	x8, [sp, #40]
+    b084:	d2c0031a 	mov	x26, #0x1800000000          	// #103079215104
+    b088:	f9002915 	str	x21, [x8, #80]
+    b08c:	a943d7f7 	ldp	x23, x21, [sp, #56]
+    b090:	b5fff000 	cbnz	x0, ae90 <strategy_quickchg_smartchg_update_baa_para+0x1a4>
+    b094:	90000000 	adrp	x0, 0 <mca_quick_charge_probe-0x4>
+			b094: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x279b
+    b098:	91000000 	add	x0, x0, #0x0
+			b098: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x279b
+    b09c:	aa1603e1 	mov	x1, x22
+    b0a0:	52827de2 	mov	w2, #0x13ef                	// #5103
+    b0a4:	94000000 	bl	0 <__mca_log_err>
+			b0a4: R_AARCH64_CALL26	__mca_log_err
+    b0a8:	910183f9 	add	x25, sp, #0x60
+    b0ac:	17ffff37 	b	ad88 <strategy_quickchg_smartchg_update_baa_para+0x9c>
+    b0b0:	aa1f03f9 	mov	x25, xzr
+    b0b4:	aa1f03e0 	mov	x0, xzr
+    b0b8:	17fffff2 	b	b080 <strategy_quickchg_smartchg_update_baa_para+0x394>
+    b0bc:	90000000 	adrp	x0, 0 <mca_quick_charge_probe-0x4>
+			b0bc: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x2f7a
+    b0c0:	91000000 	add	x0, x0, #0x0
+			b0c0: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x2f7a
+    b0c4:	90000001 	adrp	x1, 0 <mca_quick_charge_probe-0x4>
+			b0c4: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1f29
+    b0c8:	91000021 	add	x1, x1, #0x0
+			b0c8: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1f29
+    b0cc:	528282c2 	mov	w2, #0x1416                	// #5142
+    b0d0:	94000000 	bl	0 <__mca_log_err>
+			b0d0: R_AARCH64_CALL26	__mca_log_err
+    b0d4:	12800000 	mov	w0, #0xffffffff            	// #-1
+    b0d8:	14000002 	b	b0e0 <strategy_quickchg_smartchg_update_baa_para+0x3f4>
+    b0dc:	2a1f03e0 	mov	w0, wzr
+    b0e0:	d5384108 	mrs	x8, sp_el0
+    b0e4:	f9438908 	ldr	x8, [x8, #1808]
+    b0e8:	f85f03a9 	ldur	x9, [x29, #-16]
+    b0ec:	eb09011f 	cmp	x8, x9
+    b0f0:	540001c1 	b.ne	b128 <strategy_quickchg_smartchg_update_baa_para+0x43c>  // b.any
+    b0f4:	a9524ff4 	ldp	x20, x19, [sp, #288]
+    b0f8:	a95157f6 	ldp	x22, x21, [sp, #272]
+    b0fc:	a9505ff8 	ldp	x24, x23, [sp, #256]
+    b100:	a94f67fa 	ldp	x26, x25, [sp, #240]
+    b104:	a94e6ffc 	ldp	x28, x27, [sp, #224]
+    b108:	a94d7bfd 	ldp	x29, x30, [sp, #208]
+    b10c:	9104c3ff 	add	sp, sp, #0x130
+    b110:	d50323bf 	autiasp
+    b114:	d65f03c0 	ret
+    b118:	d4200020 	brk	#0x1
+    b11c:	52800220 	mov	w0, #0x11                  	// #17
+    b120:	52800c01 	mov	w1, #0x60                  	// #96
+    b124:	94000000 	bl	0 <__fortify_panic>
+			b124: R_AARCH64_CALL26	__fortify_panic
+    b128:	94000000 	bl	0 <__stack_chk_fail>
+			b128: R_AARCH64_CALL26	__stack_chk_fail
+
+Disassembly of section .init.text:
+
+Disassembly of section .exit.text:

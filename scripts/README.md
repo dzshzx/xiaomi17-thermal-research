@@ -105,3 +105,15 @@
 `replay_quickcharge_baa.py`：检查本机quickchg KO身份，执行真实BAA更新器核心后接温度门控；合成内存，显式分配/复制/释放/日志替身，不打开/dev接口。各表12项，结果不构成高温实机验收。
 
 `test_strategy_engineering.py`：43项离线正反例，涵盖codec已知明文oracle/异常、GPU段作用域和Perf标量/变长/候选资源。用法 `PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_strategy_engineering.py`；不操作设备控制节点。
+
+## 充电有限许可（离线规范与真实指令组合）
+
+`charge_permission_lease.py`：未来内核许可的纯Python规范模型；显式时钟/timer事件、传感器/限流确认、代际和停机ACK。不创建真实timer，不访问设备，不提供部署默认值。
+
+`test_charge_permission_lease.py`：46项确定性故障/边界测试，含2000固定种子组合；不代替真实锁竞争或CP退出测试。
+
+`replay_charge_permission_lease.py`：固定KO/表身份，真实BAA/门控指令与假设影子调度组合，两表各27项及700项原厂比较；分配失败和旧缓冲kfree证据。`--require-baa-contract`预期退出1，表示现有BAA独立路径违反合同。输出必须新目录，不打开真实接口。
+
+`test_charge_lease_mutations.py`：临时副本植入五种故障，确保上述测试能失败；输出到新的JSON文件，不修改仓库实现。
+
+`replay_quickcharge_baa.py`新增可选分配失败注入；默认回放行为保持。全部副作用为新隔离文件/报告，详情见docs/charge-permission-lease.md。

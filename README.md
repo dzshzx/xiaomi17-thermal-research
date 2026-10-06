@@ -40,6 +40,7 @@ Xiaomi 17 的充电、CPU/GPU 温控机制研究，以及可配置、可回退�
 - [LMH机制](docs/lmh-mechanism.md)：PDP/SCMI、PLM上报与直接目标、DVFS窗口。固定镜像离线回放为140项PLM及21项窗口用例；运行时赢家、实际硬件时钟及LLM控制律继续研究。
 - [社区研究对照](docs/community-research.md)：自定义快充温度许可目标、10个原始项目的可复用方法与本机移植边界。
 - [策略工程原型](docs/strategy-engineering.md)：BAA许可回放、本机配置编解码、GPU与UI性能配置离线候选及回归。
+- [充电有限许可](docs/charge-permission-lease.md)：可失败复现、期限/故障规范模型、真实指令组合与内核接入缺口；尚无内核适配器。
 - [文档索引](docs/README.md)：现役说明与历史实验的完整导航。
 
 模块工程与LMH探索分别记录。后续研发优先级仍需用户决定；深层研究的未解项不自动成为模块交付前置条件。
