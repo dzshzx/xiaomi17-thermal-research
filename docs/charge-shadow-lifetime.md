@@ -83,7 +83,7 @@ probe将工作函数指针写入每个work结构+24，重定位精确对应函�
 
 ## 6. 下一接入门槛与复现
 
-下一步形成接入覆盖矩阵，分别验证准入/启动、monitor/QC/parallel调节、status读者、BAA写者和模块/驱动移除的协调接口。完成覆盖与恢复验收后，再形成部署候选；新的温度边界及真机试验单独确认。
+接入覆盖矩阵已在[charge-integration-matrix.md](charge-integration-matrix.md)落实：别名槽访问穷举得到20个访问点（含`select_stage`/`regulation`对`D+3080/3088`的读者和`start 998c`），BAA仅经ops槽72由`smart_charge_file_close`派发，原厂remove不排空worker。完成逐行适配与恢复验收后，再形成部署候选；新的温度边界及真机试验单独确认。
 
 ```sh
 ls /workspace/mounts/

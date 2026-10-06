@@ -1,0 +1,1005 @@
+{
+  "scope": "Exhaustive #3064/#3080/#3088 instruction enumeration over pinned quickchg .text, verified byte-for-byte; work-item relocations; BAA reachability via .data relocation slot and smart_charge indirect blr. Linear base-register interpretation uses explicit prologue anchors; no CFG proof, no runtime observation, no adapter implemented.",
+  "quickchg_sha256": "5a6ecc2235540296c1adf1f2356e075f4797ca2f960d1ca1714a703e12911a18",
+  "smart_sha256": "e3d1084fac9bb906b9463bf5769cde4b0aa23d8256232c48a2584eb734705f64",
+  "instruction_counts": {
+    "quickchg": 11361,
+    "smart": 3779
+  },
+  "alias_slots": {
+    "3064": "gate_selected_subtable",
+    "3080": "parallel_slot_battery0",
+    "3088": "parallel_slot_battery1"
+  },
+  "base_anchors": {
+    "mca_quick_charge_get_status": {
+      "driver_register": "x2",
+      "prologue_anchor": null
+    },
+    "mca_quick_charge_vfc_work": {
+      "driver_register": "x0",
+      "prologue_anchor": null
+    },
+    "mca_quick_charge_select_stage": {
+      "driver_register": "x19",
+      "prologue_anchor": {
+        "function": "mca_quick_charge_select_stage",
+        "address": "0x60a8",
+        "op": "mov",
+        "arg": "x19, x0",
+        "machine_word": "aa0003f3"
+      }
+    },
+    "mca_qc_quick_charge_regulation": {
+      "driver_register": "x21",
+      "prologue_anchor": {
+        "function": "mca_qc_quick_charge_regulation",
+        "address": "0x652c",
+        "op": "mov",
+        "arg": "x21, x0",
+        "machine_word": "aa0003f5"
+      }
+    },
+    "mca_quick_charge_regulation": {
+      "driver_register": "x19",
+      "prologue_anchor": {
+        "function": "mca_quick_charge_regulation",
+        "address": "0x6948",
+        "op": "mov",
+        "arg": "x19, x0",
+        "machine_word": "aa0003f3"
+      }
+    },
+    "mca_quick_charge_can_tbat_do_charge": {
+      "driver_register": "x19",
+      "prologue_anchor": null
+    },
+    "mca_quick_get_parallel_volt_para": {
+      "driver_register": "x9",
+      "prologue_anchor": null
+    },
+    "mca_quick_charge_start_charging": {
+      "driver_register": "x19",
+      "prologue_anchor": {
+        "function": "mca_quick_charge_start_charging",
+        "address": "0x97cc",
+        "op": "mov",
+        "arg": "x19, x0",
+        "machine_word": "aa0003f3"
+      }
+    }
+  },
+  "access_points": [
+    {
+      "function": "mca_quick_charge_vfc_work",
+      "address": "0x27a0",
+      "op": "ldr",
+      "arg": "w8, [x0, #3064]",
+      "machine_word": "b94bf808",
+      "slot": 3064,
+      "slot_name": "gate_selected_subtable",
+      "base_register": "x0",
+      "base_is_driver_pointer": false,
+      "role": "not_alias_D+3064",
+      "note": "x0 is the work pointer D+248, so this reads D+3312, not the alias slot; recorded to show the slot-offset collision was examined"
+    },
+    {
+      "function": "mca_quick_charge_get_status",
+      "address": "0x3a4c",
+      "op": "ldr",
+      "arg": "x8, [x2, #3064]",
+      "machine_word": "f945fc48",
+      "slot": 3064,
+      "slot_name": "gate_selected_subtable",
+      "base_register": "x2",
+      "base_is_driver_pointer": true,
+      "role": "reader",
+      "note": "status reader of D+3064 (then count at +0 and +16 buffer)"
+    },
+    {
+      "function": "mca_quick_charge_select_stage",
+      "address": "0x62d4",
+      "op": "ldr",
+      "arg": "x1, [x19, #3080]",
+      "machine_word": "f9460661",
+      "slot": 3080,
+      "slot_name": "parallel_slot_battery0",
+      "base_register": "x19",
+      "base_is_driver_pointer": true,
+      "role": "reader",
+      "note": "stage selection reads parallel slot 0"
+    },
+    {
+      "function": "mca_quick_charge_select_stage",
+      "address": "0x630c",
+      "op": "ldr",
+      "arg": "x1, [x19, #3080]",
+      "machine_word": "f9460661",
+      "slot": 3080,
+      "slot_name": "parallel_slot_battery0",
+      "base_register": "x19",
+      "base_is_driver_pointer": true,
+      "role": "reader",
+      "note": "stage selection reads parallel slot 0"
+    },
+    {
+      "function": "mca_quick_charge_select_stage",
+      "address": "0x635c",
+      "op": "ldr",
+      "arg": "x1, [x19, #3080]",
+      "machine_word": "f9460661",
+      "slot": 3080,
+      "slot_name": "parallel_slot_battery0",
+      "base_register": "x19",
+      "base_is_driver_pointer": true,
+      "role": "reader",
+      "note": "stage selection reads parallel slot 0"
+    },
+    {
+      "function": "mca_quick_charge_select_stage",
+      "address": "0x63cc",
+      "op": "ldr",
+      "arg": "x1, [x19, #3088]",
+      "machine_word": "f9460a61",
+      "slot": 3088,
+      "slot_name": "parallel_slot_battery1",
+      "base_register": "x19",
+      "base_is_driver_pointer": true,
+      "role": "reader",
+      "note": "stage selection reads parallel slot 1"
+    },
+    {
+      "function": "mca_quick_charge_select_stage",
+      "address": "0x6404",
+      "op": "ldr",
+      "arg": "x1, [x19, #3088]",
+      "machine_word": "f9460a61",
+      "slot": 3088,
+      "slot_name": "parallel_slot_battery1",
+      "base_register": "x19",
+      "base_is_driver_pointer": true,
+      "role": "reader",
+      "note": "stage selection reads parallel slot 1"
+    },
+    {
+      "function": "mca_quick_charge_select_stage",
+      "address": "0x6454",
+      "op": "ldr",
+      "arg": "x1, [x19, #3088]",
+      "machine_word": "f9460a61",
+      "slot": 3088,
+      "slot_name": "parallel_slot_battery1",
+      "base_register": "x19",
+      "base_is_driver_pointer": true,
+      "role": "reader",
+      "note": "stage selection reads parallel slot 1"
+    },
+    {
+      "function": "mca_qc_quick_charge_regulation",
+      "address": "0x6538",
+      "op": "ldr",
+      "arg": "x8, [x0, #3064]",
+      "machine_word": "f945fc08",
+      "slot": 3064,
+      "slot_name": "gate_selected_subtable",
+      "base_register": "x0",
+      "base_is_driver_pointer": true,
+      "role": "reader",
+      "note": "QC regulation reads D+3064 before x21 copy is needed (x0 still D)"
+    },
+    {
+      "function": "mca_quick_charge_regulation",
+      "address": "0x6958",
+      "op": "ldr",
+      "arg": "x9, [x0, #3064]",
+      "machine_word": "f945fc09",
+      "slot": 3064,
+      "slot_name": "gate_selected_subtable",
+      "base_register": "x0",
+      "base_is_driver_pointer": true,
+      "role": "reader",
+      "note": "regulation reads D+3064"
+    },
+    {
+      "function": "mca_quick_charge_regulation",
+      "address": "0x6984",
+      "op": "ldr",
+      "arg": "x8, [x19, #3064]",
+      "machine_word": "f945fe68",
+      "slot": 3064,
+      "slot_name": "gate_selected_subtable",
+      "base_register": "x19",
+      "base_is_driver_pointer": true,
+      "role": "reader",
+      "note": "regulation reads D+3064"
+    },
+    {
+      "function": "mca_quick_charge_regulation",
+      "address": "0x6a00",
+      "op": "ldr",
+      "arg": "x8, [x19, #3064]",
+      "machine_word": "f945fe68",
+      "slot": 3064,
+      "slot_name": "gate_selected_subtable",
+      "base_register": "x19",
+      "base_is_driver_pointer": true,
+      "role": "reader",
+      "note": "regulation reads D+3064"
+    },
+    {
+      "function": "mca_quick_charge_regulation",
+      "address": "0x6e24",
+      "op": "ldr",
+      "arg": "x9, [x19, #3080]",
+      "machine_word": "f9460669",
+      "slot": 3080,
+      "slot_name": "parallel_slot_battery0",
+      "base_register": "x19",
+      "base_is_driver_pointer": true,
+      "role": "reader",
+      "note": "regulation reads parallel slot 0"
+    },
+    {
+      "function": "mca_quick_charge_regulation",
+      "address": "0x6f30",
+      "op": "ldr",
+      "arg": "x9, [x19, #3088]",
+      "machine_word": "f9460a69",
+      "slot": 3088,
+      "slot_name": "parallel_slot_battery1",
+      "base_register": "x19",
+      "base_is_driver_pointer": true,
+      "role": "reader",
+      "note": "regulation reads parallel slot 1"
+    },
+    {
+      "function": "mca_quick_charge_regulation",
+      "address": "0x7044",
+      "op": "ldr",
+      "arg": "x9, [x19, #3064]",
+      "machine_word": "f945fe69",
+      "slot": 3064,
+      "slot_name": "gate_selected_subtable",
+      "base_register": "x19",
+      "base_is_driver_pointer": true,
+      "role": "reader",
+      "note": "regulation reads D+3064"
+    },
+    {
+      "function": "mca_quick_charge_can_tbat_do_charge",
+      "address": "0x8638",
+      "op": "str",
+      "arg": "x10, [x19, #3064]",
+      "machine_word": "f905fe6a",
+      "slot": 3064,
+      "slot_name": "gate_selected_subtable",
+      "base_register": "x19",
+      "base_is_driver_pointer": true,
+      "role": "alias_store",
+      "note": "gate stores the selected subtable address"
+    },
+    {
+      "function": "mca_quick_get_parallel_volt_para",
+      "address": "0x8800",
+      "op": "str",
+      "arg": "x8, [x9, #3080]",
+      "machine_word": "f9060528",
+      "slot": 3080,
+      "slot_name": "parallel_slot_battery0",
+      "base_register": "x9",
+      "base_is_driver_pointer": true,
+      "role": "alias_store",
+      "note": "parallel selector stores row+48 into D+3080+8*index (x9=D+8*index)"
+    },
+    {
+      "function": "mca_quick_get_parallel_volt_para",
+      "address": "0x8844",
+      "op": "str",
+      "arg": "x8, [x9, #3080]",
+      "machine_word": "f9060528",
+      "slot": 3080,
+      "slot_name": "parallel_slot_battery0",
+      "base_register": "x9",
+      "base_is_driver_pointer": true,
+      "role": "alias_store",
+      "note": "parallel selector stores row+24 into D+3080+8*index (x9=D+8*index)"
+    },
+    {
+      "function": "mca_quick_charge_start_charging",
+      "address": "0x988c",
+      "op": "ldr",
+      "arg": "x8, [x19, #3064]",
+      "machine_word": "f945fe68",
+      "slot": 3064,
+      "slot_name": "gate_selected_subtable",
+      "base_register": "x19",
+      "base_is_driver_pointer": true,
+      "role": "reader",
+      "note": "start reads D+3064"
+    },
+    {
+      "function": "mca_quick_charge_start_charging",
+      "address": "0x998c",
+      "op": "ldr",
+      "arg": "x8, [x19, #3064]",
+      "machine_word": "f945fe68",
+      "slot": 3064,
+      "slot_name": "gate_selected_subtable",
+      "base_register": "x19",
+      "base_is_driver_pointer": true,
+      "role": "reader",
+      "note": "start reads D+3064"
+    }
+  ],
+  "work_items": [
+    {
+      "driver_offset": 40,
+      "callback": "mca_quick_charge_monitor_work",
+      "store": {
+        "function": "mca_quick_charge_probe",
+        "address": "0x1270",
+        "op": "str",
+        "arg": "x8, [x19, #64]",
+        "machine_word": "f9002268"
+      }
+    },
+    {
+      "driver_offset": 144,
+      "callback": "mca_quick_charge_pps_ptf_work",
+      "store": {
+        "function": "mca_quick_charge_probe",
+        "address": "0x12a4",
+        "op": "str",
+        "arg": "x8, [x19, #168]",
+        "machine_word": "f9005668"
+      }
+    },
+    {
+      "driver_offset": 248,
+      "callback": "mca_quick_charge_vfc_work",
+      "store": {
+        "function": "mca_quick_charge_probe",
+        "address": "0x12d8",
+        "op": "str",
+        "arg": "x8, [x19, #272]",
+        "machine_word": "f9008a68"
+      }
+    },
+    {
+      "driver_offset": 352,
+      "callback": "mca_quick_charge_delay_enable_pmic_work",
+      "store": {
+        "function": "mca_quick_charge_probe",
+        "address": "0x130c",
+        "op": "str",
+        "arg": "x8, [x19, #376]",
+        "machine_word": "f900be68"
+      }
+    },
+    {
+      "driver_offset": 456,
+      "callback": "mca_quick_charge_ovp_monitor_work",
+      "store": {
+        "function": "mca_quick_charge_probe",
+        "address": "0x1340",
+        "op": "str",
+        "arg": "x8, [x19, #480]",
+        "machine_word": "f900f268"
+      }
+    }
+  ],
+  "stop_cancels": {
+    "function": "mca_quick_charge_stop_charging",
+    "address": "0x4edc",
+    "op": "add",
+    "arg": "x0, x19, #0xf8",
+    "machine_word": "9103e260"
+  },
+  "remove": {
+    "calls": [
+      "mca_sysfs_remove_link_group"
+    ],
+    "cancels_work": false
+  },
+  "kfree_sites": [
+    {
+      "function": "mca_quick_charge_parse_batt_info",
+      "address": "0x4634"
+    },
+    {
+      "function": "mca_quick_charge_parse_volt_para",
+      "address": "0x48a0"
+    },
+    {
+      "function": "mca_quick_charge_sysfs_store",
+      "address": "0x5ee8"
+    },
+    {
+      "function": "strategy_quickchg_smartchg_update_baa_para",
+      "address": "0xb03c"
+    }
+  ],
+  "baa": {
+    "function": "strategy_quickchg_smartchg_update_baa_para",
+    "address": "0xacec",
+    "ops_symbol": "g_quickchg_smartchg_if_ops",
+    "ops_slot_offset": 72,
+    "direct_bl_in_quickchg": 0,
+    "indirect_callers_in_smart": [
+      {
+        "function": "smart_charge_file_close",
+        "load": "0x3840",
+        "blr": null,
+        "kind": "null_check_load"
+      },
+      {
+        "function": "smart_charge_file_close",
+        "load": "0x3870",
+        "blr": "0x3898",
+        "kind": "dispatch"
+      },
+      {
+        "function": "smart_charge_file_close",
+        "load": "0x3938",
+        "blr": null,
+        "kind": "null_check_load"
+      },
+      {
+        "function": "smart_charge_file_close",
+        "load": "0x396c",
+        "blr": "0x3990",
+        "kind": "dispatch"
+      },
+      {
+        "function": "smart_charge_file_close",
+        "load": "0x3a18",
+        "blr": null,
+        "kind": "null_check_load"
+      },
+      {
+        "function": "smart_charge_file_close",
+        "load": "0x3a4c",
+        "blr": "0x3a70",
+        "kind": "dispatch"
+      }
+    ],
+    "writes": [
+      {
+        "function": "strategy_quickchg_smartchg_update_baa_para",
+        "address": "0xaffc",
+        "op": "str",
+        "arg": "x9, [x28, #16]",
+        "machine_word": "f9000b89"
+      },
+      {
+        "function": "strategy_quickchg_smartchg_update_baa_para",
+        "address": "0xb004",
+        "op": "str",
+        "arg": "w8, [x28]",
+        "machine_word": "b9000388"
+      }
+    ],
+    "old_array_kfree": {
+      "function": "strategy_quickchg_smartchg_update_baa_para",
+      "address": "0xb03c",
+      "op": "bl",
+      "arg": "0 <kfree>",
+      "machine_word": "94000000"
+    },
+    "caller_context": "smart_charge_file_close is a file-release callback; it reaches the writer only through the ops slot and is not synchronized with quickchg readers by any mutex call enumerated in audit.json"
+  },
+  "matrix": [
+    {
+      "row": "admission_gate",
+      "access": [
+        {
+          "function": "mca_quick_charge_can_tbat_do_charge",
+          "address": "0x8638",
+          "op": "str",
+          "arg": "x10, [x19, #3064]",
+          "machine_word": "f905fe6a",
+          "slot": 3064,
+          "slot_name": "gate_selected_subtable",
+          "base_register": "x19",
+          "base_is_driver_pointer": true,
+          "role": "alias_store",
+          "note": "gate stores the selected subtable address"
+        }
+      ],
+      "obligation": "admission() checked before gate selection; alias D+3064 enrolled via alias_attach on the active epoch only",
+      "model_api": [
+        "admission",
+        "alias_attach"
+      ],
+      "adapter_status": "not_implemented"
+    },
+    {
+      "row": "parallel_selector",
+      "access": [
+        {
+          "function": "mca_quick_get_parallel_volt_para",
+          "address": "0x8800",
+          "op": "str",
+          "arg": "x8, [x9, #3080]",
+          "machine_word": "f9060528",
+          "slot": 3080,
+          "slot_name": "parallel_slot_battery0",
+          "base_register": "x9",
+          "base_is_driver_pointer": true,
+          "role": "alias_store",
+          "note": "parallel selector stores row+48 into D+3080+8*index (x9=D+8*index)"
+        },
+        {
+          "function": "mca_quick_get_parallel_volt_para",
+          "address": "0x8844",
+          "op": "str",
+          "arg": "x8, [x9, #3080]",
+          "machine_word": "f9060528",
+          "slot": 3080,
+          "slot_name": "parallel_slot_battery0",
+          "base_register": "x9",
+          "base_is_driver_pointer": true,
+          "role": "alias_store",
+          "note": "parallel selector stores row+24 into D+3080+8*index (x9=D+8*index)"
+        }
+      ],
+      "obligation": "both parallel slots enrolled as separate aliases D+3080/D+3088; rebind each to stock after confirmed stop",
+      "model_api": [
+        "alias_attach",
+        "alias_rebind_stock"
+      ],
+      "adapter_status": "not_implemented"
+    },
+    {
+      "row": "status_reader",
+      "access": [
+        {
+          "function": "mca_quick_charge_get_status",
+          "address": "0x3a4c",
+          "op": "ldr",
+          "arg": "x8, [x2, #3064]",
+          "machine_word": "f945fc48",
+          "slot": 3064,
+          "slot_name": "gate_selected_subtable",
+          "base_register": "x2",
+          "base_is_driver_pointer": true,
+          "role": "reader",
+          "note": "status reader of D+3064 (then count at +0 and +16 buffer)"
+        }
+      ],
+      "obligation": "reader_enter(alias) / reader_exit around the 3a4c-3a68 chain; grace blocked while pinned",
+      "model_api": [
+        "reader_enter",
+        "reader_exit",
+        "grace_ack"
+      ],
+      "adapter_status": "not_implemented"
+    },
+    {
+      "row": "start_reader",
+      "access": [
+        {
+          "function": "mca_quick_charge_start_charging",
+          "address": "0x988c",
+          "op": "ldr",
+          "arg": "x8, [x19, #3064]",
+          "machine_word": "f945fe68",
+          "slot": 3064,
+          "slot_name": "gate_selected_subtable",
+          "base_register": "x19",
+          "base_is_driver_pointer": true,
+          "role": "reader",
+          "note": "start reads D+3064"
+        },
+        {
+          "function": "mca_quick_charge_start_charging",
+          "address": "0x998c",
+          "op": "ldr",
+          "arg": "x8, [x19, #3064]",
+          "machine_word": "f945fe68",
+          "slot": 3064,
+          "slot_name": "gate_selected_subtable",
+          "base_register": "x19",
+          "base_is_driver_pointer": true,
+          "role": "reader",
+          "note": "start reads D+3064"
+        }
+      ],
+      "obligation": "reader pin across start; start after revoke must observe stock root",
+      "model_api": [
+        "reader_enter",
+        "reader_exit"
+      ],
+      "adapter_status": "not_implemented"
+    },
+    {
+      "row": "regulation_reader",
+      "access": [
+        {
+          "function": "mca_quick_charge_regulation",
+          "address": "0x6958",
+          "op": "ldr",
+          "arg": "x9, [x0, #3064]",
+          "machine_word": "f945fc09",
+          "slot": 3064,
+          "slot_name": "gate_selected_subtable",
+          "base_register": "x0",
+          "base_is_driver_pointer": true,
+          "role": "reader",
+          "note": "regulation reads D+3064"
+        },
+        {
+          "function": "mca_quick_charge_regulation",
+          "address": "0x6984",
+          "op": "ldr",
+          "arg": "x8, [x19, #3064]",
+          "machine_word": "f945fe68",
+          "slot": 3064,
+          "slot_name": "gate_selected_subtable",
+          "base_register": "x19",
+          "base_is_driver_pointer": true,
+          "role": "reader",
+          "note": "regulation reads D+3064"
+        },
+        {
+          "function": "mca_quick_charge_regulation",
+          "address": "0x6a00",
+          "op": "ldr",
+          "arg": "x8, [x19, #3064]",
+          "machine_word": "f945fe68",
+          "slot": 3064,
+          "slot_name": "gate_selected_subtable",
+          "base_register": "x19",
+          "base_is_driver_pointer": true,
+          "role": "reader",
+          "note": "regulation reads D+3064"
+        },
+        {
+          "function": "mca_quick_charge_regulation",
+          "address": "0x6e24",
+          "op": "ldr",
+          "arg": "x9, [x19, #3080]",
+          "machine_word": "f9460669",
+          "slot": 3080,
+          "slot_name": "parallel_slot_battery0",
+          "base_register": "x19",
+          "base_is_driver_pointer": true,
+          "role": "reader",
+          "note": "regulation reads parallel slot 0"
+        },
+        {
+          "function": "mca_quick_charge_regulation",
+          "address": "0x6f30",
+          "op": "ldr",
+          "arg": "x9, [x19, #3088]",
+          "machine_word": "f9460a69",
+          "slot": 3088,
+          "slot_name": "parallel_slot_battery1",
+          "base_register": "x19",
+          "base_is_driver_pointer": true,
+          "role": "reader",
+          "note": "regulation reads parallel slot 1"
+        },
+        {
+          "function": "mca_quick_charge_regulation",
+          "address": "0x7044",
+          "op": "ldr",
+          "arg": "x9, [x19, #3064]",
+          "machine_word": "f945fe69",
+          "slot": 3064,
+          "slot_name": "gate_selected_subtable",
+          "base_register": "x19",
+          "base_is_driver_pointer": true,
+          "role": "reader",
+          "note": "regulation reads D+3064"
+        },
+        {
+          "function": "mca_qc_quick_charge_regulation",
+          "address": "0x6538",
+          "op": "ldr",
+          "arg": "x8, [x0, #3064]",
+          "machine_word": "f945fc08",
+          "slot": 3064,
+          "slot_name": "gate_selected_subtable",
+          "base_register": "x0",
+          "base_is_driver_pointer": true,
+          "role": "reader",
+          "note": "QC regulation reads D+3064 before x21 copy is needed (x0 still D)"
+        }
+      ],
+      "obligation": "regulation and QC regulation pin D+3064 and both parallel slots per invocation (monitor worker context)",
+      "model_api": [
+        "reader_enter",
+        "reader_exit",
+        "worker_enter",
+        "worker_exit"
+      ],
+      "adapter_status": "not_implemented"
+    },
+    {
+      "row": "stage_reader",
+      "access": [
+        {
+          "function": "mca_quick_charge_select_stage",
+          "address": "0x62d4",
+          "op": "ldr",
+          "arg": "x1, [x19, #3080]",
+          "machine_word": "f9460661",
+          "slot": 3080,
+          "slot_name": "parallel_slot_battery0",
+          "base_register": "x19",
+          "base_is_driver_pointer": true,
+          "role": "reader",
+          "note": "stage selection reads parallel slot 0"
+        },
+        {
+          "function": "mca_quick_charge_select_stage",
+          "address": "0x630c",
+          "op": "ldr",
+          "arg": "x1, [x19, #3080]",
+          "machine_word": "f9460661",
+          "slot": 3080,
+          "slot_name": "parallel_slot_battery0",
+          "base_register": "x19",
+          "base_is_driver_pointer": true,
+          "role": "reader",
+          "note": "stage selection reads parallel slot 0"
+        },
+        {
+          "function": "mca_quick_charge_select_stage",
+          "address": "0x635c",
+          "op": "ldr",
+          "arg": "x1, [x19, #3080]",
+          "machine_word": "f9460661",
+          "slot": 3080,
+          "slot_name": "parallel_slot_battery0",
+          "base_register": "x19",
+          "base_is_driver_pointer": true,
+          "role": "reader",
+          "note": "stage selection reads parallel slot 0"
+        },
+        {
+          "function": "mca_quick_charge_select_stage",
+          "address": "0x63cc",
+          "op": "ldr",
+          "arg": "x1, [x19, #3088]",
+          "machine_word": "f9460a61",
+          "slot": 3088,
+          "slot_name": "parallel_slot_battery1",
+          "base_register": "x19",
+          "base_is_driver_pointer": true,
+          "role": "reader",
+          "note": "stage selection reads parallel slot 1"
+        },
+        {
+          "function": "mca_quick_charge_select_stage",
+          "address": "0x6404",
+          "op": "ldr",
+          "arg": "x1, [x19, #3088]",
+          "machine_word": "f9460a61",
+          "slot": 3088,
+          "slot_name": "parallel_slot_battery1",
+          "base_register": "x19",
+          "base_is_driver_pointer": true,
+          "role": "reader",
+          "note": "stage selection reads parallel slot 1"
+        },
+        {
+          "function": "mca_quick_charge_select_stage",
+          "address": "0x6454",
+          "op": "ldr",
+          "arg": "x1, [x19, #3088]",
+          "machine_word": "f9460a61",
+          "slot": 3088,
+          "slot_name": "parallel_slot_battery1",
+          "base_register": "x19",
+          "base_is_driver_pointer": true,
+          "role": "reader",
+          "note": "stage selection reads parallel slot 1"
+        }
+      ],
+      "obligation": "stage selection pins parallel slots; same drain rule as regulation",
+      "model_api": [
+        "reader_enter",
+        "reader_exit"
+      ],
+      "adapter_status": "not_implemented"
+    },
+    {
+      "row": "workers",
+      "access": [
+        {
+          "driver_offset": 40,
+          "callback": "mca_quick_charge_monitor_work",
+          "store": {
+            "function": "mca_quick_charge_probe",
+            "address": "0x1270",
+            "op": "str",
+            "arg": "x8, [x19, #64]",
+            "machine_word": "f9002268"
+          }
+        },
+        {
+          "driver_offset": 144,
+          "callback": "mca_quick_charge_pps_ptf_work",
+          "store": {
+            "function": "mca_quick_charge_probe",
+            "address": "0x12a4",
+            "op": "str",
+            "arg": "x8, [x19, #168]",
+            "machine_word": "f9005668"
+          }
+        },
+        {
+          "driver_offset": 248,
+          "callback": "mca_quick_charge_vfc_work",
+          "store": {
+            "function": "mca_quick_charge_probe",
+            "address": "0x12d8",
+            "op": "str",
+            "arg": "x8, [x19, #272]",
+            "machine_word": "f9008a68"
+          }
+        },
+        {
+          "driver_offset": 352,
+          "callback": "mca_quick_charge_delay_enable_pmic_work",
+          "store": {
+            "function": "mca_quick_charge_probe",
+            "address": "0x130c",
+            "op": "str",
+            "arg": "x8, [x19, #376]",
+            "machine_word": "f900be68"
+          }
+        },
+        {
+          "driver_offset": 456,
+          "callback": "mca_quick_charge_ovp_monitor_work",
+          "store": {
+            "function": "mca_quick_charge_probe",
+            "address": "0x1340",
+            "op": "str",
+            "arg": "x8, [x19, #480]",
+            "machine_word": "f900f268"
+          }
+        }
+      ],
+      "obligation": "five work items enrolled with worker_enter; stop cancels only D+248; VFC must not self-cancel; monitor re-queue must be drained explicitly",
+      "model_api": [
+        "worker_enter",
+        "worker_exit",
+        "stop_dispatch_context"
+      ],
+      "adapter_status": "not_implemented"
+    },
+    {
+      "row": "baa_writer",
+      "access": {
+        "function": "strategy_quickchg_smartchg_update_baa_para",
+        "address": "0xacec",
+        "ops_symbol": "g_quickchg_smartchg_if_ops",
+        "ops_slot_offset": 72,
+        "direct_bl_in_quickchg": 0,
+        "indirect_callers_in_smart": [
+          {
+            "function": "smart_charge_file_close",
+            "load": "0x3840",
+            "blr": null,
+            "kind": "null_check_load"
+          },
+          {
+            "function": "smart_charge_file_close",
+            "load": "0x3870",
+            "blr": "0x3898",
+            "kind": "dispatch"
+          },
+          {
+            "function": "smart_charge_file_close",
+            "load": "0x3938",
+            "blr": null,
+            "kind": "null_check_load"
+          },
+          {
+            "function": "smart_charge_file_close",
+            "load": "0x396c",
+            "blr": "0x3990",
+            "kind": "dispatch"
+          },
+          {
+            "function": "smart_charge_file_close",
+            "load": "0x3a18",
+            "blr": null,
+            "kind": "null_check_load"
+          },
+          {
+            "function": "smart_charge_file_close",
+            "load": "0x3a4c",
+            "blr": "0x3a70",
+            "kind": "dispatch"
+          }
+        ],
+        "writes": [
+          {
+            "function": "strategy_quickchg_smartchg_update_baa_para",
+            "address": "0xaffc",
+            "op": "str",
+            "arg": "x9, [x28, #16]",
+            "machine_word": "f9000b89"
+          },
+          {
+            "function": "strategy_quickchg_smartchg_update_baa_para",
+            "address": "0xb004",
+            "op": "str",
+            "arg": "w8, [x28]",
+            "machine_word": "b9000388"
+          }
+        ],
+        "old_array_kfree": {
+          "function": "strategy_quickchg_smartchg_update_baa_para",
+          "address": "0xb03c",
+          "op": "bl",
+          "arg": "0 <kfree>",
+          "machine_word": "94000000"
+        },
+        "caller_context": "smart_charge_file_close is a file-release callback; it reaches the writer only through the ops slot and is not synchronized with quickchg readers by any mutex call enumerated in audit.json"
+      },
+      "obligation": "writer_enter/writer_exit around affc-b03c; old-array kfree must wait for readers of the previous array; partial update on allocation failure must be modelled as fault",
+      "model_api": [
+        "writer_enter",
+        "writer_exit"
+      ],
+      "adapter_status": "not_implemented"
+    },
+    {
+      "row": "driver_remove",
+      "access": {
+        "remove_calls": [
+          "mca_sysfs_remove_link_group"
+        ],
+        "remove_cancels_work": false
+      },
+      "obligation": "vendor remove() does not cancel or flush work items; adapter must not rely on remove for worker drain; collect() blocked while workers remain",
+      "model_api": [
+        "worker_exit",
+        "collect"
+      ],
+      "adapter_status": "not_implemented"
+    },
+    {
+      "row": "slot_offset_collision",
+      "access": [
+        {
+          "function": "mca_quick_charge_vfc_work",
+          "address": "0x27a0",
+          "op": "ldr",
+          "arg": "w8, [x0, #3064]",
+          "machine_word": "b94bf808",
+          "slot": 3064,
+          "slot_name": "gate_selected_subtable",
+          "base_register": "x0",
+          "base_is_driver_pointer": false,
+          "role": "not_alias_D+3064",
+          "note": "x0 is the work pointer D+248, so this reads D+3312, not the alias slot; recorded to show the slot-offset collision was examined"
+        }
+      ],
+      "obligation": "vfc_work 27a0 reads work pointer+3064 = D+3312, outside the alias set; excluded from reader obligations",
+      "model_api": [],
+      "adapter_status": "not_applicable"
+    }
+  ],
+  "counts": {
+    "alias_access_points": 20,
+    "reader_points": 16,
+    "alias_stores": 3,
+    "work_items": 5,
+    "baa_indirect_dispatch_sites": 3,
+    "matrix_rows": 10,
+    "rows_not_implemented": 9
+  },
+  "limits": [
+    "Register interpretation is anchored at prologue copies; intervening clobbers between anchor and access are not proven absent by this tool.",
+    "Callers of readers (process_event, sysfs, notifier) are outside this enumeration.",
+    "BAA caller list covers ldr-from-ops-slot followed by blr within 16 instructions in smart_charge; other dispatch shapes would be missed.",
+    "No lock order, RCU or runtime behaviour is observed."
+  ]
+}

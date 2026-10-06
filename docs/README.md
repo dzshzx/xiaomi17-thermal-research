@@ -20,6 +20,7 @@
 | [strategy-engineering.md](strategy-engineering.md) | 离线工程原型 | BAA有限许可边界、本机编解码、GPU/Perf最小配置候选与回归 |
 | [charge-permission-lease.md](charge-permission-lease.md) | 隔离合同与接口缺口 | 期限/传感器/代际/停机确认模型、真实指令回放与内核兼容性；未实现适配器 |
 | [charge-shadow-lifetime.md](charge-shadow-lifetime.md) | 生命周期接入审查 | 持久别名/status读者、工作项/停止上下文、协作回收模型和版本边界 |
+| [charge-integration-matrix.md](charge-integration-matrix.md) | 接入覆盖矩阵 | 20个别名访问点、5工作项、BAA可达路径与remove行为逐行绑定模型义务；适配未实现 |
 | [release-flow.md](release-flow.md) | 当前流程 | 先验收和用户确认，再发布；本地脚本与CI的真实边界 |
 | [repo-checks.md](repo-checks.md) | 检查说明 | 9项守卫、离线回归与真机测试范围 |
 | [lmh-mechanism.md](lmh-mechanism.md) | 研究进行中 | PLM两路汇总、DVFS窗口及LEVEL_GET已分析；LLM硬件控制律待解 |

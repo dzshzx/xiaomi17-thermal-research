@@ -42,6 +42,7 @@ Xiaomi 17 的充电、CPU/GPU 温控机制研究，以及可配置、可回退�
 - [策略工程原型](docs/strategy-engineering.md)：BAA许可回放、本机配置编解码、GPU与UI性能配置离线候选及回归。
 - [充电有限许可](docs/charge-permission-lease.md)：可失败复现、期限/故障规范模型、真实指令组合与内核接入缺口；尚无内核适配器。
 - [充电影子表生命周期](docs/charge-shadow-lifetime.md)：真实持久别名/status读链、工作项映射与协作回收规范；未接入真实驱动。
+- [接入覆盖矩阵](docs/charge-integration-matrix.md)：固定驱动别名槽访问穷举、BAA可达路径与remove行为逐行绑定模型义务；每行适配状态均未实现。
 - [文档索引](docs/README.md)：现役说明与历史实验的完整导航。
 
 模块工程与LMH探索分别记录；模块交付依据实现合同和验收台账，机制研究依据专题证据与开放项推进。
