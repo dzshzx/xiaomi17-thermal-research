@@ -23,6 +23,8 @@
 
 **待验证**：`CLOUD_DIRECT_CTRL_MODE`（dex 中存在该常量，疑为"云端直接下发控制值"通道）。
 
+2026-10-07复核：温控四个云模块仍为空，mi_thermald云配置目录为空；Joyose游戏加速的明文云配置含按场景的CPU上下限命令，见文末。
+
 
 ## 1. 云控的两套并行体系
 
@@ -428,3 +430,27 @@ return Math.max(r1, r2)
 （云端可给白名单机型下发标签内容、GPIO regulator 调试、ramdump 调试），
 
 **`CLOUD_DIRECT_CTRL_MODE = 2` 只表示"标签内容由云控直接下发"这一来源枚举，不是热控通道。**
+
+---
+
+## 2026-10-07复核：温控仍无云下发，游戏加速的CPU上下限为明文云配置
+
+证据见[data/cloud-control/20261007](../data/cloud-control/20261007/README.md)。全程只读。
+
+### 1. 温控
+
+- mi_thermald的云端配置目录`/data/vendor/thermal/config/`为空。
+- PowerKeeper的`thermal_scenario_switch`、`thermal_config_path`、`thermal_common`、`thermal_collectors`四个子模块MD5仍为空；`PerfTurbo`、`fps_group_config`有MD5。
+- 本机温控表仍来自ROM内置加密配置（解码见[strategy-engineering.md](strategy-engineering.md)）；mi_thermald把当前场景明文写在`/data/vendor/thermal/decrypt.txt`。
+
+### 2. Joyose游戏加速
+
+- `teg_config.db`中的booster_config（版本2026042801）为明文JSON，不需要解密。`teg_config_pref.xml`记录最近一次拉取为2026-10-06 13:45，更新间隔字段为780。`SmartP.db`中另有2026090401版本，但其booster_config为延迟加载，库内没有场景命令。
+- 场景命令中的`glk#`串含CPU上下限，`MA`/`MM`的两个数依次对应cluster0和cluster6（`clusterList=[0,6]`）。共提取143条，涉及默认配置及31组按游戏/游戏类别的覆盖。
+- 默认前台场景（scene 10001）：进入时`MA=2745600,1958400`，结束时`MA=3513600,4185600`、`MM=384000,768000`。
+- 本页之外记录过MSM请求中Prime 4185600、cluster0 2745600等取值，这两个默认值与之相同，是这些请求来源的候选。尚未在打开/退出游戏时同时观察MSM请求，未作归因。
+
+### 3. 边界
+
+- `glk`命令由Joyose解释执行，本轮没有追踪它最终写入的节点；MA/MM的上下限含义依据取值判断。
+- 已安装游戏的应用名单和本机使用记录保留在设备副本中，不入库。

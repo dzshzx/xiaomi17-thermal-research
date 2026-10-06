@@ -1,0 +1,1341 @@
+{
+ "sources": {
+  "joyose/teg_config.db": "e10d09d865f34769680fe07f1f5409da48610ca3b36d8330db581bb62efb2be9",
+  "joyose/SmartP.db": "1251b773b9dac15f0e64a2daff26921625fd842fb08c252cbc3736dd87bb2cff",
+  "joyose/teg_config_pref.xml": "f855674bb7ecc2a8602effc3c649fd7d48051bb6b674e3164f9335dd45f34d84",
+  "powerkeeper/cloud_data_sub_module_md5.xml": "90cfc980f2911c96e3808dac75952dfe775db853ac5cdc490dda64ac205514ed"
+ },
+ "joyose": {
+  "teg_config": {
+   "header": {
+    "version": "2026042801",
+    "network_improve": true,
+    "index_enable": true,
+    "mqs_enable": true,
+    "lazy_load_booster_config": false
+   },
+   "clusterList": [
+    0,
+    6
+   ],
+   "override_games": 31,
+   "cpu_freq_commands": [
+    {
+     "game": "*default*",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster",
+     "max_khz": "2745600,1958400",
+     "min_khz": null
+    },
+    {
+     "game": "*default*",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "end",
+     "max_khz": "3513600,4185600",
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "SGAME",
+     "start_scene": "7",
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "end",
+     "max_khz": "3513600,4185600",
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "SGAME",
+     "start_scene": "7",
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster#120#leave",
+     "max_khz": "3033600,2880000",
+     "min_khz": "787200,768000"
+    },
+    {
+     "game": "SGAME",
+     "start_scene": "7",
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster#120#GameAndWechatVoiceCall",
+     "max_khz": "2400000,2649600",
+     "min_khz": "787200,768000"
+    },
+    {
+     "game": "SGAME",
+     "start_scene": "7",
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster#120#video",
+     "max_khz": "2745600,2880000",
+     "min_khz": "1113600,1017600"
+    },
+    {
+     "game": "SGAME",
+     "start_scene": "7",
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster#90#leave",
+     "max_khz": "2745600,2438400",
+     "min_khz": "787200,768000"
+    },
+    {
+     "game": "SGAME",
+     "start_scene": "7",
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster#90#GameAndWechatVoiceCall",
+     "max_khz": "2400000,2649600",
+     "min_khz": "787200,768000"
+    },
+    {
+     "game": "SGAME",
+     "start_scene": "7",
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster#90#video",
+     "max_khz": "2745600,2438400",
+     "min_khz": "787200,768000"
+    },
+    {
+     "game": "SGAME",
+     "start_scene": "7",
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster#60#leave",
+     "max_khz": "2745600,2438400",
+     "min_khz": "787200,768000"
+    },
+    {
+     "game": "SGAME",
+     "start_scene": "7",
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster#60#GameAndWechatVoiceCall",
+     "max_khz": "2400000,2649600",
+     "min_khz": "787200,768000"
+    },
+    {
+     "game": "SGAME",
+     "start_scene": "7",
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster#60#video",
+     "max_khz": "2745600,2438400",
+     "min_khz": "787200,768000"
+    },
+    {
+     "game": "SGAME",
+     "start_scene": "7",
+     "scene_id": 1004,
+     "scene": "target_fps_update",
+     "phase": "end",
+     "max_khz": "3513600,4185600",
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "SGAME",
+     "start_scene": "7",
+     "scene_id": 1004,
+     "scene": "target_fps_update",
+     "phase": "booster#120#leave",
+     "max_khz": "3033600,2880000",
+     "min_khz": "787200,768000"
+    },
+    {
+     "game": "SGAME",
+     "start_scene": "7",
+     "scene_id": 1004,
+     "scene": "target_fps_update",
+     "phase": "booster#120#GameAndWechatVoiceCall",
+     "max_khz": "2400000,2649600",
+     "min_khz": "787200,768000"
+    },
+    {
+     "game": "SGAME",
+     "start_scene": "7",
+     "scene_id": 1004,
+     "scene": "target_fps_update",
+     "phase": "booster#120#video",
+     "max_khz": "2745600,2880000",
+     "min_khz": "1113600,1017600"
+    },
+    {
+     "game": "SGAME",
+     "start_scene": "7",
+     "scene_id": 1004,
+     "scene": "target_fps_update",
+     "phase": "booster#90#leave",
+     "max_khz": "2745600,2438400",
+     "min_khz": "787200,768000"
+    },
+    {
+     "game": "SGAME",
+     "start_scene": "7",
+     "scene_id": 1004,
+     "scene": "target_fps_update",
+     "phase": "booster#90#GameAndWechatVoiceCall",
+     "max_khz": "2400000,2649600",
+     "min_khz": "787200,768000"
+    },
+    {
+     "game": "SGAME",
+     "start_scene": "7",
+     "scene_id": 1004,
+     "scene": "target_fps_update",
+     "phase": "booster#90#video",
+     "max_khz": "2745600,2438400",
+     "min_khz": "787200,768000"
+    },
+    {
+     "game": "SGAME",
+     "start_scene": "7",
+     "scene_id": 1004,
+     "scene": "target_fps_update",
+     "phase": "booster#60#leave",
+     "max_khz": "2745600,2438400",
+     "min_khz": "787200,768000"
+    },
+    {
+     "game": "SGAME",
+     "start_scene": "7",
+     "scene_id": 1004,
+     "scene": "target_fps_update",
+     "phase": "booster#60#GameAndWechatVoiceCall",
+     "max_khz": "2400000,2649600",
+     "min_khz": "787200,768000"
+    },
+    {
+     "game": "SGAME",
+     "start_scene": "7",
+     "scene_id": 1004,
+     "scene": "target_fps_update",
+     "phase": "booster#60#video",
+     "max_khz": "2745600,2438400",
+     "min_khz": "787200,768000"
+    },
+    {
+     "game": "YJWJ",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster",
+     "max_khz": "2227200,2246400",
+     "min_khz": "998400,1017600"
+    },
+    {
+     "game": "YJWJ",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "end",
+     "max_khz": "0,0",
+     "min_khz": "0,0"
+    },
+    {
+     "game": "com.tencent.lolm",
+     "start_scene": "7",
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "end",
+     "max_khz": "3513600,4185600",
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "com.tencent.lolm",
+     "start_scene": "7",
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster#120",
+     "max_khz": "2400000,2649600",
+     "min_khz": null
+    },
+    {
+     "game": "com.tencent.lolm",
+     "start_scene": "7",
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster#120#TGAME#GameAndWechatVoiceCall",
+     "max_khz": "2400000,2649600",
+     "min_khz": null
+    },
+    {
+     "game": "com.tencent.lolm",
+     "start_scene": "7",
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster#120#MGAME#GameAndWechatVoiceCall",
+     "max_khz": "2400000,2649600",
+     "min_khz": null
+    },
+    {
+     "game": "com.tencent.lolm",
+     "start_scene": "7",
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster#90",
+     "max_khz": "2400000,2649600",
+     "min_khz": null
+    },
+    {
+     "game": "com.tencent.lolm",
+     "start_scene": "7",
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster#60",
+     "max_khz": "2400000,2649600",
+     "min_khz": null
+    },
+    {
+     "game": "com.tencent.lolm",
+     "start_scene": "7",
+     "scene_id": 1004,
+     "scene": "target_fps_update",
+     "phase": "booster#120",
+     "max_khz": "2400000,2649600",
+     "min_khz": null
+    },
+    {
+     "game": "com.tencent.lolm",
+     "start_scene": "7",
+     "scene_id": 1004,
+     "scene": "target_fps_update",
+     "phase": "booster#120#TGAME#GameAndWechatVoiceCall",
+     "max_khz": "2400000,2649600",
+     "min_khz": null
+    },
+    {
+     "game": "com.tencent.lolm",
+     "start_scene": "7",
+     "scene_id": 1004,
+     "scene": "target_fps_update",
+     "phase": "booster#120#MGAME#GameAndWechatVoiceCall",
+     "max_khz": "2400000,2649600",
+     "min_khz": null
+    },
+    {
+     "game": "com.tencent.lolm",
+     "start_scene": "7",
+     "scene_id": 1004,
+     "scene": "target_fps_update",
+     "phase": "booster#90",
+     "max_khz": "2400000,2649600",
+     "min_khz": null
+    },
+    {
+     "game": "com.tencent.lolm",
+     "start_scene": "7",
+     "scene_id": 1004,
+     "scene": "target_fps_update",
+     "phase": "booster#60",
+     "max_khz": "2400000,2649600",
+     "min_khz": null
+    },
+    {
+     "game": "PUBG",
+     "start_scene": "102",
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster#120",
+     "max_khz": "2496000,2668800",
+     "min_khz": null
+    },
+    {
+     "game": "PUBG",
+     "start_scene": "102",
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster#90",
+     "max_khz": "1670400,1632000",
+     "min_khz": null
+    },
+    {
+     "game": "PUBG",
+     "start_scene": "102",
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster#60",
+     "max_khz": "2745600,2841600",
+     "min_khz": null
+    },
+    {
+     "game": "PUBG",
+     "start_scene": "102",
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "end",
+     "max_khz": "3513600,4185600",
+     "min_khz": null
+    },
+    {
+     "game": "PUBG",
+     "start_scene": "102",
+     "scene_id": 1004,
+     "scene": "target_fps_update",
+     "phase": "booster#120",
+     "max_khz": "2496000,2668800",
+     "min_khz": null
+    },
+    {
+     "game": "PUBG",
+     "start_scene": "102",
+     "scene_id": 1004,
+     "scene": "target_fps_update",
+     "phase": "booster#90",
+     "max_khz": "1670400,1632000",
+     "min_khz": null
+    },
+    {
+     "game": "PUBG",
+     "start_scene": "102",
+     "scene_id": 1004,
+     "scene": "target_fps_update",
+     "phase": "booster#60",
+     "max_khz": "2745600,2841600",
+     "min_khz": null
+    },
+    {
+     "game": "com.tencent.tmgp.speedmobile",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster#120",
+     "max_khz": "2227200,2246400",
+     "min_khz": "998400,1017600"
+    },
+    {
+     "game": "com.tencent.tmgp.speedmobile",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster#90",
+     "max_khz": "2227200,2246400",
+     "min_khz": "998400,1017600"
+    },
+    {
+     "game": "com.tencent.tmgp.speedmobile",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster#60",
+     "max_khz": "2227200,2246400",
+     "min_khz": "998400,1017600"
+    },
+    {
+     "game": "com.tencent.tmgp.speedmobile",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "end",
+     "max_khz": "3532800,4320000",
+     "min_khz": null
+    },
+    {
+     "game": "com.tencent.tmgp.speedmobile",
+     "start_scene": null,
+     "scene_id": 1004,
+     "scene": "target_fps_update",
+     "phase": "booster#120",
+     "max_khz": "2227200,2246400",
+     "min_khz": "998400,1017600"
+    },
+    {
+     "game": "com.tencent.tmgp.speedmobile",
+     "start_scene": null,
+     "scene_id": 1004,
+     "scene": "target_fps_update",
+     "phase": "booster#90",
+     "max_khz": "2227200,2246400",
+     "min_khz": "998400,1017600"
+    },
+    {
+     "game": "com.tencent.tmgp.speedmobile",
+     "start_scene": null,
+     "scene_id": 1004,
+     "scene": "target_fps_update",
+     "phase": "booster#60",
+     "max_khz": "2227200,2246400",
+     "min_khz": "998400,1017600"
+    },
+    {
+     "game": "YUANSHEN",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster",
+     "max_khz": "2611200,2668800",
+     "min_khz": "1113600,883200"
+    },
+    {
+     "game": "YUANSHEN",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster#FI#leave",
+     "max_khz": "2611200,2668800",
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "YUANSHEN",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster#ED#video",
+     "max_khz": "0,0",
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "YUANSHEN",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "end",
+     "max_khz": null,
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "YUANSHEN",
+     "start_scene": null,
+     "scene_id": 25910257,
+     "scene": "mengdecity",
+     "phase": "booster",
+     "max_khz": "2611200,2668800",
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "YUANSHEN",
+     "start_scene": null,
+     "scene_id": 25910257,
+     "scene": "mengdecity",
+     "phase": "booster#FI#leave",
+     "max_khz": "2611200,2668800",
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "YUANSHEN",
+     "start_scene": null,
+     "scene_id": 25910257,
+     "scene": "mengdecity",
+     "phase": "booster#ED#video",
+     "max_khz": "0,0",
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "YUANSHEN",
+     "start_scene": null,
+     "scene_id": 25900257,
+     "scene": "mengdeoutcity",
+     "phase": "booster",
+     "max_khz": "2611200,2668800",
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "YUANSHEN",
+     "start_scene": null,
+     "scene_id": 25900257,
+     "scene": "mengdeoutcity",
+     "phase": "booster#FI#leave",
+     "max_khz": "2611200,2668800",
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "YUANSHEN",
+     "start_scene": null,
+     "scene_id": 25900257,
+     "scene": "mengdeoutcity",
+     "phase": "booster#ED#video",
+     "max_khz": "0,0",
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "YUANSHEN",
+     "start_scene": null,
+     "scene_id": 128301316,
+     "scene": "fengdan",
+     "phase": "booster",
+     "max_khz": "2611200,2668800",
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "YUANSHEN",
+     "start_scene": null,
+     "scene_id": 128301316,
+     "scene": "fengdan",
+     "phase": "booster#FI#leave",
+     "max_khz": "2611200,2668800",
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "YUANSHEN",
+     "start_scene": null,
+     "scene_id": 128301316,
+     "scene": "fengdan",
+     "phase": "booster#ED#video",
+     "max_khz": "0,0",
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "YUANSHEN",
+     "start_scene": null,
+     "scene_id": 1054,
+     "scene": "boss",
+     "phase": "booster",
+     "max_khz": "2611200,2668800",
+     "min_khz": "384000,1017600"
+    },
+    {
+     "game": "YUANSHEN",
+     "start_scene": null,
+     "scene_id": 1054,
+     "scene": "boss",
+     "phase": "booster#FI",
+     "max_khz": "0,0",
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "YUANSHEN",
+     "start_scene": null,
+     "scene_id": 153911589,
+     "scene": "nata",
+     "phase": "booster",
+     "max_khz": "2611200,2668800",
+     "min_khz": "384000,1017600"
+    },
+    {
+     "game": "YUANSHEN",
+     "start_scene": null,
+     "scene_id": 153911589,
+     "scene": "nata",
+     "phase": "booster#FI#leave",
+     "max_khz": "2611200,2668800",
+     "min_khz": "1113600,1017600"
+    },
+    {
+     "game": "YUANSHEN",
+     "start_scene": null,
+     "scene_id": 153911589,
+     "scene": "nata",
+     "phase": "booster#ED#video",
+     "max_khz": "0,0",
+     "min_khz": "1113600,1017600"
+    },
+    {
+     "game": "YUANSHEN",
+     "start_scene": null,
+     "scene_id": 10000,
+     "scene": "default",
+     "phase": "booster",
+     "max_khz": "2611200,2668800",
+     "min_khz": "1113600,883200"
+    },
+    {
+     "game": "YUANSHEN",
+     "start_scene": null,
+     "scene_id": 10000,
+     "scene": "default",
+     "phase": "booster#FI#leave",
+     "max_khz": "2611200,2668800",
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "YUANSHEN",
+     "start_scene": null,
+     "scene_id": 10000,
+     "scene": "default",
+     "phase": "booster#ED#video",
+     "max_khz": "0,0",
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "com.netease.nshm.mi",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster",
+     "max_khz": "2745600,1958400",
+     "min_khz": null
+    },
+    {
+     "game": "com.netease.nshm.mi",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "end",
+     "max_khz": "3513600,4185600",
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "com.netease.nshm",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster",
+     "max_khz": "2745600,1958400",
+     "min_khz": null
+    },
+    {
+     "game": "com.netease.nshm",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "end",
+     "max_khz": "3513600,4185600",
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "com.tencent.jkchess",
+     "start_scene": "7",
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster#30",
+     "max_khz": "2918400,3072000",
+     "min_khz": null
+    },
+    {
+     "game": "com.tencent.jkchess",
+     "start_scene": "7",
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster#60",
+     "max_khz": "2918400,3072000",
+     "min_khz": null
+    },
+    {
+     "game": "com.tencent.jkchess",
+     "start_scene": "7",
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster#90",
+     "max_khz": "2918400,3072000",
+     "min_khz": null
+    },
+    {
+     "game": "com.tencent.jkchess",
+     "start_scene": "7",
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster#120",
+     "max_khz": "2918400,3072000",
+     "min_khz": null
+    },
+    {
+     "game": "com.tencent.jkchess",
+     "start_scene": "7",
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "end",
+     "max_khz": "0,0",
+     "min_khz": null
+    },
+    {
+     "game": "com.tencent.jkchess",
+     "start_scene": "7",
+     "scene_id": 1004,
+     "scene": "foreground",
+     "phase": "booster#30",
+     "max_khz": "2918400,3072000",
+     "min_khz": null
+    },
+    {
+     "game": "com.tencent.jkchess",
+     "start_scene": "7",
+     "scene_id": 1004,
+     "scene": "foreground",
+     "phase": "booster#60",
+     "max_khz": "2918400,3072000",
+     "min_khz": null
+    },
+    {
+     "game": "com.tencent.jkchess",
+     "start_scene": "7",
+     "scene_id": 1004,
+     "scene": "foreground",
+     "phase": "booster#90",
+     "max_khz": "2918400,3072000",
+     "min_khz": null
+    },
+    {
+     "game": "com.tencent.jkchess",
+     "start_scene": "7",
+     "scene_id": 1004,
+     "scene": "foreground",
+     "phase": "booster#120",
+     "max_khz": "2918400,3072000",
+     "min_khz": null
+    },
+    {
+     "game": "NAP",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "end",
+     "max_khz": "3513600,4185600",
+     "min_khz": null
+    },
+    {
+     "game": "NAP",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster",
+     "max_khz": "2496000,2668800",
+     "min_khz": null
+    },
+    {
+     "game": "com.tencent.KiHan",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster",
+     "max_khz": "2745600,1958400",
+     "min_khz": null
+    },
+    {
+     "game": "com.tencent.KiHan",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "end",
+     "max_khz": "3513600,4185600",
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "BH3",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster",
+     "max_khz": "2745600,1958400",
+     "min_khz": null
+    },
+    {
+     "game": "BH3",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "end",
+     "max_khz": "3513600,4185600",
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "com.tencent.sgwsba",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster",
+     "max_khz": "2745600,1958400",
+     "min_khz": null
+    },
+    {
+     "game": "com.tencent.sgwsba",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "end",
+     "max_khz": "3513600,4185600",
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "com.hypergryph.arknights",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster",
+     "max_khz": "2745600,1958400",
+     "min_khz": null
+    },
+    {
+     "game": "com.hypergryph.arknights",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "end",
+     "max_khz": "3513600,4185600",
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "HKRPG",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster",
+     "max_khz": "2400000,2649600",
+     "min_khz": "998400,1017600"
+    },
+    {
+     "game": "HKRPG",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster#FI#leave",
+     "max_khz": "2400000,2649600",
+     "min_khz": "998400,1017600"
+    },
+    {
+     "game": "HKRPG",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster#ED#video",
+     "max_khz": "2400000,2649600",
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "HKRPG",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "end",
+     "max_khz": null,
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "com.tencent.nrc",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster",
+     "max_khz": "2400000,2649600",
+     "min_khz": "998400,1017600"
+    },
+    {
+     "game": "com.tencent.nrc",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "end",
+     "max_khz": null,
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "TOP_ABNORMAL",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster",
+     "max_khz": "2745600,1958400",
+     "min_khz": "1113600,1017600"
+    },
+    {
+     "game": "TOP_ABNORMAL",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "end",
+     "max_khz": "3513600,4185600",
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "com.hypergryph.endfield",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster",
+     "max_khz": "2400000,2649600",
+     "min_khz": "998400,1017600"
+    },
+    {
+     "game": "com.hypergryph.endfield",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster#ED#video",
+     "max_khz": "2400000,2649600",
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "com.hypergryph.endfield",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "end",
+     "max_khz": null,
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "NEWGAME",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster",
+     "max_khz": "2745600,1958400",
+     "min_khz": null
+    },
+    {
+     "game": "NEWGAME",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "end",
+     "max_khz": "3513600,4185600",
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "DWRG",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster",
+     "max_khz": "2745600,1958400",
+     "min_khz": null
+    },
+    {
+     "game": "DWRG",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "end",
+     "max_khz": "3513600,4185600",
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "MINGCHAO",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "end",
+     "max_khz": "3532800,4320000",
+     "min_khz": null
+    },
+    {
+     "game": "MINGCHAO",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster",
+     "max_khz": "2227200,2246400",
+     "min_khz": null
+    },
+    {
+     "game": "com.tencent.nfsonline",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster",
+     "max_khz": "2227200,2246400",
+     "min_khz": "998400,1017600"
+    },
+    {
+     "game": "com.tencent.nfsonline",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "end",
+     "max_khz": "0,0",
+     "min_khz": "0,0"
+    },
+    {
+     "game": "DFM",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "base_booster",
+     "max_khz": "2227200,2246400",
+     "min_khz": "998400,1017600"
+    },
+    {
+     "game": "DFM",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "end",
+     "max_khz": "0,0",
+     "min_khz": "0,0"
+    },
+    {
+     "game": "DFM",
+     "start_scene": null,
+     "scene_id": 1004,
+     "scene": "target_fps_update",
+     "phase": "base_booster",
+     "max_khz": "2227200,2246400",
+     "min_khz": "998400,1017600"
+    },
+    {
+     "game": "DFM",
+     "start_scene": null,
+     "scene_id": 1004,
+     "scene": "target_fps_update",
+     "phase": "end",
+     "max_khz": "0,0",
+     "min_khz": "0,0"
+    },
+    {
+     "game": "com.sofunny.Sausage",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "end",
+     "max_khz": "3532800,4320000",
+     "min_khz": "0,0"
+    },
+    {
+     "game": "com.sofunny.Sausage",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster",
+     "max_khz": "2227200,2246400",
+     "min_khz": "998400,1017600"
+    },
+    {
+     "game": "com.sofunny.Sausage",
+     "start_scene": null,
+     "scene_id": 1004,
+     "scene": "target_fps_update",
+     "phase": "booster",
+     "max_khz": "2227200,2246400",
+     "min_khz": "998400,1017600"
+    },
+    {
+     "game": "SKY",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "end",
+     "max_khz": "0,0",
+     "min_khz": "0,0"
+    },
+    {
+     "game": "SKY",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster",
+     "max_khz": "2227200,2246400",
+     "min_khz": "998400,1017600"
+    },
+    {
+     "game": "com.tencent.mf.uam",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster",
+     "max_khz": "2745600,1958400",
+     "min_khz": null
+    },
+    {
+     "game": "com.tencent.mf.uam",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "end",
+     "max_khz": "3513600,4185600",
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "com.netease.yyslscn",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster",
+     "max_khz": "2745600,1958400",
+     "min_khz": null
+    },
+    {
+     "game": "com.netease.yyslscn",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "end",
+     "max_khz": "3513600,4185600",
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "com.wepie.snake.new.mi",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster",
+     "max_khz": "2745600,1958400",
+     "min_khz": null
+    },
+    {
+     "game": "com.wepie.snake.new.mi",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "end",
+     "max_khz": "3513600,4185600",
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "com.popcap.pvz2cthdxm",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster",
+     "max_khz": "2745600,1958400",
+     "min_khz": null
+    },
+    {
+     "game": "com.popcap.pvz2cthdxm",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "end",
+     "max_khz": "3513600,4185600",
+     "min_khz": "384000,768000"
+    },
+    {
+     "game": "com.tencent.tmgp.codev",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "end",
+     "max_khz": "3532800,4320000",
+     "min_khz": null
+    },
+    {
+     "game": "com.tencent.tmgp.codev",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster#120",
+     "max_khz": "2227200,2246400",
+     "min_khz": "998400,1017600"
+    },
+    {
+     "game": "com.tencent.tmgp.codev",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster#90",
+     "max_khz": "2227200,2246400",
+     "min_khz": "998400,1017600"
+    },
+    {
+     "game": "com.tencent.tmgp.codev",
+     "start_scene": null,
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster#60",
+     "max_khz": "2227200,2246400",
+     "min_khz": "998400,1017600"
+    },
+    {
+     "game": "com.tencent.tmgp.codev",
+     "start_scene": null,
+     "scene_id": 1004,
+     "scene": "target_fps_update",
+     "phase": "booster#120",
+     "max_khz": "2227200,2246400",
+     "min_khz": "998400,1017600"
+    },
+    {
+     "game": "com.tencent.tmgp.codev",
+     "start_scene": null,
+     "scene_id": 1004,
+     "scene": "target_fps_update",
+     "phase": "booster#90",
+     "max_khz": "2227200,2246400",
+     "min_khz": "998400,1017600"
+    },
+    {
+     "game": "com.tencent.tmgp.codev",
+     "start_scene": null,
+     "scene_id": 1004,
+     "scene": "target_fps_update",
+     "phase": "booster#60",
+     "max_khz": "2227200,2246400",
+     "min_khz": "998400,1017600"
+    },
+    {
+     "game": "com.tencent.tmgp.cf",
+     "start_scene": "7",
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "end",
+     "max_khz": "3532800,4320000",
+     "min_khz": null
+    },
+    {
+     "game": "com.tencent.tmgp.cf",
+     "start_scene": "7",
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster#120",
+     "max_khz": "2227200,2246400",
+     "min_khz": null
+    },
+    {
+     "game": "com.tencent.tmgp.cf",
+     "start_scene": "7",
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster#90",
+     "max_khz": "2227200,2246400",
+     "min_khz": null
+    },
+    {
+     "game": "com.tencent.tmgp.cf",
+     "start_scene": "7",
+     "scene_id": 10001,
+     "scene": "foreground",
+     "phase": "booster#60",
+     "max_khz": "2227200,2246400",
+     "min_khz": null
+    },
+    {
+     "game": "com.tencent.tmgp.cf",
+     "start_scene": "7",
+     "scene_id": 1004,
+     "scene": "target_fps_update",
+     "phase": "booster#120",
+     "max_khz": "2227200,2246400",
+     "min_khz": null
+    },
+    {
+     "game": "com.tencent.tmgp.cf",
+     "start_scene": "7",
+     "scene_id": 1004,
+     "scene": "target_fps_update",
+     "phase": "booster#90",
+     "max_khz": "2227200,2246400",
+     "min_khz": null
+    },
+    {
+     "game": "com.tencent.tmgp.cf",
+     "start_scene": "7",
+     "scene_id": 1004,
+     "scene": "target_fps_update",
+     "phase": "booster#60",
+     "max_khz": "2227200,2246400",
+     "min_khz": null
+    }
+   ]
+  },
+  "SmartP": {
+   "header": {
+    "version": "2026090401",
+    "network_improve": true,
+    "index_enable": true,
+    "mqs_enable": true,
+    "lazy_load_booster_config": true
+   },
+   "clusterList": [
+    0,
+    6
+   ],
+   "override_games": 32,
+   "cpu_freq_commands": []
+  },
+  "teg_config_pref": {
+   "pref_last_update_time": "1791265528290",
+   "pref_update_interval": "780",
+   "pref_local_max_version": "728599"
+  }
+ },
+ "powerkeeper_thermal_modules": {
+  "thermal_scenario_switch": "",
+  "thermal_config_path": "",
+  "thermal_common": "",
+  "thermal_collectors": "",
+  "PerfTurbo": "eb348bb50138bdfe7d901af87f3d82c6",
+  "fps_group_config": "3cb352fc90b37bc8f379f354f47d94a3"
+ }
+}

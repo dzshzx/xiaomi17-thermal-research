@@ -1,0 +1,30 @@
+92689.99 02:21:09 START orig=95000/95000 target=105000 dur=1500 backoff=6 abort_tj=106000 dyntj=95000 sconfig=11 screen=1 usb=0 mitd=3949
+92690.07 02:21:09 SET ht=105000/105000 dyntj=95000 sconfig=11 screen=1 usb=0 mitd=3949
+92690.23 02:21:09 CTX dyntj=95000 sconfig=11 screen=1 usb=0 mitd=3949 ht=105000/105000
+92700.32 02:21:19 CTX dyntj=95000 sconfig=15 screen=1 usb=0 mitd=3949 ht=105000/105000
+92701.05 02:21:20 CTX dyntj=105000 sconfig=15 screen=1 usb=0 mitd=3949 ht=105000/105000
+92720.52 02:21:39 CTX dyntj=95000 sconfig=0 screen=1 usb=0 mitd=3949 ht=105000/105000
+92721.14 02:21:40 OVERWRITE#1 ht=95000/95000 dyntj=95000 sconfig=0 screen=1 usb=0 mitd=3949 backoff=6s
+92727.08 02:21:46 REAPPLY#1 ht=105000/105000
+92727.10 02:21:46 HB cpu_max=89200 batt=402 overwrites=1 reapplies=1
+92728.85 02:21:48 CTX dyntj=95000 sconfig=11 screen=1 usb=0 mitd=3949 ht=105000/105000
+92763.59 02:22:22 HB cpu_max=60800 batt=407 overwrites=1 reapplies=1
+92772.18 02:22:31 OVERWRITE#2 ht=95000/95000 dyntj=95000 sconfig=11 screen=1 usb=0 mitd=30203 backoff=6s
+92772.20 02:22:31 CTX dyntj=95000 sconfig=11 screen=1 usb=0 mitd=30203 ht=95000/95000
+92778.29 02:22:37 REAPPLY#2 ht=105000/105000
+92800.47 02:22:59 HB cpu_max=54600 batt=406 overwrites=2 reapplies=2
+92838.62 02:23:37 HB cpu_max=50800 batt=401 overwrites=2 reapplies=2
+92876.77 02:24:16 HB cpu_max=51500 batt=397 overwrites=2 reapplies=2
+92908.67 02:24:48 CTX dyntj=95000 sconfig=0 screen=1 usb=0 mitd=30203 ht=105000/105000
+92914.61 02:24:53 HB cpu_max=62400 batt=392 overwrites=2 reapplies=2
+92949.88 02:25:29 CTX dyntj=95000 sconfig=0 screen=0 usb=0 mitd=30203 ht=105000/105000
+92950.50 02:25:29 HB cpu_max=52700 batt=398 overwrites=2 reapplies=2
+92980.01 02:25:59 CTX dyntj=95000 sconfig=0 screen=1 usb=0 mitd=30203 ht=105000/105000
+92989.23 02:26:08 HB cpu_max=48400 batt=392 overwrites=2 reapplies=2
+93003.48 02:26:22 CTX dyntj=95000 sconfig=0 screen=1 usb=1 mitd=30203 ht=105000/105000
+93025.38 02:26:44 HB cpu_max=57000 batt=403 overwrites=2 reapplies=2
+93061.77 02:27:21 HB cpu_max=69400 batt=410 overwrites=2 reapplies=2
+93098.83 02:27:58 HB cpu_max=56600 batt=411 overwrites=2 reapplies=2
+93118.11 02:28:17 CTX dyntj=95000 sconfig=0 screen=1 usb=0 mitd=30203 ht=105000/105000
+93135.36 02:28:34 HB cpu_max=58700 batt=413 overwrites=2 reapplies=2
+93151.07 02:28:50 RESTORE ht=95000/95000 dyntj=95000 sconfig=0 screen=1 usb=0 mitd=30203

@@ -1,0 +1,24 @@
+# tracer: nop
+#
+# entries-in-buffer/entries-written: 12/12   #P:8
+#
+#                                _-----=> irqs-off/BH-disabled
+#                               / _----=> need-resched
+#                              | / _---=> hardirq/softirq
+#                              || / _--=> preempt-depth
+#                              ||| / _-=> migrate-disable
+#                              |||| /     delay
+#           TASK-PID     CPU#  |||||  TIMESTAMP  FUNCTION
+#              | |         |   |||||     |         |
+         busybox-30403   [001] d.... 92480.716257: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=105000
+         busybox-30403   [001] d..1. 92480.716380: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=0
+         busybox-30403   [001] d.... 92480.716383: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=105000
+         busybox-30403   [001] d.... 92480.716575: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=105000
+         busybox-30403   [001] d..1. 92480.716643: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=0
+         busybox-30403   [001] d.... 92480.716644: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=105000
+         busybox-30403   [004] d.... 92510.927437: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=95000
+         busybox-30403   [004] d..1. 92510.927497: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=0
+         busybox-30403   [004] d.... 92510.927498: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=95000
+         busybox-30403   [004] d.... 92510.927535: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=95000
+         busybox-30403   [004] d..1. 92510.927580: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=0
+         busybox-30403   [004] d.... 92510.927581: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=95000

@@ -1,0 +1,26 @@
+              sh-10498   [002] d.... 92587.164374: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=105000
+              sh-10498   [002] d..1. 92587.164438: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=0
+              sh-10498   [002] d.... 92587.164439: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=105000
+              sh-10498   [002] d.... 92587.164533: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=105000
+              sh-10498   [002] d..1. 92587.164578: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=0
+              sh-10498   [002] d.... 92587.164578: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=105000
+     mi_thermald-4211    [005] d.... 92602.327907: dtj_store: (thermal_dynamic_tj_store+0x0/0x48 [mi_thermal_interface])
+     mi_thermald-4005    [005] d.... 92602.328035: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=105000
+     mi_thermald-4005    [005] d.... 92602.328157: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=105000
+     mi_thermald-4005    [005] d.... 92602.328230: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=105000
+     mi_thermald-4005    [005] d.... 92602.328305: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=105000
+     mi_thermald-4005    [005] d.... 92602.328383: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=105000
+     mi_thermald-4005    [005] d.... 92602.328514: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=105000
+     mi_thermald-4005    [005] d.... 92602.328788: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=105000
+     mi_thermald-4005    [005] d.... 92602.328888: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=105000
+     mi_thermald-4005    [005] d.... 92602.328965: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=105000
+     mi_thermald-4005    [005] d.... 92602.329049: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=105000
+     mi_thermald-4005    [005] d.... 92602.329138: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=105000
+     mi_thermald-4005    [005] d.... 92602.329207: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=105000
+     mi_thermald-4005    [005] d.... 92602.329288: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=105000
+     mi_thermald-4005    [005] d.... 92602.329301: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=105000
+     mi_thermald-4005    [005] d.... 92602.329314: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=105000
+              sh-10498   [006] d.... 92603.600737: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=95000
+              sh-10498   [006] d..1. 92603.600820: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=-13
+              sh-10498   [006] d.... 92603.600835: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=95000
+              sh-10498   [006] d..1. 92603.600901: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=-13

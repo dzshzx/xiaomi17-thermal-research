@@ -70,7 +70,9 @@
 
 `lmh_step.sh`：Android单步负载采集。绑核生成spin或sha负载，约40Hz记录两簇逐传感器温度、LMH上报、policy上下限与请求、dynTj，独立ftrace实例记录限值与请求事件，simpleperf每100ms记录每核cycles与instructions。可选`FIXF`固定policy6频率；`DYNTJ`保持dynTj，或`HWTRIP`直写cpu-hw-trip-0/1（二者互斥，80000–105000）；步结束及异常退出时恢复。安全检查为40Hz：电池45°C、USB接入或CPU传感器达到97°C中止，阈值高于95°C时中止线为目标+2°C、最高106°C。用法 `sh lmh_step.sh 输出目录 标签 核列表 spin|sha|idle 负载秒 [前置秒] [后置秒]`。
 
-`trip_kprobe.sh`：Android只读kprobe，挂在dynamic_tj store、`thermal_zone_set_trip_temp`和`qcom_dynamic_hw_set_trip_temp`（含返回值）上，记录谁在何时写入哪个温度。用法 `sh trip_kprobe.sh start`，结束时 `sh trip_kprobe.sh stop 输出文件`，stop会删除探针和实例。
+`trip_kprobe.sh`：Android只读kprobe，挂在dynamic_tj store、`thermal_zone_set_trip_temp`和`qcom_dynamic_hw_set_trip_temp`（含返回值）上，记录谁在何时写入哪个温度；`start reads`另挂`trip_point_temp_show`与dynamic_tj show读路径。用法 `sh trip_kprobe.sh start [reads]`，结束时 `sh trip_kprobe.sh stop 输出文件`，stop会删除探针和实例。
+
+`trip_guard_observe.sh`：cpu-hw-trip保持原型。直写两个CPU trip为目标值，2Hz读回；被他人改写后按退避（默认6秒，10秒内再被改则加倍，最长64秒）再写一次，记录场景上下文，退出时恢复原值。CPU传感器达到`ABORT_TJ`（默认104000，上限106000）或电池47°C时恢复并退出。不写dynamic_tj。用法 `sh trip_guard_observe.sh 输出目录 秒数 目标毫摄氏度 [退避秒]`；依赖`/data/local/tmp/eta/trip_kprobe.sh`。
 
 `lmh_matrix.sh`：按步调度`lmh_step.sh`，每步前等待两簇低于给定温度且电池低于43°C；整组开始前捕获一次恢复目标，任一步中止即停止。步格式 `标签:核列表:负载:秒[:固定频率kHz[:dynTj毫摄氏度[:hwtrip毫摄氏度]]]`。
 

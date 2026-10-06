@@ -1,0 +1,6 @@
+92587.12 02:19:26 START orig=95000/95000 target=105000 dur=1500 backoff=6 dyntj=95000 sconfig=11 screen=1 usb=0 mitd=3949
+92587.17 02:19:26 SET ht=105000/105000 dyntj=95000 sconfig=11 screen=1 usb=0 mitd=3949
+92587.28 02:19:26 CTX dyntj=95000 sconfig=11 screen=1 usb=0 mitd=3949 ht=105000/105000
+92602.80 02:19:42 CTX dyntj=105000 sconfig=15 screen=1 usb=0 mitd=3949 ht=105000/105000
+92603.58 02:19:42 ABORT cpu_max=104700 batt=390
+92603.61 02:19:42 RESTORE ht=105000/105000 dyntj=105000 sconfig=15 screen=1 usb=0 mitd=3949
