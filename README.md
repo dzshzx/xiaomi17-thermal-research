@@ -34,7 +34,7 @@ Xiaomi 17 的充电、CPU/GPU 温控机制研究，以及可配置、可回退�
 ## 研究入口
 
 - [控制方关系图](docs/control-map.md)：如何区分模块请求、最终策略、固件上报与实测频率。
-- [模块运行观察](docs/module-runtime-observation.md)：MSM/SCMI、UI性能提示、GPU共享节点与48°C快充门控指令回放；持续只读采集。
+- [模块运行观察](docs/module-runtime-observation.md)：MSM/SCMI、UI性能提示、GPU共享节点、48°C快充门控指令回放与真机跨越、接管可行性；持续只读采集。
 - [模块实现](docs/module-v2.md)：配置、单位、冷却设备标定、桥接和状态机。
 - [日常温控](docs/daily-thermal.md)、[场景](docs/scenario-switching.md)、[充电投票](docs/charging-voter.md)：ROM策略及其数据依据。
 - [LMH机制](docs/lmh-mechanism.md)：PDP/SCMI、PLM上报与直接目标、DVFS窗口。固定镜像离线回放为140项PLM及21项窗口用例；运行时赢家、实际硬件时钟及LLM控制律继续研究。

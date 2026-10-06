@@ -15,7 +15,7 @@
 | [module-v2.md](module-v2.md) | 当前实现 | 配置单位、运行/充电/GPU及桥接合同；标定与开发记录 |
 | [safety-audit.md](safety-audit.md) | 已部署v2.0.8，部分验收 | 候选身份、验收矩阵和工程开放项的权威清单 |
 | [control-map.md](control-map.md) | 当前判读 | 区分模块请求、最终策略、固件上报与测频 |
-| [module-runtime-observation.md](module-runtime-observation.md) | 连续观察与控制路径 | MSM/SCMI及UI提示、GPU共享节点、48°C门控回放与采样口径 |
+| [module-runtime-observation.md](module-runtime-observation.md) | 连续观察与控制路径 | MSM/SCMI及UI提示、GPU共享节点、48°C门控回放、真机跨越与接管可行性 |
 | [community-research.md](community-research.md) | 社区原始项目对照 | 充电自定义门控目标、温控表/Perf/帧感知调度及跨机型边界 |
 | [strategy-engineering.md](strategy-engineering.md) | 离线工程原型 | BAA有限许可边界、本机编解码、GPU/Perf最小配置候选与回归 |
 | [charge-permission-lease.md](charge-permission-lease.md) | 隔离合同与接口缺口 | 期限/传感器/代际/停机确认模型、真实指令回放与内核兼容性；未实现适配器 |

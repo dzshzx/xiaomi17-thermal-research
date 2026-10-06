@@ -1,0 +1,105 @@
+{
+ "source": "device /data/local/tmp/thermal_work/charge-gate-20261006-1852/gate-samples.csv",
+ "rows": 909,
+ "first": "2026-10-06T18:51:45.941",
+ "last": "2026-10-06T19:11:58.300",
+ "path_rule": "usb_online=1 且 usb_volt>12V 记为CP，否则BUCK；online=0为OFFLINE",
+ "transitions": [
+  {
+   "wall": "2026-10-06T18:52:39.535",
+   "from": "CP",
+   "to": "BUCK",
+   "batt_temp_01c": "481",
+   "prev_batt_temp_01c": "481"
+  },
+  {
+   "wall": "2026-10-06T18:57:29.000",
+   "from": "BUCK",
+   "to": "CP",
+   "batt_temp_01c": "459",
+   "prev_batt_temp_01c": "459"
+  },
+  {
+   "wall": "2026-10-06T18:58:53.157",
+   "from": "CP",
+   "to": "BUCK",
+   "batt_temp_01c": "480",
+   "prev_batt_temp_01c": "478"
+  },
+  {
+   "wall": "2026-10-06T18:59:57.570",
+   "from": "BUCK",
+   "to": "OFFLINE",
+   "batt_temp_01c": "484",
+   "prev_batt_temp_01c": "484"
+  },
+  {
+   "wall": "2026-10-06T19:00:28.090",
+   "from": "OFFLINE",
+   "to": "BUCK",
+   "batt_temp_01c": "479",
+   "prev_batt_temp_01c": "479"
+  },
+  {
+   "wall": "2026-10-06T19:00:30.885",
+   "from": "BUCK",
+   "to": "CP",
+   "batt_temp_01c": "479",
+   "prev_batt_temp_01c": "479"
+  },
+  {
+   "wall": "2026-10-06T19:00:53.405",
+   "from": "CP",
+   "to": "BUCK",
+   "batt_temp_01c": "482",
+   "prev_batt_temp_01c": "479"
+  },
+  {
+   "wall": "2026-10-06T19:06:52.214",
+   "from": "BUCK",
+   "to": "CP",
+   "batt_temp_01c": "459",
+   "prev_batt_temp_01c": "459"
+  },
+  {
+   "wall": "2026-10-06T19:07:49.922",
+   "from": "CP",
+   "to": "OFFLINE",
+   "batt_temp_01c": "469",
+   "prev_batt_temp_01c": "469"
+  },
+  {
+   "wall": "2026-10-06T19:08:32.284",
+   "from": "OFFLINE",
+   "to": "BUCK",
+   "batt_temp_01c": "468",
+   "prev_batt_temp_01c": "468"
+  },
+  {
+   "wall": "2026-10-06T19:08:35.024",
+   "from": "BUCK",
+   "to": "CP",
+   "batt_temp_01c": "468",
+   "prev_batt_temp_01c": "468"
+  },
+  {
+   "wall": "2026-10-06T19:10:16.352",
+   "from": "CP",
+   "to": "BUCK",
+   "batt_temp_01c": "480",
+   "prev_batt_temp_01c": "479"
+  }
+ ],
+ "distinct_votable_effective": [
+  "jeita type=Min v=10170",
+  "jeita type=Min v=12204",
+  "jeita type=Min v=12400",
+  "jeita type=Min v=17600"
+ ],
+ "distinct_force_active": [
+  "0"
+ ],
+ "distinct_module_charge_mode": [
+  "bypass"
+ ]
+}

@@ -1,0 +1,687 @@
+[18:52:38:226-E][17524][mca_strategy_fg]fg_update_status:2519 UISOC:45 CURRENT:-11076000 RSOC:44 VOLTAGE:4290 TEMP:481 PVBAT:4409 PIBAT:365 PTBAT:53 HEALTH:11
+[65667.731746][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65667.731758][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65667.733190][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65667.754799][ T3744] healthd: battery l=45 v=4290 t=48.1 h=2 st=2 c=-11096000 chg=a
+[65667.783200][ T4102] batt_thermal temp:637
+[18:52:38:481-E][10885][mca_quick_charge]mca_quick_charge_stop_charging:574 stop charge
+[18:52:38:831-E][10885][mca_strategy_buckchg]strategy_buckchg_input_suspend:274 0
+[18:52:38:831-E][10885][mca_strategy_buckchg]strategy_buckchg_input_limit:324 set input current 1000
+[65668.521254][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65668.521283][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65668.522923][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65668.734425][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65668.734438][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65668.735669][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[18:52:39:323-E][30327][mca_strategy_fg]fg_update_status:2519 UISOC:45 CURRENT:2000 RSOC:44 VOLTAGE:3957 TEMP:481 PVBAT:3955 PIBAT:124 PTBAT:53 HEALTH:11
+[18:52:39:593-E][29563][mca_strategy_buckchg]strategy_buckchg_input_limit:324 set input current 1600
+[18:52:39:601-E][29563][mca_strategy_buckchg]strategy_buckchg_update_charge_status:1909 pmic_sts: 3, chg_sts: 1, chg_en: [1][online], chg_type: 12, vbat: 3967, vbus: 8900000, ibus: 494000
+receive uevent_buf 18,MCA_LOG_FULL_EVENT
+[65669.523002][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65669.523018][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65669.524642][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65669.691091][ T4793] [18:52:40:186-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65669.734739][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65669.734754][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65669.735977][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65670.036098][ T8348] [wpa_su][0x1261a5b5019][10:52:40.532003] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 8 rate_flags 100 flags 100
+mi_t1_chip: t1_gpio_write  MI_T1_GPIO_COUNT = 6,count = 12
+gpio-mi-t1 soc:mi_t1_chip: gpio_mi_t1_set_general, gpio[2] set, rc [0], buf = 100000
+gpio-mi-t1 soc:mi_t1_chip: gpio_mi_t1_set_general, gpio[73] set, rc [0], buf = 00000
+gpio-mi-t1 soc:mi_t1_chip: gpio_mi_t1_set_general, gpio[76] set, rc [0], buf = 0000
+gpio-mi-t1 soc:mi_t1_chip: gpio_mi_t1_set_general, gpio[107] set, rc [0], buf = 000
+gpio-mi-t1 soc:mi_t1_chip: gpio_mi_t1_set_general, gpio[118] set, rc [0], buf = 00
+gpio-mi-t1 soc:mi_t1_chip: gpio_mi_t1_set_general, gpio[142] set, rc [0], buf = 0
+[65670.526825][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65670.526851][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65670.529203][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65670.651511][ T4209] receive blocking event type=6 event=62
+[65670.738597][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65670.738611][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65670.739886][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[18:52:41:660-E][10885][mca_strategy_buckchg]strategy_buckchg_update_charge_status:1909 pmic_sts: 3, chg_sts: 1, chg_en: [1][online], chg_type: 12, vbat: 3957, vbus: 8901000, ibus: 494000
+[65671.530845][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65671.530874][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65671.532870][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65671.744596][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65671.744620][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65671.746264][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65672.066787][ T4793] [18:52:42:562-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65672.535069][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65672.535100][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65672.537596][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65672.746643][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65672.746658][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65672.747881][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65673.063415][ T8348] [wpa_su][0x1261dd238e6][10:52:43.559321] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 8 rate_flags 100 flags 100
+[65673.536827][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65673.536854][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65673.538985][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65673.749458][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65673.749477][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65673.750904][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[18:52:44:507-E][17524][mca_strategy_fg]fg_update_status:2519 UISOC:45 CURRENT:-390000 RSOC:44 VOLTAGE:3945 TEMP:481 PVBAT:3943 PIBAT:-261 PTBAT:53 HEALTH:11
+batt_thermal temp:611
+ipa_pm ipa_pm_handle_suspend:1280 Client IPA_CLIENT_APPS_WAN_COAL_CONS woke up the system
+ipa_pm ipa_pm_handle_suspend:1280 Client IPA_CLIENT_APPS_WAN_CONS woke up the system
+[65674.387190][ T4793] [18:52:44:883-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65674.538889][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65674.538904][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65674.540198][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+gsi soc:qcom,msm_gsi: gsi_stop_channel:3710 chan=1 busy try again
+gsi soc:qcom,msm_gsi: gsi_stop_channel:3710 chan=14 busy try again
+[65674.751812][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65674.751824][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65674.752780][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65675.542731][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65675.542759][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65675.544779][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+gsi soc:qcom,msm_gsi: gsi_stop_channel:3710 chan=1 busy try again
+gsi soc:qcom,msm_gsi: gsi_stop_channel:3710 chan=14 busy try again
+[65675.756161][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65675.756183][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65675.757583][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65676.078174][ T8348] [wpa_su][0x126214573eb][10:52:46.574081] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 8 rate_flags 100 flags 100
+[65676.544608][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65676.544639][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65676.546784][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65676.757801][ T4793] [18:52:47:253-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65676.758337][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65676.758342][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65676.759176][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[flowtrack]: ACTIVE flow_entry count 39 stage_cnt 39 delete_fe_count 8
+[flowtrack]: uid:   alloc=91 one size 456
+[flowtrack]: fe:    alloc=31 one size 272
+[flowtrack]: dozeUid: alloc=5 one size 32
+[65677.546594][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65677.546610][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65677.548364][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65677.759638][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65677.759659][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65677.760859][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65678.549166][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65678.549195][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65678.551124][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65678.760963][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65678.760976][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65678.761860][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65679.072115][ T4793] [18:52:49:568-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65679.097477][ T8348] [wpa_su][0x12624ba0395][10:52:49.593383] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 8 rate_flags 100 flags 100
+[18:52:49:628-E][30327][mca_strategy_fg]fg_update_status:2519 UISOC:45 CURRENT:-800000 RSOC:44 VOLTAGE:3915 TEMP:481 PVBAT:3935 PIBAT:-380 PTBAT:53 HEALTH:11
+batt_thermal temp:579
+[65679.551159][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65679.551188][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65679.553492][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65679.763925][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65679.763942][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65679.765176][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65680.349965][ T1042] hang_detect: hang_detect thread counts down 4:4, status 1.[2026-10-06 10:52:50]
+[65680.553869][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65680.553953][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65680.556305][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65680.651902][ T4209] receive blocking event type=6 event=62
+[65680.766297][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65680.766310][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65680.767587][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+receive uevent_buf 18,MCA_LOG_FULL_EVENT
+[18:52:51:888-E][14484][mca_strategy_buckchg]strategy_buckchg_update_charge_status:1909 pmic_sts: 3, chg_sts: 1, chg_en: [1][online], chg_type: 12, vbat: 3957, vbus: 8856000, ibus: 991000
+[65681.481150][ T4793] [18:52:51:977-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65681.555885][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65681.555901][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65681.557557][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65681.768774][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65681.768795][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65681.770327][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65682.117553][ T8348] [wpa_su][0x126282ecd3b][10:52:52.613458] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 8 rate_flags 100 flags 100
+[65682.558402][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65682.558433][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65682.560442][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65682.770113][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65682.770129][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65682.771374][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65683.561270][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65683.561298][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65683.563269][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65683.773510][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65683.773555][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65683.774987][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65683.912586][ T4793] [18:52:54:408-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[18:52:54:745-E][30327][mca_strategy_fg]fg_update_status:2519 UISOC:45 CURRENT:-2388000 RSOC:44 VOLTAGE:3978 TEMP:481 PVBAT:4012 PIBAT:-2536 PTBAT:53 HEALTH:11
+batt_thermal temp:558
+[65684.564568][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65684.564597][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65684.566897][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65684.776595][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65684.776607][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65684.777429][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65685.139921][ T8348] [wpa_su][0x1262ba442f6][10:52:55.635828] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 6 rate_flags 100 flags 100
+[65685.566404][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65685.566422][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65685.568213][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65685.778659][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65685.778679][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65685.780274][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65686.388146][ T4793] [18:52:56:884-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65686.568651][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65686.568676][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65686.570687][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65686.780262][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65686.780275][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65686.781217][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65687.571344][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65687.571362][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65687.572654][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[flowtrack]: ACTIVE flow_entry count 34 stage_cnt 34 delete_fe_count 9
+[flowtrack]: uid:   alloc=91 one size 456
+[flowtrack]: fe:    alloc=25 one size 272
+[flowtrack]: dozeUid: alloc=5 one size 32
+[65687.785136][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65687.785156][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65687.786569][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65688.153878][ T8348] [wpa_su][0x1262f1741a8][10:52:58.649784] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 6 rate_flags 100 flags 100
+[65688.575056][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65688.575082][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65688.577296][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65688.786949][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65688.786962][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65688.787820][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65688.843407][ T4793] [18:52:59:339-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[18:52:59:875-E][30327][mca_strategy_fg]fg_update_status:2519 UISOC:45 CURRENT:-2420000 RSOC:44 VOLTAGE:3988 TEMP:481 PVBAT:4018 PIBAT:-2622 PTBAT:53 HEALTH:11
+batt_thermal temp:545
+[65689.576798][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65689.576810][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65689.578041][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65689.790519][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65689.790543][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65689.792151][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65689.874329][ T6811] hang_detect: hang_detect HANG_KICK ( 120)
+[65689.874341][ T6811] hang_detect: hang_detect enabled 4
+[65690.580967][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65690.580995][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65690.583148][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65690.652499][ T4209] receive blocking event type=6 event=62
+[65690.653750][ T4210] receive blocking event type=6 event=62
+[65690.792799][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65690.792810][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65690.793716][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65691.182467][ T8348] [wpa_su][0x126328e89c4][10:53:01.678372] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 6 rate_flags 100 flags 100
+[65691.352123][ T4793] [18:53:01:848-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65691.582766][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65691.582786][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65691.584457][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[18:53:02:125-E][14484][mca_strategy_buckchg]strategy_buckchg_update_charge_status:1909 pmic_sts: 3, chg_sts: 1, chg_en: [1][online], chg_type: 12, vbat: 3985, vbus: 8800000, ibus: 1487000
+[65691.796401][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65691.796425][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65691.797873][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65692.586118][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65692.586145][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65692.588365][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65692.798809][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65692.798825][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65692.800089][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65693.588095][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65693.588111][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65693.589220][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65693.704637][ T4793] [18:53:04:200-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65693.800161][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65693.800178][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65693.801582][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65694.212981][ T8348] [wpa_su][0x12636065fc9][10:53:04.708852] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 6 rate_flags 100 flags 100
+[18:53:04:994-E][30644][mca_strategy_fg]fg_update_status:2519 UISOC:45 CURRENT:-2620000 RSOC:44 VOLTAGE:3987 TEMP:481 PVBAT:4014 PIBAT:-2725 PTBAT:52 HEALTH:11
+receive uevent_buf 18,MCA_LOG_FULL_EVENT
+[65694.589937][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65694.589962][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65694.591964][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+batt_thermal temp:534
+[65694.801753][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65694.801766][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65694.803048][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65695.593425][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65695.593453][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65695.595649][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65695.807205][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65695.807230][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65695.808739][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65696.159812][ T4793] [18:53:06:655-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65696.595332][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65696.595358][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65696.597755][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[xiaomi_power] pm_get_batt_current_now:  battery current: -1453mA 
+[65696.807735][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65696.807749][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65696.808992][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65697.233092][ T8348] [wpa_su][0x126397b2e1b][10:53:07.728990] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 6 rate_flags 100 flags 100
+[65697.598732][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65697.598756][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65697.600562][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65697.810512][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65697.810528][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65697.811816][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[flowtrack]: ACTIVE flow_entry count 25 stage_cnt 25 delete_fe_count 1
+[flowtrack]: uid:   alloc=91 one size 456
+[flowtrack]: fe:    alloc=24 one size 272
+[flowtrack]: dozeUid: alloc=5 one size 32
+[65698.522700][ T4793] [18:53:09:018-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65698.600681][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65698.600699][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65698.602407][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65698.781991][ T1427] adsp_sleepmon: timer_event = 1,suspend_event = 0
+[65698.782001][ T1427] adsp_sleepmon: Detected ADSP LPI issue:
+[65698.782007][ T1427] adsp_sleepmon: ADSP clock: 614400, sleep latency: 10000
+[65698.782011][ T1427] adsp_sleepmon: Monitored duration (msec):46802,LPI duration(msec): 0
+[65698.782014][ T1427] adsp_sleepmon: ADSP PID: 4 (isAudio? 0), active clients: 4
+[65698.782016][ T1427] adsp_sleepmon: ADSP PID: 2 (isAudio? 1), active clients: 7
+[65698.782019][ T1427] adsp_sleepmon: ADSP PID: 1 (isAudio? 0), active clients: 1
+[65698.782486][ T1427] adsp_sleepmon: TS:0x1262D6AFC25,AC:11,TMIPS:595,TMPPS:62,QCLK:595000000,KF:315079,DDRAB:47022140,DDRIB:1920000000,SNOCAB:47022140,SNOCIB:2160000000,AL:1000,SL:1000,AHBE:76800000,AHBI:204800000,ASL:4294967295
+[65698.782494][ T1427] adsp_sleepmon: 0:N:AUD_CORE_CLOCK,ID:11,RTS:12606877833,TMIPS:0,MIPSPT:0,TMPPS:0,ADSPFCLK:0,BPS:0,UP:0,SL:0,POW:121,PD:audio_process,ISP:0
+[65698.782499][ T1427] adsp_sleepmon: 1:N:sns_q6_sw_4,ID:19,RTS:E611422,TMIPS:0,MIPSPT:0,TMPPS:0,ADSPFCLK:0,BPS:0,UP:0,SL:0,POW:134,PD:qsh_process,ISP:0
+[65698.782505][ T1427] adsp_sleepmon: 2:N:ssc_power_mgr_4,ID:26,RTS:E62A36E,TMIPS:200,MIPSPT:33,TMPPS:0,ADSPFCLK:0,BPS:0,UP:0,SL:0,POW:0,PD:qsh_process,ISP:0
+[65698.782509][ T1427] adsp_sleepmon: 3:N:ssc_power_mgr_4,ID:27,RTS:E62AEB2,TMIPS:0,MIPSPT:0,TMPPS:0,ADSPFCLK:0,BPS:15000000,UP:100,SL:0,POW:0,PD:qsh_process,ISP:1
+[65698.782514][ T1427] adsp_sleepmon: 4:N:AUD_e000020d,ID:29,RTS:118278298A0,TMIPS:0,MIPSPT:0,TMPPS:10,ADSPFCLK:0,BPS:128000,UP:100,SL:0,POW:0,PD:audio_process,ISP:1
+[65698.782519][ T1427] adsp_sleepmon: 5:N:QSH_BLE_POWER_MGR_4,ID:31,RTS:32DBD9B33,TMIPS:200,MIPSPT:33,TMPPS:0,ADSPFCLK:0,BPS:0,UP:0,SL:0,POW:0,PD:qsh_process,ISP:0
+[65698.782524][ T1427] adsp_sleepmon: 6:N:AUD_e00000bb,ID:34,RTS:123A5B08042,TMIPS:0,MIPSPT:0,TMPPS:0,ADSPFCLK:0,BPS:16152064,UP:100,SL:0,POW:0,PD:audio_process,ISP:1
+[65698.782529][ T1427] adsp_sleepmon: 7:N:AUD_e0000097,ID:35,RTS:11827687183,TMIPS:0,MIPSPT:0,TMPPS:2,ADSPFCLK:0,BPS:168960,UP:100,SL:0,POW:0,PD:audio_process,ISP:1
+[65698.782534][ T1427] adsp_sleepmon: 8:N:AUD_e000020f,ID:36,RTS:11827810D50,TMIPS:0,MIPSPT:0,TMPPS:50,ADSPFCLK:0,BPS:10250432,UP:100,SL:0,POW:0,PD:audio_process,ISP:1
+[65698.782538][ T1427] adsp_sleepmon: 9:N:AUD_GC_E0000097,ID:37,RTS:11827682967,TMIPS:0,MIPSPT:0,TMPPS:0,ADSPFCLK:0,BPS:0,UP:0,SL:0,POW:121,PD:audio_process,ISP:0
+[65698.782543][ T1427] adsp_sleepmon: 10:N:AUD_GC_E0000097,ID:38,RTS:11827682278,TMIPS:0,MIPSPT:0,TMPPS:0,ADSPFCLK:0,BPS:0,UP:0,SL:0,POW:122,PD:audio_process,ISP:0
+[65698.782842][ T1891] adsp_sleepmon: USleep_NPA_Client :qsh_cam_uSleep, Client_request :80301
+[65698.812488][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65698.812500][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65698.813757][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65699.603434][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65699.603461][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65699.605500][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[18:53:10:115-E][30327][mca_strategy_fg]fg_update_status:2519 UISOC:45 CURRENT:-2242000 RSOC:44 VOLTAGE:3986 TEMP:481 PVBAT:4007 PIBAT:-2387 PTBAT:52 HEALTH:11
+[65699.816001][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65699.816022][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65699.817097][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65699.887720][ T4102] batt_thermal temp:526
+[65700.258570][ T8348] [wpa_su][0x1263cf17a0c][10:53:10.754216] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 6 rate_flags 100 flags 100
+[65700.605309][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65700.605326][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65700.606626][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65700.653496][ T4209] receive blocking event type=6 event=62
+[65700.817407][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65700.817419][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65700.818645][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65700.916431][ T4793] [18:53:11:412-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65701.608910][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65701.608940][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65701.610985][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65701.820843][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65701.820856][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65701.822157][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[18:53:12:369-E][10885][mca_strategy_buckchg]strategy_buckchg_update_charge_status:1909 pmic_sts: 3, chg_sts: 1, chg_en: [1][online], chg_type: 12, vbat: 3974, vbus: 8795000, ibus: 1487000
+[65702.611767][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65702.611792][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65702.613236][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65702.823759][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65702.823780][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65702.825150][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65703.277299][ T8348] [wpa_su][0x1264065f244][10:53:13.773205] peach_v2: [8348:E:HDD] hdd_get_rate_flags_he: invalid params rate 5735 nss 2 mcs 10
+[65703.277315][ T8348] [wpa_su][0x1264065f384][10:53:13.773222] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 6 rate_flags 100 flags 100
+[65703.305440][ T4793] [18:53:13:801-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65703.613762][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65703.613786][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65703.615158][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65703.826394][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65703.826416][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65703.827483][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65704.615792][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65704.615811][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65704.617252][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+receive blocking event type=2 event=19
+[18:53:15:233-E][30644][mca_strategy_fg]fg_update_status:2519 UISOC:46 CURRENT:-2290000 RSOC:44 VOLTAGE:3979 TEMP:481 PVBAT:4000 PIBAT:-2193 PTBAT:52 HEALTH:11
+[65704.751822][ T3744] healthd: battery l=46 v=3979 t=48.1 h=2 st=2 c=-2290000 chg=a
+receive uevent_buf 18,MCA_LOG_FULL_EVENT
+[65704.827596][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65704.827609][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65704.828177][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65704.879014][ T4130] batt_thermal temp:521
+[65705.617702][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65705.617725][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65705.619372][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65705.748063][ T4793] [18:53:16:243-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65705.829229][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65705.829241][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65705.830143][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65706.303449][ T8348] [wpa_su][0x12643dc8371][10:53:16.799355] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 6 rate_flags 100 flags 100
+[65706.620940][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65706.620967][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65706.622958][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65706.832926][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65706.832940][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65706.834234][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65707.624446][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65707.624469][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65707.626130][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65707.836857][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65707.836879][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65707.838018][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65708.057249][ T4793] [18:53:18:553-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[flowtrack]: ACTIVE flow_entry count 29 stage_cnt 29 delete_fe_count 0
+[flowtrack]: uid:   alloc=91 one size 456
+[flowtrack]: fe:    alloc=29 one size 272
+[flowtrack]: dozeUid: alloc=5 one size 32
+[65708.558744][ T1160] servicemanager: Caller(pid=5550,uid=1000,sid=u:r:system_server:s0) Since 'NativeHangService' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting o
+[65708.558819][ T1160] servicemanager: Caller(pid=5550,uid=1000,sid=u:r:system_server:s0) Trying to trace 'NativeHangService'.
+[65708.561312][    T1] init: starting service 'nativehang-dumpstate'...
+[65708.563270][    T1] libprocessgroup: Created cgroup /sys/fs/cgroup/system/uid_0/pid_29632
+[65708.564046][    T1] init: ... started service 'nativehang-dumpstate' has pid 29632
+[65708.564069][    T1] init: Control message: Processed ctl.interface_start for 'aidl/NativeHangService' from pid: 1160 (/system/bin/servicemanager)
+KernelSU: hook_manager: unmark 29632 exec /system_ext/bin/NativeHangService
+[65708.564912][    T1] init: Service name: nativehang-dumpstate
+[65708.564916][    T1] init: Service PID: 29632
+[65708.564918][    T1] init: Service running: true
+[65708.564920][    T1] init: Service enabled: true
+[65708.564923][    T1] init: Service interfaces: aidl/NativeHangService
+[65708.564925][    T1] init: Service classes: main
+[65708.564928][    T1] init: Control message: Processed ctl.interface_trace for 'aidl/NativeHangService' from pid: 1160 (/system/bin/servicemanager)
+[65708.573618][ T1160] servicemanager: Notifying NativeHangService they do (previously: don't) have clients when service is guaranteed to be in use
+[65708.573668][ T1160] libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for binder (0xb400007969a419f0) with descriptor: '(not cached)'
+[65708.626430][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65708.626454][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65708.628044][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65708.838577][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65708.838596][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65708.840129][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65709.321596][ T8348] [wpa_su][0x1264750bbc2][10:53:19.817492] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 8 rate_flags 100 flags 100
+[65709.628418][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65709.628439][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65709.630244][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65709.842785][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65709.842808][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65709.844090][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[18:53:20:356-E][17524][mca_strategy_fg]fg_update_status:2519 UISOC:46 CURRENT:-2532000 RSOC:44 VOLTAGE:3982 TEMP:481 PVBAT:4002 PIBAT:-2360 PTBAT:52 HEALTH:11
+[65709.915837][ T4102] batt_thermal temp:514
+[65710.494033][ T4793] [18:53:20:989-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65710.630403][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65710.630420][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65710.632005][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65710.654349][ T4209] receive blocking event type=6 event=62
+[65710.843018][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65710.843042][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65710.844445][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65711.070260][ T1042] hang_detect: hang_detect thread counts down 4:4, status 1.[2026-10-06 10:53:21]
+[65711.632798][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65711.632827][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65711.635046][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65711.845352][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65711.845376][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65711.846412][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[18:53:22:619-E][14484][mca_strategy_buckchg]strategy_buckchg_update_charge_status:1909 pmic_sts: 3, chg_sts: 1, chg_en: [1][online], chg_type: 12, vbat: 3987, vbus: 8799000, ibus: 1487000
+[65712.347766][ T8348] [wpa_su][0x1264ac74f36][10:53:22.843671] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 8 rate_flags 100 flags 100
+[65712.634818][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65712.634838][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65712.638883][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65712.846858][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65712.846871][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65712.848101][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65712.857715][ T4793] [18:53:23:353-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65713.638655][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65713.638687][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65713.640803][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65713.851671][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65713.851701][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65713.852755][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65714.641682][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65714.641708][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65714.643749][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65714.854171][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65714.854191][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65714.855776][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+batt_thermal temp:512
+[18:53:25:471-E][30644][mca_strategy_fg]fg_update_status:2519 UISOC:46 CURRENT:-2608000 RSOC:44 VOLTAGE:3984 TEMP:481 PVBAT:4016 PIBAT:-2595 PTBAT:52 HEALTH:11
+[65715.306706][ T4793] [18:53:25:802-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65715.364426][ T8348] [wpa_su][0x1264e3b18ca][10:53:25.860332] peach_v2: [8348:E:HDD] hdd_get_rate_flags_he: invalid params rate 5735 nss 2 mcs 10
+[65715.364442][ T8348] [wpa_su][0x1264e3b1a16][10:53:25.860350] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 7 rate_flags 100 flags 100
+[65715.644078][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65715.644109][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65715.646440][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65715.856515][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65715.856537][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65715.857622][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65716.646879][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65716.646902][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65716.648820][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65716.858983][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65716.858998][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65716.860526][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65717.650537][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65717.650555][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65717.652013][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65717.702073][ T4793] [18:53:28:197-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65717.862350][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65717.862365][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65717.863393][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+receive uevent_buf 18,MCA_LOG_FULL_EVENT
+[65718.386280][ T8348] [wpa_su][0x12651b067bd][10:53:28.882185] peach_v2: [8348:E:HDD] hdd_get_rate_flags_he: invalid params rate 5162 nss 2 mcs 11
+[65718.386331][ T8348] [wpa_su][0x12651b06ba2][10:53:28.882237] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 7 rate_flags 100 flags 100
+[flowtrack]: ACTIVE flow_entry count 29 stage_cnt 29 delete_fe_count 4
+[flowtrack]: uid:   alloc=91 one size 456
+[flowtrack]: fe:    alloc=25 one size 272
+[flowtrack]: dozeUid: alloc=5 one size 32
+[65718.652973][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65718.652993][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65718.654841][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65718.864956][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65718.864975][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65718.866414][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65719.654952][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65719.654977][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65719.656700][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65719.867341][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65719.867363][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65719.868442][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65719.876630][ T6811] hang_detect: hang_detect HANG_KICK ( 120)
+[65719.876640][ T6811] hang_detect: hang_detect enabled 4
+[18:53:30:588-E][26639][mca_strategy_fg]fg_update_status:2519 UISOC:46 CURRENT:-2555000 RSOC:44 VOLTAGE:3983 TEMP:481 PVBAT:4004 PIBAT:-2333 PTBAT:52 HEALTH:11
+batt_thermal temp:508
+[65720.134112][ T4793] [18:53:30:630-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65720.655211][ T4209] receive blocking event type=6 event=62
+[65720.656768][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65720.656782][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65720.658465][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65720.869066][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65720.869088][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65720.870744][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65721.413364][ T8348] [wpa_su][0x12655273df1][10:53:31.909255] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 6 rate_flags 100 flags 100
+[65721.659859][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65721.659890][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65721.661543][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65721.872288][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65721.872311][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65721.873935][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[18:53:32:856-E][10885][mca_strategy_buckchg]strategy_buckchg_update_charge_status:1909 pmic_sts: 3, chg_sts: 1, chg_en: [1][online], chg_type: 12, vbat: 3988, vbus: 8799000, ibus: 1487000
+[65722.574636][ T4793] [18:53:33:070-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65722.661516][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:3
+[65722.661536][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from USB to LPD_USB
+[65722.663177][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to LPD_USB complete
+[65722.873700][  T962] wcd-usbss-i2c-driver 3-000e: sdam notifier request:2
+[65722.873725][  T962] wcd-usbss-i2c-driver 3-000e: executing wcd state transition from LPD_USB to USB
+[65722.875146][  T962] wcd-usbss-i2c-driver 3-000e: wcd state transition to USB complete
+[65723.113864][ T3744] healthd: battery l=46 v=3988 t=48.1 h=2 st=2 c=-2325000 chg=a
+[65724.437636][ T8348] [wpa_su][0x126589d437b][10:53:34.933542] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 6 rate_flags 100 flags 100
+[65724.909948][ T4793] [18:53:35:405-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[18:53:35:713-E][26639][mca_strategy_fg]fg_update_status:2519 UISOC:46 CURRENT:-2124000 RSOC:44 VOLTAGE:3973 TEMP:481 PVBAT:4012 PIBAT:-2565 PTBAT:51 HEALTH:11
+[65725.966451][ T4102] batt_thermal temp:506
+receive uevent_buf 18,MCA_LOG_FULL_EVENT
+[65727.269514][ T4793] [18:53:37:765-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[xiaomi_power] pm_get_batt_current_now:  battery current: -2580mA 
+[65727.457941][ T8348] [wpa_su][0x1265c121e5d][10:53:37.953847] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 6 rate_flags 100 flags 100
+[65728.677823][ T1965] KernelSU: sys_execve su found
+[flowtrack]: ACTIVE flow_entry count 26 stage_cnt 26 delete_fe_count 2
+[flowtrack]: uid:   alloc=91 one size 456
+[flowtrack]: fe:    alloc=24 one size 272
+[flowtrack]: dozeUid: alloc=5 one size 32
+[65729.766752][ T4793] [18:53:40:262-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65729.967456][    C0] [soft_i][0x1265ef15398][10:53:40.463357] peach_v2: [0:E:HAL] hal_srng_delay_reg_force_write_detect: force write triggered, cnt 2461
+[18:53:40:833-E][17524][mca_strategy_fg]fg_update_status:2519 UISOC:46 CURRENT:-2447000 RSOC:44 VOLTAGE:3986 TEMP:481 PVBAT:4025 PIBAT:-2804 PTBAT:51 HEALTH:11
+[65730.373604][ T2257] batt_thermal temp:505
+[65730.481168][ T8348] [wpa_su][0x1265f87d47c][10:53:40.977075] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 0 nss 2 mcs 7 rate_flags 0 flags 0
+[65730.656227][ T4209] receive blocking event type=6 event=62
+[65732.299983][ T4793] [18:53:42:795-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65732.405120][ T1160] servicemanager: Notifying NativeHangService they don't (previously: do) have clients when we now have no record of a client
+[65732.405663][ T1160] servicemanager: Caller(pid=29632,uid=0,sid=u:r:dumpstate:s0) Unregistering NativeHangService
+[65732.405681][ T1160] libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for binder (0xb400007969a3ffd0) with descriptor: '(not cached)'
+[65732.406943][    T1] init: Service 'nativehang-dumpstate' (pid 29632) exited with status 0 oneshot service took 23.843000 seconds in background
+[65732.406959][    T1] init: Sending SIGKILL to service 'nativehang-dumpstate' (pid 29632) process group...
+[65732.407252][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_29632
+[18:53:43:091-E][14484][mca_strategy_buckchg]strategy_buckchg_update_charge_status:1909 pmic_sts: 3, chg_sts: 1, chg_en: [1][online], chg_type: 12, vbat: 3989, vbus: 8791000, ibus: 1587000
+[65733.499856][ T8348] [wpa_su][0x12662fc35f9][10:53:43.995762] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 6 rate_flags 100 flags 100
+[65734.787696][ T4793] [18:53:45:283-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65734.828493][ T3861] rmt_storage:INFO:rmt_storage_rw_iovec_cb: Write iovec request (req_h 0x6c wr_count 102) received for /boot/modem_fs2
+[65734.828653][ T5088] rmt_storage:INFO:rmt_storage_client_thread: Calling Write
+[65734.828658][ T5088] rmt_storage:INFO:rmt_storage_client_thread: offset=0
+[65734.828661][ T5088] rmt_storage:INFO:rmt_storage_client_thread: size=4194304
+[65734.828663][ T5088] rmt_storage:INFO:rmt_storage_client_thread: req_h 0x6c
+[65734.828665][ T5088] rmt_storage:INFO:rmt_storage_client_thread: wr_count 102
+[65734.828667][ T5088] rmt_storage:INFO:rmt_storage_client_thread: for /boot/modem_fs2!
+[65734.858537][ T5088] rmt_storage:INFO:rmt_storage_client_thread: Done Write (bytes = 4194304, req_h 0x6c, wr_count 102) for /boot/modem_fs2!
+receive blocking event type=5 event=21
+[65735.403511][ T2352] receive uevent_buf 32,POWER_SUPPLY_QUICK_CHARGE_TYPE=4
+receive blocking event type=2 event=19
+[18:53:45:958-E][17524][mca_strategy_fg]fg_update_status:2519 UISOC:46 CURRENT:-2788000 RSOC:45 VOLTAGE:3994 TEMP:479 PVBAT:4028 PIBAT:-2811 PTBAT:51 HEALTH:1
+[65735.476562][ T3744] healthd: battery l=46 v=3994 t=47.9 h=2 st=2 c=-2788000 chg=a
+[65735.780756][ T3114] batt_thermal temp:503
+[65736.527756][ T8348] [wpa_su][0x12666734a6c][10:53:47.023661] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 7 rate_flags 100 flags 100
+[65737.208691][ T4793] [18:53:47:704-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65737.426492][ T3548] receive uevent_buf 18,MCA_LOG_FULL_EVENT
+[flowtrack]: ACTIVE flow_entry count 27 stage_cnt 27 delete_fe_count 3
+[flowtrack]: uid:   alloc=91 one size 456
+[flowtrack]: fe:    alloc=24 one size 272
+[flowtrack]: dozeUid: alloc=5 one size 32
+[65739.530287][ T4793] [18:53:50:026-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65739.550971][ T8348] [wpa_su][0x12669e8ffb2][10:53:50.046878] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 7 rate_flags 100 flags 100
+[18:53:51:077-E][17524][mca_strategy_fg]fg_update_status:2519 UISOC:46 CURRENT:-2828000 RSOC:45 VOLTAGE:4003 TEMP:478 PVBAT:4036 PIBAT:-3012 PTBAT:51 HEALTH:1
+[65740.657386][ T4209] receive blocking event type=6 event=62
+[65740.754597][ T4884] KernelSU: sys_execve su found
+[65740.986251][ T4130] batt_thermal temp:502
+[65741.789961][ T1042] hang_detect: hang_detect thread counts down 4:4, status 1.[2026-10-06 10:53:52]
+[65741.917641][ T4793] [18:53:52:413-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65742.565909][ T8348] [wpa_su][0x1266d5c480d][10:53:53.061816] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 8 rate_flags 100 flags 100
+[18:53:53:331-E][10885][mca_strategy_buckchg]strategy_buckchg_update_charge_status:1909 pmic_sts: 3, chg_sts: 1, chg_en: [1][online], chg_type: 12, vbat: 3966, vbus: 8791000, ibus: 1587000
+[65744.331696][ T4793] [18:53:54:827-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65745.593380][ T8348] [wpa_su][0x12670d33c45][10:53:56.089285] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 8 rate_flags 100 flags 100
+[18:53:56:196-E][17524][mca_strategy_fg]fg_update_status:2519 UISOC:46 CURRENT:-2480000 RSOC:45 VOLTAGE:3989 TEMP:477 PVBAT:4028 PIBAT:-2805 PTBAT:51 HEALTH:1
+[65746.025700][ T4102] batt_thermal temp:501
+[65746.651409][ T4793] [18:53:57:147-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65746.724746][ T8257] [schedu][0x126721eb0d2][10:53:57.220653] peach_v2: [8257:I:OSIF] scan start scan id 41411
+[65747.332094][ T8257] [schedu][0x12672d09fcd][10:53:57.827999] peach_v2: [8257:I:CMN_MLME] [10:53:57.211000] [ROAM_TRIGGER]: VDEV[0] Reason: "BACKGROUND SCAN" 
+[65747.332125][ T8257] [schedu][0x12672d0a231][10:53:57.828031] peach_v2: [8257:I:CMN_MLME] [10:53:57.211000] [ROAM_SCAN]: VDEV[0] Scan_type: NO SCAN  
+[65747.332132][ T8257] [schedu][0x12672d0a2c0][10:53:57.828039] peach_v2: [8257:I:CMN_MLME] ============================================================================================================================
+[65747.332145][ T8257] [schedu][0x12672d0a3bd][10:53:57.828052] peach_v2: [8257:I:CMN_MLME]      AP BSSID           TSTAMP       CH   TY  ETP  RSSI/SCR CU%/SCR TOT_SCR  BL_RSN BL_SRC    BL_TSTAMP       BL_TIMEOUT(ms)
+[65747.332150][ T8257] [schedu][0x12672d0a420][10:53:57.828057] peach_v2: [8257:I:CMN_MLME] ============================================================================================================================
+[65747.332161][ T8257] [schedu][0x12672d0a4f3][10:53:57.828068] peach_v2: [8257:I:CMN_MLME] 78:9f:6a:**:**:01 [10:53:57.211000] 5765 P_AP    0  43/2000 29/1600  6061       0       0 [00:00:00.000000]         0
+[65747.332180][ T8257] [schedu][0x12672d0a633][10:53:57.828085] peach_v2: [8257:I:CMN_MLME] 78:9f:6a:**:**:50 [10:53:57.481000] 2437 C_AP   33  51/2000 87/100   4080       0       0 [00:00:00.000000]         0
+[65747.332203][ T8257] [schedu][0x12672d0a80d][10:53:57.828109] peach_v2: [8257:I:CMN_MLME] [10:53:57.823000] [ROAM_RESULT]: VDEV[0] FAILED Reason: NO CANDIDATE FOUND
+[65747.332320][ T8257] [schedu][0x12672d0b0dc][10:53:57.828227] peach_v2: [8257:I:CMN_MLME] [ROAM INIT INFO]: VDEV[0], roam_full_scan_count: 0, rssi_th: -62, cu_th: 0, fw_cancel_timer_bitmap: 0
+[65747.333711][ T8257] [schedu][0x12672d11926][10:53:57.829617] peach_v2: [8257:I:OSIF] vdev 0, scan id 41411 type COMPLETED(1) reason COMPLETED(1) scan found 8 bss
+[65747.393331][ T3753] [androi][0x12672e29096][10:53:57.889236] peach_v2: [3753:I:HDD] __wlan_hdd_cfg80211_get_logger_supp_feature: Ring buffer disable
+[65748.045037][ T6746] receive uevent_buf 18,MCA_LOG_FULL_EVENT
+[65748.620856][ T8348] [wpa_su][0x126744a30f5][10:53:59.116761] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 6 rate_flags 100 flags 100
+[65748.980238][ T4793] [18:53:59:476-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[flowtrack]: ACTIVE flow_entry count 30 stage_cnt 30 delete_fe_count 3
+[flowtrack]: uid:   alloc=91 one size 456
+[flowtrack]: fe:    alloc=27 one size 272
+[flowtrack]: dozeUid: alloc=5 one size 32
+[65749.877259][ T6811] hang_detect: hang_detect HANG_KICK ( 120)
+[65749.877278][ T6811] hang_detect: hang_detect enabled 4
+[65750.277771][ T7145] KernelSU: sys_execve su found
+[65750.658460][ T4209] receive blocking event type=6 event=62
+[18:54:01:306-E][17524][mca_strategy_fg]fg_update_status:2519 UISOC:46 CURRENT:-1015000 RSOC:45 VOLTAGE:3977 TEMP:476 PVBAT:3997 PIBAT:-2174 PTBAT:51 HEALTH:1
+batt_thermal temp:499
+[65751.373482][ T4793] [18:54:01:869-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65751.637886][ T8348] [wpa_su][0x12677be1652][10:54:02.133793] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 6 rate_flags 100 flags 100
+[18:54:03:577-E][14484][mca_strategy_buckchg]strategy_buckchg_update_charge_status:1909 pmic_sts: 3, chg_sts: 1, chg_en: [1][online], chg_type: 12, vbat: 3991, vbus: 8791000, ibus: 1587000
+[65753.884595][ T4793] [18:54:04:380-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65754.654742][ T8348] [wpa_su][0x1267b31ee86][10:54:05.150649] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 6 rate_flags 100 flags 100
+[18:54:06:429-E][26639][mca_strategy_fg]fg_update_status:2519 UISOC:46 CURRENT:-2836000 RSOC:45 VOLTAGE:3996 TEMP:475 PVBAT:4026 PIBAT:-2764 PTBAT:51 HEALTH:1
+[65755.965283][ T9121] batt_thermal temp:498
+[65756.267852][ T4793] [18:54:06:763-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65757.677028][ T8348] [wpa_su][0x1267ea75dad][10:54:08.172931] peach_v2: [8348:E:HDD] hdd_get_rate_flags_he: invalid params rate 4588 nss 2 mcs 10
+[65757.677117][ T8348] [wpa_su][0x1267ea7648a][10:54:08.173022] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 6 rate_flags 100 flags 100
+[65757.963784][    C0] [soft_i][0x1267efb6086][10:54:08.459689] peach_v2: [0:E:HAL] hal_srng_delay_reg_force_write_detect: force write triggered, cnt 2462
+[xiaomi_power] pm_get_batt_current_now:  battery current: -2699mA 
+[65758.595696][ T9809] receive uevent_buf 18,MCA_LOG_FULL_EVENT
+[65758.671799][ T4793] [18:54:09:167-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[flowtrack]: ACTIVE flow_entry count 28 stage_cnt 28 delete_fe_count 1
+[flowtrack]: uid:   alloc=91 one size 456
+[flowtrack]: fe:    alloc=27 one size 272
+[flowtrack]: dozeUid: alloc=5 one size 32
+[65760.659081][ T4209] receive blocking event type=6 event=62
+[65760.702011][ T8348] [wpa_su][0x126821d9785][10:54:11.197915] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 7 rate_flags 100 flags 100
+[65760.970207][ T4793] [18:54:11:466-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[18:54:11:547-E][26639][mca_strategy_fg]fg_update_status:2519 UISOC:46 CURRENT:-2713000 RSOC:45 VOLTAGE:3992 TEMP:475 PVBAT:4015 PIBAT:-2489 PTBAT:51 HEALTH:1
+[18:54:13:816-E][10885][mca_strategy_buckchg]strategy_buckchg_update_charge_status:1909 pmic_sts: 3, chg_sts: 1, chg_en: [1][online], chg_type: 12, vbat: 3995, vbus: 8787000, ibus: 1587000
+[65763.453690][ T4793] [18:54:13:949-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+KernelSU: sys_execve su found
+[65763.717273][ T8348] [wpa_su][0x1268590f84a][10:54:14.213179] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 6 rate_flags 100 flags 100
+[65765.836481][ T4793] [18:54:16:332-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[18:54:16:669-E][17524][mca_strategy_fg]fg_update_status:2519 UISOC:46 CURRENT:-2561000 RSOC:45 VOLTAGE:3997 TEMP:474 PVBAT:4023 PIBAT:-2629 PTBAT:51 HEALTH:1
+[65766.740752][ T8348] [wpa_su][0x1268906c11a][10:54:17.236657] peach_v2: [8348:E:HDD] hdd_get_rate_flags_he: invalid params rate 5162 nss 2 mcs 9
+[65766.740780][ T8348] [wpa_su][0x1268906c35b][10:54:17.236687] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 6 rate_flags 100 flags 100
+batt_thermal temp:497
+[65768.300658][ T4793] [18:54:18:796-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+receive uevent_buf 18,MCA_LOG_FULL_EVENT
+[flowtrack]: ACTIVE flow_entry count 29 stage_cnt 29 delete_fe_count 4
+[flowtrack]: uid:   alloc=91 one size 456
+[flowtrack]: fe:    alloc=25 one size 272
+[flowtrack]: dozeUid: alloc=5 one size 32
+[65769.757358][ T8348] [wpa_su][0x1268c7a86ac][10:54:20.253264] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 6 rate_flags 100 flags 100
+[65770.653940][ T4793] [18:54:21:149-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65770.659877][ T4209] receive blocking event type=6 event=62
+[18:54:21:790-E][30644][mca_strategy_fg]fg_update_status:2519 UISOC:46 CURRENT:-2432000 RSOC:45 VOLTAGE:3986 TEMP:474 PVBAT:4030 PIBAT:-2780 PTBAT:51 HEALTH:1
+[65772.509955][ T1042] hang_detect: hang_detect thread counts down 4:4, status 1.[2026-10-06 10:54:23]
+[65772.777468][ T8348] [wpa_su][0x1268fef52f1][10:54:23.273374] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 6 rate_flags 100 flags 100
+[65773.117963][ T4793] [18:54:23:613-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[18:54:24:053-E][14484][mca_strategy_buckchg]strategy_buckchg_update_charge_status:1909 pmic_sts: 3, chg_sts: 1, chg_en: [1][online], chg_type: 12, vbat: 3999, vbus: 8786000, ibus: 1587000
+[65775.612296][ T4793] [18:54:26:108-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65775.792114][ T8348] [wpa_su][0x1269362855d][10:54:26.288020] peach_v2: [8348:E:HDD] hdd_get_rate_flags_he: invalid params rate 5162 nss 2 mcs 9
+[65775.792133][ T8348] [wpa_su][0x126936286d6][10:54:26.288040] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 6 rate_flags 100 flags 100
+batt_thermal temp:496
+receive blocking event type=2 event=19
+[18:54:26:914-E][17524][mca_strategy_fg]fg_update_status:2519 UISOC:47 CURRENT:-2761000 RSOC:45 VOLTAGE:3996 TEMP:473 PVBAT:4022 PIBAT:-2525 PTBAT:51 HEALTH:1
+[65776.429164][ T3744] healthd: battery l=47 v=3996 t=47.3 h=2 st=2 c=-2761000 chg=a
+[65777.907672][ T4793] [18:54:28:403-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+receive uevent_buf 18,MCA_LOG_FULL_EVENT
+[65778.804717][ T8348] [wpa_su][0x12696d51eaa][10:54:29.300624] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 7 rate_flags 100 flags 100
+[65779.880102][ T6811] hang_detect: hang_detect HANG_KICK ( 120)
+[65779.880117][ T6811] hang_detect: hang_detect enabled 4
+[flowtrack]: ACTIVE flow_entry count 27 stage_cnt 27 delete_fe_count 3
+[flowtrack]: uid:   alloc=91 one size 456
+[flowtrack]: fe:    alloc=24 one size 272
+[flowtrack]: dozeUid: alloc=5 one size 32
+[65780.259532][ T4793] [18:54:30:755-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65780.660402][ T4209] receive blocking event type=6 event=62
+KernelSU: sys_execve su found
+[18:54:32:032-E][29883][mca_strategy_fg]fg_update_status:2519 UISOC:47 CURRENT:-2228000 RSOC:45 VOLTAGE:3959 TEMP:472 PVBAT:3985 PIBAT:-1655 PTBAT:51 HEALTH:1
+[65781.825834][ T8348] [wpa_su][0x1269a4a365d][10:54:32.321740] peach_v2: [8348:E:HDD] hdd_get_rate_flags_he: invalid params rate 5162 nss 2 mcs 9
+[65781.825875][ T8348] [wpa_su][0x1269a4a3985][10:54:32.321782] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 6 rate_flags 100 flags 100
+batt_thermal temp:495
+[65782.703503][ T4793] [18:54:33:199-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65783.121167][ T3744] healthd: battery l=47 v=3999 t=47.2 h=2 st=2 c=-2455000 chg=a
+[65783.347404][ T3757] imported_mem_show begin
+[65783.347516][ T3757] imported_mem_show end
+[18:54:34:296-E][10885][mca_strategy_buckchg]strategy_buckchg_update_charge_status:1909 pmic_sts: 3, chg_sts: 1, chg_en: [1][online], chg_type: 12, vbat: 4004, vbus: 8792000, ibus: 1587000
+[65784.843503][ T8348] [wpa_su][0x1269dbe4b93][10:54:35.339409] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 7 rate_flags 100 flags 100
+[65785.145107][ T4793] [18:54:35:641-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+receive uevent_buf 18,MCA_LOG_FULL_EVENT
+[18:54:37:149-E][30327][mca_strategy_fg]fg_update_status:2519 UISOC:47 CURRENT:-2701000 RSOC:45 VOLTAGE:4001 TEMP:472 PVBAT:4035 PIBAT:-2886 PTBAT:51 HEALTH:1
+[65787.512264][ T4793] [18:54:38:008-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65787.870011][ T8348] [wpa_su][0x126a134f795][10:54:38.365916] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 7 rate_flags 100 flags 100
+[xiaomi_power] pm_get_batt_current_now:  battery current: -2765mA 
+[65789.867263][ T4793] [18:54:40:363-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[flowtrack]: ACTIVE flow_entry count 24 stage_cnt 24 delete_fe_count 3
+[flowtrack]: uid:   alloc=91 one size 456
+[flowtrack]: fe:    alloc=21 one size 272
+[flowtrack]: dozeUid: alloc=5 one size 32
+[65790.661063][ T4209] receive blocking event type=6 event=62
+[65790.892287][ T8348] [wpa_su][0x126a4aa664a][10:54:41.388192] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 7 rate_flags 100 flags 100
+[18:54:42:269-E][26639][mca_strategy_fg]fg_update_status:2519 UISOC:47 CURRENT:-2282000 RSOC:45 VOLTAGE:3981 TEMP:472 PVBAT:4007 PIBAT:-2150 PTBAT:51 HEALTH:1
+[65792.272464][ T4793] [18:54:42:768-E][ 4793][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 1
+[65793.918721][ T8348] [wpa_su][0x126a8210cd5][10:54:44.414626] peach_v2: [8348:E:HDD] hdd_get_rate_flags_he: invalid params rate 5162 nss 2 mcs 9
+[65793.918749][ T8348] [wpa_su][0x126a8210ef9][10:54:44.414655] peach_v2: [8348:I:HDD] wlan_hdd_fill_rate_info: rx: mode 4 nss 2 mcs 7 rate_flags 100 flags 100
+receive uevent_buf 18,MCA_LOG_FULL_EVENT
+[18:54:44:539-E][14484][mca_strategy_buckchg]strategy_buckchg_update_charge_status:1909 pmic_sts: 3, chg_sts: 1, chg_en: [1][online], chg_type: 12, vbat: 4006, vbus: 8794000, ibus: 1587000
+KernelSU: sys_execve su found
