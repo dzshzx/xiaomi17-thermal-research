@@ -19,7 +19,7 @@
 | `runtime-final.txt` | 安装文件哈希、现场配置哈希、状态、监控、trace/kprobe、温度阈值、policy上下限与mi_thermald的最终只读快照 |
 | `fact-matrix.json` | 六个事实面状态、本次同步的主题、权威来源与pending/out-of-scope |
 | `checks.json` | 文档/脚本门禁与离线回归结果 |
-| `cleanup-preview.json` | 待用户确认的会话残留只读清单；未删除任何文件 |
+| `cleanup-preview.json` | 当时的会话残留只读清单；2026-10-07 20:53用户授权后已执行，结果见[20261007-v2.0.10/cleanup-result.json](../20261007-v2.0.10/cleanup-result.json) |
 | `receipt.json` | 最终知识状态与保留现场的凭证 |
 
 设备端快照另存`/data/local/tmp/eta/knowledge-closeout-20261007/`。

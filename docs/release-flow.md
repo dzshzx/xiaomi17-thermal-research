@@ -2,12 +2,12 @@
 
 ## 当前结论速览
 
-2026-10-06：正式v2.0.8仍为GitHub latest，非draft/prerelease，发布CI成功；重新下载资产与本地ZIP及安装运行文件核对一致，当前核验见data/knowledge-closeout/20261006/。原发布阶段记录保留在data/releases/v2.0.8/；部署与验收身份见[safety-audit.md](safety-audit.md)。
+2026-10-07：正式v2.0.10/2010为GitHub latest（tag→`b2133fb`，CI 37621249828成功），资产950285字节、224文件，SHA-256 `1323b95a…2c87`；重新下载与本地构建、手机安装文件逐字节一致，当前核验见data/knowledge-closeout/20261007-v2.0.10/。v2.0.9与v2.0.8发布记录分别在data/releases/v2.0.9/、data/releases/v2.0.8/；部署与验收身份见[safety-audit.md](safety-audit.md)。
 
 ## 发布门槛
 
 1. 在工作区修复并完成适用的离线检查；修改WebUI后做真实模块页面验收。
-2. 生成名称含候选标识/哈希的ZIP，放手机Download，由用户刷入；既有配置保留。
+2. 生成名称含候选标识/哈希的ZIP，放手机Download，由用户刷入或按用户要求原地部署（见“安装与回退”）；既有配置保留。
 3. 完成约定的设备验收，并由用户确认发布。
 4. 再更新module.prop、CHANGELOG，审查任务diff后提交；正式包以GitHub Release为分发源。
 
@@ -22,17 +22,17 @@ node scripts/test_webui_units.js
 python3 scripts/build_module_zip.py
 ```
 
-构建输出在已忽略的`module/release/`。打包清单由`scripts/build_module_zip.py`的FILES定义（含CPU/GPU两张标定表和WebUI，共12文件），另默认打入`module/v2/thermal*/`两套配置层载荷各105文件及manifest.txt，共224文件；构建前核对载荷哈希。载荷绑定ROM版本，ROM升级后先重新生成再发版。研究镜像回放用例单独运行，参数与证据见`scripts/README.md`。
+构建前另跑`python3 scripts/test_tj_layer.py`。构建输出在已忽略的`module/release/`。打包清单由`scripts/build_module_zip.py`的FILES定义（含CPU/GPU两张标定表和WebUI，共12文件），另默认打入`module/v2/thermal*/`两套配置层载荷各105文件及manifest.txt，共224文件；构建前核对载荷哈希。载荷绑定ROM版本，ROM升级后先重新生成再发版。研究镜像回放用例单独运行，参数与证据见`scripts/README.md`。
 
-安装钩子customize.sh只在配置不存在时复制默认文件；已有用户配置保留。研究/测试脚本不应直接覆盖安装目录来代替刷包。
+安装钩子customize.sh只在配置不存在时复制默认文件；已有用户配置保留。研究/测试脚本不直接改安装目录；候选或正式包的原地部署按下节固定步骤执行。
 
 ## 版本与CI路径
 
-- version/versionCode以module/v2/module.prop为源；versionCode必须单调递增。已发布记录v2.0.0..v2.0.8对应2000..2008，不以曾出现的“修订号乘10”推算。
+- version/versionCode以module/v2/module.prop为源；versionCode必须单调递增。已发布记录v2.0.0..v2.0.10对应2000..2010，不以曾出现的“修订号乘10”推算。
 - 标签统一为vX.Y.Z，资产名为xiaomi17_charge_thermal_vX.Y.Z.zip及.sha256。
 - `.github/workflows/release.yml`与`ci/release.yml`内容保持一致。
 - 推送v*标签或人工workflow_dispatch可启动CI。CI按输入/实际标签/module.prop解析版本，并校验CHANGELOG。
-- v2.0.8工作流包含安全与WebUI测试步骤，是否成功以该标签的CI结果为准。
+- 工作流运行check.sh、test_safety.py、test_tj_layer.py与test_webui_units.js（v2.0.9起含配置层测试），是否成功以该标签的CI结果为准。v2.0.9、v2.0.10均由`scripts/release.sh`发布。
 - 已有Release的资产更新阶段支持upload --clobber及edit；不同发布入口同时操作同一tag仍需核对最终资产哈希。
 
 ## 本地发布脚本的实际合同
@@ -46,6 +46,7 @@ python3 scripts/build_module_zip.py
 ## 安装与回退
 
 - 安装：KernelSU管理器选择用户确认的ZIP，按管理器提示重启。
+- 原地部署（用户要求时由助手执行，不重启手机）：校验ZIP的SHA-256，解包到临时目录，`cp -a`备份模块目录到`/data/local/tmp/eta/module-backup-<时间>`，逐文件覆盖（.sh为755、其余644）并`cmp`，删除载荷目录中ZIP未含的旧文件和customize.sh，`sh ctl.sh restart`后读回state.txt与engine.log。脚本为`scripts/deploy_inplace.sh`（设备端运行）。
 - 候选的临时停用：`sh /data/adb/modules/xiaomi17_charge_thermal/ctl.sh enable 0`，之后读取状态及WTR/force/nolimit验证。
 - 回滚：管理器刷入事先验证的包并重启；恢复前核对配置格式兼容性。v1.0源码仅用于历史追溯。
 - 禁用模块或卸载后重启，撤销守护持有并回到内核默认；启用状态下重启会再次应用保留配置。

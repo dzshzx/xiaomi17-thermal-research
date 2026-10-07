@@ -46,7 +46,8 @@
 | `peer-module-live/20261007/` | 定制温控v6.2安装后只读实测：danger配置内容、danger/Scene HP/Scene EP三轮短负载、“卓越性能”对dynTj与GPU/NPU trip的影响、真实负载APP 8.4分钟记录 | docs/community-research.md、docs/scene-coexistence.md |
 | `knowledge-closeout/20261005/` | 2026-10-05历史知识收尾、确认与清场记录 | 根README |
 | `knowledge-closeout/20261006/` | 2026-10-06 Git/Release/部署复核、知识事实矩阵、规则/回归与授权清理记录 | 根README、docs/safety-audit.md |
-| `knowledge-closeout/20261007/` | 当前Git/Release/部署与现场状态复核、10-07研究知识同步、事实矩阵、回归与只读清理预览 | 根README、docs/README.md |
+| `knowledge-closeout/20261007-v2.0.10/` | v2.0.10发布后的Git/Release/安装文件/现场状态复核、事实矩阵、回归与只读清理预览 | 根README、AGENTS.md |
+| `knowledge-closeout/20261007/` | 2026-10-07上午Git/Release/部署与现场状态复核、10-07研究知识同步、事实矩阵、回归与只读清理预览 | 根README、docs/README.md |
 
 ## 根目录散落文件
 

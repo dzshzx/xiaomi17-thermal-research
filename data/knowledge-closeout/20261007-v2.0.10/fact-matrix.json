@@ -1,0 +1,90 @@
+{
+ "date": "2026-10-07",
+ "timezone": "Asia/Shanghai UTC+08:00",
+ "faces": {
+  "code": {
+   "state": "verified-current",
+   "evidence": "main=origin/main=b2133fb, tag v2.0.10 -> b2133fb; check.sh, test_safety 22, test_tj_layer 33, test_webui_units 10 groups pass (checks.json)"
+  },
+  "release": {
+   "state": "verified-current",
+   "evidence": "GitHub latest v2.0.10, not draft; CI 37621249828 success; asset 950285 bytes / 224 files, SHA-256 1323b95a9a65e6d693c2ef465a4ac9032c469f51d93272d3d889a4c5c84b2c87, equal to local build"
+  },
+  "runtime": {
+   "state": "verified-current",
+   "evidence": "phone module v2.0.10/2010, 223 installed files byte-identical to the downloaded release asset (customize.sh absent by design); ARMED; layer active/nogpu; dynamic_tj and 17 trips 105000; trip_bad 0; config SHA-256 4990bb43... (user 20:08 save); runtime-final.txt"
+  },
+  "docs": {
+   "state": "changed-and-verified",
+   "evidence": "stale current-state claims (v2.0.8 as current, closeout pointer, deploy rule, CI test list, curve hysteresis, monitor running) rewritten; check.sh doc links pass"
+  },
+  "rules": {
+   "state": "changed-and-verified",
+   "evidence": "AGENTS.md: closeout pointer, in-place deploy procedure, payload ROM binding, WebUI single source and plain-language test, test_tj_layer in delivery checks"
+  },
+  "memory": {
+   "state": "changed-and-verified",
+   "evidence": "Eta memory: stale sections replaced in place (release baseline, execution discipline, closeout pointer, Eclipse/Scene committed, CPU 105 now implemented); see receipt.json"
+  },
+  "workspace": {
+   "state": "changed-and-verified",
+   "evidence": "user authorized 2026-10-07 20:53; cleanup-result.json"
+  }
+ },
+ "synced_topics": [
+  {
+   "fact": "current release and install identity",
+   "source": "git tag, GitHub release, phone module dir",
+   "surfaces": [
+    "README.md",
+    "docs/release-flow.md",
+    "docs/safety-audit.md",
+    "docs/module-v2.md",
+    "MANIFEST.md",
+    "AGENTS.md",
+    "docs/README.md"
+   ]
+  },
+  {
+   "fact": "in-place deployment is an accepted install path at user request",
+   "source": "user preference in this session; deploy steps used for v2.0.9/v2.0.10",
+   "surfaces": [
+    "AGENTS.md",
+    "docs/release-flow.md",
+    "memory"
+   ]
+  },
+  {
+   "fact": "payload is in repo and ROM-bound",
+   "source": "module/v2/thermal*, build_module_zip.py",
+   "surfaces": [
+    "AGENTS.md",
+    "memory"
+   ]
+  },
+  {
+   "fact": "webui_mock_test.py debug mode targets the v2.0.8 page",
+   "source": "script asserts removed element ids",
+   "surfaces": [
+    "scripts/README.md",
+    "docs/module-v2.md"
+   ]
+  },
+  {
+   "fact": "continuous monitors ended at the 16:35 reboot",
+   "source": "daemon_list, /proc",
+   "surfaces": [
+    "docs/module-runtime-observation.md",
+    "memory"
+   ]
+  }
+ ],
+ "pending": [
+  "Open items from docs/safety-audit.md: trip repair backoff on device, natural-heat fuse trip, inner -13 reject condition, kernel thermal 500mA vote, Scene 1095095 writer location, CPU/GPU curve hysteresis"
+ ],
+ "out_of_scope": [
+  "other projects",
+  "module behavior changes",
+  "new hardware experiments"
+ ]
+}

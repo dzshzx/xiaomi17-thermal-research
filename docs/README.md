@@ -12,8 +12,8 @@
 
 | 文档 | 状态 | 内容 |
 |---|---|---|
-| [module-v2.md](module-v2.md) | 当前实现 | 配置单位、运行/充电/GPU及桥接合同；标定与开发记录 |
-| [safety-audit.md](safety-audit.md) | v2.0.9发布验收，部分开放项 | 候选身份、验收矩阵和工程开放项的权威清单 |
+| [module-v2.md](module-v2.md) | 当前实现 | 配置单位、运行/充电/GPU、配置层与芯片降频温度及桥接合同；标定与开发记录 |
+| [safety-audit.md](safety-audit.md) | v2.0.10已部署，部分开放项 | 候选身份、验收矩阵和工程开放项的权威清单 |
 | [control-map.md](control-map.md) | 当前判读 | 区分模块请求、最终策略、固件上报与测频 |
 | [module-runtime-observation.md](module-runtime-observation.md) | 连续观察与控制路径 | MSM/SCMI及UI提示、GPU共享节点、48°C门控回放、真机跨越与接管可行性 |
 | [community-research.md](community-research.md) | 社区原始项目对照 | 充电自定义门控目标、温控表/Perf/帧感知调度及跨机型边界；S11为用户提供的第三方温控模块静态分析 |
@@ -23,7 +23,7 @@
 | [charge-integration-matrix.md](charge-integration-matrix.md) | 接入覆盖矩阵 | 20个别名访问点、5工作项、BAA可达路径与remove行为逐行绑定模型义务；适配未实现 |
 | [release-flow.md](release-flow.md) | 当前流程 | 先验收和用户确认，再发布；本地脚本与CI的真实边界 |
 | [repo-checks.md](repo-checks.md) | 检查说明 | 9项守卫、离线回归与真机测试范围 |
-| [lmh-mechanism.md](lmh-mechanism.md) | 研究进行中 | PLM两路汇总、DVFS窗口及LEVEL_GET已分析；真机确认稳态温度随dynTj平移、上报之外的实际时钟降低、dynTj经mi_thermald传播、95–105°C放松收益与cpu-hw-trip保持方式；LLM硬件控制律待解 |
+| [lmh-mechanism.md](lmh-mechanism.md) | 研究进行中 | PLM两路汇总、DVFS窗口及LEVEL_GET已分析；真机确认稳态温度随dynTj平移、上报之外的实际时钟降低、dynTj经mi_thermald传播、95–105°C放松收益、cpu-hw-trip保持方式、删段持有dynTj与-13来源；LLM硬件控制律待解 |
 | [lmh-hardware-limit.md](lmh-hardware-limit.md) | 历史分析 | 早期限频归因的证据与演进；现役机制见lmh-mechanism |
 | [gpu-thermal.md](gpu-thermal.md) | 机制与样本 | 两类cdev、18档标定；候选已含可选GPU曲线 |
 | [charge-highload.md](charge-highload.md) | 历史问题与候选修复 | tdie按来源解耦；详细真机验收见safety-audit |
@@ -56,4 +56,4 @@
 
 ## 知识与清场
 
-当前知识凭证见[2026-10-07收尾索引](../data/knowledge-closeout/20261007/README.md)，包括Git/正式Release/部署与现场状态核验、事实矩阵、回归和只读清理预览。2026-10-06与2026-10-05收尾作为历史保留。原始研究输入、运行监控和复核凭证继续保留。
+当前知识凭证见[2026-10-07 v2.0.10收尾索引](../data/knowledge-closeout/20261007-v2.0.10/README.md)（上午的研究收尾见[20261007](../data/knowledge-closeout/20261007/README.md)），包括Git/正式Release/部署与现场状态核验、事实矩阵、回归和只读清理预览。2026-10-06与2026-10-05收尾作为历史保留。原始研究输入、运行监控和复核凭证继续保留。

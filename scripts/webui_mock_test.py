@@ -1,108 +1,104 @@
 #!/usr/bin/env python3
-"""WebUI 离线测试：注入模拟的 KernelSU 桥接，在普通浏览器里验证面板。
+"""WebUI 离线模拟页：注入模拟的 KernelSU 桥接，在普通浏览器里查看与操作面板。
 
-为什么需要它：WebUI 依赖 KernelSU 注入的 `window.ksu`，普通浏览器打不开真实数据。
-（`ksu.exec` 是【回调式】的：`ksu.exec(cmd, optsJson, cbName)`，
-  `window[cbName] = (errno, stdout, stderr) => {}`，依据设备上 Yurikey 模块的实现确认。）
+为什么需要它：WebUI 依赖 KernelSU 注入的 `window.ksu`，普通浏览器拿不到真实数据。
+ksu.exec 是回调式的：`ksu.exec(cmd, optsJson, cbName)`，`window[cbName] = (errno, stdout, stderr)`。
 
 用法：
-    # 1. 在设备上采集各命令的真实输出到 WORK 目录（alive.txt / status.txt / list.txt / ...）
-    # 2. 生成测试页
-    python3 scripts/webui_mock_test.py clean   # 无调试层，用于视觉/布局检查
-    python3 scripts/webui_mock_test.py debug   # 底部调试层，用于自动化断言
+    # 1. 在设备上采集各命令的真实输出到 WORK 目录（alive/status/list/log/freqs/freqs6/boostfreqs/gpfreqs/version 的 .txt）：
+    #      for c in alive status list freqs freqs6 boostfreqs gpfreqs version; do sh ctl.sh $c > WORK/$c.txt; done
+    #      sh ctl.sh log 60 > WORK/log.txt
+    # 2. 生成页面（默认读仓库 module/v2/webroot/index.html）：
+    python3 scripts/webui_mock_test.py WORK OUT_DIR
+    # 3. 用任意静态服务器打开 OUT_DIR/index.html?sc=<场景>；OUT_DIR/dark.html 强制深色。
 
-只做一件事：按真实契约提供 window.ksu，并喂入真实命令输出——
-不添加任何额外 DOM，因此渲染结果与真机一致。
+场景 sc：live（原样）、charge（充电限流中）、guard（芯片过热保护中）、trip（电池保险丝触发）、
+off（配置层关闭）、skip（检测到其他温控模块）。
+模拟桥接会真实改写内存中的配置（开关、set、曲线、保险丝），因此可以检验保存与开关的往返；
+页面底部 #mockcmds 记录发出的写命令，#mocktoast 记录提示文字，便于自动化断言。
 
-注意：模拟桥接只能覆盖「已知路径」。真实桥接可能在页面脚本之后才注入、
-或对命令做额外处理，因此**真机验收仍不可省略**（v2.0.2/v2.0.3 的两个 WebUI 缺陷
-都是只有真机才会暴露的）。
+注意：模拟只能覆盖已知路径。真实桥接的注入时机、安全区变量、深浅色与触控都要在真机页面验收。
 """
 import json
 import os
 import sys
 
-W = '/workspace/mounts/data/local/tmp/thermal_work/webui_mock'
-PAGE = '/workspace/mounts/data/adb/modules/xiaomi17_charge_thermal/webroot/index.html'
-mode = sys.argv[1] if len(sys.argv) > 1 else 'clean'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PAGE = os.path.join(ROOT, 'module', 'v2', 'webroot', 'index.html')
+KEYS = ['alive', 'status', 'list', 'freqs', 'freqs6', 'boostfreqs', 'gpfreqs', 'version', 'log']
 
-page = open(PAGE, encoding='utf-8').read()
-
-
-def load(n):
-    p = os.path.join(W, n)
-    return open(p, encoding='utf-8').read() if os.path.exists(p) else ''
-
-
-out = {k: load(k + '.txt') for k in
-       ('alive', 'status', 'list', 'log', 'freqs', 'freqs6', 'boostfreqs', 'version', 'gpfreqs')}
-
-# 只做一件事：按真实契约提供 window.ksu
-bridge = """
+MOCK = r"""
+<script>
 (function(){
-  const OUT = %s;
-  window.__writes = [];
-  window.ksu = {
-    exec: function(cmd, opts, cb){
-      let k = 'list';
-      if (/ alive\\b/.test(cmd)) k = 'alive';
-      else if (/ version\\b/.test(cmd)) k = 'version';
-      else if (/ status\\b/.test(cmd)) k = 'status';
-      else if (/ log\\b/.test(cmd)) k = 'log';
-      else if (/ boostfreqs/.test(cmd)) k = 'boostfreqs';
-      else if (/ freqs6/.test(cmd)) k = 'freqs6';
-      else if (/ freqs/.test(cmd)) k = 'freqs';
-      if (/rt-curve|ch-curve|fuse |RUNTIME_WITHDRAW|boost-on|boost-off|rt-on|rt-off|ch-on|ch-off/.test(cmd))
-        window.__writes.push(cmd.replace(/.*ctl\\.sh' /, ''));
-      setTimeout(function(){ window[cb](0, OUT[k], ''); }, 20);
+  const OUT = __OUT__;
+  const sc = (location.search.match(/sc=(\w+)/) || [,'live'])[1];
+  function kvparse(t){ const o={}; t.split('\n').forEach(l=>{const i=l.indexOf('='); if(i>0 && l[0]!=='#') o[l.slice(0,i)]=l.slice(i+1);}); return o; }
+  const st = kvparse(OUT.status);
+  let list = OUT.list;
+  const S = (k,v)=>{ st[k]=v; };
+  if (sc==='guard'){ S('tj_state','guard'); S('tj_max','107400'); S('dyntj','95000'); S('hwtrip','95000'); S('gpu_trip','95000'); }
+  if (sc==='off'){ S('layer','off'); S('layer_set',''); S('tj_state','off'); S('dyntj','95000'); S('hwtrip','95000'); S('gpu_trip','95000'); list=list.replace('TJ_LAYER=1','TJ_LAYER=0'); }
+  if (sc==='skip'){ S('layer','skip:conflict_eclipse'); S('layer_set',''); S('tj_state','off'); S('dyntj','0'); }
+  if (sc==='charge'){ S('usb','1'); S('batt','463'); S('ch_mode','limit:9000'); S('ch_band','5'); S('body','472'); S('tj_max','98200'); }
+  if (sc==='trip'){ S('mode','TRIPPED'); S('trip_src','batt'); S('trip','batt 52.3'); S('batt','523'); S('usb','1'); S('tj_state','fuse'); S('dyntj','95000'); S('layer_set','base'); S('ch_mode','original'); S('rt_active','0'); S('gpu_active','0'); }
+  function setConf(k,v){ const re=new RegExp('^'+k+'=.*$','m'); list = re.test(list) ? list.replace(re,k+'='+v) : list + k+'='+v+'\n'; }
+  function note(id, t){ let d=document.getElementById(id); if(!d){ d=document.createElement('pre'); d.id=id; document.body.appendChild(d); } d.textContent += t + '\n'; }
+  const SW = { 'tj-on':['TJ_LAYER',1], 'tj-off':['TJ_LAYER',0], 'gpu-stock-off':['GPU_STOCK_OFF',1], 'gpu-stock-on':['GPU_STOCK_OFF',0],
+    'rt-on':['RUNTIME_ENABLE',1], 'rt-off':['RUNTIME_ENABLE',0], 'ch-on':['CHARGE_ENABLE',1], 'ch-off':['CHARGE_ENABLE',0],
+    'gpu-on':['GPU_ENABLE',1], 'gpu-off':['GPU_ENABLE',0], 'boost-on':['BOOST_ENABLE',1], 'boost-off':['BOOST_ENABLE',0] };
+  window.ksu = { exec: function(cmd, opts, cb){
+    if (!/ (status|list|alive)$/.test(cmd)) note('mockcmds', cmd.replace(/sh '[^']+' /g, ''));
+    let out = '', code = 0;
+    for (const c of cmd.split(' && ').map(c => c.replace(/^sh '[^']+' /, ''))) {
+      const p = c.split(' ');
+      if (SW[p[0]]) { setConf(SW[p[0]][0], SW[p[0]][1]); out = 'OK'; continue; }
+      if (p[0]==='enable') { setConf('ENABLE', p[1]); continue; }
+      if (p[0]==='set') { setConf(p[1], p[2]); continue; }
+      if (p[0]==='tj-target') { setConf('TJ_TARGET', p[1]); continue; }
+      if (p[0]==='tj-guard') { setConf('TJ_GUARD', p[1]); continue; }
+      if (p[0]==='fuse') { setConf('FUSE_TEMP', p[1]); setConf('TDIE_FUSE', p[2]); continue; }
+      if (p[0]==='rt-curve') { setConf('RUNTIME_CURVE', c.slice(9).replace(/"/g,'')); continue; }
+      if (p[0]==='ch-curve') { setConf('CHARGE_CURVE', c.slice(9).replace(/"/g,'')); continue; }
+      if (p[0]==='gpu-curve') { setConf('GPU_CURVE', c.slice(10).replace(/"/g,'')); continue; }
+      if (p[0]==='status') { out = Object.keys(st).map(k=>k+'='+st[k]).join('\n'); continue; }
+      if (p[0]==='list') { out = list; continue; }
+      if (p[0]==='log') { out = OUT.log; continue; }
+      if (OUT[p[0]] !== undefined) { out = OUT[p[0]]; continue; }
+      out = 'unknown ' + p[0]; code = 1;
     }
-  };
+    setTimeout(function(){ window[cb](code, out, code ? out : ''); }, 15);
+  }};
+  window.confirm = () => true;
+  document.addEventListener('DOMContentLoaded', () => {
+    const t = document.getElementById('toast');
+    if (t) new MutationObserver(() => { if (t.textContent) note('mocktoast', t.textContent); }).observe(t, {childList:true, characterData:true, subtree:true});
+  });
 })();
-""" % json.dumps(out)
-
-debug = """
-(function(){
-  setTimeout(function(){
-    var d = document.createElement('pre');
-    d.id = 'dbg';
-    d.style.cssText = 'position:fixed;bottom:0;left:0;right:0;z-index:9999;'
-                    + 'background:rgba(0,0,0,.92);color:#0f0;font-size:9px;'
-                    + 'white-space:pre-wrap;margin:0;max-height:38%;overflow:auto;padding:4px';
-    document.body.appendChild(d);
-    function rows(sel){
-      var a = document.querySelectorAll(sel + ' .crow'), o = [];
-      for (var i = 0; i < a.length; i++){
-        var r = a[i], p = [r.querySelector('.ct').value];
-        var c0 = r.querySelector('.c0'), c1 = r.querySelector('.c1');
-        if (c0) p.push('p0=' + c0.value + '(' + (c0.selectedOptions[0]||{}).textContent + ')');
-        if (c1) p.push('p6=' + (c1.value===''?'(空)':c1.value) + '(' + (c1.selectedOptions[0]||{}).textContent + ')');
-        if (!c0) p.push('ch=' + r.querySelector('.cf').value);
-        o.push(p.join(' '));
-      }
-      return o.join(' || ');
-    }
-    setInterval(function(){
-      var s0 = document.querySelector('#rtRows .c0');
-      var s1 = document.querySelector('#rtRows .c1');
-      var bo = [];
-      if (s1) for (var j=0;j<s1.options.length;j++){ var t=s1.options[j].textContent; if(/boost/.test(t)) bo.push(t); }
-      d.textContent =
-        'c0 opts=' + (s0?s0.options.length:0) + '  c1 opts=' + (s1?s1.options.length:0) +
-        '\\nc1 boost=' + (bo.length?JSON.stringify(bo):'(none)') +
-        '\\nRT: ' + rows('#rtRows') +
-        '\\nCH: ' + rows('#chRows') +
-        '\\nboost-state=' + document.getElementById('boost-state').textContent +
-        '\\nwdOn=' + document.getElementById('rtWdOn').checked + ' wdTemp=' + document.getElementById('rtWdTemp').value +
-        '\\nfuseB=' + document.getElementById('fuseB').value + ' fuseD=' + document.getElementById('fuseD').value +
-        '\\nWRITES=' + JSON.stringify(window.__writes);
-    }, 400);
-  }, 1200);
-})();
+</script>
 """
 
-extra = bridge + (debug if mode == 'debug' else '')
-i = page.index('<script>') + len('<script>')
-result = page[:i] + extra + page[i:]
-name = 'debug.html' if mode == 'debug' else 'vis.html'
-open(os.path.join(W, name), 'w', encoding='utf-8').write(result)
-print('%s 已生成 (%d bytes, mode=%s)' % (name, len(result), mode))
+
+def main(argv):
+    if len(argv) < 3:
+        print(__doc__)
+        return 2
+    work, out_dir = argv[1], argv[2]
+    page = argv[3] if len(argv) > 3 else PAGE
+    out = {}
+    for k in KEYS:
+        p = os.path.join(work, k + '.txt')
+        out[k] = open(p, encoding='utf-8').read() if os.path.exists(p) else ''
+    html = open(page, encoding='utf-8').read()
+    # 离屏浏览器里过渡动画可能停在初始帧，关闭以便截图与断言
+    html = html.replace('</style>', '*{transition:none!important;animation:none!important}</style>', 1)
+    html = html.replace('<body>', '<body>' + MOCK.replace('__OUT__', json.dumps(out)), 1)
+    os.makedirs(out_dir, exist_ok=True)
+    open(os.path.join(out_dir, 'index.html'), 'w', encoding='utf-8').write(html)
+    open(os.path.join(out_dir, 'dark.html'), 'w', encoding='utf-8').write(
+        html.replace('@media (prefers-color-scheme:dark)', '@media all'))
+    print('written', out_dir, len(html))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv))

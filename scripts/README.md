@@ -8,7 +8,8 @@
 |---|---|
 | `check.sh` | **仓库守卫**：拦写死节点路径 / shell 语法 / state.txt 单键 / 断链 / 版本漂移 / 产物入库 / CI 同步。CI 也跑 |
 | `test_module.sh` | **设备实验**：隔离配置目录，仍会停止真机守护并写sysfs；执行前重新审查并取得授权 |
-| `webui_mock_test.py` | WebUI 离线验证：注入模拟 KernelSU 桥接 + 真实命令输出（含 version/gpfreqs） |
+| `webui_mock_test.py` | WebUI 离线模拟页：注入模拟 KernelSU 桥接与真实命令输出，生成可操作页面与强制深色版；`?sc=` 切换充电/保护触发/配置层关闭等场景，写命令与提示记录在页面底部。用法 `python3 scripts/webui_mock_test.py 采集目录 输出目录` |
+| `deploy_inplace.sh` | 设备端原地部署模块 ZIP：校验哈希、备份、逐文件覆盖并 cmp、重启守护；改安装目录，仅在用户要求时使用。用法 `sh deploy_inplace.sh ZIP SHA256` |
 | `verify_by_scene.py`、`verify_sic.py`、`analyze_synth.py`、`compare_models.py` | 热控表与实际输出的离线比对 |
 
 ## 发布

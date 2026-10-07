@@ -1,0 +1,527 @@
+{
+ "status": "preview only; nothing deleted",
+ "keep": [
+  "module/release/ (ignored build outputs) until user decides",
+  "/data/local/tmp/eta/module-backup-20261007-203027 (rollback point for v2.0.10)",
+  "/data/local/tmp/eta/deploy_inplace.sh (deployment tool; not yet in repo)",
+  "raw evidence dirs under /data/local/tmp/thermal_work/* (rule: raw inputs kept)",
+  "phone Download v2.0.10, v2.0.9, v2.0.8, v2.0.7 release ZIPs",
+  "data/knowledge-closeout/20261007/cleanup-preview.json items (still awaiting the earlier confirmation)"
+ ],
+ "running_process_candidates": [
+  {
+   "what": "Debian daemon dm_b1b6bba7: python3 -m http.server 8765 --bind 127.0.0.1 serving /tmp/harness",
+   "action": "daemon_stop"
+  }
+ ],
+ "groups": [
+  {
+   "group": "Debian /tmp drafts from this session (content merged into repo, regenerable, or superseded)",
+   "items": [
+    {
+     "path": "/tmp/ui2",
+     "bytes": 110676,
+     "sha256": "dir:9b725b4f991d27def604aca0930becd4bffe1d10197eb121ad602361b2e48130",
+     "reason": "WebUI build source; rebuild equals committed index.html, which is the only source of truth"
+    },
+    {
+     "path": "/tmp/ui2.bak",
+     "bytes": 109040,
+     "sha256": "dir:e44ce90daa5c3611d73c90f024e1919773cdd43b18cbce4fc31fb09052a43e84",
+     "reason": "older copy of /tmp/ui2"
+    },
+    {
+     "path": "/tmp/payload-full",
+     "bytes": 493914,
+     "sha256": "dir:eee6b87b49db3ce3512c6a52d2479ccd46494eaf1edcdbee555805c21d76f33a",
+     "reason": "identical to module/v2/thermal"
+    },
+    {
+     "path": "/tmp/payload-nogpu",
+     "bytes": 489781,
+     "sha256": "dir:2713704f12442d7a36defe045968a472c2d9fd55a7625a22a52d43d75bcfdb9d",
+     "reason": "identical to module/v2/thermal-nogpu"
+    },
+    {
+     "path": "/tmp/dyntj-payload",
+     "bytes": 493830,
+     "sha256": "dir:1683da98642c7187c21d64a02626d84b3a5fffcc0925e94bd0fb02bd9d58e462",
+     "reason": "identical to module/v2/thermal"
+    },
+    {
+     "path": "/tmp/dyntj-strip-v2",
+     "bytes": 493830,
+     "sha256": "dir:1683da98642c7187c21d64a02626d84b3a5fffcc0925e94bd0fb02bd9d58e462",
+     "reason": "earlier strip output superseded by committed payload"
+    },
+    {
+     "path": "/tmp/harness",
+     "bytes": 276482,
+     "sha256": "dir:949cc1c0066b04f8357ac3e0fb7cf92b74d7e0b20da25e2196ba5ab6738faf01",
+     "reason": "offline WebUI mock pages; generator below"
+    },
+    {
+     "path": "/tmp/mk_harness.py",
+     "bytes": 4569,
+     "sha256": "8eb5e87e56a3c010fa732b1fbb67f98100b9099fba750a94a7ea13ce1de6e86e",
+     "reason": "mock harness generator (see decision on webui_mock_test.py)"
+    },
+    {
+     "path": "/tmp/c1",
+     "bytes": 1041286,
+     "sha256": "dir:9da1559fb59be63af8f316f0aa3831a29427ce392c7cb1ec6d42b54f3b904920",
+     "reason": "unzip comparison"
+    },
+    {
+     "path": "/tmp/c2",
+     "bytes": 1041285,
+     "sha256": "dir:bb6d4446b93cc0800d1368457bf67e44684efb1efe0bc6016af2f7b8dcd4eb46",
+     "reason": "unzip comparison"
+    },
+    {
+     "path": "/tmp/rz",
+     "bytes": 1041286,
+     "sha256": "dir:9da1559fb59be63af8f316f0aa3831a29427ce392c7cb1ec6d42b54f3b904920",
+     "reason": "unzip comparison"
+    },
+    {
+     "path": "/tmp/zc",
+     "bytes": 996380,
+     "sha256": "dir:06dfb28ea855d573da084e593bf469ffabf595ffcc0791b30d334bde9675744e",
+     "reason": "unzip comparison"
+    },
+    {
+     "path": "/tmp/dl",
+     "bytes": 950387,
+     "sha256": "dir:cc5f5886d98646e83dc35031732d2c9e0468c5c368930099e7527977f4a6506f",
+     "reason": "downloaded v2.0.10 assets; copy in phone Download"
+    },
+    {
+     "path": "/tmp/index.old.html",
+     "bytes": 39356,
+     "sha256": "4982c74c15a3e15f650479217dc3eac489a90955fa19187b03971165b867d87c",
+     "reason": "pre-redesign WebUI; in git history"
+    },
+    {
+     "path": "/tmp/idx.bak",
+     "bytes": 81355,
+     "sha256": "d658916359b030fae6a586b302673de23b6bbc22902cc692d7b263f487d863d2",
+     "reason": "WebUI backup"
+    },
+    {
+     "path": "/tmp/idx.cur",
+     "bytes": 81265,
+     "sha256": "5ccd4b4396726c29eb4a616a55606bcce9a8874de3e3a98aa09893e4e223610b",
+     "reason": "WebUI backup"
+    },
+    {
+     "path": "/tmp/run.bak",
+     "bytes": 44435,
+     "sha256": "b118b5f46714bd3048437cf02d99d34c0da52c3c05e844722f76d4cf9192bbed",
+     "reason": "run.sh backup before tripfix; in git history"
+    },
+    {
+     "path": "/tmp/4k.bak",
+     "bytes": 3376,
+     "sha256": "0457a1952fcedf232330d729a78eb1dfc3220ab7716cc6bc74233bebd3dc1dbf",
+     "reason": "payload file backup used in guard test"
+    },
+    {
+     "path": "/tmp/scmi_driver.c",
+     "bytes": 96946,
+     "sha256": "80a18e3df347300806b9f8d52007bb36e2c82df45cebe394cb1749e1defae870",
+     "reason": "Linux v6.12 source fetched for errno map; cited by URL in data/tj-eacces"
+    },
+    {
+     "path": "/tmp/scmi_common.h",
+     "bytes": 16514,
+     "sha256": "862c35b369331d128c5e1583a6a22c1983b38fe9fb9ce4e2afb14a6f13a95155",
+     "reason": "same"
+    },
+    {
+     "path": "/tmp/webui_head.html",
+     "bytes": 8800,
+     "sha256": "b52fe67f2f386be484785b2762d3b0632c9acc05a861037bf6c8ec38be1d931d",
+     "reason": "first-redesign draft"
+    },
+    {
+     "path": "/tmp/webui_body.html",
+     "bytes": 14764,
+     "sha256": "cd9d322f70c07ca88973f2ecc06a3465e90a7fe0ff162790f645d4d2489a75da",
+     "reason": "first-redesign draft"
+    },
+    {
+     "path": "/tmp/webui_keep.js",
+     "bytes": 15621,
+     "sha256": "344c366a4588ba8063bf468c481c9497724bba1652798f497b3bbdad19e395d2",
+     "reason": "first-redesign draft"
+    },
+    {
+     "path": "/tmp/webui_tail.js",
+     "bytes": 20422,
+     "sha256": "866b22afa1527c6b0c9eae22fe8d1683effdfe008c6d5083ad9e1bbb02b8c965",
+     "reason": "first-redesign draft"
+    },
+    {
+     "path": "/tmp/webui_build.py",
+     "bytes": 1170,
+     "sha256": "fd0a5768eaf115fead32ee05e2eb097e13a0ad3d4a2d7a563514c119a711dfd8",
+     "reason": "first-redesign draft"
+    },
+    {
+     "path": "/tmp/webui_fix1.py",
+     "bytes": 2287,
+     "sha256": "c03f2268a8553a8fae9c6281f1fba1cc6d357a36cae3ed1ffbf11d7350b859d7",
+     "reason": "one-off patch"
+    },
+    {
+     "path": "/tmp/test_add.js",
+     "bytes": 2060,
+     "sha256": "9283fda623d38e725254af09cea50cdf23ee48f380ea8fd0c4394842c2cb09fe",
+     "reason": "merged into test_webui_units.js"
+    },
+    {
+     "path": "/tmp/rel_docs.py",
+     "bytes": 9441,
+     "sha256": "ac4db5ca34cc0360e936975be6375897551f84ba6adecaae9cb27005c58ffc29",
+     "reason": "one-off doc patch"
+    },
+    {
+     "path": "/tmp/rel2.py",
+     "bytes": 4266,
+     "sha256": "8779b084dec002f574becdd6eb2a3f3b8465ffaead859ba7cc0c66b501fc73b5",
+     "reason": "one-off patch"
+    },
+    {
+     "path": "/tmp/docs3.py",
+     "bytes": 6395,
+     "sha256": "2e8a7abd44a3fd8827c26b74be02f2b72198df659315ae43bdd631e3a59eca46",
+     "reason": "one-off doc patch"
+    },
+    {
+     "path": "/tmp/tripfix.py",
+     "bytes": 3563,
+     "sha256": "f56bf533bfd40db4e509f6ca274cdc2565835231d6169a1fa986433aa9d0a943",
+     "reason": "one-off code patch"
+    },
+    {
+     "path": "/tmp/nf_docs.py",
+     "bytes": 9230,
+     "sha256": "cb74809d15ee221c64bd26012be2df55bee8f04e946348a24ea1d82bce699b30",
+     "reason": "this closeout doc patch"
+    },
+    {
+     "path": "/tmp/nf_receipt.py",
+     "bytes": 7914,
+     "sha256": "5229d301c5cc743defcebbd02800ced6fd2e9a4665b1c88d5315e66a6ec1a9bf",
+     "reason": "this closeout generator"
+    },
+    {
+     "path": "/tmp/patch_build.py",
+     "bytes": 3298,
+     "sha256": "0914b44818b0410e8b92e7f149aff7f7b16fea4fcd424969bc36f55109ccb549",
+     "reason": "one-off patch"
+    },
+    {
+     "path": "/tmp/patch_run.py",
+     "bytes": 5119,
+     "sha256": "dcad2cccdc9d01f32b430da864cf2e1c33f452203646b2f62db1dcca31ea5244",
+     "reason": "one-off patch"
+    },
+    {
+     "path": "/tmp/patch_run2.py",
+     "bytes": 2054,
+     "sha256": "eeb9ee2652ad93af1796a9b9d7bb4daee2ae85958a9d885dce760dc0d922be68",
+     "reason": "one-off patch"
+    },
+    {
+     "path": "/tmp/patch_run3.py",
+     "bytes": 4709,
+     "sha256": "508b46f470e30278a7f44c89d63da943a8fb45520b60e8463286507d8e8a3051",
+     "reason": "one-off patch"
+    },
+    {
+     "path": "/tmp/patch_run4.py",
+     "bytes": 577,
+     "sha256": "cf4535d4b0eb9ee3999f05421e1c287e3f73b4184174db6b6a69b82a635969d2",
+     "reason": "one-off patch"
+    },
+    {
+     "path": "/tmp/patch_run5.py",
+     "bytes": 5679,
+     "sha256": "169e98babeeb9959071eba781e686e40503a8da102e7adf35f2cfe64769b7dac",
+     "reason": "one-off patch"
+    },
+    {
+     "path": "/tmp/patch_strip.py",
+     "bytes": 3293,
+     "sha256": "49f3136f0b8f39492e820a19c3fe39836072706d3e283dbc5fcc4a50d847dc83",
+     "reason": "one-off patch"
+    },
+    {
+     "path": "/tmp/patch_ui.py",
+     "bytes": 4334,
+     "sha256": "75214335100b6f6f358353fa25d523b47ecd1e9fd4ff909577ecac04e7ee5175",
+     "reason": "one-off patch"
+    },
+    {
+     "path": "/tmp/layer_block.sh",
+     "bytes": 4418,
+     "sha256": "a6d624bb96e2dd435905096ca8314bf282ee05a94ca8dea36ae7f0992a366b18",
+     "reason": "draft"
+    },
+    {
+     "path": "/tmp/layer_block2.sh",
+     "bytes": 5323,
+     "sha256": "457014a87199dfeb5f0ed2df2ed6796d70ebb1545f1910b2e5cfa4a5bfae32fd",
+     "reason": "draft"
+    },
+    {
+     "path": "/tmp/tj_block.sh",
+     "bytes": 2707,
+     "sha256": "ffa2cafa91ce51ff38fd6845be5f1933f55a65f990539bcc5d1be49fc4d88b2f",
+     "reason": "draft"
+    },
+    {
+     "path": "/tmp/a.sha",
+     "bytes": 9537,
+     "sha256": "2f74ea1c58dd4d4bd72159d171b5d3767d9f08cd649281c873a77eb99aa8ab9c",
+     "reason": "hash list"
+    },
+    {
+     "path": "/tmp/b.sha",
+     "bytes": 9537,
+     "sha256": "2f74ea1c58dd4d4bd72159d171b5d3767d9f08cd649281c873a77eb99aa8ab9c",
+     "reason": "hash list"
+    },
+    {
+     "path": "/tmp/inst.lst",
+     "bytes": 7716,
+     "sha256": "152c7e3c3a949e814cbe260f9d2107aaac721544a06b123219b091bc32612987",
+     "reason": "file list"
+    },
+    {
+     "path": "/tmp/src.lst",
+     "bytes": 7718,
+     "sha256": "0a7bef05dd81d38108e9568179c5c2f4337c92f5d7834bd2f77285c29f3286b8",
+     "reason": "file list"
+    },
+    {
+     "path": "/tmp/e.json",
+     "bytes": 8503,
+     "sha256": "0bedbe2dd44404da1371159fca9ab298829259c14f5f7e29d6d63d72b99a641e",
+     "reason": "superseded summary"
+    },
+    {
+     "path": "/tmp/f.json",
+     "bytes": 8434,
+     "sha256": "3ba6ed577b013a8d3eb9f0c5d422996fb64d3a2b17e5c47b1b914d51a097279f",
+     "reason": "superseded summary"
+    },
+    {
+     "path": "/tmp/g.json",
+     "bytes": 8518,
+     "sha256": "46b7bcc6656122a6259e03b35551afb3e8db5338987dee718004101d6f46801e",
+     "reason": "superseded summary"
+    }
+   ]
+  },
+  {
+   "group": "Phone Download: candidate ZIPs superseded by released v2.0.10 (identity recorded in data/releases and data/tj-layer-acceptance)",
+   "items": [
+    {
+     "path": "/workspace/mounts/data/media/0/Download/xiaomi17_charge_thermal_v2.0.8_tjlayer-595041fc.zip",
+     "bytes": 491897,
+     "sha256": "29f09eb8624ec312dcac549d963e7fd9eb7d5dee9ac87b4efdf118bb5b693b45",
+     "reason": "superseded candidate or old release"
+    },
+    {
+     "path": "/workspace/mounts/data/media/0/Download/xiaomi17_charge_thermal_v2.0.8_tjlayer-595041fc.zip.sha256",
+     "bytes": 133,
+     "sha256": "490e7f1df3ba7e3dcd3b491a3ac73de10359fda09c23b3033459932ae97e8cbb",
+     "reason": "superseded candidate or old release"
+    },
+    {
+     "path": "/workspace/mounts/data/media/0/Download/xiaomi17_charge_thermal_v2.0.8_tjlayer-7a20e0c7.zip",
+     "bytes": 492517,
+     "sha256": "70c5e5b4c41ea3ab9549acc2b37eb48fce432e5d001b4e8de59a27205fe8b28b",
+     "reason": "superseded candidate or old release"
+    },
+    {
+     "path": "/workspace/mounts/data/media/0/Download/xiaomi17_charge_thermal_v2.0.8_tjlayer-7a20e0c7.zip.sha256",
+     "bytes": 133,
+     "sha256": "bb5e2046b6f38bc0d79eac4a72594bd2dfc6f7b8a86d6e86c3c2993219257ef4",
+     "reason": "superseded candidate or old release"
+    },
+    {
+     "path": "/workspace/mounts/data/media/0/Download/xiaomi17_charge_thermal_v2.0.8_tjlayer-1ce9ec4c.zip",
+     "bytes": 936149,
+     "sha256": "dd455c215281ad8859de11f1051e898e634491b03e006cee7da19ea2651a1811",
+     "reason": "superseded candidate or old release"
+    },
+    {
+     "path": "/workspace/mounts/data/media/0/Download/xiaomi17_charge_thermal_v2.0.8_tjlayer-1ce9ec4c.zip.sha256",
+     "bytes": 118,
+     "sha256": "3390fc18bfe831ae57d8e581772ecd9b8565381716db22699f076bfbf741cc43",
+     "reason": "superseded candidate or old release"
+    },
+    {
+     "path": "/workspace/mounts/data/media/0/Download/xiaomi17_charge_thermal_v2.0.8_tjlayer-7225f4d7.zip",
+     "bytes": 941900,
+     "sha256": "e3ae971987c48961242941e9af57691d6561a14ca402a4640f07d1a216d10c28",
+     "reason": "superseded candidate or old release"
+    },
+    {
+     "path": "/workspace/mounts/data/media/0/Download/xiaomi17_charge_thermal_v2.0.8_tjlayer-7225f4d7.zip.sha256",
+     "bytes": 118,
+     "sha256": "798ff2fd360c040cf237a7a20421fcd0dd1a46976119b939c73c9e21198d44ad",
+     "reason": "superseded candidate or old release"
+    },
+    {
+     "path": "/workspace/mounts/data/media/0/Download/xiaomi17_charge_thermal_v2.0.8_tjlayer-b705ae11.zip",
+     "bytes": 948605,
+     "sha256": "bfc99fbfc5870d22b5aa1ddee99deee3cb096db6fcb7c7d2dcac6da2dc109fe4",
+     "reason": "superseded candidate or old release"
+    },
+    {
+     "path": "/workspace/mounts/data/media/0/Download/xiaomi17_charge_thermal_v2.0.8_tjlayer-b705ae11.zip.sha256",
+     "bytes": 118,
+     "sha256": "f41be45a4e258ca7a4b254f994e19f4825d427bff9798499ff7888b927e488ec",
+     "reason": "superseded candidate or old release"
+    },
+    {
+     "path": "/workspace/mounts/data/media/0/Download/xiaomi17_charge_thermal_v2.0.8_tjlayer-76313618.zip",
+     "bytes": 948716,
+     "sha256": "82eeb3cc3da7063a0fa997a6b5a6435567840baa863f46fac6ba47dff8151040",
+     "reason": "superseded candidate or old release"
+    },
+    {
+     "path": "/workspace/mounts/data/media/0/Download/xiaomi17_charge_thermal_v2.0.8_tjlayer-76313618.zip.sha256",
+     "bytes": 118,
+     "sha256": "6a71021fe5a1e66e2e2ba92a636fb216d6579ae0d10deafc2a36d4b58efbbfe3",
+     "reason": "superseded candidate or old release"
+    },
+    {
+     "path": "/workspace/mounts/data/media/0/Download/xiaomi17_charge_thermal_v2.0.8_tjlayer-83f8e82b.zip",
+     "bytes": 949309,
+     "sha256": "eafdc2f5e1ae6c870ff17ef2670749ea6705212921363d5d0d699ca99c3c2d78",
+     "reason": "superseded candidate or old release"
+    },
+    {
+     "path": "/workspace/mounts/data/media/0/Download/xiaomi17_charge_thermal_v2.0.8_tjlayer-83f8e82b.zip.sha256",
+     "bytes": 118,
+     "sha256": "42092c8f584c51317aa8d7ed0ce5da91e47ba050da5d1facffc10d1cabb50665",
+     "reason": "superseded candidate or old release"
+    },
+    {
+     "path": "/workspace/mounts/data/media/0/Download/xiaomi17_charge_thermal_v2.0.9_tripfix-5f1f8d63.zip",
+     "bytes": 950285,
+     "sha256": "7cb6fe71da82923979348d13389d98cd6c10eec6d18284d31ac8b37c3c2fdc9c",
+     "reason": "superseded candidate or old release"
+    },
+    {
+     "path": "/workspace/mounts/data/media/0/Download/xiaomi17_charge_thermal_v2.0.9_tripfix-5f1f8d63.zip.sha256",
+     "bytes": 118,
+     "sha256": "2d5d51aa0db8adc21149d99c7111afc0b1581a327f82fe7ff093cde8700d9139",
+     "reason": "superseded candidate or old release"
+    }
+   ]
+  },
+  {
+   "group": "Phone /data/local/tmp/eta: module backups from in-place deploys (keep the newest as rollback point)",
+   "items": [
+    {
+     "path": "/workspace/mounts/data/local/tmp/eta/module-backup-20261007-182133",
+     "bytes": 551410,
+     "sha256": "dir:ff0cb55949b043d69053b9a18c33eea9f62a5f581255aa71d1543be7401dea1a",
+     "reason": "pre-deploy backup; superseded"
+    },
+    {
+     "path": "/workspace/mounts/data/local/tmp/eta/module-backup-20261007-183958",
+     "bytes": 553683,
+     "sha256": "dir:88203befbd48177dae2176881148adbf90e8873b89fceba13f0fe706448dbfa7",
+     "reason": "pre-deploy backup; superseded"
+    },
+    {
+     "path": "/workspace/mounts/data/local/tmp/eta/module-backup-20261007-191000",
+     "bytes": 995518,
+     "sha256": "dir:ba11c5c70371a345858a3a72dc3245a6708ed9bddcc36c048f92262c1c10d06e",
+     "reason": "pre-deploy backup; superseded"
+    },
+    {
+     "path": "/workspace/mounts/data/local/tmp/eta/module-backup-20261007-192923",
+     "bytes": 1015698,
+     "sha256": "dir:cc4c105fcc8a9c56cadc7047845c7eccddaf6b24f0da11e0f02b63ee99fc59ee",
+     "reason": "pre-deploy backup; superseded"
+    },
+    {
+     "path": "/workspace/mounts/data/local/tmp/eta/module-backup-20261007-193547",
+     "bytes": 1035387,
+     "sha256": "dir:18e433bbe1f15b51d679426ca0c7760c56b76b2ff774d54b0a3bfc9aa431ad71",
+     "reason": "pre-deploy backup; superseded"
+    },
+    {
+     "path": "/workspace/mounts/data/local/tmp/eta/module-backup-20261007-194537",
+     "bytes": 1035684,
+     "sha256": "dir:2c1a58086c0c434e66940266c74ed28fc4334dc08bfe827d2d3c740dbe0cf0f1",
+     "reason": "pre-deploy backup; superseded"
+    },
+    {
+     "path": "/workspace/mounts/data/local/tmp/eta/module-backup-20261007-195622",
+     "bytes": 1037491,
+     "sha256": "dir:3967932bd0f222d245a3b3659c0ad0e60a1146f825e5f795200855feb6df0556",
+     "reason": "pre-deploy backup; superseded"
+    },
+    {
+     "path": "/workspace/mounts/data/local/tmp/eta/module-backup-20261007-200947",
+     "bytes": 1037491,
+     "sha256": "dir:ab60ac644d05e3075bbeab1868334878d28b230eb52bf171189a279d89269d59",
+     "reason": "pre-deploy backup; superseded"
+    }
+   ]
+  },
+  {
+   "group": "Phone /data/local/tmp/eta: one-off probes and test copies",
+   "items": [
+    {
+     "path": "/workspace/mounts/data/local/tmp/eta/ksuapk",
+     "bytes": 6252544,
+     "sha256": "dir:0aeddd57087355d80a8620ca1567718a9bd33106f1b89f4b09c389584da75443",
+     "reason": "dex extracted from SukiSU APK to read WebUI inset/dark contract; findings used"
+    },
+    {
+     "path": "/workspace/mounts/data/local/tmp/eta/gpu_cdev_watch.sh",
+     "bytes": 577,
+     "sha256": "f23d6807f937c22b574fd4b0bf9047da20072a6dd684958a01366f13db1bc91e",
+     "reason": "output archived in data/releases/v2.0.9"
+    },
+    {
+     "path": "/workspace/mounts/data/local/tmp/eta/odm_mismatch_test.sh",
+     "bytes": 1148,
+     "sha256": "fcf58a59e1c915748ce1cdee9b9a0b1eb499f02efbb50826d35c3a5c0a86ea11",
+     "reason": "copy archived in data/tj-layer-acceptance"
+    },
+    {
+     "path": "/workspace/mounts/data/local/tmp/eta/fuse_swap_test.sh",
+     "bytes": 1856,
+     "sha256": "416e11118d0959460d000e0acb8e4bee4fdf49820fdd3104ad22ab4cccc367e6",
+     "reason": "copy archived in data/tj-layer-acceptance"
+    },
+    {
+     "path": "/workspace/mounts/data/local/tmp/eta/fuse_swap_watch.sh",
+     "bytes": 949,
+     "sha256": "aff813026cdc4072ccdb39402e6b161d82b39b7ed3924ce7b3c4224788fb6c89",
+     "reason": "copy archived in data/tj-layer-acceptance"
+    },
+    {
+     "path": "/workspace/mounts/data/local/tmp/thermal_work/webui_mock/harness2.html",
+     "bytes": 90365,
+     "sha256": "0ea73b7021f78d493f0c7b11cbdcc0273179bd26c4e26363b74bec1a4b1dfed7",
+     "reason": "generated mock page"
+    }
+   ]
+  }
+ ],
+ "candidate_count": 81,
+ "candidate_bytes": 28383553
+}

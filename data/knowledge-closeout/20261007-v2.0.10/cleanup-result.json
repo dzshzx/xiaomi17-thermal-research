@@ -1,0 +1,521 @@
+{
+ "authorized": "2026-10-07 20:53 (UTC+08:00) user message \"授权\"",
+ "deleted": [
+  {
+   "path": "/tmp/ui2",
+   "bytes": 110676,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/ui2.bak",
+   "bytes": 109040,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/payload-full",
+   "bytes": 493914,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/payload-nogpu",
+   "bytes": 489781,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/dyntj-payload",
+   "bytes": 493830,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/dyntj-strip-v2",
+   "bytes": 493830,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/harness",
+   "bytes": 276482,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/mk_harness.py",
+   "bytes": 4569,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/c1",
+   "bytes": 1041286,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/c2",
+   "bytes": 1041285,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/rz",
+   "bytes": 1041286,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/zc",
+   "bytes": 996380,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/dl",
+   "bytes": 950387,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/index.old.html",
+   "bytes": 39356,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/idx.bak",
+   "bytes": 81355,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/idx.cur",
+   "bytes": 81265,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/run.bak",
+   "bytes": 44435,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/4k.bak",
+   "bytes": 3376,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/scmi_driver.c",
+   "bytes": 96946,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/scmi_common.h",
+   "bytes": 16514,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/webui_head.html",
+   "bytes": 8800,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/webui_body.html",
+   "bytes": 14764,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/webui_keep.js",
+   "bytes": 15621,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/webui_tail.js",
+   "bytes": 20422,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/webui_build.py",
+   "bytes": 1170,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/webui_fix1.py",
+   "bytes": 2287,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/test_add.js",
+   "bytes": 2060,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/rel_docs.py",
+   "bytes": 9441,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/rel2.py",
+   "bytes": 4266,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/docs3.py",
+   "bytes": 6395,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/tripfix.py",
+   "bytes": 3563,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/patch_build.py",
+   "bytes": 3298,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/patch_run.py",
+   "bytes": 5119,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/patch_run2.py",
+   "bytes": 2054,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/patch_run3.py",
+   "bytes": 4709,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/patch_run4.py",
+   "bytes": 577,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/patch_run5.py",
+   "bytes": 5679,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/patch_strip.py",
+   "bytes": 3293,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/patch_ui.py",
+   "bytes": 4334,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/layer_block.sh",
+   "bytes": 4418,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/layer_block2.sh",
+   "bytes": 5323,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/tj_block.sh",
+   "bytes": 2707,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/a.sha",
+   "bytes": 9537,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/b.sha",
+   "bytes": 9537,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/inst.lst",
+   "bytes": 7716,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/src.lst",
+   "bytes": 7718,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/e.json",
+   "bytes": 8503,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/f.json",
+   "bytes": 8434,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/g.json",
+   "bytes": 8518,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/workspace/mounts/data/media/0/Download/xiaomi17_charge_thermal_v2.0.8_tjlayer-595041fc.zip",
+   "bytes": 491897,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/workspace/mounts/data/media/0/Download/xiaomi17_charge_thermal_v2.0.8_tjlayer-595041fc.zip.sha256",
+   "bytes": 133,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/workspace/mounts/data/media/0/Download/xiaomi17_charge_thermal_v2.0.8_tjlayer-7a20e0c7.zip",
+   "bytes": 492517,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/workspace/mounts/data/media/0/Download/xiaomi17_charge_thermal_v2.0.8_tjlayer-7a20e0c7.zip.sha256",
+   "bytes": 133,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/workspace/mounts/data/media/0/Download/xiaomi17_charge_thermal_v2.0.8_tjlayer-1ce9ec4c.zip",
+   "bytes": 936149,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/workspace/mounts/data/media/0/Download/xiaomi17_charge_thermal_v2.0.8_tjlayer-1ce9ec4c.zip.sha256",
+   "bytes": 118,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/workspace/mounts/data/media/0/Download/xiaomi17_charge_thermal_v2.0.8_tjlayer-7225f4d7.zip",
+   "bytes": 941900,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/workspace/mounts/data/media/0/Download/xiaomi17_charge_thermal_v2.0.8_tjlayer-7225f4d7.zip.sha256",
+   "bytes": 118,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/workspace/mounts/data/media/0/Download/xiaomi17_charge_thermal_v2.0.8_tjlayer-b705ae11.zip",
+   "bytes": 948605,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/workspace/mounts/data/media/0/Download/xiaomi17_charge_thermal_v2.0.8_tjlayer-b705ae11.zip.sha256",
+   "bytes": 118,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/workspace/mounts/data/media/0/Download/xiaomi17_charge_thermal_v2.0.8_tjlayer-76313618.zip",
+   "bytes": 948716,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/workspace/mounts/data/media/0/Download/xiaomi17_charge_thermal_v2.0.8_tjlayer-76313618.zip.sha256",
+   "bytes": 118,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/workspace/mounts/data/media/0/Download/xiaomi17_charge_thermal_v2.0.8_tjlayer-83f8e82b.zip",
+   "bytes": 949309,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/workspace/mounts/data/media/0/Download/xiaomi17_charge_thermal_v2.0.8_tjlayer-83f8e82b.zip.sha256",
+   "bytes": 118,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/workspace/mounts/data/media/0/Download/xiaomi17_charge_thermal_v2.0.9_tripfix-5f1f8d63.zip",
+   "bytes": 950285,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/workspace/mounts/data/media/0/Download/xiaomi17_charge_thermal_v2.0.9_tripfix-5f1f8d63.zip.sha256",
+   "bytes": 118,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/workspace/mounts/data/local/tmp/eta/module-backup-20261007-182133",
+   "bytes": 551410,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/workspace/mounts/data/local/tmp/eta/module-backup-20261007-183958",
+   "bytes": 553683,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/workspace/mounts/data/local/tmp/eta/module-backup-20261007-191000",
+   "bytes": 995518,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/workspace/mounts/data/local/tmp/eta/module-backup-20261007-192923",
+   "bytes": 1015698,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/workspace/mounts/data/local/tmp/eta/module-backup-20261007-193547",
+   "bytes": 1035387,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/workspace/mounts/data/local/tmp/eta/module-backup-20261007-194537",
+   "bytes": 1035684,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/workspace/mounts/data/local/tmp/eta/module-backup-20261007-195622",
+   "bytes": 1037491,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/workspace/mounts/data/local/tmp/eta/module-backup-20261007-200947",
+   "bytes": 1037491,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/workspace/mounts/data/local/tmp/eta/ksuapk",
+   "bytes": 6252544,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/workspace/mounts/data/local/tmp/eta/gpu_cdev_watch.sh",
+   "bytes": 577,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/workspace/mounts/data/local/tmp/eta/odm_mismatch_test.sh",
+   "bytes": 1148,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/workspace/mounts/data/local/tmp/eta/fuse_swap_test.sh",
+   "bytes": 1856,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/workspace/mounts/data/local/tmp/eta/fuse_swap_watch.sh",
+   "bytes": 949,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/workspace/mounts/data/local/tmp/thermal_work/webui_mock/harness2.html",
+   "bytes": 90365,
+   "preview": "20261007-v2.0.10/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/tw.py",
+   "bytes": 2107,
+   "preview": "20261007/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/summary.json",
+   "bytes": 24549,
+   "preview": "20261007/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/sec.md",
+   "bytes": 5654,
+   "preview": "20261007/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/sec2.md",
+   "bytes": 5307,
+   "preview": "20261007/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/sec3.md",
+   "bytes": 2185,
+   "preview": "20261007/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/sec4.md",
+   "bytes": 1762,
+   "preview": "20261007/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/s11.md",
+   "bytes": 2338,
+   "preview": "20261007/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/patch_hwtrip.py",
+   "bytes": 4443,
+   "preview": "20261007/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/peer_analyze.py",
+   "bytes": 4777,
+   "preview": "20261007/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/sync_docs.py",
+   "bytes": 3423,
+   "preview": "20261007/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/sync_index.py",
+   "bytes": 8083,
+   "preview": "20261007/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/closeout_receipt.py",
+   "bytes": 4668,
+   "preview": "20261007/cleanup-preview.json"
+  },
+  {
+   "path": "/data/local/tmp/eta/trips_a.txt",
+   "bytes": 14917,
+   "preview": "20261007/cleanup-preview.json"
+  },
+  {
+   "path": "/data/local/tmp/eta/trips_b.txt",
+   "bytes": 14917,
+   "preview": "20261007/cleanup-preview.json"
+  },
+  {
+   "path": "/data/local/tmp/eta/trips_c.txt",
+   "bytes": 14917,
+   "preview": "20261007/cleanup-preview.json"
+  },
+  {
+   "path": "/data/local/tmp/eta/qpt_rate.txt",
+   "bytes": 3300,
+   "preview": "20261007/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/q.asm",
+   "bytes": 536340,
+   "preview": "20261007/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/s.asm",
+   "bytes": 176104,
+   "preview": "20261007/cleanup-preview.json"
+  },
+  {
+   "path": "/tmp/tamper.json",
+   "bytes": 23381,
+   "preview": "20261007/cleanup-preview.json"
+  }
+ ],
+ "skipped": [],
+ "failed": [],
+ "deleted_count": 98,
+ "deleted_bytes": 29219581,
+ "removed_after_generation": [
+  "/tmp/nf_docs.py",
+  "/tmp/nf_receipt.py",
+  "/tmp/nf_clean.py",
+  "/tmp/nf2.py",
+  "/tmp/mocktest (webui_mock_test.py verification output)"
+ ],
+ "stopped": [
+  "Debian daemon dm_b1b6bba7 python3 -m http.server 8765 (port closed after stop)"
+ ],
+ "post_audit": {
+  "phone_module": "v2.0.10 alive, ARMED, layer nogpu, dynamic_tj 105000, trip_bad 0, config 4990bb43... unchanged",
+  "kept_present": [
+   "/data/local/tmp/eta/module-backup-20261007-203027",
+   "/data/local/tmp/eta/deploy_inplace.sh",
+   "Download v2.0.10/v2.0.9/v2.0.8/v2.0.7 release ZIPs",
+   "23 thermal_work/*20261007* raw evidence dirs",
+   "thermal_work/lmh-mechanism/firmware",
+   "thermal_work/webui_mock capture files",
+   "module/release/ (ignored, untouched)"
+  ]
+ }
+}

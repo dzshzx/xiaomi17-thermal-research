@@ -1,0 +1,72 @@
+checked_at=2026-10-07T20:45:20+0800 uptime=10426.82
+version=v2.0.10
+versionCode=2010
+installed_files=223 customize_sh=absent
+installed_tree_sha256=8ce54f448ca7d729a732924eef7e70c9fba23874f5795f190210ca1a26d22ae1
+config_sha256=4990bb4353880f6c44ad55de5b22eb41b65c73b044d79ac3c9145d4a139b1cae
+alive pid=25674
+--- state
+ts=2026-10-07 20:45:20
+mode=ARMED
+body=429
+dirs=F:415 B:429 L:404 R:405 T:399
+sensors=pa1:49686 ct:53573 pa2:48243 qt:43373 wt:49044 bt:42500 cu:54898
+rt_enable=1
+rt_active=1
+rt_desc=p0:3628800 p6:4608000
+trip_src=
+nolimit=51000
+cdev0=0
+cdev1=0
+gpu_enable=1
+gpu_active=1
+gpu_desc=cap 1200000000(s0)
+gpu_cdev=0
+gpu_max=1200000000
+p0_max=3628800
+p0_min=883200
+p6_max=4608000
+p6_min=883200
+ch_enable=1
+ch_mode=limit:18400
+ch_band=1
+batt=409
+tdie=0
+usb=0
+ch_effective=DEBUG_FORCE_CLIENT type=Min v=18400
+boost_enable=1
+boost=1
+sconfig=0
+trip=
+layer=active
+layer_set=nogpu
+gpu_stock_off=1
+tj_layer=1
+tj_target=105000
+tj_state=armed
+tj_max=104700
+tj_guard=110000
+dyntj=105000
+hwtrip=105000
+gpu_trip=105000
+nolimit_bind=0
+trip_bad=0
+trip_fixes=0
+--- nodes
+dynamic_tj=105000
+nsphmx-0 tp2=105000
+gpuss-0 tp2=105000
+cpu-hw-trip-0 tp0=105000
+cpu-hw-trip-1 tp0=105000
+mi_thermald=17423 config_files=105 decrypt_MONITOR-GPU=0 decrypt_dynamic_ttj=0
+tracing_on=0 kprobe_events=2
+eclipse_dir=absent
+--- engine.log tail
+2026-10-07 20:30:40 [run] tj: dynamic_tj 95000 -> 105000 (armed)
+2026-10-07 20:30:40 [run] runtime: cap p0=3628800(s0) p6=4608000(s0) body=463
+2026-10-07 20:30:40 [run] gpu: cap 1200000000(s0) body=463
+2026-10-07 20:30:40 [run] armed
+2026-10-07 20:30:42 [run] charge: limit:15000 (batt=448)
+2026-10-07 20:30:45 [run] charge: limit:12000 (batt=453)
+2026-10-07 20:32:48 [run] charge: limit:15000 (batt=429)
+2026-10-07 20:39:47 [run] charge: limit:18400 (batt=408)
