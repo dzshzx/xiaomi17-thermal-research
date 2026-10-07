@@ -65,6 +65,26 @@ cases += [
 ("升级保留已有配置字节", install('mkdir -p "$WTR.inst"; printf "CHARGE_CURVE=400:18400\\n" > "$WTR.inst/config.conf"; a=$(sha256sum < "$WTR.inst/config.conf")\n')+'[ "$(sha256sum < "$INST/config.conf")" = "$a" ] && echo kept',
  "- 检测到已有配置，保留不动\n- Xiaomi 17 温控模块文件已就位\nkept"),
 ]
+# R2：值首尾空白一律去掉；只剩空白等同缺键；CRLF 行尾不污染数值
+cases += [
+("仅空白的曲线回内置默认", 'CONF="$WTR.conf"; printf "CHARGE_CURVE=   \\nTDIE_FUSE= \\t\\n" > "$CONF"; load_conf\nENABLE=1; CHARGE_ENABLE=1; state=ARMED; CH_MODE=x; T=460; VOTE_WARNED=0\n'+charge+'echo "curve=<$CHARGE_CURVE> tdie=$TDIE_FUSE mode=$CH_MODE"',
+ "curve=<400:8000 450:5000 480:0> tdie=850 mode=limit:5000"),
+("首尾空白去掉、内部保留", 'CONF="$WTR.conf"; printf "  CHARGE_CURVE =  400:8000  450:5000 \\nFUSE_TEMP=485 \\nRUNTIME_WITHDRAW=\\t0\\n" > "$CONF"; load_conf; echo "<$CHARGE_CURVE>|$FUSE_TEMP|$RUNTIME_WITHDRAW"',
+ "<400:8000  450:5000>|485|0"),
+("CRLF配置行", 'CONF="$WTR.conf"; printf "FUSE_TEMP=485\\r\\nCHARGE_HYST=20\\r\\n" > "$CONF"; load_conf; echo "$FUSE_TEMP|$CHARGE_HYST"', "485|20"),
+]
+# R4：交还原厂 CPU 限频时 cpu_nolimit_temp 未确认归零，不得记为已交还；下一轮继续撤
+RTW='ENABLE=1; RUNTIME_ENABLE=1; state=ARMED; TRIP_SRC=""; RUNTIME_WITHDRAW=570; RUNTIME_CURVE="460:1000"; CDEV_F0="3000 2000 1000"; CDEV_F6="3000 2000 1000"; RT_ACTIVE=0; RT_LAST=""; BODY=470\n'+runtime
+NLBAD='rm "$NLIMIT"; mkdir "$NLIMIT"; '
+NLOK='rmdir "$NLIMIT"; echo 51000 > "$NLIMIT"\n'
+RTE='echo "rt=$RT_ACTIVE desc=$RT_DESC nl=$(cat "$NLIMIT" 2>/dev/null)"'
+cases += [
+("交还原厂正常对照", RTW+'BODY=600\n'+runtime+RTE, "rt=0 desc=withdrawn nl=0"),
+("交还写失败不记已交还", RTW+NLBAD+'BODY=600\n'+runtime+RTE, "rt=0 desc=release_error nl=", "Is a directory"),
+("交还写失败恢复后重试成功", RTW+NLBAD+'BODY=600\n'+runtime+NLOK+runtime+RTE, "rt=0 desc=withdrawn nl=0", "Is a directory"),
+("关闭运行曲线时写失败后重试", RTW+NLBAD+'RUNTIME_ENABLE=0\n'+runtime+'a=$RT_DESC; '+NLOK+runtime+'printf "%s " "$a"; '+RTE, "release_error rt=0 desc=off nl=0", "Is a directory"),
+("持续失败保持待重试", RTW+NLBAD+'BODY=600\n'+runtime+runtime+runtime+'echo "desc=$RT_DESC"', "desc=release_error", "Is a directory"),
+]
 # F4：CPU 上限写失败、节点缺失或读回不符时，不得保留原厂限频豁免
 RT0='ENABLE=1; RUNTIME_ENABLE=1; state=ARMED; TRIP_SRC=""; RUNTIME_WITHDRAW=0; RUNTIME_CURVE="460:1000"; CDEV_F0="3000 2000 1000"; CDEV_F6="3000 2000 1000"; RT_ACTIVE=1; RT_LAST=""; echo 51000 > "$NLIMIT"; '
 RTOUT='echo "rt=$RT_ACTIVE desc=$RT_DESC nl=$(cat "$NLIMIT") c0=$(cat "$CD_L0/cur_state" 2>/dev/null) c1=$(cat "$CD_L1/cur_state" 2>/dev/null)"'
@@ -87,6 +107,7 @@ with tempfile.TemporaryDirectory(prefix="xtc_audit_") as d:
   name,body,expected=case[:3]; allow=case[3] if len(case)>3 else None
   root=Path(d)
   shutil.rmtree(root/"wtr.inst", ignore_errors=True); (root/"wtr.conf").unlink(missing_ok=True)
+  if (root/"nl").is_dir(): (root/"nl").rmdir()
   for sub in ("cpu0","cpu1"):
    q=root/sub/"cur_state"
    if q.is_symlink(): q.unlink()

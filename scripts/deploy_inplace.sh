@@ -5,8 +5,10 @@
 # -> 逐文件覆盖（.sh 755，其余 644）并 cmp -> 删除载荷目录中 ZIP 未含的旧文件与 customize.sh -> ctl.sh restart。
 # 任何复制或 cmp 失败：不重启守护，按备份把模块目录逐文件恢复并核对。
 #   退出码 0 = 部署并已重启；1 = 未部署（校验\解包\备份失败，或失败后已回滚并核对一致）；
-#   2 = 回滚未确认，模块目录可能是新旧混合，不要重启守护或手机，按输出的备份目录手动恢复。
-# 正在运行的守护已把脚本读入内存，覆盖文件期间不受影响；回滚成功后无需重启。
+#   2 = 回滚未确认，模块目录可能是新旧混合，不要重启守护或手机，按输出的备份目录手动恢复；
+#   3 = 文件已全部更新并核对，但守护重启未确认（新版本已在磁盘上，不是“未部署”）。
+# 覆盖期间旧守护仍在运行：脚本本身已在内存中，但它每轮会读取配置层载荷与清单，替换中途可能被判为
+# 载荷不符而暂时撤下配置层（阈值回 95°C），重启或下一次复核后恢复。回滚成功后无需重启。
 # 不改用户配置；部署后由调用者读回 state.txt 与 engine.log。
 # XTC_DEPLOY_MOD / XTC_DEPLOY_WORK 仅供离线测试（scripts/test_deploy_inplace.py）指向临时目录。
 Z="$1"; S="$2"
@@ -57,7 +59,8 @@ for f in $(files_of "$T"); do
   case "$f" in META-INF/*|customize.sh) continue;; esac
   mkdir -p "$M/$(dirname "$f")" || fail "无法创建目录 $(dirname "$f")"
   cp -f "$T/$f" "$M/$f" || fail "复制 $f 失败"
-  case "$f" in *.sh) chmod 755 "$M/$f";; *) chmod 644 "$M/$f";; esac
+  case "$f" in *.sh) _mode=755;; *) _mode=644;; esac
+  chmod "$_mode" "$M/$f" || fail "设置 $f 权限失败"
   cmp -s "$T/$f" "$M/$f" || { echo "CMP FAIL $f"; bad=$((bad+1)); }
   n=$((n+1))
 done
@@ -74,4 +77,6 @@ for d in thermal thermal-nogpu; do
   done
 done
 rm -rf "$T"
-sh "$M/ctl.sh" restart
+sh "$M/ctl.sh" restart && exit 0
+echo "文件已更新为新版本并核对一致，但守护重启未确认；备份保留在 $B。可再执行 sh $M/ctl.sh restart，或按备份恢复"
+exit 3

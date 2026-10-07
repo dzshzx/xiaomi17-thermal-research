@@ -130,6 +130,10 @@ const Lf = P.layerInfo({ layer: 'active', layer_set: 'nogpu', tj_state: 'fault',
 assert(Lf.own); assert.strictEqual(Lf.tjBadge.cls, 'b-err'); assert(Lf.tjBadge.text.includes('读不到')); assert(Lf.tjLine.includes('95°C'));
 const hf = P.heroState({ mode: 'ARMED', layer: 'active', tj_state: 'fault' }, {}, true);
 assert.strictEqual(hf.lv, 'warn'); assert(hf.title.includes('读不到'));
+const hr4 = P.heroState({ mode: 'ARMED', layer: 'active', tj_state: 'armed', tj_target: '105000', rt_desc: 'release_error', rt_active: '0' }, {}, true);
+assert.strictEqual(hr4.lv, 'warn'); assert(hr4.title.includes('交还'), hr4.title);
+const Lrf = P.layerInfo({ layer: 'skip:record_failed', tj_state: 'off' }, {});
+assert(Lrf.layerLine.includes('没有接管') && !Lrf.layerLine.includes('record'), Lrf.layerLine);
 const he = P.heroState({ mode: 'ARMED', layer: 'active', tj_state: 'armed', tj_target: '105000', rt_desc: 'error', rt_active: '0' }, {}, true);
 assert.strictEqual(he.lv, 'warn'); assert(he.title.includes('CPU'));
 console.log('PASS sensor fault and cap failure labels');
@@ -148,7 +152,7 @@ console.log('PASS layer revert failure label');
     assert(m, 'function not found: ' + name); return m[0];
   };
   const line = re => { const m = js.match(re); assert(m, String(re)); return m[0] + '\n'; };
-  const src = js.slice(a, b) + line(/^const D = .*$/m) + line(/^const NAME = .*$/m) + line(/^let SAVING = .*$/m)
+  const src = js.slice(a, b) + line(/^const D = .*$/m) + line(/^const NAME = .*$/m) + line(/^let SAVING = .*$/m) + line(/^const INFLIGHT = .*$/m)
     + pick('baseDraft') + line(/^const cur = .*$/m) + pick('edit') + pick('renderSavebar') + pick('saveAll');
   const mk = () => {
     const cls = new Set();
@@ -204,4 +208,45 @@ console.log('PASS layer revert failure label');
   assert.strictEqual(t.T.D.rt, null); assert(t.T.D.ch && t.T.D.ch.hyst === 30);
   assert(t.els.savebar.classList.contains('on')); assert(t.els.saveTx.textContent.includes('充电限流'), t.els.saveTx.textContent);
   console.log('PASS partial save failure keeps the failed draft');
+
+  // 5. 保存等待期间选回原值：这是一次新的修改，不能被当作「没改动」丢掉
+  const STD = [[400, 8000], [450, 5000], [480, 0]];
+  t = make();
+  t.T.edit('ch', d => { d.rows = aggressive.map(r => r.slice()); });
+  const p5 = t.T.saveAll(); await tick();
+  t.T.edit('ch', d => { d.rows = STD.map(r => r.slice()); });
+  t.pend[0].res(''); await p5;
+  assert(t.T.D.ch, 'revert-to-old edit during save was dropped');
+  assert.strictEqual(P.ser2(t.T.D.ch.rows), '400:8000 450:5000 480:0');
+  assert(t.els.savebar.classList.contains('on'));
+  assert(!t.toasts.includes('已保存，2 秒内生效'), t.toasts.join('|'));
+  const p5b = t.T.saveAll(); await tick(); t.pend[1].res(''); await p5b;
+  assert(t.sent[1].includes('ch-curve "400:8000 450:5000 480:0"'), t.sent[1]); assert.strictEqual(t.T.D.ch, null);
+  console.log('PASS revert to old value during save is kept');
+
+  // 6. 保存成功后、页面刷新前只改缓冲：以刚保存的曲线为基准，不把曲线覆盖回旧值
+  t = make();
+  t.T.edit('ch', d => { d.rows = aggressive.map(r => r.slice()); });
+  const p6 = t.T.saveAll(); await tick(); t.pend[0].res(''); await p6;
+  assert.strictEqual(t.c.CONF.CHARGE_CURVE, '430:9000 460:6000 480:0');
+  t.T.edit('ch', d => { d.hyst = 20; });
+  const p6b = t.T.saveAll(); await tick(); t.pend[1].res(''); await p6b;
+  assert(t.sent[1].includes('ch-curve "430:9000 460:6000 480:0"') && t.sent[1].includes('CHARGE_HYST 20'), t.sent[1]);
+  console.log('PASS saved values become the new baseline before refresh');
+
+  // 7. 保存等待期间点「放弃」：不再显示未保存，已发出的保存照常生效
+  t = make();
+  t.T.edit('ch', d => { d.hyst = 30; });
+  const p7 = t.T.saveAll(); await tick();
+  t.T.D.ch = null;   // discard() 的效果
+  t.pend[0].res(''); await p7;
+  assert.strictEqual(t.T.D.ch, null); assert(!t.els.savebar.classList.contains('on'));
+  console.log('PASS discard during save');
+
+  // 8. 失败的那一项不更新基准
+  t = make();
+  t.T.edit('ch', d => { d.hyst = 30; });
+  const p8 = t.T.saveAll(); await tick(); t.pend[0].rej(new Error('x')); await p8;
+  assert.strictEqual(t.c.CONF.CHARGE_HYST, '10');
+  console.log('PASS failed save keeps the old baseline');
 })().catch(e => { console.error(e); process.exit(1); });

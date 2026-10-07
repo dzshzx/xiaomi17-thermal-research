@@ -59,9 +59,9 @@
 
 ## 安全状态机回归
 
-`test_safety.py`：提取真实守护分支（含配置加载、安装器、CPU 上限写入），在临时文件中运行 34 个用例并验证 GPU 标定表入包；未声明的 stderr 判失败。不写 sysfs，不停止守护。`EXPORT_SHELL` 可导出 Android Shell 用例。
+`test_safety.py`：提取真实守护分支（含配置加载、安装器、CPU 上限写入），在临时文件中运行 42 个用例并验证 GPU 标定表入包；未声明的 stderr 判失败。不写 sysfs，不停止守护。`EXPORT_SHELL` 可导出 Android Shell 用例。
 
-`test_deploy_inplace.py`：在临时目录运行真实`deploy_inplace.sh`（`XTC_DEPLOY_MOD`/`XTC_DEPLOY_WORK`指向临时目录，unzip 用 Python 替身，cp 包装只注入故障），覆盖正常部署、哈希不符、复制后不一致、复制失败、回滚也失败；改部署脚本后运行。不碰真实模块目录。
+`test_deploy_inplace.py`：在临时目录运行真实`deploy_inplace.sh`（`XTC_DEPLOY_MOD`/`XTC_DEPLOY_WORK`指向临时目录，unzip 用 Python 替身，cp 包装只注入故障），覆盖正常部署、哈希不符、复制后不一致、复制失败、权限设置失败、回滚也失败、重启失败（退出码 3）；改部署脚本后运行。不碰真实模块目录。
 
 `test_webui_units.js`：使用 Node 内置模块执行页面 JS 语法、换算与状态标签断言，核对页面默认值与 run.sh 一致，并截取真实的草稿/保存函数配合可控桥接 Promise 测保存竞态；DOM 只用最小替身，不替代真实页面验收。
 

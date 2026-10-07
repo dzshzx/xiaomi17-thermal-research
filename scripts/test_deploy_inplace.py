@@ -16,7 +16,7 @@ REAL_CP = shutil.which('cp')
 
 OLD = {'module.prop': 'version=old\n', 'run.sh': 'echo old-run\n', 'ctl.sh': 'echo "$1" >> "$XTC_TEST_LOG"\n',
        'thermal/a.conf': 'old-a\n', 'thermal/stale.conf': 'stale\n', 'thermal/manifest.txt': 'a.conf x y\nstale.conf x z\n'}
-NEW = {'module.prop': 'version=new\n', 'run.sh': 'echo new-run\n', 'ctl.sh': 'echo "$1" >> "$XTC_TEST_LOG"\n',
+NEW = {'module.prop': 'version=new\n', 'run.sh': 'echo new-run\n', 'ctl.sh': 'echo "$1" >> "$XTC_TEST_LOG"\n[ -z "$XTC_RESTART_FAIL" ]\n',
        'thermal/a.conf': 'new-a\n', 'thermal/manifest.txt': 'a.conf x w\n', 'newfile.txt': 'added\n',
        'customize.sh': 'echo install-only\n', 'META-INF/com/google/android/updater-script': '#MAGISK\n'}
 
@@ -40,6 +40,11 @@ case "$dst" in "$XTC_MOD"/*"$XTC_FAULT_FILE")
 esac
 exec "$REAL_CP" "$@"
 '''
+CHMODWRAP = '''#!/bin/sh
+eval "dst=\\${$#}"
+case "$dst" in "$XTC_MOD"/*"$XTC_CHMOD_FAIL") [ -n "$XTC_CHMOD_FAIL" ] && [ ! -e "$XTC_FLAG.chmod" ] && { : > "$XTC_FLAG.chmod"; echo "chmod: injected failure" >&2; exit 1; };; esac
+exec "$REAL_CHMOD" "$@"
+'''
 
 
 def tree(d):
@@ -59,19 +64,20 @@ def setup(t):
     with zipfile.ZipFile(z, 'w') as zf:
         for k, v in NEW.items():
             zf.writestr(k, v)
-    for name, body in (('busybox', BUSYBOX), ('cp', CPWRAP)):
+    for name, body in (('busybox', BUSYBOX), ('cp', CPWRAP), ('chmod', CHMODWRAP)):
         (bin_ / name).write_text(body)
         (bin_ / name).chmod(0o755)
     return mod, work, bin_, z
 
 
-def run(name, fault=None, fault_file='run.sh', when='once', sha=None):
+def run(name, fault=None, fault_file='run.sh', when='once', sha=None, chmod_fail='', restart_fail=''):
     with tempfile.TemporaryDirectory(prefix='xtc_deploy_') as t:
         mod, work, bin_, z = setup(t)
         before = tree(mod)
         env = dict(os.environ, PATH=f'{bin_}:{os.environ["PATH"]}', REAL_CP=REAL_CP,
                    XTC_DEPLOY_MOD=str(mod), XTC_DEPLOY_WORK=str(work), XTC_MOD=str(mod),
                    XTC_TEST_LOG=f'{t}/ctl.log', XTC_FLAG=f'{t}/flag',
+                   REAL_CHMOD=shutil.which('chmod'), XTC_CHMOD_FAIL=chmod_fail, XTC_RESTART_FAIL=restart_fail,
                    XTC_FAULT=fault or '', XTC_FAULT_FILE=fault_file if fault else '/nonexistent', XTC_FAULT_WHEN=when)
         digest = sha or hashlib.sha256(z.read_bytes()).hexdigest()
         r = subprocess.run([os.environ.get('TEST_SHELL', 'sh'), str(SCRIPT), str(z), digest],
@@ -94,10 +100,13 @@ CASES = [
     ('复制失败：回滚且不重启', dict(fault='fail'), dict(rc=1, restarted=0, same_as_before=True, backups=1, backup_ok=True)),
     ('载荷文件复制后不符：回滚', dict(fault='corrupt', fault_file='thermal/a.conf'), dict(rc=1, restarted=0, same_as_before=True)),
     ('回滚也失败：报告失败、保留备份、不重启', dict(fault='corrupt', when='always'), dict(rc=2, restarted=0, backups=1, backup_ok=True)),
+    ('权限设置失败：回滚且不重启', dict(chmod_fail='run.sh'), dict(rc=1, restarted=0, same_as_before=True, backups=1)),
+    ('文件已更新但守护重启失败：单独退出码', dict(restart_fail='1'), dict(rc=3, restarted=1, same_as_new=True, backups=1)),
 ]
 
 MUST_SAY = {'复制后字节不符：回滚且不重启': '已回滚', '复制失败：回滚且不重启': '已回滚',
-            '回滚也失败：报告失败、保留备份、不重启': '回滚未确认'}
+            '回滚也失败：报告失败、保留备份、不重启': '回滚未确认', '权限设置失败：回滚且不重启': '已回滚',
+            '文件已更新但守护重启失败：单独退出码': '文件已更新'}
 
 if __name__ == '__main__':
     fails = 0

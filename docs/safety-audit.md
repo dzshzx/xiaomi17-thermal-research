@@ -46,6 +46,20 @@
 
 离线：check.sh 9项、test_safety 34项+打包1项、test_tj_layer 51项+卸载1项、test_webui_units全部、test_deploy_inplace 6项通过。每项回归先在修复前确认失败。手机端（只读写/data/local/tmp/eta临时目录，未碰温控节点和模块目录）：test_safety导出34项与test_tj_layer 51项在mksh与busybox ash下通过；deploy_inplace.sh以真实busybox unzip/cp/cmp跑正常、复制后不一致、复制失败、回滚也失败4例通过。WebUI保存竞态测试使用最小DOM替身，真实页面仍需用户验收。原厂共享节点的读回竞争（其他控制方在写入与读回之间改写cur_state）会被判为写失败并撤豁免，属于保守方向，真机频度待观察。
 
+## Issue #1 复查追加 R1–R4（2026-10-07，已入库未发版）
+
+来源：issue #1 中对v2.0.11的独立复查（基线1f5edcf）。四项均先在临时目录用当前真实函数复现、加入修复前失败的回归，再修复；未部署到手机，等待远端复审后再定候选与发版。
+
+| 项 | 修复与回归 |
+|---|---|
+| R1 保存成功后基准未更新 | 保存确认后立即把写入值记为新基准（CONF），不等页面刷新；正在保存的曲线期间的编辑一律保留为草稿（包括改回原值），结束后与新基准相同的草稿才清除；失败项不更新基准。test_webui_units新增4个场景（保存中选回原值、刷新前只改缓冲、保存中放弃、失败不更新） |
+| R2 只含空白的值 | load_conf对键与值去掉首尾空格、制表符与CR，只剩空白等同缺键，与页面trim一致；顺带修正行尾空格让数值项回落默认、CRLF配置行的问题。test_safety新增3项 |
+| R3 所有权清单写入失败仍接管 | layer_record写临时文件失败或替换失败即返回失败；应用前记录失败不放文件（已有文件按清单撤下），报layer=skip:record_failed并30秒重试；复制后更新记录失败则撤回刚放的文件；原先已接管时，撤下/跳过前先回95000，即使所有权记录已丢失也不残留放宽。test_tj_layer新增5项 |
+| R4 交还原厂限频失败后不再重试 | nolimit_off以读回0为准，交还未确认时rt_desc=release_error并保留待重试，下一轮继续撤（过热交还、关闭CPU曲线、电池保险丝路径均覆盖）；冷却设备归零只尽力一次，不与原厂争写。WebUI提示“CPU没能交还系统”。test_safety新增5项 |
+| 部署脚本补充 | chmod失败纳入回滚；文件已更新但守护重启未确认时退出码3（不再与“未部署”共用1）；头注释改为如实说明覆盖期间守护会读取载荷。test_deploy_inplace新增2项 |
+
+离线：check.sh 9项、test_safety 42项+打包、test_tj_layer 56项+卸载、test_webui_units全部、test_deploy_inplace 8项通过。手机临时目录（不碰温控节点和模块目录）：test_safety导出42项与test_tj_layer 56项在mksh与busybox ash下通过。部署脚本新增两例只在离线临时目录覆盖。
+
 ## 验收矩阵
 
 | 项目 | 证据 | 结论与范围 |

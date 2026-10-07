@@ -15,6 +15,9 @@
 | 空值（issue #1候选） | 值留空与缺键同义，均用load_conf内置默认；WebUI按同一默认表显示生效值 |
 | CPU上限写入（issue #1候选） | 两簇cur_state写入并读回一致后才写cpu_nolimit_temp；否则撤豁免、rt_desc=error、下一轮重试 |
 | 芯片温度失读（issue #1候选） | 芯片传感器无有效读数时不计冷却：保护中保持保护，否则tj_state=fault并回95000 |
+| 配置值空白（issue #1 R2） | 键与值去掉首尾空格/制表符/CR，只剩空白等同缺键 |
+| 交还原厂确认（issue #1 R4） | cpu_nolimit_temp读回0才记为已交还；否则rt_desc=release_error并每轮重试 |
+| 所有权记录（issue #1 R3） | 恢复清单确认写入后才放文件；写不进报layer=skip:record_failed，30秒重试 |
 | 配置层撤下（issue #1候选） | 撤下前先回95000；删不净报layer=error:revert并30秒重试；所有权=模块清单∪数据目录记录（保留仍在场的旧载荷条目） |
 | 电池保险丝 | 撤CPU/GPU并恢复充电；TRIPPED期间可从tdie来源升级为batt |
 | CP die保险丝 | 恢复充电；CPU/GPU继续按体感曲线工作 |

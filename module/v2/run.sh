@@ -161,12 +161,15 @@ load_conf() {
   REARM_ENABLE=1; REARM_TEMP=430; REARM_HOLD=120; REASSERT=1; CHARGE_HYST=10
   GPU_STOCK_OFF=1; TJ_LAYER=1; TJ_TARGET=105000; TJ_GUARD=107000; TJ_GUARD_HOLD=4; TJ_GUARD_REARM=95000; TJ_GUARD_COOL=60
   [ -f "$CONF" ] || { tj_conf_check; return 0; }
+  _ws=$(printf ' \t\r')
   while IFS= read -r line; do
     case "$line" in ''|'#'*) continue;; esac
     case "$line" in *=*) ;; *) continue;; esac
     k=${line%%=*}; v=${line#*=}; v=${v%%#*}
-    k=$(echo "$k"); v=$(echo "$v")
-    # 空值与缺键同义：保留上面的内置默认（安装默认文件里留空的键也走这里）
+    # 去掉首尾空格、制表符与 CR（CRLF 文件）；值内部的空格保留（曲线靠空格分隔）
+    k=${k#"${k%%[!$_ws]*}"}; k=${k%"${k##*[!$_ws]}"}
+    v=${v#"${v%%[!$_ws]*}"}; v=${v%"${v##*[!$_ws]}"}
+    # 空值（含只有空白）与缺键同义：保留上面的内置默认（安装默认文件里留空的键也走这里）
     [ -n "$v" ] || continue
     case "$k" in
       ENABLE) ENABLE=$v ;;
@@ -398,11 +401,27 @@ boost_apply()    { [ -e "$BOOSTF" ] && echo 0 > "$BOOSTF" 2>/dev/null; }
 boost_restore()  { [ -e "$BOOSTF" ] && echo 1 > "$BOOSTF" 2>/dev/null; }
 
 nolimit_on()  { echo "$RUNTIME_TRIGGER" > "$NLIMIT" 2>/dev/null; }
-nolimit_off() { echo 0 > "$NLIMIT" 2>/dev/null; }
+nolimit_off() { # 读回为 0 才算撤销；节点不存在视为无需撤销
+  [ -e "$NLIMIT" ] || return 0
+  echo 0 2>/dev/null > "$NLIMIT"
+  [ "$(cat "$NLIMIT" 2>/dev/null)" = 0 ]
+}
 
-runtime_release() { # 撤销运行曲线，交还原厂
-  nolimit_off
-  set_cpu_state 0 0
+runtime_release() { # 撤销运行曲线，交还原厂；以 cpu_nolimit_temp 读回 0 为准
+  nolimit_off; _rr=$?
+  # 冷却设备尽力归零一次即可：交还后由原厂接管，不能为了读回一致反复重写
+  set_cpu_state 0 0 || :
+  return $_rr
+}
+RT_REL=0   # 1 = 上次交还原厂未确认，下一轮继续撤
+rt_release() { # $1 = 交还成功后的 RT_DESC
+  if runtime_release; then
+    RT_ACTIVE=0; RT_DESC=$1; RT_REL=0; return 0
+  fi
+  RT_ACTIVE=0; RT_REL=1
+  [ "$RT_DESC" != release_error ] && log "runtime: release not confirmed (nolimit=$(cat "$NLIMIT" 2>/dev/null)); will retry"
+  RT_DESC=release_error
+  return 1
 }
 
 charge_bypass() {   # 放行：撤销全部热控投票 + 清 force
@@ -495,7 +514,8 @@ layer_record() { # 写数据目录清单：当前模块清单 + 目标目录中�
         [ -f "$LAYER_DST/$_name" ] && [ "$(sha_of "$LAYER_DST/$_name")" = "$_out" ] && echo "$_name $_src $_out"
       done < "$LAYER_MAN"
     fi
-  } | sort -u > "$LAYER_MAN.tmp" 2>/dev/null && mv "$LAYER_MAN.tmp" "$LAYER_MAN" 2>/dev/null
+  } | sort -u 2>/dev/null > "$LAYER_MAN.tmp" || { rm -f "$LAYER_MAN.tmp" 2>/dev/null; return 1; }
+  mv -f "$LAYER_MAN.tmp" "$LAYER_MAN" 2>/dev/null && [ -s "$LAYER_MAN" ]
 }
 layer_match() { # $1=清单：目标目录中哈希与该清单一致的文件数
   _n=0
@@ -534,6 +554,8 @@ layer_revert() { # 只删本模块的文件；阈值先回出厂（即使删除�
   return 0
 }
 layer_drop() { # 有本模块文件就撤下；撤不净返回 1（调用方报 error:revert，不能报 off/skip）
+  # 原先已接管：先回出厂阈值。即使所有权记录已丢、认不出自己的文件，放宽也不能残留
+  case "$LAYER" in active|error:*) echo "$TJ_FACTORY" 2>/dev/null > "$TM/dynamic_tj" ;; esac
   [ "$(layer_owned_count)" -gt 0 ] || return 0
   layer_revert
 }
@@ -574,8 +596,12 @@ layer_sync() {
     layer_drop || { LAYER="error:revert"; return 0; }
     LAYER="skip:foreign_config"; log "layer: $LAYER$_foreign"; return 0
   fi
-  # 先记录所有权（含仍在目录中的旧载荷），再写文件：中途退出也能按清单撤下
-  layer_record
+  # 先记录所有权（含仍在目录中的旧载荷），确认写入后才放文件：中途退出、卸载都能按清单撤下
+  if ! layer_record; then
+    layer_drop || { LAYER="error:revert"; return 0; }
+    [ "$LAYER" = skip:record_failed ] || log "layer: cannot save ownership record $LAYER_MAN; not applying"
+    LAYER="skip:record_failed"; return 0
+  fi
   if [ "$(layer_match "$LAYER_SRC/manifest.txt")" = "$_total" ]; then LAYER=active; LAYER_SET=$_set; return 0; fi
   mkdir -p "$LAYER_DST" 2>/dev/null
   while read -r _name _src _out; do
@@ -590,7 +616,10 @@ layer_sync() {
     layer_revert || { LAYER="error:revert"; return 0; }
     LAYER="skip:copy_failed"; log "layer: copy failed, reverted"; return 0
   fi
-  layer_record   # 旧载荷已被覆盖：去掉不再存在的旧条目
+  if ! layer_record; then   # 旧载荷已被覆盖：去掉不再存在的旧条目；写不进则撤回刚放的文件
+    layer_revert || { LAYER="error:revert"; return 0; }
+    LAYER="skip:record_failed"; log "layer: cannot update ownership record; reverted"; return 0
+  fi
   thermald_restart || log "layer: mi_thermald restart not confirmed after apply"
   LAYER=active; LAYER_SET=$_set; log "layer: applied $_total files ($_set)"
   return 0
@@ -805,7 +834,7 @@ while :; do
     if [ "$tsrc" = "batt" ]; then
       # 电池真热：整机退让（含由 tdie 升级为 batt 的情形）
       if [ "$TRIP_SRC" != "batt" ]; then
-        runtime_release; RT_ACTIVE=0; RT_DESC="fuse"
+        rt_release fuse
         if [ "$GPU_ACTIVE" = 1 ] || [ "$GPU_DESC" != "off" ]; then
           [ -n "$CD_GPU" ] && echo 0 > "$CD_GPU/cur_state" 2>/dev/null
           GPU_ACTIVE=0; GPU_DESC="off"; GPU_LAST=$GPU_DESC
@@ -854,7 +883,7 @@ while :; do
   _ls=base
   if [ "$GPU_STOCK_OFF" = 1 ] && ! { [ "$state" = TRIPPED ] && [ "$TRIP_SRC" = batt ]; }; then _ls=nogpu; fi
   LAYER_AGE=$((LAYER_AGE+2))
-  _lretry=300; case "$LAYER" in error:*) _lretry=30 ;; esac   # 撤不净时 30 秒重试一次
+  _lretry=300; case "$LAYER" in error:*|skip:record_failed) _lretry=30 ;; esac   # 撤不净或记录写不进时 30 秒重试
   if [ "$_lw:$_ls" != "$LAYER_WANT" ] || [ "$LAYER_AGE" -ge "$_lretry" ]; then
     _prev="$LAYER/$LAYER_SET"
     layer_sync "$_lw" "$_ls"; LAYER_WANT="$_lw:$_ls"; LAYER_AGE=0
@@ -874,9 +903,8 @@ while :; do
   if [ "$ENABLE" = 1 ] && [ "$RUNTIME_ENABLE" = 1 ] && [ "$RT_ALLOW" = 1 ]; then
     # 过热交还原厂优先：cpu_nolimit_temp 是全局节点，交还必然同时影响两簇
     if [ "$RUNTIME_WITHDRAW" -gt 0 ] && [ "$BODY" -ge "$RUNTIME_WITHDRAW" ]; then
-      if [ "$RT_ACTIVE" = 1 ]; then
-        runtime_release; RT_ACTIVE=0; RT_DESC="withdrawn"
-        log "runtime: withdrawn (body=$BODY >= $RUNTIME_WITHDRAW)"
+      if [ "$RT_ACTIVE" = 1 ] || [ "$RT_REL" = 1 ]; then
+        rt_release withdrawn && log "runtime: withdrawn (body=$BODY >= $RUNTIME_WITHDRAW)"
       fi
     elif curve_lookup_rt "$BODY" "$RUNTIME_CURVE"; then
       if [ "$CURVE_V0" = 0 ]; then st=0; else st=$(state_of_freq "$CURVE_V0" "$CDEV_F0"); fi
@@ -886,29 +914,30 @@ while :; do
       # 先写上限并读回确认，再放宽原厂表；任一簇失败则撤豁免，下一轮重试
       if set_cpu_state "$st" "$st6"; then
         nolimit_on
-        RT_ACTIVE=1; RT_DESC="p0:${CURVE_V0} p6:${CURVE_V6:-follow}"
+        RT_ACTIVE=1; RT_REL=0; RT_DESC="p0:${CURVE_V0} p6:${CURVE_V6:-follow}"
         if [ "$RT_DESC" != "$RT_LAST" ]; then
           log "runtime: cap p0=${CURVE_V0}(s$st) p6=${CURVE_V6:-follow}(s$st6) body=$BODY"
         fi
       else
-        runtime_release; RT_ACTIVE=0; RT_DESC="error"
-        [ "$RT_DESC" != "$RT_LAST" ] && log "runtime: cap write s$st/s$st6 not confirmed (l0=${CD_L0:-MISSING} l1=${CD_L1:-MISSING}); stock limits kept"
+        rt_release error
+        [ "$RT_DESC" = error ] && [ "$RT_DESC" != "$RT_LAST" ] && log "runtime: cap write s$st/s$st6 not confirmed (l0=${CD_L0:-MISSING} l1=${CD_L1:-MISSING}); stock limits kept"
       fi
     else
       # 未过热：放宽且不设 cap（同样要求两簇确认归零）
       if set_cpu_state 0 0; then
         nolimit_on
-        RT_ACTIVE=1; RT_DESC="nolimit"
+        RT_ACTIVE=1; RT_REL=0; RT_DESC="nolimit"
         if [ "$RT_DESC" != "$RT_LAST" ]; then log "runtime: nolimit no-cap (body=$BODY)"; fi
       else
-        runtime_release; RT_ACTIVE=0; RT_DESC="error"
-        [ "$RT_DESC" != "$RT_LAST" ] && log "runtime: cap reset not confirmed (l0=${CD_L0:-MISSING} l1=${CD_L1:-MISSING}); stock limits kept"
+        rt_release error
+        [ "$RT_DESC" = error ] && [ "$RT_DESC" != "$RT_LAST" ] && log "runtime: cap reset not confirmed (l0=${CD_L0:-MISSING} l1=${CD_L1:-MISSING}); stock limits kept"
       fi
     fi
     RT_LAST=$RT_DESC
-  elif [ "$RT_ACTIVE" = 1 ]; then
-    runtime_release; RT_ACTIVE=0; RT_DESC="off"; RT_LAST=$RT_DESC
-    log "runtime: disabled"
+  elif [ "$RT_ACTIVE" = 1 ] || [ "$RT_REL" = 1 ]; then
+    _rd=off; [ "$state" = TRIPPED ] && [ "$TRIP_SRC" = batt ] && _rd=fuse
+    rt_release "$_rd" && log "runtime: disabled ($_rd)"
+    RT_LAST=$RT_DESC
   fi
 
   # ---- ②b GPU 上限曲线（独立项，默认关闭；与 CPU 曲线互不影响）----
@@ -1039,7 +1068,7 @@ while :; do
     fi
   elif [ "$state" = ARMED ]; then
     if [ "$ENABLE" != 1 ]; then
-      runtime_release; RT_ACTIVE=0; RT_DESC="off"
+      [ "$RT_ACTIVE" = 1 ] && rt_release off
       state=IDLE
       [ "$BOOST_ACTIVE" = 1 ] && { boost_restore; BOOST_ACTIVE=0; }
       log "disabled"

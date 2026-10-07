@@ -229,6 +229,19 @@ case('接管后备份清单不再保留旧哈希', 'layer_sync 1; old=$(sha256su
 case('载荷变化后他人文件仍保护', 'layer_sync 1; ' + newpay(['thermal-normal.conf']) + 'echo theirs > $D/dst/extra.conf; layer_sync 1; echo "L=$LAYER extra=$(cat $D/dst/extra.conf)"',
      'L=skip:foreign_config extra=theirs')
 
+# 52-56. R3: ownership record must be persisted before any payload is applied
+RECFAIL = 'mkdir -p $D/data/layer.manifest.tmp; '
+RECOK = 'rmdir $D/data/layer.manifest.tmp; '
+case('清单写不进不接管', RECFAIL + 'layer_sync 1; step; echo "L=$LAYER n=$(ls $D/dst | wc -l) dtj=$(cat $TM/dynamic_tj) S=$TJ_STATE"',
+     'L=skip:record_failed n=0 dtj=95000 S=off')
+case('清单恢复后接管', RECFAIL + 'layer_sync 1; ' + RECOK + 'layer_sync 1; step; echo "L=$LAYER n=$(ls $D/dst | wc -l) dtj=$(cat $TM/dynamic_tj) man=$([ -f $D/data/layer.manifest ] && echo y)"',
+     'L=active n=2 dtj=105000 man=y')
+case('接管后更新清单失败撤下', 'layer_sync 1; step; ' + RECFAIL + 'layer_sync 1 nogpu; echo "L=$LAYER n=$(ls $D/dst | wc -l) dtj=$(cat $TM/dynamic_tj)"',
+     'L=skip:record_failed n=0 dtj=95000')
+case('丢失全部清单时关闭仍回出厂阈值', 'layer_sync 1; step; rm $D/data/layer.manifest; rm -rf $D/mod; layer_sync 0; echo "L=$LAYER dtj=$(cat $TM/dynamic_tj)"',
+     'L=off dtj=95000')
+case('未接管时关闭不动阈值', 'echo 1095095 > $TM/dynamic_tj; layer_sync 0; echo "L=$LAYER dtj=$(cat $TM/dynamic_tj)"', 'L=off dtj=1095095')
+
 
 def uninstall_case(d):
     # real uninstall.sh with literal path substitution; sysfs nodes point into the fixture

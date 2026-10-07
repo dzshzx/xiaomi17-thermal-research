@@ -485,7 +485,7 @@ function chargeStatus(kv){
 }
 
 const SKIP_WHY = { conflict_eclipse: '检测到其他温控模块，没有接管', foreign_config: '其他软件改过系统温控，没有接管',
-  odm_mismatch: '系统版本与本模块不匹配，没有接管', payload_corrupt: '模块文件损坏，没有接管', no_payload: '模块文件不完整，没有接管', copy_failed: '写入失败，已撤回' };
+  odm_mismatch: '系统版本与本模块不匹配，没有接管', payload_corrupt: '模块文件损坏，没有接管', no_payload: '模块文件不完整，没有接管', copy_failed: '写入失败，已撤回', record_failed: '无法保存恢复记录，没有接管（30 秒后重试）' };
 function layerInfo(kv, conf){
   const layer = (kv.layer || '').trim(), lset = (kv.layer_set || '').trim(), tjs = (kv.tj_state || '').trim();
   const tgt = int(kv.tj_target), grd = int(kv.tj_guard), now = int(kv.tj_max), dtj = int(kv.dyntj);
@@ -531,6 +531,7 @@ function heroState(kv, conf, alive){
   const L = layerInfo(kv, conf);
   if (L.rvErr) return { lv: 'warn', title: '没能撤回系统温控文件', sub: '芯片暂按 95°C 降频，30 秒后自动重试，可在「完整日志」里查原因。' };
   if (L.tjs === 'fault') return { lv: 'warn', title: '芯片温度读不到', sub: '暂时按 95°C 降频；读数恢复后自动恢复。' };
+  if ((kv.rt_desc || '').trim() === 'release_error') return { lv: 'warn', title: 'CPU 没能交还系统', sub: '系统 CPU 限频暂未恢复，每 2 秒自动重试，可在「完整日志」里查原因。' };
   if ((kv.rt_desc || '').trim() === 'error') return { lv: 'warn', title: 'CPU 限频没能写入', sub: 'CPU 已交给系统限频，每 2 秒自动重试，可在「完整日志」里查原因。' };
   if (L.tjs === 'guard') return { lv: 'warn', title: '芯片过热保护中', sub: '暂时按 95°C 降频；芯片降到 ' + fmtMC(cv(conf, 'TJ_GUARD_REARM')) + ' 以下并保持 ' + cv(conf, 'TJ_GUARD_COOL') + ' 秒后恢复。' };
   const parts = [];
@@ -661,6 +662,7 @@ let KV = {}, CONF = {}, ALIVE = false, LOGTXT = '';
 const D = { rt: null, gpu: null, ch: null };   // 曲线草稿；null = 与配置一致
 const NAME = { rt: 'CPU 限频', gpu: 'GPU 限频', ch: '充电限流' };
 let SAVING = false;   // 保存命令进行中
+const INFLIGHT = {};  // 正在保存的曲线：期间的编辑一律保留为草稿（基准还没确定）
 
 // ==================== 页面切换 ====================
 function showTab(name){
@@ -808,7 +810,7 @@ function edit(w, fn){
   const d = JSON.parse(JSON.stringify(cur(w)));
   fn(d);
   d.rows = normRows(d.rows);
-  D[w] = JSON.stringify(d) === JSON.stringify(baseDraft(w)) ? null : d;
+  D[w] = (!INFLIGHT[w] && JSON.stringify(d) === JSON.stringify(baseDraft(w))) ? null : d;
   renderCurve(w); renderSavebar();
 }
 function renderSavebar(){
@@ -818,28 +820,37 @@ function renderSavebar(){
   $('nb-perf').classList.toggle('dirty', !!(D.rt || D.gpu));
   $('nb-chg').classList.toggle('dirty', !!D.ch);
 }
-// 保存期间允许继续编辑：只清掉确实写进去的那一版草稿，等待期间的新改动保留；保存中重复点击忽略
+// 保存期间允许继续编辑：只清掉确实写进去的那一版草稿，等待期间的新改动（包括改回原值）保留；
+// 保存成功即把写入的值记为新基准，不等页面刷新；保存中重复点击忽略
 async function saveAll(){
   if (SAVING) { toast('正在保存，请稍候'); return; }
   SAVING = true;
-  let kept = 0;
+  let ok = true;
   try {
     for (const w of ['rt', 'gpu', 'ch']) {
       const d = D[w]; if (!d) continue;
-      if (!d.rows.length) { toast(NAME[w] + '至少需要一档'); return; }
+      if (!d.rows.length) { toast(NAME[w] + '至少需要一档'); ok = false; return; }
       const sent = JSON.stringify(d);
       let cmd;
       if (w === 'rt') cmd = CTLQ + ' rt-curve "' + serRt(d.rows) + '" && ' + CTLQ + ' set RUNTIME_WITHDRAW ' + (d.wd || 0);
       else if (w === 'gpu') cmd = CTLQ + ' gpu-curve "' + ser2(d.rows) + '" && ' + CTLQ + ' set GPU_WITHDRAW ' + (d.wd || 0);
       else cmd = CTLQ + ' ch-curve "' + ser2(d.rows) + '" && ' + CTLQ + ' set CHARGE_HYST ' + d.hyst;
-      try { await run(cmd); } catch (e) { toast(NAME[w] + '保存失败：' + e.message); return; }
-      if (D[w] && JSON.stringify(D[w]) === sent) D[w] = null; else if (D[w]) kept++;
+      INFLIGHT[w] = true;
+      try { await run(cmd); } catch (e) { toast(NAME[w] + '保存失败：' + e.message); ok = false; return; } finally { delete INFLIGHT[w]; }
+      if (w === 'rt') { CONF.RUNTIME_CURVE = serRt(d.rows); CONF.RUNTIME_WITHDRAW = String(d.wd || 0); }
+      else if (w === 'gpu') { CONF.GPU_CURVE = ser2(d.rows); CONF.GPU_WITHDRAW = String(d.wd || 0); }
+      else { CONF.CHARGE_CURVE = ser2(d.rows); CONF.CHARGE_HYST = String(d.hyst); }
+      if (D[w] && JSON.stringify(D[w]) === sent) D[w] = null;
     }
-    toast(kept ? '已保存；保存期间的新改动还没保存' : '已保存，2 秒内生效');
-    setTimeout(refresh, 1500);
   } finally {
+    // 与（已更新的）基准相同的草稿不算未保存
+    ['rt', 'gpu', 'ch'].forEach(w => { if (D[w] && JSON.stringify(D[w]) === JSON.stringify(baseDraft(w))) D[w] = null; renderCurve(w); });
     SAVING = false;
     renderSavebar();
+    if (ok) {
+      toast(['rt', 'gpu', 'ch'].some(w => D[w]) ? '已保存；保存期间的新改动还没保存' : '已保存，2 秒内生效');
+      setTimeout(refresh, 1500);
+    }
   }
 }
 function discard(){ D.rt = D.gpu = D.ch = null; ['rt', 'gpu', 'ch'].forEach(renderCurve); renderSavebar(); toast('已放弃未保存的更改'); }
