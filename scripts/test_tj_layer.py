@@ -175,6 +175,61 @@ case('配置层未生效不校正', 'echo changed > $D/odm/thermal-camera.conf; 
      '95000 fixes=0')
 
 
+# 33-38. chip sensors unreadable: never treated as cool; no reading -> factory threshold, guard kept
+HOT = 'layer_sync 1; step; echo 108000 > $D/z/cpu/temp; step; step; step; '
+LOSE = 'rm $D/z/cpu/temp $D/z/gpu/temp; '
+LOOP40 = 'i=0; while [ $i -lt 40 ]; do step; i=$((i+1)); done; '
+case('保护中全部失读不解除', HOT + 'a="$TJ_STATE/$(cat $TM/dynamic_tj)"; ' + LOSE + LOOP40 + 'echo "$a $TJ_STATE/$(cat $TM/dynamic_tj) max=${TJ_NOW:-none}"',
+     'guard/95000 guard/95000 max=none')
+case('保护中失读后读数仍高保持', HOT + LOSE + LOOP40 + 'echo 108000 > $D/z/cpu/temp; echo 55000 > $D/z/gpu/temp; step; step; step; echo "$TJ_STATE/$(cat $TM/dynamic_tj)"',
+     'guard/95000')
+case('保护中失读恢复后按秒计凉', HOT + LOSE + LOOP40 + 'echo 90000 > $D/z/cpu/temp; echo 55000 > $D/z/gpu/temp; i=0; while [ $i -lt 30 ]; do step; i=$((i+1)); done; a=$TJ_STATE; step; echo "$a $TJ_STATE/$(cat $TM/dynamic_tj)"',
+     'guard armed/105000')
+case('正常时全部失读回出厂阈值', 'layer_sync 1; step; ' + LOSE + 'step; a="$TJ_STATE/$(cat $TM/dynamic_tj)"; echo 60000 > $D/z/cpu/temp; echo 55000 > $D/z/gpu/temp; step; echo "$a $TJ_STATE/$(cat $TM/dynamic_tj)"',
+     'fault/95000 armed/105000')
+case('非数字读数视为失读', 'layer_sync 1; step; echo bad > $D/z/cpu/temp; echo "" > $D/z/gpu/temp; step; echo "$TJ_STATE/$(cat $TM/dynamic_tj)"', 'fault/95000')
+case('部分失读仍按有效读数触发', 'layer_sync 1; step; rm $D/z/gpu/temp; echo 108000 > $D/z/cpu/temp; step; step; step; echo "$TJ_STATE/$(cat $TM/dynamic_tj)"', 'guard/95000')
+case('失读叠加电池保险丝', 'layer_sync 1; step; ' + LOSE + 'state=TRIPPED; TRIP_SRC=batt; step; echo "$TJ_STATE/$(cat $TM/dynamic_tj)"', 'fuse/95000')
+
+
+# 40-45. F5: revert failure must not report off while the relaxed threshold stays
+RMFAIL = 'rm() { case "$*" in *"$D/dst/"*) return 1;; *) command rm "$@";; esac; }; '
+case('撤下失败不报关闭并回出厂阈值', 'layer_sync 1; step; ' + RMFAIL + 'layer_sync 0; step; echo "L=$LAYER S=$TJ_STATE dtj=$(cat $TM/dynamic_tj) n=$(ls $D/dst | wc -l) man=$([ -f $D/data/layer.manifest ] && echo y)"',
+     'L=error:revert S=off dtj=95000 n=2 man=y')
+case('撤下失败后恢复可重试成功', 'layer_sync 1; step; ' + RMFAIL + 'layer_sync 0; a=$LAYER; unset -f rm; layer_sync 0; echo "$a L=$LAYER n=$(ls $D/dst | wc -l) man=$([ -f $D/data/layer.manifest ] && echo y || echo n)"',
+     'error:revert L=off n=0 man=n')
+case('部分删除失败同样报错', 'layer_sync 1; step; rm() { case "$*" in *"$D/dst/thermal-normal.conf"*) return 1;; *) command rm "$@";; esac; }; layer_sync 0; echo "L=$LAYER dtj=$(cat $TM/dynamic_tj) n=$(ls $D/dst | wc -l)"',
+     'L=error:revert dtj=95000 n=1')
+case('期望载荷清单缺失先撤下', 'layer_sync 1 nogpu; step; rm $D/mod/thermal-nogpu/manifest.txt; layer_sync 1 nogpu; echo "L=$LAYER dtj=$(cat $TM/dynamic_tj) n=$(ls $D/dst | wc -l)"',
+     'L=skip:no_payload dtj=95000 n=0')
+case('只丢备份清单仍可撤下', 'layer_sync 1; rm $D/data/layer.manifest; layer_sync 0; echo "L=$LAYER n=$(ls $D/dst | wc -l)"', 'L=off n=0')
+case('退出清理在撤下失败时也回出厂阈值', 'layer_sync 1; step; ' + RMFAIL + 'layer_sync 0; echo 105000 > $TM/dynamic_tj; case "$LAYER" in active|error:*) dyntj_write $TJ_FACTORY;; esac; echo "dtj=$(cat $TM/dynamic_tj)"',
+     'dtj=95000')
+
+# 46-50. F6: payload output hashes change while old files are applied
+def newpay(files):
+    # 改写模块载荷中指定文件的输出字节与两套清单的输出哈希（原厂哈希不变）
+    out = ''
+    for f in files:
+        out += (f'printf "v2-{f}" > $D/mod/thermal/{f}; printf "v2-{f}-nogpu" > $D/mod/thermal-nogpu/{f}; ')
+    out += ('for set in thermal thermal-nogpu; do : > $D/m.tmp; while read -r n s o; do '
+            'echo "$n $s $(sha256sum $D/mod/$set/$n | cut -d" " -f1)" >> $D/m.tmp; done < $D/mod/$set/manifest.txt; '
+            'mv $D/m.tmp $D/mod/$set/manifest.txt; done; ')
+    return out
+case('部分载荷哈希变化后重新接管', 'layer_sync 1; ' + newpay(['thermal-normal.conf']) + 'layer_sync 1; echo "L=$LAYER normal=$(cat $D/dst/thermal-normal.conf) n=$(ls $D/dst | wc -l)"',
+     'L=active normal=v2-thermal-normal.conf n=2')
+case('全部载荷哈希变化后重新接管', 'layer_sync 1; ' + newpay(['thermal-normal.conf', 'thermal-camera.conf']) + 'layer_sync 1; echo "L=$LAYER camera=$(cat $D/dst/thermal-camera.conf)"',
+     'L=active camera=v2-thermal-camera.conf')
+case('载荷变化后关闭撤下旧文件', 'layer_sync 1; echo 105000 > $TM/dynamic_tj; ' + newpay(['thermal-normal.conf', 'thermal-camera.conf']) + 'layer_sync 0; echo "L=$LAYER n=$(ls $D/dst | wc -l) dtj=$(cat $TM/dynamic_tj)"',
+     'L=off n=0 dtj=95000')
+case('新守护接管旧载荷文件', 'layer_sync 1; ' + newpay(['thermal-normal.conf']) + 'LAYER=off; LAYER_SET=""; layer_sync 1; echo "L=$LAYER normal=$(cat $D/dst/thermal-normal.conf)"',
+     'L=active normal=v2-thermal-normal.conf')
+case('接管后备份清单不再保留旧哈希', 'layer_sync 1; old=$(sha256sum $D/dst/thermal-normal.conf | cut -d" " -f1); ' + newpay(['thermal-normal.conf']) + 'layer_sync 1; echo "old_in_man=$(grep -c $old $D/data/layer.manifest)"',
+     'old_in_man=0')
+case('载荷变化后他人文件仍保护', 'layer_sync 1; ' + newpay(['thermal-normal.conf']) + 'echo theirs > $D/dst/extra.conf; layer_sync 1; echo "L=$LAYER extra=$(cat $D/dst/extra.conf)"',
+     'L=skip:foreign_config extra=theirs')
+
+
 def uninstall_case(d):
     # real uninstall.sh with literal path substitution; sysfs nodes point into the fixture
     u = UNINSTALL

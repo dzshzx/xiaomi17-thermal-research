@@ -2,7 +2,7 @@
 """Extract real shell branches and test against temporary files; never touch sysfs."""
 from pathlib import Path
 import subprocess,tempfile
-import re, os, runpy, contextlib, io, zipfile
+import re, os, runpy, contextlib, io, zipfile, shutil
 src=Path(__file__).resolve().parents[1].joinpath("module/v2/run.sh").read_text()
 def between(a,b): return src.split(a,1)[1].split(b,1)[0]+"\n"
 def function(name):
@@ -10,10 +10,16 @@ def function(name):
     assert m, name
     return m.group(0)
 funcs=between("read_temp()", "# ============ 启动")
-funcs="read_temp()"+funcs+function("cleanup")+function("load_conf")
+funcs="read_temp()"+funcs+function("cleanup")+function("load_conf")+function("tj_conf_check")
 charge=between("# ---- ③ 充电侧曲线 ----", "# ---- ④ 状态文件")
 state=between("# ---- ⑤ 状态机 ----", "\ndone")
 gpu=between("# ---- ②b GPU 上限曲线", "# ---- ③ 充电侧曲线")
+runtime=between("# ---- ② 运行侧曲线 ----", "# ---- ②b GPU 上限曲线")
+MOD=Path(__file__).resolve().parents[1].joinpath("module/v2")
+CUSTOMIZE=MOD.joinpath("customize.sh").read_text()
+CDATA="DATA=/data/adb/xiaomi_charge_thermal\n"
+assert CDATA in CUSTOMIZE
+def install(pre): return pre+'MODPATH="$MODSRC"; INST="$WTR.inst"\n'+CUSTOMIZE.replace(CDATA, 'DATA="$INST"\n')+"\n"
 gpu="  RT_ALLOW=1"+between("  RT_ALLOW=1", "  RT_RESULT=")+gpu[gpu.index("\n  if "):]
 cases=[
 ("总开关关闭后的第二轮", "ENABLE=0; CHARGE_ENABLE=1; state=ARMED; CH_MODE=limit:5000; RT_ACTIVE=1; BOOST_ACTIVE=0\n"+charge+state+charge+'echo "WTR=$(cat "$WTR") mode=$state"', "WTR=0 mode=IDLE"),
@@ -30,7 +36,7 @@ cases += [
 ]
 cases += [
 ("限流成功", 'ENABLE=1; CHARGE_ENABLE=1; state=ARMED; CH_MODE=bypass; T=460; CHARGE_CURVE="450:5000"; CHARGE_CLAMP=0; VOTE_WARNED=0\n'+charge+'echo "WTR=$(cat "$WTR") MODE=$CH_MODE FORCE=$(cat "$VOTE/force_val") ACTIVE=$(cat "$VOTE/force_active")"', "WTR=0 MODE=limit:5000 FORCE=5000 ACTIVE=1"),
-("限流写失败", 'ENABLE=1; CHARGE_ENABLE=1; state=ARMED; CH_MODE=bypass; T=460; CHARGE_CURVE="450:5000"; CHARGE_CLAMP=0; VOTE_WARNED=0; rm "$VOTE/force_val"; mkdir "$VOTE/force_val"; echo 1 > "$WTR"\n'+charge+'rmdir "$VOTE/force_val"; echo "WTR=$(cat "$WTR") CH_MODE=$CH_MODE"', "WTR=0 CH_MODE=original"),
+("限流写失败", 'ENABLE=1; CHARGE_ENABLE=1; state=ARMED; CH_MODE=bypass; T=460; CHARGE_CURVE="450:5000"; CHARGE_CLAMP=0; VOTE_WARNED=0; rm "$VOTE/force_val"; mkdir "$VOTE/force_val"; echo 1 > "$WTR"\n'+charge+'rmdir "$VOTE/force_val"; echo "WTR=$(cat "$WTR") CH_MODE=$CH_MODE"', "WTR=0 CH_MODE=original", "Is a directory"),
 ("电池读数缺失恢复原厂", 'ENABLE=1; CHARGE_ENABLE=1; state=ARMED; CH_MODE=bypass; T=""; echo 1 > "$WTR"\n'+charge+'echo "WTR=$(cat "$WTR") CH_MODE=$CH_MODE"', "WTR=0 CH_MODE=original"),
 ("启动武装不提前放行", 'ENABLE=1; CHARGE_ENABLE=0; state=IDLE; CH_MODE=original\n'+state+'echo "WTR=$(cat "$WTR") mode=$state"', "WTR=0 mode=ARMED"),
 ("台账晚挂载恢复限流", 'ENABLE=1; CHARGE_ENABLE=1; state=ARMED; CH_MODE=bypass; T=460; CHARGE_CURVE="450:5000"; CHARGE_CLAMP=0; VOTE_WARNED=0; NEXT_VOTE=$VOTE; VOTE=""; find_vote() { echo "$NEXT_VOTE"; }\n'+charge+'echo "WTR=$(cat "$WTR") CH_MODE=$CH_MODE"', "WTR=0 CH_MODE=limit:5000"),
@@ -38,30 +44,72 @@ cases += [
 ("充电绕过正向对照", 'ENABLE=1; CHARGE_ENABLE=1; state=ARMED; CH_MODE=original; T=350; CHARGE_CURVE="450:5000"\n'+charge+'echo "WTR=$(cat "$WTR") CH_MODE=$CH_MODE"', "WTR=1 CH_MODE=bypass"),
 ]
 cases += [
-("GPU删键后重载默认值", 'CONF="$WTR.conf"; echo "ENABLE=1" > "$CONF"; GPU_ENABLE=1; GPU_CURVE="550:0"; GPU_WITHDRAW=580; load_conf; echo "GPU=$GPU_ENABLE CURVE=$GPU_CURVE WITHDRAW=$GPU_WITHDRAW"', "GPU=0 CURVE= WITHDRAW=0"),
+("GPU删键后重载默认值", 'CONF="$WTR.conf"; echo "ENABLE=1" > "$CONF"; GPU_ENABLE=1; GPU_CURVE="550:0"; GPU_WITHDRAW=580; load_conf; echo "rc=$? GPU=$GPU_ENABLE CURVE=$GPU_CURVE WITHDRAW=$GPU_WITHDRAW"', "rc=0 GPU=0 CURVE= WITHDRAW=0"),
 ("充电回差：越过台阶后回落不立即放宽", 'ENABLE=1; CHARGE_ENABLE=1; state=ARMED; CH_MODE=bypass; CHARGE_CURVE="430:15000 440:8000"; CHARGE_CLAMP=0; CHARGE_HYST=10; VOTE_WARNED=0\n'+'T=441\n'+charge+'T=436\n'+charge+'a=$(cat "$VOTE/force_val")\nT=429\n'+charge+'echo "a=$a b=$(cat "$VOTE/force_val") MODE=$CH_MODE"', "a=8000 b=15000 MODE=limit:15000"),
 ("充电回差：升温立即收紧", 'ENABLE=1; CHARGE_ENABLE=1; state=ARMED; CH_MODE=bypass; CHARGE_CURVE="430:15000 440:8000"; CHARGE_CLAMP=0; CHARGE_HYST=10; VOTE_WARNED=0\n'+'T=435\n'+charge+'T=440\n'+charge+'echo "F=$(cat "$VOTE/force_val")"', "F=8000"),
 ("充电回差：低于首档减回差才放行", 'ENABLE=1; CHARGE_ENABLE=1; state=ARMED; CH_MODE=bypass; CHARGE_CURVE="430:15000"; CHARGE_CLAMP=0; CHARGE_HYST=10; VOTE_WARNED=0\n'+'T=431\n'+charge+'T=425\n'+charge+'a=$CH_MODE\nT=419\n'+charge+'echo "$a $CH_MODE WTR=$(cat "$WTR")"', "limit:15000 bypass WTR=1"),
-("恢复失败不报原厂成功", 'ENABLE=0; CHARGE_ENABLE=1; state=ARMED; CH_MODE=bypass; T=350; BOOST_ACTIVE=0; rm "$WTR"; mkdir "$WTR"\n'+charge+state+'rmdir "$WTR"; echo "CH_MODE=$CH_MODE"', "CH_MODE=error"),
+("恢复失败不报原厂成功", 'ENABLE=0; CHARGE_ENABLE=1; state=ARMED; CH_MODE=bypass; T=350; BOOST_ACTIVE=0; rm "$WTR"; mkdir "$WTR"\n'+charge+state+'rmdir "$WTR"; echo "CH_MODE=$CH_MODE"', "CH_MODE=error", "Is a directory"),
+]
+# F1：空值与缺键同为内置默认；安装器写入的默认配置不得覆盖内置曲线；显式值（含 0）保留
+LC='load_conf; echo "rc=$? $CHARGE_CURVE|$TDIE_FUSE|$FUSE_TEMP|$RUNTIME_WITHDRAW|$RUNTIME_CURVE|$CHARGE_HYST|$TJ_TARGET"'
+DEF='rc=0 400:8000 450:5000 480:0|850|480|570|420:3187200/4262400 460:2745600/3859200 500:2227200/3129600 540:1900800/2880000|10|105000'
+cases += [
+("空值等同缺键回内置默认", 'CONF="$WTR.conf"; printf "ENABLE=1\\nCHARGE_CURVE=\\nTDIE_FUSE=\\nFUSE_TEMP=\\nRUNTIME_WITHDRAW=\\nRUNTIME_CURVE=\\nCHARGE_HYST=\\nTJ_TARGET=\\n" > "$CONF"; '+LC, DEF),
+("缺键回内置默认", 'CONF="$WTR.conf"; echo "ENABLE=1" > "$CONF"; '+LC, DEF),
+("显式值保留（含不交还0）", 'CONF="$WTR.conf"; printf "CHARGE_CURVE=400:18400 470:3000\\nTDIE_FUSE=1250\\nFUSE_TEMP=485\\nRUNTIME_WITHDRAW=0\\nRUNTIME_CURVE=200:3628800/4608000\\nCHARGE_HYST=20\\nTJ_TARGET=100000\\n" > "$CONF"; '+LC,
+ 'rc=0 400:18400 470:3000|1250|485|0|200:3628800/4608000|20|100000'),
+("首装默认配置：充电曲线与保护按合同生效", install('')+'CONF="$INST/config.conf"; load_conf\nENABLE=1; state=ARMED; CH_MODE=bypass; T=460; VOTE_WARNED=0\n'+charge+'echo "curve=<$CHARGE_CURVE> tdie=$TDIE_FUSE mode=$CH_MODE FORCE=$(cat "$VOTE/force_val")"',
+ "- 已写入默认配置\n- Xiaomi 17 温控模块文件已就位\ncurve=<400:8000 450:5000 480:0> tdie=850 mode=limit:5000 FORCE=5000"),
+("首装默认配置：40/45/48°C边界", install('')+'CONF="$INST/config.conf"; load_conf; ENABLE=1; state=ARMED; VOTE_WARNED=0; o=""\nfor T in 399 400 449 450 479 480; do CH_MODE=x; CH_BAND=""\n'+charge+'o="$o $T:$CH_MODE"; done; echo "$o"',
+ "- 已写入默认配置\n- Xiaomi 17 温控模块文件已就位\n 399:bypass 400:limit:8000 449:limit:8000 450:limit:5000 479:limit:5000 480:original"),
+("升级保留已有配置字节", install('mkdir -p "$WTR.inst"; printf "CHARGE_CURVE=400:18400\\n" > "$WTR.inst/config.conf"; a=$(sha256sum < "$WTR.inst/config.conf")\n')+'[ "$(sha256sum < "$INST/config.conf")" = "$a" ] && echo kept',
+ "- 检测到已有配置，保留不动\n- Xiaomi 17 温控模块文件已就位\nkept"),
+]
+# F4：CPU 上限写失败、节点缺失或读回不符时，不得保留原厂限频豁免
+RT0='ENABLE=1; RUNTIME_ENABLE=1; state=ARMED; TRIP_SRC=""; RUNTIME_WITHDRAW=0; RUNTIME_CURVE="460:1000"; CDEV_F0="3000 2000 1000"; CDEV_F6="3000 2000 1000"; RT_ACTIVE=1; RT_LAST=""; echo 51000 > "$NLIMIT"; '
+RTOUT='echo "rt=$RT_ACTIVE desc=$RT_DESC nl=$(cat "$NLIMIT") c0=$(cat "$CD_L0/cur_state" 2>/dev/null) c1=$(cat "$CD_L1/cur_state" 2>/dev/null)"'
+RTS='echo "rt=$RT_ACTIVE desc=$RT_DESC nl=$(cat "$NLIMIT")"'
+BREAK1='rm "$CD_L1/cur_state"; mkdir "$CD_L1/cur_state"; '
+cases += [
+("CPU上限正常对照", RT0+'BODY=470\n'+runtime+RTOUT, "rt=1 desc=p0:1000 p6:follow nl=51000 c0=2 c1=2"),
+("CPU上限单簇写失败撤豁免", RT0+'BODY=470; '+BREAK1+'\n'+runtime+RTS, "rt=0 desc=error nl=0", "Is a directory"),
+("CPU上限双簇写失败撤豁免", RT0+'BODY=470; '+BREAK1+'rm "$CD_L0/cur_state"; mkdir "$CD_L0/cur_state"\n'+runtime+RTS, "rt=0 desc=error nl=0", "Is a directory"),
+("CPU上限节点缺失撤豁免", RT0+'BODY=470; CD_L1=""\n'+runtime+RTS, "rt=0 desc=error nl=0"),
+("CPU上限读回不符撤豁免", RT0+'BODY=470; rm "$CD_L1/cur_state"; ln -s /dev/null "$CD_L1/cur_state"\n'+runtime+RTS, "rt=0 desc=error nl=0"),
+("CPU未过热放开写失败撤豁免", RT0+'BODY=300; '+BREAK1+'\n'+runtime+RTS, "rt=0 desc=error nl=0", "Is a directory"),
+("CPU上限故障恢复后重新接管", RT0+'BODY=470; '+BREAK1+'\n'+runtime+'a="$RT_ACTIVE/$(cat "$NLIMIT")"; rmdir "$CD_L1/cur_state"; echo 0 > "$CD_L1/cur_state"\n'+runtime+'printf "%s " "$a"; '+RTOUT,
+ "0/0 rt=1 desc=p0:1000 p6:follow nl=51000 c0=2 c1=2", "Is a directory"),
 ]
 export=[]
 failures=0
 with tempfile.TemporaryDirectory(prefix="xtc_audit_") as d:
- for name,body,expected in cases:
+ for case in cases:
+  name,body,expected=case[:3]; allow=case[3] if len(case)>3 else None
   root=Path(d)
+  shutil.rmtree(root/"wtr.inst", ignore_errors=True); (root/"wtr.conf").unlink(missing_ok=True)
+  for sub in ("cpu0","cpu1"):
+   q=root/sub/"cur_state"
+   if q.is_symlink(): q.unlink()
+   elif q.is_dir(): q.rmdir()
+  shutil.rmtree(root/"mod", ignore_errors=True); (root/"mod").mkdir()
+  for f in ("customize.sh","config.default.conf"): shutil.copy(MOD/f, root/"mod"/f)
   for sub in ("vote","cpu0","cpu1","gpu"): (root/sub).mkdir(exist_ok=True)
   for f in ("wtr","nl","boost","vote/force_active","vote/force_val","vote/status","cpu0/cur_state","cpu1/cur_state","gpu/cur_state"): (root/f).write_text("0\n")
-  setup=f'WTR="{d}/wtr"; NLIMIT="{d}/nl"; BOOSTF="{d}/boost"; VOTE="{d}/vote"; CD_L0="{d}/cpu0"; CD_L1="{d}/cpu1"; CD_GPU="{d}/gpu"; RT_ALLOW=1; RUNTIME_TRIGGER=51000; find_vote() {{ [ -n "$VOTE" ] && [ -r "$VOTE/status" ] && printf "%s\\n" "$VOTE"; }}; log() {{ :; }}\n'
+  setup=f'MODSRC="{d}/mod"; WTR="{d}/wtr"; NLIMIT="{d}/nl"; BOOSTF="{d}/boost"; VOTE="{d}/vote"; CD_L0="{d}/cpu0"; CD_L1="{d}/cpu1"; CD_GPU="{d}/gpu"; RT_ALLOW=1; RUNTIME_TRIGGER=51000; find_vote() {{ [ -n "$VOTE" ] && [ -r "$VOTE/status" ] && printf "%s\\n" "$VOTE"; }}; log() {{ :; }}\n'
   if os.environ.get("EXPORT_SHELL"):
    import shlex
    portable=(funcs+setup+body).replace(d, "${D}")
    fixture='D=$(mktemp -d "${TMPDIR:-/data/local/tmp}/xtc_test.XXXXXX") || exit 1\ntrap \'rm -rf "$D"\' EXIT\nmkdir "$D/vote" "$D/cpu0" "$D/cpu1" "$D/gpu"\n'
+   fixture+='mkdir "$D/mod"\ncat > "$D/mod/config.default.conf" <<\'XTC_EOF\'\n'+MOD.joinpath("config.default.conf").read_text()+'XTC_EOF\n'
    fixture+='for f in wtr nl boost vote/status vote/force_val vote/force_active cpu0/cur_state cpu1/cur_state gpu/cur_state; do echo 0 > "$D/$f"; done\n'
    export.append('actual=$(\n'+fixture+portable+'\n)\nif [ "$actual" = '+shlex.quote(expected)+' ]; then echo '+shlex.quote('PASS '+name)+'; else echo '+shlex.quote('FAIL '+name)+': "$actual"; failed=$((failed+1)); fi\n')
   r=subprocess.run([os.environ.get("TEST_SHELL", "sh")],input=funcs+setup+body,text=True,capture_output=True)
   actual=r.stdout.strip()
-  failures += int(actual != expected or r.returncode != 0)
-  print(f"{name}: {'PASS' if actual==expected and r.returncode==0 else 'FAIL'}\n  expected: {expected}\n  actual:   {actual}")
+  # 未声明的 stderr（如命令缺失）一律判失败；故障注入用例须显式声明允许的诊断文本
+  err=[l for l in r.stderr.splitlines() if l.strip() and not (allow and allow in l)]
+  ok=actual==expected and r.returncode==0 and not err
+  failures += int(not ok)
+  print(f"{name}: {'PASS' if ok else 'FAIL'}\n  expected: {expected}\n  actual:   {actual}")
   if r.stderr: print("  stderr:",r.stderr.strip())
 
 if os.environ.get("EXPORT_SHELL"):

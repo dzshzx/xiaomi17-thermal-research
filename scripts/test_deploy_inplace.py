@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Offline tests for scripts/deploy_inplace.sh (issue #1 F8).
+
+Runs the real script in sh against a temporary module directory and work directory
+(XTC_DEPLOY_MOD / XTC_DEPLOY_WORK). `busybox unzip` is provided by a Python stub,
+`cp` is wrapped only to inject faults (corrupted copy, failed copy); the real cp and
+cmp do the work. ctl.sh inside the test ZIP only records "restart". Never touches
+the real module or sysfs.
+"""
+from pathlib import Path
+import hashlib, os, shutil, stat, subprocess, sys, tempfile, zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / 'scripts/deploy_inplace.sh'
+REAL_CP = shutil.which('cp')
+
+OLD = {'module.prop': 'version=old\n', 'run.sh': 'echo old-run\n', 'ctl.sh': 'echo "$1" >> "$XTC_TEST_LOG"\n',
+       'thermal/a.conf': 'old-a\n', 'thermal/stale.conf': 'stale\n', 'thermal/manifest.txt': 'a.conf x y\nstale.conf x z\n'}
+NEW = {'module.prop': 'version=new\n', 'run.sh': 'echo new-run\n', 'ctl.sh': 'echo "$1" >> "$XTC_TEST_LOG"\n',
+       'thermal/a.conf': 'new-a\n', 'thermal/manifest.txt': 'a.conf x w\n', 'newfile.txt': 'added\n',
+       'customize.sh': 'echo install-only\n', 'META-INF/com/google/android/updater-script': '#MAGISK\n'}
+
+BUSYBOX = '''#!/bin/sh
+[ "$1" = unzip ] || exit 127
+shift; z=""; d=""
+while [ $# -gt 0 ]; do case "$1" in -d) d=$2; shift 2;; -*) shift;; *) z=$1; shift;; esac; done
+exec python3 -c 'import sys,zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])' "$z" "$d"
+'''
+# 只对写入模块目录的复制注入故障：corrupt = 复制后改写目标字节；fail = 不复制并返回 1。
+# once = 只注入一次（回滚时的复制正常）；always = 每次都注入（模拟回滚也失败）
+CPWRAP = '''#!/bin/sh
+eval "dst=\\${$#}"
+case "$dst" in "$XTC_MOD"/*"$XTC_FAULT_FILE")
+  if [ "$XTC_FAULT_WHEN" = always ] || [ ! -e "$XTC_FLAG" ]; then
+    : > "$XTC_FLAG"
+    if [ "$XTC_FAULT" = fail ]; then echo "cp: injected failure" >&2; exit 1; fi
+    "$REAL_CP" "$@" || exit $?
+    echo corrupted >> "$dst"; exit 0
+  fi;;
+esac
+exec "$REAL_CP" "$@"
+'''
+
+
+def tree(d):
+    d = Path(d)
+    return {str(p.relative_to(d)): p.read_bytes() for p in sorted(d.rglob('*')) if p.is_file()}
+
+
+def setup(t):
+    t = Path(t)
+    mod, work, bin_ = t / 'mod', t / 'work', t / 'bin'
+    for p in (mod, work, bin_):
+        p.mkdir()
+    for k, v in OLD.items():
+        (mod / k).parent.mkdir(parents=True, exist_ok=True)
+        (mod / k).write_text(v)
+    z = t / 'cand.zip'
+    with zipfile.ZipFile(z, 'w') as zf:
+        for k, v in NEW.items():
+            zf.writestr(k, v)
+    for name, body in (('busybox', BUSYBOX), ('cp', CPWRAP)):
+        (bin_ / name).write_text(body)
+        (bin_ / name).chmod(0o755)
+    return mod, work, bin_, z
+
+
+def run(name, fault=None, fault_file='run.sh', when='once', sha=None):
+    with tempfile.TemporaryDirectory(prefix='xtc_deploy_') as t:
+        mod, work, bin_, z = setup(t)
+        before = tree(mod)
+        env = dict(os.environ, PATH=f'{bin_}:{os.environ["PATH"]}', REAL_CP=REAL_CP,
+                   XTC_DEPLOY_MOD=str(mod), XTC_DEPLOY_WORK=str(work), XTC_MOD=str(mod),
+                   XTC_TEST_LOG=f'{t}/ctl.log', XTC_FLAG=f'{t}/flag',
+                   XTC_FAULT=fault or '', XTC_FAULT_FILE=fault_file if fault else '/nonexistent', XTC_FAULT_WHEN=when)
+        digest = sha or hashlib.sha256(z.read_bytes()).hexdigest()
+        r = subprocess.run([os.environ.get('TEST_SHELL', 'sh'), str(SCRIPT), str(z), digest],
+                           env=env, text=True, capture_output=True)
+        after = tree(mod)
+        restarts = Path(f'{t}/ctl.log').read_text().split() if Path(f'{t}/ctl.log').exists() else []
+        backups = sorted(p.name for p in work.iterdir() if p.name.startswith('module-backup-'))
+        leftovers = sorted(p.name for p in work.iterdir() if p.name.startswith('unz-'))
+        expected_new = {k: v.encode() for k, v in NEW.items() if not k.startswith('META-INF/') and k != 'customize.sh'}
+        backup_ok = bool(backups) and tree(work / backups[0]) == before
+        return dict(rc=r.returncode, out=r.stdout + r.stderr, restarted=restarts.count('restart'),
+                    same_as_before=after == before, same_as_new=after == expected_new,
+                    backups=len(backups), backup_ok=backup_ok, leftovers=len(leftovers))
+
+
+CASES = [
+    ('正常部署', {}, dict(rc=0, restarted=1, same_as_new=True, backups=1, backup_ok=True, leftovers=0)),
+    ('哈希不符不动模块', dict(sha='0' * 64), dict(rc=1, restarted=0, same_as_before=True, backups=0)),
+    ('复制后字节不符：回滚且不重启', dict(fault='corrupt'), dict(rc=1, restarted=0, same_as_before=True, backups=1, backup_ok=True)),
+    ('复制失败：回滚且不重启', dict(fault='fail'), dict(rc=1, restarted=0, same_as_before=True, backups=1, backup_ok=True)),
+    ('载荷文件复制后不符：回滚', dict(fault='corrupt', fault_file='thermal/a.conf'), dict(rc=1, restarted=0, same_as_before=True)),
+    ('回滚也失败：报告失败、保留备份、不重启', dict(fault='corrupt', when='always'), dict(rc=2, restarted=0, backups=1, backup_ok=True)),
+]
+
+MUST_SAY = {'复制后字节不符：回滚且不重启': '已回滚', '复制失败：回滚且不重启': '已回滚',
+            '回滚也失败：报告失败、保留备份、不重启': '回滚未确认'}
+
+if __name__ == '__main__':
+    fails = 0
+    for name, kw, expect in CASES:
+        got = run(name, **kw)
+        bad = {k: got[k] for k in expect if got[k] != expect[k]}
+        if name in MUST_SAY and MUST_SAY[name] not in got['out']:
+            bad['out'] = got['out'][-300:]
+        ok = not bad
+        fails += not ok
+        print(f"{name}: {'PASS' if ok else 'FAIL'}")
+        if not ok:
+            print('  mismatch:', bad)
+            print('  output:', got['out'].strip()[-600:])
+    print(f'SUMMARY: {len(CASES) - fails} PASS, {fails} FAIL')
+    sys.exit(1 if fails else 0)

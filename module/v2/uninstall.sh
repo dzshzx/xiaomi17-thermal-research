@@ -24,20 +24,21 @@ echo 0 > /sys/class/xm_power/charger/charger_thermal/wired_thermal_remove 2>/dev
 # 配置层：只删哈希与本模块载荷一致的文件（清单在数据目录，模块目录可能已不存在）
 LM=$D/layer.manifest
 LD=/data/vendor/thermal/config
-LR=0
+LR=0; LF=0
 if [ -f "$LM" ]; then
   while read -r n s o; do
     [ -n "$n" ] || continue
     if [ -f "$LD/$n" ] && [ "$(sha256sum "$LD/$n" 2>/dev/null | cut -d' ' -f1)" = "$o" ]; then
       chattr -i "$LD/$n" 2>/dev/null
-      rm -f "$LD/$n" 2>/dev/null && LR=$((LR+1))
+      if rm -f "$LD/$n" 2>/dev/null && [ ! -e "$LD/$n" ]; then LR=$((LR+1)); else LF=$((LF+1)); fi
     fi
   done < "$LM"
-  rm -f "$LM" 2>/dev/null
+  # 有文件没删掉时保留清单，便于之后手动按哈希清理
+  [ "$LF" = 0 ] && rm -f "$LM" 2>/dev/null
 fi
+[ $((LR+LF)) -gt 0 ] && echo 95000 > /sys/class/thermal/thermal_message/dynamic_tj 2>/dev/null
 if [ "$LR" -gt 0 ]; then
-  echo 95000 > /sys/class/thermal/thermal_message/dynamic_tj 2>/dev/null
   setprop ctl.restart mi_thermald 2>/dev/null
 fi
 rm -rf "$D/daemon.lock" 2>/dev/null
-echo "$(date '+%Y-%m-%d %H:%M:%S') uninstall: layer_removed=$LR nolimit=$(cat $NL 2>/dev/null) votable=${V:-none} wtr=$(cat /sys/class/xm_power/charger/charger_thermal/wired_thermal_remove 2>/dev/null)" >> "$L" 2>/dev/null
+echo "$(date '+%Y-%m-%d %H:%M:%S') uninstall: layer_removed=$LR layer_left=$LF nolimit=$(cat $NL 2>/dev/null) votable=${V:-none} wtr=$(cat /sys/class/xm_power/charger/charger_thermal/wired_thermal_remove 2>/dev/null)" >> "$L" 2>/dev/null

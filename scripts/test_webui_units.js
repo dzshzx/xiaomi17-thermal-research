@@ -14,7 +14,7 @@ const a = js.indexOf('// ==== pure:begin ===='), b = js.indexOf('// ==== pure:en
 assert(a >= 0 && b > a, 'pure block markers missing');
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(js.slice(a, b) + '\nthis.api = { tripLabel, effLabel, parseCurveRt, serRt, parseCurve2, ser2, normRows, activeStep, chargeStatus, layerInfo, heroState, parseEvents, gpuMHz, cpuMHz, chA, cv };', ctx);
+vm.runInContext(js.slice(a, b) + '\nthis.api = { tripLabel, effLabel, parseCurveRt, serRt, parseCurve2, ser2, normRows, activeStep, chargeStatus, layerInfo, heroState, parseEvents, gpuMHz, cpuMHz, chA, cv, CONF_DEFAULT, draftOf, fuseVals };', ctx);
 const P = ctx.api;
 
 // 曲线解析与序列化往返；旧格式「0」档被忽略；同温去重
@@ -100,3 +100,108 @@ console.log('PASS trip readback label');
 const ev2 = P.parseEvents('2026-10-07 20:30:01 [run] tj: trip mismatch 1 (want 105000): fixed 1 failed 0\n', 5);
 assert.strictEqual(ev2[0].text, '降频点已自动改正'); assert.strictEqual(ev2[0].extra, '1 个，按 105.0°C');
 console.log('PASS trip repair event');
+
+// 有效配置合同：页面默认值必须与 run.sh load_conf 的内置默认逐键一致（空值、缺键、0 回落同义）
+const runSh = fs.readFileSync(path.join(__dirname, '../module/v2/run.sh'), 'utf8');
+const lc = runSh.split('\nload_conf() {\n')[1].split('  [ -f "$CONF" ]')[0];
+const runDef = {};
+for (const m of lc.matchAll(/([A-Z_]+)=("[^"]*"|[^;\s]*)/g)) runDef[m[1]] = m[2].replace(/^"|"$/g, '');
+assert(Object.keys(runDef).length >= 25, 'load_conf defaults not parsed: ' + Object.keys(runDef).length);
+assert.deepStrictEqual(JSON.parse(JSON.stringify(P.CONF_DEFAULT)), runDef);
+console.log('PASS page defaults match run.sh');
+
+// 未写值的字段按守护实际生效值显示，原样保存不改变保护
+assert.deepStrictEqual(JSON.parse(JSON.stringify(P.fuseVals({ TDIE_FUSE: '', FUSE_TEMP: '' }))), { b: 48, d: 85 });
+assert.deepStrictEqual(JSON.parse(JSON.stringify(P.fuseVals({}))), { b: 48, d: 85 });
+assert.deepStrictEqual(JSON.parse(JSON.stringify(P.fuseVals({ TDIE_FUSE: '0', FUSE_TEMP: 'x' }))), { b: 48, d: 85 });
+assert.deepStrictEqual(JSON.parse(JSON.stringify(P.fuseVals({ TDIE_FUSE: '850', FUSE_TEMP: '485' }))), { b: 48.5, d: 85 });
+assert.deepStrictEqual(JSON.parse(JSON.stringify(P.fuseVals({ TDIE_FUSE: '1100', FUSE_TEMP: '480' }))), { b: 48, d: 110 });
+const dch = P.draftOf('ch', { CHARGE_CURVE: '' });
+assert.strictEqual(P.ser2(dch.rows), '400:8000 450:5000 480:0'); assert.strictEqual(dch.hyst, 10);
+assert.strictEqual(P.ser2(P.draftOf('ch', { CHARGE_CURVE: '400:18400' }).rows), '400:18400');
+assert.strictEqual(P.draftOf('rt', { RUNTIME_WITHDRAW: '' }).wd, 570);
+assert.strictEqual(P.draftOf('rt', { RUNTIME_WITHDRAW: '0' }).wd, 0);
+assert.strictEqual(P.serRt(P.draftOf('rt', {}).rows), runDef.RUNTIME_CURVE);
+assert.strictEqual(P.draftOf('gpu', { GPU_WITHDRAW: '580', GPU_CURVE: '200:1200000000' }).wd, 580);
+console.log('PASS effective values for unset fields');
+
+// 芯片温度读不到、CPU 上限没写进去：明确提示，不显示为正常
+const Lf = P.layerInfo({ layer: 'active', layer_set: 'nogpu', tj_state: 'fault', tj_max: '', dyntj: '95000' }, {});
+assert(Lf.own); assert.strictEqual(Lf.tjBadge.cls, 'b-err'); assert(Lf.tjBadge.text.includes('读不到')); assert(Lf.tjLine.includes('95°C'));
+const hf = P.heroState({ mode: 'ARMED', layer: 'active', tj_state: 'fault' }, {}, true);
+assert.strictEqual(hf.lv, 'warn'); assert(hf.title.includes('读不到'));
+const he = P.heroState({ mode: 'ARMED', layer: 'active', tj_state: 'armed', tj_target: '105000', rt_desc: 'error', rt_active: '0' }, {}, true);
+assert.strictEqual(he.lv, 'warn'); assert(he.title.includes('CPU'));
+console.log('PASS sensor fault and cap failure labels');
+
+// 配置层撤不净：明确报错，不显示为「系统默认」
+const Le = P.layerInfo({ layer: 'error:revert', tj_state: 'off', dyntj: '95000' }, {});
+assert.strictEqual(Le.layerBadge.cls, 'b-err'); assert(Le.layerLine.includes('95°C'), Le.layerLine);
+const hr = P.heroState({ mode: 'ARMED', layer: 'error:revert', tj_state: 'off' }, {}, true);
+assert.strictEqual(hr.lv, 'warn'); assert(hr.title.includes('没能撤回'), hr.title);
+console.log('PASS layer revert failure label');
+
+// 保存流程：截取页面里真实的 草稿/保存 函数，桥接用可控 Promise，DOM 用最小替身
+(async () => {
+  const pick = name => {
+    const m = js.match(new RegExp('^(?:async )?function ' + name + '\\(.*?^}\\n', 'ms'));
+    assert(m, 'function not found: ' + name); return m[0];
+  };
+  const line = re => { const m = js.match(re); assert(m, String(re)); return m[0] + '\n'; };
+  const src = js.slice(a, b) + line(/^const D = .*$/m) + line(/^const NAME = .*$/m) + line(/^let SAVING = .*$/m)
+    + pick('baseDraft') + line(/^const cur = .*$/m) + pick('edit') + pick('renderSavebar') + pick('saveAll');
+  const mk = () => {
+    const cls = new Set();
+    return { textContent: '', classList: { toggle: (c, on) => (on ? cls.add(c) : cls.delete(c)), add: c => cls.add(c), remove: c => cls.delete(c), contains: c => cls.has(c) } };
+  };
+  const make = () => {
+    const els = {}, sent = [], toasts = [], pend = [];
+    const c = { CONF: { CHARGE_CURVE: '400:8000 450:5000 480:0', CHARGE_HYST: '10' }, CTLQ: 'sh ctl.sh',
+      $: id => (els[id] = els[id] || mk()), toast: m => toasts.push(m), renderCurve: () => {}, refresh: () => {},
+      setTimeout: () => 0, JSON, Object, Math, String, parseInt, isNaN, Error,
+      run: cmd => new Promise((res, rej) => { sent.push(cmd); pend.push({ res, rej }); }) };
+    vm.createContext(c);
+    vm.runInContext(src + '\nthis.T = { D, edit, saveAll, PRESETS };', c);
+    return { c, T: c.T, sent, toasts, pend, els };
+  };
+  const tick = () => new Promise(r => setImmediate(r));
+  const aggressive = [[430, 9000], [460, 6000], [480, 0]];
+
+  // 1. 等待保存回调期间又改了缓冲：新草稿保留，不显示「全部已保存」
+  let t = make();
+  t.T.edit('ch', d => { d.rows = aggressive.map(r => r.slice()); });
+  const p1 = t.T.saveAll(); await tick();
+  t.T.edit('ch', d => { d.hyst = 20; });
+  t.pend[0].res(''); await p1;
+  assert.strictEqual(t.sent.length, 1); assert(t.sent[0].includes('ch-curve "430:9000 460:6000 480:0"') && t.sent[0].includes('CHARGE_HYST 10'), t.sent[0]);
+  assert(t.T.D.ch && t.T.D.ch.hyst === 20, 'draft edited during save was dropped');
+  assert(t.els.savebar.classList.contains('on'), 'savebar hidden while a draft is unsaved');
+  assert(!t.toasts.includes('已保存，2 秒内生效'), t.toasts.join('|'));
+  // 2. 再次保存把新改动写出去
+  const p2 = t.T.saveAll(); await tick(); t.pend[1].res(''); await p2;
+  assert(t.sent[1].includes('CHARGE_HYST 20')); assert.strictEqual(t.T.D.ch, null);
+  console.log('PASS edit during pending save is kept');
+
+  // 3. 保存进行中重复点击：不发第二条命令
+  t = make();
+  t.T.edit('ch', d => { d.hyst = 30; });
+  const p3 = t.T.saveAll(); await tick();
+  await t.T.saveAll(); await tick();
+  assert.strictEqual(t.sent.length, 1, 'duplicate save sent ' + t.sent.length + ' commands');
+  t.pend[0].res(''); await p3;
+  assert.strictEqual(t.T.D.ch, null); assert(t.toasts.includes('已保存，2 秒内生效'));
+  assert(!t.els.savebar.classList.contains('on'));
+  console.log('PASS duplicate save ignored');
+
+  // 4. 中途失败：成功的清掉，失败的保留，保存栏照实显示
+  t = make();
+  t.c.CONF.RUNTIME_CURVE = '420:3187200'; t.c.CONF.RUNTIME_WITHDRAW = '570';
+  t.T.edit('rt', d => { d.wd = 600; });
+  t.T.edit('ch', d => { d.hyst = 30; });
+  const p4 = t.T.saveAll(); await tick();
+  t.pend[0].res(''); await tick(); await tick();
+  t.pend[1].rej(new Error('退出码 1')); await p4;
+  assert.strictEqual(t.T.D.rt, null); assert(t.T.D.ch && t.T.D.ch.hyst === 30);
+  assert(t.els.savebar.classList.contains('on')); assert(t.els.saveTx.textContent.includes('充电限流'), t.els.saveTx.textContent);
+  console.log('PASS partial save failure keeps the failed draft');
+})().catch(e => { console.error(e); process.exit(1); });

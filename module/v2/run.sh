@@ -166,6 +166,8 @@ load_conf() {
     case "$line" in *=*) ;; *) continue;; esac
     k=${line%%=*}; v=${line#*=}; v=${v%%#*}
     k=$(echo "$k"); v=$(echo "$v")
+    # 空值与缺键同义：保留上面的内置默认（安装默认文件里留空的键也走这里）
+    [ -n "$v" ] || continue
     case "$k" in
       ENABLE) ENABLE=$v ;;
       RUNTIME_ENABLE) RUNTIME_ENABLE=$v ;;
@@ -215,7 +217,6 @@ load_conf() {
   [ "$REARM_TEMP" = 0 ] && REARM_TEMP=430
   [ "$REARM_HOLD" = 0 ] && REARM_HOLD=120
   [ "$RUNTIME_TRIGGER" = 0 ] && RUNTIME_TRIGGER=51000
-  [ -z "$RUNTIME_WITHDRAW" ] && RUNTIME_WITHDRAW=570
   tj_conf_check
 }
 tj_conf_check() { # 非法值回落默认；保险须高于目标、恢复门槛须低于保险
@@ -378,10 +379,17 @@ state_of_freq() { # $1=target $2=降序表
 }
 
 # ============ 动作 ============
-set_cpu_state() { # $1=p0 的 state $2=p6 的 state
-  [ -n "$CD_L0" ] && echo "$1" > "$CD_L0/cur_state" 2>/dev/null
-  [ -n "$CD_L1" ] && echo "$2" > "$CD_L1/cur_state" 2>/dev/null
-  return 0
+set_cpu_state() { # $1=p0 的 state $2=p6 的 state；两簇都写入且读回一致才返回 0
+  _cs_rc=0
+  if [ -n "$CD_L0" ]; then
+    echo "$1" 2>/dev/null > "$CD_L0/cur_state" || _cs_rc=1
+    [ "$(cat "$CD_L0/cur_state" 2>/dev/null)" = "$1" ] || _cs_rc=1
+  else _cs_rc=1; fi
+  if [ -n "$CD_L1" ]; then
+    echo "$2" 2>/dev/null > "$CD_L1/cur_state" || _cs_rc=1
+    [ "$(cat "$CD_L1/cur_state" 2>/dev/null)" = "$2" ] || _cs_rc=1
+  else _cs_rc=1; fi
+  return $_cs_rc
 }
 # boost 开关：独立于温控曲线。关闭它只是削掉 Prime 核最高的两档
 # （4608000/4512000，硬件原生档位，驱动归类在 boost 频率表里），
@@ -435,6 +443,8 @@ adapter_vote() {
 #   thermal-nogpu/  另删专用 GPU monitor 段（device=gpu）；BCL 等混合保护段保留
 # 只在原厂文件逐一匹配、目标目录为空或只含本模块文件时写入；从不覆盖或删除他人文件。
 # 应用时把两套清单合并存到数据目录，模块目录消失或卸载时仍能按哈希撤下自己的文件。
+# 数据目录清单同时保留目标目录中仍存在的旧载荷条目：载荷升级（输出哈希变化）后旧文件仍认作本模块所有，
+# 被新载荷覆盖或撤下后才从清单中去掉。
 LAYER_DST=${XTC_LAYER_DST:-/data/vendor/thermal/config}
 LAYER_ODM=${XTC_LAYER_ODM:-/odm/etc}
 LAYER_PEER=${XTC_LAYER_PEER:-/data/adb/modules/Eclipse}
@@ -453,13 +463,39 @@ thermald_restart() {
   return 1
 }
 layer_set_dir() { if [ "$1" = nogpu ]; then echo "$SELFDIR/thermal-nogpu"; else echo "$SELFDIR/thermal"; fi; }
-layer_manifests() { # 本模块全部载荷清单；模块目录不可用时退回数据目录副本
+layer_mod_manifests() { # 模块目录中现有的载荷清单
   _u=""
   for _m in "$SELFDIR/thermal/manifest.txt" "$SELFDIR/thermal-nogpu/manifest.txt"; do
     [ -f "$_m" ] && _u="$_u $_m"
   done
-  [ -n "$_u" ] || { [ -f "$LAYER_MAN" ] && _u=$LAYER_MAN; }
   echo $_u
+}
+layer_manifests() { # 所有权依据：模块清单 + 数据目录记录（含尚未撤下的旧载荷）
+  _u=$(layer_mod_manifests)
+  [ -f "$LAYER_MAN" ] && _u="$_u $LAYER_MAN"
+  echo $_u
+}
+layer_owned() { # 目标目录中哈希与任一清单的载荷哈希一致的文件名（每个文件只列一次）
+  _ms=$(layer_manifests); [ -n "$_ms" ] || return 0
+  {
+    cat $_ms 2>/dev/null | sed 's/^/M /'
+    for _f in "$LAYER_DST"/*; do
+      [ -f "$_f" ] || continue
+      echo "D ${_f##*/} $(sha_of "$_f")"
+    done
+  } | awk '$1=="M" {own[$2" "$4]=1; next} $1=="D" && (($2" "$3) in own) {print $2}'
+}
+layer_record() { # 写数据目录清单：当前模块清单 + 目标目录中仍存在的旧条目
+  _ms=$(layer_mod_manifests)
+  {
+    [ -n "$_ms" ] && cat $_ms
+    if [ -f "$LAYER_MAN" ]; then
+      while read -r _name _src _out; do
+        [ -n "$_name" ] || continue
+        [ -f "$LAYER_DST/$_name" ] && [ "$(sha_of "$LAYER_DST/$_name")" = "$_out" ] && echo "$_name $_src $_out"
+      done < "$LAYER_MAN"
+    fi
+  } | sort -u > "$LAYER_MAN.tmp" 2>/dev/null && mv "$LAYER_MAN.tmp" "$LAYER_MAN" 2>/dev/null
 }
 layer_match() { # $1=清单：目标目录中哈希与该清单一致的文件数
   _n=0
@@ -470,43 +506,50 @@ layer_match() { # $1=清单：目标目录中哈希与该清单一致的文件�
   done < "$1"
   echo $_n
 }
-layer_owned_count() { _t=0; for _m in $(layer_manifests); do _t=$((_t + $(layer_match "$_m"))); done; echo $_t; }
+layer_owned_count() { layer_owned | wc -l | tr -d ' '; }
 layer_is_ours() { # $1=文件名 $2=哈希
   for _m in $(layer_manifests); do
     awk -v n="$1" -v h="$2" '$1==n && $3==h {f=1} END{exit !f}' "$_m" && return 0
   done
   return 1
 }
-layer_revert() { # 只删哈希与任一载荷一致的文件；有删除才复位阈值并重启 mi_thermald
-  _rm=0
-  for _m in $(layer_manifests); do
-    while read -r _name _src _out; do
-      [ -n "$_name" ] || continue
-      if [ -f "$LAYER_DST/$_name" ] && [ "$(sha_of "$LAYER_DST/$_name")" = "$_out" ]; then
-        chattr -i "$LAYER_DST/$_name" 2>/dev/null
-        rm -f "$LAYER_DST/$_name" 2>/dev/null && _rm=$((_rm+1))
-      fi
-    done < "$_m"
+layer_revert() { # 只删本模块的文件；阈值先回出厂（即使删除失败，放宽不能残留）；全部删净才返回 0
+  _rm=0; _own=$(layer_owned)
+  [ -n "$_own" ] && echo "$TJ_FACTORY" > "$TM/dynamic_tj" 2>/dev/null
+  for _name in $_own; do
+    chattr -i "$LAYER_DST/$_name" 2>/dev/null
+    rm -f "$LAYER_DST/$_name" 2>/dev/null && [ ! -e "$LAYER_DST/$_name" ] && _rm=$((_rm+1))
   done
-  [ "$(layer_owned_count)" = 0 ] && rm -f "$LAYER_MAN" 2>/dev/null
+  _left=$(layer_owned_count)
+  [ "$_left" = 0 ] && rm -f "$LAYER_MAN" 2>/dev/null
   LAYER_SET=""
   if [ "$_rm" -gt 0 ]; then
-    echo "$TJ_FACTORY" > "$TM/dynamic_tj" 2>/dev/null
     thermald_restart || log "layer: mi_thermald restart not confirmed after revert"
     log "layer: reverted $_rm files"
   fi
+  if [ "$_left" != 0 ]; then
+    log "layer: revert incomplete, $_left files left; threshold set to $TJ_FACTORY, will retry"
+    return 1
+  fi
   return 0
+}
+layer_drop() { # 有本模块文件就撤下；撤不净返回 1（调用方报 error:revert，不能报 off/skip）
+  [ "$(layer_owned_count)" -gt 0 ] || return 0
+  layer_revert
 }
 # $1=是否要求启用(0/1) $2=载荷 base|nogpu；结果写入 LAYER：active | off | skip:<原因>
 layer_sync() {
   if [ "$1" != 1 ]; then
-    [ "$(layer_owned_count)" -gt 0 ] && layer_revert
+    layer_drop || { LAYER="error:revert"; return 0; }
     LAYER=off; return 0
   fi
   _set=${2:-base}; LAYER_SRC=$(layer_set_dir "$_set")
-  if [ ! -f "$LAYER_SRC/manifest.txt" ]; then LAYER="skip:no_payload"; return 0; fi
+  if [ ! -f "$LAYER_SRC/manifest.txt" ]; then
+    layer_drop || { LAYER="error:revert"; return 0; }
+    LAYER="skip:no_payload"; return 0
+  fi
   if [ -d "$LAYER_PEER" ] && [ ! -e "$LAYER_PEER/disable" ] && [ ! -e "$LAYER_PEER/remove" ]; then
-    [ "$(layer_owned_count)" -gt 0 ] && layer_revert
+    layer_drop || { LAYER="error:revert"; return 0; }
     LAYER="skip:conflict_eclipse"; return 0
   fi
   _total=0; _bad=""; _pbad=""; _foreign=""
@@ -517,7 +560,7 @@ layer_sync() {
     [ "$(sha_of "$LAYER_SRC/$_name")" = "$_out" ] || _pbad="$_pbad $_name"
   done < "$LAYER_SRC/manifest.txt"
   if [ -n "$_bad" ] || [ -n "$_pbad" ]; then
-    [ "$(layer_owned_count)" -gt 0 ] && layer_revert
+    layer_drop || { LAYER="error:revert"; return 0; }
     if [ -n "$_bad" ]; then LAYER="skip:odm_mismatch"; else LAYER="skip:payload_corrupt"; fi
     log "layer: $LAYER${_bad:+ odm:$_bad}${_pbad:+ payload:$_pbad}"
     return 0
@@ -528,10 +571,11 @@ layer_sync() {
     layer_is_ours "$_b" "$(sha_of "$_f")" || _foreign="$_foreign $_b"
   done
   if [ -n "$_foreign" ]; then
-    [ "$(layer_owned_count)" -gt 0 ] && layer_revert
+    layer_drop || { LAYER="error:revert"; return 0; }
     LAYER="skip:foreign_config"; log "layer: $LAYER$_foreign"; return 0
   fi
-  cat $(layer_manifests) > "$LAYER_MAN" 2>/dev/null
+  # 先记录所有权（含仍在目录中的旧载荷），再写文件：中途退出也能按清单撤下
+  layer_record
   if [ "$(layer_match "$LAYER_SRC/manifest.txt")" = "$_total" ]; then LAYER=active; LAYER_SET=$_set; return 0; fi
   mkdir -p "$LAYER_DST" 2>/dev/null
   while read -r _name _src _out; do
@@ -543,8 +587,10 @@ layer_sync() {
   done < "$LAYER_SRC/manifest.txt"
   restorecon -RF "$LAYER_DST" >/dev/null 2>&1
   if [ "$(layer_match "$LAYER_SRC/manifest.txt")" != "$_total" ]; then
-    layer_revert; LAYER="skip:copy_failed"; log "layer: copy failed, reverted"; return 0
+    layer_revert || { LAYER="error:revert"; return 0; }
+    LAYER="skip:copy_failed"; log "layer: copy failed, reverted"; return 0
   fi
+  layer_record   # 旧载荷已被覆盖：去掉不再存在的旧条目
   thermald_restart || log "layer: mi_thermald restart not confirmed after apply"
   LAYER=active; LAYER_SET=$_set; log "layer: applied $_total files ($_set)"
   return 0
@@ -582,14 +628,14 @@ discover_tj() {
     esac
   done
 }
-tj_max() { # m°C；读不到时 0
-  _m=0
+tj_max() { # m°C；没有任何有效读数时输出空串（故障），不能当作 0°C
+  _m=""
   for _p in $TJ_ZONES; do
-    read -r _v < "$_p" 2>/dev/null || continue
+    read -r _v 2>/dev/null < "$_p" || continue
     case "$_v" in ''|*[!0-9]*) continue ;; esac
-    [ "$_v" -gt "$_m" ] && _m=$_v
+    if [ -z "$_m" ] || [ "$_v" -gt "$_m" ]; then _m=$_v; fi
   done
-  echo $_m
+  echo "$_m"
 }
 dyntj_write() { echo "$1" > "$DTJF" 2>/dev/null; [ "$(cat "$DTJF" 2>/dev/null)" = "$1" ]; }
 trip_check() { # $1 = 期望值；仅在 dynamic_tj 已等于期望值时调用
@@ -625,7 +671,15 @@ tj_step() {
   fi
   if [ "$state" = TRIPPED ] && [ "$TRIP_SRC" = batt ]; then
     TJ_STATE=fuse; TJ_HOT=0; TJ_COOL=0; TJ_HOT_T0=""; TJ_COOL_T0=""; TJ_WANT=$TJ_FACTORY
+  elif [ -z "$TJ_NOW" ]; then
+    # 芯片温度全部读不到：不计冷却也不计过热；保护中保持保护，否则标记故障。两者都回出厂阈值
+    TJ_HOT=0; TJ_COOL=0; TJ_HOT_T0=""; TJ_COOL_T0=""
+    if [ "$TJ_STATE" != guard ] && [ "$TJ_STATE" != fault ]; then
+      TJ_STATE=fault; log "tj: no valid chip temperature; factory threshold until readings return"
+    fi
+    TJ_WANT=$TJ_FACTORY
   else
+    [ "$TJ_STATE" = fault ] && { TJ_STATE=armed; log "tj: chip temperature readings back (tj=$TJ_NOW)"; }
     if [ "$TJ_STATE" = guard ]; then
       _now=$(uptime_s)
       if [ "$TJ_NOW" -le "$TJ_GUARD_REARM" ]; then
@@ -698,7 +752,7 @@ cleanup() {
   # 退出时还原 boost，不留残留
   [ -e "$BOOSTF" ] && echo 1 > "$BOOSTF" 2>/dev/null
   # 配置层文件保留（原厂其余规则都在），但芯片阈值回到出厂值：守护不在就没有 Tj 保险
-  [ "$LAYER" = active ] && dyntj_write "$TJ_FACTORY"
+  case "$LAYER" in active|error:*) dyntj_write "$TJ_FACTORY" ;; esac
   return 0
 }
 trap 'cleanup; rm -rf "$LOCK" 2>/dev/null; echo "[run] exit: restore attempted" >> "$LOG" 2>/dev/null; exit 0' EXIT TERM INT HUP
@@ -800,7 +854,8 @@ while :; do
   _ls=base
   if [ "$GPU_STOCK_OFF" = 1 ] && ! { [ "$state" = TRIPPED ] && [ "$TRIP_SRC" = batt ]; }; then _ls=nogpu; fi
   LAYER_AGE=$((LAYER_AGE+2))
-  if [ "$_lw:$_ls" != "$LAYER_WANT" ] || [ "$LAYER_AGE" -ge 300 ]; then
+  _lretry=300; case "$LAYER" in error:*) _lretry=30 ;; esac   # 撤不净时 30 秒重试一次
+  if [ "$_lw:$_ls" != "$LAYER_WANT" ] || [ "$LAYER_AGE" -ge "$_lretry" ]; then
     _prev="$LAYER/$LAYER_SET"
     layer_sync "$_lw" "$_ls"; LAYER_WANT="$_lw:$_ls"; LAYER_AGE=0
     [ "$LAYER/$LAYER_SET" != "$_prev" ] && log "layer: $_prev -> $LAYER/$LAYER_SET"
@@ -828,16 +883,27 @@ while :; do
       if [ -z "$CURVE_V6" ]; then st6=$st
       elif [ "$CURVE_V6" = 0 ]; then st6=0
       else st6=$(state_of_freq "$CURVE_V6" "$CDEV_F6"); fi
-      nolimit_on; set_cpu_state "$st" "$st6"
-      RT_ACTIVE=1; RT_DESC="p0:${CURVE_V0} p6:${CURVE_V6:-follow}"
-      if [ "$RT_DESC" != "$RT_LAST" ]; then
-        log "runtime: cap p0=${CURVE_V0}(s$st) p6=${CURVE_V6:-follow}(s$st6) body=$BODY"
+      # 先写上限并读回确认，再放宽原厂表；任一簇失败则撤豁免，下一轮重试
+      if set_cpu_state "$st" "$st6"; then
+        nolimit_on
+        RT_ACTIVE=1; RT_DESC="p0:${CURVE_V0} p6:${CURVE_V6:-follow}"
+        if [ "$RT_DESC" != "$RT_LAST" ]; then
+          log "runtime: cap p0=${CURVE_V0}(s$st) p6=${CURVE_V6:-follow}(s$st6) body=$BODY"
+        fi
+      else
+        runtime_release; RT_ACTIVE=0; RT_DESC="error"
+        [ "$RT_DESC" != "$RT_LAST" ] && log "runtime: cap write s$st/s$st6 not confirmed (l0=${CD_L0:-MISSING} l1=${CD_L1:-MISSING}); stock limits kept"
       fi
     else
-      # 未过热：放宽且不设 cap
-      nolimit_on; set_cpu_state 0 0
-      RT_ACTIVE=1; RT_DESC="nolimit"
-      if [ "$RT_DESC" != "$RT_LAST" ]; then log "runtime: nolimit no-cap (body=$BODY)"; fi
+      # 未过热：放宽且不设 cap（同样要求两簇确认归零）
+      if set_cpu_state 0 0; then
+        nolimit_on
+        RT_ACTIVE=1; RT_DESC="nolimit"
+        if [ "$RT_DESC" != "$RT_LAST" ]; then log "runtime: nolimit no-cap (body=$BODY)"; fi
+      else
+        runtime_release; RT_ACTIVE=0; RT_DESC="error"
+        [ "$RT_DESC" != "$RT_LAST" ] && log "runtime: cap reset not confirmed (l0=${CD_L0:-MISSING} l1=${CD_L1:-MISSING}); stock limits kept"
+      fi
     fi
     RT_LAST=$RT_DESC
   elif [ "$RT_ACTIVE" = 1 ]; then
@@ -954,6 +1020,7 @@ while :; do
     echo "tj_layer=$TJ_LAYER"
     echo "tj_target=$TJ_TARGET"
     echo "tj_state=$TJ_STATE"
+    echo "tj_sensor=$([ -n "$TJ_NOW" ] && echo ok || echo fault)"
     echo "tj_max=$TJ_NOW"
     echo "tj_guard=$TJ_GUARD"
     echo "dyntj=$(cat "$DTJF" 2>/dev/null)"

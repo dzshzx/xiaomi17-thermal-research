@@ -46,7 +46,7 @@ python3 scripts/build_module_zip.py
 ## 安装与回退
 
 - 安装：KernelSU管理器选择用户确认的ZIP，按管理器提示重启。
-- 原地部署（用户要求时由助手执行，不重启手机）：校验ZIP的SHA-256，解包到临时目录，`cp -a`备份模块目录到`/data/local/tmp/eta/module-backup-<时间>`，逐文件覆盖（.sh为755、其余644）并`cmp`，删除载荷目录中ZIP未含的旧文件和customize.sh，`sh ctl.sh restart`后读回state.txt与engine.log。脚本为`scripts/deploy_inplace.sh`（设备端运行）。
+- 原地部署（用户要求时由助手执行，不重启手机）：校验ZIP的SHA-256，解包到临时目录，`cp -a`备份模块目录到`/data/local/tmp/eta/module-backup-<时间>`，逐文件覆盖（.sh为755、其余644）并`cmp`，删除载荷目录中ZIP未含的旧文件和customize.sh，`sh ctl.sh restart`后读回state.txt与engine.log。任一复制或cmp失败不重启，按备份回滚并核对（退出码1；回滚未确认为2）。脚本为`scripts/deploy_inplace.sh`（设备端运行），改动后跑`scripts/test_deploy_inplace.py`。
 - 候选的临时停用：`sh /data/adb/modules/xiaomi17_charge_thermal/ctl.sh enable 0`，之后读取状态及WTR/force/nolimit验证。
 - 回滚：管理器刷入事先验证的包并重启；恢复前核对配置格式兼容性。v1.0源码仅用于历史追溯。
 - 禁用模块或卸载后重启，撤销守护持有并回到内核默认；启用状态下重启会再次应用保留配置。

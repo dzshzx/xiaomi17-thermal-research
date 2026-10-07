@@ -1,0 +1,17 @@
+2026-10-07 22:12:20 [run] start v2.0.10: ENABLE=1 RT=1/51000 CH=1/1
+2026-10-07 22:12:20 [run]   RT_CURVE=200:3628800/4608000 480:3628800/4608000 500:3628800/4396800 (withdraw>=600)
+2026-10-07 22:12:20 [run]   CH_CURVE=400:18400 430:15000 450:12000 460:8000 470:3000
+2026-10-07 22:12:20 [run]   FUSE=485/1250 rearm=1/430/120s
+2026-10-07 22:12:20 [run]   BOOST_ENABLE=1
+2026-10-07 22:12:20 [run]   GPU_ENABLE=1 curve='200:1200000000 480:1100000000' withdraw>=580
+2026-10-07 22:12:26 [run] discover: pa1=/sys/class/thermal/thermal_zone80/temp ct=/sys/class/thermal/thermal_zone73/temp pa2=/sys/class/thermal/thermal_zone70/temp qt=/sys/class/thermal/thermal_zone81/temp wt=/sys/class/thermal/thermal_zone79/temp bt=/sys/class/thermal/thermal_zone75/temp cu=/sys/class/thermal/thermal_zone77/temp l0=/sys/class/thermal/cooling_device31 l1=/sys/class/thermal/cooling_device32 gpu=/sys/class/thermal/cooling_device37 vote=/dev/mq_vhnzm/pmeijpxe/business-votable/curr_max missing=0
+2026-10-07 22:12:27 [run]   TJ_LAYER=1 GPU_STOCK_OFF=1 target=105000 guard=110000/4s rearm=95000/60s
+2026-10-07 22:12:40 [run] layer: off/ -> active/nogpu
+2026-10-07 22:12:40 [run] tj: dynamic_tj 95000 -> 105000 (armed)
+2026-10-07 22:12:40 [run] runtime: cap p0=3628800(s0) p6=4608000(s0) body=360
+2026-10-07 22:12:40 [run] gpu: cap 1200000000(s0) body=360
+2026-10-07 22:12:40 [run] armed
+2026-10-07 22:12:42 [run] charge: bypass (batt=355)
+2026-10-07 22:15:25 [run] config reloaded: RT=1 CH=1 TJ=1/105000
+2026-10-07 22:16:46 [run] config reloaded: RT=1 CH=1 TJ=1/105000
+2026-10-07 22:20:11 [run] config reloaded: RT=1 CH=1 TJ=1/105000

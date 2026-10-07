@@ -401,11 +401,30 @@ const PRESETS = {
     { name: '保守充电', desc: '38°C 限 6A 起逐级降，47°C 起交给系统', rows: [[380,6000],[420,4000],[450,2000],[470,0]] }
   ]
 };
-// 未写入配置时 run.sh 使用的默认值（与 config.default.conf 一致）
-const CONF_DEFAULT = { ENABLE: '1', TJ_LAYER: '1', GPU_STOCK_OFF: '1', RUNTIME_ENABLE: '1', GPU_ENABLE: '0', CHARGE_ENABLE: '1', BOOST_ENABLE: '1',
-  TJ_TARGET: '105000', TJ_GUARD: '107000', TJ_GUARD_HOLD: '4', TJ_GUARD_REARM: '95000', TJ_GUARD_COOL: '60', CHARGE_HYST: '10',
-  REARM_TEMP: '430', REARM_HOLD: '120', RUNTIME_WITHDRAW: '0', GPU_WITHDRAW: '0' };
-function cv(conf, k){ const v = String(conf[k] == null ? '' : conf[k]).trim(); return v === '' ? (CONF_DEFAULT[k] || '') : v; }
+// 有效配置合同：值为空或缺键时 run.sh load_conf 使用的内置默认（逐键一致，scripts/test_webui_units.js 核对）
+const CONF_DEFAULT = { ENABLE: '1', RUNTIME_ENABLE: '1', RUNTIME_TRIGGER: '51000',
+  RUNTIME_CURVE: '420:3187200/4262400 460:2745600/3859200 500:2227200/3129600 540:1900800/2880000', RUNTIME_WITHDRAW: '570',
+  BOOST_ENABLE: '1', GPU_ENABLE: '0', GPU_CURVE: '', GPU_WITHDRAW: '0',
+  CHARGE_ENABLE: '1', CHARGE_CLAMP: '1', CHARGE_CURVE: '400:8000 450:5000 480:0',
+  FUSE_TEMP: '480', TDIE_FUSE: '850', TDIE_REARM: '750',
+  REARM_ENABLE: '1', REARM_TEMP: '430', REARM_HOLD: '120', REASSERT: '1', CHARGE_HYST: '10',
+  GPU_STOCK_OFF: '1', TJ_LAYER: '1', TJ_TARGET: '105000', TJ_GUARD: '107000', TJ_GUARD_HOLD: '4', TJ_GUARD_REARM: '95000', TJ_GUARD_COOL: '60' };
+// 这些键在 run.sh 里为 0 或非数字时也回落默认
+const CONF_ZERO_DEFAULT = ['FUSE_TEMP', 'TDIE_FUSE', 'TDIE_REARM', 'REARM_TEMP', 'REARM_HOLD', 'RUNTIME_TRIGGER'];
+function cv(conf, k){
+  const v = String(conf[k] == null ? '' : conf[k]).trim();
+  if (v === '') return CONF_DEFAULT[k] || '';
+  if (CONF_ZERO_DEFAULT.indexOf(k) >= 0 && !(/^[0-9]+$/.test(v) && +v > 0)) return CONF_DEFAULT[k];
+  return v;
+}
+// 过热保护面板的初始值（°C）：按守护实际生效值，原样保存不改变保护
+function fuseVals(conf){ return { b: int(cv(conf, 'FUSE_TEMP')) / 10, d: int(cv(conf, 'TDIE_FUSE')) / 10 }; }
+// 曲线草稿的基准：配置未写的曲线与交还温度同样按生效值
+function draftOf(w, conf){
+  if (w === 'rt') return { rows: parseCurveRt(cv(conf, 'RUNTIME_CURVE')), wd: int(cv(conf, 'RUNTIME_WITHDRAW')) || 0 };
+  if (w === 'gpu') return { rows: parseCurve2(cv(conf, 'GPU_CURVE')), wd: int(cv(conf, 'GPU_WITHDRAW')) || 0 };
+  return { rows: parseCurve2(cv(conf, 'CHARGE_CURVE')), hyst: int(cv(conf, 'CHARGE_HYST')) };
+}
 
 // 剥掉行尾 # 注释再解析：配置允许行尾注释，不剥会污染数值
 function parseKv(txt){
@@ -471,19 +490,24 @@ function layerInfo(kv, conf){
   const layer = (kv.layer || '').trim(), lset = (kv.layer_set || '').trim(), tjs = (kv.tj_state || '').trim();
   const tgt = int(kv.tj_target), grd = int(kv.tj_guard), now = int(kv.tj_max), dtj = int(kv.dyntj);
   const skip = layer.indexOf('skip:') === 0 ? (SKIP_WHY[layer.slice(5)] || layer.slice(5)) : '';
-  const own = tjs === 'armed' || tjs === 'guard' || tjs === 'fuse';
+  const own = tjs === 'armed' || tjs === 'guard' || tjs === 'fuse' || tjs === 'fault';
   const enabled = cv(conf, 'ENABLE') === '1' && cv(conf, 'TJ_LAYER') === '1';
   const gOff = cv(conf, 'GPU_STOCK_OFF') === '1';
   const gRemoved = layer === 'active' && lset === 'nogpu';
   const o = { layer, lset, tjs, tgt, grd, now, dtj, own, enabled, gOff, gRemoved };
-  o.layerBadge = layer === 'active' ? { cls: 'b-on', text: '已接管' } : (skip ? { cls: 'b-warn', text: '未接管' } : { cls: 'b-off', text: '系统默认' });
+  const rvErr = layer.indexOf('error:') === 0;
+  o.rvErr = rvErr;
+  o.layerBadge = layer === 'active' ? { cls: 'b-on', text: '已接管' } : rvErr ? { cls: 'b-err', text: '撤回失败' }
+    : (skip ? { cls: 'b-warn', text: '未接管' } : { cls: 'b-off', text: '系统默认' });
   o.layerLine = layer === 'active' ? '芯片降频温度由本模块设定'
+    : rvErr ? '没能撤回本模块放进系统的温控文件，芯片暂按 95°C 降频，30 秒后自动重试'
     : (skip || (enabled ? '正在接管，稍等几秒' : '芯片降频温度由系统决定（95°C）'));
   o.tjBadge = tjs === 'armed' ? { cls: 'b-on', text: '生效' } : tjs === 'guard' ? { cls: 'b-err', text: '过热保护中' }
-    : tjs === 'fuse' ? { cls: 'b-err', text: '电池过热' } : { cls: 'b-off', text: '系统默认' };
+    : tjs === 'fuse' ? { cls: 'b-err', text: '电池过热' } : tjs === 'fault' ? { cls: 'b-err', text: '温度读不到' } : { cls: 'b-off', text: '系统默认' };
   o.tjLine = tjs === 'armed' ? (fmtMC(tgt) + ' 开始降频，' + fmtMC(grd) + ' 触发保护')
     : tjs === 'guard' ? '芯片过热，暂时按 95°C 降频，降温后自动恢复'
     : tjs === 'fuse' ? '电池过热期间按 95°C 降频'
+    : tjs === 'fault' ? '芯片温度读不到，暂时按 95°C 降频，读数恢复后自动恢复'
     : (skip || '由系统决定（95°C）');
   o.gBadge = gRemoved ? { cls: 'b-on', text: '已取消' } : { cls: 'b-off', text: '系统默认' };
   o.gLine = gRemoved ? '系统不再按场景压低 GPU 频率（硬件自保护仍在）'
@@ -505,6 +529,9 @@ function heroState(kv, conf, alive){
       : { lv: 'err', title: '电池过热，已全部交给系统', sub: 'CPU/GPU 限频和充电都由系统接管，芯片按 95°C 降频；电池降到 ' + re + ' 并保持 ' + cv(conf, 'REARM_HOLD') + ' 秒后自动恢复。' };
   }
   const L = layerInfo(kv, conf);
+  if (L.rvErr) return { lv: 'warn', title: '没能撤回系统温控文件', sub: '芯片暂按 95°C 降频，30 秒后自动重试，可在「完整日志」里查原因。' };
+  if (L.tjs === 'fault') return { lv: 'warn', title: '芯片温度读不到', sub: '暂时按 95°C 降频；读数恢复后自动恢复。' };
+  if ((kv.rt_desc || '').trim() === 'error') return { lv: 'warn', title: 'CPU 限频没能写入', sub: 'CPU 已交给系统限频，每 2 秒自动重试，可在「完整日志」里查原因。' };
   if (L.tjs === 'guard') return { lv: 'warn', title: '芯片过热保护中', sub: '暂时按 95°C 降频；芯片降到 ' + fmtMC(cv(conf, 'TJ_GUARD_REARM')) + ' 以下并保持 ' + cv(conf, 'TJ_GUARD_COOL') + ' 秒后恢复。' };
   const parts = [];
   if (L.tjs === 'armed') parts.push('芯片 ' + (L.tgt / 1000).toFixed(0) + '°C 才降频');
@@ -633,6 +660,7 @@ let RT_F0 = [], RT_F6 = [], BOOST = [], GPU_F = [];
 let KV = {}, CONF = {}, ALIVE = false, LOGTXT = '';
 const D = { rt: null, gpu: null, ch: null };   // 曲线草稿；null = 与配置一致
 const NAME = { rt: 'CPU 限频', gpu: 'GPU 限频', ch: '充电限流' };
+let SAVING = false;   // 保存命令进行中
 
 // ==================== 页面切换 ====================
 function showTab(name){
@@ -716,7 +744,7 @@ function chartSvg(w, d){
   const W = 340, X0 = 4, X1 = 336, Y0 = 18, Y1 = 118, H = 140;
   const rows = d.rows, now = nowOf(w);
   const wd = w !== 'ch' && d.wd > 0 ? d.wd : null;
-  const fuse = w === 'ch' ? int(CONF.FUSE_TEMP) : null;
+  const fuse = w === 'ch' ? int(cv(CONF, 'FUSE_TEMP')) : null;
   const pts = rows.map(r => r[0]).concat([wd, fuse, now].filter(v => v != null && v > 0));
   let lo = w === 'ch' ? 350 : 300, hi = w === 'ch' ? 500 : 600;
   if (pts.length) { lo = Math.min(lo, Math.floor((Math.min.apply(null, pts) - 20) / 50) * 50); hi = Math.max(hi, Math.ceil((Math.max.apply(null, pts) + 20) / 50) * 50); }
@@ -773,9 +801,7 @@ function stepText(w, r){
 
 // ==================== 草稿 ====================
 function baseDraft(w){
-  if (w === 'rt') return { rows: parseCurveRt(CONF.RUNTIME_CURVE), wd: int(CONF.RUNTIME_WITHDRAW) || 0 };
-  if (w === 'gpu') return { rows: parseCurve2(CONF.GPU_CURVE), wd: int(CONF.GPU_WITHDRAW) || 0 };
-  return { rows: parseCurve2(CONF.CHARGE_CURVE), hyst: int(cv(CONF, 'CHARGE_HYST')) };
+  return draftOf(w, CONF);
 }
 const cur = w => D[w] || baseDraft(w);
 function edit(w, fn){
@@ -792,20 +818,29 @@ function renderSavebar(){
   $('nb-perf').classList.toggle('dirty', !!(D.rt || D.gpu));
   $('nb-chg').classList.toggle('dirty', !!D.ch);
 }
+// 保存期间允许继续编辑：只清掉确实写进去的那一版草稿，等待期间的新改动保留；保存中重复点击忽略
 async function saveAll(){
-  for (const w of ['rt', 'gpu', 'ch']) {
-    const d = D[w]; if (!d) continue;
-    if (!d.rows.length) { toast(NAME[w] + '至少需要一档'); return; }
-    let cmd;
-    if (w === 'rt') cmd = CTLQ + ' rt-curve "' + serRt(d.rows) + '" && ' + CTLQ + ' set RUNTIME_WITHDRAW ' + (d.wd || 0);
-    else if (w === 'gpu') cmd = CTLQ + ' gpu-curve "' + ser2(d.rows) + '" && ' + CTLQ + ' set GPU_WITHDRAW ' + (d.wd || 0);
-    else cmd = CTLQ + ' ch-curve "' + ser2(d.rows) + '" && ' + CTLQ + ' set CHARGE_HYST ' + d.hyst;
-    try { await run(cmd); } catch (e) { toast(NAME[w] + '保存失败：' + e.message); return; }
-    D[w] = null;
+  if (SAVING) { toast('正在保存，请稍候'); return; }
+  SAVING = true;
+  let kept = 0;
+  try {
+    for (const w of ['rt', 'gpu', 'ch']) {
+      const d = D[w]; if (!d) continue;
+      if (!d.rows.length) { toast(NAME[w] + '至少需要一档'); return; }
+      const sent = JSON.stringify(d);
+      let cmd;
+      if (w === 'rt') cmd = CTLQ + ' rt-curve "' + serRt(d.rows) + '" && ' + CTLQ + ' set RUNTIME_WITHDRAW ' + (d.wd || 0);
+      else if (w === 'gpu') cmd = CTLQ + ' gpu-curve "' + ser2(d.rows) + '" && ' + CTLQ + ' set GPU_WITHDRAW ' + (d.wd || 0);
+      else cmd = CTLQ + ' ch-curve "' + ser2(d.rows) + '" && ' + CTLQ + ' set CHARGE_HYST ' + d.hyst;
+      try { await run(cmd); } catch (e) { toast(NAME[w] + '保存失败：' + e.message); return; }
+      if (D[w] && JSON.stringify(D[w]) === sent) D[w] = null; else if (D[w]) kept++;
+    }
+    toast(kept ? '已保存；保存期间的新改动还没保存' : '已保存，2 秒内生效');
+    setTimeout(refresh, 1500);
+  } finally {
+    SAVING = false;
+    renderSavebar();
   }
-  renderSavebar();
-  toast('已保存，2 秒内生效');
-  setTimeout(refresh, 1500);
 }
 function discard(){ D.rt = D.gpu = D.ch = null; ['rt', 'gpu', 'ch'].forEach(renderCurve); renderSavebar(); toast('已放弃未保存的更改'); }
 
@@ -917,9 +952,10 @@ function presetSheet(w){
   SHEET.pick = i => { const p = PRESETS[w][i]; edit(w, d => { d.rows = p.rows.map(r => r.slice()); if (w !== 'ch') d.wd = p.wd; }); closeSheet(); toast('已填入「' + p.name + '」，记得保存'); };
 }
 function fuseSheet(){
+  const fv = fuseVals(CONF);
   openSheet('<h3>过热保护</h3><div class="sub">优先级最高。电池过热：CPU/GPU 限频和充电全部交给系统；充电芯片过热：只把充电交给系统。降温后自动恢复。</div>' +
-    '<div class="fld"><div class="fl">电池温度上限 (°C)，30–60</div>' + stepper('sh-b', ((int(CONF.FUSE_TEMP) || 480) / 10).toFixed(1)) + '</div>' +
-    '<div class="fld"><div class="fl">充电芯片温度上限 (°C)，60–125</div>' + stepper('sh-d', ((int(CONF.TDIE_FUSE) || 1100) / 10).toFixed(1)) + '</div>' +
+    '<div class="fld"><div class="fl">电池温度上限 (°C)，30–60</div>' + stepper('sh-b', fv.b.toFixed(1)) + '</div>' +
+    '<div class="fld"><div class="fl">充电芯片温度上限 (°C)，60–125</div>' + stepper('sh-d', fv.d.toFixed(1)) + '</div>' +
     '<div class="hint">充电芯片（电荷泵）会被充电本身加热，它不是电池，也不是 CPU。厂商给它的上限是 125°C。</div>' +
     '<div class="sbtns"><button class="s" data-act="close">取消</button><button class="p" data-act="done">保存</button></div>', async () => {
     const b = parseFloat($('sh-b').value), d = parseFloat($('sh-d').value);
@@ -1002,7 +1038,7 @@ function renderOverview(L){
   $('heroT').textContent = h.title; $('heroS').textContent = h.sub;
   setSw('all', cv(conf, 'ENABLE') === '1');
 
-  const body = int(kv.body), rtWd = int(conf.RUNTIME_WITHDRAW) || 0;
+  const body = int(kv.body), rtWd = int(cv(conf, 'RUNTIME_WITHDRAW')) || 0;
   gauge('g-body', { v: body, lo: 250, hi: Math.max(650, rtWd + 30), txt: body == null ? '—' : (body / 10).toFixed(1),
     ticks: [{ v: rtWd > 0 ? rtWd : null, g: true }], lv: margin(body, rtWd > 0 ? rtWd : 550),
     label: '机身', foot: rtWd > 0 ? (rtWd / 10).toFixed(0) + '°C 交给系统' : '表面估算' });
@@ -1010,7 +1046,7 @@ function renderOverview(L){
   gauge('g-tj', { v: tn, lo: 300, hi: 1150, txt: tn == null ? '—' : (tn / 10).toFixed(1),
     ticks: [{ v: tg }, { v: gg, g: true }], lv: L.tjs === 'guard' ? 'err' : (tn != null && tn >= tg - 30 ? 'warn' : ''),
     label: '芯片', foot: L.tjs === 'guard' ? '过热保护中' : (L.own ? (L.tgt / 1000).toFixed(0) + '°C 降频' : '95°C 降频') });
-  const bat = int(kv.batt), fz = int(conf.FUSE_TEMP);
+  const bat = int(kv.batt), fz = int(cv(conf, 'FUSE_TEMP'));
   gauge('g-bat', { v: bat, lo: 200, hi: Math.max(550, (fz || 0) + 20), txt: bat == null ? '—' : (bat / 10).toFixed(1),
     ticks: [{ v: fz, g: true }], lv: margin(bat, fz), label: '电池', foot: (kv.usb === '1' ? '充电中' : '未接电') });
 
@@ -1019,7 +1055,7 @@ function renderOverview(L){
   const meter = (v, lo, lim, lv) => '<div class="meter' + (lv ? ' lv-' + lv : '') + '"><i style="width:' + (v == null || !lim ? 0 : clamp01((v - lo) / (lim - lo)) * 100).toFixed(1) + '%"></i></div>';
   const row = (act, name, b, right, m) => '<div class="guard" data-act="' + act.split(':')[0] + '"' + (act.indexOf(':') > 0 ? ' data-w="' + act.split(':')[1] + '"' : '') + '><div class="gn">' + name + ' ' + badge(b) + '</div><div class="gr num">' + right + '</div>' + m + '</div>';
   const armed = { cls: 'b-on', text: '监视中' }, off = { cls: 'b-off', text: '未开启' };
-  const die = int(kv.tdie), dz = int(conf.TDIE_FUSE);
+  const die = int(kv.tdie), dz = int(cv(conf, 'TDIE_FUSE'));
   let g = '';
   g += row('fuse', '电池过热', tripped && src !== 'tdie' ? { cls: 'b-err', text: '已触发' } : armed,
     '<b>' + fmtTemp(bat) + '</b> / ' + fmtTemp(fz), meter(bat, 200, fz, tripped && src !== 'tdie' ? 'err' : margin(bat, fz)));
@@ -1028,7 +1064,7 @@ function renderOverview(L){
   const tjOn = L.own;
   g += row('tj', '芯片过热', L.tjs === 'guard' ? { cls: 'b-err', text: '已触发' } : (tjOn ? armed : off),
     '<b>' + fmtMC(L.now) + '</b> / ' + (tjOn ? fmtMC(L.grd) : '—'), meter(tjOn ? L.now : null, 30000, L.grd, L.tjs === 'guard' ? 'err' : (L.now >= L.grd - 2000 ? 'err' : (L.now >= L.grd - 6000 ? 'warn' : ''))));
-  const gWd = int(conf.GPU_WITHDRAW) || 0, rtOn = cv(conf, 'RUNTIME_ENABLE') === '1', gOn = cv(conf, 'GPU_ENABLE') === '1';
+  const gWd = int(cv(conf, 'GPU_WITHDRAW')) || 0, rtOn = cv(conf, 'RUNTIME_ENABLE') === '1', gOn = cv(conf, 'GPU_ENABLE') === '1';
   g += row('wd:rt', 'CPU 限频过热停用', rtOn && rtWd > 0 ? (body >= rtWd ? { cls: 'b-warn', text: '已停用' } : armed) : off,
     '<b>' + fmtTemp(body) + '</b> / ' + (rtWd > 0 ? fmtTemp(rtWd) : '—'), meter(rtOn && rtWd > 0 ? body : null, 250, rtWd, margin(body, rtWd)));
   if (gOn) g += row('wd:gpu', 'GPU 限频过热停用', gWd > 0 ? (body >= gWd ? { cls: 'b-warn', text: '已停用' } : armed) : off,
