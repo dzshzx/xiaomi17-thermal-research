@@ -54,12 +54,21 @@ node scripts/test_webui_units.js # WebUI 语法与 pure 段换算
 - `.github/workflows/release.yml` 与 `ci/release.yml` 保持逐字节一致（check.sh 第 8 项）。
 - 文档、脚本、提交信息用文字表达，项目内不使用 emoji（check.sh 第 6 项）。`docs/` 新文档须登记进 docs/README.md（第 5 项）。
 
-## 设备与环境
+## 两端开发：手机上的 Eta 与本机
 
-- 本机（WSL）没有设备共享挂载和 adb，设备侧采集、部署与实验只在能列出 `/workspace/mounts/` 的环境进行：先列共享确认，再经 `/workspace/mounts/data/...` 访问设备文件；Android 侧不识别 `/workspace`。长脚本先写到已确认的共享路径，再在对应环境执行。
+本项目同时在两处开发，共用 GitHub origin 的 main：
+
+- **手机端 Eta**（Android 系统级 Agent，github.com/Mangi-11/Eta）：有 Android root shell，另有 proot 里的 Debian 环境，工作目录 `/workspace`，本仓库克隆在 `/workspace/repos/xiaomi17-thermal-research`。用户在 Eta 里配置的共享文件夹出现在 `/workspace/mounts/<名称>`（每个子目录对应一个 Android 目录）；Android 侧不识别 `/workspace`。设备采集、原地部署、`test_module.sh` 与硬件实验都在 Eta 那一端执行。
+- **本机（WSL，Claude Code）**：没有共享挂载和 adb，碰不到手机。这里做离线开发、测试、构建候选包和文档；需要上手机的步骤写成仓库脚本或候选 ZIP，并写明命令、副作用和读回项，交给用户或 Eta 执行。
+- Eta 直接提交并推送 main，提交身份可能是 `eta <eta@local>`。开工前先 `git fetch` 核对 origin/main；与本地有分歧时先汇报，保留 Eta 一侧的提交。
+- Eta 不会自动加载仓库里的说明文件，它使用的项目规则写在 AGENTS.md。改项目规则或不变量时，CLAUDE.md 与 AGENTS.md 同步更新，两份各自完整。
+- 文档里的「获准记忆」指 Eta 在手机上的长期记忆（MEMORY.md），本机写不到。需要同步记忆时，在汇报里列出具体条目，由用户在 Eta 里更新。
+
+## 设备事实
+
 - 手机路径：模块 `/data/adb/modules/xiaomi17_charge_thermal`，配置 `/data/adb/xiaomi_charge_thermal/config.conf`，读状态 `sh <模块目录>/ctl.sh status`。
 - 当前 KernelSU profile 下 Root 看到的 `/data/data` 不是用户 0 真实应用目录；应用数据从 `/data_mirror/data_ce/null/0/` 只读复制。
-- 原始固件副本留设备工作区，仓库只存摘要、哈希与复现工具。持续采集先查既有任务与新样本，避免重复启动。
+- 原始固件副本留设备工作区（如 `/data/local/tmp/eta/`），仓库只存摘要、哈希与复现工具。持续采集先查既有任务与新样本，避免重复启动。
 
 ## 执行与发布边界
 
@@ -68,4 +77,4 @@ node scripts/test_webui_units.js # WebUI 语法与 pure 段换算
 - 交付顺序：隔离验证 → 候选 ZIP（文件名带改动哈希）→ 用户刷入，或按用户要求原地部署（`scripts/deploy_inplace.sh`：校验哈希、备份模块目录、逐文件覆盖并 cmp、删除 customize.sh、`ctl.sh restart` 后读回 state 与日志，不重启手机）。
 - 真实 WebUI 改动需用户在模块页面验收；页面显示正确不等于保存链路通过。
 - 升版本（`module/v2/module.prop`，versionCode 单调递增）、commit/push、打 tag、发 Release 都在用户确认后进行。`scripts/release.sh` 要求 CHANGELOG 有 `## [vX.Y.Z]` 章节、工作区干净、标签尚不存在；`--dry-run` 仍会 fetch 并写本地构建产物。
-- 修改当下状态摘要时同步 README、docs/README.md 专题索引和获准记忆，避免同一状态多处独立维护。
+- 修改当下状态摘要时同步 README、docs/README.md 专题索引和获准记忆（见上文 Eta 一节），避免同一状态多处独立维护。
