@@ -1,0 +1,2521 @@
+{
+ "scope": "Offline candidate: remove MONITOR-DYNAMIC-TTJ only; all other bytes kept; not installed",
+ "elf_sha256": "adb34daeffe08d621173460796281420fa31c2d8489360294f21a3322b1e88a9",
+ "file_count": 105,
+ "changed_count": 98,
+ "removed_targets": [
+  "105000",
+  "95000"
+ ],
+ "strip_gpu": false,
+ "removed_gpu_sections": 0,
+ "retained_mixed_gpu_sections": 0,
+ "files": [
+  {
+   "name": "thermal-4k.conf",
+   "source_sha256": "e0d60bc7c2f618febc5a92b45e8f6496a8ab861b2a07d06bba9da2191df873b2",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "4K-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "105000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 148,
+   "output_sha256": "0457a1952fcedf232330d729a78eb1dfc3220ab7716cc6bc74233bebd3dc1dbf",
+   "changed": true
+  },
+  {
+   "name": "thermal-arvr.conf",
+   "source_sha256": "4bba91ba7b9bec648fc0762fbd50cee7c39def4d45c5af8b603967ff4a17281c",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "ARVR-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 150,
+   "output_sha256": "a88019db7785dc05d566b9a7811d20b8b9a401c47e2cc7a244314e65aab70279",
+   "changed": true
+  },
+  {
+   "name": "thermal-backup.conf",
+   "source_sha256": "fa3e7d744707df8eaf8fb14c468f475f2be87b2945638866fdaecc87415439e5",
+   "codec": "legacy-aes-cbc",
+   "removed": [
+    {
+     "section": "BACKUP-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 153,
+   "output_sha256": "37ec3e618f116b9b7093f8254332e9ff115821cf34a79b6e4cb3a99ae1976e95",
+   "changed": true
+  },
+  {
+   "name": "thermal-camera.conf",
+   "source_sha256": "3a4156070ac6fcbe11f3931e3b0220f7eaf7fdc22b84e75f626573c265dc0114",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "CAMERA-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "95000"
+     ],
+     "clr": [
+      "98000"
+     ],
+     "target": [
+      "105000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 163,
+   "output_sha256": "46d874faef1fda9f80c7deb42107f1227bd8199a87bf4c14a8e10ad5b9728284",
+   "changed": true
+  },
+  {
+   "name": "thermal-cclassvideo.conf",
+   "source_sha256": "d179512b11cb64ab403d150c9b0eba41aadc278fd71ae8a2d9fecbf18aa7d0c7",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "CCLASSVIDEO-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 156,
+   "output_sha256": "3e11338bfeb5eaae579ff7a308b991bdeb81c0874aaa3589f2691b005a4585b7",
+   "changed": true
+  },
+  {
+   "name": "thermal-cgame.conf",
+   "source_sha256": "92fca81406cc5ed2d0d3b6f8baf4cc8c9a6df79899c3f3cf23859087a6c9c232",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "CGAME-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 150,
+   "output_sha256": "817ea927a8d6fb123b1c293192ca6803e8c6663303a84f6a1553751af65ee8fb",
+   "changed": true
+  },
+  {
+   "name": "thermal-charge.conf",
+   "source_sha256": "604528f3ea57b648e9d3d200acf6916b0e800b37b5ee79ba4d9e50e4f2c223e2",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "CHARGE-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 151,
+   "output_sha256": "27736bbf7f53b5166f7fdb29b5c40be7759f7eef063c60c1ed7aa6d2a1635578",
+   "changed": true
+  },
+  {
+   "name": "thermal-cheji.conf",
+   "source_sha256": "d2179854a32c544930bbd2f7ba815e155338379f3cd2a2e5c8787f48361f5cad",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "CHEJI-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 150,
+   "output_sha256": "ed13036cc67d5fe870a001987cb28c97564f78eb0a614e1fd8809a1d3267239c",
+   "changed": true
+  },
+  {
+   "name": "thermal-chg-only.conf",
+   "source_sha256": "ee9b3288e46cb357f81ce6aef53fc2333fc92d3ddbe368f29632a792ab3cfa94",
+   "codec": "plaintext",
+   "removed": [],
+   "output_sha256": "ee9b3288e46cb357f81ce6aef53fc2333fc92d3ddbe368f29632a792ab3cfa94",
+   "changed": false
+  },
+  {
+   "name": "thermal-class0.conf",
+   "source_sha256": "07ff86c8721f1288029c3ae3e911c158c04a2d7d9cad3093eb56ceaa726d2c65",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "CLASS0-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 151,
+   "output_sha256": "b793f40de1b9c29c2a7776a3168b651335f748e11741098a8998302857a59d60",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-4k.conf",
+   "source_sha256": "c254fe90a8ba62d53a35bd6ba638b0b13a78a44746df59b2c76fbbcb6912ec7a",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "4K-DEMO-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "105000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 153,
+   "output_sha256": "590257956ddca9ad10d1ba185ffa92f5c135371724959c9151b27b497bd3022b",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-arvr.conf",
+   "source_sha256": "6dfdfa08a91d1574a6847e50eb5a1fba65d717551b5049043b76e9030082e64f",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "ARVR-DEMO-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 155,
+   "output_sha256": "1514a538a8b2054f59efeb50f186b335aca1db8a188e910424f5ea444b6eaecd",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-backup.conf",
+   "source_sha256": "148ef9b3427e4110eaad3a5f4d009fb12365b9511ba16ba6524f4955aa2dc3f3",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "BACKUP-DEMO-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 158,
+   "output_sha256": "1a05be1b9c02d461af1d2446bf98f83e4f53a0a0a8f16e1a5958667678e67b2c",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-camera.conf",
+   "source_sha256": "4f9b2fc46622fea146a2ed2f122b1929e7f2b380177cd0488475536c15121211",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "CAMERA-DEMO-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "95000"
+     ],
+     "clr": [
+      "98000"
+     ],
+     "target": [
+      "105000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 168,
+   "output_sha256": "7604567dfd7473b182bff34ebbe0228026ac6749c5eb52957cd062d1bb9ba886",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-cclassvideo.conf",
+   "source_sha256": "35186e293b8f2fe9ebe16e0376c5112150945fd16d0218286f3710fb7ff016e9",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "CCLASSVIDEO-DEMO--MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 162,
+   "output_sha256": "ef84897ee637fb01d6a50dc28d8c1b052fb35913d931ebed9566731a085c811a",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-cgame.conf",
+   "source_sha256": "ec419f3177fef7e9476cda14ccdb5bde80c4c42c192abc41e1da14217b4acd05",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "CGAME-DEMO-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 155,
+   "output_sha256": "4a052427a003c4095953a8ed65e9049cf91e6b0b1ba33aa5a102a4dbc2e21365",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-charge.conf",
+   "source_sha256": "03f8555d16d8654bdd937236b2b0770d2e2917f58d92b8ab47ebf7c3872547af",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "CHARGE-DEMO-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 156,
+   "output_sha256": "a02d3f17248224a7053c7897e544a5b217ab85d7e7d42470308d6078611b0f5a",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-chg-only.conf",
+   "source_sha256": "29497b2e1835064777e411a9bd8e70599fc6c63df7ec5cadd29d2414c3e4ee2b",
+   "codec": "plaintext",
+   "removed": [],
+   "output_sha256": "29497b2e1835064777e411a9bd8e70599fc6c63df7ec5cadd29d2414c3e4ee2b",
+   "changed": false
+  },
+  {
+   "name": "thermal-demo-ind-class0.conf",
+   "source_sha256": "7c1121261a84a047a2cec2eab6c3cc63233160c44fc996f1db08ee273f4bee84",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "CLASS0-DEMO-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 156,
+   "output_sha256": "fa00c0c6c17a763d7137c1fa5687d874edf16361f7f7b79ae8de21388dbe7194",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-hp-mgame.conf",
+   "source_sha256": "eb910f457ab82f9a95e46c27f0e6e700b1ab8fe3cfc6f8d57c962499f1dc0d26",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "HP-MGAME-DEMO-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 158,
+   "output_sha256": "ce9523e0c850e4a973cc9efe018829ca0b00c1cf7b245b6eb787310e49f54d2a",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-hp-normal.conf",
+   "source_sha256": "eaad466c35732c6be1c0ea49d0b1041732b658677c34eb25019eafe49ce0a19d",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "HP-NORMAL-DEMO-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 159,
+   "output_sha256": "7d395ed87e200f6781048ee5b20b9ea90d3bb1a03d644c9bb314245d02834a8a",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-huanji.conf",
+   "source_sha256": "2f075a41ac4a92169349904d8b8c2fc55b9567d6d48757169f6b089b7b9a0f57",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "HUANJI-DEMO-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 156,
+   "output_sha256": "5edbd7a2f89d2c680b09c3aab444388113d164fdae212a3670118d6ea734cb44",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-mgame.conf",
+   "source_sha256": "3776018fc0876704e2ddff3d399aa4fcc7b888114d48b6b47b73c550d5586288",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "MGAME-DEMO-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 155,
+   "output_sha256": "ec8bada36a43818463724d20473295a2f10562410fe78606c7cf32ea7e0c0976",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-navigation.conf",
+   "source_sha256": "ed663e09195e4d126eb2e522b84b2db990919dff7429cf13431a3971b4f78eaa",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "NAVIGATION-DEMO-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 160,
+   "output_sha256": "027cac00926b52e39509f31f97a876bb41ad6ee89e304210911fc4d4aa9d9341",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-nolimits.conf",
+   "source_sha256": "d67ec3f424946e82abaa9f2d1fdf689c418ff5c09018b9b54384b5fcca6ed277",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "NOLIMITS-DEMO-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "95000"
+     ],
+     "clr": [
+      "98000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 171,
+   "output_sha256": "a90aeb51d959ec14d53b93a7a62ed0da5910f24675a1e613052da64f2ed4eab0",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-normal.conf",
+   "source_sha256": "831171e103c04f2a0856d880b14d0d715ec87ddd7599ac636f1a5ccfcaada6b8",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "DEMO-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 150,
+   "output_sha256": "e1d92f24558bac792c4aa8c4988258a5a0c18e47b4e636a89b85fd7bcf3441ba",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-per-class0.conf",
+   "source_sha256": "1b632bc29eba983ad7ab6a428b4ff8cd34cd7a7647f25144ea212c715accb031",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "PER-CLASS0-DEMO-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 152,
+   "output_sha256": "d8d376e9f3a9abd725560f578c4b6a758a77b427881c19908beabb5a9cfde05f",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-per-normal.conf",
+   "source_sha256": "a69128743bfd22452bbe197a124bffe0d042341548305823fd8e254dbd898160",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "PER-NORMAL-DEMO-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 154,
+   "output_sha256": "26e272c6de376fdc413019ef0b256e22a8acae438f473e0b6c4bdadb91357268",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-per-video.conf",
+   "source_sha256": "6e7fdbcd72d605a59ba4dcbeb136eefa7284be2a916e2d6aaed7311cbe215784",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "PER-VIDEO-DEMO-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 151,
+   "output_sha256": "17ccfb2f0f811d322b6dfe0d0028933cbd398825925c9c664609d886b47d28dc",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-phone.conf",
+   "source_sha256": "6c0617c0a1fc0913674d7cbd344511820f17ec2abb294a4faf36e23c08eb1232",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "PHONE-DEMO-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 147,
+   "output_sha256": "b22d44e5f3e3ed38dbd803efe98524a55f2e3c6fe2bad8cdb4be476c274ecd86",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-recharge.conf",
+   "source_sha256": "4cf29167887b430c43ff0edcd9f1688a419cbda211ae4a98411c0f4564b7d412",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "RECHARGE-DEMO-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 149,
+   "output_sha256": "7df500690625720bf67b2d999ba003656c49c42dea5e45c6c6055dc2d5051128",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-tgame.conf",
+   "source_sha256": "551a3ba9a2bdd1c9f0391c0a82fe4ee0c959f8ef2227054152bb7d3766d6e1fa",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "TGAME-DEMO-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 147,
+   "output_sha256": "89e3bd5a73e38b5919b09971534be37fba4f5212b419cb448ef72f69b9e506f4",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-video.conf",
+   "source_sha256": "ed610afc363142d1e53a586b758b288c14376e250580cac14e64355287a5c45f",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "VIDEO-DEMO-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 147,
+   "output_sha256": "1ff02010d6f11b9fc42d697095a88a63cf0d89f7b53c9066a2fda01e8fd74051",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-videochat.conf",
+   "source_sha256": "903aeb5babc56d97e040c15353ade53ea6c104f14a7ed08e0ede8ccc9effcf9c",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "VIDEOCHAT-DEMO-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 151,
+   "output_sha256": "8fd59b539c99c3eb606ed79d3c3aa781ea392f0a75514a9fa990b71e0b5cdab8",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-4k.conf",
+   "source_sha256": "3e6c1054e9e364f92aef7e31a1ef6bf85a9b35538e6b0c8b977399f55640737c",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-4K-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "105000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 151,
+   "output_sha256": "c7d0d96f676899a80b693bc82aac144ab44cb436e4dbdc4d8ca754d8078c1808",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-arvr.conf",
+   "source_sha256": "942c3e39a283d1578695fb8d1872de3f0db256520af0f6d2f5bbc6753ab9d34b",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-ARVR-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 153,
+   "output_sha256": "725bd056ec2fe2213d18528a1ede23578bdd37587588c2c35c3e38243ab2a95e",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-backup.conf",
+   "source_sha256": "2409b52f4b5eba9fd9ee8848f341e7213b5ffaa38ec8561ca0bfab8bee99992e",
+   "codec": "legacy-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-BACKUP-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 156,
+   "output_sha256": "1849e6b241c09745c3ef44403fd2d40e53a700562016789f202d70d4c65d759d",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-camera.conf",
+   "source_sha256": "133da2a477829ce4bcbd2ad3f843dde76d193c1f091d321dd545973b40b2f11a",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-CAMERA-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "95000"
+     ],
+     "clr": [
+      "98000"
+     ],
+     "target": [
+      "105000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 166,
+   "output_sha256": "c535333f16f6dd024766c89cba1286f2ac2cc30176c65a62bf084f180b878d26",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-cclassvideo.conf",
+   "source_sha256": "28a08e1debd712fc5a4d98e3f150a8bda8b965d996ded27da974cb10c749ff53",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-CCLASSVIDEO-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 159,
+   "output_sha256": "a5049a1a75e9abc763a8851615517f277a2ef04ce8cbb6a653d347c44acb8755",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-cgame.conf",
+   "source_sha256": "6044c6c571c98a8d837e8cbabbed1fac17219a4e388fde814f29d70e9f98a997",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-CGAME-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 153,
+   "output_sha256": "8febc1c8a7fd0c2fc515ddf73b5e437fec5ad4ee1a9a288397a3409ce7a366c9",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-charge.conf",
+   "source_sha256": "74853186d7c3cc073ae4494b2a872b4e5ece00be1c08b963ea5117ffc5bc1d7a",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-CHARGE-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 154,
+   "output_sha256": "f7dbac6be5e50bc77086f128284e794ab1bb9035bc2545d3fb81ad8622274776",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-cheji.conf",
+   "source_sha256": "b5c4322e91e837681d522a92318a5a8279e0685cc81452e3b21be893ba7bf6df",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-CHEJI-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 153,
+   "output_sha256": "eb8aa302875c32a8b05e7f330ff0bd358d896a2e3b3df73d1d0e617ceccd544a",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-chg-only.conf",
+   "source_sha256": "d3337a517905576daa30d421b9cbc06e0e180c90781c83ef2e22616862ec8693",
+   "codec": "wrapped-aes-cbc",
+   "removed": [],
+   "output_sha256": "d3337a517905576daa30d421b9cbc06e0e180c90781c83ef2e22616862ec8693",
+   "changed": false
+  },
+  {
+   "name": "thermal-gl-class0.conf",
+   "source_sha256": "0e1fe18f823b6d2fdfc0de73efbce8125bf6ac8b1b3c15055cecb505c9eef755",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-CLASS0-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 154,
+   "output_sha256": "7951c275874ea5df61313b153718898d37e72e36061b135b6054cb7798f94307",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-hp-mgame.conf",
+   "source_sha256": "d4fe4f3c1dd4b5ff6d0c684fb9daf1d8af9efe24b1af2fdbc8f91d3b49546c07",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-HP-MGAME-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 156,
+   "output_sha256": "4976d669206d5215be7a4fbd3ab33f96404a952c47f2655e2111008000025a05",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-hp-normal.conf",
+   "source_sha256": "49315e8d404e9d6f1c6eceebabf9debe595a6f65f98de8cd157fc7f1ddc9f39e",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-HP-NORMAL-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 157,
+   "output_sha256": "65b0b4ac774e0509e186f16267dfa647e8e0af8915ffa092ce3986dfff3d94b5",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-huanji.conf",
+   "source_sha256": "313728c0c02d70bf6d29bc6792c8558b6ea3e91716e5a1ab2d877ba22fc2d2cc",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-HUANJI-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 154,
+   "output_sha256": "debef711d3648c47eb0f980fd814132935bb0bd0785ac3ab20611b6fec39b88a",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-mgame.conf",
+   "source_sha256": "f0018b6d89eaafdd73e41d87b118b9cd8942b560b3155544931b45183c26f1dd",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-MGAME-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 153,
+   "output_sha256": "d4ebd43d07a1f2fb712f923725482dd3a3516955a6db05b0b41a34bc1c93902b",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-navigation.conf",
+   "source_sha256": "2e23954db1905663a4e15b84e7930702d6ceee712dcd606fc8e286e709d31258",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-NAVIGATION-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 158,
+   "output_sha256": "018009527a63a70841d93378d29a8e835bdf22470bbcf17e4315e22d3c88e4b7",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-nolimits.conf",
+   "source_sha256": "b6ccba879518fbb7038151acd6e4c7f9011eb45256f33f86ddb1d7ee06fcf28f",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-NOLIMITS-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "95000"
+     ],
+     "clr": [
+      "98000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 169,
+   "output_sha256": "0d490937daaeafabbe9db2d5598aa2bf77ee8606c435e31efbaffc79d075314d",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-normal.conf",
+   "source_sha256": "5f4bf7cf1b1a9f9b13fd72b4739ad91ffe623fe3dfb3bec9af73bb0c13e6ed5b",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-NORMAL-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 155,
+   "output_sha256": "7b6a1da3bbf3416a250bc8e93876b7722c1700ff74c086b078d3c4a311af17cd",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-per-class0.conf",
+   "source_sha256": "97cfa84633da21559ba45ae330f0240f12ea315590173c34869eb5f74a0e1935",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-PER-CLASS0-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 150,
+   "output_sha256": "e75d59aafea57c4a70f21add9d853503fda9f23ab303d16b33af10fe6d8664c1",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-per-normal.conf",
+   "source_sha256": "ec8d0e84046482548449d5b24ea5b57ac8273053c51997742c0b9e84714356f5",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-PER-NORMAL-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 152,
+   "output_sha256": "b823aac6298aa07f78306dd31808b5dc51aedc886d2d628d106f753bda829093",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-per-video.conf",
+   "source_sha256": "d0d259fb288021c490ba1475964f35707e7f5a967607be2852adfb482f3566fd",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-PER-VIDEO-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 149,
+   "output_sha256": "1d648b0560fe2eaa2946a9106dc3434e48924a487db817cb358ae7df8b447dd7",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-phone.conf",
+   "source_sha256": "67243108323d0d4470b7a5174c864b80650610c076e4ed9353f624f2db5fc460",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-PHONE-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 145,
+   "output_sha256": "a7534c45a1b14169047fc036b150cbda1d8cadb68adcb03f6758be9046bed5af",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-recharge.conf",
+   "source_sha256": "d512268d5d67a55189dd58590070a12920e44e37cb37933f589ce773b7ff4da0",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-RECHARGE-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 147,
+   "output_sha256": "e9888972b222784dc408e53486e3d4870ab9377389f812a9957f1f285a1ff1f5",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-speedometer.conf",
+   "source_sha256": "03a36869d5cb39f759e835a811e00c368ec3b475465a734423c1091ad809b84a",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-SPEEDOMETER-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 159,
+   "output_sha256": "272eb980655e5019502949fb7ff5c3af65303344e23e1efeebeaa7acad6a3b58",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-tgame.conf",
+   "source_sha256": "b10ff308643a83f05b4ad5e4ab7f1ffb63dcc7764365f6dcbd40a03b9a31637d",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-TGAME-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 145,
+   "output_sha256": "3f72e9476ddf169117ffea0b835c0512e578dda1656cb6734e8dd4d30cb7f91e",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-video.conf",
+   "source_sha256": "1194f2e534e15da032bb907e4cc3b5420471f71e9665796a7badd6bb95ed17d4",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-VIDEO-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 145,
+   "output_sha256": "683cc4b08bc9e3dab4d0be8b2a1e5e94ba68199c6993f61f3e9069cd8df8b65d",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-videochat.conf",
+   "source_sha256": "11bb29f1134285f6c621999b12f38a3c0659e221834855905f5d2528c342b5eb",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-VIDEOCHAT-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 149,
+   "output_sha256": "f38e10c8155e7bb2e435c2a15fc6c79541c5b6307e64d4ab6955b574584f3310",
+   "changed": true
+  },
+  {
+   "name": "thermal-hp-mgame.conf",
+   "source_sha256": "bb366f72ced77f402dbaf6dfb1abe5f54551ff281c62bde6cf0c42dab0700944",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "HP-MGAME-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 153,
+   "output_sha256": "c62be1428b86b343fd980b254f2e5c8d17371aa6b7c60be38fbd7bcbf9d5657e",
+   "changed": true
+  },
+  {
+   "name": "thermal-hp-normal.conf",
+   "source_sha256": "1ff3cf8b5db0e03f4043acf9d667bc23162ddd369a31dc22e4c78fee39bb10c8",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "HP-NORMAL-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 154,
+   "output_sha256": "66caa766ee4ec134bfee0df0093546cd8029bb8dd22bce6798b52d84671b9302",
+   "changed": true
+  },
+  {
+   "name": "thermal-huanji.conf",
+   "source_sha256": "48eb20376032e88a8f0bc4a899287c79c798f3a9bc67ad55966c582b1b4f6921",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "HUANJI-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 151,
+   "output_sha256": "3049669feb744e5b5d4fba028501e53a5b3da94d19b8bead08f5174f8ab9f86f",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-4k.conf",
+   "source_sha256": "756b91c093b63e9bfd6ba94966e15b907f00e9c3ec1a0579ae658d2b0962ebde",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-4K-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "105000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 152,
+   "output_sha256": "ca3c8b428a05319dd794d22f8637cb7969b34e75b82706f1735be6586d4f4661",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-arvr.conf",
+   "source_sha256": "e3b03cc0f46f43dbaa0b460d36a52ce104da4dbb02b17695f06fc803cb888cc3",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-ARVR-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 154,
+   "output_sha256": "1912a49a4589b4f468a7f79f6e8f920172c4eef6e3a80332c9e91a3b53239a6f",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-backup.conf",
+   "source_sha256": "d82f7dfa45a4e9fc934c5bb1851ccd0bd6e9df8e9786841830545de5c085706b",
+   "codec": "legacy-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-BACKUP-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 157,
+   "output_sha256": "4433d1589183659451479f50b70961df6aceb5b91b72875e8fc9390f21b7c758",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-camera.conf",
+   "source_sha256": "9dd271692ce535ec4cd140a9ae0e93e86e97341abb56817f7537b2d3d9a3b44a",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-CAMERA-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "95000"
+     ],
+     "clr": [
+      "98000"
+     ],
+     "target": [
+      "105000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 167,
+   "output_sha256": "5e6fffc55a8c5553a1258c7e0d26cc73726a18854fabeb873ebbc520a0123e0b",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-cclassvideo.conf",
+   "source_sha256": "388d8c2c5ed42d36e627004acb6677ba4812bf389cdadaf563f4ce3ace70ec53",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-CCLASSVIDEO-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 160,
+   "output_sha256": "346956393c9764119151da83aad41d7334dc40a01aaa3c5e42d9beb38def86f3",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-cgame.conf",
+   "source_sha256": "6425e1131101bdcfbed056e98bd9397dd8c66cc20b10a9deef6641a9fcffdf3b",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-CGAME-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 154,
+   "output_sha256": "b2944c4b271c154d698aa75b37be128d8707b76c78df73f15d081cf31faf4b29",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-charge.conf",
+   "source_sha256": "679d39777cf740d6437f6e54845871f901f25f95e852a09a12cf8176d0d7ac68",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-CHARGE-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 155,
+   "output_sha256": "ef65efe6c9521e3e6ab9e38537e996d48191b4bc04490e6267f3b3c0b19cc605",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-cheji.conf",
+   "source_sha256": "0db686039ba7ce320cbfd8069e775bdfe2ec7d02ccc5916e2b84597eecf73088",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-CHEJI-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 154,
+   "output_sha256": "3465cc845e6cac295d3266f4c11e10028d861c295265328f483164cfa3f9471a",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-chg-only.conf",
+   "source_sha256": "7bed4659a40e2589cc7fcb3c653f868052554b74b21f2a1179c177436d12a48a",
+   "codec": "wrapped-aes-cbc",
+   "removed": [],
+   "output_sha256": "7bed4659a40e2589cc7fcb3c653f868052554b74b21f2a1179c177436d12a48a",
+   "changed": false
+  },
+  {
+   "name": "thermal-ind-class0.conf",
+   "source_sha256": "a0b34f6fc78d3fc64f3e91bbb04c98bab755c15b6e6c21d791895ed24cc6729e",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-CLASS0-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 155,
+   "output_sha256": "c44a1d0d288362c61cc90ce1b13579a30f2830a9a2a0224583361e97d3f5a6f5",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-hp-mgame.conf",
+   "source_sha256": "53fe6355d1346c80d10ccc9144204bb5f5575eef14604f40948eacdcdceef58f",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-HP-MGAME-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 157,
+   "output_sha256": "fce24bf4ebc61aaeed9c39d89c5f843d002f791cf5a5e9776724a1ce45717b8a",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-hp-normal.conf",
+   "source_sha256": "1fb057f308a947c2f4b574add4525961e773589f2edcccb70a8989385b674c32",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-HP-NORMAL-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 158,
+   "output_sha256": "183dfd2349361e23ecd605f9c16ccd136f67c17dca50fb92dc99d617d04b2abf",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-huanji.conf",
+   "source_sha256": "7bb1318d3194aa2e197a471afeb3753f6cd0eb7c6d5604109278e1dd1af3921e",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-HUANJI-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 155,
+   "output_sha256": "b0c6f846ada5eca9fe12d745cf58b9f10fee61fd311c2046c2aac5b534f24e13",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-mgame.conf",
+   "source_sha256": "7042eb2fb0fc685eda3a97d612aed8c0ca92b7f0880e200f5cf6f3e50f92dc27",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-MGAME-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 154,
+   "output_sha256": "0d70115f440fe0a0d5d2bf9fad45380681436355c2b86c84e564c91c9a38d46c",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-navigation.conf",
+   "source_sha256": "dc897122e3c5f3028df94fe4cc6bfe5375b83d33459c4778853acf9da38f366d",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-NAVIGATION-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 159,
+   "output_sha256": "36d4b581e2cb5e5b6c94fbf003d68b4eb171843f42e32797586b4be41dfe8e75",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-nolimits.conf",
+   "source_sha256": "f12e6ea4ff78e520d58fa6c87eb8ea78c42a4631be6dde8682abbf3f15c2d3e4",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-NOLIMITS-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "95000"
+     ],
+     "clr": [
+      "98000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 170,
+   "output_sha256": "cdb6f8b365f79de7247c9d61380e8119eb2e5ecdc2b5ec23db3d02b71ff68401",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-normal.conf",
+   "source_sha256": "26e1ef0a3fb7da63978876da90fd8c9d718fd4c5f6fbc3ffd5e49cb12ecb645a",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-NORMAL-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 156,
+   "output_sha256": "74efd50434f7077c9c50850739a6bd65afbf33e0e80e5385cea5eacb8733bed2",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-per-class0.conf",
+   "source_sha256": "4b1a85f0c7b707eb4675f736a1807a0b7fd7cc0747fe9f25f0c1ad470c49c893",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-PER-CLASS0-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 151,
+   "output_sha256": "3bffe57b78435519dc1a1794141e8c0450f3d5b28e75150cfa30ae68572abad7",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-per-normal.conf",
+   "source_sha256": "0c8f6a3bff18b011a27e75ec2cdb8a774d8d2b656361d7b8dd6e6d89172f998a",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-PER-NORMAL-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 153,
+   "output_sha256": "d8bf4e8a47a3f1ef506ae6bc5335f7a42572280d1fd09c738bcd384d88aee366",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-per-video.conf",
+   "source_sha256": "5e117de02d2ae87c086c63a6d1bd3c73567f699af3d229e246b59e6a22e97fa4",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-PER-VIDEO-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 150,
+   "output_sha256": "a9e971bce305f89542d4087972a81fa60d5f3b38626ad666d4172bdc9b37b1ea",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-phone.conf",
+   "source_sha256": "c98aa5f737f57c2302a14f872b6894475792999c8495181593abeb8e8e54dc20",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-PHONE-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 146,
+   "output_sha256": "36687284cd2c035039fdd6e8dd79df6edb0bf3877054c8424ebb8f740cfb84d8",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-recharge.conf",
+   "source_sha256": "b94e627344b83aa48a5599833929aca5ed13750782f0083e6e86974193677d92",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-RECHARGE-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 148,
+   "output_sha256": "c19457a81a76345a604e083147b200a57d2cfb5675aede1fda128fc8b92fbf11",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-speedometer.conf",
+   "source_sha256": "a861b32cdd5c93ced357f4c2fab6eca40c0fce90bc17632a9f3df414f5718bd2",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-SPEEDOMETER-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 160,
+   "output_sha256": "d3baa607660387ede8b48f797cd81a6a032a8dffe0d8d483039b5acde3ded3ad",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-tgame.conf",
+   "source_sha256": "d4e7c4b935c311372bbca9b44da782fbbb5f6b29121c933b06b2c26b2f55a920",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-TGAME-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 146,
+   "output_sha256": "a4e4f3663b63ae54f5e1e935eeeb2f23d25a9d649390978ebad84c824ab51dd7",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-video.conf",
+   "source_sha256": "a8042708d20892247184eba8c4dd57be09ee720586b05b17647cde05e7debebb",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-VIDEO-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 146,
+   "output_sha256": "2d1635ccf8bfadd03091c58a10699e48ac0abfcd09a03df683c8486f2c94d74b",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-videochat.conf",
+   "source_sha256": "411eb7350852ad756d2037a8c9eb20823e5b19372a5e81aebb4f1427041e7f1a",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-VIDEOCHAT-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 150,
+   "output_sha256": "9cdecad002048b6499b634d7a575aaea8cc2bcd3d95fd7ea5fa7e2592becc752",
+   "changed": true
+  },
+  {
+   "name": "thermal-map-gl.conf",
+   "source_sha256": "84bc47608ef57b96e26761276559c2a838e957f469c289c69d542873dca3fff1",
+   "codec": "control-passthrough",
+   "removed": [],
+   "output_sha256": "84bc47608ef57b96e26761276559c2a838e957f469c289c69d542873dca3fff1",
+   "changed": false
+  },
+  {
+   "name": "thermal-map-ind.conf",
+   "source_sha256": "f198c02e499732b67acac59b3b76d060a7ad031a7df63f69a36283d03cb2c9cd",
+   "codec": "control-passthrough",
+   "removed": [],
+   "output_sha256": "f198c02e499732b67acac59b3b76d060a7ad031a7df63f69a36283d03cb2c9cd",
+   "changed": false
+  },
+  {
+   "name": "thermal-mgame.conf",
+   "source_sha256": "f7feb5ec0e323d1c409d4212b8a7494eb6f2e5055bb0011e2403d6cc9d275473",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "MGAME-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 150,
+   "output_sha256": "7c3a5c1cd61de2f213d3e07d146efc98d3d946213dba0b5d526cc41a328b9fa9",
+   "changed": true
+  },
+  {
+   "name": "thermal-navigation.conf",
+   "source_sha256": "44cae24dd45c35b8d8788f4d372e45e532fb715c84f2007d306ae41c0f449f69",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "NAVIGATION-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 155,
+   "output_sha256": "9bf59c90b5c3f3d0a1ec4c62e8b3a36ef275bc34768f085fd90e14c1777999fa",
+   "changed": true
+  },
+  {
+   "name": "thermal-nolimits.conf",
+   "source_sha256": "ced4f5b37b206cffe6d6fe38c9aee784556468cd1b86508d11ffeb164268c969",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "NOLIMITS-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "95000"
+     ],
+     "clr": [
+      "98000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 165,
+   "output_sha256": "60e286823b6d55e1150b1ec7ed3df14aee697b52e3d74e2c848a79861447af8a",
+   "changed": true
+  },
+  {
+   "name": "thermal-normal.conf",
+   "source_sha256": "9d67bc8b2e59e195c0ccad8ccd4fcef656228d05f56cd1af8f664efef38a2492",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 145,
+   "output_sha256": "8acbf6aea8ba4ef56851bd56b933af8ecb0a2504cd47440423088f8bd2844b16",
+   "changed": true
+  },
+  {
+   "name": "thermal-per-class0.conf",
+   "source_sha256": "20656d1f5251a9fc6ef9d03ec3ea6f33984beb05f431728171d7e4d0dfa699a1",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "PER-CLASS0-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 147,
+   "output_sha256": "419af61ddc98ce6aff2c791260f86deebd710b105e004cc3386ec52a2ca92197",
+   "changed": true
+  },
+  {
+   "name": "thermal-per-normal.conf",
+   "source_sha256": "a19800dd4d8050ce450d36d7aa51d1a06ace881341aaa1811fa20a1818e63963",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "PER-NORMAL-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 149,
+   "output_sha256": "34c9b583d5a8d3fbdb35f15c4e64ebf5ef396be306885760ac2d549bab6ad272",
+   "changed": true
+  },
+  {
+   "name": "thermal-per-video.conf",
+   "source_sha256": "dd9d5ff6721e329d43bbb328aafb242e40aca4f7b72a58505d20a33d288fb538",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "PER-VIDEO-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 146,
+   "output_sha256": "db79cb7e1dcf38e6a05fd740f56b29c6acf2702295732d850775d9601ba60581",
+   "changed": true
+  },
+  {
+   "name": "thermal-phone.conf",
+   "source_sha256": "72633de4b6a3147bb7519161be723e2591c79e6921da442cd34cdb7421b2eded",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "PHONE-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 142,
+   "output_sha256": "051c29c989d62ac2f921250583d9ac9c317abdc5ca70b978d0f9bbeea951d583",
+   "changed": true
+  },
+  {
+   "name": "thermal-recharge.conf",
+   "source_sha256": "afee1083f0c420a7bf57f5e7c503c84a95e6947df21b08a30d89deb8ec48b83d",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "RECHARGE-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 144,
+   "output_sha256": "6ca0f2773c4f2378b1d5c1ad0135efeea502bdb02f320af768fefcfad16c39c2",
+   "changed": true
+  },
+  {
+   "name": "thermal-region-map.conf",
+   "source_sha256": "2c7ea898150f5116796117be136288f9a2e8817cc6b15550f69626a4dca939de",
+   "codec": "control-passthrough",
+   "removed": [],
+   "output_sha256": "2c7ea898150f5116796117be136288f9a2e8817cc6b15550f69626a4dca939de",
+   "changed": false
+  },
+  {
+   "name": "thermal-speedometer.conf",
+   "source_sha256": "a161424ceea7ccaaf81de4c8158fb83556ce866170549b1e6d0e8ab235a1d7f0",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "SPEEDOMETER-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "95000"
+     ],
+     "clr": [
+      "98000"
+     ],
+     "target": [
+      "105000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 159,
+   "output_sha256": "0b96ce4916bf9180bd0c7246d5d53cd6a04321c420964a4e4e589fdb4d70beb0",
+   "changed": true
+  },
+  {
+   "name": "thermal-tgame.conf",
+   "source_sha256": "91c8202c44d8e9fa1d252c18ff095dd6fd5ebaf71c868391c375aceacc315b3f",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "TGAME-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 142,
+   "output_sha256": "9c6c6e92bf106f1a663c80d3147c7a932839eaaec7be6ecfa1180696aa7d40dc",
+   "changed": true
+  },
+  {
+   "name": "thermal-video.conf",
+   "source_sha256": "588f09340e963a198a9cd30260279d3c9cd227bee48eb52ec4779552011dddee",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "VIDEO-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 142,
+   "output_sha256": "5da391d965b015a00cdf304f29b0e3383057df8e0d3c3d27155bdd67a7601c5c",
+   "changed": true
+  },
+  {
+   "name": "thermal-videochat.conf",
+   "source_sha256": "f7fb6ea9308f62f7ffe1f49a7f696c91882549ee7d00172bd1dd3c48c9b45ddf",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "VIDEOCHAT-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "plain_removed_bytes": 146,
+   "output_sha256": "8812d959edd044dc57072fd21af0055ed018a312db8e9ea26ac96cc7101f6d3f",
+   "changed": true
+  }
+ ]
+}

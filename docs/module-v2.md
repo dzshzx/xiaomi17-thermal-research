@@ -292,7 +292,7 @@ mi_thermald 只在 dynTj 目标变化或自身重启时把 dynamic_tj 下发到 
 - **放置**：`layer_sync` 先核对 `/odm/etc` 哈希与 manifest，一致才复制到 `/data/vendor/thermal/config`、恢复 SELinux 上下文并重启 mi_thermald；目录内存在不属于任一载荷的文件、或检测到其他温控模块时记 `skip:*`，不覆盖。合并清单存 `$DATA/layer.manifest`，撤下（tj-off、总开关关、模块禁用/卸载）只删除哈希属于本模块载荷的文件。期望状态变化、配置重载或每 300 秒复核一次。
 - **持有与保护**：`tj_step` 每轮评估。保护传感器为 cpu-0-*/cpu-1-*/cpullc-*/gpuss-*/nsphmx-* 最高值；计时基于 `/proc/uptime`，不受循环周期影响。CPU 固件拒绝高于 105000 的值（ret=-34），GPU/NPU trip 无此上限。
 - **状态键**：layer、layer_set、gpu_stock_off、tj_layer、tj_target、tj_state（armed/guard/fuse/off）、tj_max、tj_guard、dyntj、hwtrip、gpu_trip、nolimit_bind、ch_band。
-- **ROM 绑定**：载荷来自本机当前 ROM；ROM 升级后哈希不符即跳过，需要重新生成载荷并发新包。
+- **ROM 绑定**：载荷来自本机当前 ROM（OS4.0.0.32.XPCCNXM）并入库；ROM 升级后哈希不符即跳过，需要重新生成、替换 `module/v2/thermal*/` 后发新包。
 
 ## 2c. 重启后必须重新发现的三类编号
 
@@ -389,7 +389,7 @@ v2.0.9 起为四页：总览（总状态与总开关、机身/芯片/电池仪�
 - `module/v2/gpu_freq_table.conf` — GPU 档位标定表（`state` -> 频率 的单一来源）
 - `module/v2/ctl.sh` — 调参/查询（status / list / set / rt-curve / ch-curve / fuse / restart …）
 - `module/v2/webroot/index.html` — KernelSU WebUI 面板
-- ZIP 内 `thermal/`、`thermal-nogpu/` — 配置层载荷（构建时由 `--thermal-payload*` 注入）
+- `module/v2/thermal/`、`module/v2/thermal-nogpu/` — 配置层载荷与 manifest.json（由 `dyntj_strip_candidate.py` 生成，绑定当前 ROM 的 `/odm/etc`；打包时转为 ZIP 内 `manifest.txt`）
 - `data/calibration/cdev_map.txt` — 冷却设备 state↔频率 权威标定原始输出
 - `data/calibration/calib_forceval.log` — `force_val` 标定原始记录
 

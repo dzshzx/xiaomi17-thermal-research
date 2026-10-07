@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """打包 Xiaomi 17 温控模块为 KernelSU/Magisk 可刷入 zip。
-用法: python3 scripts/build_module_zip.py [--thermal-payload 目录] [--suffix 标记]
+用法: python3 scripts/build_module_zip.py [--thermal-payload 目录] [--thermal-payload-nogpu 目录] [--suffix 标记]
 产物: module/release/xiaomi17_charge_thermal_v<版本>[_<标记>].zip
 
---thermal-payload 指向 dyntj_strip_candidate.py 的输出目录（含 manifest.json）。
-载荷含加密后的原厂派生配置，只在本机构建时注入，不入库；缺省时打出的包配置层为 skip:no_payload。
+配置层载荷默认取仓库内 module/v2/thermal/ 与 module/v2/thermal-nogpu/（dyntj_strip_candidate.py 的输出，
+含 manifest.json）；--thermal-payload* 可改用其他目录做候选。打包前逐文件核对 manifest 的 output_sha256，
+不一致即中止，避免把被改动的载荷打进正式包。
 """
-import argparse, json, os, re, zipfile
+import argparse, hashlib, json, os, re, zipfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(REPO, "module", "v2")
@@ -27,6 +28,9 @@ def payload_entries(d, prefix="thermal"):
         path = os.path.join(d, f["name"])
         if not os.path.isfile(path):
             raise SystemExit("载荷缺少文件: " + f["name"])
+        with open(path, "rb") as fh:
+            if hashlib.sha256(fh.read()).hexdigest() != f["output_sha256"]:
+                raise SystemExit("载荷哈希与 manifest 不符: " + path)
         out.append((prefix + "/" + f["name"], path))
         lines.append("%s %s %s\n" % (f["name"], f["source_sha256"], f["output_sha256"]))
     return out, "".join(lines).encode()
@@ -34,8 +38,9 @@ def payload_entries(d, prefix="thermal"):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--thermal-payload")
-    ap.add_argument("--thermal-payload-nogpu")
+    d_full, d_nogpu = os.path.join(SRC, "thermal"), os.path.join(SRC, "thermal-nogpu")
+    ap.add_argument("--thermal-payload", default=d_full if os.path.isdir(d_full) else None)
+    ap.add_argument("--thermal-payload-nogpu", default=d_nogpu if os.path.isdir(d_nogpu) else None)
     ap.add_argument("--suffix", default="")
     a = ap.parse_args(argv if argv is not None else [])
     ver = "0.0.0"

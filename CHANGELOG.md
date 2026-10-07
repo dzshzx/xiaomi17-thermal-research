@@ -14,6 +14,7 @@
 - GPU_STOCK_OFF（默认开）：配置层改用去除专用 GPU 限频段的载荷，BCL 等混合保护段保留；电池保险丝期间自动换回保留 GPU 段的载荷。
 - 充电曲线降温回差 CHARGE_HYST（默认 1.0°C），消除在档位边界来回切换。
 - ctl.sh 新增 tj-on/tj-off/tj-target/tj-guard/gpu-stock-off/gpu-stock-on；uninstall.sh 按清单撤下配置层文件。
+- 配置层载荷入库于 module/v2/thermal*/（适配 ROM OS4.0.0.32.XPCCNXM），打包时核对 manifest 哈希；包内共 224 个文件。
 - WebUI 重做：跟随系统深浅色并预留状态栏/手势条安全区；总览集中显示总状态、三个温度仪表、全部过热保护余量和事件时间线；CPU/GPU/充电曲线以阶梯图展示，底部面板编辑，改动先存草稿再统一保存；界面文字改为白话。
 
 ### 验证

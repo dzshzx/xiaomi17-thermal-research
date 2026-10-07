@@ -22,7 +22,7 @@ node scripts/test_webui_units.js
 python3 scripts/build_module_zip.py
 ```
 
-构建输出在已忽略的`module/release/`。打包清单由`scripts/build_module_zip.py`的FILES定义，当前含CPU/GPU两张标定表和WebUI，共12文件。研究镜像回放用例单独运行，参数与证据见`scripts/README.md`。
+构建输出在已忽略的`module/release/`。打包清单由`scripts/build_module_zip.py`的FILES定义（含CPU/GPU两张标定表和WebUI，共12文件），另默认打入`module/v2/thermal*/`两套配置层载荷各105文件及manifest.txt，共224文件；构建前核对载荷哈希。载荷绑定ROM版本，ROM升级后先重新生成再发版。研究镜像回放用例单独运行，参数与证据见`scripts/README.md`。
 
 安装钩子customize.sh只在配置不存在时复制默认文件；已有用户配置保留。研究/测试脚本不应直接覆盖安装目录来代替刷包。
 
