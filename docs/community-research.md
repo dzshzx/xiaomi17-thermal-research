@@ -8,6 +8,8 @@
 
 重点核对10个原始项目；其中5个取得仅供阅读的源码Git快照，未checkout/运行其脚本，不执行下载的二进制。来源/HEAD固定记录见[data/community-research/20261006/sources.json](../data/community-research/20261006/sources.json)，阅读证据见该目录README；完整源码与原始记录保留设备`/data/local/tmp/thermal_work/community-research-20261006/`。
 
+2026-10-07补充S11：用户提供的第三方模块包，只做静态分析，未执行、未安装。
+
 社区作者的“全版本适配”“无限制”“解除温控”是项目声称，不能代替SM8850/Android16/MCA/SCMI本机验证。以下按实现层次和证据范围比较，不按星数或宣传语排序。
 
 ## 一、最接近充电目标的实现与风险线索
@@ -116,6 +118,18 @@ ACC实现用户态充电电流/温度/电压与暂停/恢复管理，文档强�
 
 **边界**：其“全版本”兼容性是作者声明，不能推出MCA温度门控已可控；旁路和电流方向/单位必须依设备验证。本机负电流为充电方向，不能套用其它模块通用解释。该模块只作为设计对照，未安装。
 
+### S11：定制温控v6.2（用户提供，2026-10-07）
+
+来源：用户提供的模块包，module.prop为`id=Eclipse`、`name=定制温控`、`version=v6.2`、`versionCode=261005`，作者署名“苏疫杆菌”；ZIP的SHA-256为`c50bc533f293cec8702f8eb0d4da3292e2cb1cecbb56053544c097fe5d476747`。本轮只做静态分析：阅读脚本与WebUI源码，解析ELF符号和字符串，未执行其程序、未安装。证据见[data/community-research/20261007-peer-module](../data/community-research/20261007-peer-module/README.md)。
+
+**机制**：mi_thermald会读取`/data/vendor/thermal/config/`下的同名配置（本机ELF含该目录字符串，本机当前为空）。模块安装时由内置程序解密`/odm/etc`原厂配置，按cool/pro/extreme/danger四个模式改写后重新加密，并保存在模块目录；应用时复制到上述目录，写`files.ini`，再`setprop ctl.restart mi_thermald`。WebUI可切换模式、恢复官方（清空该目录）、编辑解密后的配置，提供只降不升的SS-CPU频率钳位，并可选`chattr +i`锁定。未发现联网代码。
+
+**与本机解码的关系**：两个ELF内置两个16字节常量。其一与本机解码器从mi_thermald white-box解包得到的材料相等，其二是仓库已有的legacy字面量`thermalopenssl.h`。用openssl校验，前者能解开本机thermal-normal、thermal-camera和thermal-demo-ind-normal，后者能解开thermal-backup。因此该模块的配置替换在本机可以生效。比较只记录是否相等，派生材料不写入仓库。
+
+**作用层次**：字符串涉及SS-CPU、SS-FAST、MONITOR-BAT、SPECIAL-CPU-LIMIT、CPUSET、hotplug、MODEM-LEVEL等段，没有DYNAMIC-TTJ或cpu-hw-trip。它改的是mi_thermald基于体感/电池温度的限频层；dynTj与固件温度闭环仍为出厂95°C，与[LMH专题](lmh-mechanism.md)中的阈值放松是不同层次。四个模式各自修改的具体数值需要运行其生成程序或反汇编后才能确定，本轮未做。
+
+**与本项目模块的边界**：两者都作用于体感温度限频层，同时安装会叠加；它每次应用都会重启mi_thermald，而重启会把cpu-hw-trip下发回95000（见LMH专题“cpu-hw-trip保持方案实测”）；`chattr +i`锁定期间其他写入者无法更新该目录。只作对照，未安装。
+
 ## 对我们目标的具体影响
 
 ### 充电B：必须把原厂用户态表和快充内核许可分开
@@ -163,7 +177,8 @@ S08/S09/S10提供的是mi_thermald配置上游工具链。结合本机36个同st
 | S08 | adithya2306/mi-thermal-crypt | README、C加解密实现；源码快照 |
 | S09 | Inventor365/mi-thermal-tools | README、Peridot范围与配置分析方法 |
 | S10 | L-aros/HyperThermal | README、service.sh的路径探测；源码快照 |
+| S11 | 定制温控v6.2（用户提供） | 脚本与WebUI源码、两个ELF的符号/字符串、常量等值比较；未执行、未安装 |
 
 ## 研究向工程的转化
 
-社区方法已用于本机离线原型，具体路径与兼容差异见[strategy-engineering.md](strategy-engineering.md)：本机多数配置需要先处理white-box包裹材料，不能直接套固定AES材料；Perf还需变长资源和logical/physical cluster审计；BAA更新到许可字段不等于已提供有限、安全可恢复的新门控。
+社区方法已用于本机离线原型，具体路径与兼容差异见[strategy-engineering.md](strategy-engineering.md)：本机多数配置的材料需由mi_thermald的white-box解包得到，legacy字面量只解开少数备用配置（S11模块已内置与解包结果相同的常量）；Perf还需变长资源和logical/physical cluster审计；BAA更新到许可字段不等于已提供有限、安全可恢复的新门控。

@@ -1,0 +1,44 @@
+captured_at=2026-10-07T02:46:41+0800
+module_runtime_files:
+  7b4be48b2109f6426e127c5eea92c4febe5ab94450106ea54bf769bc8dedbc01 ./action.sh
+  ee673c8e1a28ac8e51d9a7764ff7e5d52d0845345bb91ca0daf91a97ae83e96f ./clean.sh
+  730401a555dbf7f01cd20ecd09cafbb7da86245680958c6ad22fa158d254d605 ./config.default.conf
+  34c6e4bb18da53046fe8db93e7205312d2bb857808a16e5971c05fad7d058912 ./ctl.sh
+  8bb357816b43ece26f767f56f4fa9ee203e75cd2de5ff2a4222a6657e2a85e58 ./freq_table.conf
+  5cc07f6cfd5729a182920a76ffc7bdf0bee609f589a251cf8ece77db6a757e0f ./gpu_freq_table.conf
+  e010c3d341e167cc36c416a31a080ac43316e0455a4e28d94972679b6fc275b3 ./module.prop
+  8b09a34cb52f56024fc5da610d9bac7306080fc9554815d94dd43391bb5a519c ./run.sh
+  09668c05c71a4cd1e739dd9a24c203c4dc485914ceb916ce6a9fec84b298a3d4 ./service.sh
+  13c5dbae72674b73157b1c40fba269154e7afba70ea46586491bc2a25f5cca05 ./uninstall.sh
+  a91d2b8e4060a262fa5f0f9ed25d92815496c94fdfba89ad17b2751f28a3e571 ./webroot/index.html
+config_sha256=d5254dd44d3905685a9ab5bfbca3c1153436de9400bfa7b2731b96b0f24820a2 mtime=2026-10-07 00:37:09.661224063 +0800
+state.ts=2026-10-07 02:46:39
+state.mode=ARMED
+state.rt_active=1
+state.trip_src=
+state.gpu_active=1
+state.ch_mode=bypass
+monitor pid=22808 alive=1 cmd=sh -c sh /data/local/tmp/eta/module_observe.sh /data/local/tmp/thermal_work/module-observation-$(dat
+monitor pid=30114 alive=1 cmd=sh /data/local/tmp/eta/perf_requests_observe.sh /data/local/tmp/thermal_work/module-observation-2026
+monitor pid=7658 alive=1 cmd=sh /data/local/tmp/eta/charge_ring_observe.sh /data/local/tmp/thermal_work/module-observation-202610
+monitor pid=18792 alive=1 cmd=sh /data/local/tmp/eta/perflock_records_observe.sh /data/local/tmp/thermal_work/control-paths-202610
+tracing_on=0 instances=btspi hsuart km 
+kprobe_events:
+  p:kprobes/enter_fd_install_miuibpf_bcc_5550 fd_install
+  p:kprobes/vfs_unlink_miuibpf_bcc_5550 vfs_unlink
+dynamic_tj=95000
+gpuss-0 trip2=95000
+cpu-hw-trip-0 trip0=95000 hw_get=95000
+cpu-hw-trip-1 trip0=95000 hw_get=95000
+policy0 min=787200 max=3628800
+policy6 min=883200 max=4262400
+msm_cpu_max=0:2147483647 1:2147483647 2:2147483647 3:2147483647 4:2147483647 5:2147483647 6:2147483647 7:2147483647 
+mi_thermald pid=30203 svc=running
+usb=0 batt_dC=389
+thermal_override_dir_entries=0
+newest_samples:
+  02:46:52 details-000021.log
+  02:46:52 heartbeat.txt
+  02:46:52 samples-000021.csv
+load_processes=0
+lmh6_now=4608000

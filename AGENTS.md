@@ -3,7 +3,7 @@
 ## 项目与权威入口
 
 Xiaomi 17（pudding）的温控研究与KernelSU模块。先读README，再按docs/README.md定位主题。
-当前模块行为/验收以docs/module-v2.md、docs/safety-audit.md为准；LMH研究以docs/lmh-mechanism.md为准。Git/正式包/部署与工作区身份见data/knowledge-closeout/20261006/，操作前重新核对。
+当前模块行为/验收以docs/module-v2.md、docs/safety-audit.md为准；LMH研究以docs/lmh-mechanism.md为准。Git/正式包/部署与工作区身份见data/knowledge-closeout/20261007/，操作前重新核对。
 带“当前结论速览”的研究文档先读速览，再按需要读证据章节；原始实验和历史推理保留，现役摘要就地更新。
 
 ## 环境与目录
@@ -11,6 +11,7 @@ Xiaomi 17（pudding）的温控研究与KernelSU模块。先读README，再按do
 - Debian仓库：`/workspace/repos/xiaomi17-thermal-research`；Android运行目录：`/data/adb/modules/xiaomi17_charge_thermal`。
 - 配置：`/data/adb/xiaomi_charge_thermal/config.conf`；守护约2秒一轮。
 - 先列`/workspace/mounts/`确认共享，再使用`/workspace/mounts/data/...`访问设备文件；Android不直接识别`/workspace`。
+- 当前KernelSU profile下Root看到的`/data/data`不是用户0真实应用目录；应用数据从`/data_mirror/data_ce/null/0/`只读复制。
 - 长脚本先用文件工具写入已确认的共享路径，再在对应环境执行。
 - `module/v2/`是当前源码；`module/`顶层是v1.0历史；构建ZIP留在已忽略的`module/release/`。
 - scripts/README.md登记工具及其副作用；data/README.md登记证据主题。原始固件副本留设备工作区，仓库存摘要、哈希与复现工具。
@@ -33,6 +34,7 @@ Xiaomi 17（pudding）的温控研究与KernelSU模块。先读README，再按do
 - `state.txt`一行一键；观察限流须检查force_active/force_val/effective，不能只信日志。
 - 测试调用ctl.sh/run.sh显式设置XTC_DATA。test_module.sh会停真机守护并写sysfs，不能当作普通离线测试。
 - 格式变化同步检查写入、校验、解析和WebUI；采样记录时间窗，区分请求值、最终策略和实测值。
+- `scaling_min/max_freq`读回全部QoS客户的聚合值，临时写入的恢复目标须在整组写入前捕获；实验中止检查频率不低于采样频率。
 - 修改当下状态摘要时同步README、专题索引和获准记忆，避免同一状态多处独立维护。
 
 ## 交付前检查

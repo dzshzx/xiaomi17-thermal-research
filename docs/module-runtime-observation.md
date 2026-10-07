@@ -11,6 +11,8 @@
 5. 后续SOC升高阶段另有电压分段调节；不能把接近充满时的电流缓降并入01:55骤降事件。
 6. 18:52–19:10真机三次跨越48°C，已取得退出时序：同会话45.9°C恢复，重插后46.8/47.9°C直接恢复快充，回差随USB会话清除。运行时内核模块改表在本机不可行；dtbo改表技术可行但需持久分区修改，未生成候选。详见文末同日章节。
 
+7. 2026-10-07：Joyose游戏加速明文云配置的默认前台场景结束时把两簇上限设为3513600/4185600、进入时cluster0为2745600，是第2条MSM请求的来源候选，尚未与MSM请求同时观察，见[cloud-control.md](cloud-control.md)文末。
+
 证据入口：[本轮数据](../data/module-runtime/20261006/README.md)。模块合同见[module-v2.md](module-v2.md)，独立上限与SCMI边界见[lmh-mechanism.md](lmh-mechanism.md)，投票类型见[charging-voter.md](charging-voter.md)。
 
 ## CPU：已定位的限制通路

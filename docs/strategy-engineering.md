@@ -56,7 +56,7 @@ quickchg `.data+0x3e0`重定位到`.text+0xacec`；quickchg probe在0x1384注册
 
 ### 本机编码路径现已打通
 
-社区常见固定材料的AES-CBC解密对本机thermal-normal.conf校验失败。本机`persist.vendor.aes_whitebox.encrypt=true`；mi_thermald的decrypt_plain先使用其内置white-box表解包配置材料，再以结果进入AES-CBC配置路径。
+社区常见固定材料（legacy字面量`thermalopenssl.h`）的AES-CBC解密对本机thermal-normal.conf校验失败。本机`persist.vendor.aes_whitebox.encrypt=true`；mi_thermald的decrypt_plain先使用其内置white-box表解包配置材料，再以结果进入AES-CBC配置路径。
 
 `scripts/xiaomi_thermal_codec.py`读取固定SHA-256原厂ELF作为数据，重建9轮双查表、逆行置换、尾轮和零IV包裹解码。实际源ELF及符号/调用窗口都已归档。它不执行原厂程序，不改系统属性，也不创建thermal-decrypt标记；派生材料不打印或写到文件。
 

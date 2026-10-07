@@ -1,0 +1,13 @@
+{
+ "date": "2026-10-07",
+ "timezone": "Asia/Shanghai UTC+08:00",
+ "scope": "offline repository gates after knowledge sync; no device writes, no module test, no release",
+ "results": [
+  {"command": "bash scripts/check.sh", "result": "pass", "detail": "9 checks, 0 warnings; Markdown local links and table rows across all repository Markdown"},
+  {"command": "python3 scripts/test_safety.py", "result": "pass", "detail": "19 PASS, 0 FAIL"},
+  {"command": "node scripts/test_webui_units.js", "result": "pass", "detail": "full page syntax, GPU frequency labels, charge status labels"},
+  {"command": "python3 -m py_compile scripts/load_thermal_analyze.py scripts/xiaomi_thermal_codec.py", "result": "pass"},
+  {"command": "sh -n scripts/lmh_step.sh scripts/lmh_matrix.sh scripts/trip_kprobe.sh scripts/trip_guard_observe.sh", "result": "pass", "detail": "also covered by check.sh section 2; repo copies equal device runnable copies by SHA-256"}
+ ],
+ "first_run_note": "The first check.sh run in this closeout failed only on the two links to this receipt directory before it was created; rerun passed."
+}

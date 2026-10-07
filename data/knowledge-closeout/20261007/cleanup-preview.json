@@ -1,0 +1,143 @@
+{
+ "status": "preview only; nothing deleted",
+ "groups": [
+  {
+   "group": "Debian /tmp drafts from this session; content merged into repo or regenerable",
+   "items": [
+    {
+     "path": "/tmp/tw.py",
+     "bytes": 2107,
+     "sha256": "7d5d12e768998272b04486508d2511be96adf801f1a295c085b1c5ec05e227ec",
+     "reason": "draft text or one-off helper"
+    },
+    {
+     "path": "/tmp/summary.json",
+     "bytes": 24549,
+     "sha256": "4d6608f808ec7f8564c848f79f47e273b06bd41974aa67ab21f75091a0beda7d",
+     "reason": "draft text or one-off helper"
+    },
+    {
+     "path": "/tmp/sec.md",
+     "bytes": 5654,
+     "sha256": "b6639ca754699a8295710ff012163ae2c34e2cc5c6f78e698c86fffdeb2a9b38",
+     "reason": "draft text or one-off helper"
+    },
+    {
+     "path": "/tmp/sec2.md",
+     "bytes": 5307,
+     "sha256": "af4b5682563cf7d224d7b80aa7bd221dc144d006cc55414930d46ee3b2a1a8c2",
+     "reason": "draft text or one-off helper"
+    },
+    {
+     "path": "/tmp/sec3.md",
+     "bytes": 2185,
+     "sha256": "1caabff14d978c26658535692ff6bef702577190560ad7880273431e66e65fa3",
+     "reason": "draft text or one-off helper"
+    },
+    {
+     "path": "/tmp/sec4.md",
+     "bytes": 1762,
+     "sha256": "b08864fe3a2331f66646729468712a1f60829609211ca5e3ddcfde41525e9b91",
+     "reason": "draft text or one-off helper"
+    },
+    {
+     "path": "/tmp/s11.md",
+     "bytes": 2338,
+     "sha256": "8458543cd7e8af345deefce61c4fe8cbe242d3f330e6fb8da079798d87324b24",
+     "reason": "draft text or one-off helper"
+    },
+    {
+     "path": "/tmp/patch_hwtrip.py",
+     "bytes": 4443,
+     "sha256": "6da732d3a6fe4e86b66cdeaa53cf276f3bf309eaa44e29d7a667a6654e9d9dd2",
+     "reason": "draft text or one-off helper"
+    },
+    {
+     "path": "/tmp/peer_analyze.py",
+     "bytes": 4777,
+     "sha256": "014cc04a5dbd1b1c3c6f5ba6d3c874fc5a4b19d4155a25ee7179702def81a6e1",
+     "reason": "draft text or one-off helper"
+    },
+    {
+     "path": "/tmp/sync_docs.py",
+     "bytes": 3423,
+     "sha256": "6dcc541376e6d6b3d2a8b5240dc9b7aa3707bd7eaad6d2510e5d4c7509520512",
+     "reason": "draft text or one-off helper"
+    },
+    {
+     "path": "/tmp/sync_index.py",
+     "bytes": 8083,
+     "sha256": "b8ab1ef265bad7c9f11468818a491ffd8b85d1e918cdaf53f66d9551b9d26f43",
+     "reason": "draft text or one-off helper"
+    },
+    {
+     "path": "/tmp/closeout_receipt.py",
+     "bytes": 4668,
+     "sha256": "925607ad9ebf15c539c413a968ff2832f4ab0352b4586830a2ec56ac6ddcd46a",
+     "reason": "draft text or one-off helper"
+    }
+   ]
+  },
+  {
+   "group": "Device /data/local/tmp/eta one-off probes from this session",
+   "items": [
+    {
+     "path": "/data/local/tmp/eta/trips_a.txt",
+     "bytes": 14917,
+     "sha256": "499ad5dd4805ce7eb08e7a9170812b98597527407c624fe9662d22f198f944ed",
+     "reason": "trip snapshots (copy archived in data/load-thermal/20261007-relax) and qpt probe"
+    },
+    {
+     "path": "/data/local/tmp/eta/trips_b.txt",
+     "bytes": 14917,
+     "sha256": "499ad5dd4805ce7eb08e7a9170812b98597527407c624fe9662d22f198f944ed",
+     "reason": "trip snapshots (copy archived in data/load-thermal/20261007-relax) and qpt probe"
+    },
+    {
+     "path": "/data/local/tmp/eta/trips_c.txt",
+     "bytes": 14917,
+     "sha256": "499ad5dd4805ce7eb08e7a9170812b98597527407c624fe9662d22f198f944ed",
+     "reason": "trip snapshots (copy archived in data/load-thermal/20261007-relax) and qpt probe"
+    },
+    {
+     "path": "/data/local/tmp/eta/qpt_rate.txt",
+     "bytes": 3300,
+     "sha256": "303af21e661b1e8282e219c188de19a86f140c421571948d4c22c161556d5fe0",
+     "reason": "trip snapshots (copy archived in data/load-thermal/20261007-relax) and qpt probe"
+    }
+   ]
+  },
+  {
+   "group": "Earlier-session Debian /tmp leftovers (2026-10-06 18:18-18:29 local)",
+   "items": [
+    {
+     "path": "/tmp/q.asm",
+     "bytes": 536340,
+     "sha256": "a3a9c5e71c9868c2454ea48dc560db354ef528c3a6e76e54de7bb4c649eed9e2",
+     "reason": "pre-existing intermediate, listed for decision only"
+    },
+    {
+     "path": "/tmp/s.asm",
+     "bytes": 176104,
+     "sha256": "b7ab98c5a0c297679a24ef39cee95b3c21ddb1fff7de7b6d5aedb1563ed9c19f",
+     "reason": "pre-existing intermediate, listed for decision only"
+    },
+    {
+     "path": "/tmp/tamper.json",
+     "bytes": 23381,
+     "sha256": "99f5975ea577ea12a85aa754c79fd6a7375a79d16709740c520ac55dac28360f",
+     "reason": "pre-existing intermediate, listed for decision only"
+    }
+   ]
+  }
+ ],
+ "kept": [
+  "/data/local/tmp/thermal_work/load-thermal-20261007, -b, -c, -d",
+  "/data/local/tmp/thermal_work/trip-guard-20261007-*",
+  "/data/local/tmp/thermal_work/cloud-20261007",
+  "/data/local/tmp/thermal_work/peer-module-v6.2",
+  "/data/local/tmp/eta runnable copies of lmh_step.sh, lmh_matrix.sh, trip_kprobe.sh, trip_guard_observe.sh",
+  "/storage/emulated/0/Download/定制温控v6.2.zip (user file)",
+  "four continuous monitors"
+ ]
+}

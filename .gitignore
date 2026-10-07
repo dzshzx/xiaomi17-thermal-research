@@ -7,3 +7,6 @@
 
 # 模块构建产物（临时输出；正式分发见 GitHub Releases）
 module/release/
+
+# Python缓存
+__pycache__/

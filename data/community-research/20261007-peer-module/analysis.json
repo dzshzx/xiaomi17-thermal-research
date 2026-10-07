@@ -1,0 +1,222 @@
+{
+ "analysis_date": "2026-10-07",
+ "timezone": "Asia/Shanghai UTC+08:00",
+ "method": "static only: unzip, script reading, ELF symbol/string extraction; peer binaries were not executed or installed",
+ "zip": {
+  "device_path": "/storage/emulated/0/Download/定制温控v6.2.zip",
+  "bytes": 116547,
+  "sha256": "c50bc533f293cec8702f8eb0d4da3292e2cb1cecbb56053544c097fe5d476747"
+ },
+ "module_prop": {
+  "id": "Eclipse",
+  "name": "定制温控",
+  "version": "v6.2",
+  "versionCode": "261005",
+  "author": "苏疫杆菌 "
+ },
+ "files": [
+  {
+   "path": "META-INF/com/google/android/update-binary",
+   "bytes": 612,
+   "sha256": "bcf4b1d9913f3af17755569c853e0b5a75b8005f6a18eb3f86dadcc0e968c29d",
+   "elf": false
+  },
+  {
+   "path": "META-INF/com/google/android/updater-script",
+   "bytes": 8,
+   "sha256": "d2b8203193a083e43ad076fde01b9c7821e0aa521e1f8077b8628fb1cdb70c60",
+   "elf": false
+  },
+  {
+   "path": "customize.sh",
+   "bytes": 2356,
+   "sha256": "049d0620c8b9660026d08fc2520c02cdc66d16992f9dd9d132e9908e43c0c4ae",
+   "elf": false
+  },
+  {
+   "path": "functions/Eclipse",
+   "bytes": 154784,
+   "sha256": "d38020534be59e2c8ba641bf7911ed72209909db212532699b48e72319379aad",
+   "elf": true
+  },
+  {
+   "path": "module.prop",
+   "bytes": 95,
+   "sha256": "bc0a902c045f8cceba93d52fce658e01ea9dbae80c9147ab9a642c50bac7237b",
+   "elf": false
+  },
+  {
+   "path": "service.sh",
+   "bytes": 1187,
+   "sha256": "12c2e3433f9bbf8b97f829a2d2174b00d83b1dc989086c9d2726b08c6f626c7f",
+   "elf": false
+  },
+  {
+   "path": "thermal.sh",
+   "bytes": 2526,
+   "sha256": "9f6bac81f247b41198460b037aca846084424806638502567549719ae24c509d",
+   "elf": false
+  },
+  {
+   "path": "uninstall.sh",
+   "bytes": 174,
+   "sha256": "8b56d83a058726d55335f21888ecc6cc9e2e79b23cc43111b60f6174c6c6e375",
+   "elf": false
+  },
+  {
+   "path": "webroot/app.js",
+   "bytes": 20524,
+   "sha256": "2ef7a45f605cc0dbdce5ab254f1f4470d8c6bd866b71cd65bb71c9c03cd346bc",
+   "elf": false
+  },
+  {
+   "path": "webroot/ecrypt",
+   "bytes": 84576,
+   "sha256": "13a0cff0ac3c61a0f53d5b3582881040715075fc0f47cf9e8485988886a07922",
+   "elf": true
+  },
+  {
+   "path": "webroot/editor.js",
+   "bytes": 9206,
+   "sha256": "b7ee3d7c805fb0d82689cb038aca1a899feb1cef2ad7c23eab929b0eea783ce7",
+   "elf": false
+  },
+  {
+   "path": "webroot/freq.js",
+   "bytes": 26669,
+   "sha256": "7f4f8f840418d14db3af19942b62543bf67306e41e53e7648e678f7f924b8592",
+   "elf": false
+  },
+  {
+   "path": "webroot/index.html",
+   "bytes": 7911,
+   "sha256": "7655afe0975abe769395ba9670b4e3e26b65ccb501affd0258b43051eb790d99",
+   "elf": false
+  },
+  {
+   "path": "webroot/style.css",
+   "bytes": 20085,
+   "sha256": "20b238683169889dce75f1b5bd22ef57ff193f173ba5dd6e2f1e116d6d2a1376",
+   "elf": false
+  }
+ ],
+ "elf": {
+  "functions/Eclipse": {
+   "symbols_total": 373,
+   "selected_functions": [
+    "aes_cbc_decrypt",
+    "aes_expand",
+    "is_thermal_conf",
+    "key_score",
+    "main",
+    "process_mode_dir",
+    "remove_dir_recursive"
+   ],
+   "strings_selected": [
+    "SS-CPU%d",
+    "MONITOR-BAT",
+    "SS-FAST",
+    "thermal-normal.conf",
+    "Usage: Eclipse <thermal_dir> <output_dir>",
+    "[E] thermal-normal.conf not found",
+    "[E] Cannot detect encryption key",
+    "[E] Decryption produced no .conf files",
+    "thermal-region-map.conf",
+    "[E] MONITOR-BAT load failed",
+    "extreme",
+    "%s/danger",
+    "[E] Failed to create mode directories",
+    "[E] Encryption failed for %s",
+    "danger",
+    "SPECIAL_CPU_LIMIT",
+    "CPUSET",
+    "xr_thermal_throttle",
+    "pause_mode",
+    "hotplug_mode",
+    "TZMODE",
+    "MODEM-LEVEL",
+    "SPECIAL-CPU-LIMIT",
+    "GCC: (Ubuntu 13.2.0-6ubuntu1) 13.2.0",
+    "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "/usr/src/musl-1.2.4-2",
+    "/usr/src/musl-1.2.4-2"
+   ],
+   "KEY_NEW_equals_local_codec_material": true,
+   "KEY_OLD_equals_legacy_literal_in_local_codec": true
+  },
+  "webroot/ecrypt": {
+   "symbols_total": 280,
+   "selected_functions": [
+    "aes_decrypt",
+    "aes_encrypt",
+    "aes_expand",
+    "main"
+   ],
+   "strings_selected": [
+    "Usage:",
+    " SS-CPU ",
+    "ecrypt: cannot read %s",
+    "ecrypt: clamp needs <c>=<lim>",
+    "SS-CPU",
+    "ecrypt: decrypt failed (both keys)",
+    "ecrypt: encrypt failed",
+    "ecrypt: unknown mode '%s'",
+    "ecrypt: %s not decryptable",
+    "GCC: (Ubuntu 13.2.0-6ubuntu1) 13.2.0",
+    "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "/usr/src/musl-1.2.4-2",
+    "/usr/src/musl-1.2.4-2"
+   ],
+   "KEY_NEW_equals_local_codec_material": true,
+   "KEY_OLD_equals_legacy_literal_in_local_codec": true
+  }
+ },
+ "decrypt_checks_on_odm_copies": {
+  "thermal-normal.conf": {
+   "source_sha256": "9d67bc8b2e59e195c0ccad8ccd4fcef656228d05f56cd1af8f664efef38a2492",
+   "opens_with_wrapped_material": true,
+   "opens_with_legacy_literal": false
+  },
+  "thermal-camera.conf": {
+   "source_sha256": "3a4156070ac6fcbe11f3931e3b0220f7eaf7fdc22b84e75f626573c265dc0114",
+   "opens_with_wrapped_material": true,
+   "opens_with_legacy_literal": false
+  },
+  "thermal-backup.conf": {
+   "source_sha256": "fa3e7d744707df8eaf8fb14c468f475f2be87b2945638866fdaecc87415439e5",
+   "opens_with_wrapped_material": false,
+   "opens_with_legacy_literal": true
+  },
+  "thermal-demo-ind-normal.conf": {
+   "source_sha256": "831171e103c04f2a0856d880b14d0d715ec87ddd7599ac636f1a5ccfcaada6b8",
+   "opens_with_wrapped_material": true,
+   "opens_with_legacy_literal": false
+  }
+ },
+ "mi_thermald": {
+  "sha256": "adb34daeffe08d621173460796281420fa31c2d8489360294f21a3322b1e88a9",
+  "override_dir_strings": [
+   "/data/vendor/thermal/config/%s",
+   "/data/vendor/thermal/config/thermal-map.conf",
+   "/data/vendor/thermal/config/"
+  ]
+ },
+ "mechanism": {
+  "override_dir": "/data/vendor/thermal/config",
+  "modes": [
+   "cool",
+   "pro",
+   "extreme",
+   "danger",
+   "official"
+  ],
+  "mode_file": "/data/vendor/thermal/config/files.ini",
+  "restart": "setprop ctl.restart mi_thermald",
+  "optional_lock": "chattr +i when module thermal_lock=1",
+  "freq_clamp": "ecrypt clamp on SS-CPU targets, lower-only, scoped by file name class"
+ },
+ "strings_mention": {
+  "DYNAMIC": false,
+  "hw-trip": false
+ }
+}

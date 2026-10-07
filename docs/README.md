@@ -1,6 +1,6 @@
 # 文档索引
 
-核对日期：2026-10-06（UTC+08:00）。项目交付状态见根README；候选验收见[safety-audit.md](safety-audit.md)，LMH机制见[lmh-mechanism.md](lmh-mechanism.md)。
+核对日期：2026-10-07（UTC+08:00）。项目交付状态见根README；候选验收见[safety-audit.md](safety-audit.md)，LMH机制见[lmh-mechanism.md](lmh-mechanism.md)。
 
 ## 阅读规则
 
@@ -16,14 +16,14 @@
 | [safety-audit.md](safety-audit.md) | 已部署v2.0.8，部分验收 | 候选身份、验收矩阵和工程开放项的权威清单 |
 | [control-map.md](control-map.md) | 当前判读 | 区分模块请求、最终策略、固件上报与测频 |
 | [module-runtime-observation.md](module-runtime-observation.md) | 连续观察与控制路径 | MSM/SCMI及UI提示、GPU共享节点、48°C门控回放、真机跨越与接管可行性 |
-| [community-research.md](community-research.md) | 社区原始项目对照 | 充电自定义门控目标、温控表/Perf/帧感知调度及跨机型边界 |
+| [community-research.md](community-research.md) | 社区原始项目对照 | 充电自定义门控目标、温控表/Perf/帧感知调度及跨机型边界；S11为用户提供的第三方温控模块静态分析 |
 | [strategy-engineering.md](strategy-engineering.md) | 离线工程原型 | BAA有限许可边界、本机编解码、GPU/Perf最小配置候选与回归 |
 | [charge-permission-lease.md](charge-permission-lease.md) | 隔离合同与接口缺口 | 期限/传感器/代际/停机确认模型、真实指令回放与内核兼容性；未实现适配器 |
 | [charge-shadow-lifetime.md](charge-shadow-lifetime.md) | 生命周期接入审查 | 持久别名/status读者、工作项/停止上下文、协作回收模型和版本边界 |
 | [charge-integration-matrix.md](charge-integration-matrix.md) | 接入覆盖矩阵 | 20个别名访问点、5工作项、BAA可达路径与remove行为逐行绑定模型义务；适配未实现 |
 | [release-flow.md](release-flow.md) | 当前流程 | 先验收和用户确认，再发布；本地脚本与CI的真实边界 |
 | [repo-checks.md](repo-checks.md) | 检查说明 | 9项守卫、离线回归与真机测试范围 |
-| [lmh-mechanism.md](lmh-mechanism.md) | 研究进行中 | PLM两路汇总、DVFS窗口及LEVEL_GET已分析；真机确认稳态温度随dynTj平移及上报之外的实际时钟降低；LLM硬件控制律待解 |
+| [lmh-mechanism.md](lmh-mechanism.md) | 研究进行中 | PLM两路汇总、DVFS窗口及LEVEL_GET已分析；真机确认稳态温度随dynTj平移、上报之外的实际时钟降低、dynTj经mi_thermald传播、95–105°C放松收益与cpu-hw-trip保持方式；LLM硬件控制律待解 |
 | [lmh-hardware-limit.md](lmh-hardware-limit.md) | 历史分析 | 早期限频归因的证据与演进；现役机制见lmh-mechanism |
 | [gpu-thermal.md](gpu-thermal.md) | 机制与样本 | 两类cdev、18档标定；候选已含可选GPU曲线 |
 | [charge-highload.md](charge-highload.md) | 历史问题与候选修复 | tdie按来源解耦；详细真机验收见safety-audit |
@@ -40,7 +40,7 @@
 | [scenario-matrix.md](scenario-matrix.md) | 离线复算 | 179条决策记录及可达场景分析 |
 | [thermal-verify.md](thermal-verify.md) | ROM样本验证 | 17场景、1427样本的表到输出比对与迟滞 |
 | [mca-events.md](mca-events.md) | 路由表 | 事件block/val与消费路径 |
-| [cloud-control.md](cloud-control.md) | 部分未解 | 本机温控配置样本来自ROM；部分云控模式待解 |
+| [cloud-control.md](cloud-control.md) | 部分未解 | 本机温控配置来自ROM，10-07复核温控云模块仍为空；Joyose明文云配置含按场景CPU上下限 |
 | [scene-coexistence.md](scene-coexistence.md) | 历史取证与共存边界 | CPU请求会叠加；历史关闭/重启记录及boost残留 |
 | [experiments.md](experiments.md) | 方法与历史 | A/D/E受控实验范围及原始证据 |
 
@@ -56,4 +56,4 @@
 
 ## 知识与清场
 
-当前知识凭证见[2026-10-06收尾索引](../data/knowledge-closeout/20261006/README.md)，包括Git/正式Release/部署核验、事实矩阵、规则检查、回归和只读清理预览。2026-10-05收尾作为历史保留。生命周期工程、表述审查和知识同步按用户授权归档；汇报后获准删除8个辅助脚本，结果见cleanup-result.json。原始研究输入、运行监控和复核凭证继续保留。
+当前知识凭证见[2026-10-07收尾索引](../data/knowledge-closeout/20261007/README.md)，包括Git/正式Release/部署与现场状态核验、事实矩阵、回归和只读清理预览。2026-10-06与2026-10-05收尾作为历史保留。原始研究输入、运行监控和复核凭证继续保留。

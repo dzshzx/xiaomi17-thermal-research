@@ -1,21 +1,21 @@
 # Xiaomi 17（pudding）温控研究
 
 Xiaomi 17 的充电、CPU/GPU 温控机制研究，以及可配置、可回退的 KernelSU 模块。
-设备：SM8850/canoe，Android 16，内核 6.12.69；以下状态核对日期为 **2026-10-06（UTC+08:00）**。
+设备：SM8850/canoe，Android 16，内核 6.12.69；以下状态核对日期为 **2026-10-07（UTC+08:00）**。
 
 ## 当前交付状态
 
 | 层次 | 已核实状态 |
 |---|---|
 | GitHub 正式分发 | **v2.0.8 / 2008已发布**；CI成功，下载资产与本地构建哈希一致 |
-| Git与工程归档 | 正式v2.0.8标签指向`1538b60`；策略/许可工程基线为`524e250`/`5f8efd7`，影子表生命周期、表述审查及知识收尾由本次授权归档提交收录；提交身份以Git记录为准 |
+| Git与工程归档 | 正式v2.0.8标签指向`1538b60`，无新标签；10-07的负载阶梯、阈值放松、trip保持与云控复核研究归档至`be64608`，本次知识收尾另行提交；提交身份以Git记录为准 |
 | 手机安装 | 11个运行文件与正式v2.0.8/2008 ZIP逐字节一致；customize.sh为安装阶段文件 |
-| 运行态 | 守护ARMED；连续观察抓到MSM性能上限请求、SCMI限值及充电短时回落，见运行观察文档 |
+| 运行态 | 守护ARMED；现场配置为用户10-07 00:37保存版本；四项连续观察运行中；实验写入的频率与温度阈值均已恢复出厂值 |
 | 验收 | 充电限流/关闭、总开关关闭、GPU限频与零档、TERM退出重启通过；WebUI数字显示获用户确认，原值保存落盘/重载通过 |
 | 尚待验收 | WebUI完整编辑场景、真实保险丝触发/恢复、台账运行中失效、强制限流中退出等 |
 
-部署身份、逐项验收与工程待办以 [safety-audit.md](docs/safety-audit.md) 为准。2026-10-06再次下载正式资产，与本地ZIP、12个源码文件及11个安装运行文件逐字节核对一致；当前知识凭证见[data/knowledge-closeout/20261006](data/knowledge-closeout/20261006/README.md)。
-发布阶段证据见`data/releases/v2.0.8/`；2026-10-05历史收尾保留在`data/knowledge-closeout/20261005/`。
+部署身份、逐项验收与工程待办以 [safety-audit.md](docs/safety-audit.md) 为准。2026-10-07复核11个安装运行文件与源码逐字节一致；当前知识凭证见[data/knowledge-closeout/20261007](data/knowledge-closeout/20261007/README.md)。
+发布阶段证据见`data/releases/v2.0.8/`；2026-10-06、2026-10-05历史收尾保留在`data/knowledge-closeout/`。
 
 ## 模块能力（v2.0.8）
 
@@ -37,8 +37,9 @@ Xiaomi 17 的充电、CPU/GPU 温控机制研究，以及可配置、可回退�
 - [模块运行观察](docs/module-runtime-observation.md)：MSM/SCMI、UI性能提示、GPU共享节点、48°C快充门控指令回放与真机跨越、接管可行性；持续只读采集。
 - [模块实现](docs/module-v2.md)：配置、单位、冷却设备标定、桥接和状态机。
 - [日常温控](docs/daily-thermal.md)、[场景](docs/scenario-switching.md)、[充电投票](docs/charging-voter.md)：ROM策略及其数据依据。
-- [LMH机制](docs/lmh-mechanism.md)：PDP/SCMI、PLM上报与直接目标、DVFS窗口。固定镜像离线回放为140项PLM及21项窗口用例；2026-10-07真机确认Prime稳态温度随dynTj平移，约90°C后PMU实测时钟低于请求与LMH上报。运行时赢家及LLM控制律继续研究。
-- [社区研究对照](docs/community-research.md)：自定义快充温度许可目标、10个原始项目的可复用方法与本机移植边界。
+- [LMH机制](docs/lmh-mechanism.md)：PDP/SCMI、PLM上报与直接目标、DVFS窗口。固定镜像离线回放为140项PLM及21项窗口用例；2026-10-07真机确认Prime稳态温度随dynTj平移，约90°C后PMU实测时钟低于请求与LMH上报；dynTj由mi_thermald传播到17个trip，CPU阈值放宽到105°C单核可持续时钟约高10–12%，直写cpu-hw-trip加退避重写可保持。运行时赢家及LLM控制律继续研究。
+- [社区研究对照](docs/community-research.md)：自定义快充温度许可目标、10个原始项目的可复用方法与本机移植边界；S11为用户提供的第三方温控模块静态分析。
+- [云控机制](docs/cloud-control.md)：温控配置来自ROM；Joyose游戏加速明文云配置的CPU上下限命令。
 - [策略工程原型](docs/strategy-engineering.md)：BAA许可回放、本机配置编解码、GPU与UI性能配置离线候选及回归。
 - [充电有限许可](docs/charge-permission-lease.md)：可失败复现、期限/故障规范模型、真实指令组合与内核接入缺口；尚无内核适配器。
 - [充电影子表生命周期](docs/charge-shadow-lifetime.md)：真实持久别名/status读链、工作项映射与协作回收规范；未接入真实驱动。

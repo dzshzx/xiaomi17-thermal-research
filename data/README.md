@@ -26,6 +26,7 @@
 | `scene-probe/` | Scene配置、节点与关闭/重启取证 | docs/scene-coexistence.md |
 | `module-runtime/20261006/` | 正式部署核验、MSM/SCMI限频、48°C快充门控与持续观察阶段证据 | docs/module-runtime-observation.md |
 | `community-research/20261006/` | 10个原始社区项目、选读源文件哈希、充电持久化路径静态补查 | docs/community-research.md |
+| `community-research/20261007-peer-module/` | 用户提供的第三方模块定制温控v6.2静态分析：文件哈希、ELF符号/字符串、常量等值与解密校验 | docs/community-research.md |
 | `strategy-engineering/20261006/` | BAA许可24项回放、GPU/Perf候选manifest、105文件编解码及43项回归 | docs/strategy-engineering.md |
 | `charge-permission-lease/20261006/` | 有限许可46项模型、两表各27项指令组合/700项比较、分配失败/旧指针证据及只读兼容性 | docs/charge-permission-lease.md |
 | `charge-lifetime-audit/20261006/` | 16锚点/5工作项、真实持久别名回放、37项生命周期/720次序及四项变异 | docs/charge-shadow-lifetime.md |
@@ -38,7 +39,8 @@
 | `load-thermal/20261007-relax/` | dynTj 97–105与cpu-hw-trip直写对照、dynTj到17个trip的kprobe传播链 | docs/lmh-mechanism.md |
 | `load-thermal/20261007/` | Prime负载阶梯、固定频率与dynTj 95/90/85对照：稳态温度、主导传感器、请求/LMH上报/PMU时钟 | docs/lmh-mechanism.md |
 | `knowledge-closeout/20261005/` | 2026-10-05历史知识收尾、确认与清场记录 | 根README |
-| `knowledge-closeout/20261006/` | 当前Git/Release/部署复核、知识事实矩阵、规则/回归与只读清理预览 | 根README、docs/safety-audit.md |
+| `knowledge-closeout/20261006/` | 2026-10-06 Git/Release/部署复核、知识事实矩阵、规则/回归与授权清理记录 | 根README、docs/safety-audit.md |
+| `knowledge-closeout/20261007/` | 当前Git/Release/部署与现场状态复核、10-07研究知识同步、事实矩阵、回归与只读清理预览 | 根README、docs/README.md |
 
 ## 根目录散落文件
 

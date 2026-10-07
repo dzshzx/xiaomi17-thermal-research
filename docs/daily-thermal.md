@@ -525,7 +525,7 @@ scene_app / scene_info                                     ← 配置键
 即该场景通过"删掉绝大部分阶梯"来实现放开，而不是把阈值调高。
 
 其余仍保留：`MONITOR-GPU`/`BACKLIGHT`/`TORCH`/`TEMPERATURE_STATE`/`SIC-BAT` 等监视器照旧，
-`DYNAMIC-TTJ` 反而更严（`reverse 1`，trig 95000）。**即 nolimits 只放开 CPU 频率这一项。**
+`DYNAMIC-TTJ` 目标仍为 95000（带 `reverse 1`，trig 95000 / clr 98000）。**即 nolimits 只放开 CPU 频率这一项。**
 
 ## 4. 场景通知链（内核侧）
 

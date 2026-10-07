@@ -1,0 +1,86 @@
+{
+ "date": "2026-10-07",
+ "timezone": "Asia/Shanghai UTC+08:00",
+ "baseline_commit": "be6460870c4a0d3760b42276e5f8ee434683d14d",
+ "faces": {
+  "code": "verified-current: module/v2 unchanged since v2.0.8; research scripts equal device copies",
+  "runtime": "verified-current: 11 runtime files match source; ARMED; experiment writes restored; monitors alive",
+  "docs": "changed-and-verified",
+  "rules": "changed-and-verified: AGENTS.md closeout pointer, /data_mirror note, QoS aggregate restore rule; .gitignore __pycache__",
+  "memory": "changed-and-verified: Eta memory tools, revision read back",
+  "workspace": "pending: cleanup preview awaiting user confirmation"
+ },
+ "topics": [
+  {
+   "topic": "Prime load/threshold mechanism and relaxation",
+   "authority": "docs/lmh-mechanism.md 2026-10-07 sections",
+   "synced": [
+    "README.md",
+    "docs/README.md",
+    "docs/control-map.md",
+    "docs/lmh-hardware-limit.md"
+   ]
+  },
+  {
+   "topic": "dynTj propagation and cpu-hw-trip hold",
+   "authority": "docs/lmh-mechanism.md",
+   "synced": [
+    "docs/control-map.md",
+    "AGENTS.md method rule"
+   ]
+  },
+  {
+   "topic": "Cloud control and Joyose CPU commands",
+   "authority": "docs/cloud-control.md 2026-10-07",
+   "synced": [
+    "docs/module-runtime-observation.md item 7",
+    "README.md",
+    "docs/README.md"
+   ]
+  },
+  {
+   "topic": "Third-party module 定制温控v6.2",
+   "authority": "docs/community-research.md S11",
+   "synced": [
+    "docs/strategy-engineering.md legacy-material wording",
+    "data/README.md"
+   ]
+  },
+  {
+   "topic": "nolimits DYNAMIC-TTJ wording",
+   "authority": "data/thermal-config/scenes/nolimits.conf",
+   "synced": [
+    "docs/daily-thermal.md"
+   ]
+  },
+  {
+   "topic": "qpt power readings now zero",
+   "authority": "2026-10-07 sysfs reads",
+   "synced": [
+    "docs/power-limit.md"
+   ]
+  },
+  {
+   "topic": "Live config changed by user",
+   "authority": "runtime-final.txt config_sha256",
+   "synced": [
+    "README.md",
+    "this receipt"
+   ]
+  }
+ ],
+ "pending": [
+  "Module candidate for CPU trip hold with Tj fuse",
+  "Joyose vs MSM 4185600 simultaneous observation",
+  "Peer module per-mode values",
+  "Trip overwrite in game/4K/charge scenes and long runs",
+  "qpt power readings zero cause",
+  "Existing safety-audit open items"
+ ],
+ "out_of_scope": [
+  "Other projects and platform configuration",
+  "Executing third-party module binaries",
+  "New hardware experiments during closeout",
+  "Residues older than this session in /tmp and /data/local/tmp/eta except the three listed"
+ ]
+}

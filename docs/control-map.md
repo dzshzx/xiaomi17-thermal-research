@@ -12,8 +12,9 @@
 | 最终CPU策略 | scaling_max_freq | 多条FREQ_QOS_MAX等约束的聚合结果，不给出唯一来源 |
 | 固件上报 | lmh_stats/dcvsh_freq_limit | 最近收到的SCMI性能域上限；通知不含选中限制器原因 |
 | 固件PLM | R=上报、T=直接目标 | 来源3/6同时影响两者；20直接进入R；详见固件专题 |
+| 温度阈值 | dynamic_tj与cpu-hw-trip-0/1 | dynamic_tj只存值，由mi_thermald传播到CPU/GPU/NSP共17个trip；直写cpu-hw-trip只影响CPU |
 | GPU | type=gpu与type=kgsl、max_gpuclk | 模块持有其中一路；场景/其他约束可能改变最终上限 |
-| 频率读回 | 协议读回与硬件计数器 | PDP普通LEVEL_GET使用共享值钳位；需确认实际读回通道 |
+| 频率读回 | scaling_cur/cpuinfo_cur与PMU cycles | 本机两者都读回调度请求；约90°C后PMU实测低于请求和LMH上报（2026-10-07，见LMH专题），实际时钟以PMU计量 |
 
 `scaling_max_freq`与LMH上报相等只能说明观测值吻合；数值、时间窗、其他客户请求和事件追踪需一并分析。热、电流等触发原因不是从相等关系直接推出。
 
