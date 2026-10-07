@@ -2,7 +2,7 @@
 
 ## 当前结论速览
 
-核对日期：**2026-10-07（UTC+08:00）**。手机运行正式v2.0.10/2010（原地部署），223个运行文件与重新下载的Release资产逐字节一致，守护ARMED，配置层active/nogpu，17个降频点为105000；当前核验见[data/knowledge-closeout/20261007-v2.0.10](../data/knowledge-closeout/20261007-v2.0.10/README.md)。v2.0.9/v2.0.10的真机验收见下方“v2.0.9 发布验收”与data/tj-layer-acceptance/20261007/。
+核对日期：**2026-10-07（UTC+08:00）**。22:24手机原地部署正式v2.0.11/2011（Release资产SHA-256 `99948891254361fc1e9a2e150048baf7d012f42c2e7acc0b59d80efb5528b8c6`），223个运行文件逐字节一致，守护ARMED，配置层active/nogpu，dynamic_tj与降频点105000，用户配置`4990bb43…`未变；issue #1整改与验收见下节及[data/releases/v2.0.11](../data/releases/v2.0.11/README.md)。v2.0.10时期核验见[data/knowledge-closeout/20261007-v2.0.10](../data/knowledge-closeout/20261007-v2.0.10/README.md)。v2.0.9/v2.0.10的真机验收见下方“v2.0.9 发布验收”与data/tj-layer-acceptance/20261007/。
 
 以下为v2.0.8时期的安装候选身份（历史），其验收结论仍由下方矩阵引用。
 

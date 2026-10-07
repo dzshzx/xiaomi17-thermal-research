@@ -7,6 +7,12 @@
 - 部署：22:12 用新版 `scripts/deploy_inplace.sh` 原地部署（未重启手机），copied=223 bad=0，返回 0；部署前备份在设备 `/data/local/tmp/eta/module-backup-20261007-221209`。部署后逐文件比对 223 个一致、无多余文件、customize.sh 已删除。
 - 用户配置 SHA-256 `4990bb43…` 部署前后一致。
 
+## 正式发布
+
+- 提交与标签：`cc3c08fa9bfb960453c7c57303bb59b14cd21996`（v2.0.11），CI 37636196632 成功，GitHub latest。
+- 资产 `xiaomi17_charge_thermal_v2.0.11.zip`，952452 字节，SHA-256 `99948891254361fc1e9a2e150048baf7d012f42c2e7acc0b59d80efb5528b8c6`；重新下载与本地构建逐字节一致，与已部署候选只差 module.prop。
+- 22:24 用 deploy_inplace.sh 原地部署正式包，copied=223 bad=0，部署前备份 `module-backup-20261007-222430`；读回 223 文件一致、无多余文件，守护以 v2.0.11 启动，状态同上，用户配置未变。
+
 ## 文件
 
 | 文件 | 内容 |

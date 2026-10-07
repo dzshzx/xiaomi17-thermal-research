@@ -2,7 +2,7 @@
 
 ## 当前结论速览
 
-2026-10-07：正式v2.0.10/2010为GitHub latest（tag→`b2133fb`，CI 37621249828成功），资产950285字节、224文件，SHA-256 `1323b95a…2c87`；重新下载与本地构建、手机安装文件逐字节一致，当前核验见data/knowledge-closeout/20261007-v2.0.10/。v2.0.9与v2.0.8发布记录分别在data/releases/v2.0.9/、data/releases/v2.0.8/；部署与验收身份见[safety-audit.md](safety-audit.md)。
+2026-10-07：正式v2.0.11/2011为GitHub latest（tag→`cc3c08f`，CI 37636196632成功），资产952452字节、224文件，SHA-256 `99948891…b8c6`；重新下载与本地构建逐字节一致，原地部署后223个运行文件一致，验收见data/releases/v2.0.11/。v2.0.10（tag→`b2133fb`，CI 37621249828）核验见data/knowledge-closeout/20261007-v2.0.10/。v2.0.9与v2.0.8发布记录分别在data/releases/v2.0.9/、data/releases/v2.0.8/；部署与验收身份见[safety-audit.md](safety-audit.md)。
 
 ## 发布门槛
 
