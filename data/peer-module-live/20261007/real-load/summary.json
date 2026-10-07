@@ -1,0 +1,50 @@
+{
+ "source": "real-load-20261007/fast.csv",
+ "rows": 953,
+ "duration_s": 504.7,
+ "period_s": 0.5,
+ "max": {
+  "c0max": 105800.0,
+  "c1max": 104200.0,
+  "gpumax": 112100.0,
+  "nspmax": 88400.0,
+  "batt": 527.0,
+  "quiet": 54860.0,
+  "display": 47367.0,
+  "cpu_therm": 77780.0
+ },
+ "gpu_ge_105_samples": 496,
+ "gpu_ge_110_samples": 271,
+ "c0_ge_105_samples": 6,
+ "c1_ge_105_samples": 0,
+ "cooling_device_nonzero_samples": {
+  "cd_c0": 0,
+  "cd_c1": 0,
+  "cd_kgsl": 0,
+  "cd_gpu": 0,
+  "cd_hmx": 0
+ },
+ "gpuclk_values_mhz": [
+  160,
+  191,
+  222,
+  282,
+  342,
+  382,
+  422,
+  500,
+  646,
+  726,
+  826,
+  1000,
+  1050,
+  1200
+ ],
+ "usb_online_values": [
+  "0"
+ ],
+ "batt_start_c": 37.2,
+ "batt_end_c": 52.7,
+ "cap_start": 58.0,
+ "cap_end": 52.0
+}

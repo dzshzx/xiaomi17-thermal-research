@@ -1,0 +1,22 @@
+== before 15:11:41 up=13259.40
+dtj=1095095
+nsphmx-0 tp2=1095095
+gpuss-0 tp2=1095095
+cpu-hw-trip-0 temp=105000 tp0=95000
+cpu-hw-trip-1 temp=105000 tp0=95000
+p0 1113600/2899200
+p6 1382400/3648000
+mi_thermald=3981 scene=17403 mode=danger
+== after 15:15:17 up=13475.54
+dtj=1095095
+nsphmx-0 tp2=1095095
+gpuss-0 tp2=1095095
+cpu-hw-trip-0 temp=105000 tp0=95000
+cpu-hw-trip-1 temp=105000 tp0=95000
+p0 1113600/2899200
+p6 1382400/3648000
+mi_thermald=3981 scene=17403 mode=danger
+[13220.391457] qcom,thermal-hw-trip soc:qcom,dynamic-thermal-tripi@0: Error to set dyntj for trip:1095095 for cpu-hw-trip-0 ret=-34
+[13220.391734] qcom,thermal-hw-trip soc:qcom,dynamic-thermal-tripi@1: Error to set dyntj for trip:1095095 for cpu-hw-trip-1 ret=-34
+[13220.391962] qcom,thermal-hw-trip soc:qcom,dynamic-thermal-tripi@0: Error to set dyntj for trip:1095095 for cpu-hw-trip-0 ret=-34
+[13220.392298] qcom,thermal-hw-trip soc:qcom,dynamic-thermal-tripi@1: Error to set dyntj for trip:1095095 for cpu-hw-trip-1 ret=-34

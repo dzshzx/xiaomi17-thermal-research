@@ -1,0 +1,9 @@
+label=e-sha-a cpus=6,7 kind=sha load_s=20 pre_s=3 post_s=10 sampler_cpu=5 fixf=none dyntj=none hwtrip=none abort_tj=106000 abort_batt=450
+orig policy6_min=883200 policy6_max=4608000 dyntj=0 trip1=105000 hwtrip0=95000 hwtrip1=95000
+usb=0 batt_temp=322 cap=93 status=Discharging
+msm_cpu_max=0:2147483647 1:2147483647 2:2147483647 3:2147483647 4:2147483647 5:2147483647 6:2147483647 7:2147483647 
+uptime_start=1840.65 12465.65
+pre_load trip1=105000 dyntj=0 p6=883200/4608000
+load_start=1845.95 12498.83
+load_end=1882.45 12687.09
+uptime_end=1901.65 12809.72 aborted=0 final policy6=883200/4608000 dyntj=0 hwtrip=95000/95000

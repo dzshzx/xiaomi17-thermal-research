@@ -1,0 +1,9 @@
+# 2026-10-07会话中两次读取dmesg得到的行（第一次约15:09:37，第二次15:11:26）。
+# 15:48复核时内核环形缓冲已轮转，这些行不再可读，以下为当时输出的逐字转录。
+# T4091为mi_thermald（Tgid 3981）的线程。
+[13111.236554][ T4091] qcom,thermal-hw-trip soc:qcom,dynamic-thermal-tripi@0: Error to set dyntj for trip:1105105 for cpu-hw-trip-0 ret=-34
+[13111.236792][ T4091] qcom,thermal-hw-trip soc:qcom,dynamic-thermal-tripi@1: Error to set dyntj for trip:1105105 for cpu-hw-trip-1 ret=-34
+[13220.391457][ T4091] qcom,thermal-hw-trip soc:qcom,dynamic-thermal-tripi@0: Error to set dyntj for trip:1095095 for cpu-hw-trip-0 ret=-34
+[13220.391734][ T4091] qcom,thermal-hw-trip soc:qcom,dynamic-thermal-tripi@1: Error to set dyntj for trip:1095095 for cpu-hw-trip-1 ret=-34
+[13220.391962][ T4091] qcom,thermal-hw-trip soc:qcom,dynamic-thermal-tripi@0: Error to set dyntj for trip:1095095 for cpu-hw-trip-0 ret=-34
+[13220.392298][ T4091] qcom,thermal-hw-trip soc:qcom,dynamic-thermal-tripi@1: Error to set dyntj for trip:1095095 for cpu-hw-trip-1 ret=-34

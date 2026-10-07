@@ -1,0 +1,10 @@
+== before 12:00:17 up=1776.05
+0
+cpu-hw-trip-0 temp=105000 tp0=95000
+cpu-hw-trip-1 temp=105000 tp0=95000
+mi_thermald=3981 mode=danger
+== after 12:04:26 up=2024.71
+0
+cpu-hw-trip-0 temp=105000 tp0=95000
+cpu-hw-trip-1 temp=105000 tp0=95000
+mi_thermald=3981 mode=danger

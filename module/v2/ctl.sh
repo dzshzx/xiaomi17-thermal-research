@@ -27,6 +27,10 @@ usage() {
   echo "  gpu-on | gpu-off        开关 GPU 上限曲线（默认关闭）"
   echo "  gpu-curve \"T:F ...\"      设置 GPU 曲线（温度:频率Hz，0.1°C）"
   echo "  gpfreqs                 列出 GPU 可选频率档位(Hz)"
+  echo "  tj-on | tj-off          开关配置层与芯片温度阈值（off = 交还原厂）"
+  echo "  gpu-stock-off | gpu-stock-on  移除 / 保留原厂 GPU 限频段（需配置层启用）"
+  echo "  tj-target <m°C>         芯片温度阈值，80000..105000"
+  echo "  tj-guard <m°C>          独立 Tj 保险阈值（须高于目标，<=115000）"
   echo "  clean                   清理历史版本遗留文件"
   echo "  log [N]                 查看日志尾部"
   echo "  alive                   守护存活检查"
@@ -173,6 +177,20 @@ case "$cmd" in
     [ -f "$MODDIR/gpu_freq_table.conf" ] && G=$(sed -n 's/^G0=//p' "$MODDIR/gpu_freq_table.conf" | head -1)
     [ -n "$G" ] || G=$(cat /sys/class/kgsl/kgsl-3d0/gpu_available_frequencies 2>/dev/null)
     for f in $G; do echo "$f"; done
+    ;;
+  tj-on)  set_kv TJ_LAYER 1 && echo "OK 配置层与芯片温度阈值已启用" ;;
+  tj-off) set_kv TJ_LAYER 0 && echo "OK 已交还原厂（守护下一轮撤下配置层）" ;;
+  gpu-stock-off) set_kv GPU_STOCK_OFF 1 && echo "OK 原厂 GPU 限频将被移除（守护下一轮切换配置层）" ;;
+  gpu-stock-on)  set_kv GPU_STOCK_OFF 0 && echo "OK 原厂 GPU 限频将恢复（守护下一轮切换配置层）" ;;
+  tj-target|tj-guard)
+    case "$1" in ''|*[!0-9]*) echo "数值非法（m°C 整数）"; exit 1 ;; esac
+    if [ "$cmd" = tj-target ]; then
+      { [ "$1" -ge 80000 ] && [ "$1" -le 105000 ]; } || { echo "范围 80000..105000"; exit 1; }
+      set_kv TJ_TARGET "$1" && echo "OK TJ_TARGET=$1"
+    else
+      { [ "$1" -gt 80000 ] && [ "$1" -le 115000 ]; } || { echo "范围 80001..115000"; exit 1; }
+      set_kv TJ_GUARD "$1" && echo "OK TJ_GUARD=$1"
+    fi
     ;;
   clean)
     out=$(sh "$MODDIR/clean.sh" "$MODDIR" 2>/dev/null)

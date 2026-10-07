@@ -2,7 +2,7 @@
 
 ## 当前结论速览
 
-2026-10-06：现役正式v2.0.8/2008的12个源码文件及11个安装运行文件已与重新下载的正式ZIP核对一致。交付身份和每项验收状态统一见[safety-audit.md](safety-audit.md)，以下是当前实现合同。
+2026-10-07：v2.0.9/2009在v2.0.8基础上加入温控配置层、芯片降频温度与独立过热保护、GPU场景限频开关和充电回差，WebUI重做（见第2e、4节）。交付身份和每项验收状态统一见[safety-audit.md](safety-audit.md)，以下是当前实现合同。
 
 | 项 | 当前行为 |
 |---|---|
@@ -16,6 +16,10 @@
 | CP die保险丝 | 恢复充电；CPU/GPU继续按体感曲线工作 |
 | re-arm | tdie看CP阈值；batt看电池及可读CP阈值；满足持续时间后恢复 |
 | boost | 独立开关；启用时校核为1，关闭时为0；退出尝试恢复1 |
+| 配置层 | TJ_LAYER=1：/odm/etc哈希一致才放置删DYNAMIC-TTJ段的载荷并重启mi_thermald；他人文件或其他温控模块在场则skip；撤下只删本模块哈希的文件 |
+| 芯片降频温度 | 持有dynamic_tj=TJ_TARGET（80000..105000）；TJ_GUARD持续TJ_GUARD_HOLD秒退回95000，低于TJ_GUARD_REARM持续TJ_GUARD_COOL秒恢复；电池跳闸及退出回95000 |
+| GPU场景限频 | GPU_STOCK_OFF=1用去专用GPU段载荷；电池跳闸期间换回保留GPU段载荷 |
+| 充电回差 | CHARGE_HYST（0.1°C，默认10，上限50）：升温立即进档，降温低于档阈值减回差才放松 |
 
 完整默认曲线以run.sh/load_conf为实现源；示例：
 
@@ -280,6 +284,16 @@ boost=0            -> p6 scaling_max = 4396800   （4.6G / 4.512G 被拦住）
   而场景切换会立即改写（`cgod` 等档位与温度无关），所以只写一次必被覆盖。
 - 退出与保险丝都会写回 0，不留残留。
 
+## 2e. 温控配置层与芯片降频温度（v2.0.9）
+
+mi_thermald 只在 dynTj 目标变化或自身重启时把 dynamic_tj 下发到 17 个 trip（CPU 两个 hw trip、gpuss-0..10 与 nsphmx-0..3 的 trip2），而目标值来自各场景配置里 `device=dynamic_ttj` 的 monitor 段（段名各异）。删除这些段后 mi_thermald 不再改写 dynamic_tj，模块写入的值在场景切换、进出相机与 mi_thermald 重启后都保持。机制证据见 [lmh-mechanism.md](lmh-mechanism.md)。
+
+- **载荷**：`scripts/dyntj_strip_candidate.py` 离线解密 `/odm/etc` 原厂配置、删段、按原编码重新加密并校验往返；`--strip-gpu` 另删专用 GPU 段（复用 `gpu_profile_candidate.py` 的 `patch()` 规则），保留 BCL 等混合段。两套载荷分别放进 ZIP 的 `thermal/` 与 `thermal-nogpu/`，`manifest.txt` 记录每个文件的原厂与输出 SHA-256。
+- **放置**：`layer_sync` 先核对 `/odm/etc` 哈希与 manifest，一致才复制到 `/data/vendor/thermal/config`、恢复 SELinux 上下文并重启 mi_thermald；目录内存在不属于任一载荷的文件、或检测到其他温控模块时记 `skip:*`，不覆盖。合并清单存 `$DATA/layer.manifest`，撤下（tj-off、总开关关、模块禁用/卸载）只删除哈希属于本模块载荷的文件。期望状态变化、配置重载或每 300 秒复核一次。
+- **持有与保护**：`tj_step` 每轮评估。保护传感器为 cpu-0-*/cpu-1-*/cpullc-*/gpuss-*/nsphmx-* 最高值；计时基于 `/proc/uptime`，不受循环周期影响。CPU 固件拒绝高于 105000 的值（ret=-34），GPU/NPU trip 无此上限。
+- **状态键**：layer、layer_set、gpu_stock_off、tj_layer、tj_target、tj_state（armed/guard/fuse/off）、tj_max、tj_guard、dyntj、hwtrip、gpu_trip、nolimit_bind、ch_band。
+- **ROM 绑定**：载荷来自本机当前 ROM；ROM 升级后哈希不符即跳过，需要重新生成载荷并发新包。
+
 ## 2c. 重启后必须重新发现的三类编号
 
 重启验证（2026-10-05，boot_index 352→353）实测：**三类编号每次开机都会变**，
@@ -305,13 +319,11 @@ boost=0            -> p6 scaling_max = 4396800   （4.6G / 4.512G 被拦住）
 
 ## 4. WebUI（KernelSU 内置，不开端口）
 `webroot/index.html` 通过 `window.ksu.exec()` 调用 `ctl.sh`，**不监听任何端口**，天然仅本机可用。
-卡片：实时状态（体感/方位/频率/充电）、运行温控（CPU 曲线）、**GPU 上限曲线**、省电选项（boost）、
-充电温控（电流曲线）、保险丝调整、日志查看。
+v2.0.9 起为四页：总览（总状态与总开关、机身/芯片/电池仪表、全部过热保护余量、当前状态、事件时间线）、芯片（配置层与 GPU 场景限频开关、芯片温度标尺、降频温度与过热保护）、性能（CPU/GPU 阶梯图与档位、超大核最高两档）、充电（状态与电流阶梯图）。页面跟随 `prefers-color-scheme`，用 `--window-inset-*` 预留安全区；曲线编辑先存草稿，底部保存条统一提交。界面文字用白话，`test_webui_units.js` 扫描可见文字中的内部术语。
 
 - 版本号**不在页面里写死**：初始化时调 `ctl.sh version` 读 `module.prop` 填充页头。
   `scripts/check.sh` 第 9 项会机械拦住"页面里出现 `vX.Y.Z` 字面量"的回退。
-- GPU 卡片与其他曲线复用同一套行编辑器（温度 + 档位下拉 + 删除），频率选项来自 `ctl.sh gpfreqs`；
-  另显示内核实际值（`gpu_cdev`/`gpu_max`）以便发现"配置开了但实际被外部占用"。
+- 数据换算集中在 `// ==== pure:begin ====` 与 `// ==== pure:end ====` 之间，离线测试只执行这一段；频率选项来自 `ctl.sh freqs/freqs6/gpfreqs`。
 - 配置改动由守护**每 2 秒检测 mtime 自动热重载**，无需重启。
 
 注意：WebUI 依赖 KernelSU 注入的 `window.ksu`，**无法在普通浏览器端到端验证**；
@@ -377,6 +389,7 @@ boost=0            -> p6 scaling_max = 4396800   （4.6G / 4.512G 被拦住）
 - `module/v2/gpu_freq_table.conf` — GPU 档位标定表（`state` -> 频率 的单一来源）
 - `module/v2/ctl.sh` — 调参/查询（status / list / set / rt-curve / ch-curve / fuse / restart …）
 - `module/v2/webroot/index.html` — KernelSU WebUI 面板
+- ZIP 内 `thermal/`、`thermal-nogpu/` — 配置层载荷（构建时由 `--thermal-payload*` 注入）
 - `data/calibration/cdev_map.txt` — 冷却设备 state↔频率 权威标定原始输出
 - `data/calibration/calib_forceval.log` — `force_val` 标定原始记录
 

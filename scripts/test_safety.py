@@ -39,6 +39,9 @@ cases += [
 ]
 cases += [
 ("GPU删键后重载默认值", 'CONF="$WTR.conf"; echo "ENABLE=1" > "$CONF"; GPU_ENABLE=1; GPU_CURVE="550:0"; GPU_WITHDRAW=580; load_conf; echo "GPU=$GPU_ENABLE CURVE=$GPU_CURVE WITHDRAW=$GPU_WITHDRAW"', "GPU=0 CURVE= WITHDRAW=0"),
+("充电回差：越过台阶后回落不立即放宽", 'ENABLE=1; CHARGE_ENABLE=1; state=ARMED; CH_MODE=bypass; CHARGE_CURVE="430:15000 440:8000"; CHARGE_CLAMP=0; CHARGE_HYST=10; VOTE_WARNED=0\n'+'T=441\n'+charge+'T=436\n'+charge+'a=$(cat "$VOTE/force_val")\nT=429\n'+charge+'echo "a=$a b=$(cat "$VOTE/force_val") MODE=$CH_MODE"', "a=8000 b=15000 MODE=limit:15000"),
+("充电回差：升温立即收紧", 'ENABLE=1; CHARGE_ENABLE=1; state=ARMED; CH_MODE=bypass; CHARGE_CURVE="430:15000 440:8000"; CHARGE_CLAMP=0; CHARGE_HYST=10; VOTE_WARNED=0\n'+'T=435\n'+charge+'T=440\n'+charge+'echo "F=$(cat "$VOTE/force_val")"', "F=8000"),
+("充电回差：低于首档减回差才放行", 'ENABLE=1; CHARGE_ENABLE=1; state=ARMED; CH_MODE=bypass; CHARGE_CURVE="430:15000"; CHARGE_CLAMP=0; CHARGE_HYST=10; VOTE_WARNED=0\n'+'T=431\n'+charge+'T=425\n'+charge+'a=$CH_MODE\nT=419\n'+charge+'echo "$a $CH_MODE WTR=$(cat "$WTR")"', "limit:15000 bypass WTR=1"),
 ("恢复失败不报原厂成功", 'ENABLE=0; CHARGE_ENABLE=1; state=ARMED; CH_MODE=bypass; T=350; BOOST_ACTIVE=0; rm "$WTR"; mkdir "$WTR"\n'+charge+state+'rmdir "$WTR"; echo "CH_MODE=$CH_MODE"', "CH_MODE=error"),
 ]
 export=[]

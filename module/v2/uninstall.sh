@@ -21,5 +21,23 @@ for d in /sys/class/thermal/cooling_device*; do
   case "$t" in cpu-cluster0|cpu-cluster1|cpufreq-cpu0|cpufreq-cpu6) echo 0 > "$d/cur_state" 2>/dev/null ;; esac
 done
 echo 0 > /sys/class/xm_power/charger/charger_thermal/wired_thermal_remove 2>/dev/null
+# 配置层：只删哈希与本模块载荷一致的文件（清单在数据目录，模块目录可能已不存在）
+LM=$D/layer.manifest
+LD=/data/vendor/thermal/config
+LR=0
+if [ -f "$LM" ]; then
+  while read -r n s o; do
+    [ -n "$n" ] || continue
+    if [ -f "$LD/$n" ] && [ "$(sha256sum "$LD/$n" 2>/dev/null | cut -d' ' -f1)" = "$o" ]; then
+      chattr -i "$LD/$n" 2>/dev/null
+      rm -f "$LD/$n" 2>/dev/null && LR=$((LR+1))
+    fi
+  done < "$LM"
+  rm -f "$LM" 2>/dev/null
+fi
+if [ "$LR" -gt 0 ]; then
+  echo 95000 > /sys/class/thermal/thermal_message/dynamic_tj 2>/dev/null
+  setprop ctl.restart mi_thermald 2>/dev/null
+fi
 rm -rf "$D/daemon.lock" 2>/dev/null
-echo "$(date '+%Y-%m-%d %H:%M:%S') uninstall: nolimit=$(cat $NL 2>/dev/null) votable=${V:-none} wtr=$(cat /sys/class/xm_power/charger/charger_thermal/wired_thermal_remove 2>/dev/null)" >> "$L" 2>/dev/null
+echo "$(date '+%Y-%m-%d %H:%M:%S') uninstall: layer_removed=$LR nolimit=$(cat $NL 2>/dev/null) votable=${V:-none} wtr=$(cat /sys/class/xm_power/charger/charger_thermal/wired_thermal_remove 2>/dev/null)" >> "$L" 2>/dev/null

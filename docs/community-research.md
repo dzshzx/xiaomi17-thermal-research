@@ -8,7 +8,7 @@
 
 重点核对10个原始项目；其中5个取得仅供阅读的源码Git快照，未checkout/运行其脚本，不执行下载的二进制。来源/HEAD固定记录见[data/community-research/20261006/sources.json](../data/community-research/20261006/sources.json)，阅读证据见该目录README；完整源码与原始记录保留设备`/data/local/tmp/thermal_work/community-research-20261006/`。
 
-2026-10-07补充S11：用户提供的第三方模块包，只做静态分析，未执行、未安装。
+2026-10-07补充S11：用户提供的第三方模块包，先做静态分析；同日用户安装后补充只读实测（danger模式、Scene共存、真实负载）。
 
 社区作者的“全版本适配”“无限制”“解除温控”是项目声称，不能代替SM8850/Android16/MCA/SCMI本机验证。以下按实现层次和证据范围比较，不按星数或宣传语排序。
 
@@ -126,9 +126,17 @@ ACC实现用户态充电电流/温度/电压与暂停/恢复管理，文档强�
 
 **与本机解码的关系**：两个ELF内置两个16字节常量。其一与本机解码器从mi_thermald white-box解包得到的材料相等，其二是仓库已有的legacy字面量`thermalopenssl.h`。用openssl校验，前者能解开本机thermal-normal、thermal-camera和thermal-demo-ind-normal，后者能解开thermal-backup。因此该模块的配置替换在本机可以生效。比较只记录是否相等，派生材料不写入仓库。
 
-**作用层次**：字符串涉及SS-CPU、SS-FAST、MONITOR-BAT、SPECIAL-CPU-LIMIT、CPUSET、hotplug、MODEM-LEVEL等段，没有DYNAMIC-TTJ或cpu-hw-trip。它改的是mi_thermald基于体感/电池温度的限频层；dynTj与固件温度闭环仍为出厂95°C，与[LMH专题](lmh-mechanism.md)中的阈值放松是不同层次。四个模式各自修改的具体数值需要运行其生成程序或反汇编后才能确定，本轮未做。
+**作用层次**：ELF字符串涉及SS-CPU、SS-FAST、MONITOR-BAT、SPECIAL-CPU-LIMIT、CPUSET、hotplug、MODEM-LEVEL等段，不含DYNAMIC-TTJ或cpu-hw-trip字符串。它通过改写mi_thermald配置作用于体感/电池温度限频层；但配置中是否保留MONITOR-DYNAMIC-TTJ会决定dynTj是否被压回95°C，danger模式见下文安装后实测。
 
-**与本项目模块的边界**：两者都作用于体感温度限频层，同时安装会叠加；它每次应用都会重启mi_thermald，而重启会把cpu-hw-trip下发回95000（见LMH专题“cpu-hw-trip保持方案实测”）；`chattr +i`锁定期间其他写入者无法更新该目录。只作对照，未安装。
+**与本项目模块的边界**：两者都作用于体感温度限频层，同时安装会叠加；它每次应用都会重启mi_thermald，而重启会按配置重新下发cpu-hw-trip（见LMH专题“cpu-hw-trip保持方案实测”）；`chattr +i`锁定期间其他写入者无法更新该目录。
+
+**安装后实测（2026-10-07，用户安装同一ZIP）**：证据见[data/peer-module-live/20261007](../data/peer-module-live/20261007/README.md)，全部只读采集。
+
+- danger模式：88个场景文件为空，normal类只剩传感器定义，删除了CPU/GPU/NPU限频、MONITOR-BAT、SIC-BAT、BCL及MONITOR-DYNAMIC-TTJ。cool/pro/extreme仍保留MONITOR-DYNAMIC-TTJ。danger下`dynamic_tj=0`，cpu-hw-trip-0/1回读105000。
+- 短负载：单核稳态101.9–102.3°C、双核sha 100.8°C，与LMH专题h105同一量级，即CPU按105°C闸门运行；该路径没有本项目方案要求的独立Tj保险。
+- WebUI编辑器：按段拆卡片，可编辑已有键值和增删多值档位，重建无损，可选写系统目录或模块备份。限制：不能新增段或键（danger空文件无法通过它填充）；无数值校验；编辑保存不重启mi_thermald；`cp`失败仍报“已保存”且无读回；性能限制页仅支持cool/pro且保存时会重启mi_thermald；`thermal.sh`中的`freq_limits.conf`重放WebUI从不生成。
+- 与Scene共存：见[scene-coexistence.md](scene-coexistence.md)“定制温控danger与Scene HP/EP共存”。“卓越性能”会把`dynamic_tj`写成1105105，关闭后留下1095095，CPU下发失败而15个GPU/NPU trip被一同推高。
+- 真实负载（cpuburn-gpugflops，8.4分钟）：GPU 1200MHz持续，108–112.1°C，全程无冷却设备动作；电池37.2→52.7°C。GPU无降频发生在“卓越性能”遗留`dynamic_tj=1095095`之后；danger单独时gpuss trip2读回95000（11:5x），内核GPU降频点仍在。danger删除的是mi_thermald按电池温度限制CPU/GPU的段。
 
 ## 对我们目标的具体影响
 
@@ -177,7 +185,7 @@ S08/S09/S10提供的是mi_thermald配置上游工具链。结合本机36个同st
 | S08 | adithya2306/mi-thermal-crypt | README、C加解密实现；源码快照 |
 | S09 | Inventor365/mi-thermal-tools | README、Peridot范围与配置分析方法 |
 | S10 | L-aros/HyperThermal | README、service.sh的路径探测；源码快照 |
-| S11 | 定制温控v6.2（用户提供） | 脚本与WebUI源码、两个ELF的符号/字符串、常量等值比较；未执行、未安装 |
+| S11 | 定制温控v6.2（用户提供） | 脚本与WebUI源码、两个ELF的符号/字符串、常量等值比较；同日用户安装后只读实测 |
 
 ## 研究向工程的转化
 

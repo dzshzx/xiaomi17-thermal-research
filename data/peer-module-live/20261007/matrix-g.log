@@ -1,0 +1,10 @@
+13678.14 95258.37 restore_targets min=1382400 max=4070400 dyntj=1095095 hwtrip=95000/95000
+13678.16 95258.49 step=g-spin-a fixf= dyntj= hwtrip= cool_wait=0 c1=56700 c0=53100 batt=384
+DONE /data/local/tmp/thermal_work/load-thermal-20261007g/g-spin-a rows=1519 aborted=0
+13731.78 95601.31 step=g-sha-a fixf= dyntj= hwtrip= cool_wait=0 c1=55200 c0=56600 batt=391
+DONE /data/local/tmp/thermal_work/load-thermal-20261007g/g-sha-a rows=1538 aborted=0
+13786.65 95923.95 step=g-spin-b fixf= dyntj= hwtrip= cool_wait=0 c1=49400 c0=51200 batt=406
+DONE /data/local/tmp/thermal_work/load-thermal-20261007g/g-spin-b rows=1354 aborted=0
+13844.95 96290.05 step=g-sha-b fixf= dyntj= hwtrip= cool_wait=0 c1=49000 c0=51200 batt=406
+DONE /data/local/tmp/thermal_work/load-thermal-20261007g/g-sha-b rows=1475 aborted=0
+MATRIX DONE 13901.12 96622.62

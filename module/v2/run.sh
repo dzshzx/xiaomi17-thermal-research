@@ -117,6 +117,14 @@ REARM_ENABLE=1
 REARM_TEMP=430
 REARM_HOLD=120
 REASSERT=1
+CHARGE_HYST=10                              # 充电曲线回差(0.1°C)：升温立即进下一档，降温需低于该档阈值减回差
+TJ_LAYER=1                                  # 1=配置层（删 DYNAMIC-TTJ）+ 持有芯片温度阈值；0=交还原厂
+GPU_STOCK_OFF=1                             # 1=配置层同时移除原厂 GPU 限频段（GPU 只受模块曲线与芯片阈值约束）
+TJ_TARGET=105000                            # 芯片温度阈值(m°C)，80000..105000（CPU 固件上限 105000）
+TJ_GUARD=107000                             # 独立 Tj 保险(m°C)
+TJ_GUARD_HOLD=4                             # 持续秒数
+TJ_GUARD_REARM=95000                        # 恢复门槛(m°C)
+TJ_GUARD_COOL=60                            # 恢复前持续秒数
 
 if [ ! -f "$CONF" ]; then
   cat > "$CONF" <<'EOF'
@@ -150,8 +158,9 @@ load_conf() {
   GPU_ENABLE=0; GPU_CURVE=""; GPU_WITHDRAW=0
   CHARGE_ENABLE=1; CHARGE_CLAMP=1; CHARGE_CURVE="400:8000 450:5000 480:0"
   FUSE_TEMP=480; TDIE_FUSE=850; TDIE_REARM=750
-  REARM_ENABLE=1; REARM_TEMP=430; REARM_HOLD=120; REASSERT=1
-  [ -f "$CONF" ] || return 0
+  REARM_ENABLE=1; REARM_TEMP=430; REARM_HOLD=120; REASSERT=1; CHARGE_HYST=10
+  GPU_STOCK_OFF=1; TJ_LAYER=1; TJ_TARGET=105000; TJ_GUARD=107000; TJ_GUARD_HOLD=4; TJ_GUARD_REARM=95000; TJ_GUARD_COOL=60
+  [ -f "$CONF" ] || { tj_conf_check; return 0; }
   while IFS= read -r line; do
     case "$line" in ''|'#'*) continue;; esac
     case "$line" in *=*) ;; *) continue;; esac
@@ -170,6 +179,7 @@ load_conf() {
       CHARGE_ENABLE) CHARGE_ENABLE=$v ;;
       CHARGE_CLAMP) CHARGE_CLAMP=$v ;;
       CHARGE_CURVE) CHARGE_CURVE=$v ;;
+      CHARGE_HYST) CHARGE_HYST=$v ;;
       FUSE_TEMP) FUSE_TEMP=$v ;;
       TDIE_FUSE) TDIE_FUSE=$v ;;
       TDIE_REARM) TDIE_REARM=$v ;;
@@ -177,6 +187,13 @@ load_conf() {
       REARM_TEMP) REARM_TEMP=$v ;;
       REARM_HOLD) REARM_HOLD=$v ;;
       REASSERT) REASSERT=$v ;;
+      TJ_LAYER) TJ_LAYER=$v ;;
+      GPU_STOCK_OFF) GPU_STOCK_OFF=$v ;;
+      TJ_TARGET) TJ_TARGET=$v ;;
+      TJ_GUARD) TJ_GUARD=$v ;;
+      TJ_GUARD_HOLD) TJ_GUARD_HOLD=$v ;;
+      TJ_GUARD_REARM) TJ_GUARD_REARM=$v ;;
+      TJ_GUARD_COOL) TJ_GUARD_COOL=$v ;;
     esac
   done < "$CONF"
   case "$ENABLE" in 0|1) ;; *) ENABLE=1 ;; esac
@@ -187,6 +204,8 @@ load_conf() {
   case "$REASSERT" in 0|1) ;; *) REASSERT=1 ;; esac
   case "$BOOST_ENABLE" in 0|1) ;; *) BOOST_ENABLE=1 ;; esac
   case "$GPU_ENABLE" in 0|1) ;; *) GPU_ENABLE=0 ;; esac
+  case "$CHARGE_HYST" in ''|*[!0-9]*) CHARGE_HYST=10 ;; esac
+  [ "$CHARGE_HYST" -le 50 ] || CHARGE_HYST=50
   for x in RUNTIME_TRIGGER RUNTIME_WITHDRAW FUSE_TEMP TDIE_FUSE TDIE_REARM REARM_TEMP REARM_HOLD GPU_WITHDRAW; do
     eval "n=\$$x"; case "$n" in ''|*[!0-9]*) eval "$x=0";; esac
   done
@@ -197,6 +216,20 @@ load_conf() {
   [ "$REARM_HOLD" = 0 ] && REARM_HOLD=120
   [ "$RUNTIME_TRIGGER" = 0 ] && RUNTIME_TRIGGER=51000
   [ -z "$RUNTIME_WITHDRAW" ] && RUNTIME_WITHDRAW=570
+  tj_conf_check
+}
+tj_conf_check() { # 非法值回落默认；保险须高于目标、恢复门槛须低于保险
+  case "$TJ_LAYER" in 0|1) ;; *) TJ_LAYER=1 ;; esac
+  case "$GPU_STOCK_OFF" in 0|1) ;; *) GPU_STOCK_OFF=1 ;; esac
+  for x in TJ_TARGET TJ_GUARD TJ_GUARD_HOLD TJ_GUARD_REARM TJ_GUARD_COOL; do
+    eval "n=\$$x"; case "$n" in ''|*[!0-9]*) eval "$x=0";; esac
+  done
+  { [ "$TJ_TARGET" -ge 80000 ] && [ "$TJ_TARGET" -le 105000 ]; } || TJ_TARGET=105000
+  { [ "$TJ_GUARD" -gt "$TJ_TARGET" ] && [ "$TJ_GUARD" -le 115000 ]; } || TJ_GUARD=$((TJ_TARGET+2000))
+  { [ "$TJ_GUARD_REARM" -ge 60000 ] && [ "$TJ_GUARD_REARM" -lt "$TJ_GUARD" ]; } || TJ_GUARD_REARM=95000
+  [ "$TJ_GUARD_REARM" -lt "$TJ_GUARD" ] || TJ_GUARD_REARM=$((TJ_GUARD-2000))
+  [ "$TJ_GUARD_HOLD" -ge 2 ] || TJ_GUARD_HOLD=4
+  [ "$TJ_GUARD_COOL" -ge 2 ] || TJ_GUARD_COOL=60
 }
 
 # ============ 节点发现（按 type 解析，编号跨重启不稳定） ============
@@ -312,6 +345,27 @@ curve_lookup_rt() { # $1=体感温度 $2=曲线
   [ "$CURVE_HIT" = 1 ]
 }
 
+# 档位序号：命中的最后一档序号（1 起），低于首档为 0；CURVE_VAL 同 curve_lookup
+curve_band() { # $1=温度 $2=曲线
+  _t=$1; BAND=0; CURVE_VAL=""; _i=0
+  for e in $2; do
+    th=${e%%:*}; vl=${e#*:}
+    case "$th" in ''|*[!0-9]*) continue;; esac
+    case "$vl" in ''|*[!0-9]*) continue;; esac
+    _i=$((_i+1))
+    if [ "$_t" -ge "$th" ]; then BAND=$_i; CURVE_VAL=$vl; fi
+  done
+}
+band_value() { # $1=序号 $2=曲线 -> CURVE_VAL
+  _i=0; CURVE_VAL=""
+  for e in $2; do
+    th=${e%%:*}; vl=${e#*:}
+    case "$th" in ''|*[!0-9]*) continue;; esac
+    case "$vl" in ''|*[!0-9]*) continue;; esac
+    _i=$((_i+1)); [ "$_i" = "$1" ] && { CURVE_VAL=$vl; return 0; }
+  done
+}
+
 state_of_freq() { # $1=target $2=降序表
   first=${2%% *}
   [ "$1" -ge "$first" ] && { echo 0; return 0; }
@@ -375,6 +429,208 @@ adapter_vote() {
   case "$v" in ''|*[!0-9]*) echo 0 ;; *) echo "$v" ;; esac
 }
 
+# ============ 配置层（mi_thermald 覆盖目录） ============
+# 两套载荷，均由原厂 /odm/etc 解码后裁剪、其余字节不变，各带 manifest.txt（文件名 原厂SHA-256 载荷SHA-256）：
+#   thermal/        只删 device=dynamic_ttj 段
+#   thermal-nogpu/  另删专用 GPU monitor 段（device=gpu）；BCL 等混合保护段保留
+# 只在原厂文件逐一匹配、目标目录为空或只含本模块文件时写入；从不覆盖或删除他人文件。
+# 应用时把两套清单合并存到数据目录，模块目录消失或卸载时仍能按哈希撤下自己的文件。
+LAYER_DST=${XTC_LAYER_DST:-/data/vendor/thermal/config}
+LAYER_ODM=${XTC_LAYER_ODM:-/odm/etc}
+LAYER_PEER=${XTC_LAYER_PEER:-/data/adb/modules/Eclipse}
+LAYER_MAN="$DATA/layer.manifest"
+LAYER=off; LAYER_SET=""
+sha_of() { sha256sum "$1" 2>/dev/null | cut -d' ' -f1; }
+thermald_restart() {
+  _old=$(pidof mi_thermald 2>/dev/null)
+  setprop ctl.restart mi_thermald 2>/dev/null
+  _w=0
+  while [ $_w -lt 20 ]; do
+    sleep 0.5; _w=$((_w+1))
+    _new=$(pidof mi_thermald 2>/dev/null)
+    [ -n "$_new" ] && [ "$_new" != "$_old" ] && return 0
+  done
+  return 1
+}
+layer_set_dir() { if [ "$1" = nogpu ]; then echo "$SELFDIR/thermal-nogpu"; else echo "$SELFDIR/thermal"; fi; }
+layer_manifests() { # 本模块全部载荷清单；模块目录不可用时退回数据目录副本
+  _u=""
+  for _m in "$SELFDIR/thermal/manifest.txt" "$SELFDIR/thermal-nogpu/manifest.txt"; do
+    [ -f "$_m" ] && _u="$_u $_m"
+  done
+  [ -n "$_u" ] || { [ -f "$LAYER_MAN" ] && _u=$LAYER_MAN; }
+  echo $_u
+}
+layer_match() { # $1=清单：目标目录中哈希与该清单一致的文件数
+  _n=0
+  [ -f "$1" ] || { echo 0; return; }
+  while read -r _name _src _out; do
+    [ -n "$_name" ] || continue
+    [ -f "$LAYER_DST/$_name" ] && [ "$(sha_of "$LAYER_DST/$_name")" = "$_out" ] && _n=$((_n+1))
+  done < "$1"
+  echo $_n
+}
+layer_owned_count() { _t=0; for _m in $(layer_manifests); do _t=$((_t + $(layer_match "$_m"))); done; echo $_t; }
+layer_is_ours() { # $1=文件名 $2=哈希
+  for _m in $(layer_manifests); do
+    awk -v n="$1" -v h="$2" '$1==n && $3==h {f=1} END{exit !f}' "$_m" && return 0
+  done
+  return 1
+}
+layer_revert() { # 只删哈希与任一载荷一致的文件；有删除才复位阈值并重启 mi_thermald
+  _rm=0
+  for _m in $(layer_manifests); do
+    while read -r _name _src _out; do
+      [ -n "$_name" ] || continue
+      if [ -f "$LAYER_DST/$_name" ] && [ "$(sha_of "$LAYER_DST/$_name")" = "$_out" ]; then
+        chattr -i "$LAYER_DST/$_name" 2>/dev/null
+        rm -f "$LAYER_DST/$_name" 2>/dev/null && _rm=$((_rm+1))
+      fi
+    done < "$_m"
+  done
+  [ "$(layer_owned_count)" = 0 ] && rm -f "$LAYER_MAN" 2>/dev/null
+  LAYER_SET=""
+  if [ "$_rm" -gt 0 ]; then
+    echo "$TJ_FACTORY" > "$TM/dynamic_tj" 2>/dev/null
+    thermald_restart || log "layer: mi_thermald restart not confirmed after revert"
+    log "layer: reverted $_rm files"
+  fi
+  return 0
+}
+# $1=是否要求启用(0/1) $2=载荷 base|nogpu；结果写入 LAYER：active | off | skip:<原因>
+layer_sync() {
+  if [ "$1" != 1 ]; then
+    [ "$(layer_owned_count)" -gt 0 ] && layer_revert
+    LAYER=off; return 0
+  fi
+  _set=${2:-base}; LAYER_SRC=$(layer_set_dir "$_set")
+  if [ ! -f "$LAYER_SRC/manifest.txt" ]; then LAYER="skip:no_payload"; return 0; fi
+  if [ -d "$LAYER_PEER" ] && [ ! -e "$LAYER_PEER/disable" ] && [ ! -e "$LAYER_PEER/remove" ]; then
+    [ "$(layer_owned_count)" -gt 0 ] && layer_revert
+    LAYER="skip:conflict_eclipse"; return 0
+  fi
+  _total=0; _bad=""; _pbad=""; _foreign=""
+  while read -r _name _src _out; do
+    [ -n "$_name" ] || continue
+    _total=$((_total+1))
+    [ "$(sha_of "$LAYER_ODM/$_name")" = "$_src" ] || _bad="$_bad $_name"
+    [ "$(sha_of "$LAYER_SRC/$_name")" = "$_out" ] || _pbad="$_pbad $_name"
+  done < "$LAYER_SRC/manifest.txt"
+  if [ -n "$_bad" ] || [ -n "$_pbad" ]; then
+    [ "$(layer_owned_count)" -gt 0 ] && layer_revert
+    if [ -n "$_bad" ]; then LAYER="skip:odm_mismatch"; else LAYER="skip:payload_corrupt"; fi
+    log "layer: $LAYER${_bad:+ odm:$_bad}${_pbad:+ payload:$_pbad}"
+    return 0
+  fi
+  for _f in "$LAYER_DST"/*; do
+    [ -e "$_f" ] || continue
+    _b=${_f##*/}
+    layer_is_ours "$_b" "$(sha_of "$_f")" || _foreign="$_foreign $_b"
+  done
+  if [ -n "$_foreign" ]; then
+    [ "$(layer_owned_count)" -gt 0 ] && layer_revert
+    LAYER="skip:foreign_config"; log "layer: $LAYER$_foreign"; return 0
+  fi
+  cat $(layer_manifests) > "$LAYER_MAN" 2>/dev/null
+  if [ "$(layer_match "$LAYER_SRC/manifest.txt")" = "$_total" ]; then LAYER=active; LAYER_SET=$_set; return 0; fi
+  mkdir -p "$LAYER_DST" 2>/dev/null
+  while read -r _name _src _out; do
+    [ -n "$_name" ] || continue
+    chattr -i "$LAYER_DST/$_name" 2>/dev/null
+    cp -f "$LAYER_SRC/$_name" "$LAYER_DST/$_name" 2>/dev/null
+    chmod 0771 "$LAYER_DST/$_name" 2>/dev/null
+    chown root:system "$LAYER_DST/$_name" 2>/dev/null
+  done < "$LAYER_SRC/manifest.txt"
+  restorecon -RF "$LAYER_DST" >/dev/null 2>&1
+  if [ "$(layer_match "$LAYER_SRC/manifest.txt")" != "$_total" ]; then
+    layer_revert; LAYER="skip:copy_failed"; log "layer: copy failed, reverted"; return 0
+  fi
+  thermald_restart || log "layer: mi_thermald restart not confirmed after apply"
+  LAYER=active; LAYER_SET=$_set; log "layer: applied $_total files ($_set)"
+  return 0
+}
+
+# ============ 芯片温度阈值（dynamic_tj） ============
+# mi_thermald 收到 dynamic_tj 后下发到 CPU 两个 hw trip 与 GPU/NSP trip2（CPU 固件上限 105000，
+# 超出返回 -34）。配置层删除了 DYNAMIC-TTJ 段，此后只有本模块写它；因此只在配置层生效时持有。
+# 独立 Tj 保险：CPU/GPU/NSP 传感器最高值持续 >= TJ_GUARD 达 TJ_GUARD_HOLD 秒，写回出厂 95000，
+# 让固件按 95°C 闭环；降到 TJ_GUARD_REARM 以下持续 TJ_GUARD_COOL 秒后恢复目标值。
+TJ_FACTORY=95000
+DTJF=$TM/dynamic_tj
+TJ_ZONES=""; HWTRIP0=""; GTRIP=""
+TJ_STATE=off; TJ_HOT=0; TJ_COOL=0; TJ_WANT=""; TJ_NOW=0; DTJ_WARNED=""
+TJ_HOT_T0=""; TJ_COOL_T0=""
+uptime_s() { _u=$(cut -d. -f1 /proc/uptime 2>/dev/null); case "$_u" in ''|*[!0-9]*) echo 0 ;; *) echo "$_u" ;; esac; }
+discover_tj() {
+  TJ_ZONES=""; HWTRIP0=""; GTRIP=""
+  for z in /sys/class/thermal/thermal_zone*; do
+    t=$(cat "$z/type" 2>/dev/null)
+    case "$t" in
+      cpu-0-*|cpu-1-*|cpullc-*|gpuss-*|nsphmx-*) TJ_ZONES="$TJ_ZONES $z/temp" ;;
+    esac
+    case "$t" in
+      cpu-hw-trip-0) HWTRIP0="$z/temp" ;;
+      gpuss-0) GTRIP="$z/trip_point_2_temp" ;;
+    esac
+  done
+}
+tj_max() { # m°C；读不到时 0
+  _m=0
+  for _p in $TJ_ZONES; do
+    read -r _v < "$_p" 2>/dev/null || continue
+    case "$_v" in ''|*[!0-9]*) continue ;; esac
+    [ "$_v" -gt "$_m" ] && _m=$_v
+  done
+  echo $_m
+}
+dyntj_write() { echo "$1" > "$DTJF" 2>/dev/null; [ "$(cat "$DTJF" 2>/dev/null)" = "$1" ]; }
+tj_step() {
+  TJ_NOW=$(tj_max)
+  if [ "$LAYER" != active ] || [ "$ENABLE" != 1 ] || [ "$TJ_LAYER" != 1 ]; then
+    TJ_STATE=off; TJ_HOT=0; TJ_COOL=0; TJ_HOT_T0=""; TJ_COOL_T0=""; TJ_WANT=""; return 0
+  fi
+  if [ "$state" = TRIPPED ] && [ "$TRIP_SRC" = batt ]; then
+    TJ_STATE=fuse; TJ_HOT=0; TJ_COOL=0; TJ_HOT_T0=""; TJ_COOL_T0=""; TJ_WANT=$TJ_FACTORY
+  else
+    if [ "$TJ_STATE" = guard ]; then
+      _now=$(uptime_s)
+      if [ "$TJ_NOW" -le "$TJ_GUARD_REARM" ]; then
+        [ -n "$TJ_COOL_T0" ] || TJ_COOL_T0=$_now
+        TJ_COOL=$((_now - TJ_COOL_T0))
+      else
+        TJ_COOL_T0=""; TJ_COOL=0
+      fi
+      if [ -n "$TJ_COOL_T0" ] && [ "$TJ_COOL" -ge "$TJ_GUARD_COOL" ]; then
+        TJ_STATE=armed; TJ_COOL=0; TJ_HOT=0; TJ_COOL_T0=""; TJ_HOT_T0=""
+        log "tj: guard re-armed (tj=$TJ_NOW <= $TJ_GUARD_REARM for ${TJ_GUARD_COOL}s)"
+      fi
+    else
+      _now=$(uptime_s)
+      if [ "$TJ_NOW" -ge "$TJ_GUARD" ]; then
+        [ -n "$TJ_HOT_T0" ] || TJ_HOT_T0=$_now
+        TJ_HOT=$((_now - TJ_HOT_T0))
+      else
+        TJ_HOT_T0=""; TJ_HOT=0
+      fi
+      if [ -n "$TJ_HOT_T0" ] && [ "$TJ_HOT" -ge "$TJ_GUARD_HOLD" ]; then
+        TJ_STATE=guard; TJ_COOL=0; TJ_COOL_T0=""; TJ_HOT_T0=""
+        log "tj: guard trip (tj=$TJ_NOW >= $TJ_GUARD for ${TJ_HOT}s)"
+      else
+        TJ_STATE=armed
+      fi
+    fi
+    if [ "$TJ_STATE" = guard ]; then TJ_WANT=$TJ_FACTORY; else TJ_WANT=$TJ_TARGET; fi
+  fi
+  _cur=$(cat "$DTJF" 2>/dev/null)
+  [ "$_cur" = "$TJ_WANT" ] && { DTJ_WARNED=""; return 0; }
+  if dyntj_write "$TJ_WANT"; then
+    log "tj: dynamic_tj ${_cur:-?} -> $TJ_WANT ($TJ_STATE)"; DTJ_WARNED=""
+  elif [ "$DTJ_WARNED" != "$TJ_WANT" ]; then
+    log "tj: dynamic_tj write $TJ_WANT failed (now ${_cur:-?})"; DTJ_WARNED=$TJ_WANT
+  fi
+  return 0
+}
+
 # ============ 启动 ============
 load_conf
 VERSION=$(sed -n 's/^version=//p' "$SELFDIR/module.prop" 2>/dev/null | head -1)
@@ -391,6 +647,8 @@ while [ ! -e "$WTR" ] && [ $i -lt 90 ]; do sleep 2; i=$((i+1)); done
 if [ ! -e "$WTR" ]; then log "FATAL: $WTR 不存在，退出"; exit 1; fi
 
 discover || log "WARN: 部分节点缺失，降级运行"
+discover_tj
+log "  TJ_LAYER=$TJ_LAYER GPU_STOCK_OFF=$GPU_STOCK_OFF target=$TJ_TARGET guard=$TJ_GUARD/${TJ_GUARD_HOLD}s rearm=$TJ_GUARD_REARM/${TJ_GUARD_COOL}s"
 
 # 清理历史版本遗留文件（原地升级路径不经过管理器，需自行兜底）
 CLEANED=$(sh "$SELFDIR/clean.sh" "$SELFDIR" 2>/dev/null)
@@ -404,12 +662,15 @@ cleanup() {
   charge_original
   # 退出时还原 boost，不留残留
   [ -e "$BOOSTF" ] && echo 1 > "$BOOSTF" 2>/dev/null
+  # 配置层文件保留（原厂其余规则都在），但芯片阈值回到出厂值：守护不在就没有 Tj 保险
+  [ "$LAYER" = active ] && dyntj_write "$TJ_FACTORY"
   return 0
 }
 trap 'cleanup; rm -rf "$LOCK" 2>/dev/null; echo "[run] exit: restore attempted" >> "$LOG" 2>/dev/null; exit 0' EXIT TERM INT HUP
 
 CONF_MT=$(stat -c %Y "$CONF" 2>/dev/null || echo 0)
 state=IDLE
+LAYER_WANT=""; LAYER_AGE=0
 hold=0; miss=0
 RT_ACTIVE=0; RT_DESC="off"; CH_MODE=original; TRIP_REASON=""; TRIP_SRC=""; BOOST_ACTIVE=0; BOOST_WARN=""; VOTE_WARNED=0
 GPU_ACTIVE=0; GPU_DESC="off"; GPU_LAST=""
@@ -419,7 +680,7 @@ while :; do
 
   nm=$(stat -c %Y "$CONF" 2>/dev/null || echo 0)
   if [ "$nm" != "$CONF_MT" ]; then
-    CONF_MT=$nm; load_conf; log "config reloaded: RT=$RUNTIME_ENABLE CH=$CHARGE_ENABLE"
+    CONF_MT=$nm; load_conf; LAYER_WANT=""; log "config reloaded: RT=$RUNTIME_ENABLE CH=$CHARGE_ENABLE TJ=$TJ_LAYER/$TJ_TARGET"
   fi
 
   sz=$(wc -c < "$LOG" 2>/dev/null | tr -d ' ')
@@ -429,6 +690,7 @@ while :; do
     miss=$((miss+1))
     if [ $miss -ge 3 ]; then
       runtime_release; charge_original; boost_restore
+      layer_sync 0
       log "module dir gone; restored; exit"; exit 0
     fi
   else
@@ -494,6 +756,21 @@ while :; do
       BOOST_WARN=""
     fi
   fi
+
+  # ---- ①c 配置层与芯片温度阈值 ----
+  # 文件校验较重：只在期望变化、配置重载或每 300 秒复核；阈值与保险每轮评估。
+  _lw=0; [ "$ENABLE" = 1 ] && [ "$TJ_LAYER" = 1 ] && _lw=1
+  if [ -e "$SELFDIR/disable" ] || [ -e "$SELFDIR/remove" ]; then _lw=0; fi
+  # 电池保险丝期间换回保留原厂 GPU 段的载荷：模块此时撤销 GPU 曲线，不能让 GPU 无人限制
+  _ls=base
+  if [ "$GPU_STOCK_OFF" = 1 ] && ! { [ "$state" = TRIPPED ] && [ "$TRIP_SRC" = batt ]; }; then _ls=nogpu; fi
+  LAYER_AGE=$((LAYER_AGE+2))
+  if [ "$_lw:$_ls" != "$LAYER_WANT" ] || [ "$LAYER_AGE" -ge 300 ]; then
+    _prev="$LAYER/$LAYER_SET"
+    layer_sync "$_lw" "$_ls"; LAYER_WANT="$_lw:$_ls"; LAYER_AGE=0
+    [ "$LAYER/$LAYER_SET" != "$_prev" ] && log "layer: $_prev -> $LAYER/$LAYER_SET"
+  fi
+  tj_step
 
   # ---- ② 运行侧曲线 ----
   # CPU 曲线是否允许持有：只有「功能关闭」或「batt 触发（电池真热）」才放手。
@@ -568,7 +845,16 @@ while :; do
   fi
   CH_NEXT=original
   if [ "$ENABLE" = 1 ] && [ "$CHARGE_ENABLE" = 1 ] && [ "$state" = ARMED ] && [ -n "$T" ]; then
-    if curve_lookup "$T" "$CHARGE_CURVE"; then
+    # 回差：目标档比当前档更松（温度回落）时，按 T+CHARGE_HYST 再判一次，取两者中更紧的
+    curve_band "$T" "$CHARGE_CURVE"; _b=$BAND
+    if [ "$CHARGE_CURVE" = "${CH_BAND_CURVE:-}" ] && [ -n "${CH_BAND:-}" ] && [ "$_b" -lt "$CH_BAND" ]; then
+      curve_band $((T + CHARGE_HYST)) "$CHARGE_CURVE"
+      [ "$BAND" -lt "$CH_BAND" ] || BAND=$CH_BAND
+      [ "$BAND" -gt "$_b" ] && _b=$BAND
+    fi
+    CH_BAND=$_b; CH_BAND_CURVE=$CHARGE_CURVE
+    if [ "$_b" -gt 0 ]; then
+      band_value "$_b" "$CHARGE_CURVE"
       cval=$CURVE_VAL
       if [ "$cval" != 0 ]; then
         lim=$cval
@@ -586,6 +872,7 @@ while :; do
     fi
   fi
   if [ "$CH_NEXT" = original ]; then
+    CH_BAND=""
     if ! charge_original; then CH_NEXT=error; log "charge: restore failed"; fi
   fi
   if [ "$CH_MODE" != "$CH_NEXT" ]; then log "charge: $CH_NEXT (batt=$T)"; fi
@@ -617,6 +904,7 @@ while :; do
     echo "p6_min=$(cat /sys/devices/system/cpu/cpufreq/policy6/scaling_min_freq 2>/dev/null)"
     echo "ch_enable=$CHARGE_ENABLE"
     echo "ch_mode=$CH_MODE"
+    echo "ch_band=${CH_BAND:-}"
     echo "batt=$T"
     echo "tdie=$CP"
     echo "usb=$(cat /sys/class/power_supply/usb/online 2>/dev/null)"
@@ -625,6 +913,18 @@ while :; do
     echo "boost=$(cat "$BOOSTF" 2>/dev/null)"
     echo "sconfig=$(cat "$SCONF" 2>/dev/null)"
     echo "trip=$TRIP_REASON"
+    echo "layer=$LAYER"
+    echo "layer_set=$LAYER_SET"
+    echo "gpu_stock_off=$GPU_STOCK_OFF"
+    echo "tj_layer=$TJ_LAYER"
+    echo "tj_target=$TJ_TARGET"
+    echo "tj_state=$TJ_STATE"
+    echo "tj_max=$TJ_NOW"
+    echo "tj_guard=$TJ_GUARD"
+    echo "dyntj=$(cat "$DTJF" 2>/dev/null)"
+    echo "hwtrip=$(cat "$HWTRIP0" 2>/dev/null)"
+    echo "gpu_trip=$(cat "$GTRIP" 2>/dev/null)"
+    echo "nolimit_bind=$(grep -c 'thermal_message/cpu_nolimit_temp' /proc/mounts 2>/dev/null)"
   } > "$STATEF.tmp" 2>/dev/null && mv "$STATEF.tmp" "$STATEF" 2>/dev/null
 
   # ---- ⑤ 状态机 ----

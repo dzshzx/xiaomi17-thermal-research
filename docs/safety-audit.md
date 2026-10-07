@@ -13,6 +13,19 @@
 - 默认保险丝为电池48°C、CP die85°C；本次用户配置快照为55°C/110°C。现场配置属于用户实验选择，不当作默认建议。
 - 正式Release与本地未集成状态见项目README；本页统一维护验收结论和开放项。
 
+## v2.0.9 发布验收（2026-10-07）
+
+候选在真机原地部署（覆盖文件后重启守护，未重启手机），证据见 [data/releases/v2.0.9](../data/releases/v2.0.9/README.md)。
+
+| 项目 | 结论与范围 |
+|---|---|
+| 离线回归 | test_tj_layer 29项、test_safety 22项、test_webui_units 8组、check.sh 9项通过 |
+| 配置层放置/撤下 | tj-off 撤下105文件、dynamic_tj/CPU/GPU trip回95000、mi_thermald重启、layer=off；tj-on恢复active与105000 |
+| GPU场景限频 | nogpu载荷下解密配置无MONITOR-GPU/dynamic_ttj；冷启与GPU负载603样本中cdev只有0/1；gpu-stock-on/off双向切换 |
+| 芯片过热保护 | 开机107.4°C及冷启负载107°C两次真实触发退回95000，冷却后恢复105000 |
+| WebUI | 用户在真实SukiSU页面验收新版；完整编辑/异常输入以离线模拟覆盖 |
+| 未覆盖 | 电池保险丝期间换回base载荷的真机时序；ROM升级后的skip:odm_mismatch；开机mi_thermald写入-13原因 |
+
 ## 验收矩阵
 
 | 项目 | 证据 | 结论与范围 |

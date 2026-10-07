@@ -8,6 +8,8 @@
 
 2026-10-05已有关闭Scene动态档位并重启的历史证据（data/scene-probe/）；其后候选已具备boost启用校核和GPU曲线。本文侧重当时版本的节点与配置取证，不能据旧频率撞值认定新的限制来源。CPU最终策略与固件上报的判读见[control-map.md](control-map.md)及[lmh-mechanism.md](lmh-mechanism.md)。
 
+2026-10-07：Scene 9.3.8的“卓越性能”开关会把`dynamic_tj`写成1105105，关闭后留下1095095；CPU trip下发失败，15个GPU/NPU trip被推高，日常降频失效。HP/EP的`powercfg.sh`会bind覆盖`temp_state`、`cpu_nolimit_temp`(49500)、`market_download_limit`与msm_performance上下限，并停止Joyose。与定制温控danger共存的实测见文末一节。
+
 
 - 那个独立一级页面是 **`activity_cpu_control`**（菜单名 `menu_core_control` = "Cpu Control"）。
   页面分区：`Cpuset` / 每簇 CPU 频率 / **`GPU`（Min Freq、Max Freq）** / `Core Online` /
@@ -380,3 +382,39 @@ mi_thermald 回压（因 `cpu_nolimit_temp` 被争用）或 Scene 的 FAS（`man
 需要几分钟才满足**，这段时间整机跑在原厂限制下，体感会明显变慢。
 
 到此，"Scene 退出 CPU 上限、模块接管"的验证闭环完成。
+
+## 定制温控danger与Scene HP/EP共存（2026-10-07）
+
+证据见[data/peer-module-live/20261007](../data/peer-module-live/20261007/README.md)。当时本项目模块未安装，第三方定制温控v6.2处于danger模式（见[community-research.md](community-research.md) S11）；全部采集只读，开关与模板由用户在Scene内切换。
+
+**分层**：定制温控只替换`/data/vendor/thermal/config`；Scene HP/EP作用于调度与CPU上下限（`scaling_min/max_freq`、WALT、core_ctl、cpuset），并在`powercfg.sh`中：
+
+- 把`thermal_message/cpu_limits`写为各核`cpuinfo_max_freq`后改为444；
+- 以tmpfs bind覆盖`temp_state`(0)、`market_download_limit`(0)、`cpu_nolimit_temp`(49500)、msm_performance的`cpu_max_freq`/`cpu_min_freq`，后两者另加`chattr +i`；
+- 锁定migt/metis一组参数，`am force-stop com.xiaomi.joyose`。
+
+这些都不触及温控配置目录或trip。HP与EP的这部分脚本相同；差异在profile的CPU上限：一般应用fast档大核HP为3648000、EP为4070400，EP另有pedestal档（4396800/3033600），游戏pedestal可到4396800/3302400。
+
+**“卓越性能”开关**（APK只读：执行daemon命令`extreme-perf`，状态读`/sys/kernel/thermal/ttj`或`dynamic_tj`；本机前者不存在）：
+
+| 时点 | dynamic_tj | cpu-hw-trip-0/1 | 15个gpuss/nsphmx trip2 |
+|---|---|---|---|
+| 开启前（danger，11:5x读取） | 0 | 105000 | gpuss-0..10与nsphmx-0为95000；nsphmx-1..3为105000（其trip1为95000） |
+| 开启后 | 1105105，只读 | 下发失败`ret=-34`，仍105000 | 1105105 |
+| 关闭后 | 1095095，只读 | 下发失败，仍105000 | 1095095 |
+
+gpuss-0与nsphmx-0的trip2绑定kgsl与cdsp_sw_hmx的step_wise降频（其余区域的绑定未逐一核对）。开启前danger下GPU降频点仍是95000：danger删除的是mi_thermald的MONITOR-GPU段，内核step_wise这一层保持开机值；该开关之后才只剩trip1（105000，绑定未核对）、125°C hot与135°C几档。danger已把CPU闸门放到105°C，该开关对CPU无增益。何者写入1095095、重启能否恢复尚未取证。
+
+**负载对照**（同一danger配置，单核spin / 双核sha稳态）：
+
+| 条件 | 单核主核稳态 | 双核sha稳态 | sha时大核PMU | 主约束 |
+|---|---|---|---|---|
+| 仅danger | 101.9–102.3°C | 100.8°C | 4.06–4.11GHz | LMH |
+| +Scene HP | 102.7–103.1°C | 78–83°C | 3.65GHz | sha被Scene 3648000封顶 |
+| +Scene EP | 102.3–102.7°C | 101.1°C | 3.95–3.97GHz | Scene 4070400与LMH同时贴近 |
+
+三轮电池温度依次升高（31–33、35.5–38.5、38.4–40.6°C），频率只比较量级。
+
+**真实负载**（cpuburn-gpugflops，EP，8.4分钟）：GPU 1200MHz/99%持续，108–112.1°C，GPU与CPU冷却设备全程state 0；CPU+GPU同载时大核上限被LMH降到2.0–3.1GHz；纯CPU段小核有6个样本达105–105.8°C；电池37.2→52.7°C，quiet_therm 54.9°C。Scene只随前台应用改CPU上限，未改trip或温控配置。
+
+**结论**：CPU侧可以共存，Scene负责上限与调度，LMH在105°C闸门处兜底。需要避免的是“卓越性能”开关（遗留只读`dynamic_tj`并推高GPU/NPU trip）和Scene自带的温控替换（`files/miui-thermal`，与定制温控写同一目录）。真实负载中GPU持续108–112°C且kgsl无动作，发生在“卓越性能”遗留1095095之后，不能归因于danger本身；danger单独时GPU内核降频点为95000，其实际降频效果未测。danger删除了按电池温度限制CPU/GPU的段；充电电流另由内核mca_thermal兜底限制（见充电观察）。

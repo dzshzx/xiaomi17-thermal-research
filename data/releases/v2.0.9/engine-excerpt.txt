@@ -1,0 +1,20 @@
+2026-10-07 18:40:34 [run] layer: applied 105 files (nogpu)
+2026-10-07 18:40:34 [run] layer: off/ -> active/nogpu
+2026-10-07 18:40:34 [run] tj: dynamic_tj 95000 -> 105000 (armed)
+2026-10-07 18:43:46 [run] tj: guard trip (tj=107000 >= 107000 for 6s)
+2026-10-07 18:43:46 [run] tj: dynamic_tj 105000 -> 95000 (guard)
+2026-10-07 18:49:26 [run] tj: guard re-armed (tj=55800 <= 95000 for 60s)
+2026-10-07 18:49:26 [run] tj: dynamic_tj 95000 -> 105000 (armed)
+2026-10-07 18:50:25 [run] config reloaded: RT=1 CH=1 TJ=0/105000
+2026-10-07 18:50:33 [run] layer: reverted 105 files
+2026-10-07 18:50:33 [run] layer: active/nogpu -> off/
+2026-10-07 18:50:59 [run] config reloaded: RT=1 CH=1 TJ=1/105000
+2026-10-07 18:51:07 [run] layer: applied 105 files (nogpu)
+2026-10-07 18:51:07 [run] layer: off/ -> active/nogpu
+2026-10-07 18:51:07 [run] tj: dynamic_tj 95000 -> 105000 (armed)
+2026-10-07 18:51:37 [run] config reloaded: RT=1 CH=1 TJ=1/105000
+2026-10-07 18:51:49 [run] layer: applied 105 files (base)
+2026-10-07 18:51:49 [run] layer: active/nogpu -> active/base
+2026-10-07 18:52:06 [run] config reloaded: RT=1 CH=1 TJ=1/105000
+2026-10-07 18:52:15 [run] layer: applied 105 files (nogpu)
+2026-10-07 18:52:15 [run] layer: active/base -> active/nogpu

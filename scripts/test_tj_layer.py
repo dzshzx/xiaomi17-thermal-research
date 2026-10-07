@@ -1,0 +1,217 @@
+#!/usr/bin/env python3
+"""Offline tests for the run.sh configuration layer and chip-threshold guard.
+
+Extracts the real layer_* / tj_* / tj_conf_check functions from module/v2/run.sh and
+runs them in sh against temporary directories that stand in for /odm/etc,
+/data/vendor/thermal/config, thermal_message/dynamic_tj and thermal zones.
+setprop / pidof / chattr / restorecon are stubbed. Never touches sysfs.
+"""
+from pathlib import Path
+import hashlib, os, re, subprocess, tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+SRC = (ROOT / 'module/v2/run.sh').read_text(encoding='utf-8')
+
+
+def block(start, end):
+    return SRC.split(start, 1)[1].split(end, 1)[0]
+
+
+def fn(name):
+    m = re.search(r'^' + name + r'\(\).*?^}\n', SRC, re.M | re.S)
+    assert m, name
+    return m.group(0)
+
+
+LAYER = '# ============ 配置层' + block('# ============ 配置层', '# ============ 芯片温度阈值')
+TJ = '# ============ 芯片温度阈值' + block('# ============ 芯片温度阈值', '# ============ 启动')
+FUNCS = LAYER + TJ + fn('tj_conf_check')
+UNINSTALL = (ROOT / 'module/v2/uninstall.sh').read_text(encoding='utf-8')
+
+
+def sha(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def fixture(d):
+    d = Path(d)
+    for sub in ('mod/thermal', 'odm', 'dst', 'data', 'tm', 'z/cpu', 'z/gpu', 'z/hw'):
+        (d / sub).mkdir(parents=True, exist_ok=True)
+    lines = []
+    for name, src, out in (('thermal-normal.conf', b'stock-normal', b'layer-normal'),
+                           ('thermal-camera.conf', b'stock-camera', b'layer-camera')):
+        (d / 'odm' / name).write_bytes(src)
+        (d / 'mod/thermal' / name).write_bytes(out)
+        lines.append('%s %s %s\n' % (name, sha(src), sha(out)))
+    (d / 'mod/thermal/manifest.txt').write_text(''.join(lines))
+    # second payload: GPU monitors stripped (normal differs, camera identical to base)
+    (d / 'mod/thermal-nogpu').mkdir(parents=True, exist_ok=True)
+    glines = []
+    for name, src, out in (('thermal-normal.conf', b'stock-normal', b'layer-normal-nogpu'),
+                           ('thermal-camera.conf', b'stock-camera', b'layer-camera')):
+        (d / 'mod/thermal-nogpu' / name).write_bytes(out)
+        glines.append('%s %s %s\n' % (name, sha(src), sha(out)))
+    (d / 'mod/thermal-nogpu/manifest.txt').write_text(''.join(glines))
+    (d / 'tm/dynamic_tj').write_text('95000\n')
+    (d / 'z/cpu/temp').write_text('60000\n')
+    (d / 'z/gpu/temp').write_text('55000\n')
+    (d / 'z/hw/temp').write_text('95000\n')
+    (d / 'z/gpu/trip_point_2_temp').write_text('95000\n')
+    (d / 'restarts').write_text('')
+    return d
+
+
+def prelude(d):
+    return f'''
+D="{d}"; SELFDIR="$D/mod"; DATA="$D/data"; TM="$D/tm"
+XTC_LAYER_DST="$D/dst"; XTC_LAYER_ODM="$D/odm"; XTC_LAYER_PEER="$D/peer"
+log() {{ echo "LOG $*" >> "$D/log"; }}
+setprop() {{ echo x >> "$D/restarts"; }}
+pidof() {{ wc -l < "$D/restarts" | tr -d ' '; }}
+chattr() {{ :; }}; restorecon() {{ :; }}; chown() {{ :; }}
+sleep() {{ :; }}
+ENABLE=1; TJ_LAYER=1; TJ_TARGET=105000; TJ_GUARD=107000; TJ_GUARD_HOLD=4
+TJ_GUARD_REARM=95000; TJ_GUARD_COOL=60; state=ARMED; TRIP_SRC=""
+'''
+
+
+def tail(d):
+    # fake monotonic clock: every tj_step call advances STEP seconds (default 2, the loop sleep)
+    return f'''
+TJ_ZONES="$D/z/cpu/temp $D/z/gpu/temp"
+CLOCK=1000; STEP=2
+uptime_s() {{ echo $CLOCK; }}
+step() {{ CLOCK=$((CLOCK+STEP)); tj_step; }}
+'''
+
+
+CASES = []
+
+
+def case(name, body, expect, setup=None):
+    CASES.append((name, body, expect, setup))
+
+
+# 1. clean apply: empty dst, matching odm -> active, files copied, one restart, manifest stored
+case('空目录应用', 'layer_sync 1; echo "L=$LAYER n=$(ls $D/dst | wc -l) r=$(wc -l < $D/restarts) man=$([ -f $D/data/layer.manifest ] && echo y)"',
+     'L=active n=2 r=1 man=y')
+# 2. idempotent: second sync with files present -> active, no extra restart
+case('重复同步不重启', 'layer_sync 1; layer_sync 1; echo "L=$LAYER r=$(wc -l < $D/restarts)"', 'L=active r=1')
+# 3. odm mismatch (ROM update) -> skip, nothing written
+case('原厂哈希不符跳过', 'echo changed > $D/odm/thermal-camera.conf; layer_sync 1; echo "L=$LAYER n=$(ls $D/dst | wc -l) r=$(wc -l < $D/restarts)"',
+     'L=skip:odm_mismatch n=0 r=0')
+# 4. ROM changes after layer active -> revert own files
+case('应用后ROM变化撤下', 'layer_sync 1; echo changed > $D/odm/thermal-camera.conf; layer_sync 1; echo "L=$LAYER n=$(ls $D/dst | wc -l) r=$(wc -l < $D/restarts)"',
+     'L=skip:odm_mismatch n=0 r=2')
+# 5. foreign file present -> skip, foreign untouched
+case('他人文件不覆盖', 'echo theirs > $D/dst/thermal-normal.conf; layer_sync 1; echo "L=$LAYER foreign=$(cat $D/dst/thermal-normal.conf) n=$(ls $D/dst | wc -l)"',
+     'L=skip:foreign_config foreign=theirs n=1')
+# 6. peer module installed -> skip
+case('Eclipse存在跳过', 'mkdir -p $D/peer; layer_sync 1; echo "L=$LAYER n=$(ls $D/dst | wc -l)"', 'L=skip:conflict_eclipse n=0')
+# 7. peer disabled -> allowed
+case('Eclipse已禁用允许', 'mkdir -p $D/peer; touch $D/peer/disable; layer_sync 1; echo "L=$LAYER"', 'L=active')
+# 8. disable layer -> revert, dynamic_tj factory, restart
+case('关闭撤下并复位阈值', 'layer_sync 1; echo 105000 > $TM/dynamic_tj; layer_sync 0; echo "L=$LAYER n=$(ls $D/dst | wc -l) dtj=$(cat $TM/dynamic_tj) r=$(wc -l < $D/restarts) man=$([ -f $D/data/layer.manifest ] && echo y || echo n)"',
+     'L=off n=0 dtj=95000 r=2 man=n')
+# 9. revert only removes own files, keeps foreign added later
+case('撤下只删自己的文件', 'layer_sync 1; echo theirs > $D/dst/extra.conf; layer_sync 0; echo "left=$(ls $D/dst)"', 'left=extra.conf')
+# 10. payload corrupt -> skip
+case('载荷损坏跳过', 'echo bad > $D/mod/thermal/thermal-normal.conf; layer_sync 1; echo "L=$LAYER n=$(ls $D/dst | wc -l)"', 'L=skip:payload_corrupt n=0')
+# 11. no payload -> skip
+case('无载荷跳过', 'rm $D/mod/thermal/manifest.txt; layer_sync 1; echo "L=$LAYER"', 'L=skip:no_payload')
+# 12. module dir gone: revert uses stored manifest
+case('模块目录消失仍可撤下', 'layer_sync 1; rm -rf $D/mod; layer_sync 0; echo "n=$(ls $D/dst | wc -l)"', 'n=0')
+# 13. step holds target when active
+case('持有目标阈值', 'layer_sync 1; step; echo "S=$TJ_STATE dtj=$(cat $TM/dynamic_tj)"', 'S=armed dtj=105000')
+# 14. step does nothing when layer not active
+case('配置层未生效不写阈值', 'echo changed > $D/odm/thermal-camera.conf; layer_sync 1; step; echo "S=$TJ_STATE dtj=$(cat $TM/dynamic_tj)"', 'S=off dtj=95000')
+# 15. guard trips after hold seconds, re-arms after cool
+case('Tj保险触发与恢复',
+     'layer_sync 1; step; echo 108000 > $D/z/cpu/temp; step; step; a="$TJ_STATE/$(cat $TM/dynamic_tj)"; step; b="$TJ_STATE/$(cat $TM/dynamic_tj)"; '
+     'echo 90000 > $D/z/cpu/temp; i=0; while [ $i -lt 30 ]; do step; i=$((i+1)); done; c="$TJ_STATE/$(cat $TM/dynamic_tj)"; step; d="$TJ_STATE/$(cat $TM/dynamic_tj)"; echo "$a $b $c $d"',
+     'armed/105000 guard/95000 guard/95000 armed/105000')
+# 16. guard counter resets on dip
+case('保险计数遇回落清零',
+     'layer_sync 1; step; echo 108000 > $D/z/gpu/temp; step; echo 100000 > $D/z/gpu/temp; step; echo 108000 > $D/z/gpu/temp; step; echo "S=$TJ_STATE dtj=$(cat $TM/dynamic_tj)"',
+     'S=armed dtj=105000')
+# 17. battery fuse forces factory threshold
+case('电池保险丝回出厂', 'layer_sync 1; step; state=TRIPPED; TRIP_SRC=batt; step; echo "S=$TJ_STATE dtj=$(cat $TM/dynamic_tj)"', 'S=fuse dtj=95000')
+# 18. tdie trip keeps threshold
+case('die保险丝不动阈值', 'layer_sync 1; step; state=TRIPPED; TRIP_SRC=tdie; step; echo "S=$TJ_STATE dtj=$(cat $TM/dynamic_tj)"', 'S=armed dtj=105000')
+# 19. external overwrite corrected next round
+case('外部改写被纠正', 'layer_sync 1; step; echo 1095095 > $TM/dynamic_tj; step; echo "dtj=$(cat $TM/dynamic_tj)"', 'dtj=105000')
+# 20. conf check: out-of-range values fall back
+case('非法阈值回落默认',
+     'TJ_TARGET=120000; TJ_GUARD=90000; TJ_GUARD_REARM=200000; TJ_GUARD_HOLD=0; TJ_LAYER=7; tj_conf_check; echo "$TJ_LAYER $TJ_TARGET $TJ_GUARD $TJ_GUARD_REARM $TJ_GUARD_HOLD"',
+     '1 105000 107000 95000 4')
+case('目标降低时保险随之有效', 'TJ_TARGET=100000; TJ_GUARD=100000; tj_conf_check; echo "$TJ_TARGET $TJ_GUARD"', '100000 102000')
+
+# 22. guard uses elapsed seconds since the first hot sample: 3 s loop -> 3 s still armed, 6 s guard
+case('保险按秒计时（慢循环）', 'layer_sync 1; step; STEP=3; echo 108000 > $D/z/cpu/temp; step; step; a=$TJ_STATE; step; echo "$a $TJ_STATE"', 'armed guard')
+# 23. cool-down counts seconds: 60 s at 2.5 s/loop needs 25 loops after the first cool sample
+case('恢复按秒计时', 'layer_sync 1; step; echo 108000 > $D/z/cpu/temp; step; step; step; echo 90000 > $D/z/cpu/temp; STEP=5; i=0; while [ $i -lt 12 ]; do step; i=$((i+1)); done; a=$TJ_STATE; step; echo "$a $TJ_STATE"', 'guard armed')
+
+# 24. switch base -> nogpu replaces only the differing file and restarts once more
+case('切换到去GPU载荷', 'layer_sync 1 base; r0=$(wc -l < $D/restarts); layer_sync 1 nogpu; echo "L=$LAYER/$LAYER_SET normal=$(cat $D/dst/thermal-normal.conf) r=$(( $(wc -l < $D/restarts) - r0 ))"', 'L=active/nogpu normal=layer-normal-nogpu r=1')
+# 25. files of the other set are recognised as ours (no foreign skip)
+case('另一套载荷文件不算他人', 'layer_sync 1 nogpu; layer_sync 1 base; echo "L=$LAYER/$LAYER_SET normal=$(cat $D/dst/thermal-normal.conf)"', 'L=active/base normal=layer-normal')
+# 26. revert removes nogpu files too
+case('撤下去GPU载荷', 'layer_sync 1 nogpu; layer_sync 0; echo "n=$(ls $D/dst | wc -l)"', 'n=0')
+# 27. stored union manifest lets uninstall-path revert nogpu files with module gone
+case('模块消失后撤下去GPU载荷', 'layer_sync 1 nogpu; rm -rf $D/mod; layer_sync 0; echo "n=$(ls $D/dst | wc -l)"', 'n=0')
+# 28. idempotent nogpu: no restart on re-sync
+case('去GPU载荷重复同步不重启', 'layer_sync 1 nogpu; layer_sync 1 nogpu; echo "r=$(wc -l < $D/restarts)"', 'r=1')
+
+
+def uninstall_case(d):
+    # real uninstall.sh with literal path substitution; sysfs nodes point into the fixture
+    u = UNINSTALL
+    for a, b in (('/data/adb/xiaomi_charge_thermal', f'{d}/data'),
+                 ('/data/vendor/thermal/config', f'{d}/dst'),
+                 ('/sys/class/thermal/thermal_message/dynamic_tj', f'{d}/tm/dynamic_tj'),
+                 ('/sys/class/thermal/thermal_message/cpu_nolimit_temp', f'{d}/tm/nl'),
+                 ('/sys/class/xm_power/charger/charger_thermal/wired_thermal_remove', f'{d}/tm/wtr'),
+                 ('/sys/class/thermal/cooling_device*', f'{d}/nocdev*'),
+                 ('/dev/*/*/business-votable/curr_max', f'{d}/novote')):
+        assert a in u, a
+        u = u.replace(a, b)
+    return 'setprop() { echo x >> "' + str(d) + '/restarts"; }\nchattr() { :; }\n' + u
+
+
+def run_case(name, body, expect):
+    with tempfile.TemporaryDirectory(prefix='xtc_tj_') as d:
+        fixture(d)
+        script = prelude(d) + FUNCS + tail(d) + body + '\n'
+        r = subprocess.run([os.environ.get('TEST_SHELL', 'sh')], input=script, text=True, capture_output=True)
+        actual = r.stdout.strip().splitlines()[-1] if r.stdout.strip() else ''
+        ok = actual == expect and r.returncode == 0
+        print(f"{name}: {'PASS' if ok else 'FAIL'}\n  expected: {expect}\n  actual:   {actual}")
+        if r.stderr.strip():
+            print('  stderr:', r.stderr.strip()[:400])
+        return ok
+
+
+def run_uninstall():
+    with tempfile.TemporaryDirectory(prefix='xtc_tj_') as d:
+        fixture(d)
+        setup = prelude(d) + FUNCS + tail(d) + 'layer_sync 1; echo 105000 > $TM/dynamic_tj; echo theirs > $D/dst/extra.conf\n'
+        subprocess.run(['sh'], input=setup, text=True, capture_output=True)
+        r = subprocess.run(['sh'], input=uninstall_case(d), text=True, capture_output=True)
+        left = sorted(os.listdir(Path(d) / 'dst'))
+        dtj = (Path(d) / 'tm/dynamic_tj').read_text().strip()
+        man = (Path(d) / 'data/layer.manifest').exists()
+        actual = f'left={left} dtj={dtj} man={man}'
+        expect = "left=['extra.conf'] dtj=95000 man=False"
+        ok = actual == expect
+        print(f"卸载撤下配置层: {'PASS' if ok else 'FAIL'}\n  expected: {expect}\n  actual:   {actual}")
+        if r.stderr.strip():
+            print('  stderr:', r.stderr.strip()[:400])
+        return ok
+
+
+if __name__ == '__main__':
+    results = [run_case(n, b, e) for n, b, e, _ in CASES]
+    results.append(run_uninstall())
+    fails = results.count(False)
+    print(f'SUMMARY: {len(results) - fails} PASS, {fails} FAIL')
+    raise SystemExit(1 if fails else 0)

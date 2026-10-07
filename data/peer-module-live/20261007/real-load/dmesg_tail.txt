@@ -1,0 +1,23 @@
+[15028.670059] batt_thermal temp:511
+[15031.774957] [syna info] syna_set_thermal_temp: temp: 49
+[15038.675003] batt_thermal temp:513
+[15048.680070] batt_thermal temp:517
+[15058.685681] batt_thermal temp:519
+[15068.691162] batt_thermal temp:523
+[15078.696205] batt_thermal temp:526
+[15088.701241] batt_thermal temp:530
+[15093.214858] [syna info] syna_set_thermal_temp: temp: 51
+[15102.549449] batt_thermal temp:533
+[15112.714161] batt_thermal temp:535
+[15122.885818] batt_thermal temp:538
+[15143.092511] batt_thermal temp:534
+[15153.203443] batt_thermal temp:533
+[15163.281944] batt_thermal temp:534
+[15173.365038] batt_thermal temp:535
+[15183.494910] batt_thermal temp:536
+[15193.603854] batt_thermal temp:539
+[15203.697128] batt_thermal temp:541
+[15213.816893] batt_thermal temp:542
+[15223.943996] batt_thermal temp:543
+[15226.335026] [syna info] syna_set_thermal_temp: temp: 53
+[15234.090796] batt_thermal temp:546

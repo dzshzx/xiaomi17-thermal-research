@@ -1,0 +1,17 @@
+# 2026-10-07 15:09:37 开启“卓越性能”后读取（逐字转录自当时只读命令输出）
+dynamic_tj=1105105 (r--r--r--), cpu_limits r--r--r--
+gpuss-0 /sys/class/thermal/thermal_zone36 mode=enabled policy=step_wise
+ trip0 passive 135000 hyst=1000
+ trip1 passive 105000 hyst=5000
+ trip2 passive 1105105 hyst=0
+ trip3 hot 125000 hyst=0
+ cdev0 -> kgsl trip=2 cur=0/17
+nsphmx-0 /sys/class/thermal/thermal_zone32 mode=enabled policy=step_wise
+ trip0 passive 135000 hyst=1000
+ trip1 passive 105000 hyst=5000
+ trip2 passive 1105105 hyst=0
+ trip3 hot 125000 hyst=0
+ cdev0 -> cdsp_sw_hmx trip=2 cur=0/12
+cpu-hw-trip-0 mode=disabled policy=user_space trip0 passive 95000 (temp回读105000)
+trip_point_2_temp=1105105的区域：nsphmx-0..3、gpuss-0..10，共15个
+# 15:11:26 关闭开关后：dynamic_tj=1095095（仍r--r--r--），上述15个trip2=1095095，cpu-hw-trip temp回读105000
