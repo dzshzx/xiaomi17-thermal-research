@@ -38,20 +38,22 @@ usage() {
   echo "  restart                 重启守护"
 }
 
-set_kv() {
+set_kv() { # 写入并读回确认；任何一步失败返回 1，配置保持原样
   k=$1; v=$2
   [ -f "$CONF" ] || return 1
   tmp="$CONF.tmp.$$"
   found=0
-  : > "$tmp"
-  while IFS= read -r line; do
-    case "$line" in
-      "$k"=*) echo "$k=$v" >> "$tmp"; found=1 ;;
-      *) echo "$line" >> "$tmp" ;;
-    esac
-  done < "$CONF"
-  [ "$found" = 0 ] && echo "$k=$v" >> "$tmp"
-  mv "$tmp" "$CONF"
+  : > "$tmp" 2>/dev/null || return 1
+  { while IFS= read -r line; do
+      case "$line" in
+        "$k"=*) echo "$k=$v"; found=1 ;;
+        *) echo "$line" ;;
+      esac
+    done < "$CONF"
+    if [ "$found" = 0 ]; then echo "$k=$v"; fi
+  } >> "$tmp" 2>/dev/null || { rm -f "$tmp"; return 1; }
+  mv -f "$tmp" "$CONF" 2>/dev/null || { rm -f "$tmp"; return 1; }
+  grep -qxF -- "$k=$v" "$CONF"
 }
 
 # 列出所有存活的守护 PID（可能有历史残留，因此返回全部而非单个）
@@ -116,8 +118,11 @@ case "$cmd" in
     ;;
   fuse)
     [ -n "$1" ] || { usage; exit 1; }
-    set_kv FUSE_TEMP "$1"
-    [ -n "$2" ] && set_kv TDIE_FUSE "$2"
+    for x in "$1" ${2:+"$2"}; do case "$x" in *[!0-9]*) echo "数值非法（0.1°C 整数）" >&2; exit 1 ;; esac; done
+    set_kv FUSE_TEMP "$1" || { echo "保存失败：电池上限没有写入" >&2; exit 1; }
+    if [ -n "$2" ]; then
+      set_kv TDIE_FUSE "$2" || { echo "保存失败：电池上限已写入，充电芯片上限没有写入" >&2; exit 1; }
+    fi
     echo "OK 保险丝 电池=$1 die=${2:-不变}"
     ;;
   log)

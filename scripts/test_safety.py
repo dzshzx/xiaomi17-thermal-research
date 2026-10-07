@@ -15,6 +15,7 @@ charge=between("# ---- ③ 充电侧曲线 ----", "# ---- ④ 状态文件")
 state=between("# ---- ⑤ 状态机 ----", "\ndone")
 gpu=between("# ---- ②b GPU 上限曲线", "# ---- ③ 充电侧曲线")
 runtime=between("# ---- ② 运行侧曲线 ----", "# ---- ②b GPU 上限曲线")
+fuse=between("# ---- ① 保险丝（最高优先级） ----", "# ---- ①b boost")
 MOD=Path(__file__).resolve().parents[1].joinpath("module/v2")
 CUSTOMIZE=MOD.joinpath("customize.sh").read_text()
 CDATA="DATA=/data/adb/xiaomi_charge_thermal\n"
@@ -85,6 +86,31 @@ cases += [
 ("关闭运行曲线时写失败后重试", RTW+NLBAD+'RUNTIME_ENABLE=0\n'+runtime+'a=$RT_DESC; '+NLOK+runtime+'printf "%s " "$a"; '+RTE, "release_error rt=0 desc=off nl=0", "Is a directory"),
 ("持续失败保持待重试", RTW+NLBAD+'BODY=600\n'+runtime+runtime+runtime+'echo "desc=$RT_DESC"', "desc=release_error", "Is a directory"),
 ]
+# N1：交还未确认时只重试 cpu_nolimit_temp，不再反复清零冷却设备（原厂在两轮之间重新限频要保留）
+SYS2='echo 2 > "$CD_L0/cur_state"; echo 2 > "$CD_L1/cur_state"\n'
+N1OUT='echo "pending=$RT_REL desc=$RT_DESC c0=$(cat "$CD_L0/cur_state") c1=$(cat "$CD_L1/cur_state")"'
+cases += [
+("交还重试不清零原厂限频（过热交还）", RTW+NLBAD+'BODY=600\n'+runtime+SYS2+runtime+runtime+N1OUT, "pending=1 desc=release_error c0=2 c1=2", "Is a directory"),
+("交还重试不清零原厂限频（关闭CPU曲线）", RTW+NLBAD+'RUNTIME_ENABLE=0\n'+runtime+SYS2+runtime+runtime+N1OUT, "pending=1 desc=release_error c0=2 c1=2", "Is a directory"),
+("交还重试不清零原厂限频（电池保险丝）", RTW+NLBAD+'state=TRIPPED; TRIP_SRC=batt; RT_ALLOW=0\n'+runtime+SYS2+runtime+runtime+N1OUT, "pending=1 desc=release_error c0=2 c1=2", "Is a directory"),
+("首次交还仍清零一次", RTW+NLBAD+'BODY=600\n'+runtime+N1OUT, "pending=1 desc=release_error c0=0 c1=0", "Is a directory"),
+("交还重试恢复后重新接管可再写上限", RTW+NLBAD+'BODY=600\n'+runtime+NLOK+'BODY=470\n'+runtime+'echo "rt=$RT_ACTIVE pending=$RT_REL c0=$(cat "$CD_L0/cur_state") nl=$(cat "$NLIMIT")"', "rt=1 pending=0 c0=2 nl=51000", "Is a directory"),
+]
+# N5：曲线零值末档进入原厂后保留档位记录，降温按回差放宽
+CHZ=('ENABLE=1; CHARGE_ENABLE=1; CHARGE_CLAMP=0; state=ARMED; TRIP_SRC=""; FUSE_TEMP=485; TDIE_FUSE=1250; CP=400; CHARGE_HYST=10; VOTE_WARNED=0; CH_MODE=x; o=""\n'
+     'for T in 480 479 470 469; do\n'+fuse+charge+'o="$o $T:$CH_MODE"; done; echo $o')
+cases += [
+("零值末档保留回差", 'CHARGE_CURVE="400:8000 450:5000 480:0"\n'+CHZ, "480:original 479:original 470:original 469:limit:5000"),
+("非零末档回差对照", 'CHARGE_CURVE="400:8000 450:5000 480:3000"\n'+CHZ, "480:limit:3000 479:limit:3000 470:limit:3000 469:limit:5000"),
+("关闭充电温控仍清档位", 'CHARGE_CURVE="400:8000 450:5000 480:0"; ENABLE=1; CHARGE_ENABLE=1; CHARGE_CLAMP=0; state=ARMED; CHARGE_HYST=10; VOTE_WARNED=0; T=480\n'+charge+'CHARGE_ENABLE=0\n'+charge+'CHARGE_ENABLE=1; T=479\n'+charge+'echo "$CH_MODE"', "limit:5000"),
+]
+# N4：ctl fuse 任一项写入失败返回非零，不报成功
+CTL='XTC_DATA="$WTR.d"; export XTC_DATA; mkdir -p "$XTC_DATA"; '
+cases += [
+("ctl fuse 无配置文件返回失败", CTL+'o=$(sh "$MODSRC/ctl.sh" fuse 500 900 2>&1); echo "rc=$? conf=$([ -f "$XTC_DATA/config.conf" ] && echo y || echo n) ok=$(echo "$o" | grep -c ^OK)"', "rc=1 conf=n ok=0"),
+("ctl fuse 正常写入", CTL+'printf "FUSE_TEMP=480\\nTDIE_FUSE=850\\n" > "$XTC_DATA/config.conf"; sh "$MODSRC/ctl.sh" fuse 500 900 >/dev/null; r=$?; echo "rc=$r" $(grep -E "^(FUSE_TEMP|TDIE_FUSE)=" "$XTC_DATA/config.conf")', "rc=0 FUSE_TEMP=500 TDIE_FUSE=900"),
+("ctl fuse 非数字拒绝", CTL+'printf "FUSE_TEMP=480\\n" > "$XTC_DATA/config.conf"; sh "$MODSRC/ctl.sh" fuse 50x 900 >/dev/null 2>&1; echo "rc=$? $(cat "$XTC_DATA/config.conf")"', "rc=1 FUSE_TEMP=480"),
+]
 # F4：CPU 上限写失败、节点缺失或读回不符时，不得保留原厂限频豁免
 RT0='ENABLE=1; RUNTIME_ENABLE=1; state=ARMED; TRIP_SRC=""; RUNTIME_WITHDRAW=0; RUNTIME_CURVE="460:1000"; CDEV_F0="3000 2000 1000"; CDEV_F6="3000 2000 1000"; RT_ACTIVE=1; RT_LAST=""; echo 51000 > "$NLIMIT"; '
 RTOUT='echo "rt=$RT_ACTIVE desc=$RT_DESC nl=$(cat "$NLIMIT") c0=$(cat "$CD_L0/cur_state" 2>/dev/null) c1=$(cat "$CD_L1/cur_state" 2>/dev/null)"'
@@ -113,7 +139,7 @@ with tempfile.TemporaryDirectory(prefix="xtc_audit_") as d:
    if q.is_symlink(): q.unlink()
    elif q.is_dir(): q.rmdir()
   shutil.rmtree(root/"mod", ignore_errors=True); (root/"mod").mkdir()
-  for f in ("customize.sh","config.default.conf"): shutil.copy(MOD/f, root/"mod"/f)
+  for f in ("customize.sh","config.default.conf","ctl.sh"): shutil.copy(MOD/f, root/"mod"/f)
   for sub in ("vote","cpu0","cpu1","gpu"): (root/sub).mkdir(exist_ok=True)
   for f in ("wtr","nl","boost","vote/force_active","vote/force_val","vote/status","cpu0/cur_state","cpu1/cur_state","gpu/cur_state"): (root/f).write_text("0\n")
   setup=f'MODSRC="{d}/mod"; WTR="{d}/wtr"; NLIMIT="{d}/nl"; BOOSTF="{d}/boost"; VOTE="{d}/vote"; CD_L0="{d}/cpu0"; CD_L1="{d}/cpu1"; CD_GPU="{d}/gpu"; RT_ALLOW=1; RUNTIME_TRIGGER=51000; find_vote() {{ [ -n "$VOTE" ] && [ -r "$VOTE/status" ] && printf "%s\\n" "$VOTE"; }}; log() {{ :; }}\n'
@@ -122,6 +148,7 @@ with tempfile.TemporaryDirectory(prefix="xtc_audit_") as d:
    portable=(funcs+setup+body).replace(d, "${D}")
    fixture='D=$(mktemp -d "${TMPDIR:-/data/local/tmp}/xtc_test.XXXXXX") || exit 1\ntrap \'rm -rf "$D"\' EXIT\nmkdir "$D/vote" "$D/cpu0" "$D/cpu1" "$D/gpu"\n'
    fixture+='mkdir "$D/mod"\ncat > "$D/mod/config.default.conf" <<\'XTC_EOF\'\n'+MOD.joinpath("config.default.conf").read_text()+'XTC_EOF\n'
+   fixture+='cat > "$D/mod/ctl.sh" <<\'XTC_EOF\'\n'+MOD.joinpath("ctl.sh").read_text()+'XTC_EOF\n'
    fixture+='for f in wtr nl boost vote/status vote/force_val vote/force_active cpu0/cur_state cpu1/cur_state gpu/cur_state; do echo 0 > "$D/$f"; done\n'
    export.append('actual=$(\n'+fixture+portable+'\n)\nif [ "$actual" = '+shlex.quote(expected)+' ]; then echo '+shlex.quote('PASS '+name)+'; else echo '+shlex.quote('FAIL '+name)+': "$actual"; failed=$((failed+1)); fi\n')
   r=subprocess.run([os.environ.get("TEST_SHELL", "sh")],input=funcs+setup+body,text=True,capture_output=True)

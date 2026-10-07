@@ -60,6 +60,23 @@
 
 离线：check.sh 9项、test_safety 42项+打包、test_tj_layer 56项+卸载、test_webui_units全部、test_deploy_inplace 8项通过。手机临时目录（不碰温控节点和模块目录）：test_safety导出42项与test_tj_layer 56项在mksh与busybox ash下通过。部署脚本新增两例只在离线临时目录覆盖。
 
+## Issue #1 第三轮复审 N1–N9（2026-10-08，已入库未发版）
+
+来源：issue #1 中对c729dd7的独立复审。N1、N4–N9先在临时目录用当前真实函数复现，N2、N3由代码确认；每项先加修复前失败的回归，再修复。未部署到手机。
+
+| 项 | 修复与回归 |
+|---|---|
+| N1 交还重试反复清零冷却设备（c729dd7引入） | 首次交还撤豁免并把两簇冷却设备归零一次；交还未确认后的重试只重写cpu_nolimit_temp，原厂在两轮之间写入的限频保留。test_safety新增5项（过热交还、关闭CPU曲线、电池保险丝三条路径，首次仍归零，恢复后重新接管） |
+| N2 旧配置快照覆盖新基准 | 所有改配置的命令经confRun，成功后把写入值并进基准；loadConf记录写入序号与进行中写入数，读配置期间有任何写入（含失败）就丢弃该快照 |
+| N3 芯片面板保存后基准未更新 | 芯片面板、过热保护面板与开关都经confRun，成功即更新基准，失败不更新。test_webui_units新增4个场景 |
+| N4 ctl fuse吞掉写入失败 | set_kv任何一步失败返回1并读回确认；fuse校验数字、逐项检查，失败从stderr报具体哪一项没写入并返回非零。test_safety新增3项（调用真实ctl.sh） |
+| N5 零值末档丢失回差 | 曲线零值档进入原厂时保留档位记录；关闭充电温控、保险丝或出错仍清空。test_safety新增3项 |
+| N6 清单路径被目录占住误判成功 | layer_record拒绝非普通文件或符号链接的目标，替换后核对落盘内容哈希。test_tj_layer新增1项 |
+| N7 复制中途失败留半文件 | 每个载荷先写同目录隐藏临时名、核对哈希后改名；同步前清理本模块残留临时文件，他人隐藏文件不动。test_tj_layer新增4项 |
+| N8 撤下后服务重启失败不再重试 / N9 阈值回写失败不再补偿 | 撤下后的dynamic_tj读回95000与mi_thermald重启确认分别记待恢复；未确认时报layer=error:restore（不报off/skip），30秒重试；重新接管时清除。WebUI提示“系统温控还没确认恢复”。test_tj_layer新增5项 |
+
+离线：check.sh 9项、test_safety 53项+打包、test_tj_layer 67项+卸载、test_webui_units全部、test_deploy_inplace 8项通过。手机临时目录（不碰温控节点和模块目录）：test_safety导出53项与test_tj_layer 67项在mksh与busybox ash下通过（ctl.sh读回用toybox grep）。
+
 ## 验收矩阵
 
 | 项目 | 证据 | 结论与范围 |

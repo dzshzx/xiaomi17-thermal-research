@@ -500,6 +500,7 @@ function layerInfo(kv, conf){
   o.layerBadge = layer === 'active' ? { cls: 'b-on', text: '已接管' } : rvErr ? { cls: 'b-err', text: '撤回失败' }
     : (skip ? { cls: 'b-warn', text: '未接管' } : { cls: 'b-off', text: '系统默认' });
   o.layerLine = layer === 'active' ? '芯片降频温度由本模块设定'
+    : layer === 'error:restore' ? '温控文件已撤回，但还没确认系统温控恢复（降频温度或温控服务），30 秒后自动重试'
     : rvErr ? '没能撤回本模块放进系统的温控文件，芯片暂按 95°C 降频，30 秒后自动重试'
     : (skip || (enabled ? '正在接管，稍等几秒' : '芯片降频温度由系统决定（95°C）'));
   o.tjBadge = tjs === 'armed' ? { cls: 'b-on', text: '生效' } : tjs === 'guard' ? { cls: 'b-err', text: '过热保护中' }
@@ -529,6 +530,7 @@ function heroState(kv, conf, alive){
       : { lv: 'err', title: '电池过热，已全部交给系统', sub: 'CPU/GPU 限频和充电都由系统接管，芯片按 95°C 降频；电池降到 ' + re + ' 并保持 ' + cv(conf, 'REARM_HOLD') + ' 秒后自动恢复。' };
   }
   const L = layerInfo(kv, conf);
+  if (L.layer === 'error:restore') return { lv: 'warn', title: '系统温控还没确认恢复', sub: '温控文件已撤回，降频温度或温控服务的恢复还没确认，30 秒后自动重试。' };
   if (L.rvErr) return { lv: 'warn', title: '没能撤回系统温控文件', sub: '芯片暂按 95°C 降频，30 秒后自动重试，可在「完整日志」里查原因。' };
   if (L.tjs === 'fault') return { lv: 'warn', title: '芯片温度读不到', sub: '暂时按 95°C 降频；读数恢复后自动恢复。' };
   if ((kv.rt_desc || '').trim() === 'release_error') return { lv: 'warn', title: 'CPU 没能交还系统', sub: '系统 CPU 限频暂未恢复，每 2 秒自动重试，可在「完整日志」里查原因。' };
@@ -659,6 +661,7 @@ function clearErr(){ $('errbox').style.display = 'none'; }
 
 let RT_F0 = [], RT_F6 = [], BOOST = [], GPU_F = [];
 let KV = {}, CONF = {}, ALIVE = false, LOGTXT = '';
+let WSEQ = 0, WPEND = 0;   // 配置写入序号与进行中的写入数：期间读到的配置快照可能早于写入，丢弃
 const D = { rt: null, gpu: null, ch: null };   // 曲线草稿；null = 与配置一致
 const NAME = { rt: 'CPU 限频', gpu: 'GPU 限频', ch: '充电限流' };
 let SAVING = false;   // 保存命令进行中
@@ -689,8 +692,7 @@ async function flip(id){
   if (cur && s.confirmOff && !window.confirm(s.confirmOff)) return;
   el.classList.add('busy');
   try {
-    await run(CTLQ + ' ' + (cur ? s.off : s.on));
-    CONF[s.key] = cur ? '0' : '1';
+    await confRun(CTLQ + ' ' + (cur ? s.off : s.on), { [s.key]: cur ? '0' : '1' });
     el.setAttribute('aria-checked', cur ? 'false' : 'true');
     toast(s.msg[cur ? 1 : 0]);
     setTimeout(refresh, 2500);
@@ -835,11 +837,11 @@ async function saveAll(){
       if (w === 'rt') cmd = CTLQ + ' rt-curve "' + serRt(d.rows) + '" && ' + CTLQ + ' set RUNTIME_WITHDRAW ' + (d.wd || 0);
       else if (w === 'gpu') cmd = CTLQ + ' gpu-curve "' + ser2(d.rows) + '" && ' + CTLQ + ' set GPU_WITHDRAW ' + (d.wd || 0);
       else cmd = CTLQ + ' ch-curve "' + ser2(d.rows) + '" && ' + CTLQ + ' set CHARGE_HYST ' + d.hyst;
+      const upd = w === 'rt' ? { RUNTIME_CURVE: serRt(d.rows), RUNTIME_WITHDRAW: String(d.wd || 0) }
+        : w === 'gpu' ? { GPU_CURVE: ser2(d.rows), GPU_WITHDRAW: String(d.wd || 0) }
+        : { CHARGE_CURVE: ser2(d.rows), CHARGE_HYST: String(d.hyst) };
       INFLIGHT[w] = true;
-      try { await run(cmd); } catch (e) { toast(NAME[w] + '保存失败：' + e.message); ok = false; return; } finally { delete INFLIGHT[w]; }
-      if (w === 'rt') { CONF.RUNTIME_CURVE = serRt(d.rows); CONF.RUNTIME_WITHDRAW = String(d.wd || 0); }
-      else if (w === 'gpu') { CONF.GPU_CURVE = ser2(d.rows); CONF.GPU_WITHDRAW = String(d.wd || 0); }
-      else { CONF.CHARGE_CURVE = ser2(d.rows); CONF.CHARGE_HYST = String(d.hyst); }
+      try { await confRun(cmd, upd); } catch (e) { toast(NAME[w] + '保存失败：' + e.message); ok = false; return; } finally { delete INFLIGHT[w]; }
       if (D[w] && JSON.stringify(D[w]) === sent) D[w] = null;
     }
   } finally {
@@ -974,7 +976,8 @@ function fuseSheet(){
     if (b < 30 || b > 60) { toast('电池上限应在 30–60°C'); return false; }
     if (d < 60 || d > 125) { toast('充电芯片上限应在 60–125°C'); return false; }
     if (d <= b) { toast('充电芯片上限必须高于电池上限'); return false; }
-    try { await run(CTLQ + ' fuse ' + Math.round(b * 10) + ' ' + Math.round(d * 10)); } catch (e) { toast(e.message); return false; }
+    const fb = Math.round(b * 10), fd = Math.round(d * 10);
+    try { await confRun(CTLQ + ' fuse ' + fb + ' ' + fd, { FUSE_TEMP: String(fb), TDIE_FUSE: String(fd) }); } catch (e) { toast(e.message); return false; }
     toast('已保存：电池 ' + b + '°C，充电芯片 ' + d + '°C'); setTimeout(refresh, 800); return true;
   });
   $('sh-b').step = '0.5'; $('sh-d').step = '1';
@@ -997,8 +1000,9 @@ function tjSheet(){
     if (!isFinite(c) || c < 10 || c > 900) { toast('解除秒数应在 10–900'); return false; }
     const mc = v => Math.round(v * 1000);
     try {
-      await run([CTLQ + ' tj-target ' + mc(t), CTLQ + ' tj-guard ' + mc(gd), CTLQ + ' set TJ_GUARD_HOLD ' + h,
-        CTLQ + ' set TJ_GUARD_REARM ' + mc(r), CTLQ + ' set TJ_GUARD_COOL ' + c].join(' && '));
+      await confRun([CTLQ + ' tj-target ' + mc(t), CTLQ + ' tj-guard ' + mc(gd), CTLQ + ' set TJ_GUARD_HOLD ' + h,
+        CTLQ + ' set TJ_GUARD_REARM ' + mc(r), CTLQ + ' set TJ_GUARD_COOL ' + c].join(' && '),
+        { TJ_TARGET: String(mc(t)), TJ_GUARD: String(mc(gd)), TJ_GUARD_HOLD: String(h), TJ_GUARD_REARM: String(mc(r)), TJ_GUARD_COOL: String(c) });
     } catch (e) { toast(e.message); return false; }
     toast('已保存：' + t + '°C 降频，' + gd + '°C 触发保护'); setTimeout(refresh, 2500); return true;
   });
@@ -1166,11 +1170,24 @@ let LAST_LOG = 0;
 async function loadLog(){
   try { LOGTXT = await run(CTLQ + ' log 80'); LAST_LOG = Date.now(); renderEvents(); } catch (e) {}
 }
+// 所有改配置的命令都走这里：成功后把写入值并进当前基准，不等刷新
+async function confRun(cmd, upd){
+  WSEQ++; WPEND++;
+  try { const out = await run(cmd); Object.assign(CONF, upd || {}); return out; }
+  finally { WSEQ++; WPEND--; }
+}
+// 读配置：发出到返回之间有任何写入（含失败的写入）就丢弃这份快照，等下一次刷新
+async function loadConf(){
+  const s0 = WSEQ, p0 = WPEND;
+  const txt = await run(CTLQ + ' list');
+  if (p0 || WPEND || s0 !== WSEQ) return false;
+  CONF = parseKv(txt); return true;
+}
 async function refresh(){
   let aliveTxt = '', errs = [];
   try { aliveTxt = (await run(CTLQ + ' alive')).trim(); } catch (e) { errs.push('alive: ' + e.message); }
   try { KV = parseKv(await run(CTLQ + ' status')); } catch (e) { errs.push('status: ' + e.message); }
-  try { CONF = parseKv(await run(CTLQ + ' list')); } catch (e) { errs.push('list: ' + e.message); }
+  try { await loadConf(); } catch (e) { errs.push('list: ' + e.message); }
   if (errs.length) showErr(errs.join('\n')); else clearErr();
   ALIVE = aliveTxt.indexOf('alive') === 0;
   $('aliveDot').className = 'dot ' + (ALIVE ? 'ok' : 'err');

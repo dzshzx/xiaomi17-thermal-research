@@ -415,7 +415,10 @@ runtime_release() { # 撤销运行曲线，交还原厂；以 cpu_nolimit_temp �
 }
 RT_REL=0   # 1 = 上次交还原厂未确认，下一轮继续撤
 rt_release() { # $1 = 交还成功后的 RT_DESC
-  if runtime_release; then
+  # 首次交还：撤豁免并把两簇冷却设备归零一次。之后的重试只撤豁免——冷却设备此时归原厂所有，
+  # 原厂在两轮之间重新写入的限频不能被清掉
+  if [ "$RT_REL" = 1 ]; then nolimit_off; else runtime_release; fi
+  if [ $? = 0 ]; then
     RT_ACTIVE=0; RT_DESC=$1; RT_REL=0; return 0
   fi
   RT_ACTIVE=0; RT_REL=1
@@ -515,7 +518,14 @@ layer_record() { # 写数据目录清单：当前模块清单 + 目标目录中�
       done < "$LAYER_MAN"
     fi
   } | sort -u 2>/dev/null > "$LAYER_MAN.tmp" || { rm -f "$LAYER_MAN.tmp" 2>/dev/null; return 1; }
-  mv -f "$LAYER_MAN.tmp" "$LAYER_MAN" 2>/dev/null && [ -s "$LAYER_MAN" ]
+  # 目标被目录或其他非普通文件占住时 mv 会把临时文件移进去而“成功”：先拒绝，再核对落盘内容
+  if [ -e "$LAYER_MAN" ] && { [ ! -f "$LAYER_MAN" ] || [ -L "$LAYER_MAN" ]; }; then
+    rm -f "$LAYER_MAN.tmp" 2>/dev/null; return 1
+  fi
+  [ -s "$LAYER_MAN.tmp" ] || { rm -f "$LAYER_MAN.tmp" 2>/dev/null; return 1; }
+  _rh=$(sha_of "$LAYER_MAN.tmp")
+  mv -f "$LAYER_MAN.tmp" "$LAYER_MAN" 2>/dev/null || { rm -f "$LAYER_MAN.tmp" 2>/dev/null; return 1; }
+  [ -f "$LAYER_MAN" ] && [ ! -L "$LAYER_MAN" ] && [ "$(sha_of "$LAYER_MAN")" = "$_rh" ]
 }
 layer_match() { # $1=清单：目标目录中哈希与该清单一致的文件数
   _n=0
@@ -533,9 +543,26 @@ layer_is_ours() { # $1=文件名 $2=哈希
   done
   return 1
 }
+# 撤下后的恢复确认：dynamic_tj 读回 95000、mi_thermald 重启确认。任一未确认就保留待恢复，
+# 调用方报 error:restore 并 30 秒重试，不能报 off/skip（文件已删、所有权已清，之后不会再有人补做）
+LAYER_RS_DTJ=0; LAYER_RS_TD=0
+layer_restore() {
+  if [ "$LAYER_RS_DTJ" = 1 ]; then
+    if dyntj_write "$TJ_FACTORY"; then LAYER_RS_DTJ=0; else log "layer: dynamic_tj $TJ_FACTORY not confirmed after revert; will retry"; fi
+  fi
+  if [ "$LAYER_RS_TD" = 1 ]; then
+    if thermald_restart; then LAYER_RS_TD=0; else log "layer: mi_thermald restart not confirmed after revert; will retry"; fi
+  fi
+  [ "$LAYER_RS_DTJ" = 0 ] && [ "$LAYER_RS_TD" = 0 ]
+}
+layer_out() { # $1 = 撤下/跳过后的目标状态；恢复未确认则报 error:restore
+  if layer_restore; then LAYER=$1; else LAYER="error:restore"; fi
+}
 layer_revert() { # 只删本模块的文件；阈值先回出厂（即使删除失败，放宽不能残留）；全部删净才返回 0
   _rm=0; _own=$(layer_owned)
-  [ -n "$_own" ] && echo "$TJ_FACTORY" > "$TM/dynamic_tj" 2>/dev/null
+  if [ -n "$_own" ]; then
+    if dyntj_write "$TJ_FACTORY"; then LAYER_RS_DTJ=0; else LAYER_RS_DTJ=1; fi
+  fi
   for _name in $_own; do
     chattr -i "$LAYER_DST/$_name" 2>/dev/null
     rm -f "$LAYER_DST/$_name" 2>/dev/null && [ ! -e "$LAYER_DST/$_name" ] && _rm=$((_rm+1))
@@ -544,7 +571,7 @@ layer_revert() { # 只删本模块的文件；阈值先回出厂（即使删除�
   [ "$_left" = 0 ] && rm -f "$LAYER_MAN" 2>/dev/null
   LAYER_SET=""
   if [ "$_rm" -gt 0 ]; then
-    thermald_restart || log "layer: mi_thermald restart not confirmed after revert"
+    LAYER_RS_TD=1   # 由 layer_restore 重启 mi_thermald 并确认
     log "layer: reverted $_rm files"
   fi
   if [ "$_left" != 0 ]; then
@@ -555,7 +582,9 @@ layer_revert() { # 只删本模块的文件；阈值先回出厂（即使删除�
 }
 layer_drop() { # 有本模块文件就撤下；撤不净返回 1（调用方报 error:revert，不能报 off/skip）
   # 原先已接管：先回出厂阈值。即使所有权记录已丢、认不出自己的文件，放宽也不能残留
-  case "$LAYER" in active|error:*) echo "$TJ_FACTORY" 2>/dev/null > "$TM/dynamic_tj" ;; esac
+  case "$LAYER" in active|error:*)
+    if dyntj_write "$TJ_FACTORY"; then LAYER_RS_DTJ=0; else LAYER_RS_DTJ=1; fi ;;
+  esac
   [ "$(layer_owned_count)" -gt 0 ] || return 0
   layer_revert
 }
@@ -563,18 +592,19 @@ layer_drop() { # 有本模块文件就撤下；撤不净返回 1（调用方报 
 layer_sync() {
   if [ "$1" != 1 ]; then
     layer_drop || { LAYER="error:revert"; return 0; }
-    LAYER=off; return 0
+    layer_out off; return 0
   fi
   _set=${2:-base}; LAYER_SRC=$(layer_set_dir "$_set")
   if [ ! -f "$LAYER_SRC/manifest.txt" ]; then
     layer_drop || { LAYER="error:revert"; return 0; }
-    LAYER="skip:no_payload"; return 0
+    layer_out "skip:no_payload"; return 0
   fi
   if [ -d "$LAYER_PEER" ] && [ ! -e "$LAYER_PEER/disable" ] && [ ! -e "$LAYER_PEER/remove" ]; then
     layer_drop || { LAYER="error:revert"; return 0; }
-    LAYER="skip:conflict_eclipse"; return 0
+    layer_out "skip:conflict_eclipse"; return 0
   fi
   _total=0; _bad=""; _pbad=""; _foreign=""
+  rm -f "$LAYER_DST"/.xtc.*.tmp 2>/dev/null   # 上次复制中断留下的本模块临时文件
   while read -r _name _src _out; do
     [ -n "$_name" ] || continue
     _total=$((_total+1))
@@ -583,7 +613,7 @@ layer_sync() {
   done < "$LAYER_SRC/manifest.txt"
   if [ -n "$_bad" ] || [ -n "$_pbad" ]; then
     layer_drop || { LAYER="error:revert"; return 0; }
-    if [ -n "$_bad" ]; then LAYER="skip:odm_mismatch"; else LAYER="skip:payload_corrupt"; fi
+    if [ -n "$_bad" ]; then layer_out "skip:odm_mismatch"; else layer_out "skip:payload_corrupt"; fi
     log "layer: $LAYER${_bad:+ odm:$_bad}${_pbad:+ payload:$_pbad}"
     return 0
   fi
@@ -594,33 +624,47 @@ layer_sync() {
   done
   if [ -n "$_foreign" ]; then
     layer_drop || { LAYER="error:revert"; return 0; }
-    LAYER="skip:foreign_config"; log "layer: $LAYER$_foreign"; return 0
+    layer_out "skip:foreign_config"; log "layer: $LAYER$_foreign"; return 0
   fi
   # 先记录所有权（含仍在目录中的旧载荷），确认写入后才放文件：中途退出、卸载都能按清单撤下
   if ! layer_record; then
     layer_drop || { LAYER="error:revert"; return 0; }
     [ "$LAYER" = skip:record_failed ] || log "layer: cannot save ownership record $LAYER_MAN; not applying"
-    LAYER="skip:record_failed"; return 0
+    layer_out "skip:record_failed"; return 0
   fi
-  if [ "$(layer_match "$LAYER_SRC/manifest.txt")" = "$_total" ]; then LAYER=active; LAYER_SET=$_set; return 0; fi
+  if [ "$(layer_match "$LAYER_SRC/manifest.txt")" = "$_total" ]; then
+    # 文件已就位：阈值由 tj_step 持有；先前撤下时没确认的服务重启在这里补上，让它加载当前文件
+    LAYER_RS_DTJ=0; [ "$LAYER_RS_TD" = 1 ] && thermald_restart && LAYER_RS_TD=0
+    LAYER=active; LAYER_SET=$_set; return 0
+  fi
   mkdir -p "$LAYER_DST" 2>/dev/null
+  # 每个文件先写到同目录隐藏临时名、核对哈希后再改名：复制中途失败不会在正式文件名留下半截文件
+  _cfail=0
   while read -r _name _src _out; do
     [ -n "$_name" ] || continue
-    chattr -i "$LAYER_DST/$_name" 2>/dev/null
-    cp -f "$LAYER_SRC/$_name" "$LAYER_DST/$_name" 2>/dev/null
-    chmod 0771 "$LAYER_DST/$_name" 2>/dev/null
-    chown root:system "$LAYER_DST/$_name" 2>/dev/null
+    _tmp="$LAYER_DST/.xtc.$_name.tmp"
+    rm -f "$_tmp" 2>/dev/null
+    if cp -f "$LAYER_SRC/$_name" "$_tmp" 2>/dev/null && [ "$(sha_of "$_tmp")" = "$_out" ]; then
+      chmod 0771 "$_tmp" 2>/dev/null
+      chown root:system "$_tmp" 2>/dev/null
+      chattr -i "$LAYER_DST/$_name" 2>/dev/null
+      mv -f "$_tmp" "$LAYER_DST/$_name" 2>/dev/null || _cfail=1
+    else
+      _cfail=1
+    fi
+    rm -f "$_tmp" 2>/dev/null
   done < "$LAYER_SRC/manifest.txt"
   restorecon -RF "$LAYER_DST" >/dev/null 2>&1
-  if [ "$(layer_match "$LAYER_SRC/manifest.txt")" != "$_total" ]; then
+  if [ "$_cfail" = 1 ] || [ "$(layer_match "$LAYER_SRC/manifest.txt")" != "$_total" ]; then
     layer_revert || { LAYER="error:revert"; return 0; }
-    LAYER="skip:copy_failed"; log "layer: copy failed, reverted"; return 0
+    layer_out "skip:copy_failed"; log "layer: copy failed, reverted"; return 0
   fi
   if ! layer_record; then   # 旧载荷已被覆盖：去掉不再存在的旧条目；写不进则撤回刚放的文件
     layer_revert || { LAYER="error:revert"; return 0; }
-    LAYER="skip:record_failed"; log "layer: cannot update ownership record; reverted"; return 0
+    layer_out "skip:record_failed"; log "layer: cannot update ownership record; reverted"; return 0
   fi
-  thermald_restart || log "layer: mi_thermald restart not confirmed after apply"
+  LAYER_RS_DTJ=0
+  if thermald_restart; then LAYER_RS_TD=0; else log "layer: mi_thermald restart not confirmed after apply"; fi
   LAYER=active; LAYER_SET=$_set; log "layer: applied $_total files ($_set)"
   return 0
 }
@@ -883,7 +927,7 @@ while :; do
   _ls=base
   if [ "$GPU_STOCK_OFF" = 1 ] && ! { [ "$state" = TRIPPED ] && [ "$TRIP_SRC" = batt ]; }; then _ls=nogpu; fi
   LAYER_AGE=$((LAYER_AGE+2))
-  _lretry=300; case "$LAYER" in error:*|skip:record_failed) _lretry=30 ;; esac   # 撤不净或记录写不进时 30 秒重试
+  _lretry=300; case "$LAYER" in error:*|skip:record_failed) _lretry=30 ;; esac   # 撤不净、恢复未确认或记录写不进时 30 秒重试
   if [ "$_lw:$_ls" != "$LAYER_WANT" ] || [ "$LAYER_AGE" -ge "$_lretry" ]; then
     _prev="$LAYER/$LAYER_SET"
     layer_sync "$_lw" "$_ls"; LAYER_WANT="$_lw:$_ls"; LAYER_AGE=0
@@ -973,7 +1017,7 @@ while :; do
   if [ -z "$VOTE" ] || [ ! -r "$VOTE/status" ] || [ ! -e "$VOTE/force_active" ]; then
     VOTE=$(find_vote)
   fi
-  CH_NEXT=original
+  CH_NEXT=original; CH_KEEP=0
   if [ "$ENABLE" = 1 ] && [ "$CHARGE_ENABLE" = 1 ] && [ "$state" = ARMED ] && [ -n "$T" ]; then
     # 回差：目标档比当前档更松（温度回落）时，按 T+CHARGE_HYST 再判一次，取两者中更紧的
     curve_band "$T" "$CHARGE_CURVE"; _b=$BAND
@@ -986,6 +1030,8 @@ while :; do
     if [ "$_b" -gt 0 ]; then
       band_value "$_b" "$CHARGE_CURVE"
       cval=$CURVE_VAL
+      # 零值档是曲线本身要求交还原厂：保留档位记录，降温时照样按回差放宽
+      [ "$cval" = 0 ] && CH_KEEP=1
       if [ "$cval" != 0 ]; then
         lim=$cval
         if [ "$CHARGE_CLAMP" = 1 ]; then
@@ -1002,7 +1048,7 @@ while :; do
     fi
   fi
   if [ "$CH_NEXT" = original ]; then
-    CH_BAND=""
+    [ "$CH_KEEP" = 1 ] || CH_BAND=""
     if ! charge_original; then CH_NEXT=error; log "charge: restore failed"; fi
   fi
   if [ "$CH_MODE" != "$CH_NEXT" ]; then log "charge: $CH_NEXT (batt=$T)"; fi

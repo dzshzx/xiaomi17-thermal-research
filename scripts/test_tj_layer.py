@@ -242,6 +242,36 @@ case('丢失全部清单时关闭仍回出厂阈值', 'layer_sync 1; step; rm $D
      'L=off dtj=95000')
 case('未接管时关闭不动阈值', 'echo 1095095 > $TM/dynamic_tj; layer_sync 0; echo "L=$LAYER dtj=$(cat $TM/dynamic_tj)"', 'L=off dtj=1095095')
 
+# 57-66. N6-N9: record target sanity, atomic payload copy, post-revert restore confirmation
+case('清单路径是目录不接管', 'mkdir -p $D/data/layer.manifest; layer_sync 1; step; echo "L=$LAYER n=$(ls $D/dst | wc -l) dtj=$(cat $TM/dynamic_tj) nested=$(ls $D/data/layer.manifest | wc -l)"',
+     'L=skip:record_failed n=0 dtj=95000 nested=0')
+BIG = ('dd if=/dev/zero bs=1024 count=32 2>/dev/null | tr "\\0" a > $D/mod/thermal/thermal-normal.conf; '
+       's=$(sha256sum $D/mod/thermal/thermal-normal.conf | cut -d" " -f1); '
+       'sed "s/^\\(thermal-normal.conf [0-9a-f]*\\) [0-9a-f]*/\\1 $s/" $D/mod/thermal/manifest.txt > $D/m.tmp && mv $D/m.tmp $D/mod/thermal/manifest.txt; ')
+CPLIM = 'LIM=4; cp() { ( ulimit -f $LIM; command cp "$@" ) 2>/dev/null; }; '
+case('复制中途失败不留半文件', BIG + CPLIM + 'layer_sync 1; echo "L=$LAYER final=$([ -e $D/dst/thermal-normal.conf ] && echo y || echo n) n=$(ls -A $D/dst | wc -l)"',
+     'L=skip:copy_failed final=n n=0')
+case('复制失败恢复后正常接管', BIG + CPLIM + 'layer_sync 1; LIM=unlimited; layer_sync 1; echo "L=$LAYER bytes=$(wc -c < $D/dst/thermal-normal.conf | tr -d " ") n=$(ls -A $D/dst | wc -l)"',
+     'L=active bytes=32768 n=2')
+case('残留临时文件被清理', 'touch $D/dst/.xtc.thermal-normal.conf.tmp; layer_sync 1; echo "L=$LAYER n=$(ls -A $D/dst | wc -l)"', 'L=active n=2')
+case('他人同名临时外文件仍保护', 'echo theirs > $D/dst/.hidden-theirs; layer_sync 1; layer_sync 0; echo "left=$(ls -A $D/dst)"', 'left=.hidden-theirs')
+SPFAIL = 'setprop() { :; }; '
+SPOK = 'setprop() { echo x >> "$D/restarts"; }; '
+case('撤下后服务重启失败不报关闭', 'layer_sync 1 nogpu; ' + SPFAIL + 'layer_sync 0; echo "L=$LAYER n=$(ls $D/dst | wc -l) dtj=$(cat $TM/dynamic_tj)"',
+     'L=error:restore n=0 dtj=95000')
+case('服务恢复后补重启', 'layer_sync 1 nogpu; r0=$(wc -l < $D/restarts); ' + SPFAIL + 'layer_sync 0; ' + SPOK + 'layer_sync 0; echo "L=$LAYER extra=$(( $(wc -l < $D/restarts) - r0 ))"',
+     'L=off extra=1')
+DTJBAD = 'mv $TM/dynamic_tj $TM/dt.real; mkdir $TM/dynamic_tj; '
+DTJOK = 'rmdir $TM/dynamic_tj; mv $TM/dt.real $TM/dynamic_tj; '
+case('撤下时阈值写不进不报关闭', 'layer_sync 1; step; ' + DTJBAD + 'layer_sync 0; echo "L=$LAYER n=$(ls $D/dst | wc -l)"',
+     'L=error:restore n=0')
+case('阈值恢复可写后补写95000', 'layer_sync 1; step; ' + DTJBAD + 'layer_sync 0; ' + DTJOK + 'layer_sync 0; step; echo "L=$LAYER tj=$TJ_STATE dtj=$(cat $TM/dynamic_tj)"',
+     'L=off tj=off dtj=95000')
+case('跳过路径同样确认恢复', 'layer_sync 1; step; ' + DTJBAD + 'mkdir -p $D/peer; layer_sync 1; a=$LAYER; ' + DTJOK + 'layer_sync 1; echo "$a $LAYER dtj=$(cat $TM/dynamic_tj)"',
+     'error:restore skip:conflict_eclipse dtj=95000')
+case('重新接管清除待恢复', 'layer_sync 1; step; ' + DTJBAD + 'layer_sync 0; ' + DTJOK + 'layer_sync 1; step; echo "L=$LAYER pend=$LAYER_RS_DTJ$LAYER_RS_TD dtj=$(cat $TM/dynamic_tj)"',
+     'L=active pend=00 dtj=105000')
+
 
 def uninstall_case(d):
     # real uninstall.sh with literal path substitution; sysfs nodes point into the fixture

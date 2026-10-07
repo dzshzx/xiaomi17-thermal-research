@@ -153,20 +153,22 @@ console.log('PASS layer revert failure label');
   };
   const line = re => { const m = js.match(re); assert(m, String(re)); return m[0] + '\n'; };
   const src = js.slice(a, b) + line(/^const D = .*$/m) + line(/^const NAME = .*$/m) + line(/^let SAVING = .*$/m) + line(/^const INFLIGHT = .*$/m)
+    + line(/^let WSEQ = .*$/m) + pick('confRun') + pick('loadConf') + line(/^const stepper = .*$/m) + pick('tjSheet') + pick('fuseSheet')
     + pick('baseDraft') + line(/^const cur = .*$/m) + pick('edit') + pick('renderSavebar') + pick('saveAll');
   const mk = () => {
     const cls = new Set();
-    return { textContent: '', classList: { toggle: (c, on) => (on ? cls.add(c) : cls.delete(c)), add: c => cls.add(c), remove: c => cls.delete(c), contains: c => cls.has(c) } };
+    return { textContent: '', value: '', step: '', addEventListener: () => {}, classList: { toggle: (c, on) => (on ? cls.add(c) : cls.delete(c)), add: c => cls.add(c), remove: c => cls.delete(c), contains: c => cls.has(c) } };
   };
   const make = () => {
-    const els = {}, sent = [], toasts = [], pend = [];
+    const els = {}, sent = [], toasts = [], pend = [], sheets = [];
     const c = { CONF: { CHARGE_CURVE: '400:8000 450:5000 480:0', CHARGE_HYST: '10' }, CTLQ: 'sh ctl.sh',
       $: id => (els[id] = els[id] || mk()), toast: m => toasts.push(m), renderCurve: () => {}, refresh: () => {},
+      SHEET: null, openSheet: (html, onDone) => { sheets.push(html); c.SHEET = { onDone }; },
       setTimeout: () => 0, JSON, Object, Math, String, parseInt, isNaN, Error,
       run: cmd => new Promise((res, rej) => { sent.push(cmd); pend.push({ res, rej }); }) };
     vm.createContext(c);
-    vm.runInContext(src + '\nthis.T = { D, edit, saveAll, PRESETS };', c);
-    return { c, T: c.T, sent, toasts, pend, els };
+    vm.runInContext(src + '\nthis.T = { D, edit, saveAll, PRESETS, loadConf, tjSheet, fuseSheet };', c);
+    return { c, T: c.T, sent, toasts, pend, els, sheets };
   };
   const tick = () => new Promise(r => setImmediate(r));
   const aggressive = [[430, 9000], [460, 6000], [480, 0]];
@@ -249,4 +251,46 @@ console.log('PASS layer revert failure label');
   const p8 = t.T.saveAll(); await tick(); t.pend[0].rej(new Error('x')); await p8;
   assert.strictEqual(t.c.CONF.CHARGE_HYST, '10');
   console.log('PASS failed save keeps the old baseline');
+
+  // 9. 保存前发出的读配置请求在保存确认后才返回：旧快照不得覆盖刚保存的基准
+  t = make();
+  const pl = t.T.loadConf(); await tick();                     // list 请求挂起（pend[0]）
+  t.T.edit('ch', d => { d.rows = aggressive.map(r => r.slice()); });
+  const p9 = t.T.saveAll(); await tick(); t.pend[1].res(''); await p9;
+  t.pend[0].res('CHARGE_CURVE=400:8000 450:5000 480:0\nCHARGE_HYST=10\n'); await pl;
+  assert.strictEqual(t.c.CONF.CHARGE_CURVE, '430:9000 460:6000 480:0', 'stale list overwrote the saved baseline');
+  t.T.edit('ch', d => { d.hyst = 20; });
+  const p9b = t.T.saveAll(); await tick(); t.pend[2].res(''); await p9b;
+  assert(t.sent[2].includes('ch-curve "430:9000 460:6000 480:0"'), t.sent[2]);
+  console.log('PASS stale config snapshot discarded');
+
+  // 10. 保存确认之后才发出的读配置照常生效
+  t = make();
+  t.T.edit('ch', d => { d.hyst = 30; });
+  const p10 = t.T.saveAll(); await tick(); t.pend[0].res(''); await p10;
+  const pl10 = t.T.loadConf(); await tick(); t.pend[1].res('CHARGE_CURVE=400:18400\nCHARGE_HYST=30\n'); await pl10;
+  assert.strictEqual(t.c.CONF.CHARGE_CURVE, '400:18400');
+  console.log('PASS fresh config snapshot applied');
+
+  // 11. 芯片面板保存成功后立即更新基准，刷新前重开显示新值
+  t = make();
+  Object.assign(t.c.CONF, { TJ_TARGET: '105000', TJ_GUARD: '107000', TJ_GUARD_HOLD: '4', TJ_GUARD_REARM: '95000', TJ_GUARD_COOL: '60' });
+  t.T.tjSheet();
+  Object.assign(t.c.$('sh-tt'), { value: '100' }); t.c.$('sh-tg').value = '103'; t.c.$('sh-h').value = '4'; t.c.$('sh-r').value = '95'; t.c.$('sh-c').value = '60';
+  const s11 = t.c.SHEET.onDone(); await tick(); t.pend[0].res(''); assert.strictEqual(await s11, true);
+  assert.strictEqual(t.c.CONF.TJ_TARGET, '100000'); assert.strictEqual(t.c.CONF.TJ_GUARD, '103000');
+  t.T.tjSheet();
+  assert(/id="sh-tt"[^>]*value="100"/.test(t.sheets[1]), 'reopened chip sheet shows old value');
+  console.log('PASS chip sheet updates baseline');
+
+  // 12. 过热保护面板：成功更新基准，失败不更新
+  t = make();
+  Object.assign(t.c.CONF, { FUSE_TEMP: '485', TDIE_FUSE: '1250' });
+  t.T.fuseSheet(); t.c.$('sh-b').value = '50'; t.c.$('sh-d').value = '110';
+  const s12 = t.c.SHEET.onDone(); await tick(); t.pend[0].res(''); assert.strictEqual(await s12, true);
+  assert.strictEqual(t.c.CONF.FUSE_TEMP, '500'); assert.strictEqual(t.c.CONF.TDIE_FUSE, '1100');
+  t.T.fuseSheet(); t.c.$('sh-b').value = '45'; t.c.$('sh-d').value = '100';
+  const s12b = t.c.SHEET.onDone(); await tick(); t.pend[1].rej(new Error('保存失败')); assert.strictEqual(await s12b, false);
+  assert.strictEqual(t.c.CONF.FUSE_TEMP, '500');
+  console.log('PASS fuse sheet updates baseline only on success');
 })().catch(e => { console.error(e); process.exit(1); });
