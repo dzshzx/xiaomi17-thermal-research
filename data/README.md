@@ -38,6 +38,10 @@
 | `cloud-control/20261007/` | 温控云模块复核与Joyose明文云配置中的CPU上下限命令提取 | docs/cloud-control.md |
 | `load-thermal/20261007-relax/` | dynTj 97–105与cpu-hw-trip直写对照、dynTj到17个trip的kprobe传播链 | docs/lmh-mechanism.md |
 | `load-thermal/20261007/` | Prime负载阶梯、固定频率与dynTj 95/90/85对照：稳态温度、主导传感器、请求/LMH上报/PMU时钟 | docs/lmh-mechanism.md |
+| `tj-eacces/20261007/` | cpu-hw-trip写入-13的来源：qti_dynamic_hw_trip反汇编、SCMI错误码映射、kprobe中的-13事件 | docs/lmh-mechanism.md |
+| `tj-layer-acceptance/20261007/` | 配置层补充验收：降频点注入改正、ROM哈希不符模拟退出与恢复、保险丝换载荷观察脚本 | docs/safety-audit.md |
+| `charge-compare/20261007/` | 原厂兜底与模块接管两轮充电记录，按电池温度档与亮/熄屏的功率汇总 | 本目录README |
+| `lag-check/20261007/` | 日常操作掉帧排查：冷启动LMH短压与原厂GPU段周期压频 | 本目录README |
 | `releases/v2.0.9/` | v2.0.9发布前真机验收：配置层/GPU场景限频切换、GPU冷却设备采样、芯片过热保护触发与恢复日志 | docs/safety-audit.md |
 | `peer-module-live/20261007/` | 定制温控v6.2安装后只读实测：danger配置内容、danger/Scene HP/Scene EP三轮短负载、“卓越性能”对dynTj与GPU/NPU trip的影响、真实负载APP 8.4分钟记录 | docs/community-research.md、docs/scene-coexistence.md |
 | `knowledge-closeout/20261005/` | 2026-10-05历史知识收尾、确认与清场记录 | 根README |

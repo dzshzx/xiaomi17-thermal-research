@@ -1,0 +1,50 @@
+[ 1618.824170] [18:18:32:853-E][ 4659][mca_thermal]mca_charger_thermal_handle_limit:204 charger is not online
+[ 1621.231259] [18:18:35:260-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1621.231874] [18:18:35:260-E][ 4659][mca_thermal]mca_charger_thermal_handle_limit:204 charger is not online
+[ 1622.068321] batt_thermal temp:450
+[ 1623.618554] [18:18:37:647-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1623.618568] [18:18:37:647-E][ 4659][mca_thermal]mca_charger_thermal_handle_limit:204 charger is not online
+[ 1625.971010] [18:18:40:000-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1625.971020] [18:18:40:000-E][ 4659][mca_thermal]mca_charger_thermal_handle_limit:204 charger is not online
+[ 1628.336708] [18:18:42:365-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1628.336725] [18:18:42:365-E][ 4659][mca_thermal]mca_charger_thermal_handle_limit:204 charger is not online
+[ 1630.754454] [18:18:44:783-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1630.754468] [18:18:44:783-E][ 4659][mca_thermal]mca_charger_thermal_handle_limit:204 charger is not online
+[ 1637.256763] [18:18:51:285-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1637.256771] [18:18:51:285-E][ 4659][mca_thermal]mca_charger_thermal_handle_limit:204 charger is not online
+[ 1639.514164] [18:18:53:543-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1639.514182] [18:18:53:543-E][ 4659][mca_thermal]mca_charger_thermal_handle_limit:204 charger is not online
+[ 1641.924472] [18:18:55:953-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1641.924485] [18:18:55:953-E][ 4659][mca_thermal]mca_charger_thermal_handle_limit:204 charger is not online
+[ 1642.012657] batt_thermal temp:449
+[ 1644.286400] [18:18:58:315-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1644.286417] [18:18:58:315-E][ 4659][mca_thermal]mca_charger_thermal_handle_limit:204 charger is not online
+[ 1646.534556] [18:19:00:563-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1646.534563] [18:19:00:563-E][ 4659][mca_thermal]mca_charger_thermal_handle_limit:204 charger is not online
+[ 1648.817028] [18:19:02:846-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1648.817044] [18:19:02:846-E][ 4659][mca_thermal]mca_charger_thermal_handle_limit:204 charger is not online
+[ 1651.165192] [18:19:05:194-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1651.165202] [18:19:05:194-E][ 4659][mca_thermal]mca_charger_thermal_handle_limit:204 charger is not online
+[ 1653.530987] [18:19:07:560-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1653.531007] [18:19:07:560-E][ 4659][mca_thermal]mca_charger_thermal_handle_limit:204 charger is not online
+[ 1655.879587] [18:19:09:908-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1655.879596] [18:19:09:908-E][ 4659][mca_thermal]mca_charger_thermal_handle_limit:204 charger is not online
+[ 1656.091921] [18:19:10:121-E][ 4302][mca_thermal]mca_charger_thermal_handle_limit:204 charger is not online
+[ 1658.248079] [18:19:12:277-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1658.248088] [18:19:12:277-E][ 4659][mca_thermal]mca_charger_thermal_handle_limit:204 charger is not online
+[ 1660.514050] [18:19:14:543-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1660.514058] [18:19:14:543-E][ 4659][mca_thermal]mca_charger_thermal_handle_limit:204 charger is not online
+[ 1662.748660] batt_thermal temp:455
+[ 1662.790624] [18:19:16:819-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1662.790636] [18:19:16:819-E][ 4659][mca_thermal]mca_charger_thermal_handle_limit:204 charger is not online
+[ 1665.174202] [18:19:19:203-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1665.174215] [18:19:19:203-E][ 4659][mca_thermal]mca_charger_thermal_handle_limit:204 charger is not online
+[ 1667.456256] [18:19:21:485-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1667.456269] [18:19:21:485-E][ 4659][mca_thermal]mca_charger_thermal_handle_limit:204 charger is not online
+[ 1669.904974] [18:19:23:934-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1669.904988] [18:19:23:934-E][ 4659][mca_thermal]mca_charger_thermal_handle_limit:204 charger is not online
+[ 1672.367655] [18:19:26:396-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1672.367673] [18:19:26:396-E][ 4659][mca_thermal]mca_charger_thermal_handle_limit:204 charger is not online
+[ 1673.227565] batt_thermal temp:457
+[ 1674.893424] [18:19:28:922-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1674.893433] [18:19:28:922-E][ 4659][mca_thermal]mca_charger_thermal_handle_limit:204 charger is not online

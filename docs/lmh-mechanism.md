@@ -14,6 +14,7 @@
 8. 2026-10-07真机对照：Prime负载下稳态温度随dynTj平移（95/90/85对应约89.9–91.5/85.7–86.9/81.8–82.2°C），主导传感器恒为cpu-1-1-1。约90°C后PMU实测时钟低于调度请求，而同期LMH上报不低于请求；固定频率无切频时同样出现。详见末尾“负载阶梯、固定频率与dynTj真机对照”。
 9. dynTj节点本身只存值，mi_thermald再把它写入cpu-hw-trip-0/1及GPU、NSP共17个trip。直写cpu-hw-trip只影响CPU且无人改回。Prime稳态温度在95–103°C阈值下约低4.5°C，105°C时约低2.5°C；105°C下单核可持续时钟比基线高约10–12%。详见末尾“热阈值放松与dynTj传播链”。
 10. mi_thermald只在dynTj目标值变化或自身重启时下发trip，下发后约2秒复查一次。直写cpu-hw-trip后，被覆写时等待约6秒再写一次即可稳定；熄屏、插拔USB与目标不变的场景切换不触发覆写。详见末尾“cpu-hw-trip保持方案实测”。
+11. 删除各场景配置中`device=dynamic_ttj`的monitor段后，mi_thermald不再改写dynTj，外部写入的值在场景切换、进出相机与mi_thermald重启后保持；模块v2.0.9以此持有阈值。cpu-hw-trip写入返回-13来自CPUCP固件经SCMI vendor协议拒绝（SCMI_ERR_ACCESS），集中在场景切换、相机开关与开机初始化附近，1秒内重试通常成功。详见末尾“配置层持有dynTj与-13来源”。
 
 ## 证据与来源
 
@@ -701,3 +702,11 @@ kprobe同时记录写路径与读路径（`trip_point_temp_show`、`thermal_dyna
 - 可行的保持方式：每约2秒读两个CPU trip；被改后等待约6秒再写一次；重写后10秒内再被改则等待加倍，最长64秒，安静60秒后复位。被覆写期间回到出厂95000，属于更保守方向。
 - 只覆盖了上述事件，其他场景（游戏、4K、充电专用场景等）及长时间运行仍需观察。等待时间依赖mi_thermald约2秒的复查周期，该周期来自本机观测，不是代码常量。
 - 打开相机时CPU传感器曾瞬时达到104.7°C（该次中止线设为104°C）；此前直写105000的双核负载中，未加载簇有样本达106.2°C。统一105000时应另设独立的Tj保险：传感器持续超过设定值即恢复出厂阈值。
+
+## 配置层持有dynTj与-13来源（2026-10-07）
+
+**删段即停写。** 各场景配置里控制dynTj的monitor段段名不同（如`4K-MONITOR-DYNAMIC-TTJ`），共同特征是`device=dynamic_ttj`。`scripts/dyntj_strip_candidate.py`离线解密`/odm/etc`的105个配置、删除所有此类段并按原编码重新加密，放入`/data/vendor/thermal/config`后重启mi_thermald：手动写入105000，场景切换、进出相机、重启mi_thermald都不再被改回。模块v2.0.9把这套配置作为“温控配置层”，由守护持有dynTj并以独立芯片过热保护兜底，实现合同见[module-v2.md](module-v2.md)第2e节，真机验收见`data/releases/v2.0.9/`。
+
+**-13的来源。** `cpu-hw-trip-*`的`trip_point_0_temp`写入经`qcom_dynamic_hw_set_trip_temp`调用QCOM SCMI vendor协议`set_param(ph, {cluster_id, temp}, "dyntj", OL_TJ_THRESHOLD)`，返回负值时原样传回（设备`qti_dynamic_hw_trip.ko`反汇编与参考源码一致）。Linux SCMI核心把`SCMI_ERR_ACCESS`映射为-EACCES（-13），`SCMI_ERR_RANGE`为-ERANGE（-34，超过105000时的返回），忙为-EBUSY（-16）。因此-13是CPUCP固件拒绝本次设置，不是Linux文件权限。已有的5次-13集中在退出/打开相机、一轮互写中的第二个簇和开机初始化附近，其余200余次写入（含间隔0.1秒的连续写）均成功，不是简单限频；固件内的拒绝条件未逆向。
+
+**影响。** mi_thermald下发被拒后不会重试，被拒的簇会停在旧值而dynTj读回已是新值。v2.0.9之后的候选逐个读回17个trip，不一致持续6秒由模块直写。证据见`data/tj-eacces/20261007/`与`data/tj-layer-acceptance/20261007/`。

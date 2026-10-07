@@ -557,16 +557,24 @@ layer_sync() {
 # 让固件按 95°C 闭环；降到 TJ_GUARD_REARM 以下持续 TJ_GUARD_COOL 秒后恢复目标值。
 TJ_FACTORY=95000
 DTJF=$TM/dynamic_tj
-TJ_ZONES=""; HWTRIP0=""; GTRIP=""
+TJ_ZONES=""; HWTRIP0=""; GTRIP=""; TRIPS=""
+# 降频点校正：mi_thermald 把 dynamic_tj 下发到 17 个 trip 时，固件偶发以 SCMI 拒绝（-13）返回，
+# 而 mi_thermald 只在目标变化或自身重启时下发，被拒的那个 trip 会一直停在旧值。
+# 持有期间逐个读回，不一致持续 TRIP_FIX_GAP 秒后由本模块直写；直写失败按 6->60 秒退避。
+TRIP_BAD=0; TRIP_BAD_T0=""; TRIP_FIX_GAP=6; TRIP_FIXES=0; TRIP_FIX_LOGT=0
 TJ_STATE=off; TJ_HOT=0; TJ_COOL=0; TJ_WANT=""; TJ_NOW=0; DTJ_WARNED=""
 TJ_HOT_T0=""; TJ_COOL_T0=""
 uptime_s() { _u=$(cut -d. -f1 /proc/uptime 2>/dev/null); case "$_u" in ''|*[!0-9]*) echo 0 ;; *) echo "$_u" ;; esac; }
 discover_tj() {
-  TJ_ZONES=""; HWTRIP0=""; GTRIP=""
+  TJ_ZONES=""; HWTRIP0=""; GTRIP=""; TRIPS=""
   for z in /sys/class/thermal/thermal_zone*; do
     t=$(cat "$z/type" 2>/dev/null)
     case "$t" in
       cpu-0-*|cpu-1-*|cpullc-*|gpuss-*|nsphmx-*) TJ_ZONES="$TJ_ZONES $z/temp" ;;
+    esac
+    case "$t" in
+      cpu-hw-trip-*) [ -e "$z/trip_point_0_temp" ] && TRIPS="$TRIPS $z/trip_point_0_temp" ;;
+      gpuss-*|nsphmx-*) [ -e "$z/trip_point_2_temp" ] && TRIPS="$TRIPS $z/trip_point_2_temp" ;;
     esac
     case "$t" in
       cpu-hw-trip-0) HWTRIP0="$z/temp" ;;
@@ -584,10 +592,36 @@ tj_max() { # m°C；读不到时 0
   echo $_m
 }
 dyntj_write() { echo "$1" > "$DTJF" 2>/dev/null; [ "$(cat "$DTJF" 2>/dev/null)" = "$1" ]; }
+trip_check() { # $1 = 期望值；仅在 dynamic_tj 已等于期望值时调用
+  _want=$1; _bad=""; _n=0
+  for _p in $TRIPS; do
+    read -r _v < "$_p" 2>/dev/null || continue
+    [ "$_v" = "$_want" ] || { _bad="$_bad $_p"; _n=$((_n+1)); }
+  done
+  TRIP_BAD=$_n
+  if [ "$_n" = 0 ]; then TRIP_BAD_T0=""; TRIP_FIX_GAP=6; return 0; fi
+  _now=$(uptime_s)
+  [ -n "$TRIP_BAD_T0" ] || { TRIP_BAD_T0=$_now; return 0; }
+  [ $((_now - TRIP_BAD_T0)) -ge "$TRIP_FIX_GAP" ] || return 0
+  _ok=0; _fail=0
+  for _p in $_bad; do
+    echo "$_want" > "$_p" 2>/dev/null
+    if [ "$(cat "$_p" 2>/dev/null)" = "$_want" ]; then _ok=$((_ok+1)); else _fail=$((_fail+1)); fi
+  done
+  TRIP_FIXES=$((TRIP_FIXES + _ok)); TRIP_BAD=$_fail
+  if [ $((_now - TRIP_FIX_LOGT)) -ge 60 ] || [ "$_fail" -gt 0 ]; then
+    log "tj: trip mismatch $_n (want $_want): fixed $_ok failed $_fail"; TRIP_FIX_LOGT=$_now
+  fi
+  if [ "$_fail" -gt 0 ]; then
+    TRIP_BAD_T0=$_now; TRIP_FIX_GAP=$((TRIP_FIX_GAP * 2)); [ "$TRIP_FIX_GAP" -le 60 ] || TRIP_FIX_GAP=60
+  else
+    TRIP_BAD_T0=""; TRIP_FIX_GAP=6
+  fi
+}
 tj_step() {
   TJ_NOW=$(tj_max)
   if [ "$LAYER" != active ] || [ "$ENABLE" != 1 ] || [ "$TJ_LAYER" != 1 ]; then
-    TJ_STATE=off; TJ_HOT=0; TJ_COOL=0; TJ_HOT_T0=""; TJ_COOL_T0=""; TJ_WANT=""; return 0
+    TJ_STATE=off; TJ_HOT=0; TJ_COOL=0; TJ_HOT_T0=""; TJ_COOL_T0=""; TJ_WANT=""; TRIP_BAD=0; TRIP_BAD_T0=""; return 0
   fi
   if [ "$state" = TRIPPED ] && [ "$TRIP_SRC" = batt ]; then
     TJ_STATE=fuse; TJ_HOT=0; TJ_COOL=0; TJ_HOT_T0=""; TJ_COOL_T0=""; TJ_WANT=$TJ_FACTORY
@@ -622,7 +656,8 @@ tj_step() {
     if [ "$TJ_STATE" = guard ]; then TJ_WANT=$TJ_FACTORY; else TJ_WANT=$TJ_TARGET; fi
   fi
   _cur=$(cat "$DTJF" 2>/dev/null)
-  [ "$_cur" = "$TJ_WANT" ] && { DTJ_WARNED=""; return 0; }
+  [ "$_cur" = "$TJ_WANT" ] && { DTJ_WARNED=""; trip_check "$TJ_WANT"; return 0; }
+  TRIP_BAD_T0=""; TRIP_FIX_GAP=6
   if dyntj_write "$TJ_WANT"; then
     log "tj: dynamic_tj ${_cur:-?} -> $TJ_WANT ($TJ_STATE)"; DTJ_WARNED=""
   elif [ "$DTJ_WARNED" != "$TJ_WANT" ]; then
@@ -925,6 +960,8 @@ while :; do
     echo "hwtrip=$(cat "$HWTRIP0" 2>/dev/null)"
     echo "gpu_trip=$(cat "$GTRIP" 2>/dev/null)"
     echo "nolimit_bind=$(grep -c 'thermal_message/cpu_nolimit_temp' /proc/mounts 2>/dev/null)"
+    echo "trip_bad=$TRIP_BAD"
+    echo "trip_fixes=$TRIP_FIXES"
   } > "$STATEF.tmp" 2>/dev/null && mv "$STATEF.tmp" "$STATEF" 2>/dev/null
 
   # ---- ⑤ 状态机 ----

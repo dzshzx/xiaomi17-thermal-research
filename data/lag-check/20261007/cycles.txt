@@ -1,0 +1,2353 @@
+Performance counter statistics:
+
+# cpu          count  event_name   # count / runtime
+  0      896,263,195  cpu-cycles   # 0.894727 GHz
+  1      831,901,962  cpu-cycles   # 0.830366 GHz
+  2      246,552,408  cpu-cycles   # 0.246079 GHz
+  3      398,869,381  cpu-cycles   # 0.398079 GHz
+  4      743,506,751  cpu-cycles   # 0.742033 GHz
+  5      878,667,131  cpu-cycles   # 0.876923 GHz
+  6    1,786,261,317  cpu-cycles   # 1.779537 GHz
+  7    1,748,115,880  cpu-cycles   # 1.742059 GHz
+
+Total test time: 1.001071 seconds.
+Performance counter statistics:
+
+# cpu          count  event_name   # count / runtime
+  0    1,360,820,136  cpu-cycles   # 0.679004 GHz
+  1    1,237,775,600  cpu-cycles   # 0.617604 GHz
+  2      297,003,523  cpu-cycles   # 0.148193 GHz
+  3      445,015,870  cpu-cycles   # 0.222045 GHz
+  4    1,175,120,990  cpu-cycles   # 0.586338 GHz
+  5    1,209,033,216  cpu-cycles   # 0.603257 GHz
+  6    2,066,226,729  cpu-cycles   # 1.030107 GHz
+  7    2,066,797,212  cpu-cycles   # 1.030552 GHz
+
+Total test time: 2.003489 seconds.
+Performance counter statistics:
+
+# cpu          count  event_name   # count / runtime
+  0    1,817,173,904  cpu-cycles   # 0.604863 GHz
+  1    1,561,468,210  cpu-cycles   # 0.519747 GHz
+  2      310,977,440  cpu-cycles   # 0.103510 GHz
+  3      472,769,299  cpu-cycles   # 0.157359 GHz
+  4    1,446,795,071  cpu-cycles   # 0.481560 GHz
+  5    1,506,526,625  cpu-cycles   # 0.501441 GHz
+  6    2,066,972,225  cpu-cycles   # 0.687596 GHz
+  7    2,067,579,356  cpu-cycles   # 0.687848 GHz
+
+Total test time: 3.003633 seconds.
+Performance counter statistics:
+
+# cpu          count  event_name   # count / runtime
+  0    2,454,339,429  cpu-cycles   # 0.612861 GHz
+  1    2,070,191,649  cpu-cycles   # 0.516935 GHz
+  2      651,082,094  cpu-cycles   # 0.162577 GHz
+  3      614,703,842  cpu-cycles   # 0.153493 GHz
+  4    1,963,983,887  cpu-cycles   # 0.490398 GHz
+  5    1,944,990,902  cpu-cycles   # 0.485654 GHz
+  6    2,067,214,216  cpu-cycles   # 0.515925 GHz
+  7    2,067,804,343  cpu-cycles   # 0.516106 GHz
+
+Total test time: 4.004034 seconds.
+Performance counter statistics:
+
+# cpu          count  event_name   # count / runtime
+  0    2,968,236,288  cpu-cycles   # 0.592882 GHz
+  1    2,412,741,604  cpu-cycles   # 0.481924 GHz
+  2      753,252,452  cpu-cycles   # 0.150455 GHz
+  3      719,756,410  cpu-cycles   # 0.143765 GHz
+  4    2,272,948,115  cpu-cycles   # 0.453997 GHz
+  5    2,246,387,361  cpu-cycles   # 0.448691 GHz
+  6    2,067,399,291  cpu-cycles   # 0.412786 GHz
+  7    2,067,862,971  cpu-cycles   # 0.412902 GHz
+
+Total test time: 5.005804 seconds.
+Performance counter statistics:
+
+# cpu          count  event_name   # count / runtime
+  0    3,692,196,286  cpu-cycles   # 0.614864 GHz
+  1    2,997,904,757  cpu-cycles   # 0.499241 GHz
+  2      978,785,340  cpu-cycles   # 0.162994 GHz
+  3    1,066,900,985  cpu-cycles   # 0.177663 GHz
+  4    2,768,061,446  cpu-cycles   # 0.460944 GHz
+  5    2,701,506,195  cpu-cycles   # 0.449861 GHz
+  6    2,067,518,590  cpu-cycles   # 0.344157 GHz
+  7    2,067,957,699  cpu-cycles   # 0.344245 GHz
+
+Total test time: 6.004170 seconds.
+Performance counter statistics:
+
+# cpu          count  event_name   # count / runtime
+  0    4,103,711,913  cpu-cycles   # 0.585835 GHz
+  1    3,296,096,347  cpu-cycles   # 0.470541 GHz
+  2    1,010,961,826  cpu-cycles   # 0.144321 GHz
+  3    1,067,555,114  cpu-cycles   # 0.152398 GHz
+  4    3,042,910,548  cpu-cycles   # 0.434388 GHz
+  5    2,938,985,827  cpu-cycles   # 0.419552 GHz
+  6    2,067,900,965  cpu-cycles   # 0.295125 GHz
+  7    2,068,633,684  cpu-cycles   # 0.295242 GHz
+
+Total test time: 7.004250 seconds.
+Performance counter statistics:
+
+# cpu          count  event_name   # count / runtime
+  0    4,550,060,637  cpu-cycles   # 0.568419 GHz
+  1    3,625,467,929  cpu-cycles   # 0.452913 GHz
+  2    1,053,143,788  cpu-cycles   # 0.131564 GHz
+  3    1,081,280,550  cpu-cycles   # 0.135077 GHz
+  4    3,326,378,534  cpu-cycles   # 0.415543 GHz
+  5    3,259,506,113  cpu-cycles   # 0.407189 GHz
+  6    2,068,155,513  cpu-cycles   # 0.258301 GHz
+  7    2,068,926,677  cpu-cycles   # 0.258393 GHz
+
+Total test time: 8.004101 seconds.
+Performance counter statistics:
+
+# cpu          count  event_name   # count / runtime
+  0    5,141,086,253  cpu-cycles   # 0.570927 GHz
+  1    4,104,312,173  cpu-cycles   # 0.455790 GHz
+  2    1,087,448,895  cpu-cycles   # 0.120761 GHz
+  3    1,128,665,167  cpu-cycles   # 0.125337 GHz
+  4    3,764,477,569  cpu-cycles   # 0.418034 GHz
+  5    3,696,379,685  cpu-cycles   # 0.410469 GHz
+  6    2,068,291,771  cpu-cycles   # 0.229625 GHz
+  7    2,069,016,848  cpu-cycles   # 0.229712 GHz
+
+Total test time: 9.004118 seconds.
+Performance counter statistics:
+
+# cpu          count  event_name   # count / runtime
+  0    5,543,217,637  cpu-cycles   # 0.554046 GHz
+  1    4,349,384,944  cpu-cycles   # 0.434721 GHz
+  2    1,089,317,040  cpu-cycles   # 0.108875 GHz
+  3    1,129,005,288  cpu-cycles   # 0.112840 GHz
+  4    3,977,818,084  cpu-cycles   # 0.397567 GHz
+  5    3,909,415,351  cpu-cycles   # 0.390722 GHz
+  6    2,068,450,616  cpu-cycles   # 0.206676 GHz
+  7    2,069,104,874  cpu-cycles   # 0.206746 GHz
+
+Total test time: 10.004302 seconds.
+Performance counter statistics:
+
+# cpu          count  event_name   # count / runtime
+  0    6,218,781,352  cpu-cycles   # 0.565095 GHz
+  1    4,852,946,017  cpu-cycles   # 0.440982 GHz
+  2    1,221,070,919  cpu-cycles   # 0.110956 GHz
+  3    1,218,136,142  cpu-cycles   # 0.110689 GHz
+  4    4,648,861,554  cpu-cycles   # 0.422398 GHz
+  5    4,413,070,988  cpu-cycles   # 0.400974 GHz
+  6    2,069,064,776  cpu-cycles   # 0.187964 GHz
+  7    2,069,437,827  cpu-cycles   # 0.188001 GHz
+
+Total test time: 11.004193 seconds.
+Performance counter statistics:
+
+# cpu          count  event_name   # count / runtime
+  0    6,697,849,408  cpu-cycles   # 0.557918 GHz
+  1    5,105,152,584  cpu-cycles   # 0.425249 GHz
+  2    1,363,916,075  cpu-cycles   # 0.113611 GHz
+  3    1,365,907,478  cpu-cycles   # 0.113777 GHz
+  4    4,847,478,519  cpu-cycles   # 0.403785 GHz
+  5    4,646,626,035  cpu-cycles   # 0.387054 GHz
+  6    2,069,372,565  cpu-cycles   # 0.172347 GHz
+  7    2,081,656,964  cpu-cycles   # 0.173374 GHz
+
+Total test time: 12.004422 seconds.
+Performance counter statistics:
+
+# cpu          count  event_name   # count / runtime
+  0    7,258,514,198  cpu-cycles   # 0.558177 GHz
+  1    5,394,491,516  cpu-cycles   # 0.414834 GHz
+  2    1,628,018,685  cpu-cycles   # 0.125194 GHz
+  3    1,575,166,049  cpu-cycles   # 0.121129 GHz
+  4    5,124,407,144  cpu-cycles   # 0.394064 GHz
+  5    4,870,554,431  cpu-cycles   # 0.374543 GHz
+  6    2,095,438,475  cpu-cycles   # 0.161138 GHz
+  7    2,127,094,546  cpu-cycles   # 0.163577 GHz
+
+Total test time: 13.003332 seconds.
+Performance counter statistics:
+
+# cpu          count  event_name   # count / runtime
+  0    7,733,570,220  cpu-cycles   # 0.552308 GHz
+  1    5,616,625,044  cpu-cycles   # 0.401122 GHz
+  2    1,828,820,419  cpu-cycles   # 0.130608 GHz
+  3    1,774,959,620  cpu-cycles   # 0.126760 GHz
+  4    5,323,034,724  cpu-cycles   # 0.380147 GHz
+  5    5,071,308,754  cpu-cycles   # 0.362167 GHz
+  6    2,348,189,798  cpu-cycles   # 0.167670 GHz
+  7    2,335,243,959  cpu-cycles   # 0.166749 GHz
+
+Total test time: 14.001600 seconds.
+Performance counter statistics:
+
+# cpu          count  event_name   # count / runtime
+  0    8,305,249,235  cpu-cycles   # 0.553525 GHz
+  1    5,990,920,410  cpu-cycles   # 0.399280 GHz
+  2    2,078,436,056  cpu-cycles   # 0.138523 GHz
+  3    2,081,040,315  cpu-cycles   # 0.138696 GHz
+  4    5,669,992,428  cpu-cycles   # 0.377890 GHz
+  5    5,449,932,156  cpu-cycles   # 0.363222 GHz
+  6    2,981,671,066  cpu-cycles   # 0.198692 GHz
+  7    3,182,543,674  cpu-cycles   # 0.212081 GHz
+
+Total test time: 15.003637 seconds.
+Performance counter statistics:
+
+# cpu          count  event_name   # count / runtime
+  0    9,213,156,729  cpu-cycles   # 0.575625 GHz
+  1    6,790,190,715  cpu-cycles   # 0.424241 GHz
+  2    2,804,842,087  cpu-cycles   # 0.175242 GHz
+  3    2,691,670,754  cpu-cycles   # 0.168172 GHz
+  4    6,428,836,943  cpu-cycles   # 0.401664 GHz
+  5    6,344,591,405  cpu-cycles   # 0.396401 GHz
+  6    3,360,701,965  cpu-cycles   # 0.209950 GHz
+  7    3,555,160,963  cpu-cycles   # 0.222098 GHz
+
+Total test time: 16.004853 seconds.
+Performance counter statistics:
+
+# cpu          count  event_name   # count / runtime
+  0    9,784,946,509  cpu-cycles   # 0.575414 GHz
+  1    7,243,741,368  cpu-cycles   # 0.425975 GHz
+  2    2,876,417,629  cpu-cycles   # 0.169149 GHz
+  3    2,840,896,495  cpu-cycles   # 0.167059 GHz
+  4    6,789,332,910  cpu-cycles   # 0.399247 GHz
+  5    6,774,318,855  cpu-cycles   # 0.398364 GHz
+  6    3,593,902,121  cpu-cycles   # 0.211339 GHz
+  7    3,766,896,116  cpu-cycles   # 0.221516 GHz
+
+Total test time: 17.004397 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    10,333,216,261  cpu-cycles   # 0.573981 GHz
+  1     7,608,398,385  cpu-cycles   # 0.422625 GHz
+  2     3,072,808,990  cpu-cycles   # 0.170685 GHz
+  3     3,033,240,082  cpu-cycles   # 0.168486 GHz
+  4     7,136,533,015  cpu-cycles   # 0.396408 GHz
+  5     7,084,027,535  cpu-cycles   # 0.393491 GHz
+  6     3,847,338,211  cpu-cycles   # 0.213706 GHz
+  7     3,972,140,087  cpu-cycles   # 0.220642 GHz
+
+Total test time: 18.002064 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    10,773,033,117  cpu-cycles   # 0.566933 GHz
+  1     7,819,946,010  cpu-cycles   # 0.411526 GHz
+  2     3,185,673,870  cpu-cycles   # 0.167646 GHz
+  3     3,273,875,851  cpu-cycles   # 0.172287 GHz
+  4     7,263,833,876  cpu-cycles   # 0.382256 GHz
+  5     7,224,318,911  cpu-cycles   # 0.380176 GHz
+  6     3,872,969,227  cpu-cycles   # 0.203814 GHz
+  7     4,100,609,189  cpu-cycles   # 0.215797 GHz
+
+Total test time: 19.001658 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    11,221,983,691  cpu-cycles   # 0.560959 GHz
+  1     8,084,162,950  cpu-cycles   # 0.404107 GHz
+  2     3,307,800,077  cpu-cycles   # 0.165348 GHz
+  3     3,402,406,301  cpu-cycles   # 0.170077 GHz
+  4     7,486,408,601  cpu-cycles   # 0.374224 GHz
+  5     7,406,927,458  cpu-cycles   # 0.370250 GHz
+  6     3,904,299,370  cpu-cycles   # 0.195146 GHz
+  7     4,134,849,652  cpu-cycles   # 0.206672 GHz
+
+Total test time: 20.004335 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    11,832,166,811  cpu-cycles   # 0.563315 GHz
+  1     8,637,782,417  cpu-cycles   # 0.411234 GHz
+  2     3,405,159,792  cpu-cycles   # 0.162115 GHz
+  3     3,413,681,033  cpu-cycles   # 0.162520 GHz
+  4     7,997,698,614  cpu-cycles   # 0.380755 GHz
+  5     7,776,086,726  cpu-cycles   # 0.370203 GHz
+  6     3,904,870,875  cpu-cycles   # 0.185886 GHz
+  7     4,135,229,350  cpu-cycles   # 0.196854 GHz
+
+Total test time: 21.003872 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    12,265,410,584  cpu-cycles   # 0.557398 GHz
+  1     8,935,956,239  cpu-cycles   # 0.406091 GHz
+  2     3,497,226,501  cpu-cycles   # 0.158930 GHz
+  3     3,479,788,133  cpu-cycles   # 0.158137 GHz
+  4     8,244,139,162  cpu-cycles   # 0.374648 GHz
+  5     7,996,162,768  cpu-cycles   # 0.363377 GHz
+  6     3,905,447,787  cpu-cycles   # 0.177462 GHz
+  7     4,135,597,351  cpu-cycles   # 0.187922 GHz
+
+Total test time: 22.004116 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    12,898,948,914  cpu-cycles   # 0.560705 GHz
+  1     9,534,658,238  cpu-cycles   # 0.414462 GHz
+  2     3,500,254,753  cpu-cycles   # 0.152152 GHz
+  3     3,597,807,161  cpu-cycles   # 0.156392 GHz
+  4     8,707,886,800  cpu-cycles   # 0.378518 GHz
+  5     8,494,273,774  cpu-cycles   # 0.369232 GHz
+  6     3,905,837,983  cpu-cycles   # 0.169766 GHz
+  7     4,135,974,121  cpu-cycles   # 0.179757 GHz
+
+Total test time: 23.004213 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    13,289,986,200  cpu-cycles   # 0.553594 GHz
+  1     9,801,908,050  cpu-cycles   # 0.408298 GHz
+  2     3,502,210,762  cpu-cycles   # 0.145884 GHz
+  3     3,598,479,507  cpu-cycles   # 0.149893 GHz
+  4     8,916,251,175  cpu-cycles   # 0.371402 GHz
+  5     8,705,479,596  cpu-cycles   # 0.362622 GHz
+  6     3,905,998,299  cpu-cycles   # 0.162689 GHz
+  7     4,136,035,259  cpu-cycles   # 0.172272 GHz
+
+Total test time: 24.006086 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    13,728,541,522  cpu-cycles   # 0.549038 GHz
+  1    10,115,545,372  cpu-cycles   # 0.404545 GHz
+  2     3,521,522,213  cpu-cycles   # 0.140834 GHz
+  3     3,618,903,181  cpu-cycles   # 0.144728 GHz
+  4     9,175,307,529  cpu-cycles   # 0.366941 GHz
+  5     8,980,870,337  cpu-cycles   # 0.359165 GHz
+  6     3,906,142,748  cpu-cycles   # 0.156205 GHz
+  7     4,136,141,645  cpu-cycles   # 0.165404 GHz
+
+Total test time: 25.004100 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    14,279,862,959  cpu-cycles   # 0.549142 GHz
+  1    10,605,527,267  cpu-cycles   # 0.407842 GHz
+  2     3,732,553,130  cpu-cycles   # 0.143537 GHz
+  3     3,789,609,319  cpu-cycles   # 0.145730 GHz
+  4     9,526,673,750  cpu-cycles   # 0.366351 GHz
+  5     9,372,669,802  cpu-cycles   # 0.360428 GHz
+  6     3,906,259,713  cpu-cycles   # 0.150205 GHz
+  7     4,136,234,020  cpu-cycles   # 0.159049 GHz
+
+Total test time: 26.003298 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    14,665,653,020  cpu-cycles   # 0.543077 GHz
+  1    10,874,534,684  cpu-cycles   # 0.402690 GHz
+  2     3,770,348,191  cpu-cycles   # 0.139618 GHz
+  3     3,795,946,505  cpu-cycles   # 0.140566 GHz
+  4     9,722,046,173  cpu-cycles   # 0.360012 GHz
+  5     9,580,921,908  cpu-cycles   # 0.354786 GHz
+  6     3,906,624,398  cpu-cycles   # 0.144655 GHz
+  7     4,136,572,648  cpu-cycles   # 0.153171 GHz
+
+Total test time: 27.004050 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    15,285,401,345  cpu-cycles   # 0.545828 GHz
+  1    11,439,974,347  cpu-cycles   # 0.408511 GHz
+  2     3,855,455,543  cpu-cycles   # 0.137674 GHz
+  3     3,858,859,459  cpu-cycles   # 0.137795 GHz
+  4    10,269,258,236  cpu-cycles   # 0.366702 GHz
+  5    10,144,583,787  cpu-cycles   # 0.362248 GHz
+  6     3,906,733,976  cpu-cycles   # 0.139494 GHz
+  7     4,136,670,225  cpu-cycles   # 0.147706 GHz
+
+Total test time: 28.003427 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    15,709,729,422  cpu-cycles   # 0.541602 GHz
+  1    11,707,187,190  cpu-cycles   # 0.403612 GHz
+  2     3,872,768,610  cpu-cycles   # 0.133515 GHz
+  3     3,882,247,060  cpu-cycles   # 0.133842 GHz
+  4    10,459,308,640  cpu-cycles   # 0.360587 GHz
+  5    10,360,230,987  cpu-cycles   # 0.357171 GHz
+  6     3,906,875,818  cpu-cycles   # 0.134681 GHz
+  7     4,136,766,652  cpu-cycles   # 0.142605 GHz
+
+Total test time: 29.005380 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    16,127,842,450  cpu-cycles   # 0.537490 GHz
+  1    11,979,337,932  cpu-cycles   # 0.399234 GHz
+  2     3,907,298,534  cpu-cycles   # 0.130218 GHz
+  3     3,931,068,021  cpu-cycles   # 0.131009 GHz
+  4    10,657,833,036  cpu-cycles   # 0.355190 GHz
+  5    10,596,374,354  cpu-cycles   # 0.353140 GHz
+  6     3,906,993,789  cpu-cycles   # 0.130198 GHz
+  7     4,136,835,085  cpu-cycles   # 0.137859 GHz
+
+Total test time: 30.005183 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    16,791,099,743  cpu-cycles   # 0.541569 GHz
+  1    12,435,049,351  cpu-cycles   # 0.401071 GHz
+  2     4,105,768,187  cpu-cycles   # 0.132424 GHz
+  3     3,948,693,379  cpu-cycles   # 0.127354 GHz
+  4    11,106,578,479  cpu-cycles   # 0.358212 GHz
+  5    11,009,878,911  cpu-cycles   # 0.355094 GHz
+  6     3,907,309,520  cpu-cycles   # 0.126012 GHz
+  7     4,137,085,013  cpu-cycles   # 0.133424 GHz
+
+Total test time: 31.003914 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    17,221,533,277  cpu-cycles   # 0.538075 GHz
+  1    12,792,580,807  cpu-cycles   # 0.399695 GHz
+  2     4,122,022,563  cpu-cycles   # 0.128790 GHz
+  3     3,949,588,446  cpu-cycles   # 0.123402 GHz
+  4    11,349,973,291  cpu-cycles   # 0.354622 GHz
+  5    11,217,603,099  cpu-cycles   # 0.350486 GHz
+  6     3,907,441,520  cpu-cycles   # 0.122079 GHz
+  7     4,137,188,093  cpu-cycles   # 0.129258 GHz
+
+Total test time: 32.005170 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    18,087,731,995  cpu-cycles   # 0.548046 GHz
+  1    13,578,337,481  cpu-cycles   # 0.411414 GHz
+  2     4,787,665,213  cpu-cycles   # 0.145063 GHz
+  3     4,626,839,265  cpu-cycles   # 0.140189 GHz
+  4    12,216,629,049  cpu-cycles   # 0.370153 GHz
+  5    11,875,432,224  cpu-cycles   # 0.359815 GHz
+  6     4,347,209,412  cpu-cycles   # 0.131709 GHz
+  7     4,445,143,568  cpu-cycles   # 0.134677 GHz
+
+Total test time: 33.003371 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    18,784,514,404  cpu-cycles   # 0.552412 GHz
+  1    14,163,598,660  cpu-cycles   # 0.416521 GHz
+  2     5,080,098,589  cpu-cycles   # 0.149394 GHz
+  3     4,998,363,588  cpu-cycles   # 0.146990 GHz
+  4    12,730,066,173  cpu-cycles   # 0.374361 GHz
+  5    12,427,528,425  cpu-cycles   # 0.365463 GHz
+  6     4,348,269,633  cpu-cycles   # 0.127872 GHz
+  7     4,526,993,657  cpu-cycles   # 0.133129 GHz
+
+Total test time: 34.003870 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    19,509,946,013  cpu-cycles   # 0.557378 GHz
+  1    14,766,534,596  cpu-cycles   # 0.421864 GHz
+  2     5,491,594,599  cpu-cycles   # 0.156889 GHz
+  3     5,585,884,178  cpu-cycles   # 0.159582 GHz
+  4    13,224,203,724  cpu-cycles   # 0.377800 GHz
+  5    12,971,634,008  cpu-cycles   # 0.370584 GHz
+  6     5,027,345,115  cpu-cycles   # 0.143618 GHz
+  7     5,184,379,207  cpu-cycles   # 0.148105 GHz
+
+Total test time: 35.002432 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    20,216,479,624  cpu-cycles   # 0.561515 GHz
+  1    15,347,262,958  cpu-cycles   # 0.426272 GHz
+  2     5,702,620,815  cpu-cycles   # 0.158391 GHz
+  3     5,912,263,595  cpu-cycles   # 0.164214 GHz
+  4    13,677,107,927  cpu-cycles   # 0.379883 GHz
+  5    13,454,258,917  cpu-cycles   # 0.373693 GHz
+  6     5,027,654,103  cpu-cycles   # 0.139636 GHz
+  7     5,185,010,356  cpu-cycles   # 0.144007 GHz
+
+Total test time: 36.002820 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    20,914,482,216  cpu-cycles   # 0.565171 GHz
+  1    15,863,347,675  cpu-cycles   # 0.428671 GHz
+  2     5,939,681,356  cpu-cycles   # 0.160506 GHz
+  3     6,133,834,041  cpu-cycles   # 0.165752 GHz
+  4    14,156,292,002  cpu-cycles   # 0.382540 GHz
+  5    13,948,980,713  cpu-cycles   # 0.376938 GHz
+  6     5,048,047,516  cpu-cycles   # 0.136404 GHz
+  7     5,301,669,146  cpu-cycles   # 0.143259 GHz
+
+Total test time: 37.004678 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    21,649,576,952  cpu-cycles   # 0.569648 GHz
+  1    16,395,029,860  cpu-cycles   # 0.431389 GHz
+  2     6,249,156,055  cpu-cycles   # 0.164429 GHz
+  3     6,496,664,809  cpu-cycles   # 0.170941 GHz
+  4    14,716,028,324  cpu-cycles   # 0.387208 GHz
+  5    14,433,615,210  cpu-cycles   # 0.379777 GHz
+  6     5,048,623,761  cpu-cycles   # 0.132833 GHz
+  7     5,302,046,464  cpu-cycles   # 0.139502 GHz
+
+Total test time: 38.004520 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    22,055,654,986  cpu-cycles   # 0.565476 GHz
+  1    16,660,507,464  cpu-cycles   # 0.427152 GHz
+  2     6,251,651,364  cpu-cycles   # 0.160283 GHz
+  3     6,511,226,313  cpu-cycles   # 0.166938 GHz
+  4    14,935,133,977  cpu-cycles   # 0.382914 GHz
+  5    14,671,620,037  cpu-cycles   # 0.376158 GHz
+  6     5,049,527,193  cpu-cycles   # 0.129462 GHz
+  7     5,302,382,056  cpu-cycles   # 0.135946 GHz
+
+Total test time: 39.003008 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    22,532,171,934  cpu-cycles   # 0.563256 GHz
+  1    16,939,938,625  cpu-cycles   # 0.423462 GHz
+  2     6,558,684,481  cpu-cycles   # 0.163953 GHz
+  3     6,703,899,444  cpu-cycles   # 0.167583 GHz
+  4    15,115,567,758  cpu-cycles   # 0.377856 GHz
+  5    14,870,921,508  cpu-cycles   # 0.371739 GHz
+  6     6,127,740,738  cpu-cycles   # 0.153180 GHz
+  7     6,404,020,813  cpu-cycles   # 0.160088 GHz
+
+Total test time: 40.002758 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    22,964,191,537  cpu-cycles   # 0.560064 GHz
+  1    17,175,912,210  cpu-cycles   # 0.418896 GHz
+  2     6,708,350,387  cpu-cycles   # 0.163607 GHz
+  3     6,799,470,863  cpu-cycles   # 0.165828 GHz
+  4    15,316,049,095  cpu-cycles   # 0.373533 GHz
+  5    15,024,383,010  cpu-cycles   # 0.366418 GHz
+  6     6,717,499,894  cpu-cycles   # 0.163828 GHz
+  7     7,086,925,267  cpu-cycles   # 0.172839 GHz
+
+Total test time: 41.002151 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    23,459,162,959  cpu-cycles   # 0.558488 GHz
+  1    17,451,052,694  cpu-cycles   # 0.415454 GHz
+  2     6,715,582,481  cpu-cycles   # 0.159876 GHz
+  3     6,902,282,415  cpu-cycles   # 0.164321 GHz
+  4    15,576,237,298  cpu-cycles   # 0.370819 GHz
+  5    15,305,213,854  cpu-cycles   # 0.364366 GHz
+  6     6,723,671,885  cpu-cycles   # 0.160062 GHz
+  7     7,094,214,194  cpu-cycles   # 0.168884 GHz
+
+Total test time: 42.004160 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    24,308,448,509  cpu-cycles   # 0.565260 GHz
+  1    18,117,556,179  cpu-cycles   # 0.421299 GHz
+  2     7,123,702,470  cpu-cycles   # 0.165652 GHz
+  3     7,240,704,631  cpu-cycles   # 0.168373 GHz
+  4    16,053,975,892  cpu-cycles   # 0.373313 GHz
+  5    15,826,416,890  cpu-cycles   # 0.368022 GHz
+  6     7,055,768,532  cpu-cycles   # 0.164072 GHz
+  7     7,337,703,636  cpu-cycles   # 0.170630 GHz
+
+Total test time: 43.003410 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    27,110,513,793  cpu-cycles   # 0.616008 GHz
+  1    20,951,703,495  cpu-cycles   # 0.476067 GHz
+  2     9,982,112,515  cpu-cycles   # 0.226815 GHz
+  3     9,847,794,596  cpu-cycles   # 0.223763 GHz
+  4    18,628,500,945  cpu-cycles   # 0.423279 GHz
+  5    18,360,950,499  cpu-cycles   # 0.417200 GHz
+  6    10,696,618,250  cpu-cycles   # 0.243050 GHz
+  7    10,550,980,139  cpu-cycles   # 0.239743 GHz
+
+Total test time: 44.009358 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    28,906,498,994  cpu-cycles   # 0.642337 GHz
+  1    22,745,103,608  cpu-cycles   # 0.505423 GHz
+  2    11,812,881,584  cpu-cycles   # 0.262496 GHz
+  3    11,475,122,461  cpu-cycles   # 0.254991 GHz
+  4    20,208,528,113  cpu-cycles   # 0.449058 GHz
+  5    19,937,562,979  cpu-cycles   # 0.443036 GHz
+  6    12,458,013,537  cpu-cycles   # 0.276832 GHz
+  7    12,030,510,372  cpu-cycles   # 0.267335 GHz
+
+Total test time: 45.001445 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    29,958,797,516  cpu-cycles   # 0.651257 GHz
+  1    23,680,371,004  cpu-cycles   # 0.514774 GHz
+  2    12,749,444,209  cpu-cycles   # 0.277153 GHz
+  3    12,425,364,441  cpu-cycles   # 0.270108 GHz
+  4    21,161,086,357  cpu-cycles   # 0.460008 GHz
+  5    20,756,805,447  cpu-cycles   # 0.451220 GHz
+  6    14,308,116,609  cpu-cycles   # 0.311036 GHz
+  7    13,863,086,981  cpu-cycles   # 0.301365 GHz
+
+Total test time: 46.000879 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    30,888,950,588  cpu-cycles   # 0.657175 GHz
+  1    24,512,356,876  cpu-cycles   # 0.521510 GHz
+  2    13,506,117,468  cpu-cycles   # 0.287348 GHz
+  3    13,130,826,117  cpu-cycles   # 0.279364 GHz
+  4    21,887,977,155  cpu-cycles   # 0.465675 GHz
+  5    21,695,335,323  cpu-cycles   # 0.461577 GHz
+  6    14,984,165,488  cpu-cycles   # 0.318794 GHz
+  7    14,309,822,475  cpu-cycles   # 0.304449 GHz
+
+Total test time: 47.002001 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    32,086,501,550  cpu-cycles   # 0.668428 GHz
+  1    25,631,293,273  cpu-cycles   # 0.533952 GHz
+  2    14,678,492,502  cpu-cycles   # 0.305783 GHz
+  3    13,939,967,970  cpu-cycles   # 0.290398 GHz
+  4    22,805,221,634  cpu-cycles   # 0.475079 GHz
+  5    22,613,108,104  cpu-cycles   # 0.471077 GHz
+  6    16,566,261,382  cpu-cycles   # 0.345109 GHz
+  7    15,751,285,910  cpu-cycles   # 0.328135 GHz
+
+Total test time: 48.002292 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    32,940,833,273  cpu-cycles   # 0.672236 GHz
+  1    26,311,146,189  cpu-cycles   # 0.536941 GHz
+  2    15,339,377,129  cpu-cycles   # 0.313036 GHz
+  3    14,504,658,940  cpu-cycles   # 0.296002 GHz
+  4    23,340,742,818  cpu-cycles   # 0.476323 GHz
+  5    23,171,591,221  cpu-cycles   # 0.472870 GHz
+  6    17,415,616,962  cpu-cycles   # 0.355407 GHz
+  7    16,653,183,089  cpu-cycles   # 0.339850 GHz
+
+Total test time: 49.001242 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    33,580,645,755  cpu-cycles   # 0.671582 GHz
+  1    26,700,739,165  cpu-cycles   # 0.533990 GHz
+  2    15,646,797,767  cpu-cycles   # 0.312921 GHz
+  3    14,815,369,066  cpu-cycles   # 0.296293 GHz
+  4    23,705,524,683  cpu-cycles   # 0.474086 GHz
+  5    23,493,404,770  cpu-cycles   # 0.469843 GHz
+  6    17,844,579,970  cpu-cycles   # 0.356868 GHz
+  7    17,054,757,003  cpu-cycles   # 0.341075 GHz
+
+Total test time: 50.001629 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    34,136,314,472  cpu-cycles   # 0.669292 GHz
+  1    27,072,815,502  cpu-cycles   # 0.530802 GHz
+  2    15,888,855,669  cpu-cycles   # 0.311524 GHz
+  3    15,024,949,501  cpu-cycles   # 0.294586 GHz
+  4    24,015,950,461  cpu-cycles   # 0.470868 GHz
+  5    23,833,341,070  cpu-cycles   # 0.467287 GHz
+  6    18,059,454,914  cpu-cycles   # 0.354082 GHz
+  7    17,162,386,285  cpu-cycles   # 0.336497 GHz
+
+Total test time: 51.002957 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    34,808,305,819  cpu-cycles   # 0.669366 GHz
+  1    27,568,332,847  cpu-cycles   # 0.530141 GHz
+  2    16,178,249,004  cpu-cycles   # 0.311109 GHz
+  3    15,354,957,035  cpu-cycles   # 0.295277 GHz
+  4    24,411,323,366  cpu-cycles   # 0.469431 GHz
+  5    24,332,789,164  cpu-cycles   # 0.467921 GHz
+  6    18,152,867,970  cpu-cycles   # 0.349070 GHz
+  7    17,208,898,502  cpu-cycles   # 0.330920 GHz
+
+Total test time: 52.001231 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    35,359,612,290  cpu-cycles   # 0.667108 GHz
+  1    27,952,747,543  cpu-cycles   # 0.527367 GHz
+  2    16,477,930,635  cpu-cycles   # 0.310879 GHz
+  3    15,640,633,973  cpu-cycles   # 0.295082 GHz
+  4    24,771,267,846  cpu-cycles   # 0.467344 GHz
+  5    24,632,446,220  cpu-cycles   # 0.464725 GHz
+  6    18,637,993,211  cpu-cycles   # 0.351632 GHz
+  7    17,739,070,840  cpu-cycles   # 0.334675 GHz
+
+Total test time: 53.003672 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    36,157,260,626  cpu-cycles   # 0.669547 GHz
+  1    28,652,307,325  cpu-cycles   # 0.530573 GHz
+  2    17,163,267,102  cpu-cycles   # 0.317823 GHz
+  3    16,256,488,733  cpu-cycles   # 0.301032 GHz
+  4    25,367,322,973  cpu-cycles   # 0.469743 GHz
+  5    25,274,576,482  cpu-cycles   # 0.468026 GHz
+  6    18,879,432,589  cpu-cycles   # 0.349592 GHz
+  7    17,936,285,826  cpu-cycles   # 0.332129 GHz
+
+Total test time: 54.001915 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    36,775,961,235  cpu-cycles   # 0.668599 GHz
+  1    29,088,667,389  cpu-cycles   # 0.528841 GHz
+  2    17,549,487,697  cpu-cycles   # 0.319055 GHz
+  3    16,542,224,087  cpu-cycles   # 0.300743 GHz
+  4    25,780,928,525  cpu-cycles   # 0.468706 GHz
+  5    25,699,309,619  cpu-cycles   # 0.467222 GHz
+  6    19,059,045,039  cpu-cycles   # 0.346500 GHz
+  7    18,183,191,043  cpu-cycles   # 0.330579 GHz
+
+Total test time: 55.003878 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    37,641,921,760  cpu-cycles   # 0.672152 GHz
+  1    29,888,754,084  cpu-cycles   # 0.533708 GHz
+  2    18,158,317,419  cpu-cycles   # 0.324243 GHz
+  3    17,108,632,679  cpu-cycles   # 0.305500 GHz
+  4    26,457,670,882  cpu-cycles   # 0.472441 GHz
+  5    26,324,471,041  cpu-cycles   # 0.470062 GHz
+  6    20,800,870,903  cpu-cycles   # 0.371430 GHz
+  7    20,261,622,069  cpu-cycles   # 0.361804 GHz
+
+Total test time: 56.001423 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    38,288,344,605  cpu-cycles   # 0.671696 GHz
+  1    30,567,836,383  cpu-cycles   # 0.536254 GHz
+  2    18,790,941,257  cpu-cycles   # 0.329651 GHz
+  3    17,694,458,384  cpu-cycles   # 0.310415 GHz
+  4    26,973,492,284  cpu-cycles   # 0.473198 GHz
+  5    26,793,367,785  cpu-cycles   # 0.470038 GHz
+  6    21,414,595,968  cpu-cycles   # 0.375667 GHz
+  7    20,864,861,318  cpu-cycles   # 0.366025 GHz
+
+Total test time: 57.001799 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    39,228,372,208  cpu-cycles   # 0.676298 GHz
+  1    31,380,328,416  cpu-cycles   # 0.540997 GHz
+  2    19,603,527,483  cpu-cycles   # 0.337965 GHz
+  3    18,558,477,727  cpu-cycles   # 0.319948 GHz
+  4    27,730,046,532  cpu-cycles   # 0.478065 GHz
+  5    27,452,240,710  cpu-cycles   # 0.473275 GHz
+  6    23,173,790,885  cpu-cycles   # 0.399515 GHz
+  7    22,596,114,643  cpu-cycles   # 0.389559 GHz
+
+Total test time: 58.003927 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    39,928,913,828  cpu-cycles   # 0.676726 GHz
+  1    31,953,577,019  cpu-cycles   # 0.541558 GHz
+  2    20,088,687,038  cpu-cycles   # 0.340468 GHz
+  3    19,023,911,743  cpu-cycles   # 0.322421 GHz
+  4    28,155,731,386  cpu-cycles   # 0.477189 GHz
+  5    27,893,730,871  cpu-cycles   # 0.472749 GHz
+  6    23,763,796,494  cpu-cycles   # 0.402754 GHz
+  7    23,198,194,298  cpu-cycles   # 0.393170 GHz
+
+Total test time: 59.002419 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    40,573,369,013  cpu-cycles   # 0.676189 GHz
+  1    32,403,106,808  cpu-cycles   # 0.540024 GHz
+  2    20,442,583,145  cpu-cycles   # 0.340692 GHz
+  3    19,273,066,135  cpu-cycles   # 0.321201 GHz
+  4    28,512,019,434  cpu-cycles   # 0.475176 GHz
+  5    28,222,431,813  cpu-cycles   # 0.470350 GHz
+  6    24,254,037,965  cpu-cycles   # 0.404213 GHz
+  7    23,687,297,113  cpu-cycles   # 0.394771 GHz
+
+Total test time: 60.002389 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    41,327,803,120  cpu-cycles   # 0.677480 GHz
+  1    32,945,923,308  cpu-cycles   # 0.540077 GHz
+  2    20,903,971,351  cpu-cycles   # 0.342675 GHz
+  3    19,721,438,080  cpu-cycles   # 0.323290 GHz
+  4    28,941,741,438  cpu-cycles   # 0.474437 GHz
+  5    28,682,421,787  cpu-cycles   # 0.470186 GHz
+  6    25,421,358,109  cpu-cycles   # 0.416728 GHz
+  7    24,731,056,113  cpu-cycles   # 0.405415 GHz
+
+Total test time: 61.001624 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    41,892,222,551  cpu-cycles   # 0.675660 GHz
+  1    33,287,224,496  cpu-cycles   # 0.536874 GHz
+  2    21,178,484,243  cpu-cycles   # 0.341578 GHz
+  3    19,996,855,123  cpu-cycles   # 0.322519 GHz
+  4    29,209,641,168  cpu-cycles   # 0.471107 GHz
+  5    28,996,845,189  cpu-cycles   # 0.467674 GHz
+  6    25,444,899,480  cpu-cycles   # 0.410374 GHz
+  7    24,780,023,461  cpu-cycles   # 0.399653 GHz
+
+Total test time: 62.001277 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    42,667,560,092  cpu-cycles   # 0.677214 GHz
+  1    33,879,663,031  cpu-cycles   # 0.537733 GHz
+  2    21,659,721,735  cpu-cycles   # 0.343780 GHz
+  3    20,603,781,674  cpu-cycles   # 0.327020 GHz
+  4    29,689,657,707  cpu-cycles   # 0.471229 GHz
+  5    29,508,034,061  cpu-cycles   # 0.468346 GHz
+  6    27,190,195,161  cpu-cycles   # 0.431558 GHz
+  7    25,959,485,888  cpu-cycles   # 0.412027 GHz
+
+Total test time: 63.003922 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    43,349,703,155  cpu-cycles   # 0.677312 GHz
+  1    34,509,206,430  cpu-cycles   # 0.539184 GHz
+  2    22,055,932,871  cpu-cycles   # 0.344610 GHz
+  3    21,085,708,412  cpu-cycles   # 0.329450 GHz
+  4    30,208,806,571  cpu-cycles   # 0.471993 GHz
+  5    30,011,861,888  cpu-cycles   # 0.468915 GHz
+  6    27,276,571,672  cpu-cycles   # 0.426166 GHz
+  7    26,003,949,132  cpu-cycles   # 0.406284 GHz
+
+Total test time: 64.001918 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    43,923,749,051  cpu-cycles   # 0.675694 GHz
+  1    34,849,886,687  cpu-cycles   # 0.536107 GHz
+  2    22,357,816,412  cpu-cycles   # 0.343937 GHz
+  3    21,374,054,530  cpu-cycles   # 0.328803 GHz
+  4    30,483,260,208  cpu-cycles   # 0.468932 GHz
+  5    30,299,101,979  cpu-cycles   # 0.466098 GHz
+  6    27,725,756,935  cpu-cycles   # 0.426499 GHz
+  7    26,196,864,809  cpu-cycles   # 0.402982 GHz
+
+Total test time: 65.004756 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    44,498,832,682  cpu-cycles   # 0.674171 GHz
+  1    35,225,872,103  cpu-cycles   # 0.533683 GHz
+  2    22,678,407,231  cpu-cycles   # 0.343585 GHz
+  3    21,672,456,281  cpu-cycles   # 0.328344 GHz
+  4    30,788,342,895  cpu-cycles   # 0.466453 GHz
+  5    30,603,841,403  cpu-cycles   # 0.463657 GHz
+  6    28,061,603,581  cpu-cycles   # 0.425142 GHz
+  7    26,455,462,842  cpu-cycles   # 0.400811 GHz
+
+Total test time: 66.004470 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    45,112,914,493  cpu-cycles   # 0.673300 GHz
+  1    35,506,204,888  cpu-cycles   # 0.529922 GHz
+  2    22,919,443,433  cpu-cycles   # 0.342067 GHz
+  3    21,960,739,626  cpu-cycles   # 0.327758 GHz
+  4    31,067,942,465  cpu-cycles   # 0.463680 GHz
+  5    30,890,075,211  cpu-cycles   # 0.461025 GHz
+  6    28,089,002,059  cpu-cycles   # 0.419207 GHz
+  7    26,493,978,908  cpu-cycles   # 0.395405 GHz
+
+Total test time: 67.002023 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    45,665,855,415  cpu-cycles   # 0.671514 GHz
+  1    35,947,110,856  cpu-cycles   # 0.528600 GHz
+  2    23,268,784,636  cpu-cycles   # 0.342166 GHz
+  3    22,327,421,105  cpu-cycles   # 0.328323 GHz
+  4    31,381,693,200  cpu-cycles   # 0.461465 GHz
+  5    31,192,229,958  cpu-cycles   # 0.458679 GHz
+  6    28,170,972,001  cpu-cycles   # 0.414241 GHz
+  7    26,582,692,337  cpu-cycles   # 0.390888 GHz
+
+Total test time: 68.003729 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    46,087,847,398  cpu-cycles   # 0.667895 GHz
+  1    36,160,558,795  cpu-cycles   # 0.524030 GHz
+  2    23,382,624,451  cpu-cycles   # 0.338855 GHz
+  3    22,459,640,411  cpu-cycles   # 0.325479 GHz
+  4    31,562,360,279  cpu-cycles   # 0.457393 GHz
+  5    31,367,399,326  cpu-cycles   # 0.454567 GHz
+  6    28,346,868,425  cpu-cycles   # 0.410783 GHz
+  7    26,672,029,791  cpu-cycles   # 0.386514 GHz
+
+Total test time: 69.004017 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    46,502,165,734  cpu-cycles   # 0.664277 GHz
+  1    36,365,430,822  cpu-cycles   # 0.519475 GHz
+  2    23,548,159,403  cpu-cycles   # 0.336382 GHz
+  3    22,613,632,342  cpu-cycles   # 0.323032 GHz
+  4    31,688,671,954  cpu-cycles   # 0.452668 GHz
+  5    31,521,906,800  cpu-cycles   # 0.450286 GHz
+  6    28,351,924,984  cpu-cycles   # 0.405003 GHz
+  7    26,706,501,979  cpu-cycles   # 0.381500 GHz
+
+Total test time: 70.003550 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    46,940,668,877  cpu-cycles   # 0.661111 GHz
+  1    36,625,989,240  cpu-cycles   # 0.515840 GHz
+  2    23,798,902,983  cpu-cycles   # 0.335183 GHz
+  3    22,838,402,930  cpu-cycles   # 0.321655 GHz
+  4    31,967,344,135  cpu-cycles   # 0.450226 GHz
+  5    31,757,718,904  cpu-cycles   # 0.447273 GHz
+  6    28,609,013,645  cpu-cycles   # 0.402926 GHz
+  7    26,996,374,339  cpu-cycles   # 0.380216 GHz
+
+Total test time: 71.001994 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    47,348,366,473  cpu-cycles   # 0.657584 GHz
+  1    36,873,216,030  cpu-cycles   # 0.512103 GHz
+  2    23,909,535,739  cpu-cycles   # 0.332060 GHz
+  3    22,894,720,528  cpu-cycles   # 0.317966 GHz
+  4    32,163,211,755  cpu-cycles   # 0.446687 GHz
+  5    31,967,630,727  cpu-cycles   # 0.443970 GHz
+  6    28,612,467,279  cpu-cycles   # 0.397363 GHz
+  7    27,001,491,817  cpu-cycles   # 0.374991 GHz
+
+Total test time: 72.002901 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    47,975,106,292  cpu-cycles   # 0.657143 GHz
+  1    37,305,204,654  cpu-cycles   # 0.510991 GHz
+  2    24,203,503,627  cpu-cycles   # 0.331529 GHz
+  3    23,040,354,107  cpu-cycles   # 0.315596 GHz
+  4    32,568,659,183  cpu-cycles   # 0.446110 GHz
+  5    32,356,777,066  cpu-cycles   # 0.443207 GHz
+  6    28,613,161,251  cpu-cycles   # 0.391917 GHz
+  7    27,064,201,284  cpu-cycles   # 0.370702 GHz
+
+Total test time: 73.004867 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    48,491,401,346  cpu-cycles   # 0.655239 GHz
+  1    37,622,872,974  cpu-cycles   # 0.508378 GHz
+  2    24,436,478,467  cpu-cycles   # 0.330197 GHz
+  3    23,170,938,473  cpu-cycles   # 0.313096 GHz
+  4    32,859,317,026  cpu-cycles   # 0.444010 GHz
+  5    32,668,163,199  cpu-cycles   # 0.441427 GHz
+  6    28,742,598,448  cpu-cycles   # 0.388383 GHz
+  7    27,182,431,056  cpu-cycles   # 0.367303 GHz
+
+Total test time: 74.004964 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    49,124,095,044  cpu-cycles   # 0.654960 GHz
+  1    38,092,538,706  cpu-cycles   # 0.507879 GHz
+  2    24,761,870,475  cpu-cycles   # 0.330144 GHz
+  3    23,507,792,552  cpu-cycles   # 0.313424 GHz
+  4    33,261,624,361  cpu-cycles   # 0.443469 GHz
+  5    33,064,793,043  cpu-cycles   # 0.440845 GHz
+  6    29,021,858,879  cpu-cycles   # 0.386942 GHz
+  7    27,393,903,064  cpu-cycles   # 0.365239 GHz
+
+Total test time: 75.002544 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    49,662,153,263  cpu-cycles   # 0.653436 GHz
+  1    38,471,029,357  cpu-cycles   # 0.506188 GHz
+  2    25,133,281,002  cpu-cycles   # 0.330694 GHz
+  3    23,821,216,986  cpu-cycles   # 0.313430 GHz
+  4    33,551,337,143  cpu-cycles   # 0.441455 GHz
+  5    33,434,458,502  cpu-cycles   # 0.439917 GHz
+  6    29,154,374,701  cpu-cycles   # 0.383591 GHz
+  7    27,524,719,863  cpu-cycles   # 0.362151 GHz
+
+Total test time: 76.000838 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    50,102,859,024  cpu-cycles   # 0.650644 GHz
+  1    38,722,404,527  cpu-cycles   # 0.502856 GHz
+  2    25,267,005,169  cpu-cycles   # 0.328122 GHz
+  3    23,973,024,561  cpu-cycles   # 0.311318 GHz
+  4    33,750,797,710  cpu-cycles   # 0.438293 GHz
+  5    33,610,731,962  cpu-cycles   # 0.436474 GHz
+  6    29,155,840,778  cpu-cycles   # 0.378613 GHz
+  7    27,665,612,191  cpu-cycles   # 0.359262 GHz
+
+Total test time: 77.004343 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    50,795,586,717  cpu-cycles   # 0.651188 GHz
+  1    39,235,271,951  cpu-cycles   # 0.502987 GHz
+  2    25,690,268,355  cpu-cycles   # 0.329343 GHz
+  3    24,414,497,447  cpu-cycles   # 0.312988 GHz
+  4    34,218,527,574  cpu-cycles   # 0.438672 GHz
+  5    34,104,819,741  cpu-cycles   # 0.437214 GHz
+  6    29,328,576,870  cpu-cycles   # 0.375975 GHz
+  7    27,848,152,646  cpu-cycles   # 0.356998 GHz
+
+Total test time: 78.003819 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    51,322,040,531  cpu-cycles   # 0.649603 GHz
+  1    39,539,809,866  cpu-cycles   # 0.500471 GHz
+  2    25,888,693,950  cpu-cycles   # 0.327683 GHz
+  3    24,692,899,665  cpu-cycles   # 0.312545 GHz
+  4    34,446,219,150  cpu-cycles   # 0.435995 GHz
+  5    34,365,127,950  cpu-cycles   # 0.434968 GHz
+  6    29,717,544,977  cpu-cycles   # 0.376133 GHz
+  7    28,277,429,690  cpu-cycles   # 0.357907 GHz
+
+Total test time: 79.004592 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    52,085,895,317  cpu-cycles   # 0.651035 GHz
+  1    40,165,804,181  cpu-cycles   # 0.502042 GHz
+  2    26,202,239,956  cpu-cycles   # 0.327508 GHz
+  3    25,097,440,798  cpu-cycles   # 0.313699 GHz
+  4    35,057,609,725  cpu-cycles   # 0.438194 GHz
+  5    35,081,646,771  cpu-cycles   # 0.438494 GHz
+  6    29,723,176,458  cpu-cycles   # 0.371509 GHz
+  7    28,304,859,875  cpu-cycles   # 0.353779 GHz
+
+Total test time: 80.004166 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    52,578,066,068  cpu-cycles   # 0.649074 GHz
+  1    40,602,301,908  cpu-cycles   # 0.501234 GHz
+  2    26,378,817,706  cpu-cycles   # 0.325645 GHz
+  3    25,146,058,602  cpu-cycles   # 0.310427 GHz
+  4    35,524,446,892  cpu-cycles   # 0.438548 GHz
+  5    35,413,518,079  cpu-cycles   # 0.437178 GHz
+  6    29,723,418,265  cpu-cycles   # 0.366925 GHz
+  7    28,305,729,117  cpu-cycles   # 0.349426 GHz
+
+Total test time: 81.004091 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    53,124,141,204  cpu-cycles   # 0.647830 GHz
+  1    41,008,868,620  cpu-cycles   # 0.500088 GHz
+  2    26,635,790,096  cpu-cycles   # 0.324814 GHz
+  3    25,386,692,657  cpu-cycles   # 0.309582 GHz
+  4    35,873,105,540  cpu-cycles   # 0.437459 GHz
+  5    35,795,852,496  cpu-cycles   # 0.436517 GHz
+  6    29,816,018,490  cpu-cycles   # 0.363595 GHz
+  7    28,344,509,741  cpu-cycles   # 0.345652 GHz
+
+Total test time: 82.002579 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    53,811,625,581  cpu-cycles   # 0.648312 GHz
+  1    41,559,449,945  cpu-cycles   # 0.500700 GHz
+  2    27,048,653,711  cpu-cycles   # 0.325877 GHz
+  3    25,857,403,027  cpu-cycles   # 0.311525 GHz
+  4    36,356,775,338  cpu-cycles   # 0.438019 GHz
+  5    36,307,243,517  cpu-cycles   # 0.437422 GHz
+  6    30,083,031,060  cpu-cycles   # 0.362426 GHz
+  7    28,665,924,757  cpu-cycles   # 0.345355 GHz
+
+Total test time: 83.002036 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    54,333,940,181  cpu-cycles   # 0.646803 GHz
+  1    42,027,277,867  cpu-cycles   # 0.500301 GHz
+  2    27,185,474,817  cpu-cycles   # 0.323622 GHz
+  3    26,050,831,068  cpu-cycles   # 0.310114 GHz
+  4    36,772,555,089  cpu-cycles   # 0.437748 GHz
+  5    36,686,857,293  cpu-cycles   # 0.436728 GHz
+  6    30,152,170,543  cpu-cycles   # 0.358931 GHz
+  7    28,734,922,017  cpu-cycles   # 0.342061 GHz
+
+Total test time: 84.003248 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    55,041,339,184  cpu-cycles   # 0.647515 GHz
+  1    42,733,764,199  cpu-cycles   # 0.502727 GHz
+  2    27,495,121,556  cpu-cycles   # 0.323457 GHz
+  3    26,111,345,411  cpu-cycles   # 0.307178 GHz
+  4    37,437,079,813  cpu-cycles   # 0.440416 GHz
+  5    37,265,827,188  cpu-cycles   # 0.438401 GHz
+  6    30,152,467,844  cpu-cycles   # 0.354712 GHz
+  7    28,735,291,957  cpu-cycles   # 0.338041 GHz
+
+Total test time: 85.003243 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    55,511,891,013  cpu-cycles   # 0.645457 GHz
+  1    43,084,828,187  cpu-cycles   # 0.500963 GHz
+  2    27,757,148,067  cpu-cycles   # 0.322743 GHz
+  3    26,273,741,779  cpu-cycles   # 0.305494 GHz
+  4    37,843,373,003  cpu-cycles   # 0.440019 GHz
+  5    37,607,745,213  cpu-cycles   # 0.437279 GHz
+  6    30,166,637,045  cpu-cycles   # 0.350752 GHz
+  7    28,735,422,019  cpu-cycles   # 0.334112 GHz
+
+Total test time: 86.003333 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    55,903,804,373  cpu-cycles   # 0.642543 GHz
+  1    43,347,891,683  cpu-cycles   # 0.498228 GHz
+  2    27,825,636,762  cpu-cycles   # 0.319820 GHz
+  3    26,331,592,205  cpu-cycles   # 0.302648 GHz
+  4    38,210,165,187  cpu-cycles   # 0.439177 GHz
+  5    37,834,393,306  cpu-cycles   # 0.434858 GHz
+  6    30,166,930,166  cpu-cycles   # 0.346723 GHz
+  7    28,735,971,922  cpu-cycles   # 0.330278 GHz
+
+Total test time: 87.003368 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    56,740,151,844  cpu-cycles   # 0.644751 GHz
+  1    44,222,203,595  cpu-cycles   # 0.502507 GHz
+  2    28,498,124,868  cpu-cycles   # 0.323831 GHz
+  3    27,117,087,465  cpu-cycles   # 0.308137 GHz
+  4    39,005,454,214  cpu-cycles   # 0.443228 GHz
+  5    38,561,553,656  cpu-cycles   # 0.438184 GHz
+  6    30,591,172,410  cpu-cycles   # 0.347608 GHz
+  7    29,039,574,750  cpu-cycles   # 0.329978 GHz
+
+Total test time: 88.002563 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    57,458,617,011  cpu-cycles   # 0.645572 GHz
+  1    44,794,574,074  cpu-cycles   # 0.503286 GHz
+  2    28,997,461,206  cpu-cycles   # 0.325799 GHz
+  3    27,606,057,390  cpu-cycles   # 0.310166 GHz
+  4    39,505,946,057  cpu-cycles   # 0.443866 GHz
+  5    39,042,649,670  cpu-cycles   # 0.438661 GHz
+  6    30,798,575,711  cpu-cycles   # 0.346035 GHz
+  7    29,292,903,306  cpu-cycles   # 0.329120 GHz
+
+Total test time: 89.003502 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    58,297,213,586  cpu-cycles   # 0.647730 GHz
+  1    45,688,921,643  cpu-cycles   # 0.507641 GHz
+  2    29,665,866,367  cpu-cycles   # 0.329612 GHz
+  3    28,559,228,313  cpu-cycles   # 0.317317 GHz
+  4    40,060,728,630  cpu-cycles   # 0.445108 GHz
+  5    39,580,293,933  cpu-cycles   # 0.439770 GHz
+  6    31,042,202,010  cpu-cycles   # 0.344898 GHz
+  7    29,553,096,961  cpu-cycles   # 0.328355 GHz
+
+Total test time: 90.001697 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    59,029,604,369  cpu-cycles   # 0.648646 GHz
+  1    46,885,313,022  cpu-cycles   # 0.515198 GHz
+  2    30,276,976,460  cpu-cycles   # 0.332698 GHz
+  3    29,193,417,642  cpu-cycles   # 0.320791 GHz
+  4    40,482,013,292  cpu-cycles   # 0.444836 GHz
+  5    40,020,700,161  cpu-cycles   # 0.439767 GHz
+  6    31,432,538,206  cpu-cycles   # 0.345389 GHz
+  7    29,870,200,864  cpu-cycles   # 0.328223 GHz
+
+Total test time: 91.003686 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    59,947,258,193  cpu-cycles   # 0.651539 GHz
+  1    47,997,834,685  cpu-cycles   # 0.521666 GHz
+  2    31,057,491,466  cpu-cycles   # 0.337549 GHz
+  3    29,854,423,231  cpu-cycles   # 0.324474 GHz
+  4    40,883,884,324  cpu-cycles   # 0.444348 GHz
+  5    40,356,642,083  cpu-cycles   # 0.438618 GHz
+  6    32,353,282,665  cpu-cycles   # 0.351633 GHz
+  7    30,136,464,790  cpu-cycles   # 0.327541 GHz
+
+Total test time: 92.008074 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    60,766,035,822  cpu-cycles   # 0.653391 GHz
+  1    49,108,188,103  cpu-cycles   # 0.528039 GHz
+  2    31,619,114,298  cpu-cycles   # 0.339986 GHz
+  3    30,324,852,797  cpu-cycles   # 0.326070 GHz
+  4    41,165,954,158  cpu-cycles   # 0.442639 GHz
+  5    40,657,117,381  cpu-cycles   # 0.437168 GHz
+  6    33,414,345,000  cpu-cycles   # 0.359289 GHz
+  7    30,832,765,414  cpu-cycles   # 0.331532 GHz
+
+Total test time: 93.000452 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    61,290,159,870  cpu-cycles   # 0.652011 GHz
+  1    49,374,576,338  cpu-cycles   # 0.525252 GHz
+  2    31,793,405,635  cpu-cycles   # 0.338222 GHz
+  3    30,463,503,597  cpu-cycles   # 0.324074 GHz
+  4    41,376,009,341  cpu-cycles   # 0.440162 GHz
+  5    40,833,196,516  cpu-cycles   # 0.434388 GHz
+  6    33,874,944,680  cpu-cycles   # 0.360365 GHz
+  7    31,455,729,898  cpu-cycles   # 0.334631 GHz
+
+Total test time: 94.001052 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    61,849,060,462  cpu-cycles   # 0.651029 GHz
+  1    49,693,138,215  cpu-cycles   # 0.523075 GHz
+  2    32,023,664,724  cpu-cycles   # 0.337084 GHz
+  3    30,682,378,676  cpu-cycles   # 0.322965 GHz
+  4    41,546,952,045  cpu-cycles   # 0.437327 GHz
+  5    41,028,076,845  cpu-cycles   # 0.431865 GHz
+  6    33,885,949,520  cpu-cycles   # 0.356686 GHz
+  7    31,464,191,027  cpu-cycles   # 0.331196 GHz
+
+Total test time: 95.001298 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    62,466,133,005  cpu-cycles   # 0.650673 GHz
+  1    50,038,032,729  cpu-cycles   # 0.521217 GHz
+  2    32,352,013,109  cpu-cycles   # 0.336992 GHz
+  3    30,989,301,233  cpu-cycles   # 0.322797 GHz
+  4    41,772,455,480  cpu-cycles   # 0.435119 GHz
+  5    41,266,183,969  cpu-cycles   # 0.429846 GHz
+  6    33,971,107,443  cpu-cycles   # 0.353857 GHz
+  7    31,764,439,463  cpu-cycles   # 0.330873 GHz
+
+Total test time: 96.001658 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    63,044,300,452  cpu-cycles   # 0.649924 GHz
+  1    50,386,027,308  cpu-cycles   # 0.519430 GHz
+  2    32,608,997,561  cpu-cycles   # 0.336166 GHz
+  3    31,274,642,490  cpu-cycles   # 0.322410 GHz
+  4    42,046,334,474  cpu-cycles   # 0.433456 GHz
+  5    41,507,764,121  cpu-cycles   # 0.427904 GHz
+  6    34,395,898,064  cpu-cycles   # 0.354587 GHz
+  7    32,164,033,763  cpu-cycles   # 0.331580 GHz
+
+Total test time: 97.001855 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    63,626,500,901  cpu-cycles   # 0.649233 GHz
+  1    50,652,297,965  cpu-cycles   # 0.516846 GHz
+  2    32,863,627,983  cpu-cycles   # 0.335334 GHz
+  3    31,468,397,361  cpu-cycles   # 0.321098 GHz
+  4    42,260,857,335  cpu-cycles   # 0.431222 GHz
+  5    41,719,491,255  cpu-cycles   # 0.425697 GHz
+  6    34,416,865,414  cpu-cycles   # 0.351183 GHz
+  7    32,236,280,911  cpu-cycles   # 0.328934 GHz
+
+Total test time: 98.001938 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    64,214,663,308  cpu-cycles   # 0.648613 GHz
+  1    50,993,866,587  cpu-cycles   # 0.515073 GHz
+  2    33,133,674,137  cpu-cycles   # 0.334673 GHz
+  3    31,695,936,037  cpu-cycles   # 0.320150 GHz
+  4    42,475,350,776  cpu-cycles   # 0.429030 GHz
+  5    41,944,371,495  cpu-cycles   # 0.423667 GHz
+  6    34,825,302,425  cpu-cycles   # 0.351759 GHz
+  7    32,669,205,252  cpu-cycles   # 0.329983 GHz
+
+Total test time: 99.002463 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    64,681,970,847  cpu-cycles   # 0.646805 GHz
+  1    51,271,406,576  cpu-cycles   # 0.512702 GHz
+  2    33,229,923,106  cpu-cycles   # 0.332291 GHz
+  3    31,754,709,796  cpu-cycles   # 0.317539 GHz
+  4    42,667,917,900  cpu-cycles   # 0.426668 GHz
+  5    42,121,361,821  cpu-cycles   # 0.421202 GHz
+  6    34,829,004,609  cpu-cycles   # 0.348274 GHz
+  7    32,670,408,212  cpu-cycles   # 0.326690 GHz
+
+Total test time: 100.001633 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    65,396,553,306  cpu-cycles   # 0.647458 GHz
+  1    51,897,995,721  cpu-cycles   # 0.513816 GHz
+  2    33,575,540,563  cpu-cycles   # 0.332414 GHz
+  3    31,981,510,806  cpu-cycles   # 0.316632 GHz
+  4    43,212,442,154  cpu-cycles   # 0.427823 GHz
+  5    42,654,156,330  cpu-cycles   # 0.422296 GHz
+  6    34,831,212,746  cpu-cycles   # 0.344839 GHz
+  7    32,671,080,127  cpu-cycles   # 0.323454 GHz
+
+Total test time: 101.004418 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    65,870,664,495  cpu-cycles   # 0.645760 GHz
+  1    52,133,983,601  cpu-cycles   # 0.511093 GHz
+  2    33,681,888,898  cpu-cycles   # 0.330199 GHz
+  3    32,088,609,000  cpu-cycles   # 0.314579 GHz
+  4    43,357,925,227  cpu-cycles   # 0.425056 GHz
+  5    42,822,732,481  cpu-cycles   # 0.419809 GHz
+  6    34,834,735,301  cpu-cycles   # 0.341493 GHz
+  7    32,698,782,226  cpu-cycles   # 0.320555 GHz
+
+Total test time: 102.004175 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    66,421,307,260  cpu-cycles   # 0.644841 GHz
+  1    52,546,824,586  cpu-cycles   # 0.510143 GHz
+  2    33,904,320,158  cpu-cycles   # 0.329155 GHz
+  3    32,360,523,871  cpu-cycles   # 0.314167 GHz
+  4    43,729,895,005  cpu-cycles   # 0.424544 GHz
+  5    43,151,780,040  cpu-cycles   # 0.418931 GHz
+  6    34,867,127,641  cpu-cycles   # 0.338501 GHz
+  7    32,699,626,627  cpu-cycles   # 0.317459 GHz
+
+Total test time: 103.003501 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    67,086,580,815  cpu-cycles   # 0.645036 GHz
+  1    53,012,764,234  cpu-cycles   # 0.509717 GHz
+  2    34,085,642,429  cpu-cycles   # 0.327733 GHz
+  3    32,576,978,638  cpu-cycles   # 0.313227 GHz
+  4    44,100,262,460  cpu-cycles   # 0.424022 GHz
+  5    43,525,753,221  cpu-cycles   # 0.418498 GHz
+  6    35,065,388,561  cpu-cycles   # 0.337153 GHz
+  7    33,239,594,030  cpu-cycles   # 0.319599 GHz
+
+Total test time: 104.003667 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    67,703,601,552  cpu-cycles   # 0.644782 GHz
+  1    53,285,326,339  cpu-cycles   # 0.507468 GHz
+  2    34,383,994,204  cpu-cycles   # 0.327459 GHz
+  3    32,805,350,383  cpu-cycles   # 0.312425 GHz
+  4    44,302,872,414  cpu-cycles   # 0.421923 GHz
+  5    43,736,877,093  cpu-cycles   # 0.416532 GHz
+  6    35,074,477,998  cpu-cycles   # 0.334029 GHz
+  7    33,251,724,133  cpu-cycles   # 0.316671 GHz
+
+Total test time: 105.001602 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    68,341,999,461  cpu-cycles   # 0.644706 GHz
+  1    53,796,036,758  cpu-cycles   # 0.507486 GHz
+  2    34,616,182,185  cpu-cycles   # 0.326553 GHz
+  3    33,038,187,927  cpu-cycles   # 0.311667 GHz
+  4    44,672,916,032  cpu-cycles   # 0.421423 GHz
+  5    44,111,829,479  cpu-cycles   # 0.416130 GHz
+  6    35,083,235,424  cpu-cycles   # 0.330953 GHz
+  7    33,259,033,555  cpu-cycles   # 0.313746 GHz
+
+Total test time: 106.004258 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    68,822,035,529  cpu-cycles   # 0.643172 GHz
+  1    54,030,804,678  cpu-cycles   # 0.504942 GHz
+  2    34,742,650,719  cpu-cycles   # 0.324685 GHz
+  3    33,168,422,328  cpu-cycles   # 0.309974 GHz
+  4    44,797,564,015  cpu-cycles   # 0.418653 GHz
+  5    44,254,027,975  cpu-cycles   # 0.413573 GHz
+  6    35,084,030,683  cpu-cycles   # 0.327870 GHz
+  7    33,260,879,141  cpu-cycles   # 0.310833 GHz
+
+Total test time: 107.003371 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    69,402,932,762  cpu-cycles   # 0.642594 GHz
+  1    54,373,252,171  cpu-cycles   # 0.503436 GHz
+  2    35,053,248,465  cpu-cycles   # 0.324554 GHz
+  3    33,453,567,121  cpu-cycles   # 0.309743 GHz
+  4    45,092,508,368  cpu-cycles   # 0.417506 GHz
+  5    44,572,554,950  cpu-cycles   # 0.412692 GHz
+  6    35,084,492,045  cpu-cycles   # 0.324843 GHz
+  7    33,261,597,077  cpu-cycles   # 0.307967 GHz
+
+Total test time: 108.003644 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    70,031,865,144  cpu-cycles   # 0.642479 GHz
+  1    54,750,197,563  cpu-cycles   # 0.502283 GHz
+  2    35,386,959,334  cpu-cycles   # 0.324643 GHz
+  3    33,719,269,820  cpu-cycles   # 0.309343 GHz
+  4    45,328,105,524  cpu-cycles   # 0.415844 GHz
+  5    44,815,151,824  cpu-cycles   # 0.411138 GHz
+  6    35,238,084,949  cpu-cycles   # 0.323277 GHz
+  7    33,420,139,296  cpu-cycles   # 0.306600 GHz
+
+Total test time: 109.001923 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    70,583,092,947  cpu-cycles   # 0.641639 GHz
+  1    54,987,171,227  cpu-cycles   # 0.499864 GHz
+  2    35,584,029,958  cpu-cycles   # 0.323478 GHz
+  3    33,952,779,112  cpu-cycles   # 0.308649 GHz
+  4    45,547,118,293  cpu-cycles   # 0.414048 GHz
+  5    45,035,232,005  cpu-cycles   # 0.409393 GHz
+  6    35,275,614,859  cpu-cycles   # 0.320673 GHz
+  7    33,525,369,561  cpu-cycles   # 0.304764 GHz
+
+Total test time: 110.003538 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    71,256,976,193  cpu-cycles   # 0.641927 GHz
+  1    55,529,787,498  cpu-cycles   # 0.500246 GHz
+  2    36,105,281,870  cpu-cycles   # 0.325258 GHz
+  3    34,414,068,882  cpu-cycles   # 0.310023 GHz
+  4    45,994,249,109  cpu-cycles   # 0.414344 GHz
+  5    45,460,753,007  cpu-cycles   # 0.409538 GHz
+  6    35,333,095,060  cpu-cycles   # 0.318302 GHz
+  7    33,781,775,726  cpu-cycles   # 0.304328 GHz
+
+Total test time: 111.004208 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    71,855,601,117  cpu-cycles   # 0.641556 GHz
+  1    55,807,459,932  cpu-cycles   # 0.498271 GHz
+  2    36,345,954,241  cpu-cycles   # 0.324511 GHz
+  3    34,656,681,519  cpu-cycles   # 0.309429 GHz
+  4    46,204,453,659  cpu-cycles   # 0.412532 GHz
+  5    45,735,830,876  cpu-cycles   # 0.408348 GHz
+  6    35,355,675,437  cpu-cycles   # 0.315670 GHz
+  7    33,827,469,868  cpu-cycles   # 0.302026 GHz
+
+Total test time: 112.001505 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    72,518,663,700  cpu-cycles   # 0.641740 GHz
+  1    56,226,064,751  cpu-cycles   # 0.497562 GHz
+  2    36,657,531,852  cpu-cycles   # 0.324394 GHz
+  3    35,066,084,791  cpu-cycles   # 0.310310 GHz
+  4    46,528,502,843  cpu-cycles   # 0.411745 GHz
+  5    46,075,530,864  cpu-cycles   # 0.407736 GHz
+  6    35,430,935,598  cpu-cycles   # 0.313534 GHz
+  7    33,919,887,895  cpu-cycles   # 0.300164 GHz
+
+Total test time: 113.002579 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    73,209,370,218  cpu-cycles   # 0.642165 GHz
+  1    56,723,593,011  cpu-cycles   # 0.497558 GHz
+  2    37,159,980,912  cpu-cycles   # 0.325954 GHz
+  3    35,478,103,545  cpu-cycles   # 0.311201 GHz
+  4    46,907,127,922  cpu-cycles   # 0.411452 GHz
+  5    46,517,536,935  cpu-cycles   # 0.408035 GHz
+  6    35,833,217,446  cpu-cycles   # 0.314316 GHz
+  7    34,238,841,703  cpu-cycles   # 0.300331 GHz
+
+Total test time: 114.003260 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    73,755,538,650  cpu-cycles   # 0.641342 GHz
+  1    57,009,672,249  cpu-cycles   # 0.495728 GHz
+  2    37,356,079,470  cpu-cycles   # 0.324830 GHz
+  3    35,708,279,952  cpu-cycles   # 0.310502 GHz
+  4    47,113,235,772  cpu-cycles   # 0.409673 GHz
+  5    46,741,113,547  cpu-cycles   # 0.406437 GHz
+  6    35,860,129,482  cpu-cycles   # 0.311822 GHz
+  7    34,286,135,944  cpu-cycles   # 0.298136 GHz
+
+Total test time: 115.001131 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    74,372,998,085  cpu-cycles   # 0.641133 GHz
+  1    57,470,190,048  cpu-cycles   # 0.495422 GHz
+  2    37,769,857,552  cpu-cycles   # 0.325595 GHz
+  3    36,052,754,422  cpu-cycles   # 0.310793 GHz
+  4    47,527,370,912  cpu-cycles   # 0.409710 GHz
+  5    47,123,369,004  cpu-cycles   # 0.406227 GHz
+  6    35,869,412,564  cpu-cycles   # 0.309208 GHz
+  7    34,313,021,732  cpu-cycles   # 0.295792 GHz
+
+Total test time: 116.001766 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    74,910,822,401  cpu-cycles   # 0.640237 GHz
+  1    57,720,949,168  cpu-cycles   # 0.493321 GHz
+  2    37,948,520,370  cpu-cycles   # 0.324333 GHz
+  3    36,231,320,737  cpu-cycles   # 0.309657 GHz
+  4    47,700,462,631  cpu-cycles   # 0.407679 GHz
+  5    47,303,516,132  cpu-cycles   # 0.404287 GHz
+  6    35,871,929,664  cpu-cycles   # 0.306585 GHz
+  7    34,356,196,750  cpu-cycles   # 0.293632 GHz
+
+Total test time: 117.003983 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    75,444,772,291  cpu-cycles   # 0.639345 GHz
+  1    58,102,670,688  cpu-cycles   # 0.492382 GHz
+  2    38,146,219,819  cpu-cycles   # 0.323264 GHz
+  3    36,422,941,198  cpu-cycles   # 0.308661 GHz
+  4    47,958,022,455  cpu-cycles   # 0.406413 GHz
+  5    47,590,408,209  cpu-cycles   # 0.403297 GHz
+  6    35,875,596,206  cpu-cycles   # 0.304018 GHz
+  7    34,367,781,876  cpu-cycles   # 0.291241 GHz
+
+Total test time: 118.002502 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    76,005,567,513  cpu-cycles   # 0.638679 GHz
+  1    58,482,818,548  cpu-cycles   # 0.491434 GHz
+  2    38,560,392,504  cpu-cycles   # 0.324025 GHz
+  3    36,652,242,000  cpu-cycles   # 0.307991 GHz
+  4    48,213,320,474  cpu-cycles   # 0.405139 GHz
+  5    47,798,598,880  cpu-cycles   # 0.401654 GHz
+  6    35,877,143,054  cpu-cycles   # 0.301473 GHz
+  7    34,402,276,216  cpu-cycles   # 0.289080 GHz
+
+Total test time: 119.003633 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    76,622,019,087  cpu-cycles   # 0.638493 GHz
+  1    58,834,609,490  cpu-cycles   # 0.490270 GHz
+  2    38,843,791,839  cpu-cycles   # 0.323686 GHz
+  3    36,923,044,731  cpu-cycles   # 0.307680 GHz
+  4    48,455,788,170  cpu-cycles   # 0.403782 GHz
+  5    48,018,789,577  cpu-cycles   # 0.400141 GHz
+  6    35,946,548,283  cpu-cycles   # 0.299543 GHz
+  7    34,468,847,503  cpu-cycles   # 0.287230 GHz
+
+Total test time: 120.003898 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    77,141,567,870  cpu-cycles   # 0.637517 GHz
+  1    59,305,401,407  cpu-cycles   # 0.490115 GHz
+  2    39,298,798,121  cpu-cycles   # 0.324775 GHz
+  3    37,259,079,569  cpu-cycles   # 0.307918 GHz
+  4    48,752,589,696  cpu-cycles   # 0.402903 GHz
+  5    48,293,501,561  cpu-cycles   # 0.399109 GHz
+  6    35,979,784,281  cpu-cycles   # 0.297340 GHz
+  7    34,580,267,403  cpu-cycles   # 0.285774 GHz
+
+Total test time: 121.002425 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    77,766,050,907  cpu-cycles   # 0.637400 GHz
+  1    59,860,246,325  cpu-cycles   # 0.490637 GHz
+  2    39,607,754,033  cpu-cycles   # 0.324640 GHz
+  3    37,654,986,488  cpu-cycles   # 0.308635 GHz
+  4    49,204,113,564  cpu-cycles   # 0.403296 GHz
+  5    48,743,985,069  cpu-cycles   # 0.399524 GHz
+  6    36,153,623,600  cpu-cycles   # 0.296329 GHz
+  7    34,718,114,082  cpu-cycles   # 0.284564 GHz
+
+Total test time: 122.004458 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    78,533,120,400  cpu-cycles   # 0.638468 GHz
+  1    60,512,006,598  cpu-cycles   # 0.491958 GHz
+  2    40,264,866,578  cpu-cycles   # 0.327350 GHz
+  3    38,267,317,263  cpu-cycles   # 0.311110 GHz
+  4    49,748,561,948  cpu-cycles   # 0.404452 GHz
+  5    49,305,235,414  cpu-cycles   # 0.400848 GHz
+  6    37,169,143,543  cpu-cycles   # 0.302182 GHz
+  7    36,195,486,076  cpu-cycles   # 0.294267 GHz
+
+Total test time: 123.001695 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    79,103,929,205  cpu-cycles   # 0.637921 GHz
+  1    60,911,840,400  cpu-cycles   # 0.491213 GHz
+  2    40,530,006,935  cpu-cycles   # 0.326847 GHz
+  3    38,575,656,970  cpu-cycles   # 0.311087 GHz
+  4    49,986,179,637  cpu-cycles   # 0.403104 GHz
+  5    49,706,721,060  cpu-cycles   # 0.400850 GHz
+  6    38,405,491,999  cpu-cycles   # 0.309709 GHz
+  7    37,034,511,743  cpu-cycles   # 0.298654 GHz
+
+Total test time: 124.002114 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    79,599,966,494  cpu-cycles   # 0.636778 GHz
+  1    61,253,009,383  cpu-cycles   # 0.490008 GHz
+  2    40,708,404,022  cpu-cycles   # 0.325656 GHz
+  3    38,696,526,758  cpu-cycles   # 0.309562 GHz
+  4    50,276,389,055  cpu-cycles   # 0.402198 GHz
+  5    49,968,938,128  cpu-cycles   # 0.399738 GHz
+  6    38,545,574,785  cpu-cycles   # 0.308350 GHz
+  7    37,446,073,215  cpu-cycles   # 0.299555 GHz
+
+Total test time: 125.003564 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    80,232,266,315  cpu-cycles   # 0.636739 GHz
+  1    61,891,434,625  cpu-cycles   # 0.491183 GHz
+  2    41,068,675,446  cpu-cycles   # 0.325929 GHz
+  3    39,072,717,901  cpu-cycles   # 0.310088 GHz
+  4    50,748,376,801  cpu-cycles   # 0.402749 GHz
+  5    50,473,683,482  cpu-cycles   # 0.400568 GHz
+  6    38,668,772,395  cpu-cycles   # 0.306878 GHz
+  7    37,672,158,716  cpu-cycles   # 0.298969 GHz
+
+Total test time: 126.004251 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    80,722,956,024  cpu-cycles   # 0.635591 GHz
+  1    62,265,697,115  cpu-cycles   # 0.490263 GHz
+  2    41,208,198,548  cpu-cycles   # 0.324462 GHz
+  3    39,270,412,465  cpu-cycles   # 0.309204 GHz
+  4    51,113,980,112  cpu-cycles   # 0.402457 GHz
+  5    50,850,148,144  cpu-cycles   # 0.400379 GHz
+  6    38,770,947,885  cpu-cycles   # 0.305267 GHz
+  7    37,680,107,475  cpu-cycles   # 0.296678 GHz
+
+Total test time: 127.003961 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    81,393,161,003  cpu-cycles   # 0.635858 GHz
+  1    62,851,457,825  cpu-cycles   # 0.491006 GHz
+  2    41,635,719,669  cpu-cycles   # 0.325265 GHz
+  3    39,631,604,131  cpu-cycles   # 0.309608 GHz
+  4    51,671,394,791  cpu-cycles   # 0.403665 GHz
+  5    51,529,483,772  cpu-cycles   # 0.402556 GHz
+  6    38,805,609,640  cpu-cycles   # 0.303151 GHz
+  7    37,684,856,138  cpu-cycles   # 0.294396 GHz
+
+Total test time: 128.004689 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    82,018,230,166  cpu-cycles   # 0.635769 GHz
+  1    63,332,930,389  cpu-cycles   # 0.490929 GHz
+  2    41,971,269,433  cpu-cycles   # 0.325343 GHz
+  3    40,034,568,843  cpu-cycles   # 0.310330 GHz
+  4    52,158,074,034  cpu-cycles   # 0.404306 GHz
+  5    51,996,065,241  cpu-cycles   # 0.403050 GHz
+  6    38,813,620,347  cpu-cycles   # 0.300866 GHz
+  7    37,848,910,353  cpu-cycles   # 0.293389 GHz
+
+Total test time: 129.005735 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    82,643,588,174  cpu-cycles   # 0.635710 GHz
+  1    63,926,790,586  cpu-cycles   # 0.491737 GHz
+  2    42,199,482,477  cpu-cycles   # 0.324606 GHz
+  3    40,276,025,575  cpu-cycles   # 0.309810 GHz
+  4    52,681,387,533  cpu-cycles   # 0.405235 GHz
+  5    52,502,083,536  cpu-cycles   # 0.403855 GHz
+  6    38,814,696,121  cpu-cycles   # 0.298567 GHz
+  7    37,850,148,872  cpu-cycles   # 0.291149 GHz
+
+Total test time: 130.001435 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    83,139,266,016  cpu-cycles   # 0.634628 GHz
+  1    64,304,182,026  cpu-cycles   # 0.490854 GHz
+  2    42,271,777,308  cpu-cycles   # 0.322673 GHz
+  3    40,345,030,606  cpu-cycles   # 0.307966 GHz
+  4    53,064,466,218  cpu-cycles   # 0.405057 GHz
+  5    52,894,341,592  cpu-cycles   # 0.403758 GHz
+  6    38,815,013,735  cpu-cycles   # 0.296282 GHz
+  7    37,850,436,539  cpu-cycles   # 0.288920 GHz
+
+Total test time: 131.004111 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    83,608,635,505  cpu-cycles   # 0.633381 GHz
+  1    64,655,842,067  cpu-cycles   # 0.489803 GHz
+  2    42,396,975,873  cpu-cycles   # 0.321180 GHz
+  3    40,482,816,476  cpu-cycles   # 0.306679 GHz
+  4    53,452,322,818  cpu-cycles   # 0.404930 GHz
+  5    53,280,706,693  cpu-cycles   # 0.403630 GHz
+  6    38,815,517,212  cpu-cycles   # 0.294045 GHz
+  7    37,851,278,154  cpu-cycles   # 0.286741 GHz
+
+Total test time: 132.003062 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    84,469,732,923  cpu-cycles   # 0.635092 GHz
+  1    65,526,609,914  cpu-cycles   # 0.492667 GHz
+  2    42,962,308,400  cpu-cycles   # 0.323015 GHz
+  3    41,106,950,866  cpu-cycles   # 0.309066 GHz
+  4    54,279,528,471  cpu-cycles   # 0.408104 GHz
+  5    54,036,749,726  cpu-cycles   # 0.406279 GHz
+  6    40,139,318,668  cpu-cycles   # 0.301790 GHz
+  7    39,088,171,466  cpu-cycles   # 0.293888 GHz
+
+Total test time: 133.003196 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    84,966,013,584  cpu-cycles   # 0.634063 GHz
+  1    65,872,240,632  cpu-cycles   # 0.491575 GHz
+  2    43,013,834,640  cpu-cycles   # 0.320992 GHz
+  3    41,129,425,948  cpu-cycles   # 0.306930 GHz
+  4    54,600,747,264  cpu-cycles   # 0.407460 GHz
+  5    54,345,813,382  cpu-cycles   # 0.405557 GHz
+  6    40,140,538,168  cpu-cycles   # 0.299546 GHz
+  7    39,089,129,467  cpu-cycles   # 0.291700 GHz
+
+Total test time: 134.001848 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    85,765,562,312  cpu-cycles   # 0.635276 GHz
+  1    66,500,029,777  cpu-cycles   # 0.492574 GHz
+  2    43,118,411,462  cpu-cycles   # 0.319383 GHz
+  3    41,298,399,826  cpu-cycles   # 0.305902 GHz
+  4    55,163,015,415  cpu-cycles   # 0.408598 GHz
+  5    54,929,795,416  cpu-cycles   # 0.406871 GHz
+  6    40,141,109,976  cpu-cycles   # 0.297325 GHz
+  7    39,089,559,251  cpu-cycles   # 0.289537 GHz
+
+Total test time: 135.004472 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    86,200,439,754  cpu-cycles   # 0.633807 GHz
+  1    66,790,399,188  cpu-cycles   # 0.491090 GHz
+  2    43,167,898,717  cpu-cycles   # 0.317401 GHz
+  3    41,348,025,762  cpu-cycles   # 0.304019 GHz
+  4    55,491,868,112  cpu-cycles   # 0.408015 GHz
+  5    55,250,408,314  cpu-cycles   # 0.406239 GHz
+  6    40,141,782,089  cpu-cycles   # 0.295146 GHz
+  7    39,089,773,815  cpu-cycles   # 0.287412 GHz
+
+Total test time: 136.003671 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    86,736,097,557  cpu-cycles   # 0.633088 GHz
+  1    67,214,085,871  cpu-cycles   # 0.490596 GHz
+  2    43,184,950,349  cpu-cycles   # 0.315207 GHz
+  3    41,435,280,118  cpu-cycles   # 0.302436 GHz
+  4    55,943,321,717  cpu-cycles   # 0.408331 GHz
+  5    55,614,691,988  cpu-cycles   # 0.405932 GHz
+  6    40,141,919,521  cpu-cycles   # 0.292993 GHz
+  7    39,089,842,419  cpu-cycles   # 0.285314 GHz
+
+Total test time: 137.004192 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    87,193,568,209  cpu-cycles   # 0.631819 GHz
+  1    67,606,828,469  cpu-cycles   # 0.489890 GHz
+  2    43,227,321,057  cpu-cycles   # 0.313232 GHz
+  3    41,451,803,797  cpu-cycles   # 0.300366 GHz
+  4    56,259,273,873  cpu-cycles   # 0.407663 GHz
+  5    56,096,655,610  cpu-cycles   # 0.406484 GHz
+  6    40,142,231,622  cpu-cycles   # 0.290872 GHz
+  7    39,090,185,794  cpu-cycles   # 0.283250 GHz
+
+Total test time: 138.003417 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    87,730,461,252  cpu-cycles   # 0.631132 GHz
+  1    68,011,391,861  cpu-cycles   # 0.489273 GHz
+  2    43,520,937,330  cpu-cycles   # 0.313089 GHz
+  3    41,628,441,796  cpu-cycles   # 0.299474 GHz
+  4    56,712,063,586  cpu-cycles   # 0.407985 GHz
+  5    56,569,362,751  cpu-cycles   # 0.406959 GHz
+  6    40,189,593,295  cpu-cycles   # 0.289119 GHz
+  7    39,156,805,044  cpu-cycles   # 0.281690 GHz
+
+Total test time: 139.004319 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    88,577,442,125  cpu-cycles   # 0.632672 GHz
+  1    68,860,566,903  cpu-cycles   # 0.491843 GHz
+  2    44,270,161,921  cpu-cycles   # 0.316204 GHz
+  3    42,343,799,258  cpu-cycles   # 0.302444 GHz
+  4    57,487,452,178  cpu-cycles   # 0.410609 GHz
+  5    57,240,665,182  cpu-cycles   # 0.408846 GHz
+  6    40,378,842,247  cpu-cycles   # 0.288410 GHz
+  7    40,114,918,836  cpu-cycles   # 0.286525 GHz
+
+Total test time: 140.004632 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    89,439,559,621  cpu-cycles   # 0.634312 GHz
+  1    69,756,839,189  cpu-cycles   # 0.494721 GHz
+  2    45,087,347,761  cpu-cycles   # 0.319763 GHz
+  3    43,137,183,922  cpu-cycles   # 0.305932 GHz
+  4    58,231,794,710  cpu-cycles   # 0.412984 GHz
+  5    57,974,477,567  cpu-cycles   # 0.411159 GHz
+  6    40,760,430,402  cpu-cycles   # 0.289072 GHz
+  7    40,515,623,155  cpu-cycles   # 0.287337 GHz
+
+Total test time: 141.001832 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    90,233,312,244  cpu-cycles   # 0.635425 GHz
+  1    70,568,774,107  cpu-cycles   # 0.496947 GHz
+  2    45,948,385,161  cpu-cycles   # 0.323569 GHz
+  3    43,759,912,908  cpu-cycles   # 0.308158 GHz
+  4    58,850,568,284  cpu-cycles   # 0.414427 GHz
+  5    58,664,594,360  cpu-cycles   # 0.413117 GHz
+  6    40,812,915,491  cpu-cycles   # 0.287405 GHz
+  7    40,564,248,954  cpu-cycles   # 0.285655 GHz
+
+Total test time: 142.003992 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    90,962,878,212  cpu-cycles   # 0.636094 GHz
+  1    71,141,095,492  cpu-cycles   # 0.497482 GHz
+  2    46,474,672,457  cpu-cycles   # 0.324992 GHz
+  3    44,217,901,885  cpu-cycles   # 0.309211 GHz
+  4    59,355,736,447  cpu-cycles   # 0.415068 GHz
+  5    59,151,884,150  cpu-cycles   # 0.413642 GHz
+  6    41,930,691,277  cpu-cycles   # 0.293217 GHz
+  7    41,728,233,296  cpu-cycles   # 0.291802 GHz
+
+Total test time: 143.001637 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    91,503,055,677  cpu-cycles   # 0.635426 GHz
+  1    71,408,066,667  cpu-cycles   # 0.495880 GHz
+  2    46,697,383,733  cpu-cycles   # 0.324281 GHz
+  3    44,469,975,168  cpu-cycles   # 0.308814 GHz
+  4    59,548,024,350  cpu-cycles   # 0.413520 GHz
+  5    59,414,783,617  cpu-cycles   # 0.412595 GHz
+  6    43,799,583,862  cpu-cycles   # 0.304158 GHz
+  7    43,513,972,573  cpu-cycles   # 0.302176 GHz
+
+Total test time: 144.001987 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    91,824,487,270  cpu-cycles   # 0.633259 GHz
+  1    71,551,013,339  cpu-cycles   # 0.493445 GHz
+  2    46,738,752,872  cpu-cycles   # 0.322329 GHz
+  3    44,491,382,771  cpu-cycles   # 0.306830 GHz
+  4    59,671,197,614  cpu-cycles   # 0.411517 GHz
+  5    59,558,416,080  cpu-cycles   # 0.410739 GHz
+  6    43,799,814,115  cpu-cycles   # 0.302057 GHz
+  7    43,519,885,782  cpu-cycles   # 0.300128 GHz
+
+Total test time: 145.002185 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    92,565,252,941  cpu-cycles   # 0.633990 GHz
+  1    72,170,677,670  cpu-cycles   # 0.494305 GHz
+  2    47,108,981,874  cpu-cycles   # 0.322655 GHz
+  3    44,815,387,275  cpu-cycles   # 0.306946 GHz
+  4    60,160,415,841  cpu-cycles   # 0.412045 GHz
+  5    60,158,206,738  cpu-cycles   # 0.412030 GHz
+  6    43,834,426,146  cpu-cycles   # 0.300227 GHz
+  7    43,579,256,188  cpu-cycles   # 0.298480 GHz
+
+Total test time: 146.003531 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    93,106,084,926  cpu-cycles   # 0.633368 GHz
+  1    72,466,601,447  cpu-cycles   # 0.492965 GHz
+  2    47,365,457,050  cpu-cycles   # 0.322210 GHz
+  3    45,031,420,630  cpu-cycles   # 0.306333 GHz
+  4    60,406,504,753  cpu-cycles   # 0.410924 GHz
+  5    60,348,510,771  cpu-cycles   # 0.410529 GHz
+  6    43,965,912,882  cpu-cycles   # 0.299085 GHz
+  7    43,650,135,359  cpu-cycles   # 0.296937 GHz
+
+Total test time: 147.000979 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    93,763,406,989  cpu-cycles   # 0.633524 GHz
+  1    72,875,905,199  cpu-cycles   # 0.492395 GHz
+  2    47,651,769,541  cpu-cycles   # 0.321965 GHz
+  3    45,416,633,477  cpu-cycles   # 0.306863 GHz
+  4    60,792,677,159  cpu-cycles   # 0.410753 GHz
+  5    60,730,028,476  cpu-cycles   # 0.410329 GHz
+  6    44,693,827,983  cpu-cycles   # 0.301979 GHz
+  7    44,305,306,155  cpu-cycles   # 0.299354 GHz
+
+Total test time: 148.002174 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    94,518,375,195  cpu-cycles   # 0.634341 GHz
+  1    73,763,831,968  cpu-cycles   # 0.495051 GHz
+  2    48,381,753,234  cpu-cycles   # 0.324704 GHz
+  3    46,202,246,449  cpu-cycles   # 0.310077 GHz
+  4    61,744,401,530  cpu-cycles   # 0.414385 GHz
+  5    61,292,045,026  cpu-cycles   # 0.411349 GHz
+  6    46,367,228,603  cpu-cycles   # 0.311184 GHz
+  7    45,533,321,114  cpu-cycles   # 0.305588 GHz
+
+Total test time: 149.001896 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    94,986,321,575  cpu-cycles   # 0.633234 GHz
+  1    74,110,661,269  cpu-cycles   # 0.494064 GHz
+  2    48,571,771,812  cpu-cycles   # 0.323807 GHz
+  3    46,360,986,686  cpu-cycles   # 0.309069 GHz
+  4    62,023,072,354  cpu-cycles   # 0.413481 GHz
+  5    61,677,552,701  cpu-cycles   # 0.411177 GHz
+  6    46,397,974,443  cpu-cycles   # 0.309311 GHz
+  7    45,533,923,006  cpu-cycles   # 0.303551 GHz
+
+Total test time: 150.001332 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    95,612,343,379  cpu-cycles   # 0.633174 GHz
+  1    74,540,922,140  cpu-cycles   # 0.493633 GHz
+  2    49,007,849,177  cpu-cycles   # 0.324545 GHz
+  3    46,804,694,955  cpu-cycles   # 0.309955 GHz
+  4    62,438,895,622  cpu-cycles   # 0.413489 GHz
+  5    62,065,414,011  cpu-cycles   # 0.411015 GHz
+  6    46,709,134,156  cpu-cycles   # 0.309322 GHz
+  7    46,004,492,152  cpu-cycles   # 0.304656 GHz
+
+Total test time: 151.004137 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    96,136,954,085  cpu-cycles   # 0.632471 GHz
+  1    74,828,432,642  cpu-cycles   # 0.492285 GHz
+  2    49,246,923,720  cpu-cycles   # 0.323988 GHz
+  3    47,045,876,890  cpu-cycles   # 0.309507 GHz
+  4    62,682,881,090  cpu-cycles   # 0.412381 GHz
+  5    62,298,079,055  cpu-cycles   # 0.409849 GHz
+  6    46,959,052,204  cpu-cycles   # 0.308932 GHz
+  7    46,227,246,844  cpu-cycles   # 0.304119 GHz
+
+Total test time: 152.001610 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    96,722,519,539  cpu-cycles   # 0.632158 GHz
+  1    75,262,273,174  cpu-cycles   # 0.491898 GHz
+  2    49,514,452,608  cpu-cycles   # 0.323616 GHz
+  3    47,328,467,723  cpu-cycles   # 0.309329 GHz
+  4    62,927,251,619  cpu-cycles   # 0.411279 GHz
+  5    62,614,935,668  cpu-cycles   # 0.409238 GHz
+  6    47,482,996,880  cpu-cycles   # 0.310336 GHz
+  7    46,794,292,478  cpu-cycles   # 0.305836 GHz
+
+Total test time: 153.003092 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    97,397,596,932  cpu-cycles   # 0.632438 GHz
+  1    75,708,439,581  cpu-cycles   # 0.491602 GHz
+  2    49,873,213,702  cpu-cycles   # 0.323844 GHz
+  3    47,617,489,321  cpu-cycles   # 0.309197 GHz
+  4    63,348,416,555  cpu-cycles   # 0.411343 GHz
+  5    63,058,678,553  cpu-cycles   # 0.409462 GHz
+  6    47,547,076,772  cpu-cycles   # 0.308740 GHz
+  7    46,940,568,761  cpu-cycles   # 0.304802 GHz
+
+Total test time: 154.002846 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    98,034,436,185  cpu-cycles   # 0.632471 GHz
+  1    76,099,648,711  cpu-cycles   # 0.490958 GHz
+  2    50,168,924,500  cpu-cycles   # 0.323666 GHz
+  3    47,971,853,151  cpu-cycles   # 0.309491 GHz
+  4    63,726,299,898  cpu-cycles   # 0.411131 GHz
+  5    63,615,341,285  cpu-cycles   # 0.410415 GHz
+  6    48,796,721,549  cpu-cycles   # 0.314813 GHz
+  7    48,037,774,978  cpu-cycles   # 0.309917 GHz
+
+Total test time: 155.001650 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    98,745,775,152  cpu-cycles   # 0.632975 GHz
+  1    76,569,018,750  cpu-cycles   # 0.490819 GHz
+  2    50,601,050,696  cpu-cycles   # 0.324360 GHz
+  3    48,380,740,444  cpu-cycles   # 0.310128 GHz
+  4    64,132,512,790  cpu-cycles   # 0.411099 GHz
+  5    63,946,937,061  cpu-cycles   # 0.409909 GHz
+  6    49,215,083,430  cpu-cycles   # 0.315476 GHz
+  7    48,468,356,299  cpu-cycles   # 0.310690 GHz
+
+Total test time: 156.001809 seconds.
+Performance counter statistics:
+
+# cpu           count  event_name   # count / runtime
+  0    99,212,238,003  cpu-cycles   # 0.631913 GHz
+  1    76,884,215,749  cpu-cycles   # 0.489699 GHz
+  2    50,866,568,473  cpu-cycles   # 0.323985 GHz
+  3    48,659,721,565  cpu-cycles   # 0.309929 GHz
+  4    64,352,121,566  cpu-cycles   # 0.409878 GHz
+  5    64,181,234,609  cpu-cycles   # 0.408790 GHz
+  6    49,260,234,231  cpu-cycles   # 0.313754 GHz
+  7    48,618,263,045  cpu-cycles   # 0.309666 GHz
+
+Total test time: 157.002341 seconds.
+Performance counter statistics:
+
+# cpu            count  event_name   # count / runtime
+  0    100,999,096,916  cpu-cycles   # 0.639228 GHz
+  1     78,622,536,332  cpu-cycles   # 0.497606 GHz
+  2     52,472,887,220  cpu-cycles   # 0.332104 GHz
+  3     50,227,181,459  cpu-cycles   # 0.317890 GHz
+  4     65,905,743,213  cpu-cycles   # 0.417121 GHz
+  5     65,808,567,269  cpu-cycles   # 0.416506 GHz
+  6     51,606,033,817  cpu-cycles   # 0.326614 GHz
+  7     50,841,566,220  cpu-cycles   # 0.321776 GHz
+
+Total test time: 158.000914 seconds.
+Performance counter statistics:
+
+# cpu            count  event_name   # count / runtime
+  0    102,217,650,604  cpu-cycles   # 0.642854 GHz
+  1     79,620,448,836  cpu-cycles   # 0.500739 GHz
+  2     53,367,015,232  cpu-cycles   # 0.335629 GHz
+  3     51,088,235,088  cpu-cycles   # 0.321298 GHz
+  4     66,805,407,635  cpu-cycles   # 0.420144 GHz
+  5     66,665,896,192  cpu-cycles   # 0.419267 GHz
+  6     53,791,655,399  cpu-cycles   # 0.338300 GHz
+  7     52,488,381,151  cpu-cycles   # 0.330104 GHz
+
+Total test time: 159.005289 seconds.
+Performance counter statistics:
+
+# cpu            count  event_name   # count / runtime
+  0    103,019,408,641  cpu-cycles   # 0.643835 GHz
+  1     80,325,947,010  cpu-cycles   # 0.502009 GHz
+  2     53,927,956,675  cpu-cycles   # 0.337031 GHz
+  3     51,483,387,641  cpu-cycles   # 0.321748 GHz
+  4     67,490,959,870  cpu-cycles   # 0.421788 GHz
+  5     67,251,442,994  cpu-cycles   # 0.420291 GHz
+  6     54,182,777,242  cpu-cycles   # 0.338614 GHz
+  7     52,606,737,620  cpu-cycles   # 0.328766 GHz
+
+Total test time: 160.008290 seconds.
+Performance counter statistics:
+
+# cpu            count  event_name   # count / runtime
+  0    104,869,193,986  cpu-cycles   # 0.651335 GHz
+  1     82,234,351,987  cpu-cycles   # 0.510752 GHz
+  2     55,556,246,028  cpu-cycles   # 0.345056 GHz
+  3     53,088,170,759  cpu-cycles   # 0.329727 GHz
+  4     69,051,214,218  cpu-cycles   # 0.428872 GHz
+  5     68,835,138,027  cpu-cycles   # 0.427530 GHz
+  6     56,899,163,089  cpu-cycles   # 0.353397 GHz
+  7     54,853,297,229  cpu-cycles   # 0.340691 GHz
+
+Total test time: 161.005784 seconds.
+Performance counter statistics:
+
+# cpu            count  event_name   # count / runtime
+  0    105,598,261,885  cpu-cycles   # 0.651831 GHz
+  1     82,951,036,758  cpu-cycles   # 0.512035 GHz
+  2     56,147,653,172  cpu-cycles   # 0.346585 GHz
+  3     53,566,909,457  cpu-cycles   # 0.330655 GHz
+  4     69,689,874,103  cpu-cycles   # 0.430178 GHz
+  5     69,585,081,111  cpu-cycles   # 0.429531 GHz
+  6     57,246,872,788  cpu-cycles   # 0.353370 GHz
+  7     55,101,255,784  cpu-cycles   # 0.340127 GHz
+
+Total test time: 162.001881 seconds.
+Performance counter statistics:
+
+# cpu            count  event_name   # count / runtime
+  0    107,411,057,905  cpu-cycles   # 0.658952 GHz
+  1     84,803,713,335  cpu-cycles   # 0.520259 GHz
+  2     58,012,999,116  cpu-cycles   # 0.355902 GHz
+  3     55,304,725,003  cpu-cycles   # 0.339287 GHz
+  4     71,343,687,911  cpu-cycles   # 0.437684 GHz
+  5     71,187,774,002  cpu-cycles   # 0.436727 GHz
+  6     60,054,327,489  cpu-cycles   # 0.368425 GHz
+  7     58,011,632,603  cpu-cycles   # 0.355894 GHz
+
+Total test time: 163.002198 seconds.
+Performance counter statistics:
+
+# cpu            count  event_name   # count / runtime
+  0    109,175,992,575  cpu-cycles   # 0.665699 GHz
+  1     86,459,206,092  cpu-cycles   # 0.527184 GHz
+  2     59,794,017,637  cpu-cycles   # 0.364593 GHz
+  3     56,989,950,867  cpu-cycles   # 0.347496 GHz
+  4     72,789,261,761  cpu-cycles   # 0.443832 GHz
+  5     72,721,130,346  cpu-cycles   # 0.443416 GHz
+  6     61,820,304,086  cpu-cycles   # 0.376949 GHz
+  7     59,710,017,591  cpu-cycles   # 0.364082 GHz
+
+Total test time: 164.001327 seconds.
+Performance counter statistics:
+
+# cpu            count  event_name   # count / runtime
+  0    111,127,264,219  cpu-cycles   # 0.673474 GHz
+  1     88,125,617,039  cpu-cycles   # 0.534075 GHz
+  2     61,602,121,503  cpu-cycles   # 0.373333 GHz
+  3     58,754,345,345  cpu-cycles   # 0.356074 GHz
+  4     73,989,232,493  cpu-cycles   # 0.448403 GHz
+  5     73,923,888,907  cpu-cycles   # 0.448007 GHz
+  6     62,673,705,233  cpu-cycles   # 0.379827 GHz
+  7     60,554,408,998  cpu-cycles   # 0.366984 GHz
+
+Total test time: 165.005388 seconds.
+Performance counter statistics:
+
+# cpu            count  event_name   # count / runtime
+  0    112,242,258,560  cpu-cycles   # 0.676151 GHz
+  1     89,228,501,114  cpu-cycles   # 0.537516 GHz
+  2     62,783,370,934  cpu-cycles   # 0.378209 GHz
+  3     59,734,403,295  cpu-cycles   # 0.359842 GHz
+  4     74,764,389,591  cpu-cycles   # 0.450383 GHz
+  5     74,688,834,099  cpu-cycles   # 0.449928 GHz
+  6     62,801,801,217  cpu-cycles   # 0.378320 GHz
+  7     60,704,848,201  cpu-cycles   # 0.365689 GHz
+
+Total test time: 166.001006 seconds.
+Performance counter statistics:
+
+# cpu            count  event_name   # count / runtime
+  0    112,966,244,225  cpu-cycles   # 0.676432 GHz
+  1     90,046,877,292  cpu-cycles   # 0.539193 GHz
+  2     63,340,574,727  cpu-cycles   # 0.379278 GHz
+  3     60,255,246,690  cpu-cycles   # 0.360803 GHz
+  4     75,200,037,971  cpu-cycles   # 0.450291 GHz
+  5     75,341,866,368  cpu-cycles   # 0.451140 GHz
+  6     63,283,011,686  cpu-cycles   # 0.378933 GHz
+  7     61,206,825,574  cpu-cycles   # 0.366502 GHz
+
+Total test time: 167.002315 seconds.
+Performance counter statistics:
+
+# cpu            count  event_name   # count / runtime
+  0    113,514,842,301  cpu-cycles   # 0.675674 GHz
+  1     90,421,154,127  cpu-cycles   # 0.538213 GHz
+  2     63,633,872,613  cpu-cycles   # 0.378768 GHz
+  3     60,438,572,919  cpu-cycles   # 0.359748 GHz
+  4     75,560,782,334  cpu-cycles   # 0.449760 GHz
+  5     75,672,676,019  cpu-cycles   # 0.450426 GHz
+  6     63,287,644,553  cpu-cycles   # 0.376707 GHz
+  7     61,208,618,259  cpu-cycles   # 0.364332 GHz
+
+Total test time: 168.001758 seconds.
+Performance counter statistics:
+
+# cpu            count  event_name   # count / runtime
+  0    114,093,305,029  cpu-cycles   # 0.675098 GHz
+  1     90,821,265,867  cpu-cycles   # 0.537395 GHz
+  2     63,891,199,358  cpu-cycles   # 0.378048 GHz
+  3     60,716,592,764  cpu-cycles   # 0.359264 GHz
+  4     75,917,598,720  cpu-cycles   # 0.449209 GHz
+  5     76,030,041,637  cpu-cycles   # 0.449874 GHz
+  6     63,296,986,820  cpu-cycles   # 0.374528 GHz
+  7     61,211,802,884  cpu-cycles   # 0.362191 GHz
+
+Total test time: 169.002054 seconds.
+Performance counter statistics:
+
+# cpu            count  event_name   # count / runtime
+  0    114,743,777,251  cpu-cycles   # 0.674947 GHz
+  1     91,427,083,544  cpu-cycles   # 0.537793 GHz
+  2     64,249,767,184  cpu-cycles   # 0.377931 GHz
+  3     61,155,290,330  cpu-cycles   # 0.359728 GHz
+  4     76,407,188,673  cpu-cycles   # 0.449442 GHz
+  5     76,499,008,529  cpu-cycles   # 0.449982 GHz
+  6     63,297,220,573  cpu-cycles   # 0.372323 GHz
+  7     61,212,044,277  cpu-cycles   # 0.360058 GHz
+
+Total test time: 170.003413 seconds.
+Performance counter statistics:
+
+# cpu            count  event_name   # count / runtime
+  0    115,334,759,542  cpu-cycles   # 0.674456 GHz
+  1     91,747,939,890  cpu-cycles   # 0.536525 GHz
+  2     64,503,732,872  cpu-cycles   # 0.377205 GHz
+  3     61,420,232,183  cpu-cycles   # 0.359174 GHz
+  4     76,720,877,014  cpu-cycles   # 0.448649 GHz
+  5     76,811,122,734  cpu-cycles   # 0.449176 GHz
+  6     63,328,716,550  cpu-cycles   # 0.370330 GHz
+  7     61,252,110,541  cpu-cycles   # 0.358187 GHz
+
+Total test time: 171.003523 seconds.
+Performance counter statistics:
+
+# cpu            count  event_name   # count / runtime
+  0    115,974,900,896  cpu-cycles   # 0.674254 GHz
+  1     92,155,048,319  cpu-cycles   # 0.535770 GHz
+  2     64,793,566,627  cpu-cycles   # 0.376696 GHz
+  3     61,732,223,141  cpu-cycles   # 0.358898 GHz
+  4     77,074,811,899  cpu-cycles   # 0.448097 GHz
+  5     77,141,685,216  cpu-cycles   # 0.448485 GHz
+  6     63,741,039,893  cpu-cycles   # 0.370573 GHz
+  7     61,547,042,634  cpu-cycles   # 0.357818 GHz
+
+Total test time: 172.004218 seconds.
+Performance counter statistics:
+
+# cpu            count  event_name   # count / runtime
+  0    116,516,012,528  cpu-cycles   # 0.673486 GHz
+  1     92,456,028,999  cpu-cycles   # 0.534415 GHz
+  2     64,984,384,057  cpu-cycles   # 0.375623 GHz
+  3     61,873,553,474  cpu-cycles   # 0.357642 GHz
+  4     77,345,678,287  cpu-cycles   # 0.447073 GHz
+  5     77,407,936,340  cpu-cycles   # 0.447433 GHz
+  6     63,751,857,046  cpu-cycles   # 0.368494 GHz
+  7     61,569,982,857  cpu-cycles   # 0.355883 GHz
+
+Total test time: 173.003609 seconds.
+Performance counter statistics:
+
+# cpu            count  event_name   # count / runtime
+  0    117,209,939,924  cpu-cycles   # 0.673602 GHz
+  1     93,109,424,999  cpu-cycles   # 0.535097 GHz
+  2     65,411,429,573  cpu-cycles   # 0.375917 GHz
+  3     62,361,127,727  cpu-cycles   # 0.358387 GHz
+  4     77,793,253,554  cpu-cycles   # 0.447075 GHz
+  5     77,936,325,012  cpu-cycles   # 0.447897 GHz
+  6     63,770,279,791  cpu-cycles   # 0.366481 GHz
+  7     61,571,225,295  cpu-cycles   # 0.353844 GHz
+
+Total test time: 174.004144 seconds.
+Performance counter statistics:
+
+# cpu            count  event_name   # count / runtime
+  0    117,673,015,372  cpu-cycles   # 0.672401 GHz
+  1     93,429,244,301  cpu-cycles   # 0.533868 GHz
+  2     65,502,118,699  cpu-cycles   # 0.374289 GHz
+  3     62,425,827,397  cpu-cycles   # 0.356710 GHz
+  4     78,050,700,992  cpu-cycles   # 0.445993 GHz
+  5     78,258,081,108  cpu-cycles   # 0.447178 GHz
+  6     63,816,500,938  cpu-cycles   # 0.364653 GHz
+  7     61,577,948,697  cpu-cycles   # 0.351862 GHz
+
+Total test time: 175.003592 seconds.
+Performance counter statistics:
+
+# cpu            count  event_name   # count / runtime
+  0    118,181,921,404  cpu-cycles   # 0.671470 GHz
+  1     93,744,604,548  cpu-cycles   # 0.532625 GHz
+  2     65,668,006,706  cpu-cycles   # 0.373103 GHz
+  3     62,593,075,740  cpu-cycles   # 0.355633 GHz
+  4     78,306,893,416  cpu-cycles   # 0.444913 GHz
+  5     78,536,505,561  cpu-cycles   # 0.446217 GHz
+  6     63,817,164,675  cpu-cycles   # 0.362583 GHz
+  7     61,581,983,011  cpu-cycles   # 0.349884 GHz
+
+Total test time: 176.004144 seconds.
+Performance counter statistics:
+
+# cpu            count  event_name   # count / runtime
+  0    118,790,909,632  cpu-cycles   # 0.671121 GHz
+  1     94,386,488,834  cpu-cycles   # 0.533246 GHz
+  2     65,780,867,937  cpu-cycles   # 0.371635 GHz
+  3     62,766,339,409  cpu-cycles   # 0.354604 GHz
+  4     78,869,364,983  cpu-cycles   # 0.445580 GHz
+  5     78,990,281,342  cpu-cycles   # 0.446263 GHz
+  6     63,818,066,468  cpu-cycles   # 0.360542 GHz
+  7     61,675,910,398  cpu-cycles   # 0.348440 GHz
+
+Total test time: 177.002989 seconds.
+Performance counter statistics:
+
+# cpu            count  event_name   # count / runtime
+  0    119,410,758,314  cpu-cycles   # 0.670826 GHz
+  1     94,925,257,159  cpu-cycles   # 0.533271 GHz
+  2     66,383,653,207  cpu-cycles   # 0.372930 GHz
+  3     62,883,924,170  cpu-cycles   # 0.353268 GHz
+  4     79,164,116,814  cpu-cycles   # 0.444727 GHz
+  5     79,318,244,979  cpu-cycles   # 0.445593 GHz
+  6     63,830,485,922  cpu-cycles   # 0.358582 GHz
+  7     61,681,183,875  cpu-cycles   # 0.346509 GHz
+
+Total test time: 178.005029 seconds.
+Performance counter statistics:
+
+# cpu            count  event_name   # count / runtime
+  0    120,053,630,670  cpu-cycles   # 0.670675 GHz
+  1     95,462,382,633  cpu-cycles   # 0.533297 GHz
+  2     66,503,532,440  cpu-cycles   # 0.371519 GHz
+  3     63,202,057,096  cpu-cycles   # 0.353075 GHz
+  4     79,662,782,601  cpu-cycles   # 0.445032 GHz
+  5     79,838,367,846  cpu-cycles   # 0.446013 GHz
+  6     63,830,908,892  cpu-cycles   # 0.356585 GHz
+  7     61,681,988,114  cpu-cycles   # 0.344579 GHz
+
+Total test time: 179.003606 seconds.
+Performance counter statistics:
+
+# cpu            count  event_name   # count / runtime
+  0    120,582,184,360  cpu-cycles   # 0.669883 GHz
+  1     95,886,033,426  cpu-cycles   # 0.532686 GHz
+  2     66,694,122,314  cpu-cycles   # 0.370513 GHz
+  3     63,342,685,637  cpu-cycles   # 0.351894 GHz
+  4     79,983,455,418  cpu-cycles   # 0.444340 GHz
+  5     80,113,730,575  cpu-cycles   # 0.445063 GHz
+  6     63,831,447,343  cpu-cycles   # 0.354605 GHz
+  7     61,682,785,290  cpu-cycles   # 0.342669 GHz
+
+Total test time: 180.004207 seconds.
+Performance counter statistics:
+
+# cpu            count  event_name   # count / runtime
+  0    121,082,964,006  cpu-cycles   # 0.668952 GHz
+  1     96,149,221,859  cpu-cycles   # 0.531200 GHz
+  2     66,894,779,401  cpu-cycles   # 0.369577 GHz
+  3     63,568,811,977  cpu-cycles   # 0.351201 GHz
+  4     80,226,742,208  cpu-cycles   # 0.443232 GHz
+  5     80,321,350,468  cpu-cycles   # 0.443755 GHz
+  6     63,844,246,754  cpu-cycles   # 0.352720 GHz
+  7     61,754,032,464  cpu-cycles   # 0.341173 GHz
+
+Total test time: 181.003163 seconds.

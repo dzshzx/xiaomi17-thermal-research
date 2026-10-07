@@ -162,6 +162,18 @@ case('模块消失后撤下去GPU载荷', 'layer_sync 1 nogpu; rm -rf $D/mod; la
 # 28. idempotent nogpu: no restart on re-sync
 case('去GPU载荷重复同步不重启', 'layer_sync 1 nogpu; layer_sync 1 nogpu; echo "r=$(wc -l < $D/restarts)"', 'r=1')
 
+# 29-32. trip readback / repair (firmware may reject one trip write with -13)
+TR = 'TRIPS="$D/z/t0 $D/z/t1"; echo 105000 > $D/z/t0; echo 95000 > $D/z/t1; '
+case('被拒的降频点6秒后直写校正', 'layer_sync 1; ' + TR + 'step; step; step; step; a=$(cat $D/z/t1); step; echo "$a $(cat $D/z/t1) fixes=$TRIP_FIXES bad=$TRIP_BAD"',
+     '95000 105000 fixes=1 bad=0')
+case('传播延迟内自愈不直写', 'layer_sync 1; ' + TR + 'step; step; echo 105000 > $D/z/t1; step; step; step; step; echo "fixes=$TRIP_FIXES bad=$TRIP_BAD t0=${TRIP_BAD_T0:-none}"',
+     'fixes=0 bad=0 t0=none')
+case('保险期间按95000校正', 'layer_sync 1; TRIPS="$D/z/t0 $D/z/t1"; echo 105000 > $D/z/t0; echo 105000 > $D/z/t1; step; echo 108000 > $D/z/cpu/temp; step; step; step; '
+     'echo 95000 > $D/z/t0; i=0; while [ $i -lt 5 ]; do step; i=$((i+1)); done; echo "$TJ_STATE $(cat $D/z/t0) $(cat $D/z/t1) fixes=$TRIP_FIXES"',
+     'guard 95000 95000 fixes=1')
+case('配置层未生效不校正', 'echo changed > $D/odm/thermal-camera.conf; layer_sync 1; ' + TR + 'i=0; while [ $i -lt 6 ]; do step; i=$((i+1)); done; echo "$(cat $D/z/t1) fixes=$TRIP_FIXES"',
+     '95000 fixes=0')
+
 
 def uninstall_case(d):
     # real uninstall.sh with literal path substitution; sysfs nodes point into the fixture

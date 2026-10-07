@@ -290,6 +290,7 @@ mi_thermald 只在 dynTj 目标变化或自身重启时把 dynamic_tj 下发到 
 
 - **载荷**：`scripts/dyntj_strip_candidate.py` 离线解密 `/odm/etc` 原厂配置、删段、按原编码重新加密并校验往返；`--strip-gpu` 另删专用 GPU 段（复用 `gpu_profile_candidate.py` 的 `patch()` 规则），保留 BCL 等混合段。两套载荷分别放进 ZIP 的 `thermal/` 与 `thermal-nogpu/`，`manifest.txt` 记录每个文件的原厂与输出 SHA-256。
 - **放置**：`layer_sync` 先核对 `/odm/etc` 哈希与 manifest，一致才复制到 `/data/vendor/thermal/config`、恢复 SELinux 上下文并重启 mi_thermald；目录内存在不属于任一载荷的文件、或检测到其他温控模块时记 `skip:*`，不覆盖。合并清单存 `$DATA/layer.manifest`，撤下（tj-off、总开关关、模块禁用/卸载）只删除哈希属于本模块载荷的文件。期望状态变化、配置重载或每 300 秒复核一次。
+- **降频点核对**（v2.0.9 之后的候选）：持有期间逐个读回 cpu-hw-trip-* 的 trip_point_0_temp 与 gpuss-*/nsphmx-* 的 trip_point_2_temp；dynamic_tj 已是期望值而某个 trip 不同，持续 6 秒后由模块直写，直写失败按 6→60 秒退避。原因是固件偶发拒绝 mi_thermald 的下发（-13），见 [lmh-mechanism.md](lmh-mechanism.md)“配置层持有dynTj与-13来源”。state.txt 增加 `trip_bad`、`trip_fixes`。
 - **持有与保护**：`tj_step` 每轮评估。保护传感器为 cpu-0-*/cpu-1-*/cpullc-*/gpuss-*/nsphmx-* 最高值；计时基于 `/proc/uptime`，不受循环周期影响。CPU 固件拒绝高于 105000 的值（ret=-34），GPU/NPU trip 无此上限。
 - **状态键**：layer、layer_set、gpu_stock_off、tj_layer、tj_target、tj_state（armed/guard/fuse/off）、tj_max、tj_guard、dyntj、hwtrip、gpu_trip、nolimit_bind、ch_band。
 - **ROM 绑定**：载荷来自本机当前 ROM（OS4.0.0.32.XPCCNXM）并入库；ROM 升级后哈希不符即跳过，需要重新生成、替换 `module/v2/thermal*/` 后发新包。

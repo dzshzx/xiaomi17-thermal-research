@@ -24,7 +24,9 @@
 | GPU场景限频 | nogpu载荷下解密配置无MONITOR-GPU/dynamic_ttj；冷启与GPU负载603样本中cdev只有0/1；gpu-stock-on/off双向切换 |
 | 芯片过热保护 | 开机107.4°C及冷启负载107°C两次真实触发退回95000，冷却后恢复105000 |
 | WebUI | 用户在真实SukiSU页面验收新版；完整编辑/异常输入以离线模拟覆盖 |
-| 未覆盖 | 电池保险丝期间换回base载荷的真机时序；ROM升级后的skip:odm_mismatch；开机mi_thermald写入-13原因 |
+| 后续补验（tripfix候选） | ROM哈希不符模拟：撤下105文件、mi_thermald重启、阈值回95000，恢复后重新接管；降频点注入旧值6秒内被改正；-13定位为CPUCP经SCMI拒绝。见data/tj-layer-acceptance与data/tj-eacces |
+| 电池保险丝换载荷 | 临时降低FUSE_TEMP真实触发：撤CPU/GPU曲线、充电回原厂，约15秒后换base载荷、阈值回95000、原厂GPU段生效；临时放宽re-arm后换回nogpu与105000；配置逐字节恢复 |
+| 未覆盖 | 直写失败退避只有离线覆盖；-13在固件内的拒绝条件；自然高温下的保险丝触发 |
 
 ## 验收矩阵
 

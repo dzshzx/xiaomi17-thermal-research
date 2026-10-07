@@ -1,0 +1,20 @@
+data/trip-guard/20261007/kprobe-writes-v1.txt-43-     mi_thermald-4005    [005] d..1. 92355.751856: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=0
+data/trip-guard/20261007/kprobe-writes-v1.txt-44-     mi_thermald-4005    [005] d.... 92355.751857: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=95000
+data/trip-guard/20261007/kprobe-writes-v1.txt-45-              sh-27020   [007] d.... 92356.216543: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=105000
+data/trip-guard/20261007/kprobe-writes-v1.txt:46:              sh-27020   [007] d..1. 92356.216634: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=-13
+data/trip-guard/20261007/kprobe-writes-v1.txt-47-              sh-27020   [007] d.... 92356.216685: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=105000
+data/trip-guard/20261007/kprobe-writes-v1.txt:48:              sh-27020   [007] d..1. 92356.216861: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=-13
+data/trip-guard/20261007/kprobe-writes-v1.txt-49-              sh-27020   [004] d.... 92356.918485: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=105000
+--
+data/trip-guard/20261007/kprobe-writes-v1.txt-343-     mi_thermald-4005    [002] d..1. 92401.795681: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=0
+data/trip-guard/20261007/kprobe-writes-v1.txt-344-     mi_thermald-4005    [002] d.... 92401.795682: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=95000
+data/trip-guard/20261007/kprobe-writes-v1.txt-345-     mi_thermald-4005    [002] d.... 92401.795775: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=95000
+data/trip-guard/20261007/kprobe-writes-v1.txt:346:     mi_thermald-4005    [002] d..1. 92401.795907: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=-13
+data/trip-guard/20261007/kprobe-writes-v1.txt-347-              sh-27020   [000] d.... 92402.270722: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=105000
+--
+data/trip-guard/20261007/kprobe-writes-v2-abort104.txt-21-     mi_thermald-4005    [005] d.... 92602.329301: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=105000
+data/trip-guard/20261007/kprobe-writes-v2-abort104.txt-22-     mi_thermald-4005    [005] d.... 92602.329314: settrip: (thermal_zone_set_trip_temp+0x0/0xa4) temp=105000
+data/trip-guard/20261007/kprobe-writes-v2-abort104.txt-23-              sh-10498   [006] d.... 92603.600737: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=95000
+data/trip-guard/20261007/kprobe-writes-v2-abort104.txt:24:              sh-10498   [006] d..1. 92603.600820: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=-13
+data/trip-guard/20261007/kprobe-writes-v2-abort104.txt-25-              sh-10498   [006] d.... 92603.600835: hwset: (qcom_dynamic_hw_set_trip_temp+0x0/0x124 [qti_dynamic_hw_trip]) temp=95000
+data/trip-guard/20261007/kprobe-writes-v2-abort104.txt:26:              sh-10498   [006] d..1. 92603.600901: hwset_ret: (trip_point_temp_store+0xc4/0x140 <- qcom_dynamic_hw_set_trip_temp) ret=-13

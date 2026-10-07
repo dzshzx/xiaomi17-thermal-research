@@ -1,0 +1,1344 @@
+=== 16:12:19 up=16896.85
+-- buck_5v_ich
+buck_5v_ich: effective=none type=Min v=4000
+-- buck_5v_in
+buck_5v_in: wire_chg_type:			en=1 v=50
+buck_5v_in: effective=wire_chg_type type=Min v=50
+-- buck_9v_ich
+buck_9v_ich: effective=none type=Min v=4000
+-- buck_9v_in
+buck_9v_in: wire_chg_type:			en=1 v=50
+buck_9v_in: effective=wire_chg_type type=Min v=50
+-- buck_charge_curr
+buck_charge_curr: batt_auth:			en=0 v=0
+buck_charge_curr: losslessRec:			en=0 v=0
+buck_charge_curr: batt_miss:			en=0 v=100
+buck_charge_curr: effective=none type=Min v=4000
+-- buck_input
+buck_input: volt_limit:			en=1 v=50
+buck_input: batt_miss:			en=0 v=0
+buck_input: input_suspend:			en=0 v=0
+buck_input: wire_qc:			en=0 v=0
+buck_input: effective=volt_limit type=Min v=50
+-- chg_enable
+chg_enable: term_recharge:			en=0 v=0
+chg_enable: soc_limit:			en=0 v=1
+chg_enable: effective=none type=Set_And v=0
+-- curr_max
+curr_max: anti_disconn:			en=0 v=0
+curr_max: third-party:			en=0 v=0
+curr_max: non_mi_pps:			en=0 v=0
+curr_max: effective=none type=Min v=0
+-- div1_multi
+div1_multi: effective=none type=Min v=0
+-- div1_single
+div1_single: effective=none type=Min v=0
+-- div2_multi
+div2_multi: effective=none type=Min v=0
+-- div2_single
+div2_single: effective=none type=Min v=0
+-- div4_multi
+div4_multi: effective=none type=Min v=0
+-- div4_single
+div4_single: effective=none type=Min v=0
+-- flip_charge_curr
+flip_charge_curr: losslessRec:			en=0 v=0
+flip_charge_curr: effective=none type=Min v=2950
+-- input_suspend
+input_suspend: micharge:			en=0 v=0
+input_suspend: wire_qc:			en=0 v=0
+input_suspend: effective=none type=Set_Or v=0
+-- input_voltage
+input_voltage: batt_auth:			en=0 v=0
+input_voltage: soc_limit:			en=0 v=0
+input_voltage: batt_miss:			en=0 v=0
+input_voltage: effective=none type=Set_And v=1
+-- multi_chg_cur
+multi_chg_cur: effective=none type=Min v=0
+-- quick_chg_disable
+quick_chg_disable: batt_auth:			en=0 v=0
+quick_chg_disable: batt_miss:			en=0 v=0
+quick_chg_disable: effective=none type=Set_Or v=0
+-- quick_chg_en
+quick_chg_en: effective=none type=Set_And v=1
+-- single_chg_cur
+single_chg_cur: effective=none type=Min v=0
+-- smartchg_delta_fv
+smartchg_delta_fv: smart_chg:			en=1 v=0
+smartchg_delta_fv: effective=smart_chg type=Max v=0
+-- smartchg_delta_ichg
+smartchg_delta_ichg: batt_health:			en=0 v=0
+smartchg_delta_ichg: smart_chg:			en=0 v=0
+smartchg_delta_ichg: effective=none type=Max v=0
+-- smartchg_set_fcc
+smartchg_set_fcc: effective=none type=Min v=0
+-- soc_limit
+soc_limit: endurance:			en=0 v=0
+soc_limit: navigation:			en=0 v=0
+soc_limit: effective=none type=Min v=101
+-- term_curr
+term_curr: calibration:			en=0 v=0
+term_curr: para_term:			en=0 v=0
+term_curr: effective=none type=Max v=500
+-- term_volt
+term_volt: batt_miss:			en=0 v=4400
+term_volt: effective=none type=Min v=4400
+-- thermal_flip
+thermal_flip: effective=none type=Min v=0
+-- usbin_rev_disable
+usbin_rev_disable: batt_miss:			en=1 v=0
+usbin_rev_disable: effective=batt_miss type=Set_Or v=0
+-- wireless_auth_20w
+wireless_auth_20w: effective=none type=Min v=15600
+-- wireless_auth_30w
+wireless_auth_30w: effective=none type=Min v=15600
+-- wireless_auth_50w
+wireless_auth_50w: effective=none type=Min v=15600
+-- wireless_auth_80w
+wireless_auth_80w: effective=none type=Min v=15600
+-- wireless_auth_magnet_30w
+wireless_auth_magnet_30w: effective=none type=Min v=15600
+-- wireless_auth_voice_box
+wireless_auth_voice_box: effective=none type=Min v=15600
+-- wireless_auth_xiaomi_car
+wireless_auth_xiaomi_car: effective=none type=Min v=15600
+-- wireless_bpp_in
+wireless_bpp_in: effective=none type=Min v=1600
+-- wireless_bppqc2_in
+wireless_bppqc2_in: effective=none type=Min v=1600
+-- wireless_bppqc3_in
+wireless_bppqc3_in: effective=none type=Min v=1600
+-- wireless_buck_input
+wireless_buck_input: effective=none type=Min v=1600
+-- wireless_epp_in
+wireless_epp_in: effective=none type=Min v=1300
+-- wireless_force_vout_6v
+wireless_force_vout_6v: effective=none type=Set_Or v=0
+-- wireless_input_suspend
+wireless_input_suspend: effective=none type=Set_Or v=0
+-- wireless_sw_qc_ich
+wireless_sw_qc_ich: effective=none type=Min v=15600
+-- wireless_sw_thermal_ich
+wireless_sw_thermal_ich: effective=none type=Min v=15600
+-- wls_multi_chg_cur
+wls_multi_chg_cur: effective=none type=Min v=0
+-- wls_quick_chg_disable
+wls_quick_chg_disable: effective=none type=Set_Or v=0
+-- wls_single_chg_cur
+wls_single_chg_cur: effective=none type=Min v=0
+=== 16:13:25 up=16962.98
+-- buck_5v_ich
+buck_5v_ich: mca_thermal:			en=1 v=18400
+buck_5v_ich: wire_chg_type:			en=1 v=3000
+buck_5v_ich: effective=wire_chg_type type=Min v=3000
+-- buck_5v_in
+buck_5v_in: wire_chg_type:			en=1 v=2500
+buck_5v_in: pmic_inductor:			en=0 v=0
+buck_5v_in: mca_thermal:			en=0 v=0
+buck_5v_in: effective=wire_chg_type type=Min v=2500
+-- buck_9v_ich
+buck_9v_ich: mca_thermal:			en=1 v=18400
+buck_9v_ich: effective=mca_thermal type=Min v=18400
+-- buck_9v_in
+buck_9v_in: wire_chg_type:			en=1 v=1600
+buck_9v_in: pmic_inductor:			en=1 v=1000
+buck_9v_in: mca_thermal:			en=0 v=0
+buck_9v_in: effective=pmic_inductor type=Min v=1000
+-- buck_charge_curr
+buck_charge_curr: batt_auth:			en=0 v=0
+buck_charge_curr: losslessRec:			en=0 v=0
+buck_charge_curr: batt_miss:			en=0 v=100
+buck_charge_curr: volt_thermal_limit:			en=1 v=3000
+buck_charge_curr: soc_limit:			en=0 v=0
+buck_charge_curr: jeita:			en=1 v=4000
+buck_charge_curr: effective=volt_thermal_limit type=Min v=3000
+-- buck_input
+buck_input: volt_limit:			en=1 v=1000
+buck_input: batt_miss:			en=0 v=0
+buck_input: input_suspend:			en=0 v=0
+buck_input: wire_qc:			en=0 v=0
+buck_input: usbicl:			en=0 v=0
+buck_input: sdpicl:			en=0 v=0
+buck_input: pd_auth:			en=0 v=0
+buck_input: effective=volt_limit type=Min v=1000
+-- chg_enable
+chg_enable: term_recharge:			en=0 v=0
+chg_enable: soc_limit:			en=0 v=1
+chg_enable: debug_soc_limit:			en=0 v=0
+chg_enable: jeita-hot:			en=1 v=1
+chg_enable: jeita:			en=1 v=1
+chg_enable: online:			en=1 v=1
+chg_enable: wls_qc_done:			en=0 v=0
+chg_enable: cp_chg_done:			en=0 v=0
+chg_enable: effective=online type=Set_And v=1
+-- curr_max
+curr_max: anti_disconn:			en=0 v=0
+curr_max: third-party:			en=0 v=0
+curr_max: non_mi_pps:			en=0 v=0
+curr_max: thermal:			en=1 v=18400
+curr_max: channel:			en=1 v=18400
+curr_max: adapter:			en=1 v=20000
+curr_max: effective=thermal type=Min v=18400
+-- div1_multi
+div1_multi: mca_thermal:			en=1 v=18400
+div1_multi: effective=mca_thermal type=Min v=18400
+-- div1_single
+div1_single: mca_thermal:			en=1 v=18400
+div1_single: effective=mca_thermal type=Min v=18400
+-- div2_multi
+div2_multi: mca_thermal:			en=1 v=18400
+div2_multi: effective=mca_thermal type=Min v=18400
+-- div2_single
+div2_single: mca_thermal:			en=1 v=18400
+div2_single: effective=mca_thermal type=Min v=18400
+-- div4_multi
+div4_multi: mca_thermal:			en=1 v=18400
+div4_multi: effective=mca_thermal type=Min v=18400
+-- div4_single
+div4_single: mca_thermal:			en=1 v=18400
+div4_single: effective=mca_thermal type=Min v=18400
+-- flip_charge_curr
+flip_charge_curr: losslessRec:			en=0 v=0
+flip_charge_curr: effective=none type=Min v=2950
+-- input_suspend
+input_suspend: micharge:			en=0 v=0
+input_suspend: wire_qc:			en=0 v=0
+input_suspend: effective=none type=Set_Or v=0
+-- input_voltage
+input_voltage: batt_auth:			en=0 v=0
+input_voltage: soc_limit:			en=0 v=0
+input_voltage: batt_miss:			en=0 v=0
+input_voltage: real_type:			en=1 v=1
+input_voltage: recover_force_5v:			en=0 v=0
+input_voltage: pd_auth:			en=0 v=0
+input_voltage: effective=real_type type=Set_And v=1
+-- multi_chg_cur
+multi_chg_cur: effective=none type=Min v=0
+-- quick_chg_disable
+quick_chg_disable: batt_auth:			en=0 v=0
+quick_chg_disable: batt_miss:			en=0 v=0
+quick_chg_disable: soc_limit:			en=1 v=0
+quick_chg_disable: effective=soc_limit type=Set_Or v=0
+-- quick_chg_en
+quick_chg_en: effective=none type=Set_And v=1
+-- single_chg_cur
+single_chg_cur: effective=none type=Min v=0
+-- smartchg_delta_fv
+smartchg_delta_fv: smart_chg:			en=1 v=0
+smartchg_delta_fv: effective=smart_chg type=Max v=0
+-- smartchg_delta_ichg
+smartchg_delta_ichg: batt_health:			en=1 v=0
+smartchg_delta_ichg: smart_chg:			en=0 v=0
+smartchg_delta_ichg: effective=batt_health type=Max v=0
+-- smartchg_set_fcc
+smartchg_set_fcc: effective=none type=Min v=0
+-- soc_limit
+soc_limit: endurance:			en=0 v=0
+soc_limit: navigation:			en=0 v=0
+soc_limit: effective=none type=Min v=101
+-- term_curr
+term_curr: calibration:			en=0 v=0
+term_curr: para_term:			en=0 v=0
+term_curr: jeita:			en=1 v=339
+term_curr: effective=jeita type=Max v=339
+-- term_volt
+term_volt: batt_miss:			en=0 v=4400
+term_volt: jeita:			en=1 v=4500
+term_volt: effective=jeita type=Min v=4500
+-- thermal_flip
+thermal_flip: effective=none type=Min v=0
+-- usbin_rev_disable
+usbin_rev_disable: batt_miss:			en=1 v=0
+usbin_rev_disable: effective=batt_miss type=Set_Or v=0
+-- wireless_auth_20w
+wireless_auth_20w: effective=none type=Min v=15600
+-- wireless_auth_30w
+wireless_auth_30w: effective=none type=Min v=15600
+-- wireless_auth_50w
+wireless_auth_50w: effective=none type=Min v=15600
+-- wireless_auth_80w
+wireless_auth_80w: effective=none type=Min v=15600
+-- wireless_auth_magnet_30w
+wireless_auth_magnet_30w: effective=none type=Min v=15600
+-- wireless_auth_voice_box
+wireless_auth_voice_box: effective=none type=Min v=15600
+-- wireless_auth_xiaomi_car
+wireless_auth_xiaomi_car: effective=none type=Min v=15600
+-- wireless_bpp_in
+wireless_bpp_in: effective=none type=Min v=1600
+-- wireless_bppqc2_in
+wireless_bppqc2_in: effective=none type=Min v=1600
+-- wireless_bppqc3_in
+wireless_bppqc3_in: effective=none type=Min v=1600
+-- wireless_buck_input
+wireless_buck_input: soc_limit:			en=0 v=0
+wireless_buck_input: effective=none type=Min v=1600
+-- wireless_epp_in
+wireless_epp_in: effective=none type=Min v=1300
+-- wireless_force_vout_6v
+wireless_force_vout_6v: effective=none type=Set_Or v=0
+-- wireless_input_suspend
+wireless_input_suspend: effective=none type=Set_Or v=0
+-- wireless_sw_qc_ich
+wireless_sw_qc_ich: effective=none type=Min v=15600
+-- wireless_sw_thermal_ich
+wireless_sw_thermal_ich: effective=none type=Min v=15600
+-- wls_multi_chg_cur
+wls_multi_chg_cur: effective=none type=Min v=0
+-- wls_quick_chg_disable
+wls_quick_chg_disable: soc_limit:			en=1 v=0
+wls_quick_chg_disable: effective=soc_limit type=Set_Or v=0
+-- wls_single_chg_cur
+wls_single_chg_cur: effective=none type=Min v=0
+=== 16:13:39 up=16976.75
+-- buck_5v_ich
+buck_5v_ich: mca_thermal:			en=1 v=22000
+buck_5v_ich: wire_chg_type:			en=1 v=3000
+buck_5v_ich: effective=wire_chg_type type=Min v=3000
+-- buck_5v_in
+buck_5v_in: wire_chg_type:			en=1 v=2500
+buck_5v_in: pmic_inductor:			en=0 v=0
+buck_5v_in: mca_thermal:			en=0 v=0
+buck_5v_in: effective=wire_chg_type type=Min v=2500
+-- buck_9v_ich
+buck_9v_ich: mca_thermal:			en=1 v=22000
+buck_9v_ich: wire_chg_type:			en=1 v=3000
+buck_9v_ich: effective=wire_chg_type type=Min v=3000
+-- buck_9v_in
+buck_9v_in: wire_chg_type:			en=1 v=1600
+buck_9v_in: pmic_inductor:			en=1 v=1000
+buck_9v_in: mca_thermal:			en=0 v=0
+buck_9v_in: effective=pmic_inductor type=Min v=1000
+-- buck_charge_curr
+buck_charge_curr: batt_auth:			en=0 v=0
+buck_charge_curr: losslessRec:			en=0 v=0
+buck_charge_curr: batt_miss:			en=0 v=100
+buck_charge_curr: volt_thermal_limit:			en=1 v=3000
+buck_charge_curr: soc_limit:			en=0 v=0
+buck_charge_curr: jeita:			en=1 v=4000
+buck_charge_curr: effective=volt_thermal_limit type=Min v=3000
+-- buck_input
+buck_input: volt_limit:			en=1 v=1000
+buck_input: batt_miss:			en=0 v=0
+buck_input: input_suspend:			en=1 v=0
+buck_input: wire_qc:			en=0 v=0
+buck_input: usbicl:			en=0 v=0
+buck_input: sdpicl:			en=0 v=0
+buck_input: pd_auth:			en=0 v=0
+buck_input: effective=input_suspend type=Min v=0
+-- chg_enable
+chg_enable: term_recharge:			en=0 v=0
+chg_enable: soc_limit:			en=0 v=1
+chg_enable: debug_soc_limit:			en=0 v=0
+chg_enable: jeita-hot:			en=1 v=1
+chg_enable: jeita:			en=1 v=1
+chg_enable: online:			en=1 v=1
+chg_enable: wls_qc_done:			en=0 v=0
+chg_enable: cp_chg_done:			en=0 v=0
+chg_enable: effective=online type=Set_And v=1
+-- curr_max
+curr_max: anti_disconn:			en=0 v=0
+curr_max: third-party:			en=0 v=0
+curr_max: non_mi_pps:			en=0 v=0
+curr_max: thermal:			en=1 v=22000
+curr_max: channel:			en=1 v=18400
+curr_max: adapter:			en=1 v=24000
+curr_max: jeita:			en=1 v=12400
+curr_max: effective=jeita type=Min v=12400
+-- div1_multi
+div1_multi: mca_thermal:			en=1 v=22000
+div1_multi: effective=mca_thermal type=Min v=22000
+-- div1_single
+div1_single: mca_thermal:			en=1 v=22000
+div1_single: effective=mca_thermal type=Min v=22000
+-- div2_multi
+div2_multi: mca_thermal:			en=1 v=22000
+div2_multi: effective=mca_thermal type=Min v=22000
+-- div2_single
+div2_single: mca_thermal:			en=1 v=22000
+div2_single: effective=mca_thermal type=Min v=22000
+-- div4_multi
+div4_multi: mca_thermal:			en=1 v=22000
+div4_multi: effective=mca_thermal type=Min v=22000
+-- div4_single
+div4_single: mca_thermal:			en=1 v=22000
+div4_single: effective=mca_thermal type=Min v=22000
+-- flip_charge_curr
+flip_charge_curr: losslessRec:			en=0 v=0
+flip_charge_curr: effective=none type=Min v=2950
+-- input_suspend
+input_suspend: micharge:			en=0 v=0
+input_suspend: wire_qc:			en=1 v=1
+input_suspend: effective=wire_qc type=Set_Or v=1
+-- input_voltage
+input_voltage: batt_auth:			en=0 v=0
+input_voltage: soc_limit:			en=0 v=0
+input_voltage: batt_miss:			en=0 v=0
+input_voltage: real_type:			en=1 v=1
+input_voltage: recover_force_5v:			en=0 v=0
+input_voltage: pd_auth:			en=0 v=0
+input_voltage: effective=real_type type=Set_And v=1
+-- multi_chg_cur
+multi_chg_cur: effective=none type=Min v=0
+-- quick_chg_disable
+quick_chg_disable: batt_auth:			en=0 v=0
+quick_chg_disable: batt_miss:			en=0 v=0
+quick_chg_disable: soc_limit:			en=1 v=0
+quick_chg_disable: effective=soc_limit type=Set_Or v=0
+-- quick_chg_en
+quick_chg_en: effective=none type=Set_And v=1
+-- single_chg_cur
+single_chg_cur: effective=none type=Min v=0
+-- smartchg_delta_fv
+smartchg_delta_fv: smart_chg:			en=1 v=0
+smartchg_delta_fv: effective=smart_chg type=Max v=0
+-- smartchg_delta_ichg
+smartchg_delta_ichg: batt_health:			en=1 v=0
+smartchg_delta_ichg: smart_chg:			en=0 v=0
+smartchg_delta_ichg: effective=batt_health type=Max v=0
+-- smartchg_set_fcc
+smartchg_set_fcc: effective=none type=Min v=0
+-- soc_limit
+soc_limit: endurance:			en=0 v=0
+soc_limit: navigation:			en=0 v=0
+soc_limit: effective=none type=Min v=101
+-- term_curr
+term_curr: calibration:			en=0 v=0
+term_curr: para_term:			en=0 v=0
+term_curr: jeita:			en=1 v=1763
+term_curr: effective=jeita type=Max v=1763
+-- term_volt
+term_volt: batt_miss:			en=0 v=4400
+term_volt: jeita:			en=1 v=4530
+term_volt: effective=jeita type=Min v=4530
+-- thermal_flip
+thermal_flip: effective=none type=Min v=0
+-- usbin_rev_disable
+usbin_rev_disable: batt_miss:			en=1 v=0
+usbin_rev_disable: effective=batt_miss type=Set_Or v=0
+-- wireless_auth_20w
+wireless_auth_20w: effective=none type=Min v=15600
+-- wireless_auth_30w
+wireless_auth_30w: effective=none type=Min v=15600
+-- wireless_auth_50w
+wireless_auth_50w: effective=none type=Min v=15600
+-- wireless_auth_80w
+wireless_auth_80w: effective=none type=Min v=15600
+-- wireless_auth_magnet_30w
+wireless_auth_magnet_30w: effective=none type=Min v=15600
+-- wireless_auth_voice_box
+wireless_auth_voice_box: effective=none type=Min v=15600
+-- wireless_auth_xiaomi_car
+wireless_auth_xiaomi_car: effective=none type=Min v=15600
+-- wireless_bpp_in
+wireless_bpp_in: effective=none type=Min v=1600
+-- wireless_bppqc2_in
+wireless_bppqc2_in: effective=none type=Min v=1600
+-- wireless_bppqc3_in
+wireless_bppqc3_in: effective=none type=Min v=1600
+-- wireless_buck_input
+wireless_buck_input: soc_limit:			en=0 v=0
+wireless_buck_input: effective=none type=Min v=1600
+-- wireless_epp_in
+wireless_epp_in: effective=none type=Min v=1300
+-- wireless_force_vout_6v
+wireless_force_vout_6v: effective=none type=Set_Or v=0
+-- wireless_input_suspend
+wireless_input_suspend: effective=none type=Set_Or v=0
+-- wireless_sw_qc_ich
+wireless_sw_qc_ich: effective=none type=Min v=15600
+-- wireless_sw_thermal_ich
+wireless_sw_thermal_ich: effective=none type=Min v=15600
+-- wls_multi_chg_cur
+wls_multi_chg_cur: effective=none type=Min v=0
+-- wls_quick_chg_disable
+wls_quick_chg_disable: soc_limit:			en=1 v=0
+wls_quick_chg_disable: effective=soc_limit type=Set_Or v=0
+-- wls_single_chg_cur
+wls_single_chg_cur: effective=none type=Min v=0
+=== 16:13:52 up=16990.08
+-- buck_5v_ich
+buck_5v_ich: mca_thermal:			en=1 v=22000
+buck_5v_ich: wire_chg_type:			en=1 v=3000
+buck_5v_ich: effective=wire_chg_type type=Min v=3000
+-- buck_5v_in
+buck_5v_in: wire_chg_type:			en=1 v=2500
+buck_5v_in: pmic_inductor:			en=0 v=0
+buck_5v_in: mca_thermal:			en=0 v=0
+buck_5v_in: effective=wire_chg_type type=Min v=2500
+-- buck_9v_ich
+buck_9v_ich: mca_thermal:			en=1 v=22000
+buck_9v_ich: wire_chg_type:			en=1 v=3000
+buck_9v_ich: effective=wire_chg_type type=Min v=3000
+-- buck_9v_in
+buck_9v_in: wire_chg_type:			en=1 v=1600
+buck_9v_in: pmic_inductor:			en=1 v=1000
+buck_9v_in: mca_thermal:			en=0 v=0
+buck_9v_in: effective=pmic_inductor type=Min v=1000
+-- buck_charge_curr
+buck_charge_curr: batt_auth:			en=0 v=0
+buck_charge_curr: losslessRec:			en=0 v=0
+buck_charge_curr: batt_miss:			en=0 v=100
+buck_charge_curr: volt_thermal_limit:			en=1 v=3000
+buck_charge_curr: soc_limit:			en=0 v=0
+buck_charge_curr: jeita:			en=1 v=4000
+buck_charge_curr: effective=volt_thermal_limit type=Min v=3000
+-- buck_input
+buck_input: volt_limit:			en=1 v=1000
+buck_input: batt_miss:			en=0 v=0
+buck_input: input_suspend:			en=1 v=0
+buck_input: wire_qc:			en=0 v=0
+buck_input: usbicl:			en=0 v=0
+buck_input: sdpicl:			en=0 v=0
+buck_input: pd_auth:			en=0 v=0
+buck_input: effective=input_suspend type=Min v=0
+-- chg_enable
+chg_enable: term_recharge:			en=0 v=0
+chg_enable: soc_limit:			en=0 v=1
+chg_enable: debug_soc_limit:			en=0 v=0
+chg_enable: jeita-hot:			en=1 v=1
+chg_enable: jeita:			en=1 v=1
+chg_enable: online:			en=1 v=1
+chg_enable: wls_qc_done:			en=0 v=0
+chg_enable: cp_chg_done:			en=0 v=0
+chg_enable: effective=online type=Set_And v=1
+-- curr_max
+curr_max: anti_disconn:			en=0 v=0
+curr_max: third-party:			en=0 v=0
+curr_max: non_mi_pps:			en=0 v=0
+curr_max: thermal:			en=1 v=22000
+curr_max: channel:			en=1 v=18400
+curr_max: adapter:			en=1 v=24000
+curr_max: jeita:			en=1 v=12204
+curr_max: effective=jeita type=Min v=12204
+-- div1_multi
+div1_multi: mca_thermal:			en=1 v=22000
+div1_multi: effective=mca_thermal type=Min v=22000
+-- div1_single
+div1_single: mca_thermal:			en=1 v=22000
+div1_single: effective=mca_thermal type=Min v=22000
+-- div2_multi
+div2_multi: mca_thermal:			en=1 v=22000
+div2_multi: effective=mca_thermal type=Min v=22000
+-- div2_single
+div2_single: mca_thermal:			en=1 v=22000
+div2_single: effective=mca_thermal type=Min v=22000
+-- div4_multi
+div4_multi: mca_thermal:			en=1 v=22000
+div4_multi: effective=mca_thermal type=Min v=22000
+-- div4_single
+div4_single: mca_thermal:			en=1 v=22000
+div4_single: effective=mca_thermal type=Min v=22000
+-- flip_charge_curr
+flip_charge_curr: losslessRec:			en=0 v=0
+flip_charge_curr: effective=none type=Min v=2950
+-- input_suspend
+input_suspend: micharge:			en=0 v=0
+input_suspend: wire_qc:			en=1 v=1
+input_suspend: effective=wire_qc type=Set_Or v=1
+-- input_voltage
+input_voltage: batt_auth:			en=0 v=0
+input_voltage: soc_limit:			en=0 v=0
+input_voltage: batt_miss:			en=0 v=0
+input_voltage: real_type:			en=1 v=1
+input_voltage: recover_force_5v:			en=0 v=0
+input_voltage: pd_auth:			en=0 v=0
+input_voltage: effective=real_type type=Set_And v=1
+-- multi_chg_cur
+multi_chg_cur: effective=none type=Min v=0
+-- quick_chg_disable
+quick_chg_disable: batt_auth:			en=0 v=0
+quick_chg_disable: batt_miss:			en=0 v=0
+quick_chg_disable: soc_limit:			en=1 v=0
+quick_chg_disable: effective=soc_limit type=Set_Or v=0
+-- quick_chg_en
+quick_chg_en: effective=none type=Set_And v=1
+-- single_chg_cur
+single_chg_cur: effective=none type=Min v=0
+-- smartchg_delta_fv
+smartchg_delta_fv: smart_chg:			en=1 v=0
+smartchg_delta_fv: effective=smart_chg type=Max v=0
+-- smartchg_delta_ichg
+smartchg_delta_ichg: batt_health:			en=1 v=0
+smartchg_delta_ichg: smart_chg:			en=0 v=0
+smartchg_delta_ichg: effective=batt_health type=Max v=0
+-- smartchg_set_fcc
+smartchg_set_fcc: effective=none type=Min v=0
+-- soc_limit
+soc_limit: endurance:			en=0 v=0
+soc_limit: navigation:			en=0 v=0
+soc_limit: effective=none type=Min v=101
+-- term_curr
+term_curr: calibration:			en=0 v=0
+term_curr: para_term:			en=0 v=0
+term_curr: jeita:			en=1 v=1763
+term_curr: effective=jeita type=Max v=1763
+-- term_volt
+term_volt: batt_miss:			en=0 v=4400
+term_volt: jeita:			en=1 v=4530
+term_volt: effective=jeita type=Min v=4530
+-- thermal_flip
+thermal_flip: effective=none type=Min v=0
+-- usbin_rev_disable
+usbin_rev_disable: batt_miss:			en=1 v=0
+usbin_rev_disable: effective=batt_miss type=Set_Or v=0
+-- wireless_auth_20w
+wireless_auth_20w: effective=none type=Min v=15600
+-- wireless_auth_30w
+wireless_auth_30w: effective=none type=Min v=15600
+-- wireless_auth_50w
+wireless_auth_50w: effective=none type=Min v=15600
+-- wireless_auth_80w
+wireless_auth_80w: effective=none type=Min v=15600
+-- wireless_auth_magnet_30w
+wireless_auth_magnet_30w: effective=none type=Min v=15600
+-- wireless_auth_voice_box
+wireless_auth_voice_box: effective=none type=Min v=15600
+-- wireless_auth_xiaomi_car
+wireless_auth_xiaomi_car: effective=none type=Min v=15600
+-- wireless_bpp_in
+wireless_bpp_in: effective=none type=Min v=1600
+-- wireless_bppqc2_in
+wireless_bppqc2_in: effective=none type=Min v=1600
+-- wireless_bppqc3_in
+wireless_bppqc3_in: effective=none type=Min v=1600
+-- wireless_buck_input
+wireless_buck_input: soc_limit:			en=0 v=0
+wireless_buck_input: effective=none type=Min v=1600
+-- wireless_epp_in
+wireless_epp_in: effective=none type=Min v=1300
+-- wireless_force_vout_6v
+wireless_force_vout_6v: effective=none type=Set_Or v=0
+-- wireless_input_suspend
+wireless_input_suspend: effective=none type=Set_Or v=0
+-- wireless_sw_qc_ich
+wireless_sw_qc_ich: effective=none type=Min v=15600
+-- wireless_sw_thermal_ich
+wireless_sw_thermal_ich: effective=none type=Min v=15600
+-- wls_multi_chg_cur
+wls_multi_chg_cur: effective=none type=Min v=0
+-- wls_quick_chg_disable
+wls_quick_chg_disable: soc_limit:			en=1 v=0
+wls_quick_chg_disable: effective=soc_limit type=Set_Or v=0
+-- wls_single_chg_cur
+wls_single_chg_cur: effective=none type=Min v=0
+=== 16:14:57 up=17055.38
+-- buck_5v_ich
+buck_5v_ich: mca_thermal:			en=1 v=22000
+buck_5v_ich: wire_chg_type:			en=1 v=3000
+buck_5v_ich: effective=wire_chg_type type=Min v=3000
+-- buck_5v_in
+buck_5v_in: wire_chg_type:			en=1 v=2500
+buck_5v_in: pmic_inductor:			en=0 v=0
+buck_5v_in: mca_thermal:			en=0 v=0
+buck_5v_in: effective=wire_chg_type type=Min v=2500
+-- buck_9v_ich
+buck_9v_ich: mca_thermal:			en=1 v=22000
+buck_9v_ich: wire_chg_type:			en=1 v=3000
+buck_9v_ich: effective=wire_chg_type type=Min v=3000
+-- buck_9v_in
+buck_9v_in: wire_chg_type:			en=1 v=1600
+buck_9v_in: pmic_inductor:			en=1 v=1000
+buck_9v_in: mca_thermal:			en=0 v=0
+buck_9v_in: effective=pmic_inductor type=Min v=1000
+-- buck_charge_curr
+buck_charge_curr: batt_auth:			en=0 v=0
+buck_charge_curr: losslessRec:			en=0 v=0
+buck_charge_curr: batt_miss:			en=0 v=100
+buck_charge_curr: volt_thermal_limit:			en=1 v=3000
+buck_charge_curr: soc_limit:			en=0 v=0
+buck_charge_curr: jeita:			en=1 v=4000
+buck_charge_curr: effective=volt_thermal_limit type=Min v=3000
+-- buck_input
+buck_input: volt_limit:			en=1 v=1000
+buck_input: batt_miss:			en=0 v=0
+buck_input: input_suspend:			en=1 v=0
+buck_input: wire_qc:			en=0 v=0
+buck_input: usbicl:			en=0 v=0
+buck_input: sdpicl:			en=0 v=0
+buck_input: pd_auth:			en=0 v=0
+buck_input: effective=input_suspend type=Min v=0
+-- chg_enable
+chg_enable: term_recharge:			en=0 v=0
+chg_enable: soc_limit:			en=0 v=1
+chg_enable: debug_soc_limit:			en=0 v=0
+chg_enable: jeita-hot:			en=1 v=1
+chg_enable: jeita:			en=1 v=1
+chg_enable: online:			en=1 v=1
+chg_enable: wls_qc_done:			en=0 v=0
+chg_enable: cp_chg_done:			en=0 v=0
+chg_enable: effective=online type=Set_And v=1
+-- curr_max
+curr_max: anti_disconn:			en=0 v=0
+curr_max: third-party:			en=0 v=0
+curr_max: non_mi_pps:			en=0 v=0
+curr_max: thermal:			en=1 v=22000
+curr_max: channel:			en=1 v=18400
+curr_max: adapter:			en=1 v=24000
+curr_max: jeita:			en=1 v=12204
+curr_max: effective=jeita type=Min v=12204
+-- div1_multi
+div1_multi: mca_thermal:			en=1 v=22000
+div1_multi: effective=mca_thermal type=Min v=22000
+-- div1_single
+div1_single: mca_thermal:			en=1 v=22000
+div1_single: effective=mca_thermal type=Min v=22000
+-- div2_multi
+div2_multi: mca_thermal:			en=1 v=22000
+div2_multi: effective=mca_thermal type=Min v=22000
+-- div2_single
+div2_single: mca_thermal:			en=1 v=22000
+div2_single: effective=mca_thermal type=Min v=22000
+-- div4_multi
+div4_multi: mca_thermal:			en=1 v=22000
+div4_multi: effective=mca_thermal type=Min v=22000
+-- div4_single
+div4_single: mca_thermal:			en=1 v=22000
+div4_single: effective=mca_thermal type=Min v=22000
+-- flip_charge_curr
+flip_charge_curr: losslessRec:			en=0 v=0
+flip_charge_curr: effective=none type=Min v=2950
+-- input_suspend
+input_suspend: micharge:			en=0 v=0
+input_suspend: wire_qc:			en=1 v=1
+input_suspend: effective=wire_qc type=Set_Or v=1
+-- input_voltage
+input_voltage: batt_auth:			en=0 v=0
+input_voltage: soc_limit:			en=0 v=0
+input_voltage: batt_miss:			en=0 v=0
+input_voltage: real_type:			en=1 v=1
+input_voltage: recover_force_5v:			en=0 v=0
+input_voltage: pd_auth:			en=0 v=0
+input_voltage: effective=real_type type=Set_And v=1
+-- multi_chg_cur
+multi_chg_cur: effective=none type=Min v=0
+-- quick_chg_disable
+quick_chg_disable: batt_auth:			en=0 v=0
+quick_chg_disable: batt_miss:			en=0 v=0
+quick_chg_disable: soc_limit:			en=1 v=0
+quick_chg_disable: effective=soc_limit type=Set_Or v=0
+-- quick_chg_en
+quick_chg_en: effective=none type=Set_And v=1
+-- single_chg_cur
+single_chg_cur: effective=none type=Min v=0
+-- smartchg_delta_fv
+smartchg_delta_fv: smart_chg:			en=1 v=0
+smartchg_delta_fv: effective=smart_chg type=Max v=0
+-- smartchg_delta_ichg
+smartchg_delta_ichg: batt_health:			en=1 v=0
+smartchg_delta_ichg: smart_chg:			en=0 v=0
+smartchg_delta_ichg: effective=batt_health type=Max v=0
+-- smartchg_set_fcc
+smartchg_set_fcc: effective=none type=Min v=0
+-- soc_limit
+soc_limit: endurance:			en=0 v=0
+soc_limit: navigation:			en=0 v=0
+soc_limit: effective=none type=Min v=101
+-- term_curr
+term_curr: calibration:			en=0 v=0
+term_curr: para_term:			en=0 v=0
+term_curr: jeita:			en=1 v=2644
+term_curr: effective=jeita type=Max v=2644
+-- term_volt
+term_volt: batt_miss:			en=0 v=4400
+term_volt: jeita:			en=1 v=4530
+term_volt: effective=jeita type=Min v=4530
+-- thermal_flip
+thermal_flip: effective=none type=Min v=0
+-- usbin_rev_disable
+usbin_rev_disable: batt_miss:			en=1 v=0
+usbin_rev_disable: effective=batt_miss type=Set_Or v=0
+-- wireless_auth_20w
+wireless_auth_20w: effective=none type=Min v=15600
+-- wireless_auth_30w
+wireless_auth_30w: effective=none type=Min v=15600
+-- wireless_auth_50w
+wireless_auth_50w: effective=none type=Min v=15600
+-- wireless_auth_80w
+wireless_auth_80w: effective=none type=Min v=15600
+-- wireless_auth_magnet_30w
+wireless_auth_magnet_30w: effective=none type=Min v=15600
+-- wireless_auth_voice_box
+wireless_auth_voice_box: effective=none type=Min v=15600
+-- wireless_auth_xiaomi_car
+wireless_auth_xiaomi_car: effective=none type=Min v=15600
+-- wireless_bpp_in
+wireless_bpp_in: effective=none type=Min v=1600
+-- wireless_bppqc2_in
+wireless_bppqc2_in: effective=none type=Min v=1600
+-- wireless_bppqc3_in
+wireless_bppqc3_in: effective=none type=Min v=1600
+-- wireless_buck_input
+wireless_buck_input: soc_limit:			en=0 v=0
+wireless_buck_input: effective=none type=Min v=1600
+-- wireless_epp_in
+wireless_epp_in: effective=none type=Min v=1300
+-- wireless_force_vout_6v
+wireless_force_vout_6v: effective=none type=Set_Or v=0
+-- wireless_input_suspend
+wireless_input_suspend: effective=none type=Set_Or v=0
+-- wireless_sw_qc_ich
+wireless_sw_qc_ich: effective=none type=Min v=15600
+-- wireless_sw_thermal_ich
+wireless_sw_thermal_ich: effective=none type=Min v=15600
+-- wls_multi_chg_cur
+wls_multi_chg_cur: effective=none type=Min v=0
+-- wls_quick_chg_disable
+wls_quick_chg_disable: soc_limit:			en=1 v=0
+wls_quick_chg_disable: effective=soc_limit type=Set_Or v=0
+-- wls_single_chg_cur
+wls_single_chg_cur: effective=none type=Min v=0
+=== 16:16:05 up=17122.83
+-- buck_5v_ich
+buck_5v_ich: mca_thermal:			en=1 v=22000
+buck_5v_ich: wire_chg_type:			en=1 v=3000
+buck_5v_ich: mca_thermal_fail:			en=1 v=4928
+buck_5v_ich: effective=wire_chg_type type=Min v=3000
+-- buck_5v_in
+buck_5v_in: wire_chg_type:			en=1 v=2500
+buck_5v_in: pmic_inductor:			en=0 v=0
+buck_5v_in: mca_thermal:			en=0 v=0
+buck_5v_in: effective=wire_chg_type type=Min v=2500
+-- buck_9v_ich
+buck_9v_ich: mca_thermal:			en=1 v=22000
+buck_9v_ich: wire_chg_type:			en=1 v=3000
+buck_9v_ich: mca_thermal_fail:			en=1 v=4928
+buck_9v_ich: effective=wire_chg_type type=Min v=3000
+-- buck_9v_in
+buck_9v_in: wire_chg_type:			en=1 v=1600
+buck_9v_in: pmic_inductor:			en=1 v=1000
+buck_9v_in: mca_thermal:			en=0 v=0
+buck_9v_in: effective=pmic_inductor type=Min v=1000
+-- buck_charge_curr
+buck_charge_curr: batt_auth:			en=0 v=0
+buck_charge_curr: losslessRec:			en=0 v=0
+buck_charge_curr: batt_miss:			en=0 v=100
+buck_charge_curr: volt_thermal_limit:			en=1 v=3000
+buck_charge_curr: soc_limit:			en=0 v=0
+buck_charge_curr: jeita:			en=1 v=4000
+buck_charge_curr: effective=volt_thermal_limit type=Min v=3000
+-- buck_input
+buck_input: volt_limit:			en=1 v=1000
+buck_input: batt_miss:			en=0 v=0
+buck_input: input_suspend:			en=1 v=0
+buck_input: wire_qc:			en=0 v=0
+buck_input: usbicl:			en=0 v=0
+buck_input: sdpicl:			en=0 v=0
+buck_input: pd_auth:			en=0 v=0
+buck_input: effective=input_suspend type=Min v=0
+-- chg_enable
+chg_enable: term_recharge:			en=0 v=0
+chg_enable: soc_limit:			en=0 v=1
+chg_enable: debug_soc_limit:			en=0 v=0
+chg_enable: jeita-hot:			en=1 v=1
+chg_enable: jeita:			en=1 v=1
+chg_enable: online:			en=1 v=1
+chg_enable: wls_qc_done:			en=0 v=0
+chg_enable: cp_chg_done:			en=0 v=0
+chg_enable: effective=online type=Set_And v=1
+-- curr_max
+curr_max: anti_disconn:			en=0 v=0
+curr_max: third-party:			en=0 v=0
+curr_max: non_mi_pps:			en=0 v=0
+curr_max: thermal:			en=1 v=4928
+curr_max: channel:			en=1 v=18400
+curr_max: adapter:			en=1 v=24000
+curr_max: jeita:			en=1 v=12204
+curr_max: effective=thermal type=Min v=4928
+-- div1_multi
+div1_multi: mca_thermal:			en=1 v=22000
+div1_multi: mca_thermal_fail:			en=1 v=4928
+div1_multi: effective=mca_thermal_fail type=Min v=4928
+-- div1_single
+div1_single: mca_thermal:			en=1 v=22000
+div1_single: mca_thermal_fail:			en=1 v=4928
+div1_single: effective=mca_thermal_fail type=Min v=4928
+-- div2_multi
+div2_multi: mca_thermal:			en=1 v=22000
+div2_multi: mca_thermal_fail:			en=1 v=4928
+div2_multi: effective=mca_thermal_fail type=Min v=4928
+-- div2_single
+div2_single: mca_thermal:			en=1 v=22000
+div2_single: mca_thermal_fail:			en=1 v=4928
+div2_single: effective=mca_thermal_fail type=Min v=4928
+-- div4_multi
+div4_multi: mca_thermal:			en=1 v=22000
+div4_multi: mca_thermal_fail:			en=1 v=4928
+div4_multi: effective=mca_thermal_fail type=Min v=4928
+-- div4_single
+div4_single: mca_thermal:			en=1 v=22000
+div4_single: mca_thermal_fail:			en=1 v=4928
+div4_single: effective=mca_thermal_fail type=Min v=4928
+-- flip_charge_curr
+flip_charge_curr: losslessRec:			en=0 v=0
+flip_charge_curr: effective=none type=Min v=2950
+-- input_suspend
+input_suspend: micharge:			en=0 v=0
+input_suspend: wire_qc:			en=1 v=1
+input_suspend: effective=wire_qc type=Set_Or v=1
+-- input_voltage
+input_voltage: batt_auth:			en=0 v=0
+input_voltage: soc_limit:			en=0 v=0
+input_voltage: batt_miss:			en=0 v=0
+input_voltage: real_type:			en=1 v=1
+input_voltage: recover_force_5v:			en=0 v=0
+input_voltage: pd_auth:			en=0 v=0
+input_voltage: effective=real_type type=Set_And v=1
+-- multi_chg_cur
+multi_chg_cur: effective=none type=Min v=0
+-- quick_chg_disable
+quick_chg_disable: batt_auth:			en=0 v=0
+quick_chg_disable: batt_miss:			en=0 v=0
+quick_chg_disable: soc_limit:			en=1 v=0
+quick_chg_disable: effective=soc_limit type=Set_Or v=0
+-- quick_chg_en
+quick_chg_en: effective=none type=Set_And v=1
+-- single_chg_cur
+single_chg_cur: effective=none type=Min v=0
+-- smartchg_delta_fv
+smartchg_delta_fv: smart_chg:			en=1 v=0
+smartchg_delta_fv: effective=smart_chg type=Max v=0
+-- smartchg_delta_ichg
+smartchg_delta_ichg: batt_health:			en=1 v=0
+smartchg_delta_ichg: smart_chg:			en=0 v=0
+smartchg_delta_ichg: effective=batt_health type=Max v=0
+-- smartchg_set_fcc
+smartchg_set_fcc: effective=none type=Min v=0
+-- soc_limit
+soc_limit: endurance:			en=0 v=0
+soc_limit: navigation:			en=0 v=0
+soc_limit: effective=none type=Min v=101
+-- term_curr
+term_curr: calibration:			en=0 v=0
+term_curr: para_term:			en=0 v=0
+term_curr: jeita:			en=1 v=2644
+term_curr: effective=jeita type=Max v=2644
+-- term_volt
+term_volt: batt_miss:			en=0 v=4400
+term_volt: jeita:			en=1 v=4530
+term_volt: effective=jeita type=Min v=4530
+-- thermal_flip
+thermal_flip: effective=none type=Min v=0
+-- usbin_rev_disable
+usbin_rev_disable: batt_miss:			en=1 v=0
+usbin_rev_disable: effective=batt_miss type=Set_Or v=0
+-- wireless_auth_20w
+wireless_auth_20w: effective=none type=Min v=15600
+-- wireless_auth_30w
+wireless_auth_30w: effective=none type=Min v=15600
+-- wireless_auth_50w
+wireless_auth_50w: effective=none type=Min v=15600
+-- wireless_auth_80w
+wireless_auth_80w: effective=none type=Min v=15600
+-- wireless_auth_magnet_30w
+wireless_auth_magnet_30w: effective=none type=Min v=15600
+-- wireless_auth_voice_box
+wireless_auth_voice_box: effective=none type=Min v=15600
+-- wireless_auth_xiaomi_car
+wireless_auth_xiaomi_car: effective=none type=Min v=15600
+-- wireless_bpp_in
+wireless_bpp_in: effective=none type=Min v=1600
+-- wireless_bppqc2_in
+wireless_bppqc2_in: effective=none type=Min v=1600
+-- wireless_bppqc3_in
+wireless_bppqc3_in: effective=none type=Min v=1600
+-- wireless_buck_input
+wireless_buck_input: soc_limit:			en=0 v=0
+wireless_buck_input: effective=none type=Min v=1600
+-- wireless_epp_in
+wireless_epp_in: effective=none type=Min v=1300
+-- wireless_force_vout_6v
+wireless_force_vout_6v: effective=none type=Set_Or v=0
+-- wireless_input_suspend
+wireless_input_suspend: effective=none type=Set_Or v=0
+-- wireless_sw_qc_ich
+wireless_sw_qc_ich: effective=none type=Min v=15600
+-- wireless_sw_thermal_ich
+wireless_sw_thermal_ich: effective=none type=Min v=15600
+-- wls_multi_chg_cur
+wls_multi_chg_cur: effective=none type=Min v=0
+-- wls_quick_chg_disable
+wls_quick_chg_disable: soc_limit:			en=1 v=0
+wls_quick_chg_disable: effective=soc_limit type=Set_Or v=0
+-- wls_single_chg_cur
+wls_single_chg_cur: effective=none type=Min v=0
+=== 16:23:15 up=17552.62
+-- buck_5v_ich
+buck_5v_ich: mca_thermal:			en=0 v=0
+buck_5v_ich: wire_chg_type:			en=1 v=100
+buck_5v_ich: mca_thermal_fail:			en=0 v=0
+buck_5v_ich: effective=wire_chg_type type=Min v=100
+-- buck_5v_in
+buck_5v_in: wire_chg_type:			en=1 v=50
+buck_5v_in: pmic_inductor:			en=0 v=0
+buck_5v_in: mca_thermal:			en=0 v=0
+buck_5v_in: effective=wire_chg_type type=Min v=50
+-- buck_9v_ich
+buck_9v_ich: mca_thermal:			en=0 v=0
+buck_9v_ich: wire_chg_type:			en=1 v=4000
+buck_9v_ich: mca_thermal_fail:			en=0 v=0
+buck_9v_ich: effective=wire_chg_type type=Min v=4000
+-- buck_9v_in
+buck_9v_in: wire_chg_type:			en=1 v=50
+buck_9v_in: pmic_inductor:			en=0 v=0
+buck_9v_in: mca_thermal:			en=0 v=0
+buck_9v_in: effective=wire_chg_type type=Min v=50
+-- buck_charge_curr
+buck_charge_curr: batt_auth:			en=0 v=0
+buck_charge_curr: losslessRec:			en=0 v=0
+buck_charge_curr: batt_miss:			en=0 v=100
+buck_charge_curr: volt_thermal_limit:			en=1 v=100
+buck_charge_curr: soc_limit:			en=0 v=0
+buck_charge_curr: jeita:			en=1 v=4000
+buck_charge_curr: sw_cv:			en=0 v=0
+buck_charge_curr: csd_pulse:			en=0 v=0
+buck_charge_curr: effective=volt_thermal_limit type=Min v=100
+-- buck_input
+buck_input: volt_limit:			en=1 v=50
+buck_input: batt_miss:			en=0 v=0
+buck_input: input_suspend:			en=0 v=0
+buck_input: wire_qc:			en=0 v=0
+buck_input: usbicl:			en=0 v=0
+buck_input: sdpicl:			en=0 v=0
+buck_input: pd_auth:			en=0 v=0
+buck_input: non_compliant_qc:			en=0 v=0
+buck_input: sw_aicl:			en=0 v=0
+buck_input: cp_chg_done:			en=0 v=0
+buck_input: effective=volt_limit type=Min v=50
+-- chg_enable
+chg_enable: term_recharge:			en=0 v=0
+chg_enable: soc_limit:			en=0 v=1
+chg_enable: debug_soc_limit:			en=0 v=0
+chg_enable: jeita-hot:			en=1 v=1
+chg_enable: jeita:			en=1 v=1
+chg_enable: online:			en=1 v=0
+chg_enable: wls_qc_done:			en=0 v=0
+chg_enable: cp_chg_done:			en=0 v=0
+chg_enable: vbat_ovp:			en=0 v=1
+chg_enable: csd_pulse:			en=0 v=0
+chg_enable: effective=vbat_ovp type=Set_And v=0
+-- curr_max
+curr_max: anti_disconn:			en=0 v=0
+curr_max: third-party:			en=0 v=0
+curr_max: non_mi_pps:			en=0 v=0
+curr_max: thermal:			en=1 v=4928
+curr_max: channel:			en=1 v=18400
+curr_max: adapter:			en=1 v=24000
+curr_max: jeita:			en=1 v=12204
+curr_max: sw_ocp:			en=0 v=0
+curr_max: effective=thermal type=Min v=4928
+-- div1_multi
+div1_multi: mca_thermal:			en=0 v=0
+div1_multi: mca_thermal_fail:			en=0 v=0
+div1_multi: effective=none type=Min v=0
+-- div1_single
+div1_single: mca_thermal:			en=0 v=0
+div1_single: mca_thermal_fail:			en=0 v=0
+div1_single: effective=none type=Min v=0
+-- div2_multi
+div2_multi: mca_thermal:			en=0 v=0
+div2_multi: mca_thermal_fail:			en=0 v=0
+div2_multi: effective=none type=Min v=0
+-- div2_single
+div2_single: mca_thermal:			en=0 v=0
+div2_single: mca_thermal_fail:			en=0 v=0
+div2_single: effective=none type=Min v=0
+-- div4_multi
+div4_multi: mca_thermal:			en=0 v=0
+div4_multi: mca_thermal_fail:			en=0 v=0
+div4_multi: effective=none type=Min v=0
+-- div4_single
+div4_single: mca_thermal:			en=0 v=0
+div4_single: mca_thermal_fail:			en=0 v=0
+div4_single: effective=none type=Min v=0
+-- flip_charge_curr
+flip_charge_curr: losslessRec:			en=0 v=0
+flip_charge_curr: effective=none type=Min v=2950
+-- input_suspend
+input_suspend: micharge:			en=0 v=0
+input_suspend: wire_qc:			en=0 v=0
+input_suspend: effective=none type=Set_Or v=0
+-- input_voltage
+input_voltage: batt_auth:			en=0 v=0
+input_voltage: soc_limit:			en=0 v=0
+input_voltage: batt_miss:			en=0 v=0
+input_voltage: real_type:			en=1 v=0
+input_voltage: recover_force_5v:			en=0 v=0
+input_voltage: pd_auth:			en=0 v=0
+input_voltage: non_compliant_qc:			en=0 v=0
+input_voltage: eoc_5v:			en=0 v=0
+input_voltage: lpd:			en=0 v=0
+input_voltage: ptf:			en=0 v=0
+input_voltage: effective=real_type type=Set_And v=0
+-- multi_chg_cur
+multi_chg_cur: effective=none type=Min v=0
+-- quick_chg_disable
+quick_chg_disable: batt_auth:			en=0 v=0
+quick_chg_disable: batt_miss:			en=0 v=0
+quick_chg_disable: soc_limit:			en=1 v=0
+quick_chg_disable: effective=soc_limit type=Set_Or v=0
+-- quick_chg_en
+quick_chg_en: vbat_ovp:			en=0 v=1
+quick_chg_en: lpd:			en=0 v=0
+quick_chg_en: ptf:			en=0 v=0
+quick_chg_en: effective=none type=Set_And v=1
+-- single_chg_cur
+single_chg_cur: effective=none type=Min v=0
+-- smartchg_delta_fv
+smartchg_delta_fv: smart_chg:			en=1 v=0
+smartchg_delta_fv: effective=smart_chg type=Max v=0
+-- smartchg_delta_ichg
+smartchg_delta_ichg: batt_health:			en=0 v=0
+smartchg_delta_ichg: smart_chg:			en=0 v=0
+smartchg_delta_ichg: effective=none type=Max v=0
+-- smartchg_set_fcc
+smartchg_set_fcc: effective=none type=Min v=0
+-- soc_limit
+soc_limit: endurance:			en=0 v=0
+soc_limit: navigation:			en=0 v=0
+soc_limit: effective=none type=Min v=101
+-- term_curr
+term_curr: calibration:			en=0 v=0
+term_curr: para_term:			en=0 v=0
+term_curr: jeita:			en=1 v=2644
+term_curr: effective=jeita type=Max v=2644
+-- term_volt
+term_volt: batt_miss:			en=0 v=4400
+term_volt: jeita:			en=1 v=4530
+term_volt: cp_to_pmic:			en=0 v=4400
+term_volt: effective=jeita type=Min v=4530
+-- thermal_flip
+thermal_flip: effective=none type=Min v=0
+-- usbin_rev_disable
+usbin_rev_disable: batt_miss:			en=1 v=0
+usbin_rev_disable: effective=batt_miss type=Set_Or v=0
+-- wireless_auth_20w
+wireless_auth_20w: effective=none type=Min v=15600
+-- wireless_auth_30w
+wireless_auth_30w: effective=none type=Min v=15600
+-- wireless_auth_50w
+wireless_auth_50w: effective=none type=Min v=15600
+-- wireless_auth_80w
+wireless_auth_80w: effective=none type=Min v=15600
+-- wireless_auth_magnet_30w
+wireless_auth_magnet_30w: effective=none type=Min v=15600
+-- wireless_auth_voice_box
+wireless_auth_voice_box: effective=none type=Min v=15600
+-- wireless_auth_xiaomi_car
+wireless_auth_xiaomi_car: effective=none type=Min v=15600
+-- wireless_bpp_in
+wireless_bpp_in: effective=none type=Min v=1600
+-- wireless_bppqc2_in
+wireless_bppqc2_in: effective=none type=Min v=1600
+-- wireless_bppqc3_in
+wireless_bppqc3_in: effective=none type=Min v=1600
+-- wireless_buck_input
+wireless_buck_input: soc_limit:			en=0 v=0
+wireless_buck_input: effective=none type=Min v=1600
+-- wireless_epp_in
+wireless_epp_in: effective=none type=Min v=1300
+-- wireless_force_vout_6v
+wireless_force_vout_6v: effective=none type=Set_Or v=0
+-- wireless_input_suspend
+wireless_input_suspend: effective=none type=Set_Or v=0
+-- wireless_sw_qc_ich
+wireless_sw_qc_ich: effective=none type=Min v=15600
+-- wireless_sw_thermal_ich
+wireless_sw_thermal_ich: effective=none type=Min v=15600
+-- wls_multi_chg_cur
+wls_multi_chg_cur: effective=none type=Min v=0
+-- wls_quick_chg_disable
+wls_quick_chg_disable: soc_limit:			en=1 v=0
+wls_quick_chg_disable: effective=soc_limit type=Set_Or v=0
+-- wls_single_chg_cur
+wls_single_chg_cur: effective=none type=Min v=0
+=== 16:23:28 up=17566.03
+-- buck_5v_ich
+buck_5v_ich: mca_thermal:			en=0 v=0
+buck_5v_ich: wire_chg_type:			en=1 v=100
+buck_5v_ich: mca_thermal_fail:			en=0 v=0
+buck_5v_ich: effective=wire_chg_type type=Min v=100
+-- buck_5v_in
+buck_5v_in: wire_chg_type:			en=1 v=50
+buck_5v_in: pmic_inductor:			en=0 v=0
+buck_5v_in: mca_thermal:			en=0 v=0
+buck_5v_in: effective=wire_chg_type type=Min v=50
+-- buck_9v_ich
+buck_9v_ich: mca_thermal:			en=0 v=0
+buck_9v_ich: wire_chg_type:			en=1 v=4000
+buck_9v_ich: mca_thermal_fail:			en=0 v=0
+buck_9v_ich: effective=wire_chg_type type=Min v=4000
+-- buck_9v_in
+buck_9v_in: wire_chg_type:			en=1 v=50
+buck_9v_in: pmic_inductor:			en=0 v=0
+buck_9v_in: mca_thermal:			en=0 v=0
+buck_9v_in: effective=wire_chg_type type=Min v=50
+-- buck_charge_curr
+buck_charge_curr: batt_auth:			en=0 v=0
+buck_charge_curr: losslessRec:			en=0 v=0
+buck_charge_curr: batt_miss:			en=0 v=100
+buck_charge_curr: volt_thermal_limit:			en=1 v=100
+buck_charge_curr: soc_limit:			en=0 v=0
+buck_charge_curr: jeita:			en=1 v=4000
+buck_charge_curr: sw_cv:			en=0 v=0
+buck_charge_curr: csd_pulse:			en=0 v=0
+buck_charge_curr: effective=volt_thermal_limit type=Min v=100
+-- buck_input
+buck_input: volt_limit:			en=1 v=50
+buck_input: batt_miss:			en=0 v=0
+buck_input: input_suspend:			en=0 v=0
+buck_input: wire_qc:			en=0 v=0
+buck_input: usbicl:			en=0 v=0
+buck_input: sdpicl:			en=0 v=0
+buck_input: pd_auth:			en=0 v=0
+buck_input: non_compliant_qc:			en=0 v=0
+buck_input: sw_aicl:			en=0 v=0
+buck_input: cp_chg_done:			en=0 v=0
+buck_input: effective=volt_limit type=Min v=50
+-- chg_enable
+chg_enable: term_recharge:			en=0 v=0
+chg_enable: soc_limit:			en=0 v=1
+chg_enable: debug_soc_limit:			en=0 v=0
+chg_enable: jeita-hot:			en=1 v=1
+chg_enable: jeita:			en=1 v=1
+chg_enable: online:			en=1 v=0
+chg_enable: wls_qc_done:			en=0 v=0
+chg_enable: cp_chg_done:			en=0 v=0
+chg_enable: vbat_ovp:			en=0 v=1
+chg_enable: csd_pulse:			en=0 v=0
+chg_enable: effective=vbat_ovp type=Set_And v=0
+-- curr_max
+curr_max: anti_disconn:			en=0 v=0
+curr_max: third-party:			en=0 v=0
+curr_max: non_mi_pps:			en=0 v=0
+curr_max: thermal:			en=1 v=4928
+curr_max: channel:			en=1 v=18400
+curr_max: adapter:			en=1 v=24000
+curr_max: jeita:			en=1 v=12204
+curr_max: sw_ocp:			en=0 v=0
+curr_max: effective=thermal type=Min v=4928
+-- div1_multi
+div1_multi: mca_thermal:			en=0 v=0
+div1_multi: mca_thermal_fail:			en=0 v=0
+div1_multi: effective=none type=Min v=0
+-- div1_single
+div1_single: mca_thermal:			en=0 v=0
+div1_single: mca_thermal_fail:			en=0 v=0
+div1_single: effective=none type=Min v=0
+-- div2_multi
+div2_multi: mca_thermal:			en=0 v=0
+div2_multi: mca_thermal_fail:			en=0 v=0
+div2_multi: effective=none type=Min v=0
+-- div2_single
+div2_single: mca_thermal:			en=0 v=0
+div2_single: mca_thermal_fail:			en=0 v=0
+div2_single: effective=none type=Min v=0
+-- div4_multi
+div4_multi: mca_thermal:			en=0 v=0
+div4_multi: mca_thermal_fail:			en=0 v=0
+div4_multi: effective=none type=Min v=0
+-- div4_single
+div4_single: mca_thermal:			en=0 v=0
+div4_single: mca_thermal_fail:			en=0 v=0
+div4_single: effective=none type=Min v=0
+-- flip_charge_curr
+flip_charge_curr: losslessRec:			en=0 v=0
+flip_charge_curr: effective=none type=Min v=2950
+-- input_suspend
+input_suspend: micharge:			en=0 v=0
+input_suspend: wire_qc:			en=0 v=0
+input_suspend: effective=none type=Set_Or v=0
+-- input_voltage
+input_voltage: batt_auth:			en=0 v=0
+input_voltage: soc_limit:			en=0 v=0
+input_voltage: batt_miss:			en=0 v=0
+input_voltage: real_type:			en=1 v=0
+input_voltage: recover_force_5v:			en=0 v=0
+input_voltage: pd_auth:			en=0 v=0
+input_voltage: non_compliant_qc:			en=0 v=0
+input_voltage: eoc_5v:			en=0 v=0
+input_voltage: lpd:			en=0 v=0
+input_voltage: ptf:			en=0 v=0
+input_voltage: effective=real_type type=Set_And v=0
+-- multi_chg_cur
+multi_chg_cur: effective=none type=Min v=0
+-- quick_chg_disable
+quick_chg_disable: batt_auth:			en=0 v=0
+quick_chg_disable: batt_miss:			en=0 v=0
+quick_chg_disable: soc_limit:			en=1 v=0
+quick_chg_disable: effective=soc_limit type=Set_Or v=0
+-- quick_chg_en
+quick_chg_en: vbat_ovp:			en=0 v=1
+quick_chg_en: lpd:			en=0 v=0
+quick_chg_en: ptf:			en=0 v=0
+quick_chg_en: effective=none type=Set_And v=1
+-- single_chg_cur
+single_chg_cur: effective=none type=Min v=0
+-- smartchg_delta_fv
+smartchg_delta_fv: smart_chg:			en=1 v=0
+smartchg_delta_fv: effective=smart_chg type=Max v=0
+-- smartchg_delta_ichg
+smartchg_delta_ichg: batt_health:			en=0 v=0
+smartchg_delta_ichg: smart_chg:			en=0 v=0
+smartchg_delta_ichg: effective=none type=Max v=0
+-- smartchg_set_fcc
+smartchg_set_fcc: effective=none type=Min v=0
+-- soc_limit
+soc_limit: endurance:			en=0 v=0
+soc_limit: navigation:			en=0 v=0
+soc_limit: effective=none type=Min v=101
+-- term_curr
+term_curr: calibration:			en=0 v=0
+term_curr: para_term:			en=0 v=0
+term_curr: jeita:			en=1 v=2644
+term_curr: effective=jeita type=Max v=2644
+-- term_volt
+term_volt: batt_miss:			en=0 v=4400
+term_volt: jeita:			en=1 v=4530
+term_volt: cp_to_pmic:			en=0 v=4400
+term_volt: effective=jeita type=Min v=4530
+-- thermal_flip
+thermal_flip: effective=none type=Min v=0
+-- usbin_rev_disable
+usbin_rev_disable: batt_miss:			en=1 v=0
+usbin_rev_disable: effective=batt_miss type=Set_Or v=0
+-- wireless_auth_20w
+wireless_auth_20w: effective=none type=Min v=15600
+-- wireless_auth_30w
+wireless_auth_30w: effective=none type=Min v=15600
+-- wireless_auth_50w
+wireless_auth_50w: effective=none type=Min v=15600
+-- wireless_auth_80w
+wireless_auth_80w: effective=none type=Min v=15600
+-- wireless_auth_magnet_30w
+wireless_auth_magnet_30w: effective=none type=Min v=15600
+-- wireless_auth_voice_box
+wireless_auth_voice_box: effective=none type=Min v=15600
+-- wireless_auth_xiaomi_car
+wireless_auth_xiaomi_car: effective=none type=Min v=15600
+-- wireless_bpp_in
+wireless_bpp_in: effective=none type=Min v=1600
+-- wireless_bppqc2_in
+wireless_bppqc2_in: effective=none type=Min v=1600
+-- wireless_bppqc3_in
+wireless_bppqc3_in: effective=none type=Min v=1600
+-- wireless_buck_input
+wireless_buck_input: soc_limit:			en=0 v=0
+wireless_buck_input: effective=none type=Min v=1600
+-- wireless_epp_in
+wireless_epp_in: effective=none type=Min v=1300
+-- wireless_force_vout_6v
+wireless_force_vout_6v: effective=none type=Set_Or v=0
+-- wireless_input_suspend
+wireless_input_suspend: effective=none type=Set_Or v=0
+-- wireless_sw_qc_ich
+wireless_sw_qc_ich: effective=none type=Min v=15600
+-- wireless_sw_thermal_ich
+wireless_sw_thermal_ich: effective=none type=Min v=15600
+-- wls_multi_chg_cur
+wls_multi_chg_cur: effective=none type=Min v=0
+-- wls_quick_chg_disable
+wls_quick_chg_disable: soc_limit:			en=1 v=0
+wls_quick_chg_disable: effective=soc_limit type=Set_Or v=0
+-- wls_single_chg_cur
+wls_single_chg_cur: effective=none type=Min v=0

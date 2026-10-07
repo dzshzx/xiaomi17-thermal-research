@@ -1,0 +1,200 @@
+[ 1015.581134] [18:08:29:610-E][ 6579][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 18920/18700, ibat: 8000/8136/7696/304, vbat: 4463/4426, ibus: 1951/0, time_diff: 2976/87138, final_vstep: 0
+[ 1016.273095] batt_thermal temp:535
+[ 1016.289241] [18:08:30:318-E][12750][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[ 1016.304302] [18:08:30:333-E][12754][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[ 1016.320585] [18:08:30:349-E][12762][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[ 1016.331885] [18:08:30:360-E][12766][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[ 1016.341095] [18:08:30:370-E][  115][mca_strategy_fg]fg_update_status:2519 UISOC:68 CURRENT:-7722000 RSOC:66 VOLTAGE:4426 TEMP:448 PVBAT:4503 PIBAT:147 PTBAT:48 HEALTH:1
+[ 1016.344672] [18:08:30:373-E][ 6579][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 18920/18700, ibat: 8000/8136/7722/278, vbat: 4463/4426, ibus: 1976/0, time_diff: 3736/87898, final_vstep: 0
+[ 1016.370209] receive uevent_buf 18,MCA_LOG_FULL_EVENT
+[ 1016.940207] [18:08:30:969-E][12993][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[ 1017.048006] [18:08:31:077-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1017.075296] [18:08:31:104-E][ 6579][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 18920/18700, ibat: 8000/8136/7663/337, vbat: 4463/4421, ibus: 1976/0, time_diff: 4474/88636, final_vstep: 0
+[ 1017.437534] [18:08:31:466-E][  144][mca_strategy_fg]fg_update_status:2519 UISOC:68 CURRENT:-7559000 RSOC:66 VOLTAGE:4422 TEMP:448 PVBAT:4502 PIBAT:241 PTBAT:48 HEALTH:1
+[ 1017.816826] [18:08:31:845-E][ 5459][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 18920/18706, ibat: 8000/8136/7609/391, vbat: 4463/4423, ibus: 1936/0, time_diff: 5213/89375, final_vstep: 20
+[ 1018.537570] [18:08:32:566-E][  144][mca_strategy_fg]fg_update_status:2519 UISOC:68 CURRENT:-7690000 RSOC:66 VOLTAGE:4425 TEMP:449 PVBAT:4503 PIBAT:153 PTBAT:48 HEALTH:1
+[ 1018.576294] [18:08:32:605-E][ 5459][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 18940/18700, ibat: 8000/8136/7690/310, vbat: 4463/4425, ibus: 1935/0, time_diff: 753/90128, final_vstep: 0
+[ 1018.634618] batt_thermal temp:536
+[ 1019.324367] [18:08:33:353-E][ 5459][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 18940/18700, ibat: 8000/8136/7635/365, vbat: 4463/4427, ibus: 1946/0, time_diff: 1506/90881, final_vstep: 0
+[ 1019.348102] [18:08:33:377-E][13485][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[ 1019.527203] [18:08:33:556-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1019.527251] receive uevent_buf 18,MCA_LOG_FULL_EVENT
+[ 1019.612637] [18:08:33:641-E][  144][mca_strategy_fg]fg_update_status:2519 UISOC:68 CURRENT:-7638000 RSOC:66 VOLTAGE:4427 TEMP:448 PVBAT:4504 PIBAT:142 PTBAT:48 HEALTH:1
+[ 1020.052489] [18:08:34:081-E][ 5459][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 18940/18706, ibat: 8000/8136/7654/346, vbat: 4463/4426, ibus: 1946/0, time_diff: 2238/91613, final_vstep: 20
+[ 1020.710010] [18:08:34:739-E][  115][mca_strategy_fg]fg_update_status:2519 UISOC:68 CURRENT:-7599000 RSOC:66 VOLTAGE:4425 TEMP:448 PVBAT:4503 PIBAT:178 PTBAT:48 HEALTH:1
+[ 1020.795816] [18:08:34:824-E][  952][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 18960/18706, ibat: 8000/8136/7599/401, vbat: 4463/4425, ibus: 1929/0, time_diff: 738/92351, final_vstep: 0
+[ 1021.533024] [18:08:35:562-E][ 5459][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 18960/18700, ibat: 8000/8136/7676/324, vbat: 4463/4429, ibus: 1925/0, time_diff: 1477/93090, final_vstep: 0
+[ 1021.809468] batt_thermal temp:538
+[ 1021.811228] [18:08:35:840-E][29412][mca_strategy_fg]fg_update_status:2519 UISOC:68 CURRENT:-7682000 RSOC:66 VOLTAGE:4429 TEMP:450 PVBAT:4505 PIBAT:64 PTBAT:48 HEALTH:1
+[ 1021.964994] [18:08:35:994-E][13979][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[ 1022.078750] [18:08:36:107-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1022.253206] receive uevent_buf 18,MCA_LOG_FULL_EVENT
+[ 1022.262620] [18:08:36:291-E][27356][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 18960/18700, ibat: 6000/8136/7527/-1527, vbat: 4463/4424, ibus: 1936/0, time_diff: 2208/93821, final_vstep: -200
+[ 1022.925415] [18:08:36:954-E][  144][mca_strategy_fg]fg_update_status:2519 UISOC:68 CURRENT:-6893000 RSOC:67 VOLTAGE:4407 TEMP:450 PVBAT:4474 PIBAT:177 PTBAT:48 HEALTH:1
+[ 1023.001844] [18:08:37:030-E][27356][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 18760/18518, ibat: 6000/8136/6916/-916, vbat: 4463/4406, ibus: 1741/0, time_diff: 2946/738, final_vstep: -200
+[ 1023.741664] [18:08:37:770-E][27356][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 18560/18337, ibat: 6000/8136/6123/-123, vbat: 4463/4382, ibus: 1561/0, time_diff: 3683/737, final_vstep: -200
+[ 1024.017325] [18:08:38:046-E][  144][mca_strategy_fg]fg_update_status:2519 UISOC:68 CURRENT:-6028000 RSOC:67 VOLTAGE:4383 TEMP:451 PVBAT:4416 PIBAT:132 PTBAT:48 HEALTH:1
+[ 1024.472770] [18:08:38:501-E][27356][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 18360/18162, ibat: 6000/8136/5447/553, vbat: 4463/4360, ibus: 1395/0, time_diff: 4421/738, final_vstep: 0
+[ 1024.510414] [18:08:38:539-E][14506][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[ 1024.700280] [18:08:38:729-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1024.727659] [18:08:38:756-E][14566][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[ 1024.740076] [18:08:38:769-E][14575][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[ 1024.753971] [18:08:38:783-E][14591][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[ 1024.764285] [18:08:38:793-E][14606][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[ 1025.096858] [18:08:39:125-E][  115][mca_strategy_fg]fg_update_status:2519 UISOC:69 CURRENT:-5368000 RSOC:67 VOLTAGE:4354 TEMP:451 PVBAT:4407 PIBAT:580 PTBAT:48 HEALTH:1
+[ 1025.188380] receive uevent_buf 18,MCA_LOG_FULL_EVENT
+[ 1025.201062] [18:08:39:230-E][ 5459][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 18360/18137, ibat: 6000/8136/5253/747, vbat: 4463/4356, ibus: 1560/0, time_diff: 5152/1469, final_vstep: -200
+[ 1025.940152] [18:08:39:969-E][ 5459][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 18160/17975, ibat: 6000/8136/4713/1287, vbat: 4463/4336, ibus: 1205/0, time_diff: 5888/736, final_vstep: 0
+[ 1026.172547] [18:08:40:201-E][ 1912][mca_strategy_fg]fg_update_status:2519 UISOC:69 CURRENT:-4730000 RSOC:67 VOLTAGE:4335 TEMP:451 PVBAT:4383 PIBAT:193 PTBAT:48 HEALTH:1
+[ 1026.241843] batt_thermal temp:535
+[ 1026.681061] [18:08:40:710-E][ 5459][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 18160/17975, ibat: 6000/8136/4685/1315, vbat: 4463/4334, ibus: 1230/0, time_diff: 6625/1473, final_vstep: 20
+[ 1027.020599] [18:08:41:049-E][15253][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[ 1027.197070] [18:08:41:226-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1027.270608] [18:08:41:299-E][  144][mca_strategy_fg]fg_update_status:2519 UISOC:69 CURRENT:-4736000 RSOC:67 VOLTAGE:4333 TEMP:451 PVBAT:4382 PIBAT:199 PTBAT:48 HEALTH:1
+[ 1027.333470] batt_thermal temp:533
+[ 1027.420766] [18:08:41:449-E][ 5459][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 18180/17975, ibat: 6000/8136/4711/1289, vbat: 4463/4333, ibus: 1228/0, time_diff: 737/2210, final_vstep: 0
+[ 1028.143573] [18:08:42:172-E][ 5459][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 18180/17962, ibat: 6000/8136/4478/1522, vbat: 4463/4329, ibus: 1284/0, time_diff: 1470/2943, final_vstep: 0
+[ 1028.143593] receive uevent_buf 18,MCA_LOG_FULL_EVENT
+[ 1028.311406] batt_thermal temp:531
+[ 1028.350736] [18:08:42:379-E][ 1912][mca_strategy_fg]fg_update_status:2519 UISOC:69 CURRENT:-4478000 RSOC:67 VOLTAGE:4330 TEMP:451 PVBAT:4379 PIBAT:401 PTBAT:48 HEALTH:1
+[ 1028.708308] [18:08:42:737-E][ 3102][mca_smart_charge]smart_charge_handle_sense_chg:328 unsupport scene: 0
+[ 1028.709321] [syna info] syna_tcm_set_charge_state: set charger_connected, value = 0x01
+[ 1028.716953] [18:08:42:746-E][ 1909][mca_smart_charge]smart_charge_handle_sense_chg:328 unsupport scene: 0
+[ 1028.891490] [18:08:42:920-E][27356][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 18180/17887, ibat: 6000/8136/4392/1608, vbat: 4463/4312, ibus: 1923/0, time_diff: 2209/3682, final_vstep: -200
+[ 1029.433269] [18:08:43:462-E][  115][mca_strategy_fg]fg_update_status:2519 UISOC:69 CURRENT:-2756000 RSOC:67 VOLTAGE:4273 TEMP:451 PVBAT:4309 PIBAT:2556 PTBAT:48 HEALTH:1
+[ 1029.631644] [18:08:43:660-E][16223][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[ 1029.644788] [18:08:43:673-E][ 5459][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 17980/17725, ibat: 6000/8136/3135/2865, vbat: 4463/4290, ibus: 1569/0, time_diff: 2973/764, final_vstep: 0
+[ 1029.661782] batt_thermal temp:530
+[ 1029.680289] [18:08:43:709-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1030.390965] [18:08:44:420-E][27356][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 17980/17781, ibat: 6000/8136/3999/2001, vbat: 4463/4307, ibus: 1066/0, time_diff: 3715/1506, final_vstep: 20
+[ 1030.520477] [18:08:44:549-E][  115][mca_strategy_fg]fg_update_status:2519 UISOC:69 CURRENT:-3999000 RSOC:67 VOLTAGE:4309 TEMP:451 PVBAT:4337 PIBAT:1119 PTBAT:48 HEALTH:1
+[ 1030.674434] batt_thermal temp:527
+[ 1031.117760] receive uevent_buf 18,MCA_LOG_FULL_EVENT
+[ 1031.125431] [18:08:45:154-E][27356][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 18000/17875, ibat: 6000/8136/4363/1637, vbat: 4463/4318, ibus: 1156/0, time_diff: 733/2239, final_vstep: 0
+[ 1031.618938] [18:08:45:648-E][29412][mca_strategy_fg]fg_update_status:2519 UISOC:69 CURRENT:-4395000 RSOC:67 VOLTAGE:4316 TEMP:451 PVBAT:4361 PIBAT:443 PTBAT:48 HEALTH:1
+[ 1031.711272] [18:08:45:740-E][16485][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[ 1031.724541] [18:08:45:753-E][16489][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[ 1031.736892] [18:08:45:765-E][16495][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[ 1031.745035] [18:08:45:774-E][16499][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[ 1031.825081] batt_thermal temp:525
+[ 1031.855672] [18:08:45:884-E][27356][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 18000/17856, ibat: 6000/8136/4382/1618, vbat: 4463/4317, ibus: 1456/0, time_diff: 1466/2972, final_vstep: 0
+[ 1031.916042] [18:08:45:945-E][16611][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[ 1032.005704] [18:08:46:034-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1032.595840] [18:08:46:624-E][27356][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 18000/17868, ibat: 6000/8136/4217/1783, vbat: 4463/4310, ibus: 1239/0, time_diff: 2205/3711, final_vstep: 20
+[ 1032.679749] batt_thermal temp:523
+[ 1032.697067] [18:08:46:726-E][ 1912][mca_strategy_fg]fg_update_status:2519 UISOC:69 CURRENT:-4217000 RSOC:67 VOLTAGE:4315 TEMP:451 PVBAT:4359 PIBAT:606 PTBAT:48 HEALTH:1
+[ 1033.325040] [18:08:47:354-E][27356][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 18020/17875, ibat: 6000/8136/4406/1594, vbat: 4463/4315, ibus: 1233/0, time_diff: 732/4443, final_vstep: 0
+[ 1033.785715] [18:08:47:814-E][ 1912][mca_strategy_fg]fg_update_status:2519 UISOC:69 CURRENT:-4288000 RSOC:67 VOLTAGE:4314 TEMP:451 PVBAT:4359 PIBAT:501 PTBAT:48 HEALTH:1
+[ 1034.060409] receive uevent_buf 18,MCA_LOG_FULL_EVENT
+[ 1034.069420] [18:08:48:098-E][27356][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 18020/17875, ibat: 6000/8136/4359/1641, vbat: 4463/4315, ibus: 1188/0, time_diff: 1472/5183, final_vstep: 0
+[ 1034.120542] batt_thermal temp:522
+[ 1034.228763] [18:08:48:257-E][17235][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[ 1034.332009] [18:08:48:361-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1034.795822] [18:08:48:824-E][27356][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 18020/17881, ibat: 6000/8136/4271/1729, vbat: 4463/4311, ibus: 1140/0, time_diff: 2203/5914, final_vstep: 20
+[ 1034.874262] [18:08:48:903-E][ 1912][mca_strategy_fg]fg_update_status:2519 UISOC:69 CURRENT:-4271000 RSOC:67 VOLTAGE:4315 TEMP:451 PVBAT:4349 PIBAT:603 PTBAT:48 HEALTH:1
+[ 1035.538261] [18:08:49:567-E][27356][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 18040/17887, ibat: 6000/8136/4234/1766, vbat: 4463/4310, ibus: 1111/0, time_diff: 739/6653, final_vstep: 0
+[ 1035.951767] batt_thermal temp:518
+[ 1035.963254] [18:08:49:992-E][  115][mca_strategy_fg]fg_update_status:2519 UISOC:69 CURRENT:-4234000 RSOC:67 VOLTAGE:4311 TEMP:451 PVBAT:4355 PIBAT:230 PTBAT:48 HEALTH:1
+[ 1036.273583] [18:08:50:302-E][30827][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 18040/17881, ibat: 6000/8136/4192/1808, vbat: 4463/4299, ibus: 1138/0, time_diff: 1476/7390, final_vstep: 0
+[ 1036.607198] [18:08:50:636-E][17671][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[ 1036.715985] [18:08:50:745-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1037.024262] [18:08:51:053-E][30827][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 18040/17887, ibat: 6000/8136/3976/2024, vbat: 4463/4305, ibus: 1113/0, time_diff: 2223/8137, final_vstep: 20
+[ 1037.055640] [18:08:51:084-E][  115][mca_strategy_fg]fg_update_status:2519 UISOC:69 CURRENT:-3976000 RSOC:67 VOLTAGE:4305 TEMP:451 PVBAT:4349 PIBAT:597 PTBAT:48 HEALTH:1
+[ 1037.055661] receive uevent_buf 18,MCA_LOG_FULL_EVENT
+[ 1037.234581] batt_thermal temp:517
+[ 1037.771972] [18:08:51:801-E][30827][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 18060/17881, ibat: 6000/8136/4205/1795, vbat: 4463/4309, ibus: 1141/0, time_diff: 754/8891, final_vstep: 0
+[ 1038.139401] [18:08:52:168-E][ 1912][mca_strategy_fg]fg_update_status:2519 UISOC:69 CURRENT:-3923000 RSOC:67 VOLTAGE:4308 TEMP:451 PVBAT:4346 PIBAT:692 PTBAT:48 HEALTH:1
+[ 1038.339788] batt_thermal temp:516
+[ 1038.515418] [18:08:52:544-E][30827][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 18060/17875, ibat: 6000/8136/4148/1852, vbat: 4463/4306, ibus: 1175/0, time_diff: 1494/9631, final_vstep: 0
+[ 1039.026037] [18:08:53:055-E][18162][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[ 1039.126177] [18:08:53:155-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1039.203827] batt_thermal temp:514
+[ 1039.225140] [18:08:53:254-E][  115][mca_strategy_fg]fg_update_status:2519 UISOC:69 CURRENT:-4165000 RSOC:67 VOLTAGE:4301 TEMP:451 PVBAT:4332 PIBAT:1720 PTBAT:48 HEALTH:1
+[ 1039.245409] [18:08:53:274-E][30827][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 18060/17881, ibat: 6000/8136/4165/1835, vbat: 4463/4301, ibus: 1220/0, time_diff: 2227/10364, final_vstep: 20
+[ 1039.789413] [18:08:53:818-E][18318][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[ 1039.798504] [18:08:53:827-E][18322][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[ 1039.805825] [18:08:53:834-E][18329][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[ 1039.813857] [18:08:53:842-E][18333][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[ 1039.984708] receive uevent_buf 18,MCA_LOG_FULL_EVENT
+[ 1039.985430] [18:08:54:014-E][ 5459][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 18080/17868, ibat: 6000/8136/3903/2097, vbat: 4463/4263, ibus: 1297/0, time_diff: 737/11101, final_vstep: 0
+[ 1040.312496] [18:08:54:341-E][  115][mca_strategy_fg]fg_update_status:2519 UISOC:69 CURRENT:-3627000 RSOC:67 VOLTAGE:4300 TEMP:451 PVBAT:4347 PIBAT:535 PTBAT:49 HEALTH:1
+[ 1040.345074] batt_thermal temp:513
+[ 1040.420553] type=1400 audit(1791367734.434:2125): avc:  denied  { read } for  comm=".quicksearchbox" name="u:object_r:vendor_frc_prop:s0" dev="tmpfs" ino=578 scontext=u:r:platform_app_36:s0:c512,c768 tcontext=u:object_r:vendor_frc_prop:s0 tclass=file permissive=0 app=com.android.quicksearchbox
+[ 1040.420565] type=1400 audit(1791367734.434:2126): avc:  denied  { read } for  comm=".quicksearchbox" name="u:object_r:vendor_frc_prop:s0" dev="tmpfs" ino=578 scontext=u:r:platform_app_36:s0:c512,c768 tcontext=u:object_r:vendor_frc_prop:s0 tclass=file permissive=0 app=com.android.quicksearchbox
+[ 1040.420575] type=1400 audit(1791367734.434:2127): avc:  denied  { read } for  comm=".quicksearchbox" name="u:object_r:vendor_frc_prop:s0" dev="tmpfs" ino=578 scontext=u:r:platform_app_36:s0:c512,c768 tcontext=u:object_r:vendor_frc_prop:s0 tclass=file permissive=0 app=com.android.quicksearchbox
+[ 1040.717632] [18:08:54:746-E][ 5459][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 18080/17868, ibat: 6000/8136/2680/3320, vbat: 4463/4265, ibus: 1338/0, time_diff: 1472/11836, final_vstep: 0
+[ 1041.402452] [18:08:55:431-E][  144][mca_strategy_fg]fg_update_status:2519 UISOC:69 CURRENT:-3522000 RSOC:67 VOLTAGE:4272 TEMP:451 PVBAT:4306 PIBAT:2873 PTBAT:49 HEALTH:1
+[ 1041.407009] [18:08:55:436-E][18763][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[ 1041.449868] batt_thermal temp:512
+[ 1041.451781] [18:08:55:480-E][ 5459][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 18080/17862, ibat: 6000/8136/3522/2478, vbat: 4463/4275, ibus: 1365/0, time_diff: 2207/12571, final_vstep: 20
+[ 1041.479306] [18:08:55:508-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1042.189061] [18:08:56:218-E][30827][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 18100/17943, ibat: 6000/8136/3511/2489, vbat: 4463/4278, ibus: 1672/0, time_diff: 737/13308, final_vstep: -200
+[ 1042.492529] [18:08:56:521-E][   77][mca_strategy_fg]fg_update_status:2519 UISOC:69 CURRENT:-3354000 RSOC:67 VOLTAGE:4252 TEMP:451 PVBAT:4305 PIBAT:2276 PTBAT:49 HEALTH:1
+[ 1042.705352] batt_thermal temp:511
+[ 1042.925604] [18:08:56:954-E][30827][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 17900/17787, ibat: 6000/8136/3398/2602, vbat: 4463/4294, ibus: 1093/0, time_diff: 1473/736, final_vstep: 0
+[ 1043.076324] receive uevent_buf 18,MCA_LOG_FULL_EVENT
+[ 1043.579816] [18:08:57:608-E][29412][mca_strategy_fg]fg_update_status:2519 UISOC:69 CURRENT:-3790000 RSOC:67 VOLTAGE:4268 TEMP:451 PVBAT:4308 PIBAT:2164 PTBAT:49 HEALTH:1
+[ 1043.609209] batt_thermal temp:509
+[ 1043.650148] [18:08:57:679-E][19159][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[ 1043.661398] [18:08:57:690-E][30827][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 17900/17737, ibat: 6000/8136/3790/2210, vbat: 4463/4268, ibus: 1505/0, time_diff: 2210/1473, final_vstep: -200
+[ 1043.747227] [18:08:57:776-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1044.401079] [18:08:58:430-E][30827][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 17700/17606, ibat: 6000/8136/3063/2937, vbat: 4463/4253, ibus: 926/0, time_diff: 2946/736, final_vstep: 0
+[ 1044.677342] [18:08:58:706-E][16210][mca_strategy_fg]fg_update_status:2519 UISOC:69 CURRENT:-3051000 RSOC:67 VOLTAGE:4270 TEMP:451 PVBAT:4307 PIBAT:391 PTBAT:50 HEALTH:1
+[ 1045.142786] [18:08:59:171-E][ 5459][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 17700/17568, ibat: 6000/8136/3121/2879, vbat: 4463/4266, ibus: 1325/0, time_diff: 3688/1478, final_vstep: 20
+[ 1045.654414] type=1400 audit(1791367739.678:2149): avc:  denied  { read } for  comm=".quicksearchbox" name="u:object_r:vendor_frc_prop:s0" dev="tmpfs" ino=578 scontext=u:r:platform_app_36:s0:c512,c768 tcontext=u:object_r:vendor_frc_prop:s0 tclass=file permissive=0 app=com.android.quicksearchbox
+[ 1045.654466] type=1400 audit(1791367739.678:2150): avc:  denied  { read } for  comm=".quicksearchbox" name="u:object_r:vendor_frc_prop:s0" dev="tmpfs" ino=578 scontext=u:r:platform_app_36:s0:c512,c768 tcontext=u:object_r:vendor_frc_prop:s0 tclass=file permissive=0 app=com.android.quicksearchbox
+[ 1045.654539] type=1400 audit(1791367739.678:2151): avc:  denied  { read } for  comm=".quicksearchbox" name="u:object_r:vendor_frc_prop:s0" dev="tmpfs" ino=578 scontext=u:r:platform_app_36:s0:c512,c768 tcontext=u:object_r:vendor_frc_prop:s0 tclass=file permissive=0 app=com.android.quicksearchbox
+[ 1045.657759] type=1400 audit(1791367739.678:2152): avc:  denied  { read } for  comm=".quicksearchbox" name="u:object_r:vendor_frc_prop:s0" dev="tmpfs" ino=578 scontext=u:r:platform_app_36:s0:c512,c768 tcontext=u:object_r:vendor_frc_prop:s0 tclass=file permissive=0 app=com.android.quicksearchbox
+[ 1045.679481] [18:08:59:708-E][19636][mca_smart_charge]smartcharging_handle_controlmessage:470 input correct
+[ 1045.679490] [18:08:59:708-E][19636][mca_smart_charge]smart_charge_handle_sense_chg:328 unsupport scene: 0
+[ 1045.750480] [18:08:59:779-E][  114][mca_strategy_fg]fg_update_status:2519 UISOC:69 CURRENT:-3125000 RSOC:67 VOLTAGE:4273 TEMP:451 PVBAT:4239 PIBAT:4057 PTBAT:50 HEALTH:1
+[ 1045.859185] receive uevent_buf 18,MCA_LOG_FULL_EVENT
+[ 1045.868644] [18:08:59:897-E][ 5459][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 17720/17581, ibat: 6000/8136/2948/3052, vbat: 4463/4257, ibus: 1050/0, time_diff: 729/2207, final_vstep: 0
+[ 1045.916935] [18:08:59:946-E][19655][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[ 1045.969946] batt_thermal temp:508
+[ 1046.006883] [18:09:00:035-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1046.370474] [18:09:00:399-E][19781][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[ 1046.378098] [18:09:00:407-E][19792][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[ 1046.384857] [18:09:00:413-E][19801][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[ 1046.391637] [18:09:00:420-E][19810][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[ 1046.609865] [18:09:00:638-E][ 5459][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[6]: adp_volt: 17720/17587, ibat: 6000/8136/2574/3426, vbat: 4463/4232, ibus: 1254/0, time_diff: 1465/2943, final_vstep: 0
+[ 1046.846011] [18:09:00:875-E][   77][mca_strategy_fg]fg_update_status:2519 UISOC:69 CURRENT:-2170000 RSOC:67 VOLTAGE:4242 TEMP:451 PVBAT:4289 PIBAT:1408 PTBAT:50 HEALTH:1
+[ 1047.103716] [18:09:01:132-E][ 1356][mca_strategy_buckchg]strategy_buckchg_cp_revert_handler:912 otg_present: 0, otg_boost_disable: 1, reverse_auth_sts: 0, pos: 0, last_pos: 1, auth_done: 0, source_boost_status: 0, is_iphone17: 0
+[ 1047.103723] [18:09:01:132-E][ 1356][mca_strategy_buckchg]strategy_buckchg_cp_revert_handler:1005 end revert 1_2 cp
+[ 1047.103724] receive uevent_buf 35,POWER_SUPPLY_REVERSE_QUICK_CHARGE=0
+[ 1047.110111] receive uevent_buf 18,MCA_LOG_FULL_EVENT
+[ 1047.110481] [18:09:01:139-E][ 1356][mca_strategy_buckchg]strategy_buckchg_sw_cv_stop:2205 chg_status: 1, stop sw_cv_work
+[ 1047.110490] [18:09:01:139-E][ 1356][mca_strategy_buckchg]strategy_buckchg_enable:260 enable: 0
+[ 1047.110994] [syna info] syna_tcm_set_charge_state: set charger_connected, value = 0x00
+[ 1047.113071] [18:09:01:142-E][ 1356][mca_strategy_buckchg]strategy_buckchg_charge_limit:349 set chg current 100
+[ 1047.118041] [18:09:01:147-E][ 1356][mca_strategy_buckchg]strategy_buckchg_enable:260 enable: 0
+[ 1047.125616] [18:09:01:154-E][ 1356][mca_quick_charge]mca_quick_charge_exit_charging:3081 exit quick charge
+[ 1047.125633] [18:09:01:154-E][ 1356][mca_quick_charge]mca_quick_charge_stop_charging:574 stop charge
+[ 1047.125659] [18:09:01:154-E][  952][mca_quick_charge]mca_quick_charge_delay_enable_pmic_work:2978 30s after batt depolarize done, rerun enable pmic
+[ 1047.148265] [18:09:01:177-E][ 1356][mca_strategy_buckchg]strategy_buckchg_input_suspend:274 0
+[ 1047.148271] [18:09:01:177-E][ 1356][mca_strategy_buckchg]strategy_buckchg_input_limit:324 set input current 50
+[ 1047.251298] [18:09:01:280-E][ 1356][mca_voter]mca_vote_override:646 cleared ovrried vote -22
+[ 1047.251308] [18:09:01:280-E][ 1356][mca_buckchg_jeita]mca_buckchg_jeita_flip_charge_limit:545 set flip limit current 2950
+[ 1047.251317] [18:09:01:280-E][ 1356][mca_voter]mca_vote:563 callback failed with rc=-1
+[ 1047.251325] receive uevent_buf 18,MCA_LOG_FULL_EVENT
+[ 1047.252047] [18:09:01:281-E][ 1356][mca_smart_charge]smart_charge_ichg_control:1021 smartchg_delta_ichg 0
+[ 1047.252056] [18:09:01:281-E][ 1356][mca_quick_charge]strategy_quickchg_smartchg_delta_ichg_callback:5052 effective_result: 0
+[ 1047.252062] [18:09:01:281-E][ 1356][mca_quick_wireless]mca_wireless_quick_charge_smartchg_delta_ichg_callback:2616 effective_result: 0
+[ 1047.252080] [18:09:01:281-E][ 1356][mca_quick_charge]strategy_quickchg_smartchg_soc_limit_callback:5079 effective_result: 0
+[ 1047.252085] [18:09:01:281-E][ 1356][mca_quick_wireless]mca_wireless_quick_charge_smartchg_soc_limit_callback:2628 effective_result: 0
+[ 1047.252146] receive uevent_buf 32,POWER_SUPPLY_QUICK_CHARGE_TYPE=0
+[ 1047.253716] [18:09:01:282-E][ 1356][mca_strategy_buckchg]strategy_buckchg_cp_revert_handler:912 otg_present: 0, otg_boost_disable: 1, reverse_auth_sts: 0, pos: 0, last_pos: 1, auth_done: 0, source_boost_status: 0, is_iphone17: 0
+[ 1047.253727] [18:09:01:282-E][ 1356][mca_strategy_buckchg]strategy_buckchg_cp_revert_handler:1005 end revert 1_2 cp
+[ 1047.253728] receive uevent_buf 35,POWER_SUPPLY_REVERSE_QUICK_CHARGE=0
+[ 1047.319098] [18:09:01:348-E][ 1356][mca_strategy_buckchg]strategy_buckchg_cp_revert_handler:912 otg_present: 0, otg_boost_disable: 1, reverse_auth_sts: 0, pos: 0, last_pos: 1, auth_done: 0, source_boost_status: 0, is_iphone17: 0
+[ 1047.319106] [18:09:01:348-E][ 1356][mca_strategy_buckchg]strategy_buckchg_cp_revert_handler:1005 end revert 1_2 cp
+[ 1047.319108] receive uevent_buf 35,POWER_SUPPLY_REVERSE_QUICK_CHARGE=0
+[ 1047.423043] [18:09:01:452-E][ 1356][mca_strategy_buckchg]strategy_buckchg_cp_revert_handler:912 otg_present: 0, otg_boost_disable: 1, reverse_auth_sts: 0, pos: 0, last_pos: 1, auth_done: 0, source_boost_status: 0, is_iphone17: 0
+[ 1047.423052] [18:09:01:452-E][ 1356][mca_strategy_buckchg]strategy_buckchg_cp_revert_handler:1005 end revert 1_2 cp
+[ 1047.423054] receive uevent_buf 35,POWER_SUPPLY_REVERSE_QUICK_CHARGE=0
+[ 1047.930980] [18:09:01:960-E][   77][mca_strategy_fg]fg_update_status:2519 UISOC:69 CURRENT:2005000 RSOC:67 VOLTAGE:4098 TEMP:451 PVBAT:4158 PIBAT:346 PTBAT:50 HEALTH:1
+[ 1048.235944] [18:09:02:265-E][20470][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[ 1048.288569] batt_thermal temp:506
+[ 1048.317684] [18:09:02:346-E][ 4659][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[ 1048.317696] [18:09:02:346-E][ 4659][mca_thermal]mca_charger_thermal_handle_limit:204 charger is not online
+[ 1048.724982] [18:09:02:754-E][ 4229][mca_thermal]mca_charger_thermal_handle_limit:204 charger is not online

@@ -1,0 +1,1 @@
+[ 1493.686427] KernelSU: sys_execve su found

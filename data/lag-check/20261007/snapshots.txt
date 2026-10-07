@@ -1,0 +1,16 @@
+== start 2026-10-07 18:16:27 up=1493.54
+dynamic_tj=105000 sconfig=0
+hwtrip=105000/105000 gpu_trip2=105000 nsp_trip2=105000
+p0=787200/3628800 p6=883200/4608000
+gpu max_gpuclk=1200000000 thermal_pwrlevel=0
+batt=456 cap=67 status=Discharging usb=0
+mi_thermald=4034 scene=18386 thermal_mode=
+scene_branch=CLOUD_PROFILE_BRANCH">ep
+== end 2026-10-07 18:19:30 up=1676.06
+dynamic_tj=105000 sconfig=0
+hwtrip=105000/105000 gpu_trip2=105000 nsp_trip2=105000
+p0=883200/3628800 p6=883200/4608000
+gpu max_gpuclk=1200000000 thermal_pwrlevel=0
+batt=448 cap=66 status=Discharging usb=0
+mi_thermald=4034 scene=18386 thermal_mode=
+scene_branch=CLOUD_PROFILE_BRANCH">ep

@@ -1,0 +1,11 @@
+# 2026-10-07 20:10 tripfix-5f1f8d63 候选原地部署后，手动把 cpu-hw-trip-1 的 trip_point_0_temp 写成 100000，
+# 模拟固件拒绝 mi_thermald 下发后该簇停在旧值。每 2 秒读回该 trip 与 state.txt。
+inject: 20:10:19
+readback=100000
+20:10:21 tp=100000 trip_bad=1 trip_fixes=0
+20:10:23 tp=105000 trip_bad=0 trip_fixes=1
+20:10:25 tp=105000 trip_bad=0 trip_fixes=1
+20:10:35 tp=105000 trip_bad=0 trip_fixes=1
+engine.log: 2026-10-07 20:10:23 [run] tj: trip mismatch 1 (want 105000): fixed 1 failed 0
+# 注：注入前（20:10:18 状态）trip_bad 已为 1：守护重启时旧进程清理写 95000、新进程 20:10:13 写回 105000 后，有一个 trip 5 秒内未跟上。
+# 未记录是哪一个，也无 kprobe，无法区分是 mi_thermald 下发延迟还是一次真实的固件拒绝。计时从那时开始，故注入后约 4 秒即被改正；此后 30 秒保持一致。

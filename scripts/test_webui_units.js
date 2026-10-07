@@ -14,7 +14,7 @@ const a = js.indexOf('// ==== pure:begin ===='), b = js.indexOf('// ==== pure:en
 assert(a >= 0 && b > a, 'pure block markers missing');
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(js.slice(a, b) + '\nthis.api = { effLabel, parseCurveRt, serRt, parseCurve2, ser2, normRows, activeStep, chargeStatus, layerInfo, heroState, parseEvents, gpuMHz, cpuMHz, chA, cv };', ctx);
+vm.runInContext(js.slice(a, b) + '\nthis.api = { tripLabel, effLabel, parseCurveRt, serRt, parseCurve2, ser2, normRows, activeStep, chargeStatus, layerInfo, heroState, parseEvents, gpuMHz, cpuMHz, chA, cv };', ctx);
 const P = ctx.api;
 
 // 曲线解析与序列化往返；旧格式「0」档被忽略；同温去重
@@ -90,3 +90,13 @@ for (const w of ['原厂', '守护', '武装', '保险丝', '阈值', '持有', 
   assert(!strs.includes(w), '界面文字含内部术语：' + w);
 }
 console.log('PASS plain-language labels');
+
+assert.strictEqual(P.tripLabel({ tj_state: 'armed', trip_bad: '0', trip_fixes: '0' }).text, '全部生效');
+assert(P.tripLabel({ tj_state: 'armed', trip_bad: '0', trip_fixes: '2' }).text.includes('改正 2 次'));
+assert.strictEqual(P.tripLabel({ tj_state: 'guard', trip_bad: '1', trip_fixes: '0' }).cls, 'b-warn');
+assert.strictEqual(P.tripLabel({ tj_state: 'off', trip_bad: '0' }).text, '未接管，不核对');
+console.log('PASS trip readback label');
+
+const ev2 = P.parseEvents('2026-10-07 20:30:01 [run] tj: trip mismatch 1 (want 105000): fixed 1 failed 0\n', 5);
+assert.strictEqual(ev2[0].text, '降频点已自动改正'); assert.strictEqual(ev2[0].extra, '1 个，按 105.0°C');
+console.log('PASS trip repair event');

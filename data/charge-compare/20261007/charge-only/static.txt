@@ -1,0 +1,47 @@
+start=2026-10-07 16:12:18 +0800 up=16896.40 votable_dir=/dev/genmlfqz/ieawgxug/business-votable
+zones battery=/sys/class/thermal/thermal_zone74/temp batt_therm=/sys/class/thermal/thermal_zone83/temp charger=/sys/class/thermal/thermal_zone73/temp quiet=/sys/class/thermal/thermal_zone81/temp conn2=/sys/class/thermal/thermal_zone69/temp conn=/sys/class/thermal/thermal_zone84/temp
+thermal_mode=danger mi_thermald=3981 dynamic_tj=1095095
+modules=Eclipse TA_utl Yurikey hma_oss_zygisk playintegrityfix reqable-magisk tricky_store zygisk_lsposed zygisksu 
+wtr=0
+/sys/class/xm_power/cp_master/batt_present=1
+/sys/class/xm_power/cp_master/batt_temp=6400
+/sys/class/xm_power/cp_master/chip_ok=1
+/sys/class/xm_power/cp_master/fsw=600
+/sys/class/xm_power/cp_master/ibus=3
+/sys/class/xm_power/cp_master/ovpgate=0
+/sys/class/xm_power/cp_master/tdie=405
+/sys/class/xm_power/cp_master/uevent=
+/sys/class/xm_power/cp_master/vbus=12
+/sys/class/xm_power/cp_master/vpack=3746
+/sys/class/xm_power/cp_master/vusb=12
+/sys/class/xm_power/charger/quick_charge/cp_path_enable=div4_m=1 div4_s=1 div2_m=1 div2_s=1 div1_m=1 div1_s=1
+/sys/class/xm_power/charger/quick_charge/current_limit=div4_s=0 div4_m=0 div2_s=0 div2_m=0 div1_s=0 div1_m=0
+/sys/class/xm_power/charger/quick_charge/current_ration=0
+/sys/class/xm_power/charger/quick_charge/driver_override=(null)
+/sys/class/xm_power/charger/quick_charge/fake_pps_ptf=0
+/sys/class/xm_power/charger/quick_charge/modalias=of:Nmca_strategy_quick_chargeT(null)Cmca,quick_charger
+/sys/class/xm_power/charger/quick_charge/mode_enable=div4_en=1 div2_en=1 div1_en=1
+/sys/class/xm_power/charger/quick_charge/parallel_dis_th=13000 3850
+/sys/class/xm_power/charger/quick_charge/parallel_en_th=13000 2500
+/sys/class/xm_power/charger/quick_charge/parallel_icl_fcc=1000 3000
+/sys/class/xm_power/charger/quick_charge/power_max=0
+/sys/class/xm_power/charger/quick_charge/quick_charge_type=0
+/sys/class/xm_power/charger/quick_charge/uevent=DRIVER=strtategy-quick-charge OF_NAME=mca_strategy_quick_charge OF_FULLNAME=/soc/mca_strategy_quick_charge OF_COMPATIBLE_0=mca,quick_charger OF_COMPATIBLE_N=1 MODALIAS=of:Nmca_strategy_quick_chargeT(n
+/sys/class/xm_power/charger/quick_charge/vfc_enable=1
+/sys/class/xm_power/charger/quick_charge/vfc_iout=0
+/sys/class/xm_power/charger/quick_charge/volt_dec=0
+/sys/class/xm_power/charger/quick_charge/vstep=1 300 2000 0 2 2 300 2000 0 4 4 300 8000 20 20 4 300 3000 20 7 4 300 1000 10 5 1 800 2000 0 2 2 800 2000 0 4 4 800 8000 0 10 4 800 6000 0 5 4 800 4000 0 2
+/sys/class/xm_power/typec/apdo_max=0
+/sys/class/xm_power/typec/audio_multi_chann_support=true
+/sys/class/xm_power/typec/cc_orientation=0
+/sys/class/xm_power/typec/cc_short_vbus=0
+/sys/class/xm_power/typec/cc_toggle=0
+/sys/class/xm_power/typec/cid_status=0
+/sys/class/xm_power/typec/has_dp=0
+/sys/class/xm_power/typec/otg_ui_support=1
+/sys/class/xm_power/typec/pps_ptf=0
+/sys/class/xm_power/typec/super_speed=false
+/sys/class/xm_power/typec/typec_mode=0
+/sys/class/xm_power/typec/uevent=
+end=2026-10-07 16:31:34 +0800 up=18052.62 rows=870
+thermal_mode=danger mi_thermald=3981 dynamic_tj=1095095 wtr=0

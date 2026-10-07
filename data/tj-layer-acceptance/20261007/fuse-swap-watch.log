@@ -1,0 +1,7 @@
+# start 2026-10-07 20:13:43 dur=14400s
+20:13:43 8529.24 mode=ARMED trip_src= layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=0 mi=10147 | ch_mode=limit:8000 batt=457 usb=1 
+20:25:01 9207.35 mode=ARMED trip_src= layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=1 mi=10147 | ch_mode=limit:3000 batt=466 usb=0 
+20:25:03 9209.48 mode=TRIPPED trip_src=batt layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 | ch_mode=original batt=466 usb=0 
+20:26:27 9293.44 mode=TRIPPED trip_src=batt layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=0 mi=1504 | ch_mode=original batt=455 usb=0 
+20:26:29 9295.54 mode=TRIPPED trip_src=batt layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=0 mi=17423 | ch_mode=original batt=455 usb=0 
+20:26:30 9296.59 mode=ARMED trip_src= layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=0 mi=17423 | ch_mode=limit:12000 batt=455 usb=0 

@@ -1,0 +1,200 @@
+[17789.475068] [16:27:11:114-E][21483][mca_strategy_fg]fg_update_status:2519 UISOC:62 CURRENT:466000 RSOC:60 VOLTAGE:4001 TEMP:448 PVBAT:4002 PIBAT:417 PTBAT:47 HEALTH:1
+[17790.283280] [16:27:11:922-E][ 6290][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17790.294641] [16:27:11:933-E][ 6295][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17790.304214] [16:27:11:943-E][ 6341][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17790.311941] [16:27:11:951-E][ 6360][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17790.394248] batt_thermal temp:455
+[17797.149634] [16:27:18:788-E][ 8537][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17797.161644] [16:27:18:800-E][ 8542][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17797.172237] [16:27:18:811-E][ 8549][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17797.179195] [16:27:18:818-E][ 8559][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17799.709182] [16:27:21:348-E][15074][mca_strategy_fg]fg_update_status:2519 UISOC:62 CURRENT:746000 RSOC:60 VOLTAGE:4005 TEMP:448 PVBAT:4003 PIBAT:438 PTBAT:47 HEALTH:1
+[17803.518359] [16:27:25:157-E][10005][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17803.533221] [16:27:25:172-E][10009][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17803.541347] [16:27:25:180-E][10013][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17803.552589] [16:27:25:191-E][10017][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17809.953161] [16:27:31:592-E][10073][mca_strategy_fg]fg_update_status:2519 UISOC:62 CURRENT:631000 RSOC:60 VOLTAGE:3944 TEMP:448 PVBAT:3999 PIBAT:568 PTBAT:47 HEALTH:1
+[17810.350103] [16:27:31:989-E][11730][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17810.363466] [16:27:32:002-E][11734][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17810.374757] [16:27:32:014-E][11739][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17810.382269] [16:27:32:021-E][11743][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17816.620561] [16:27:38:259-E][12464][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17816.634880] [16:27:38:274-E][12468][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17816.646188] [16:27:38:285-E][12472][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17816.654366] [16:27:38:293-E][12476][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17820.193881] [16:27:41:833-E][20725][mca_strategy_fg]fg_update_status:2519 UISOC:62 CURRENT:1386000 RSOC:60 VOLTAGE:3912 TEMP:447 PVBAT:3996 PIBAT:578 PTBAT:47 HEALTH:1
+[17820.496245] batt_thermal temp:454
+[17823.440826] [16:27:45:080-E][13614][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17823.453669] [16:27:45:092-E][13626][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17823.466340] [16:27:45:105-E][13635][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17823.472127] [16:27:45:111-E][13640][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17829.832923] [16:27:51:472-E][14908][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17829.844008] [16:27:51:483-E][14912][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17829.854166] [16:27:51:493-E][14917][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17829.870075] [16:27:51:509-E][14926][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17830.436746] [16:27:52:076-E][20725][mca_strategy_fg]fg_update_status:2519 UISOC:61 CURRENT:492000 RSOC:60 VOLTAGE:4003 TEMP:447 PVBAT:3929 PIBAT:2179 PTBAT:47 HEALTH:1
+[17836.630400] [16:27:58:269-E][16488][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17836.640646] [16:27:58:279-E][16498][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17836.651855] [16:27:58:291-E][16503][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17836.658271] [16:27:58:297-E][16509][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17840.677462] [16:28:02:316-E][15300][mca_strategy_fg]fg_update_status:2519 UISOC:61 CURRENT:727000 RSOC:60 VOLTAGE:4002 TEMP:447 PVBAT:3951 PIBAT:1571 PTBAT:47 HEALTH:1
+[17842.903854] [16:28:04:543-E][18553][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17842.914600] [16:28:04:553-E][18557][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17842.923253] [16:28:04:562-E][18561][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17842.930948] [16:28:04:570-E][18565][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17849.707035] [16:28:11:346-E][19734][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17849.722721] [16:28:11:361-E][19738][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17849.733931] [16:28:11:373-E][19744][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17849.752034] [16:28:11:391-E][19748][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17850.921183] [16:28:12:560-E][10073][mca_strategy_fg]fg_update_status:2519 UISOC:61 CURRENT:803000 RSOC:60 VOLTAGE:3971 TEMP:446 PVBAT:3992 PIBAT:657 PTBAT:47 HEALTH:1
+[17851.057340] batt_thermal temp:453
+[17856.038978] [16:28:17:678-E][20848][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17856.052133] [16:28:17:691-E][20867][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17856.061247] [16:28:17:700-E][20894][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17856.068554] [16:28:17:707-E][20901][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17861.155676] [16:28:22:794-E][15300][mca_strategy_fg]fg_update_status:2519 UISOC:61 CURRENT:576000 RSOC:60 VOLTAGE:4003 TEMP:445 PVBAT:4002 PIBAT:348 PTBAT:47 HEALTH:1
+[17861.656678] batt_thermal temp:452
+[17862.872258] [16:28:24:511-E][22221][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17862.884249] [16:28:24:523-E][22226][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17862.890137] [16:28:24:529-E][22233][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17862.897963] [16:28:24:537-E][22238][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17869.149906] [16:28:30:789-E][23328][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17869.162221] [16:28:30:801-E][23333][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17869.169531] [16:28:30:808-E][23362][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17869.177750] [16:28:30:817-E][23368][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17871.391297] [16:28:33:030-E][10073][mca_strategy_fg]fg_update_status:2519 UISOC:61 CURRENT:1146000 RSOC:60 VOLTAGE:3937 TEMP:444 PVBAT:3936 PIBAT:1899 PTBAT:47 HEALTH:1
+[17872.342470] batt_thermal temp:451
+[17876.053982] [16:28:37:693-E][24987][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17876.067352] [16:28:37:706-E][24991][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17876.076632] [16:28:37:715-E][24998][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17876.084994] [16:28:37:724-E][25002][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17881.641073] [16:28:43:280-E][15300][mca_strategy_fg]fg_update_status:2519 UISOC:61 CURRENT:739000 RSOC:60 VOLTAGE:4001 TEMP:444 PVBAT:3998 PIBAT:394 PTBAT:46 HEALTH:1
+[17882.342376] [16:28:43:981-E][25730][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17882.354297] [16:28:43:993-E][25736][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17882.365708] [16:28:44:004-E][25740][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17882.376814] [16:28:44:016-E][25744][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17882.434004] batt_thermal temp:450
+[17889.209063] [16:28:50:848-E][27019][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17889.217776] [16:28:50:857-E][27023][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17889.228852] [16:28:50:868-E][27027][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17889.233671] [16:28:50:872-E][27031][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17891.869725] [16:28:53:508-E][15300][mca_strategy_fg]fg_update_status:2519 UISOC:61 CURRENT:740000 RSOC:60 VOLTAGE:3984 TEMP:443 PVBAT:3954 PIBAT:1532 PTBAT:47 HEALTH:1
+[17895.426491] [16:28:57:065-E][27901][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17895.437015] [16:28:57:076-E][27909][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17895.447403] [16:28:57:086-E][27913][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17895.454435] [16:28:57:093-E][27917][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17902.116357] [16:29:03:755-E][10073][mca_strategy_fg]fg_update_status:2519 UISOC:61 CURRENT:640000 RSOC:60 VOLTAGE:4001 TEMP:444 PVBAT:4004 PIBAT:300 PTBAT:46 HEALTH:1
+[17902.242440] [16:29:03:881-E][29007][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17902.252939] [16:29:03:892-E][29014][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17902.263000] [16:29:03:902-E][29018][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17902.271660] [16:29:03:910-E][29022][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17908.574389] [16:29:10:213-E][29941][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17908.586131] [16:29:10:225-E][29946][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17908.595636] [16:29:10:234-E][29950][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17908.604377] [16:29:10:243-E][29954][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17912.357771] [16:29:13:997-E][15300][mca_strategy_fg]fg_update_status:2519 UISOC:61 CURRENT:602000 RSOC:60 VOLTAGE:3998 TEMP:443 PVBAT:4007 PIBAT:228 PTBAT:46 HEALTH:1
+[17912.939003] batt_thermal temp:449
+[17915.410316] [16:29:17:049-E][31172][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17915.423692] [16:29:17:062-E][31181][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17915.430499] [16:29:17:069-E][31188][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17915.437431] [16:29:17:076-E][31192][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17921.634297] [16:29:23:273-E][32253][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17921.646945] [16:29:23:286-E][32259][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17921.655047] [16:29:23:294-E][32266][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17921.664466] [16:29:23:303-E][32284][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17922.605059] [16:29:24:244-E][23289][mca_strategy_fg]fg_update_status:2519 UISOC:61 CURRENT:844000 RSOC:60 VOLTAGE:4005 TEMP:442 PVBAT:4002 PIBAT:281 PTBAT:46 HEALTH:1
+[17923.513361] batt_thermal temp:448
+[17928.450424] [16:29:30:089-E][ 1080][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17928.465319] [16:29:30:104-E][ 1089][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17928.472550] [16:29:30:111-E][ 1112][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17928.477137] [16:29:30:116-E][ 1163][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17932.857409] [16:29:34:496-E][15074][mca_strategy_fg]fg_update_status:2519 UISOC:61 CURRENT:622000 RSOC:60 VOLTAGE:3951 TEMP:441 PVBAT:4005 PIBAT:300 PTBAT:46 HEALTH:1
+[17933.463431] batt_thermal temp:447
+[17934.670649] [16:29:36:309-E][ 2614][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17934.688411] [16:29:36:327-E][ 2618][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17934.698627] [16:29:36:337-E][ 2622][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17934.704831] [16:29:36:344-E][ 2626][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17941.493446] [16:29:43:132-E][ 4631][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17941.504120] [16:29:43:143-E][ 4639][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17941.515281] [16:29:43:154-E][ 4660][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17941.520658] [16:29:43:159-E][ 4723][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17943.071099] [16:29:44:710-E][19254][mca_strategy_fg]fg_update_status:2519 UISOC:61 CURRENT:414000 RSOC:60 VOLTAGE:4002 TEMP:440 PVBAT:3954 PIBAT:1418 PTBAT:46 HEALTH:1
+[17944.057571] batt_thermal temp:446
+[17947.776804] [16:29:49:416-E][ 6687][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17947.787969] [16:29:49:427-E][ 6694][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17947.800049] [16:29:49:439-E][ 6715][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17947.809447] [16:29:49:448-E][ 6719][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17953.307568] [16:29:54:946-E][15300][mca_strategy_fg]fg_update_status:2519 UISOC:61 CURRENT:957000 RSOC:60 VOLTAGE:3998 TEMP:440 PVBAT:3985 PIBAT:652 PTBAT:46 HEALTH:1
+[17954.638524] [16:29:56:277-E][ 8890][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17954.647889] [16:29:56:287-E][ 8896][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17954.657728] [16:29:56:296-E][ 8902][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17954.665219] [16:29:56:304-E][ 8909][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17960.870496] [16:30:02:509-E][10218][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17960.880823] [16:30:02:520-E][10222][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17960.888098] [16:30:02:527-E][10227][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17960.894686] [16:30:02:533-E][10231][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17963.560357] [16:30:05:199-E][19254][mca_strategy_fg]fg_update_status:2519 UISOC:61 CURRENT:760000 RSOC:60 VOLTAGE:3986 TEMP:439 PVBAT:3996 PIBAT:359 PTBAT:46 HEALTH:1
+[17967.565421] [16:30:09:204-E][11980][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17967.574820] [16:30:09:214-E][11984][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17967.585048] [16:30:09:224-E][11988][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17967.597790] [16:30:09:237-E][11993][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17973.784593] [16:30:15:423-E][15300][mca_strategy_fg]fg_update_status:2519 UISOC:61 CURRENT:1137000 RSOC:60 VOLTAGE:3923 TEMP:439 PVBAT:3970 PIBAT:1227 PTBAT:46 HEALTH:1
+[17973.877745] [16:30:15:517-E][12824][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17973.888312] [16:30:15:527-E][12829][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17973.893621] [16:30:15:532-E][12833][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17973.903608] [16:30:15:542-E][12840][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17973.965025] batt_thermal temp:447
+[17980.645871] [16:30:22:285-E][14356][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17980.656236] [16:30:22:295-E][14360][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17980.663602] [16:30:22:302-E][14364][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17980.670556] [16:30:22:309-E][14371][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17984.034863] [16:30:25:674-E][19254][mca_strategy_fg]fg_update_status:2519 UISOC:61 CURRENT:961000 RSOC:60 VOLTAGE:3979 TEMP:440 PVBAT:3984 PIBAT:725 PTBAT:47 HEALTH:1
+[17984.418584] batt_thermal temp:448
+[17986.882607] [16:30:28:521-E][15686][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17986.894098] [16:30:28:533-E][15691][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17986.903738] [16:30:28:543-E][15697][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17986.909354] [16:30:28:548-E][15703][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17993.592370] [16:30:35:231-E][17441][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17993.602509] [16:30:35:241-E][17479][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17993.609569] [16:30:35:248-E][17506][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17993.614066] [16:30:35:253-E][17523][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17994.268984] [16:30:35:908-E][10073][mca_strategy_fg]fg_update_status:2519 UISOC:61 CURRENT:564000 RSOC:60 VOLTAGE:3993 TEMP:440 PVBAT:3996 PIBAT:337 PTBAT:47 HEALTH:1
+[17999.801491] [16:30:41:440-E][19141][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17999.809899] [16:30:41:449-E][19145][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17999.817834] [16:30:41:457-E][19151][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[17999.832935] [16:30:41:472-E][19157][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[18004.512647] [16:30:46:151-E][19254][mca_strategy_fg]fg_update_status:2519 UISOC:61 CURRENT:2062000 RSOC:60 VOLTAGE:3988 TEMP:439 PVBAT:3926 PIBAT:1856 PTBAT:47 HEALTH:1
+[18006.608134] [16:30:48:247-E][20599][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[18006.619537] [16:30:48:258-E][20606][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[18006.627928] [16:30:48:267-E][20610][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[18006.634769] [16:30:48:274-E][20615][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[18012.826214] [16:30:54:465-E][21505][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[18012.835966] [16:30:54:475-E][21509][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[18012.845334] [16:30:54:484-E][21515][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[18012.856109] [16:30:54:495-E][21520][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[18014.758030] [16:30:56:397-E][15300][mca_strategy_fg]fg_update_status:2519 UISOC:61 CURRENT:709000 RSOC:60 VOLTAGE:3951 TEMP:440 PVBAT:3994 PIBAT:343 PTBAT:47 HEALTH:1
+[18019.678724] [16:31:01:317-E][23113][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[18019.687510] [16:31:01:326-E][23117][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[18019.701064] [16:31:01:340-E][23121][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[18019.708362] [16:31:01:347-E][23125][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[18024.994933] [16:31:06:634-E][15300][mca_strategy_fg]fg_update_status:2519 UISOC:61 CURRENT:634000 RSOC:60 VOLTAGE:3991 TEMP:441 PVBAT:3937 PIBAT:1777 PTBAT:46 HEALTH:1
+[18025.993667] [16:31:07:632-E][24316][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[18026.004489] [16:31:07:643-E][24378][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[18026.011784] [16:31:07:651-E][24384][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[18026.018442] [16:31:07:657-E][24388][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[18032.776737] [16:31:14:416-E][25590][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[18032.784068] [16:31:14:423-E][25595][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[18032.790432] [16:31:14:429-E][25599][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[18032.796871] [16:31:14:436-E][25603][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[18035.242236] [16:31:16:881-E][30004][mca_strategy_fg]fg_update_status:2519 UISOC:61 CURRENT:646000 RSOC:59 VOLTAGE:3992 TEMP:439 PVBAT:3997 PIBAT:248 PTBAT:46 HEALTH:1
+[18035.316663] batt_thermal temp:446
+[18038.997225] [16:31:20:636-E][26584][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[18039.006097] [16:31:20:645-E][26595][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[18039.015913] [16:31:20:655-E][26611][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[18039.023511] [16:31:20:662-E][26618][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[18045.471184] [16:31:27:110-E][15300][mca_strategy_fg]fg_update_status:2519 UISOC:61 CURRENT:911000 RSOC:59 VOLTAGE:3989 TEMP:438 PVBAT:3987 PIBAT:482 PTBAT:46 HEALTH:1
+[18045.912080] [16:31:27:551-E][27775][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[18045.923354] [16:31:27:562-E][27784][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[18045.931707] [16:31:27:570-E][27788][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[18045.940392] [16:31:27:579-E][27793][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[18046.008023] batt_thermal temp:445

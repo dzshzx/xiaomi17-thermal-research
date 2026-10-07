@@ -1,0 +1,84 @@
+0000000000000278 <qcom_dynamic_hw_set_trip_temp>:
+ 278:	paciasp
+ 27c:	sub	sp, sp, #0x40
+ 280:	stp	x29, x30, [sp, #16]
+ 284:	str	x21, [sp, #32]
+ 288:	stp	x20, x19, [sp, #48]
+ 28c:	add	x29, sp, #0x10
+ 290:	mrs	x8, sp_el0
+ 294:	mov	w19, w2
+ 298:	ldr	x8, [x8, #1808]
+ 29c:	str	x8, [sp, #8]
+ 2a0:	bl	0 <thermal_zone_device_priv>
+			2a0: R_AARCH64_CALL26	thermal_zone_device_priv
+ 2a4:	ldr	x8, [x0, #40]
+ 2a8:	cbz	x8, 338 <qcom_dynamic_hw_set_trip_temp+0xc0>
+ 2ac:	ldr	w9, [x0, #64]
+ 2b0:	mov	x2, #0x7964                	// #31076
+ 2b4:	mov	x20, x0
+ 2b8:	ldr	x0, [x0, #48]
+ 2bc:	movk	x2, #0x746e, lsl #16
+ 2c0:	mov	x1, sp
+ 2c4:	stp	w9, w19, [sp]
+ 2c8:	movk	x2, #0x6a, lsl #32
+ 2cc:	mov	w3, #0x1                   	// #1
+ 2d0:	ldr	x8, [x8]
+ 2d4:	mov	w4, #0x8                   	// #8
+ 2d8:	ldur	w16, [x8, #-4]
+ 2dc:	movk	w17, #0xf2b7
+ 2e0:	movk	w17, #0x678a, lsl #16
+ 2e4:	cmp	w16, w17
+ 2e8:	b.eq	2f0 <qcom_dynamic_hw_set_trip_temp+0x78>  // b.none
+ 2ec:	brk	#0x8228
+ 2f0:	blr	x8
+ 2f4:	tbnz	w0, #31, 368 <qcom_dynamic_hw_set_trip_temp+0xf0>
+ 2f8:	cbz	x20, 320 <qcom_dynamic_hw_set_trip_temp+0xa8>
+ 2fc:	ldr	x0, [x20, #72]
+ 300:	cbz	x0, 320 <qcom_dynamic_hw_set_trip_temp+0xa8>
+ 304:	mrs	x8, sp_el0
+ 308:	adrp	x1, 0 <qcom_dynamic_hw_thermal_trip_probe-0x4>
+			308: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x2e6
+ 30c:	add	x1, x1, #0x0
+			30c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x2e6
+ 310:	add	x2, x8, #0x910
+ 314:	mov	x3, x20
+ 318:	mov	w4, w19
+ 31c:	bl	0 <ipc_log_string>
+			31c: R_AARCH64_CALL26	ipc_log_string
+ 320:	str	w19, [x20, #80]
+ 324:	bl	0 <sched_clock>
+			324: R_AARCH64_CALL26	sched_clock
+ 328:	mov	x8, x0
+ 32c:	mov	w0, wzr
+ 330:	str	x8, [x20, #88]
+ 334:	b	33c <qcom_dynamic_hw_set_trip_temp+0xc4>
+ 338:	mov	w0, #0xffffffff            	// #-1
+ 33c:	mrs	x8, sp_el0
+ 340:	ldr	x8, [x8, #1808]
+ 344:	ldr	x9, [sp, #8]
+ 348:	cmp	x8, x9
+ 34c:	b.ne	394 <qcom_dynamic_hw_set_trip_temp+0x11c>  // b.any
+ 350:	ldp	x20, x19, [sp, #48]
+ 354:	ldr	x21, [sp, #32]
+ 358:	ldp	x29, x30, [sp, #16]
+ 35c:	add	sp, sp, #0x40
+ 360:	autiasp
+ 364:	ret
+ 368:	ldr	x8, [x20, #32]
+ 36c:	mov	w21, w0
+ 370:	adrp	x1, 0 <qcom_dynamic_hw_thermal_trip_probe-0x4>
+			370: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x311
+ 374:	add	x1, x1, #0x0
+			374: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x311
+ 378:	mov	w2, w19
+ 37c:	mov	x3, x20
+ 380:	mov	x0, x8
+ 384:	mov	w4, w21
+ 388:	bl	0 <_dev_info>
+			388: R_AARCH64_CALL26	_dev_info
+ 38c:	mov	w0, w21
+ 390:	b	33c <qcom_dynamic_hw_set_trip_temp+0xc4>
+ 394:	bl	0 <__stack_chk_fail>
+			394: R_AARCH64_CALL26	__stack_chk_fail
+ 398:	.word	0xce8048be
+

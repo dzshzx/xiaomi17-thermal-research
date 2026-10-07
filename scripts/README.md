@@ -78,6 +78,10 @@
 
 `real_load_observe.sh`：真实应用负载的只读记录。按默认0.5秒采样两簇CPU、GPU、NSP最高温与机身/电池温度、CPU上限与请求、LMH上报、GPU频率与占用、各冷却设备state、电池电流电压电量与USB；simpleperf每秒记录每核cycles；每5秒记录前台应用及dynTj、cpu-hw-trip、GPU/NSP trip、mi_thermald、CPU上限的变化，CPU/GPU达105°C或电池达45°C时写警告。不写sysfs。用法 `sh real_load_observe.sh 输出目录 [最长秒数] [周期微秒]`，在输出目录建`STOP`文件提前结束。
 
+`charge_only_observe.sh`：只读充电记录器（设备端），1秒采样电池/USB/CP/台账/屏幕状态，每10秒记全部台账生效行，可选环形日志；不写任何节点。用法 `sh charge_only_observe.sh 输出目录 [最长秒数]`，touch 输出目录/STOP 提前结束。
+
+`charge_band_summary.py`：把上述 samples.csv 按电池温度1°C档与亮/熄屏汇总电池端功率中位数，输出JSON。用法 `python3 scripts/charge_band_summary.py samples.csv ...`。
+
 `dyntj_strip_candidate.py`：离线生成配置层载荷。读固定SHA-256的mi_thermald ELF与`/odm/etc`原厂配置，删除每个文件中`device=dynamic_ttj`的monitor段（各场景段名不同），其余字节保留，按原codec重新加密并校验往返；输出新目录与manifest.json。不安装、不重启mi_thermald。用法 `python3 scripts/dyntj_strip_candidate.py ELF ODM_ETC 新输出目录`；正式载荷存于`module/v2/thermal/`（`--strip-gpu`输出存`module/v2/thermal-nogpu/`），`build_module_zip.py`默认打入并逐文件核对manifest哈希；`--thermal-payload*`可指定其他目录做候选。ROM升级导致`/odm/etc`哈希变化时需重新生成并替换这两个目录。
 
 `test_tj_layer.py`：离线测试run.sh配置层与芯片温度阈值逻辑（应用、幂等、原厂哈希不符、他人文件、Eclipse冲突、撤下只删本模块文件、模块目录消失、Tj保险触发与恢复、电池保险丝、外部改写纠正、配置回落）及uninstall.sh撤下，全部在临时目录中运行。

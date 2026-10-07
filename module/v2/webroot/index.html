@@ -287,7 +287,8 @@ pre.log{background:var(--sunk);border:1px solid var(--line);border-radius:12px;p
       <div class="stat"><div class="sl">GPU 降频点</div><div class="sv num" id="c-gt">—</div></div>
       <div class="stat"><div class="sl">其他软件干扰</div><div class="sv" id="c-bind" style="font-size:13px">—</div></div>
     </div>
-    <details class="more"><summary>技术细节</summary><div class="hint">dynamic_tj = <span class="num" id="c-dyntj">—</span>（系统温控服务据此设定各芯片的降频点；绿色表示与本模块设定一致）</div></details>
+    <div class="kv" style="margin-top:6px"><span class="k">17 个降频点是否都按设定生效</span><span class="v" id="c-trips">—</span></div>
+    <details class="more"><summary>技术细节</summary><div class="hint">dynamic_tj = <span class="num" id="c-dyntj">—</span>（系统温控服务据此设定各芯片的降频点；绿色表示与本模块设定一致。处理器偶尔会拒绝系统温控服务的设置请求，导致个别降频点停在旧值；本模块会核对并在 6 秒后自行改正）</div></details>
   </div>
 
   <div class="card flush">
@@ -515,6 +516,13 @@ function heroState(kv, conf, alive){
   return { lv: 'ok', title: '运行中', sub: parts.length ? parts.join(' · ') : '温度正常，暂未限制' };
 }
 
+// 降频点核对：trip_bad = 当前与设定不一致的个数，trip_fixes = 本次运行累计改正次数
+function tripLabel(kv){
+  const bad = int(kv.trip_bad), fix = int(kv.trip_fixes) || 0;
+  if ((kv.tj_state || 'off') === 'off' || bad == null) return { cls: 'b-off', text: '未接管，不核对' };
+  if (bad > 0) return { cls: 'b-warn', text: bad + ' 个未生效，正在重试' };
+  return { cls: 'b-on', text: fix ? '全部生效（已自动改正 ' + fix + ' 次）' : '全部生效' };
+}
 // 充电台账 effective 行，如 "DEBUG_FORCE_CLIENT type=Min v=10000" -> 「10 A · 本模块设定」
 function effLabel(s){
   const m = /^(\S+).*?v=(-?\d+)/.exec((s || '').trim());
@@ -532,6 +540,7 @@ function parseEvents(txt, max){
     [/^tj: guard trip \(tj=(\d+)/, m => ['err', '芯片过热保护触发', '芯片 ' + fmtMC(m[1])]],
     [/^tj: guard re-armed/, () => ['ok', '芯片过热保护解除', '']],
     [/^tj: dynamic_tj (\S+) -> (\d+) \((\w+)\)/, m => ['acc', '芯片降频温度 ' + fmtMC(m[2]), '']],
+    [/^tj: trip mismatch (\d+) \(want (\d+)\): fixed (\d+) failed (\d+)/, m => [+m[4] ? 'warn' : '', +m[4] ? '降频点改正失败，稍后重试' : '降频点已自动改正', m[3] + ' 个，按 ' + fmtMC(m[2])]],
     [/^tj: dynamic_tj write (\d+) failed/, m => ['warn', '芯片降频温度设置失败', fmtMC(m[1])]],
     [/^layer: (\S+) -> (\S+)/, m => ['acc', lay(m[2]), '']],
     [/^layer: mi_thermald restart not confirmed/, () => ['warn', '系统温控服务重启未确认', '']],
@@ -1070,6 +1079,7 @@ function renderChip(L){
   const cell = (id, v, isDtj) => { const n = int(v), el = $(id);
     el.textContent = n == null ? '—' : (isDtj ? String(n) : fmtMC(n));
     el.className = 'sv num' + (n == null ? '' : ((isDtj && L.dtjBad) ? ' bad' : (L.own && n === want ? ' okc' : ''))); };
+  $('c-trips').innerHTML = badge(tripLabel(kv));
   cell('c-dyntj', kv.dyntj, true); cell('c-hw', kv.hwtrip); cell('c-gt', kv.gpu_trip);
   $('c-bind').innerHTML = (kv.nolimit_bind || '0') !== '0' ? badge({ cls: 'b-warn', text: '有（如 Scene）' }) : badge({ cls: 'b-on', text: '没有' });
   $('c-tgt').textContent = fmtMC(cv(conf, 'TJ_TARGET'));

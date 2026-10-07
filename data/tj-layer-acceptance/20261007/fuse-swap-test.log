@@ -1,0 +1,129 @@
+config before sha=4990bb4353880f6c
+20:24:47 base mode=ARMED rt_active=1 trip_src= gpu_active=1 gpu_cdev=0 batt=466 layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=0 mi=10147 files=105
+20:24:47 SET FUSE_TEMP=440
+20:24:48 A mode=ARMED rt_active=1 trip_src= gpu_active=1 gpu_cdev=0 batt=466 layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=0 mi=10147 files=105
+20:24:49 A mode=ARMED rt_active=1 trip_src= gpu_active=1 gpu_cdev=0 batt=466 layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=0 mi=10147 files=105
+20:24:50 A mode=ARMED rt_active=1 trip_src= gpu_active=1 gpu_cdev=0 batt=466 layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=0 mi=10147 files=105
+20:24:51 A mode=ARMED rt_active=1 trip_src= gpu_active=1 gpu_cdev=0 batt=466 layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=0 mi=10147 files=105
+20:24:53 A mode=ARMED rt_active=1 trip_src= gpu_active=1 gpu_cdev=0 batt=466 layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=0 mi=10147 files=105
+20:24:54 A mode=ARMED rt_active=1 trip_src= gpu_active=1 gpu_cdev=0 batt=466 layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=0 mi=10147 files=105
+20:24:55 A mode=ARMED rt_active=1 trip_src= gpu_active=1 gpu_cdev=0 batt=466 layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=0 mi=10147 files=105
+20:24:56 A mode=ARMED rt_active=1 trip_src= gpu_active=1 gpu_cdev=0 batt=466 layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=0 mi=10147 files=105
+20:24:57 A mode=ARMED rt_active=1 trip_src= gpu_active=1 gpu_cdev=0 batt=466 layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=0 mi=10147 files=105
+20:24:58 A mode=ARMED rt_active=1 trip_src= gpu_active=1 gpu_cdev=0 batt=466 layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=0 mi=10147 files=105
+20:24:59 A mode=ARMED rt_active=1 trip_src= gpu_active=1 gpu_cdev=0 batt=466 layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=0 mi=10147 files=105
+20:25:00 A mode=ARMED rt_active=1 trip_src= gpu_active=1 gpu_cdev=0 batt=466 layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=1 mi=10147 files=105
+20:25:01 A mode=ARMED rt_active=1 trip_src= gpu_active=1 gpu_cdev=0 batt=466 layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=1 mi=10147 files=105
+20:25:02 A mode=ARMED rt_active=1 trip_src= gpu_active=1 gpu_cdev=0 batt=466 layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:03 A mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=466 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:04 A mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=466 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:05 A mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=464 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:07 A mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=464 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:08 A mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=464 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:09 A mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=463 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:10 A mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=463 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:11 A mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=463 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:12 A mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=463 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:13 A mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=463 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:14 A mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=463 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:15 A mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=463 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:16 A mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=463 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:17 A mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=463 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:18 A mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=461 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:19 A mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=461 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:20 A mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=461 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:22 A mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=461 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:23 A mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=461 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:24 A mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=461 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:25 A mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=461 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:26 A mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=461 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:27 A mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=461 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:28 A mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=460 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:29 A mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=460 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:30 A mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=460 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:34 SET FUSE_TEMP=485 REARM_TEMP=480 REARM_HOLD=20
+20:25:35 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=460 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:37 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=460 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:38 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=460 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:39 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=460 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:40 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=460 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:41 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=460 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:42 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=460 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:43 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=460 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:44 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=460 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:45 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=460 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:46 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=460 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:47 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=460 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:49 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=460 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:50 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=460 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:51 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=460 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:52 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=460 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:53 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=456 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:54 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=456 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:55 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=456 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:56 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=455 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:57 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=455 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:25:58 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=454 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:26:00 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=454 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:26:01 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=454 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:26:02 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=454 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:26:03 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=454 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:26:04 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=454 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:26:05 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=454 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:26:06 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=454 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:26:07 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=454 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:26:08 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=455 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:26:09 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=455 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:26:10 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=11 batt=455 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:26:12 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=4 batt=455 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:26:13 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=4 batt=455 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:26:14 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=4 batt=455 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:26:15 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=4 batt=455 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:26:16 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=4 batt=455 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:26:17 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=4 batt=455 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:26:18 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=4 batt=455 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:26:19 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=4 batt=455 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:26:20 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=4 batt=455 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:26:21 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=4 batt=455 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:26:23 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=4 batt=455 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:26:24 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=4 batt=455 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:26:25 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=4 batt=455 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:26:26 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=4 batt=455 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=1 mi=1504 files=105
+20:26:27 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=4 batt=455 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=0 mi=1504 files=105
+20:26:28 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=4 batt=455 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=0 mi=1504 files=105
+20:26:29 B mode=TRIPPED rt_active=0 trip_src=batt gpu_active=0 gpu_cdev=4 batt=455 layer=active layer_set=base tj_state=fuse dyntj=95000 hwtrip=95000 gpu_trip=95000 trip_bad=0  gpu_seg=0 mi=17423 files=105
+20:26:30 B mode=ARMED rt_active=1 trip_src= gpu_active=1 gpu_cdev=0 batt=455 layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=0 mi=17423 files=105
+20:26:31 B mode=ARMED rt_active=1 trip_src= gpu_active=1 gpu_cdev=0 batt=455 layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=0 mi=17423 files=105
+20:26:32 B mode=ARMED rt_active=1 trip_src= gpu_active=1 gpu_cdev=0 batt=453 layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=0 mi=17423 files=105
+20:26:33 B mode=ARMED rt_active=1 trip_src= gpu_active=1 gpu_cdev=0 batt=453 layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=0 mi=17423 files=105
+20:26:34 B mode=ARMED rt_active=1 trip_src= gpu_active=1 gpu_cdev=0 batt=453 layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=0 mi=17423 files=105
+20:26:35 B mode=ARMED rt_active=1 trip_src= gpu_active=1 gpu_cdev=0 batt=453 layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=0 mi=17423 files=105
+20:26:36 B mode=ARMED rt_active=1 trip_src= gpu_active=1 gpu_cdev=0 batt=453 layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=0 mi=17423 files=105
+20:26:38 B mode=ARMED rt_active=1 trip_src= gpu_active=1 gpu_cdev=0 batt=453 layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=0 mi=17423 files=105
+20:26:39 B mode=ARMED rt_active=1 trip_src= gpu_active=1 gpu_cdev=0 batt=453 layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=0 mi=17423 files=105
+20:26:40 B mode=ARMED rt_active=1 trip_src= gpu_active=1 gpu_cdev=0 batt=454 layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=0 mi=17423 files=105
+20:26:40 RESTORE sha=4990bb4353880f6c
+20:26:41 C mode=ARMED rt_active=1 trip_src= gpu_active=1 gpu_cdev=0 batt=454 layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=0 mi=17423 files=105
+20:26:42 C mode=ARMED rt_active=1 trip_src= gpu_active=1 gpu_cdev=0 batt=454 layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=0 mi=17423 files=105
+20:26:43 C mode=ARMED rt_active=1 trip_src= gpu_active=1 gpu_cdev=0 batt=454 layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=0 mi=17423 files=105
+20:26:44 C mode=ARMED rt_active=1 trip_src= gpu_active=1 gpu_cdev=0 batt=454 layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=0 mi=17423 files=105
+20:26:45 C mode=ARMED rt_active=1 trip_src= gpu_active=1 gpu_cdev=0 batt=454 layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=0 mi=17423 files=105
+20:26:46 C mode=ARMED rt_active=1 trip_src= gpu_active=1 gpu_cdev=0 batt=454 layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=0 mi=17423 files=105
+20:26:47 C mode=ARMED rt_active=1 trip_src= gpu_active=1 gpu_cdev=0 batt=454 layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=0 mi=17423 files=105
+20:26:48 C mode=ARMED rt_active=1 trip_src= gpu_active=1 gpu_cdev=0 batt=454 layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=0 mi=17423 files=105
+20:26:49 C mode=ARMED rt_active=1 trip_src= gpu_active=1 gpu_cdev=0 batt=454 layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=0 mi=17423 files=105
+20:26:50 C mode=ARMED rt_active=1 trip_src= gpu_active=1 gpu_cdev=0 batt=454 layer=active layer_set=nogpu tj_state=armed dyntj=105000 hwtrip=105000 gpu_trip=105000 trip_bad=0  gpu_seg=0 mi=17423 files=105
+config restored byte-identical
+2026-10-07 20:24:48 [run] config reloaded: RT=1 CH=1 TJ=1/105000
+2026-10-07 20:24:48 [run] fuse trip: batt 466>=440; runtime curve off, charge restored
+2026-10-07 20:25:03 [run] layer: applied 105 files (base)
+2026-10-07 20:25:03 [run] layer: active/nogpu -> active/base
+2026-10-07 20:25:03 [run] tj: dynamic_tj 105000 -> 95000 (fuse)
+2026-10-07 20:25:33 [run] config reloaded: RT=1 CH=1 TJ=1/105000
+2026-10-07 20:25:44 [run] config reloaded: RT=1 CH=1 TJ=1/105000
+2026-10-07 20:26:14 [run] re-arm: src=batt batt=455 tdie=0 held 20s
+2026-10-07 20:26:29 [run] layer: applied 105 files (nogpu)
+2026-10-07 20:26:29 [run] layer: active/base -> active/nogpu
+2026-10-07 20:26:29 [run] tj: dynamic_tj 95000 -> 105000 (armed)
+2026-10-07 20:26:41 [run] config reloaded: RT=1 CH=1 TJ=1/105000
+DONE
