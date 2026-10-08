@@ -244,7 +244,7 @@ pre.log{background:var(--sunk);border:1px solid var(--line);border-radius:12px;p
   <div class="card">
     <div class="hero" id="hero">
       <div style="flex:1;min-width:0"><div class="big" id="heroT">读取中</div><div class="sub" id="heroS">—</div></div>
-      <button class="sw" role="switch" aria-checked="false" id="sw-all" data-sw="all" aria-label="模块总开关"></button>
+      <button class="sw" role="switch" aria-checked="false" id="sw-ENABLE" data-sw="ENABLE" aria-label="模块总开关"></button>
     </div>
     <div class="gauges">
       <div class="gauge" id="g-body" data-go="perf"></div>
@@ -253,14 +253,18 @@ pre.log{background:var(--sunk);border:1px solid var(--line);border-radius:12px;p
     </div>
   </div>
 
-  <div class="sec">过热保护<span class="sp"></span><a data-act="fuse">调整</a></div>
+  <div class="sec">保护<span class="sp"></span><a data-act="fuse">调整</a></div>
   <div class="card flush" id="guards"></div>
+  <div class="card flush">
+    <div class="swrow"><div class="tx"><div class="t1">电池保护时保留 CPU/GPU 上限</div><div class="sub" id="fk-s">—</div></div>
+      <button class="sw" role="switch" aria-checked="false" id="sw-FUSE_CPU_KEEP" data-sw="FUSE_CPU_KEEP" aria-label="电池保护时保留 CPU/GPU 上限"></button></div>
+  </div>
 
-  <div class="sec">当前状态</div>
+  <div class="sec">现在</div>
   <div class="mods">
     <div class="mod" data-go="chip"><div class="mt">芯片降频温度<span id="m-chip-b"></span></div><div class="mv num" id="m-chip">—</div><div class="ms" id="m-chip-s">—</div></div>
-    <div class="mod" data-go="perf"><div class="mt">CPU 最高频率<span id="m-cpu-b"></span></div><div class="mv num" id="m-cpu">—</div><div class="ms" id="m-cpu-s">—</div></div>
-    <div class="mod" data-go="perf"><div class="mt">GPU 最高频率<span id="m-gpu-b"></span></div><div class="mv num" id="m-gpu">—</div><div class="ms" id="m-gpu-s">—</div></div>
+    <div class="mod" data-go="perf"><div class="mt">CPU 上限<span id="m-cpu-b"></span></div><div class="mv num" id="m-cpu">—</div><div class="ms" id="m-cpu-s">—</div></div>
+    <div class="mod" data-go="perf"><div class="mt">GPU 上限<span id="m-gpu-b"></span></div><div class="mv num" id="m-gpu">—</div><div class="ms" id="m-gpu-s">—</div></div>
     <div class="mod" data-go="chg"><div class="mt">充电<span id="m-chg-b"></span></div><div class="mv num" id="m-chg">—</div><div class="ms" id="m-chg-s">—</div></div>
   </div>
 
@@ -273,9 +277,11 @@ pre.log{background:var(--sunk);border:1px solid var(--line);border-radius:12px;p
 <section class="page" id="pg-chip">
   <div class="card flush">
     <div class="swrow"><div class="tx"><div class="t1">接管系统温控 <span id="c-layer-b"></span></div><div class="sub" id="c-layer">—</div></div>
-      <button class="sw" role="switch" aria-checked="false" id="sw-tj" data-sw="tj" aria-label="接管系统温控"></button></div>
+      <button class="sw" role="switch" aria-checked="false" id="sw-TJ_LAYER" data-sw="TJ_LAYER" aria-label="接管系统温控"></button></div>
     <div class="swrow"><div class="tx"><div class="t1">取消系统对 GPU 的限频 <span id="c-gs-b"></span></div><div class="sub" id="c-gs">—</div></div>
-      <button class="sw" role="switch" aria-checked="false" id="sw-gstock" data-sw="gstock" aria-label="取消系统对 GPU 的限频"></button></div>
+      <button class="sw" role="switch" aria-checked="false" id="sw-GPU_STOCK_OFF" data-sw="GPU_STOCK_OFF" aria-label="取消系统对 GPU 的限频"></button></div>
+    <div class="swrow"><div class="tx"><div class="t1">取消系统按机身温度压充电 <span id="c-cs-b"></span></div><div class="sub" id="c-cs">—</div></div>
+      <button class="sw" role="switch" aria-checked="false" id="sw-CHG_STOCK_OFF" data-sw="CHG_STOCK_OFF" aria-label="取消系统按机身温度压充电"></button></div>
   </div>
 
   <div class="card">
@@ -288,7 +294,7 @@ pre.log{background:var(--sunk);border:1px solid var(--line);border-radius:12px;p
       <div class="stat"><div class="sl">其他软件干扰</div><div class="sv" id="c-bind" style="font-size:13px">—</div></div>
     </div>
     <div class="kv" style="margin-top:6px"><span class="k">17 个降频点是否都按设定生效</span><span class="v" id="c-trips">—</span></div>
-    <details class="more"><summary>技术细节</summary><div class="hint">dynamic_tj = <span class="num" id="c-dyntj">—</span>（系统温控服务据此设定各芯片的降频点；绿色表示与本模块设定一致。处理器偶尔会拒绝系统温控服务的设置请求，导致个别降频点停在旧值；本模块会核对并在 6 秒后自行改正）</div></details>
+    <details class="more"><summary>技术细节</summary><div class="hint">dynamic_tj = <span class="num" id="c-dyntj">—</span>（系统温控服务据此设定各芯片的降频点）。处理器偶尔会拒绝系统温控服务的设置请求，个别降频点停在旧值；本模块核对后在 6 秒后改正一次。</div></details>
   </div>
 
   <div class="card flush">
@@ -296,72 +302,78 @@ pre.log{background:var(--sunk);border:1px solid var(--line);border-radius:12px;p
     <div class="kv tap" data-act="tj"><span class="k">芯片过热保护</span><span class="v num" id="c-grd">—</span></div>
     <div class="kv tap" data-act="tj"><span class="k">保护解除</span><span class="v num" id="c-rearm">—</span></div>
   </div>
-  <div class="hint" style="margin:0 6px 12px">系统默认芯片到 <b>95°C</b> 就降频。接管后可以放宽到最高 <b>105°C</b>（处理器本身不接受更高的值），CPU、GPU、NPU 用同一个温度。<br>
-  「芯片过热保护」独立于上面的设定：芯片温度持续超过保护值，立刻退回系统默认的 95°C，降温后自动恢复。电池过热时同样退回 95°C，并暂时恢复系统对 GPU 的限频。<br>
-  切换这两个开关会重启系统温控服务，约 10 秒后生效。</div>
+  <div class="hint" style="margin:0 6px 12px">系统默认芯片到 <b>95°C</b> 就降频。接管后可以放宽到最高 <b>105°C</b>（处理器不接受更高的值），CPU、GPU、NPU 用同一个温度。<br>
+  「芯片过热保护」独立于上面的设定：芯片温度持续超过保护值，退回系统默认的 95°C，降温后恢复。电池保护触发时同样退回 95°C，并暂时恢复系统对 GPU 的限频。<br>
+  切换这三个开关会重启系统温控服务，约 10 秒后生效。<br>
+  「取消系统按机身温度压充电」：系统默认机身 45.5°C 起把充电压到 1A 以下（快充芯片随之停止）。取消后充电只受本模块的电池温度曲线、电池/充电芯片保护和系统 48°C 停充约束，机身会更热。保护触发期间自动恢复系统规则。</div>
 </section>
 
 <!-- ============ 性能 ============ -->
 <section class="page" id="pg-perf">
   <div class="card">
-    <div class="ct"><h2>CPU 最高频率</h2><span id="b-rt"></span><span class="sp"></span>
-      <button class="sw" role="switch" aria-checked="false" id="sw-rt" data-sw="rt" aria-label="CPU 限频"></button></div>
+    <div class="ct"><h2>CPU 上限</h2><span id="b-rt"></span><span class="sp"></span>
+      <button class="sw" role="switch" aria-checked="false" id="sw-RUNTIME_ENABLE" data-sw="RUNTIME_ENABLE" aria-label="CPU 上限"></button></div>
     <div class="sub num" id="rt-live">—</div>
     <div class="chart" id="chart-rt"></div>
     <div class="legend"><span><i style="background:var(--acc)"></i>性能核</span><span><i class="dash" style="background:var(--acc2)"></i>超大核</span><span><i style="background:var(--dim2)"></i>灰色虚线：不限制</span></div>
     <div class="steps" id="steps-rt"></div>
-    <div class="acts"><button class="chip acc" data-act="add" data-w="rt">添加一档</button><button class="chip" data-act="preset" data-w="rt">预设</button><button class="chip" data-act="wd" data-w="rt" id="wd-rt">过热时停用</button></div>
-    <details class="more"><summary>这是什么</summary><div class="hint">按<b>机身温度</b>限制 CPU 能跑到的最高频率。只是封顶，不是锁频：没负载时 CPU 照常降到低频省电。机身温度低于第一档时完全不限制。<br>
-    「过热时停用」：机身温度高到这个值，本模块就不再管 CPU，交给系统自己的温控处理。<br>
+    <div class="acts"><button class="chip acc" data-act="add" data-w="rt">添加一档</button><button class="chip" data-act="preset" data-w="rt">预设</button><button class="chip" data-act="wd" data-w="rt" id="wd-rt">过热时交给系统</button></div>
+    <details class="more"><summary>这是什么</summary><div class="hint">按<b>机身温度</b>给 CPU 能跑到的最高频率封顶。只是封顶，不是锁频：没负载时 CPU 照常降到低频。机身温度低于第一档时不限制。<br>
+    「过热时交给系统」：机身温度到这个值，本模块撤掉 CPU 上限，交给系统自己的温控。<br>
     超大核选「跟随」时，自动取与性能核相当的一档。最高两档（4608 / 4512 MHz）需要在下方开启。</div></details>
   </div>
 
   <div class="card">
-    <div class="ct"><h2>GPU 最高频率</h2><span id="b-gpu"></span><span class="sp"></span>
-      <button class="sw" role="switch" aria-checked="false" id="sw-gpu" data-sw="gpu" aria-label="GPU 限频"></button></div>
+    <div class="ct"><h2>GPU 上限</h2><span id="b-gpu"></span><span class="sp"></span>
+      <button class="sw" role="switch" aria-checked="false" id="sw-GPU_ENABLE" data-sw="GPU_ENABLE" aria-label="GPU 上限"></button></div>
     <div class="sub num" id="gpu-live">—</div>
     <div class="chart" id="chart-gpu"></div>
     <div class="steps" id="steps-gpu"></div>
-    <div class="acts"><button class="chip acc" data-act="add" data-w="gpu">添加一档</button><button class="chip" data-act="preset" data-w="gpu">预设</button><button class="chip" data-act="wd" data-w="gpu" id="wd-gpu">过热时停用</button></div>
-    <details class="more"><summary>这是什么</summary><div class="hint">按机身温度限制 GPU 的最高频率。系统默认会按场景（游戏、导航等）随时压低 GPU 频率；开启后改由本模块决定。<br>
+    <div class="acts"><button class="chip acc" data-act="add" data-w="gpu">添加一档</button><button class="chip" data-act="preset" data-w="gpu">预设</button><button class="chip" data-act="wd" data-w="gpu" id="wd-gpu">过热时交给系统</button></div>
+    <details class="more"><summary>这是什么</summary><div class="hint">按机身温度给 GPU 的最高频率封顶。系统默认会按场景（游戏、导航等）压低 GPU 频率；开启后改由本模块决定。<br>
     想让系统完全不再压低 GPU，还要在「芯片」页打开「取消系统对 GPU 的限频」。</div></details>
   </div>
 
   <div class="card flush">
     <div class="swrow"><div class="tx"><div class="t1">超大核最高两档</div><div class="sub" id="boost-s">—</div></div>
-      <button class="sw" role="switch" aria-checked="false" id="sw-boost" data-sw="boost" aria-label="超大核最高两档"></button></div>
+      <button class="sw" role="switch" aria-checked="false" id="sw-BOOST_ENABLE" data-sw="BOOST_ENABLE" aria-label="超大核最高两档"></button></div>
   </div>
-  <div class="hint" style="margin:0 6px 12px">关闭后超大核最高只到 4396.8 MHz，单核性能约降 4%，峰值功耗更低。手机重启后系统会恢复默认，本模块会自动再关一次。</div>
+  <div class="hint" style="margin:0 6px 12px">关闭后超大核最高只到 4396.8 MHz，单核性能约降 4%，峰值功耗更低。手机重启后系统会恢复默认，本模块会再关一次。</div>
 </section>
 
 <!-- ============ 充电 ============ -->
 <section class="page" id="pg-chg">
   <div class="card">
-    <div class="ct"><h2>充电状态</h2><span class="sp"></span><span id="chg-b"></span></div>
+    <div class="ct"><h2>充电</h2><span class="sp"></span><span id="chg-b"></span></div>
     <div class="stats">
       <div class="stat"><div class="sl">电池</div><div class="sv num" id="chg-bat">—</div></div>
       <div class="stat"><div class="sl">充电芯片</div><div class="sv num" id="chg-die">—</div></div>
-      <div class="stat"><div class="sl">当前档位</div><div class="sv num" id="chg-band">—</div></div>
+      <div class="stat"><div class="sl">机身</div><div class="sv num" id="chg-body">—</div></div>
     </div>
-    <div class="kv" style="margin-top:6px"><span class="k">实际电流上限</span><span class="v num" id="chg-eff">—</span></div>
+    <div class="kv" style="margin-top:6px;align-items:flex-start"><span class="k" style="flex:0 0 3.2em">模块</span><span class="v" id="chg-mod" style="text-align:left;flex:1">—</span></div>
+    <div class="kv" style="align-items:flex-start"><span class="k" style="flex:0 0 3.2em">系统</span><span class="v" id="chg-sys" style="text-align:left;flex:1">—</span></div>
+    <div class="kv" style="align-items:flex-start"><span class="k" style="flex:0 0 3.2em">测量</span><span class="v num" id="chg-meas" style="text-align:left;flex:1">—</span></div>
+    <div class="hint" id="chg-note" style="margin-top:6px"></div>
+    <div class="kv" style="margin-top:6px"><span class="k">系统按机身温度压充电 <span id="chg-cs-b"></span></span></div>
+    <div class="sub" id="chg-cs" style="margin-top:-4px">—</div>
   </div>
 
   <div class="card">
-    <div class="ct"><h2>充电电流</h2><span id="b-ch"></span><span class="sp"></span>
-      <button class="sw" role="switch" aria-checked="false" id="sw-ch" data-sw="ch" aria-label="充电限流"></button></div>
+    <div class="ct"><h2>充电曲线</h2><span id="b-ch"></span><span class="sp"></span>
+      <button class="sw" role="switch" aria-checked="false" id="sw-CHARGE_ENABLE" data-sw="CHARGE_ENABLE" aria-label="充电曲线"></button></div>
     <div class="sub" id="ch-live">—</div>
     <div class="chart" id="chart-ch"></div>
     <div class="steps" id="steps-ch"></div>
+    <div class="hint num" id="ch-first" style="margin:4px 2px 8px"></div>
     <div class="acts"><button class="chip acc" data-act="add" data-w="ch">添加一档</button><button class="chip" data-act="preset" data-w="ch">预设</button><button class="chip" data-act="hyst" data-w="ch" id="hyst-ch">降温缓冲</button></div>
-    <details class="more"><summary>这是什么</summary><div class="hint">按<b>电池温度</b>限制充电电流，不会超过充电器本身能给的电流。<br>
-    「降温缓冲」：升温时马上换到下一档；降温时要比该档温度再低这么多才放松，避免在边界来回跳。<br>
-    某档设为「交给系统」，就是从这个温度起本模块不再限流，由系统自己处理。<br>
+    <details class="more"><summary>这是什么</summary><div class="hint">三种状态：<b>放行</b>（电池低于第一档：本模块屏蔽系统充电温控，由充电器和电池保护决定电流）；<b>封顶</b>（到了某档：本模块给总电流设上限，同时系统充电温控恢复参与，实际电流取两者中更小的）；<b>交给系统</b>（某档设为 0 或曲线关闭：本模块不动）。<br>
+    「降温缓冲」：升温时马上换到下一档；降温时要比该档温度再低这么多才放松。<br>
     电池到 48°C 时系统会自己关掉快充，这里管不到这一步。</div></details>
   </div>
 </section>
 </main>
 
-<div id="savebar"><span id="saveTx">有未保存的更改</span><button class="x" data-act="discard">放弃</button><button class="y" data-act="saveall">保存</button></div>
+<div id="savebar"><span id="saveTx">有未保存的更改</span><button class="x" data-act="discard">放弃</button><button class="y" data-act="save">保存</button></div>
 
 <nav class="bar" id="nav">
   <button data-tab="ov" class="on"><span class="nb" id="nb-ov"><svg viewBox="0 0 24 24"><path d="M4 13a8 8 0 1 1 16 0"/><path d="M12 13l4-4"/><path d="M4 17h16"/></svg></span>总览</button>
@@ -379,45 +391,71 @@ const CTL = '/data/adb/modules/xiaomi17_charge_thermal/ctl.sh';
 const CTLQ = "sh '" + CTL + "'";
 
 // ==== pure:begin ====
-// 本段只做「数据 -> 文本/结构」的换算，不碰 DOM，供 scripts/test_webui_units.js 离线测试。
-// 单位：温度配置 0.1°C；芯片温度 m°C；CPU 频率 kHz；GPU 频率 Hz；充电电流 mA。
+// 推导层：输入快照（snapshot 解析结果）与草稿，输出视图模型。不碰 DOM，不调桥接。
+// 文案分四类，不混用：模块动作（"模块已…"）、系统动作（"系统…"）、测量值（数字+单位）、未知（"暂无法判断"）。
+// 全页只用五个动作词：放行、封顶、交给系统、接管、保护。
+// 单位：温度配置 0.1°C；芯片温度 m°C；CPU 频率 kHz；GPU 频率 Hz；充电电流 mA；电压 uV / mV；电流 uA / mA。
+
 const CH_MA = [2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000, 12000, 15000, 18400];
 const PRESETS = {
   rt: [
-    { name: '温和放宽', desc: '42°C 起逐级降频，57°C 起交给系统', rows: [[420,3187200,4262400],[460,2745600,3859200],[500,2227200,3129600],[540,1900800,2880000]], wd: 570 },
-    { name: '保守', desc: '38°C 起降频，54°C 起交给系统', rows: [[380,3187200,4262400],[420,2745600,3859200],[460,2227200,3129600],[500,1900800,2880000]], wd: 540 },
-    { name: '激进', desc: '48°C 起才降频，60°C 起交给系统', rows: [[480,3302400,4339200],[510,2745600,3859200],[540,2227200,3129600],[570,1900800,2880000]], wd: 600 },
+    { name: '温和', desc: '42°C 起逐级封顶，57°C 起交给系统', rows: [[420,3187200,4262400],[460,2745600,3859200],[500,2227200,3129600],[540,1900800,2880000]], wd: 570 },
+    { name: '保守', desc: '38°C 起封顶，54°C 起交给系统', rows: [[380,3187200,4262400],[420,2745600,3859200],[460,2227200,3129600],[500,1900800,2880000]], wd: 540 },
+    { name: '激进', desc: '48°C 起才封顶，60°C 起交给系统', rows: [[480,3302400,4339200],[510,2745600,3859200],[540,2227200,3129600],[570,1900800,2880000]], wd: 600 },
     { name: '仅保护', desc: '44°C 以下不管，过热也不交给系统', rows: [[440,2745600,3859200],[480,2227200,3129600],[520,1900800,2880000]], wd: 0 }
   ],
   gpu: [
-    { name: '温和放宽', desc: '45°C 起逐级降频，60°C 起交给系统', rows: [[450,1000000000],[480,826000000],[510,646000000],[540,500000000]], wd: 600 },
-    { name: '平衡', desc: '43°C 起降频，60°C 起交给系统', rows: [[430,1050000000],[460,902000000],[480,726000000],[520,578000000]], wd: 600 },
-    { name: '激进', desc: '40°C 起轻微降频，62°C 起交给系统', rows: [[400,1100000000],[450,1000000000],[480,826000000],[520,646000000]], wd: 620 },
+    { name: '温和', desc: '45°C 起逐级封顶，60°C 起交给系统', rows: [[450,1000000000],[480,826000000],[510,646000000],[540,500000000]], wd: 600 },
+    { name: '平衡', desc: '43°C 起封顶，60°C 起交给系统', rows: [[430,1050000000],[460,902000000],[480,726000000],[520,578000000]], wd: 600 },
+    { name: '激进', desc: '40°C 起轻微封顶，62°C 起交给系统', rows: [[400,1100000000],[450,1000000000],[480,826000000],[520,646000000]], wd: 620 },
     { name: '仅保护', desc: '50°C 以下不管', rows: [[500,578000000],[550,342000000]], wd: 0 }
   ],
   ch: [
-    { name: '标准', desc: '40°C 限 8A，45°C 限 5A，48°C 起交给系统', rows: [[400,8000],[450,5000],[480,0]] },
-    { name: '激进充电', desc: '43°C 限 9A，46°C 限 6A，48°C 起交给系统', rows: [[430,9000],[460,6000],[480,0]] },
-    { name: '保守充电', desc: '38°C 限 6A 起逐级降，47°C 起交给系统', rows: [[380,6000],[420,4000],[450,2000],[470,0]] }
+    { name: '标准', desc: '40°C 封顶 8A，45°C 封顶 5A，48°C 起交给系统', rows: [[400,8000],[450,5000],[480,0]] },
+    { name: '激进', desc: '43°C 封顶 9A，46°C 封顶 6A，48°C 起交给系统', rows: [[430,9000],[460,6000],[480,0]] },
+    { name: '保守', desc: '38°C 封顶 6A 起逐级降，47°C 起交给系统', rows: [[380,6000],[420,4000],[450,2000],[470,0]] }
   ]
 };
-// 有效配置合同：值为空或缺键时 run.sh load_conf 使用的内置默认（逐键一致，scripts/test_webui_units.js 核对）
-const CONF_DEFAULT = { ENABLE: '1', RUNTIME_ENABLE: '1', RUNTIME_TRIGGER: '51000',
-  RUNTIME_CURVE: '420:3187200/4262400 460:2745600/3859200 500:2227200/3129600 540:1900800/2880000', RUNTIME_WITHDRAW: '570',
-  BOOST_ENABLE: '1', GPU_ENABLE: '0', GPU_CURVE: '', GPU_WITHDRAW: '0',
-  CHARGE_ENABLE: '1', CHARGE_CLAMP: '1', CHARGE_CURVE: '400:8000 450:5000 480:0',
-  FUSE_TEMP: '480', TDIE_FUSE: '850', TDIE_REARM: '750',
-  REARM_ENABLE: '1', REARM_TEMP: '430', REARM_HOLD: '120', REASSERT: '1', CHARGE_HYST: '10',
-  GPU_STOCK_OFF: '1', TJ_LAYER: '1', TJ_TARGET: '105000', TJ_GUARD: '107000', TJ_GUARD_HOLD: '4', TJ_GUARD_REARM: '95000', TJ_GUARD_COOL: '60' };
-// 以下回落规则与 run.sh load_conf / tj_conf_check 逐条一致：页面显示与保存都按守护实际生效值
-// 这些键在 run.sh 里为 0 或非数字时也回落默认
+const CONF_KEYS = ['ENABLE', 'RUNTIME_ENABLE', 'RUNTIME_TRIGGER', 'RUNTIME_CURVE', 'RUNTIME_WITHDRAW', 'BOOST_ENABLE', 'GPU_ENABLE', 'GPU_CURVE', 'GPU_WITHDRAW',
+  'CHARGE_ENABLE', 'CHARGE_CLAMP', 'CHARGE_CURVE', 'CHARGE_HYST', 'FUSE_TEMP', 'TDIE_FUSE', 'TDIE_REARM', 'REARM_ENABLE', 'REARM_TEMP', 'REARM_HOLD', 'REASSERT',
+  'TJ_LAYER', 'GPU_STOCK_OFF', 'TJ_TARGET', 'TJ_GUARD', 'TJ_GUARD_HOLD', 'TJ_GUARD_REARM', 'TJ_GUARD_COOL', 'CHG_STOCK_OFF', 'FUSE_CPU_KEEP', 'TJ_CURVE', 'TJ_CURVE_HYST'];
+// 默认值运行时由 ctl.sh defaults 取（与守护同源）；这里只是桥接失败前的占位，渲染前会被覆盖
+let CONF_DEFAULT = {};
+const CONF_BOOL = ['ENABLE', 'RUNTIME_ENABLE', 'CHARGE_ENABLE', 'CHARGE_CLAMP', 'REARM_ENABLE', 'REASSERT', 'BOOST_ENABLE', 'GPU_ENABLE', 'TJ_LAYER', 'GPU_STOCK_OFF', 'CHG_STOCK_OFF', 'FUSE_CPU_KEEP'];
 const CONF_ZERO_DEFAULT = ['FUSE_TEMP', 'TDIE_FUSE', 'TDIE_REARM', 'REARM_TEMP', 'REARM_HOLD', 'RUNTIME_TRIGGER'];
-// 只认 0/1 的开关，其他值回落默认
-const CONF_BOOL = ['ENABLE', 'RUNTIME_ENABLE', 'CHARGE_ENABLE', 'CHARGE_CLAMP', 'REARM_ENABLE', 'REASSERT', 'BOOST_ENABLE', 'GPU_ENABLE', 'TJ_LAYER', 'GPU_STOCK_OFF'];
-// 非数字按 0（不交还）
 const CONF_NUM0 = ['RUNTIME_WITHDRAW', 'GPU_WITHDRAW'];
 const TJ_NUM = ['TJ_TARGET', 'TJ_GUARD', 'TJ_GUARD_HOLD', 'TJ_GUARD_REARM', 'TJ_GUARD_COOL'];
-// 芯片阈值的生效值：范围与相互关系不合法时守护按这里的规则改用别的值
+
+function int(v){ const n = parseInt(v, 10); return isNaN(n) ? null : n; }
+function fmtTemp(v){ const n = int(v); return (n == null || n === 0) ? '—' : (n / 10).toFixed(1) + '°C'; }
+function fmtMC(v){ const n = int(v); return (n == null || n <= 0) ? '—' : (n / 1000).toFixed(1) + '°C'; }
+function cpuMHz(k){ return (k / 1000).toFixed(1) + ' MHz'; }
+function cpuG(k){ return (k / 1000000).toFixed(2); }
+function gpuMHz(hz){ return (hz / 1000000).toFixed(0) + ' MHz'; }
+function chA(ma){ return (ma / 1000).toFixed(ma % 1000 ? 1 : 0) + ' A'; }
+function fmtV(uv){ const n = int(uv); return n == null ? '—' : (n / 1e6).toFixed(1) + ' V'; }
+function fmtA(ua){ const n = int(ua); return n == null ? '—' : (n / 1e6).toFixed(2) + ' A'; }
+
+// snapshot 文本 -> { meta, st, cf, fq }，一行一键，前缀分组
+function parseSnapshot(txt){
+  const o = { meta: {}, st: {}, cf: {}, fq: {} };
+  (txt || '').split('\n').forEach(l => {
+    const i = l.indexOf('='); if (i <= 0) return;
+    const k = l.slice(0, i), v = l.slice(i + 1);
+    const d = k.indexOf('.'); if (d <= 0) return;
+    const g = k.slice(0, d), key = k.slice(d + 1);
+    if (!o[g]) return;
+    if (g === 'fq') o.fq[key] = v.trim().split(/\s+/).map(x => parseInt(x, 10)).filter(n => isFinite(n) && n > 0);
+    else o[g][key] = v.trim();
+  });
+  return o;
+}
+function parseDefaults(txt){
+  const d = {};
+  (txt || '').split('\n').forEach(l => { const i = l.indexOf('='); if (i > 0) d[l.slice(0, i).trim()] = l.slice(i + 1).trim(); });
+  return d;
+}
+// 芯片阈值的生效值：与 run.sh tj_conf_check 同一回落规则
 function tjEff(conf){
   const n = k => { const v = String(conf[k] == null ? '' : conf[k]).trim();
     return v === '' ? parseInt(CONF_DEFAULT[k], 10) : (/^[0-9]+$/.test(v) ? parseInt(v, 10) : 0); };
@@ -430,6 +468,7 @@ function tjEff(conf){
   if (!(c >= 2)) c = 60;
   return { TJ_TARGET: t, TJ_GUARD: g, TJ_GUARD_HOLD: h, TJ_GUARD_REARM: r, TJ_GUARD_COOL: c };
 }
+// 生效值：与 run.sh load_conf 同一回落规则
 function cv(conf, k){
   if (TJ_NUM.indexOf(k) >= 0) return String(tjEff(conf)[k]);
   const v = String(conf[k] == null ? '' : conf[k]).trim();
@@ -441,232 +480,275 @@ function cv(conf, k){
   if (k === 'CHARGE_HYST') return num ? String(Math.min(50, +v)) : CONF_DEFAULT[k];
   return v;
 }
-// 过热保护面板的初始值（°C）：按守护实际生效值，原样保存不改变保护
-function fuseVals(conf){ return { b: int(cv(conf, 'FUSE_TEMP')) / 10, d: int(cv(conf, 'TDIE_FUSE')) / 10 }; }
-// 曲线草稿的基准：配置未写的曲线与交还温度同样按生效值
+
+// ---- 曲线 ----
+function parseCurveRt(str){
+  const rows = [];
+  String(str || '').trim().split(/\s+/).forEach(p => {
+    if (!p) return;
+    const a = p.split(':'); if (a.length !== 2) return;
+    let v0, v6; const b = a[1].split('/');
+    v0 = b[0]; v6 = b.length > 1 ? b[1] : '';
+    const r = [int(a[0]), int(v0), v6 === '' ? '' : int(v6)];
+    if (r[0] == null || r[1] == null || (v6 !== '' && r[2] == null)) return;
+    rows.push(r);
+  });
+  return normRows(rows);
+}
+function serRt(rows){ return rows.map(r => r[0] + ':' + r[1] + (r[2] === '' ? (r[1] === 0 ? '/0' : '') : '/' + r[2])).join(' '); }
+function parseCurve2(str){
+  const rows = [];
+  String(str || '').trim().split(/\s+/).forEach(p => {
+    if (!p) return;
+    const a = p.split(':'); if (a.length !== 2) return;
+    const r = [int(a[0]), int(a[1])];
+    if (r[0] == null || r[1] == null) return;
+    rows.push(r);
+  });
+  return normRows(rows);
+}
+function ser2(rows){ return rows.map(r => r[0] + ':' + r[1]).join(' '); }
+function normRows(rows){
+  const out = [];
+  rows.forEach(r => { const i = out.findIndex(x => x[0] === r[0]); if (i >= 0) out[i] = r; else out.push(r); });
+  return out.sort((a, b) => a[0] - b[0]);
+}
+function activeStep(rows, t){ let k = -1; if (t == null) return k; rows.forEach((r, i) => { if (t >= r[0]) k = i; }); return k; }
 function draftOf(w, conf){
   if (w === 'rt') return { rows: parseCurveRt(cv(conf, 'RUNTIME_CURVE')), wd: int(cv(conf, 'RUNTIME_WITHDRAW')) || 0 };
   if (w === 'gpu') return { rows: parseCurve2(cv(conf, 'GPU_CURVE')), wd: int(cv(conf, 'GPU_WITHDRAW')) || 0 };
   return { rows: parseCurve2(cv(conf, 'CHARGE_CURVE')), hyst: int(cv(conf, 'CHARGE_HYST')) };
 }
+// 草稿 -> apply 参数
+function draftKv(w, d){
+  if (w === 'rt') return { RUNTIME_CURVE: serRt(d.rows), RUNTIME_WITHDRAW: String(d.wd || 0) };
+  if (w === 'gpu') return { GPU_CURVE: ser2(d.rows), GPU_WITHDRAW: String(d.wd || 0) };
+  return { CHARGE_CURVE: ser2(d.rows), CHARGE_HYST: String(d.hyst) };
+}
+function fuseVals(conf){ return { b: int(cv(conf, 'FUSE_TEMP')) / 10, d: int(cv(conf, 'TDIE_FUSE')) / 10 }; }
 
-// 剥掉行尾 # 注释再解析：配置允许行尾注释，不剥会污染数值
-// 与守护 load_conf 一致：空值与缺键同义、不覆盖前面的值，同名多处取最后一个非空值
-// （安装默认文件里留空的键排在用户写的值下面时，仍按用户的值显示和保存）
-function parseKv(txt){
-  const kv = {};
-  (txt || '').split('\n').forEach(l => {
-    l = l.replace(/#.*$/, '');
-    const i = l.indexOf('='), v = l.slice(i + 1).trim();
-    if (i > 0 && v !== '') kv[l.slice(0, i).trim()] = v;
-  });
-  return kv;
+// ---- 待生效 ----
+// 配置文件哈希与守护已加载哈希不同 = 已保存未生效
+const STATE_STALE_S = 30;
+function pending(S){
+  const f = (S.meta.conf_sha || '').trim(), d = (S.st.conf_sha || '').trim();
+  if (!f || !d) return null;   // 旧守护没有 conf_sha：不能判断，不提示
+  return f !== d;
 }
-function int(v){ const n = parseInt(v, 10); return isNaN(n) ? null : n; }
-function fmtTemp(v){ const n = int(v); return (n == null || n === 0) ? '—' : (n / 10).toFixed(1) + '°C'; }
-function fmtMC(v){ const n = int(v); return (n == null || n <= 0) ? '—' : (n / 1000).toFixed(1) + '°C'; }
-function cpuMHz(k){ return (k / 1000).toFixed(1) + ' MHz'; }
-function cpuG(k){ return (k / 1000000).toFixed(2); }
-function gpuMHz(hz){ return (hz / 1000000).toFixed(0) + ' MHz'; }
-function chA(ma){ return (ma / 1000).toFixed(ma % 1000 ? 1 : 0) + ' A'; }
-
-// "420:3187200/4262400 460:2745600" -> [[420,3187200,4262400],[460,2745600,'']]
-function parseCurveRt(str){
-  return (str || '').trim().split(/\s+/).filter(Boolean).map(p => {
-    const [t, rest] = p.split(':');
-    if (rest === undefined) return null;
-    let v0, v6;
-    if (rest.indexOf('/') >= 0) { const a = rest.split('/'); v0 = a[0]; v6 = a[1]; } else { v0 = rest; v6 = ''; }
-    if (v0 === '0' && v6 === '') return null;   // 旧格式的「交还原厂」档，不当作上限
-    const r = [int(t), int(v0), v6 === '' ? '' : int(v6)];
-    return (r[0] == null || r[1] == null || r[2] === null) ? null : r;
-  }).filter(Boolean).sort((a, b) => a[0] - b[0]);
-}
-// 性能核「不限制」且超大核跟随时写成 T:0/0：单值 0 在守护里是旧格式的交还档，会被跳过
-function serRt(rows){ return rows.map(r => r[0] + ':' + r[1] + (r[2] === '' ? (r[1] === 0 ? '/0' : '') : '/' + r[2])).join(' '); }
-function parseCurve2(str){
-  return (str || '').trim().split(/\s+/).filter(Boolean).map(p => {
-    const a = p.split(':');
-    const r = [int(a[0]), int(a[1])];
-    return (a.length < 2 || r[0] == null || r[1] == null) ? null : r;
-  }).filter(Boolean).sort((a, b) => a[0] - b[0]);
-}
-function ser2(rows){ return rows.map(r => r[0] + ':' + r[1]).join(' '); }
-// 同温度只保留最后一档，按温度排序
-function normRows(rows){
-  const out = [];
-  rows.slice().sort((a, b) => a[0] - b[0]).forEach(r => { if (out.length && out[out.length - 1][0] === r[0]) out[out.length - 1] = r; else out.push(r); });
-  return out;
-}
-// 当前温度落在哪一档（-1 = 低于最低档）
-function activeStep(rows, t){ let k = -1; if (t == null) return k; rows.forEach((r, i) => { if (t >= r[0]) k = i; }); return k; }
-
-function chargeStatus(kv){
-  const m = (kv.ch_mode || '').trim();
-  if ((kv.usb || '').trim() === '0') return { cls: 'b-off', text: '未接电' };
-  if (m === 'bypass') return { cls: 'b-warn', text: '未限流' };
-  if (m === 'original') return { cls: 'b-off', text: '由系统控制' };
-  if (m === 'error') return { cls: 'b-err', text: '交还系统失败，请看日志' };
-  if (m.indexOf('limit:') === 0) return { cls: 'b-on', text: '限流 ' + chA(int(m.slice(6)) || 0) };
-  return { cls: 'b-off', text: '—' };
+function stateStale(S, nowSec){ const ts = int(S.st.ts_epoch); return ts != null && nowSec != null && nowSec - ts > STATE_STALE_S; }
+// 后台没运行、总开关关闭或状态过期时不能按旧状态显示
+function liveBlock(S, nowSec){
+  if (S.meta.alive !== '1') return { cls: 'b-off', text: '后台未运行' };
+  if (cv(S.cf, 'ENABLE') !== '1') return { cls: 'b-off', text: '已停用' };
+  if (stateStale(S, nowSec)) return { cls: 'b-warn', text: '状态没更新' };
+  return null;
 }
 
+// ---- 配置层 / 芯片 ----
 const SKIP_WHY = { conflict_eclipse: '检测到其他温控模块，没有接管', foreign_config: '其他软件改过系统温控，没有接管',
   odm_mismatch: '系统版本与本模块不匹配，没有接管', payload_corrupt: '模块文件损坏，没有接管', no_payload: '模块文件不完整，没有接管', copy_failed: '写入失败，已撤回', record_failed: '无法保存恢复记录，没有接管（30 秒后重试）' };
-function layerInfo(kv, conf){
+function layerInfo(S){
+  const kv = S.st, conf = S.cf;
   const layer = (kv.layer || '').trim(), lset = (kv.layer_set || '').trim(), tjs = (kv.tj_state || '').trim();
   const tgt = int(kv.tj_target), grd = int(kv.tj_guard), now = int(kv.tj_max), dtj = int(kv.dyntj);
   const skip = layer.indexOf('skip:') === 0 ? (SKIP_WHY[layer.slice(5)] || layer.slice(5)) : '';
   const own = tjs === 'armed' || tjs === 'guard' || tjs === 'fuse' || tjs === 'fault';
   const enabled = cv(conf, 'ENABLE') === '1' && cv(conf, 'TJ_LAYER') === '1';
   const gOff = cv(conf, 'GPU_STOCK_OFF') === '1';
-  // 服务待重载时仍按上一套规则运行，不能算已取消 GPU 限频
   const reload = layer === 'active' && (kv.layer_reload || '').trim() === '1';
-  const gRemoved = layer === 'active' && lset === 'nogpu' && !reload;
-  const o = { layer, lset, tjs, tgt, grd, now, dtj, own, enabled, gOff, gRemoved, reload };
+  const hasG = lset.indexOf('nogpu') >= 0, hasC = lset.indexOf('nochg') >= 0;
+  const gRemoved = layer === 'active' && hasG && !reload;
+  const cOff = cv(conf, 'CHG_STOCK_OFF') === '1';
+  const cRemoved = layer === 'active' && hasC && !reload;
   const rvErr = layer.indexOf('error:') === 0;
-  o.rvErr = rvErr;
+  const o = { layer, lset, tjs, tgt, grd, now, dtj, own, enabled, gOff, gRemoved, reload, rvErr, cOff, cRemoved };
   o.layerBadge = reload ? { cls: 'b-warn', text: '待生效' } : layer === 'active' ? { cls: 'b-on', text: '已接管' } : layer === 'error:restore' ? { cls: 'b-warn', text: '待恢复' }
-    : rvErr ? { cls: 'b-err', text: '撤回失败' }
-    : (skip ? { cls: 'b-warn', text: '未接管' } : { cls: 'b-off', text: '系统默认' });
-  o.layerLine = reload ? '温控文件已放好，系统温控服务还没确认重新加载，稍后自动重试'
-    : layer === 'active' ? '芯片降频温度由本模块设定'
-    : layer === 'error:restore' ? '温控文件已撤回，但还没确认系统温控恢复（降频温度或温控服务），稍后自动重试'
-    : rvErr ? '没能撤回本模块放进系统的温控文件，芯片暂按 95°C 降频，30 秒后自动重试'
-    : (skip || (enabled ? '正在接管，稍等几秒' : '芯片降频温度由系统决定（95°C）'));
-  o.tjBadge = tjs === 'armed' ? { cls: 'b-on', text: '生效' } : tjs === 'guard' ? { cls: 'b-err', text: '过热保护中' }
-    : tjs === 'fuse' ? { cls: 'b-err', text: '电池过热' } : tjs === 'fault' ? { cls: 'b-err', text: '温度读不到' } : { cls: 'b-off', text: '系统默认' };
-  o.tjLine = tjs === 'armed' ? (fmtMC(tgt) + ' 开始降频，' + fmtMC(grd) + ' 触发保护')
-    : tjs === 'guard' ? '芯片过热，暂时按 95°C 降频，降温后自动恢复'
-    : tjs === 'fuse' ? '电池过热期间按 95°C 降频'
-    : tjs === 'fault' ? '芯片温度读不到，暂时按 95°C 降频，读数恢复后自动恢复'
-    : (skip || '由系统决定（95°C）');
-  // 待重载时服务仍按上一套规则运行：只说要切到哪一套、还没生效，不宣称已经切换。
-  // base 且没开「移除 GPU 限频」时（如首次接管）GPU 限频从没取消过，按系统默认显示
-  const gPend = reload && (lset === 'nogpu' || gOff);
+    : rvErr ? { cls: 'b-err', text: '撤回失败' } : (skip ? { cls: 'b-warn', text: '未接管' } : { cls: 'b-off', text: '系统默认' });
+  o.layerLine = reload ? '模块已放好温控文件，系统温控服务还没确认重新加载，稍后自动重试'
+    : layer === 'active' ? '模块已接管：芯片降频温度由模块设定'
+    : layer === 'error:restore' ? '模块已撤回温控文件，系统温控恢复还没确认，稍后自动重试'
+    : rvErr ? '模块没能撤回温控文件，芯片暂按 95°C 降频，30 秒后自动重试'
+    : (skip || (enabled ? '模块正在接管，稍等几秒' : '系统默认：芯片 95°C 降频'));
+  o.tjBadge = tjs === 'armed' ? { cls: 'b-on', text: '生效' } : tjs === 'guard' ? { cls: 'b-err', text: '保护中' }
+    : tjs === 'fuse' ? { cls: 'b-err', text: '电池保护中' } : tjs === 'fault' ? { cls: 'b-err', text: '温度读不到' } : { cls: 'b-off', text: '系统默认' };
+  o.tjLine = tjs === 'armed' ? ('模块已设定：' + fmtMC(tgt) + ' 降频，' + fmtMC(grd) + ' 触发保护')
+    : tjs === 'guard' ? '保护中：芯片按 95°C 降频，降温后恢复'
+    : tjs === 'fuse' ? '电池保护期间芯片按 95°C 降频'
+    : tjs === 'fault' ? '芯片温度读不到，按 95°C 降频，读数恢复后恢复'
+    : (skip || '系统默认：95°C');
+  const gPend = reload && (hasG || gOff);
   o.gBadge = gPend ? { cls: 'b-warn', text: '待生效' } : gRemoved ? { cls: 'b-on', text: '已取消' } : { cls: 'b-off', text: '系统默认' };
-  o.gLine = gPend ? (lset === 'nogpu' ? '取消系统 GPU 限频还没生效，等系统温控服务重新加载，稍后自动重试'
-      : '电池过热，正在恢复系统 GPU 限频，等系统温控服务重新加载才生效，稍后自动重试')
+  o.gLine = gPend ? (hasG ? '取消系统 GPU 限频还没生效，等系统温控服务重新加载' : '电池保护中，正在恢复系统 GPU 限频，等系统温控服务重新加载')
     : gRemoved ? '系统不再按场景压低 GPU 频率（硬件自保护仍在）'
-    : (gOff && layer === 'active' ? '电池过热期间暂时恢复系统 GPU 限频'
+    : (gOff && layer === 'active' ? '电池保护期间暂时恢复系统 GPU 限频'
     : (gOff ? (enabled ? '接管未生效，系统 GPU 限频仍在' : '需先打开「接管系统温控」') : '系统照常按场景压低 GPU 频率'));
   o.dtjBad = dtj != null && (dtj < 80000 || dtj > 105000);
+  // 系统按机身温度压充电的段：与 GPU 段同一套配置层
+  const tripped = (kv.mode || '').trim() === 'TRIPPED';
+  const cPend = reload && (hasC || cOff);
+  o.cBadge = cPend ? { cls: 'b-warn', text: '待生效' } : cRemoved ? { cls: 'b-on', text: '已取消' } : { cls: 'b-off', text: '系统默认' };
+  o.cLine = cPend ? (hasC ? '取消系统按机身温度压充电还没生效，等系统温控服务重新加载' : '保护中，正在恢复系统充电温控，等系统温控服务重新加载')
+    : cRemoved ? '系统不再按机身温度压充电；充电只受本模块曲线、保护和系统 48°C 停充约束'
+    : (cOff && layer === 'active' && tripped ? '保护期间暂时恢复系统按机身温度压充电'
+    : (cOff ? (enabled ? '接管未生效，系统充电温控仍在' : '需先打开「接管系统温控」') : '系统照常按机身温度压充电（45.5°C 起 1A 以下）'));
   return o;
 }
-
-// 顶部总状态：只回答「现在谁在管、有没有出事」
-// 状态文件超过这么多秒没更新就当过期。守护约 2 秒写一次，但正常的长轮次也会拖慢：
-// 温控服务重启未确认要等约 10 秒，撤回出错或待重载时每 30 秒完整核对一遍上百个温控文件，
-// 再加每轮 2 秒间隔；15 秒会把这类正常轮次误报为过期，放宽到 30 秒
-const STATE_STALE_S = 30;
-function stateStale(kv, nowSec){ const ts = int(kv.ts_epoch); return ts != null && nowSec != null && nowSec - ts > STATE_STALE_S; }
-// 保护行能否显示「监视中」：后台没运行、总开关关闭或状态过期时都不能
-function guardLive(kv, conf, alive, nowSec){
-  if (!alive) return { cls: 'b-off', text: '后台未运行' };
-  if (cv(conf, 'ENABLE') !== '1') return { cls: 'b-off', text: '未开启' };
-  if (stateStale(kv, nowSec)) return { cls: 'b-warn', text: '状态没更新' };
-  return null;
-}
-// 总览芯片卡与芯片表盘底部文字：与保护行一样，gl（guardLive 结果）非空时不按旧状态显示
-function chipCard(L, gl){
-  if (gl) return { v: '—', b: gl, foot: gl.text };
-  return { v: L.tjs === 'armed' ? fmtMC(L.tgt) : '95.0°C', b: L.tjBadge,
-    foot: L.tjs === 'guard' ? '过热保护中' : (L.tjs === 'armed' ? (L.tgt / 1000).toFixed(0) + '°C 降频' : '95°C 降频') };
-}
-// 总览 CPU / GPU 卡：同样经 gl 判断。守护退出时已把 CPU/GPU 交还系统，状态文件里的「生效」与频率都是旧值
-function cpuCard(kv, conf, gl){
-  if (gl) return { v: '—', b: gl, s: gl.text };
-  const tripped = (kv.mode || '').trim() === 'TRIPPED' && (kv.trip_src || '').trim() === 'batt';
-  const rtOn = cv(conf, 'RUNTIME_ENABLE') === '1';
-  return { v: kv.p0_max ? cpuG(int(kv.p0_max)) + ' / ' + cpuG(int(kv.p6_max)) : '—',
-    b: tripped ? { cls: 'b-err', text: '交给系统' } : (kv.rt_active === '1' ? { cls: 'b-on', text: '生效' } : (rtOn ? { cls: 'b-off', text: '未到温度' } : { cls: 'b-off', text: '关闭' })),
-    s: 'GHz · 性能核 / 超大核' };
-}
-function gpuCard(kv, conf, L, gl){
-  if (gl) return { v: '—', b: gl, s: gl.text };
-  const gOn = cv(conf, 'GPU_ENABLE') === '1', act = kv.gpu_active === '1';
-  return { v: kv.gpu_max ? gpuMHz(int(kv.gpu_max)) : '—',
-    b: act ? { cls: 'b-on', text: '生效' } : (gOn ? { cls: 'b-off', text: '未到温度' } : { cls: 'b-off', text: '关闭' }),
-    s: act ? (L.gRemoved ? '本模块控制，系统不再插手' : '本模块控制') : '系统控制' };
-}
-function heroState(kv, conf, alive, nowSec){
-  if (!alive) return { lv: 'err', title: '后台服务没有运行', sub: '所有设置都不会生效，可在「完整日志」里查原因。' };
-  if (cv(conf, 'ENABLE') !== '1') return { lv: 'off', title: '已停用', sub: '总开关已关闭，温控和充电全部交给系统。' };
-  if (stateStale(kv, nowSec)) return { lv: 'warn', title: '状态没有更新', sub: '后台服务在运行，但状态已超过 ' + STATE_STALE_S + ' 秒没更新，下面显示的可能是旧数据。' };
-  if ((kv.mode || '').trim() === 'TRIPPED') {
-    const src = (kv.trip_src || '').trim();
-    const re = (int(cv(conf, 'REARM_TEMP')) / 10).toFixed(1) + '°C';
-    // 只有开了「移除 GPU 限频」时，待重载才意味着系统 GPU 限频还没恢复
-    const rl = (kv.layer || '').trim() === 'active' && (kv.layer_reload || '').trim() === '1' && cv(conf, 'GPU_STOCK_OFF') === '1';
-    const back = '电池降到 ' + re + ' 并保持 ' + cv(conf, 'REARM_HOLD') + ' 秒后自动恢复。';
-    return src === 'tdie'
-      ? { lv: 'err', title: '充电芯片过热', sub: '充电已交给系统，CPU/GPU 设置照常；降温后自动恢复。' }
-      : rl ? { lv: 'err', title: '电池过热，正在交给系统', sub: 'CPU 限频和充电已交给系统，芯片按 95°C 降频；系统 GPU 限频要等系统温控服务重新加载才恢复，稍后自动重试；' + back }
-      : { lv: 'err', title: '电池过热，已全部交给系统', sub: 'CPU/GPU 限频和充电都由系统接管，芯片按 95°C 降频；' + back };
-  }
-  const L = layerInfo(kv, conf);
-  if (L.layer === 'error:restore') return { lv: 'warn', title: '系统温控还没确认恢复', sub: '温控文件已撤回，降频温度或温控服务的恢复还没确认，稍后自动重试。' };
-  if (L.rvErr) return { lv: 'warn', title: '没能撤回系统温控文件', sub: '芯片暂按 95°C 降频，30 秒后自动重试，可在「完整日志」里查原因。' };
-  if (L.tjs === 'fault') return { lv: 'warn', title: '芯片温度读不到', sub: '暂时按 95°C 降频；读数恢复后自动恢复。' };
-  if ((kv.rt_desc || '').trim() === 'release_error') return { lv: 'warn', title: 'CPU 没能交还系统', sub: '系统 CPU 限频暂未恢复，每 2 秒自动重试，可在「完整日志」里查原因。' };
-  if ((kv.rt_desc || '').trim() === 'error') return { lv: 'warn', title: 'CPU 限频没能写入', sub: 'CPU 已交给系统限频，每 2 秒自动重试，可在「完整日志」里查原因。' };
-  if (L.tjs === 'guard') return { lv: 'warn', title: '芯片过热保护中', sub: '暂时按 95°C 降频；芯片降到 ' + fmtMC(cv(conf, 'TJ_GUARD_REARM')) + ' 以下并保持 ' + cv(conf, 'TJ_GUARD_COOL') + ' 秒后恢复。' };
-  if (L.reload) return { lv: 'warn', title: '设置还没生效', sub: '温控文件已放好，等系统温控服务重新加载，稍后自动重试。' };
-  const parts = [];
-  if (L.tjs === 'armed') parts.push('芯片 ' + (L.tgt / 1000).toFixed(0) + '°C 才降频');
-  if (kv.rt_active === '1') parts.push('CPU 限频中');
-  if (kv.gpu_active === '1') parts.push('GPU 限频中');
-  const cs = chargeStatus(kv);
-  if (cs.text.indexOf('限流') === 0) parts.push('充电' + cs.text);
-  if (L.layer.indexOf('skip:') === 0) return { lv: 'warn', title: '运行中', sub: SKIP_WHY[L.layer.slice(5)] || L.layer.slice(5) };
-  return { lv: 'ok', title: '运行中', sub: parts.length ? parts.join(' · ') : '温度正常，暂未限制' };
-}
-
-// 降频点核对：trip_bad = 当前与设定不一致的个数，trip_fixes = 本次运行累计改正次数
 function tripLabel(kv){
   const bad = int(kv.trip_bad), fix = int(kv.trip_fixes) || 0;
   if ((kv.tj_state || 'off') === 'off' || bad == null) return { cls: 'b-off', text: '未接管，不核对' };
   if (bad > 0) return { cls: 'b-warn', text: bad + ' 个未生效，正在重试' };
-  return { cls: 'b-on', text: fix ? '全部生效（已自动改正 ' + fix + ' 次）' : '全部生效' };
+  return { cls: 'b-on', text: fix ? '全部生效（已改正 ' + fix + ' 次）' : '全部生效' };
 }
-// 充电台账 effective 行，如 "DEBUG_FORCE_CLIENT type=Min v=10000" -> 「10 A · 本模块设定」
-function effLabel(s){
+
+// ---- 充电：模块 / 系统 / 测量 三行并排，不连因果 ----
+const EFF_WHO = { DEBUG_FORCE_CLIENT: '模块', jeita: '系统电池温度保护', thermal: '系统温控', adapter: '充电器', channel: '系统通道上限', sw_ocp: '系统过流保护' };
+function effParse(s){
   const m = /^(\S+).*?v=(-?\d+)/.exec((s || '').trim());
-  if (!m) return '—';
-  const who = { DEBUG_FORCE_CLIENT: '本模块设定', jeita: '系统电池温度保护', thermal: '系统温控' }[m[1]] || '系统（' + m[1] + '）';
-  const v = int(m[2]);
-  return (v > 0 ? chA(v) : '不限') + ' · ' + who;
+  if (!m) return null;
+  return { who: EFF_WHO[m[1]] || ('系统（' + m[1] + '）'), v: int(m[2]) };
 }
-// 把守护日志翻成事件。返回新到旧，连续重复只保留一条。
+function chargeView(S){
+  const kv = S.st, conf = S.cf;
+  const usb = (kv.usb || '').trim() === '1', on = cv(conf, 'CHARGE_ENABLE') === '1';
+  const m = (kv.ch_mode || '').trim(), bat = int(kv.batt);
+  const rows = draftOf('ch', conf).rows, first = rows.length ? rows[0] : null;
+  const o = { usb, on, mode: '', badge: null, mod: '', sys: '', meas: '', note: '', short: '', word: '' };
+  // 模块行
+  if (!on) { o.mode = 'off'; o.badge = { cls: 'b-off', text: '交给系统' }; o.mod = '模块未参与（充电曲线已关闭）'; o.short = '交给系统'; o.word = '交给系统'; }
+  else if (m === 'bypass') { o.mode = 'bypass'; o.badge = { cls: 'b-on', text: '放行' };
+    o.mod = '模块已放行：系统充电温控被屏蔽' + (first ? '；电池 ' + fmtTemp(first[0]) + ' 起封顶' : ''); o.short = '放行'; o.word = '放行'; }
+  else if (m.indexOf('limit:') === 0) { const lim = int(m.slice(6)) || 0, band = int(kv.ch_band); o.mode = 'limit'; o.badge = { cls: 'b-on', text: '封顶 ' + chA(lim) };
+    o.mod = '模块已封顶 ' + chA(lim) + (band ? '（曲线第 ' + band + ' 档）' : '') + '；封顶期间系统充电温控恢复参与'; o.short = chA(lim); o.word = '封顶'; }
+  else if (m === 'original') { o.mode = 'original'; o.badge = { cls: 'b-off', text: '交给系统' }; o.mod = '模块未参与' + (first && bat != null && bat < first[0] ? '' : '（曲线此温度段为交给系统，或电池读数缺失）'); o.short = '交给系统'; o.word = '交给系统'; }
+  else if (m === 'error') { o.mode = 'error'; o.badge = { cls: 'b-err', text: '交还失败' }; o.mod = '模块交还系统失败，请看日志'; o.short = '交还失败'; o.word = '交还失败'; }
+  else { o.mode = ''; o.badge = { cls: 'b-off', text: '—' }; o.mod = '—'; o.short = '—'; o.word = '—'; }
+  if (!usb) { o.badge = { cls: 'b-off', text: '未接电' }; o.short = '未接电'; o.word = '未接电'; o.sys = '—'; o.meas = '未接电'; return o; }
+  // 系统行：系统充电温控档位 + 台账生效者
+  const wtr = (kv.wtr || '').trim(), wc = int(kv.wctrl), body = int(kv.body), eff = effParse(kv.ch_effective);
+  const sysParts = [];
+  const L = layerInfo(S);
+  if (L.cRemoved) sysParts.push('系统按机身温度压充电的规则已被模块移除');
+  if (wtr === '1') sysParts.push('系统充电温控已被模块屏蔽');
+  else if (wc != null) sysParts.push(wc > 0 ? '系统充电温控第 ' + wc + ' 档参与' + (body != null ? '（机身 ' + fmtTemp(body) + '）' : '') : '系统充电温控未介入（第 0 档）');
+  if (eff && eff.who !== '模块') sysParts.push('总电流上限由' + eff.who + '决定：' + (eff.v > 0 ? chA(eff.v) : '不限'));
+  else if (eff) sysParts.push('总电流上限由模块决定：' + chA(eff.v));
+  o.sys = sysParts.length ? sysParts.join('；') : '—';
+  // 测量行
+  const uv = int(kv.usb_uv), ua = int(kv.usb_ua), ba = int(kv.bat_ua), cpv = int(kv.cp_vbus), cpi = int(kv.cp_ibus);
+  const meas = [];
+  if (uv != null && ua != null) meas.push('输入 ' + fmtV(uv) + ' × ' + fmtA(ua) + ' ≈ ' + (uv / 1e6 * ua / 1e6).toFixed(1) + ' W');
+  if (cpv != null) meas.push(cpv > 0 ? '快充芯片工作中（' + (cpv / 1000).toFixed(1) + ' V' + (cpi != null ? ' / ' + (cpi / 1000).toFixed(1) + ' A' : '') + '）' : '快充芯片未工作');
+  if (ba != null) meas.push('电池 ' + (ba > 0 ? '+' : '') + (ba / 1e6).toFixed(2) + ' A');
+  o.meas = meas.length ? meas.join('；') : '—';
+  if (cpv === 0 && o.mode !== 'off') o.note = '快充芯片未工作的原因，页面现有信息不能判断。';
+  return o;
+}
+// 曲线第一档说明：保存前就能看见"从几度起系统温控参与"
+function firstStepLine(rows){
+  if (!rows.length) return '还没有档位：模块一直放行。';
+  const f = rows[0];
+  if (f[1] === 0) return '电池到 ' + fmtTemp(f[0]) + ' 起交给系统；低于此温度放行。';
+  return '电池到 ' + fmtTemp(f[0]) + ' 起：模块封顶 ' + chA(f[1]) + '，系统充电温控同时恢复参与。低于此温度放行。';
+}
+
+// ---- 总览 ----
+function heroState(S, nowSec){
+  const kv = S.st, conf = S.cf;
+  if (S.meta.alive !== '1') return { lv: 'err', title: '后台服务没有运行', sub: '所有设置都不会生效，可在「完整日志」里查原因。' };
+  if (cv(conf, 'ENABLE') !== '1') return { lv: 'off', title: '已停用', sub: '总开关已关闭，温控和充电全部交给系统。' };
+  if (stateStale(S, nowSec)) return { lv: 'warn', title: '状态没有更新', sub: '后台服务在运行，但状态已超过 ' + STATE_STALE_S + ' 秒没更新，下面显示的可能是旧数据。' };
+  const pend = pending(S);
+  if ((kv.mode || '').trim() === 'TRIPPED') {
+    const src = (kv.trip_src || '').trim();
+    const re = fmtTemp(cv(conf, 'REARM_TEMP'));
+    const rl = (kv.layer || '').trim() === 'active' && (kv.layer_reload || '').trim() === '1' && cv(conf, 'GPU_STOCK_OFF') === '1';
+    const back = '电池降到 ' + re + ' 并保持 ' + cv(conf, 'REARM_HOLD') + ' 秒后恢复。';
+    const bat = fmtTemp(kv.batt), die = fmtTemp(kv.tdie);
+    const keep = cv(conf, 'FUSE_CPU_KEEP') === '1';
+    return src === 'tdie'
+      ? { lv: 'err', title: '保护中：充电芯片 ' + die, sub: '超过 ' + fmtTemp(cv(conf, 'TDIE_FUSE')) + '。充电已交给系统，CPU/GPU 照常；降到 ' + fmtTemp(cv(conf, 'TDIE_REARM')) + ' 后恢复。' }
+      : keep ? { lv: 'err', title: '保护中：电池 ' + bat, sub: '超过 ' + fmtTemp(cv(conf, 'FUSE_TEMP')) + '。充电已交给系统，CPU/GPU 上限保留，芯片按 95°C 降频。' + back }
+      : rl ? { lv: 'err', title: '保护中：电池 ' + bat, sub: '超过 ' + fmtTemp(cv(conf, 'FUSE_TEMP')) + '。CPU 上限和充电已交给系统，芯片按 95°C 降频；系统 GPU 限频等温控服务重新加载后恢复。' + back }
+      : { lv: 'err', title: '保护中：电池 ' + bat, sub: '超过 ' + fmtTemp(cv(conf, 'FUSE_TEMP')) + '。CPU、GPU 上限已撤，充电交给系统，芯片按 95°C 降频。' + back };
+  }
+  const L = layerInfo(S);
+  if (L.layer === 'error:restore') return { lv: 'warn', title: '系统温控还没确认恢复', sub: '模块已撤回温控文件，恢复还没确认，稍后自动重试。' };
+  if (L.rvErr) return { lv: 'warn', title: '没能撤回系统温控文件', sub: '芯片暂按 95°C 降频，30 秒后自动重试，可在「完整日志」里查原因。' };
+  if (L.tjs === 'fault') return { lv: 'warn', title: '芯片温度读不到', sub: '按 95°C 降频；读数恢复后恢复。' };
+  if ((kv.rt_desc || '').trim() === 'release_error') return { lv: 'warn', title: 'CPU 没能交还系统', sub: '每 2 秒重试，可在「完整日志」里查原因。' };
+  if ((kv.rt_desc || '').trim() === 'error') return { lv: 'warn', title: 'CPU 上限没能写入', sub: 'CPU 已交给系统，每 2 秒重试，可在「完整日志」里查原因。' };
+  if (L.tjs === 'guard') return { lv: 'warn', title: '保护中：芯片 ' + fmtMC(L.now), sub: '按 95°C 降频；降到 ' + fmtMC(cv(conf, 'TJ_GUARD_REARM')) + ' 以下并保持 ' + cv(conf, 'TJ_GUARD_COOL') + ' 秒后恢复。' };
+  const parts = [];
+  if (kv.rt_active === '1' && kv.p0_max) parts.push('CPU 上限 ' + cpuMHz(int(kv.p0_max)).replace(' MHz', '') + '/' + cpuMHz(int(kv.p6_max)));
+  if (kv.gpu_active === '1' && kv.gpu_max) parts.push('GPU 上限 ' + gpuMHz(int(kv.gpu_max)));
+  const ch = chargeView(S);
+  if (ch.usb && ch.mode === 'limit') parts.push('充电封顶 ' + ch.short); else if (ch.usb && ch.mode === 'bypass') parts.push('充电放行');
+  if (L.tjs === 'armed') parts.push('芯片阈值 ' + (L.tgt / 1000).toFixed(0) + '°C 已接管');
+  const waits = [];
+  if (pend) waits.push('设置（已保存，守护尚未读取）');
+  if (L.reload) waits.push('系统温控服务重新加载');
+  let sub = parts.length ? parts.join('，') + '。' : '温度正常，暂无限制。';
+  sub += waits.length ? '待生效：' + waits.join('；') + '。' : '无待生效项。';
+  if (L.layer.indexOf('skip:') === 0) return { lv: 'warn', title: '运行中', sub: (SKIP_WHY[L.layer.slice(5)] || L.layer.slice(5)) + '。' + sub };
+  return { lv: pend || L.reload ? 'warn' : 'ok', title: '运行中', sub };
+}
+function chipCard(L, gl){
+  if (gl) return { v: '—', b: gl, s: gl.text };
+  return { v: L.tjs === 'armed' ? fmtMC(L.tgt) : '95.0°C', b: L.tjBadge,
+    s: L.tjs === 'guard' ? '保护中' : L.layer === 'active' ? (L.reload ? '已接管，等服务重新加载' : L.gRemoved ? '已接管，含 GPU' : '已接管，GPU 仍由系统限频') : (L.layer.indexOf('skip:') === 0 ? '没有接管' : '系统默认') };
+}
+function cpuCard(S, gl){
+  if (gl) return { v: '—', b: gl, s: gl.text };
+  const kv = S.st, tripped = (kv.mode || '').trim() === 'TRIPPED' && (kv.trip_src || '').trim() === 'batt' && cv(S.cf, 'FUSE_CPU_KEEP') !== '1';
+  const rtOn = cv(S.cf, 'RUNTIME_ENABLE') === '1';
+  return { v: kv.p0_max ? cpuG(int(kv.p0_max)) + ' / ' + cpuG(int(kv.p6_max)) : '—',
+    b: tripped ? { cls: 'b-err', text: '交给系统' } : (kv.rt_active === '1' ? { cls: 'b-on', text: '封顶中' } : (rtOn ? { cls: 'b-off', text: '未到温度' } : { cls: 'b-off', text: '关闭' })),
+    s: 'GHz · 性能核 / 超大核' };
+}
+function gpuCard(S, L, gl){
+  if (gl) return { v: '—', b: gl, s: gl.text };
+  const kv = S.st, gOn = cv(S.cf, 'GPU_ENABLE') === '1', act = kv.gpu_active === '1';
+  const tripped = (kv.mode || '').trim() === 'TRIPPED' && (kv.trip_src || '').trim() === 'batt' && cv(S.cf, 'FUSE_CPU_KEEP') !== '1';
+  return { v: kv.gpu_max ? gpuMHz(int(kv.gpu_max)) : '—',
+    b: tripped && gOn ? { cls: 'b-err', text: '交给系统' } : act ? { cls: 'b-on', text: '封顶中' } : (gOn ? { cls: 'b-off', text: '未到温度' } : { cls: 'b-off', text: '关闭' }),
+    s: act ? (L.gRemoved ? '模块控制，系统不再插手' : '模块控制') : '系统控制' };
+}
+// 保存结果文案：只有三种
+function saveText(ok, errMsg, pend){
+  if (!ok) return '保存失败：' + errMsg;
+  return pend === false ? '已生效' : '已保存，等待守护读取';
+}
+
+// ---- 事件 ----
 function parseEvents(txt, max){
   const out = [];
   const lay = s => s.indexOf('active/nogpu') === 0 ? '已接管系统温控（含 GPU）' : s.indexOf('active/base') === 0 ? '已接管系统温控（GPU 仍由系统限频）'
     : s.indexOf('off') === 0 ? '已恢复系统温控' : s.indexOf('skip:') === 0 ? '没有接管系统温控' : s;
   const rules = [
-    [/^tj: guard trip \(tj=(\d+)/, m => ['err', '芯片过热保护触发', '芯片 ' + fmtMC(m[1])]],
-    [/^tj: guard re-armed/, () => ['ok', '芯片过热保护解除', '']],
+    [/^tj: guard trip \(tj=(\d+)/, m => ['err', '芯片保护触发', '芯片 ' + fmtMC(m[1])]],
+    [/^tj: guard re-armed/, () => ['ok', '芯片保护解除', '']],
     [/^tj: dynamic_tj (\S+) -> (\d+) \((\w+)\)/, m => ['acc', '芯片降频温度 ' + fmtMC(m[2]), '']],
-    [/^tj: trip mismatch (\d+) \(want (\d+)\): fixed (\d+) failed (\d+)/, m => [+m[4] ? 'warn' : '', +m[4] ? '降频点改正失败，稍后重试' : '降频点已自动改正', m[3] + ' 个，按 ' + fmtMC(m[2])]],
+    [/^tj: trip mismatch (\d+) \(want (\d+)\): fixed (\d+) failed (\d+)/, m => [+m[4] ? 'warn' : '', +m[4] ? '降频点改正失败，稍后重试' : '降频点已改正', m[3] + ' 个，按 ' + fmtMC(m[2])]],
     [/^tj: dynamic_tj write (\d+) failed/, m => ['warn', '芯片降频温度设置失败', fmtMC(m[1])]],
     [/^layer: (\S+) -> (\S+)/, m => ['acc', lay(m[2]), '']],
     [/^layer: mi_thermald restart not confirmed/, () => ['warn', '系统温控服务重启未确认', '']],
     [/^layer: (applied|reverted)/, () => null],
     [/^layer: (skip:\S+|\S+)$/, m => m[1].indexOf('skip:') === 0 ? ['warn', '没有接管系统温控', SKIP_WHY[m[1].slice(5)] || ''] : null],
-    [/^fuse trip: ([^;]*)/, () => ['err', '过热保护触发，已交给系统', '']],
-    [/^re-arm:/, () => ['ok', '过热保护解除', '']],
-    [/^charge: limit:(\d+) \(batt=(\d+)\)/, m => ['', '充电限流 ' + chA(+m[1]), '电池 ' + fmtTemp(m[2])]],
-    [/^charge: bypass \(batt=(\d+)\)/, m => ['', '充电不限流', '电池 ' + fmtTemp(m[1])]],
+    [/^fuse trip: ([^;]*)/, () => ['err', '保护触发，已交给系统', '']],
+    [/^re-arm:/, () => ['ok', '保护解除', '']],
+    [/^charge: limit:(\d+) \(batt=(\d+)\)/, m => ['', '充电封顶 ' + chA(+m[1]), '电池 ' + fmtTemp(m[2])]],
+    [/^charge: bypass \(batt=(\d+)\)/, m => ['', '充电放行', '电池 ' + fmtTemp(m[1])]],
     [/^charge: original/, () => ['', '充电交给系统', '']],
     [/^charge: (limit failed|restore failed|votable)/, () => ['err', '充电控制失败', '']],
     [/^runtime: cap p0=(\d+)\(s\d+\) p6=(\d+)/, m => ['', 'CPU 上限 ' + cpuG(+m[1]) + ' / ' + cpuG(+m[2]) + ' GHz', '']],
     [/^runtime: cap p0=(\d+)/, m => ['', 'CPU 上限 ' + cpuG(+m[1]) + ' GHz', '']],
-    [/^runtime: withdrawn \(body=(\d+)/, m => ['warn', 'CPU 限频交给系统', '机身 ' + fmtTemp(m[1])]],
-    [/^runtime: nolimit/, () => ['', 'CPU 不限频', '']],
-    [/^runtime: disabled/, () => ['', 'CPU 限频已关闭', '']],
+    [/^runtime: withdrawn \(body=(\d+)/, m => ['warn', 'CPU 上限交给系统', '机身 ' + fmtTemp(m[1])]],
+    [/^runtime: nolimit/, () => ['', 'CPU 不限制', '']],
+    [/^runtime: disabled/, () => ['', 'CPU 上限已关闭', '']],
     [/^gpu: cap (\d+)/, m => ['', 'GPU 上限 ' + gpuMHz(+m[1]), '']],
-    [/^gpu: withdrawn \(body=(\d+)/, m => ['warn', 'GPU 限频交给系统', '机身 ' + fmtTemp(m[1])]],
-    [/^gpu: nolimit/, () => ['', 'GPU 不限频', '']],
-    [/^gpu: disabled/, () => ['', 'GPU 限频已关闭', '']],
+    [/^gpu: withdrawn \(body=(\d+)/, m => ['warn', 'GPU 上限交给系统', '机身 ' + fmtTemp(m[1])]],
+    [/^gpu: nolimit/, () => ['', 'GPU 不限制', '']],
+    [/^gpu: disabled/, () => ['', 'GPU 上限已关闭', '']],
     [/^boost: (\S+)/, m => ['', '超大核最高两档' + ({ disabled: '已关闭', restored: '已恢复', corrected: '被其他软件改动，已改回' }[m[1]] || '有变化'), '']],
     [/^start /, () => ['acc', '后台服务启动', '']],
     [/^config reloaded/, () => ['', '设置已生效', '']],
@@ -680,10 +762,8 @@ function parseEvents(txt, max){
     const msg = m0[5];
     let ev;
     for (const [re, f] of rules) { const m = re.exec(msg); if (m) { ev = f(m); break; } }
-    if (ev === undefined) return;   // 未识别的内部日志不进时间线，完整日志里可看
-    if (!ev) return;
-    // 同类数值变化（充电档、CPU/GPU 上限）连续出现时只保留最新一条，避免刷屏
-    const cat = /^充电(限流|不限流|交给)/.test(ev[1]) ? 'charge' : /^CPU (上限|不限频)/.test(ev[1]) ? 'cpu' : /^GPU (上限|不限频)/.test(ev[1]) ? 'gpu' : ev[0] + ev[1];
+    if (ev === undefined || !ev) return;
+    const cat = /^充电(封顶|放行|交给)/.test(ev[1]) ? 'charge' : /^CPU (上限|不限制)/.test(ev[1]) ? 'cpu' : /^GPU (上限|不限制)/.test(ev[1]) ? 'gpu' : ev[0] + ev[1];
     const e = { date: m0[2] + '-' + m0[3], time: m0[4], kind: ev[0], text: ev[1], extra: ev[2], cat };
     const last = out[out.length - 1];
     if (last && last.cat === e.cat) out[out.length - 1] = e; else out.push(e);
@@ -710,23 +790,39 @@ function run(cmd){
     const fromJson = raw => {
       try {
         const o = JSON.parse(raw);
-        if (o && typeof o.errno === 'number' && o.errno !== 0) finish(false, new Error(String(o.stderr || '').trim() || ('退出码 ' + o.errno)));
+        if (o && typeof o.errno === 'number' && o.errno !== 0) finish(false, new Error(String(o.stderr || o.stdout || '').trim() || ('退出码 ' + o.errno)));
         else finish(true, (o && o.stdout) || '');
         return true;
       } catch (e) { return false; }
     };
     window[cb] = (code, out, err) => {
       const bad = !!code && code !== 0 && code !== '0';
-      if (bad) finish(false, new Error((err || '').trim() || ('退出码 ' + code))); else finish(true, out || '');
+      // 失败原因优先取 stderr，其次 stdout（ctl.sh 的拒绝原因走 stdout）
+      if (bad) finish(false, new Error((err || '').trim() || (out || '').trim() || ('退出码 ' + code))); else finish(true, out || '');
     };
-    timer = setTimeout(() => finish(false, new Error('命令超时：' + cmd)), 15000);
+    timer = setTimeout(() => finish(false, new Error('命令超时：' + cmd.slice(0, 60))), 15000);
     let ret;
     try { ret = k.exec(cmd, '{}', cb); } catch (e) { finish(false, e); return; }
     if (ret && typeof ret.then === 'function') ret.then(r => { if (!fromJson(r)) finish(true, String(r == null ? '' : r)); }).catch(e => finish(false, e));
     else if (typeof ret === 'string' && ret.charAt(0) === '{') fromJson(ret);
   });
 }
+// 单引号包住每个 KEY=VALUE：ctl.sh 已拒绝引号、$、反引号、反斜杠与换行，这里再过一次
+function shq(s){ if (/['"$`\\\n\r]/.test(s)) throw new Error('含非法字符'); return "'" + s + "'"; }
+// 并发规则只有一条：同一时刻只有一个 apply；snapshot 随时可读
+let APPLYING = false;
+async function apply(kv){
+  if (APPLYING) throw new Error('正在保存，请稍候');
+  APPLYING = true;
+  try {
+    const args = Object.keys(kv).map(k => shq(k + '=' + kv[k])).join(' ');
+    await run(CTLQ + ' apply ' + args);
+    await refresh();
+    return pending(S);
+  } finally { APPLYING = false; }
+}
 
+// ==================== 状态 ====================
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const badge = b => '<span class="badge ' + b.cls + '">' + esc(b.text) + '</span>';
@@ -735,13 +831,10 @@ function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add(
 function showErr(msg){ $('errtext').textContent = msg; $('errbox').style.display = 'block'; }
 function clearErr(){ $('errbox').style.display = 'none'; }
 
-let RT_F0 = [], RT_F6 = [], BOOST = [], GPU_F = [];
-let KV = {}, CONF = {}, ALIVE = false, LOGTXT = '';
-let WSEQ = 0, WPEND = 0;   // 配置写入序号与进行中的写入数：期间读到的配置快照可能早于写入，丢弃
-const D = { rt: null, gpu: null, ch: null };   // 曲线草稿；null = 与配置一致
-const NAME = { rt: 'CPU 限频', gpu: 'GPU 限频', ch: '充电限流' };
-let SAVING = false;   // 保存命令进行中
-const INFLIGHT = {};  // 正在保存的曲线：期间的编辑一律保留为草稿（基准还没确定）
+let S = { meta: {}, st: {}, cf: {}, fq: {} };   // 最近一次快照
+let LOGTXT = '', LAST_LOG = 0;
+const D = { rt: null, gpu: null, ch: null };     // 曲线草稿；null = 与配置一致
+const NAME = { rt: 'CPU 上限', gpu: 'GPU 上限', ch: '充电曲线' };
 
 // ==================== 页面切换 ====================
 function showTab(name){
@@ -753,30 +846,37 @@ function showTab(name){
 }
 
 // ==================== 开关 ====================
-const SWITCHES = {
-  all:    { key: 'ENABLE', on: 'enable 1', off: 'enable 0', msg: ['模块已开启', '模块已停用，全部交给系统'], confirmOff: '停用后温控和充电全部交给系统，确定？' },
-  tj:     { key: 'TJ_LAYER', on: 'tj-on', off: 'tj-off', msg: ['正在接管系统温控，约 10 秒后生效', '已恢复系统温控，芯片回到 95°C 降频'], confirmOff: '恢复系统温控后，芯片会回到 95°C 就降频，确定？' },
-  gstock: { key: 'GPU_STOCK_OFF', on: 'gpu-stock-off', off: 'gpu-stock-on', msg: ['将取消系统对 GPU 的限频，约 10 秒后生效', '将恢复系统对 GPU 的限频，约 10 秒后生效'] },
-  rt:     { key: 'RUNTIME_ENABLE', on: 'rt-on', off: 'rt-off', msg: ['CPU 限频已开启', 'CPU 限频已关闭，交给系统'] },
-  gpu:    { key: 'GPU_ENABLE', on: 'gpu-on', off: 'gpu-off', msg: ['GPU 限频已开启', 'GPU 限频已关闭，交给系统'] },
-  ch:     { key: 'CHARGE_ENABLE', on: 'ch-on', off: 'ch-off', msg: ['充电限流已开启', '充电限流已关闭，交给系统'] },
-  boost:  { key: 'BOOST_ENABLE', on: 'boost-on', off: 'boost-off', msg: ['超大核最高两档已开启', '超大核最高两档已关闭，最高 4396.8 MHz'] }
+// 开关直接对应配置键；文案只说模块做了什么，生效与否由 refresh 后的待生效判断给出
+const SW_MSG = {
+  ENABLE: ['模块已开启', '模块已停用，全部交给系统'],
+  TJ_LAYER: ['模块开始接管系统温控，约 10 秒后生效', '模块交还系统温控，芯片回到 95°C 降频'],
+  GPU_STOCK_OFF: ['将取消系统对 GPU 的限频，约 10 秒后生效', '将恢复系统对 GPU 的限频，约 10 秒后生效'],
+  CHG_STOCK_OFF: ['将取消系统按机身温度压充电，约 10 秒后生效', '将恢复系统按机身温度压充电，约 10 秒后生效'],
+  FUSE_CPU_KEEP: ['电池保护时只交还充电，CPU/GPU 上限保留', '电池保护时 CPU/GPU 上限也交给系统'],
+  RUNTIME_ENABLE: ['CPU 上限已开启', 'CPU 上限已关闭，交给系统'],
+  GPU_ENABLE: ['GPU 上限已开启', 'GPU 上限已关闭，交给系统'],
+  CHARGE_ENABLE: ['充电曲线已开启', '充电曲线已关闭，交给系统'],
+  BOOST_ENABLE: ['超大核最高两档已开启', '超大核最高两档已关闭，最高 4396.8 MHz']
 };
-async function flip(id){
-  const s = SWITCHES[id], el = $('sw-' + id);
-  const cur = cv(CONF, s.key) === '1';
-  if (cur && s.confirmOff && !window.confirm(s.confirmOff)) return;
+const SW_CONFIRM = { ENABLE: '停用后温控和充电全部交给系统，确定？', TJ_LAYER: '交还系统温控后，芯片会回到 95°C 就降频，确定？' };
+const SW_CONFIRM_ON = { CHG_STOCK_OFF: '取消后，充电热量只靠电池温度曲线、电池/充电芯片保护和系统 48°C 停充兜底，机身会比现在热。确定？' };
+async function flip(key){
+  const el = $('sw-' + key);
+  const cur = cv(S.cf, key) === '1';
+  if (cur && SW_CONFIRM[key] && !window.confirm(SW_CONFIRM[key])) return;
+  if (!cur && SW_CONFIRM_ON[key] && !window.confirm(SW_CONFIRM_ON[key])) return;
   el.classList.add('busy');
   try {
-    await confRun(CTLQ + ' ' + (cur ? s.off : s.on), { [s.key]: cur ? '0' : '1' });
-    el.setAttribute('aria-checked', cur ? 'false' : 'true');
-    toast(s.msg[cur ? 1 : 0]);
-    setTimeout(refresh, 2500);
-  } catch (e) { toast(e.message); }
-  finally { el.classList.remove('busy'); }
+    const kv = {}; kv[key] = cur ? '0' : '1';
+    const pend = await apply(kv);
+    // 配置层开关：配置已被守护读取不等于载荷已切换（还要等系统温控服务重新加载），只说「已保存」
+    const LAYER_KEYS = ['TJ_LAYER', 'GPU_STOCK_OFF', 'CHG_STOCK_OFF'];
+    toast(SW_MSG[key][cur ? 1 : 0] + '（' + (LAYER_KEYS.indexOf(key) >= 0 && pend === false ? '已保存' : saveText(true, '', pend)) + '）');
+  } catch (e) { toast(saveText(false, e.message)); }
+  finally { el.classList.remove('busy'); render(); }
 }
-function setSw(id, on, disabled){
-  const el = $('sw-' + id);
+function setSw(key, on, disabled){
+  const el = $('sw-' + key);
   if (!el || el.classList.contains('busy')) return;
   el.setAttribute('aria-checked', on ? 'true' : 'false');
   el.disabled = !!disabled;
@@ -800,31 +900,32 @@ function gauge(id, o){
     '<text x="50" y="54" text-anchor="middle" class="gv num">' + esc(o.txt) + '</text><text x="50" y="68" text-anchor="middle" class="gu">°C</text></svg>' +
     '<div class="gl">' + esc(o.label) + '</div><div class="gf">' + esc(o.foot) + '</div>';
 }
-// 余量分级：距阈值 2°C 内为红、6°C 内为黄（单位 0.1°C）
 const margin = (v, lim) => (v == null || !lim) ? '' : (v >= lim - 20 ? 'err' : (v >= lim - 60 ? 'warn' : ''));
 
 // ==================== 曲线图 ====================
 const desc = a => a.slice().sort((x, y) => y - x);
+const F = () => ({ f0: S.fq.f0 || [], f6: S.fq.f6 || [], boost: S.fq.boost || [], gpu: S.fq.gpu || [] });
 function fracOf(w, r, series){
+  const q = F();
   if (w === 'ch') return r[1] / CH_MA[CH_MA.length - 1];
-  if (w === 'gpu') { const mx = Math.max.apply(null, GPU_F.concat([1])); return r[1] === 0 ? 1 : clamp01(r[1] / mx); }
-  const m0 = Math.max.apply(null, RT_F0.concat([1])), m6 = Math.max.apply(null, RT_F6.concat([1]));
+  if (w === 'gpu') { const mx = Math.max.apply(null, q.gpu.concat([1])); return r[1] === 0 ? 1 : clamp01(r[1] / mx); }
+  const m0 = Math.max.apply(null, q.f0.concat([1])), m6 = Math.max.apply(null, q.f6.concat([1]));
   if (series === 0) return r[1] === 0 ? 1 : clamp01(r[1] / m0);
   return r[1] === 0 && r[2] === '' ? 1 : clamp01(primeOf(r) / m6);
 }
-// Prime「跟随」按性能核档位序号对应
 function primeOf(r){
-  if (r[2] !== '') return r[2] === 0 ? Math.max.apply(null, RT_F6.concat([0])) : r[2];
-  if (r[1] === 0) return Math.max.apply(null, RT_F6.concat([0]));
-  const i = desc(RT_F0).indexOf(r[1]), f6 = desc(RT_F6);
+  const q = F();
+  if (r[2] !== '') return r[2] === 0 ? Math.max.apply(null, q.f6.concat([0])) : r[2];
+  if (r[1] === 0) return Math.max.apply(null, q.f6.concat([0]));
+  const i = desc(q.f0).indexOf(r[1]), f6 = desc(q.f6);
   return i >= 0 && f6[i] ? f6[i] : r[1];
 }
-function nowOf(w){ return int(w === 'ch' ? KV.batt : KV.body); }
+function nowOf(w){ return int(w === 'ch' ? S.st.batt : S.st.body); }
 function chartSvg(w, d){
   const W = 340, X0 = 4, X1 = 336, Y0 = 18, Y1 = 118, H = 140;
   const rows = d.rows, now = nowOf(w);
   const wd = w !== 'ch' && d.wd > 0 ? d.wd : null;
-  const fuse = w === 'ch' ? int(cv(CONF, 'FUSE_TEMP')) : null;
+  const fuse = w === 'ch' ? int(cv(S.cf, 'FUSE_TEMP')) : null;
   const pts = rows.map(r => r[0]).concat([wd, fuse, now].filter(v => v != null && v > 0));
   let lo = w === 'ch' ? 350 : 300, hi = w === 'ch' ? 500 : 600;
   if (pts.length) { lo = Math.min(lo, Math.floor((Math.min.apply(null, pts) - 20) / 50) * 50); hi = Math.max(hi, Math.ceil((Math.max.apply(null, pts) + 20) / 50) * 50); }
@@ -837,7 +938,6 @@ function chartSvg(w, d){
     g += '<text class="ax" x="' + sx(t) + '" y="' + (H - 6) + '" text-anchor="' + (t === lo ? 'start' : t === hi ? 'end' : 'middle') + '">' + (t / 10) + '°</text>';
   }
   g += '<line class="grid" x1="' + X0 + '" y1="' + Y1 + '" x2="' + X1 + '" y2="' + Y1 + '"/>';
-  // 结束点：交还原厂温度或充电「交还原厂」档
   let end = wd != null ? wd : hi, zoneFrom = wd, zoneTx = '交给系统';
   if (w === 'ch') { const z = rows.find(r => r[1] === 0); if (z) { end = z[0]; zoneFrom = z[0]; } }
   const first = rows.length ? Math.min(rows[0][0], end) : end;
@@ -858,7 +958,7 @@ function chartSvg(w, d){
     g += '<rect class="zone" x="' + sx(zoneFrom) + '" y="' + Y0 + '" width="' + (X1 - sx(zoneFrom)) + '" height="' + (Y1 - Y0) + '"/>';
     g += '<text class="zonel" x="' + (X1 - 4) + '" y="' + (Y1 - 6) + '" text-anchor="end">' + zoneTx + '</text>';
   }
-  if (fuse && fuse <= hi) g += '<line x1="' + sx(fuse) + '" y1="' + Y0 + '" x2="' + sx(fuse) + '" y2="' + Y1 + '" stroke="var(--err)" stroke-width="1.5"/><text class="zonel" x="' + (sx(fuse) - 3) + '" y="' + (Y1 - 4) + '" text-anchor="end">过热保护</text>';
+  if (fuse && fuse <= hi) g += '<line x1="' + sx(fuse) + '" y1="' + Y0 + '" x2="' + sx(fuse) + '" y2="' + Y1 + '" stroke="var(--err)" stroke-width="1.5"/><text class="zonel" x="' + (sx(fuse) - 3) + '" y="' + (Y1 - 4) + '" text-anchor="end">保护</text>';
   if (now != null && now > 0) {
     const x = sx(now), k = activeStep(rows, now);
     const inZone = zoneFrom != null && now >= zoneFrom;
@@ -875,20 +975,18 @@ function stepText(w, r){
     const p6 = r[2] === '' ? (r[1] === 0 ? '不限' : '<b>' + cpuG(primeOf(r)) + '</b> 跟随') : (r[2] === 0 ? '<b>不限</b>' : '<b>' + cpuG(r[2]) + '</b>');
     return '性能核 <b class="c0">' + (r[1] === 0 ? '不限' : cpuG(r[1])) + '</b> · 超大核 <span class="c1">' + p6 + '</span>' + (r[1] === 0 && r[2] === '' ? '' : ' GHz');
   }
-  if (w === 'gpu') return r[1] === 0 ? '<b>不限制</b>' : '最高 <b>' + gpuMHz(r[1]) + '</b>';
-  return r[1] === 0 ? '<b>交给系统</b>' : '最多 <b>' + chA(r[1]) + '</b>';
+  if (w === 'gpu') return r[1] === 0 ? '<b>不限制</b>' : '封顶 <b>' + gpuMHz(r[1]) + '</b>';
+  return r[1] === 0 ? '<b>交给系统</b>' : '封顶 <b>' + chA(r[1]) + '</b>';
 }
 
 // ==================== 草稿 ====================
-function baseDraft(w){
-  return draftOf(w, CONF);
-}
+const baseDraft = w => draftOf(w, S.cf);
 const cur = w => D[w] || baseDraft(w);
 function edit(w, fn){
   const d = JSON.parse(JSON.stringify(cur(w)));
   fn(d);
   d.rows = normRows(d.rows);
-  D[w] = (!INFLIGHT[w] && JSON.stringify(d) === JSON.stringify(baseDraft(w))) ? null : d;
+  D[w] = JSON.stringify(d) === JSON.stringify(baseDraft(w)) ? null : d;
   renderCurve(w); renderSavebar();
 }
 function renderSavebar(){
@@ -898,40 +996,26 @@ function renderSavebar(){
   $('nb-perf').classList.toggle('dirty', !!(D.rt || D.gpu));
   $('nb-chg').classList.toggle('dirty', !!D.ch);
 }
-// 保存期间允许继续编辑：只清掉确实写进去的那一版草稿，等待期间的新改动（包括改回原值）保留；
-// 保存成功即把写入的值记为新基准，不等页面刷新；保存中重复点击忽略
-async function saveAll(){
-  if (SAVING) { toast('正在保存，请稍候'); return; }
-  SAVING = true;
-  let ok = true;
-  try {
-    for (const w of ['rt', 'gpu', 'ch']) {
-      const d = D[w]; if (!d) continue;
-      if (!d.rows.length) { toast(NAME[w] + '至少需要一档'); ok = false; return; }
-      const sent = JSON.stringify(d);
-      let cmd;
-      if (w === 'rt') cmd = CTLQ + ' rt-curve "' + serRt(d.rows) + '" && ' + CTLQ + ' set RUNTIME_WITHDRAW ' + (d.wd || 0);
-      else if (w === 'gpu') cmd = CTLQ + ' gpu-curve "' + ser2(d.rows) + '" && ' + CTLQ + ' set GPU_WITHDRAW ' + (d.wd || 0);
-      else cmd = CTLQ + ' ch-curve "' + ser2(d.rows) + '" && ' + CTLQ + ' set CHARGE_HYST ' + d.hyst;
-      const upd = w === 'rt' ? { RUNTIME_CURVE: serRt(d.rows), RUNTIME_WITHDRAW: String(d.wd || 0) }
-        : w === 'gpu' ? { GPU_CURVE: ser2(d.rows), GPU_WITHDRAW: String(d.wd || 0) }
-        : { CHARGE_CURVE: ser2(d.rows), CHARGE_HYST: String(d.hyst) };
-      INFLIGHT[w] = true;
-      try { await confRun(cmd, upd); } catch (e) { toast(NAME[w] + '保存失败：' + e.message); ok = false; return; } finally { delete INFLIGHT[w]; }
-      if (D[w] && JSON.stringify(D[w]) === sent) D[w] = null;
-    }
-  } finally {
-    // 与（已更新的）基准相同的草稿不算未保存
-    ['rt', 'gpu', 'ch'].forEach(w => { if (D[w] && JSON.stringify(D[w]) === JSON.stringify(baseDraft(w))) D[w] = null; renderCurve(w); });
-    SAVING = false;
-    renderSavebar();
-    if (ok) {
-      toast(['rt', 'gpu', 'ch'].some(w => D[w]) ? '已保存；保存期间的新改动还没保存' : '已保存，2 秒内生效');
-      setTimeout(refresh, 1500);
-    }
+// 三条曲线的草稿合成一次 apply：全部成功或全部不写
+async function save(){
+  const kv = {};
+  for (const w of ['rt', 'gpu', 'ch']) {
+    const d = D[w]; if (!d) continue;
+    if (w === 'ch' && !d.rows.length) { toast('充电曲线至少需要一档'); return; }
+    Object.assign(kv, draftKv(w, d));
   }
+  if (!Object.keys(kv).length) return;
+  const sent = JSON.stringify(D);
+  try {
+    const pend = await apply(kv);
+    // 保存期间的新编辑保留；写进去的那一版草稿清掉
+    if (JSON.stringify(D) === sent) D.rt = D.gpu = D.ch = null;
+    else ['rt', 'gpu', 'ch'].forEach(w => { if (D[w] && JSON.stringify(D[w]) === JSON.stringify(baseDraft(w))) D[w] = null; });
+    toast(saveText(true, '', pend) + (Object.keys(D).some(w => D[w]) ? '；保存期间的新改动还没保存' : ''));
+  } catch (e) { toast(saveText(false, e.message)); }
+  render();
 }
-function discard(){ D.rt = D.gpu = D.ch = null; ['rt', 'gpu', 'ch'].forEach(renderCurve); renderSavebar(); toast('已放弃未保存的更改'); }
+function discard(){ D.rt = D.gpu = D.ch = null; render(); toast('已放弃未保存的更改'); }
 
 function renderCurve(w){
   const d = cur(w), now = nowOf(w);
@@ -941,8 +1025,8 @@ function renderCurve(w){
     '<div class="step' + (i === k ? ' cur' : '') + '" data-act="step" data-w="' + w + '" data-i="' + i + '"><span class="st num">' + (r[0] / 10).toFixed(1) + '°C</span><span class="sv num">' + stepText(w, r) + '</span></div>').join('')
     : '<div class="empty">还没有档位，点「添加一档」</div>';
   if (w !== 'ch') {
-    const c = $('wd-' + w); c.textContent = d.wd > 0 ? (d.wd / 10).toFixed(1) + '°C 起停用' : '过热也不停用';
-  } else $('hyst-ch').textContent = '降温缓冲 ' + (d.hyst / 10).toFixed(1) + '°C';
+    const c = $('wd-' + w); c.textContent = d.wd > 0 ? (d.wd / 10).toFixed(1) + '°C 起交给系统' : '过热也不交给系统';
+  } else { $('hyst-ch').textContent = '降温缓冲 ' + (d.hyst / 10).toFixed(1) + '°C'; $('ch-first').textContent = firstStepLine(d.rows); }
   document.querySelectorAll('[data-w="' + w + '"].chip').forEach(c => c.classList.toggle('dirty', !!D[w] && c.dataset.act !== 'add'));
 }
 
@@ -954,9 +1038,8 @@ function openSheet(html, onDone){
   $('scrim').classList.add('on'); $('sheet').classList.add('on');
 }
 function closeSheet(){ $('scrim').classList.remove('on'); $('sheet').classList.remove('on'); SHEET = null; }
-const stepper = (id, v, unit) => '<div class="stepper"><button data-act="dec" data-for="' + id + '">−</button><input type="number" id="' + id + '" value="' + v + '" inputmode="decimal"><button data-act="inc" data-for="' + id + '">+</button></div>';
+const stepper = (id, v) => '<div class="stepper"><button data-act="dec" data-for="' + id + '">−</button><input type="number" id="' + id + '" value="' + v + '" inputmode="decimal"><button data-act="inc" data-for="' + id + '">+</button></div>';
 function bump(id, dir){ const el = $(id); const s = parseFloat(el.step) || 0.5; const v = (parseFloat(el.value) || 0) + dir * s; el.value = (Math.round(v / s) * s).toFixed(s < 1 ? 1 : 0); }
-// 离散档位滑块：opts=[{v,label}]，从低到高
 function slider(id, opts, cur, title){
   let i = opts.findIndex(o => o.v === cur); if (i < 0) i = opts.length - 1;
   return '<div class="fld"><div class="fl">' + title + '<b id="' + id + '-l">' + esc(opts[i].label) + '</b></div>' +
@@ -969,24 +1052,25 @@ function withCur(list, v){ return (v != null && v !== 0 && v !== '' && list.inde
 const asc = a => a.slice().sort((x, y) => x - y);
 
 function stepSheet(w, i){
-  const d = cur(w), r = i >= 0 ? d.rows[i] : null;
+  const d = cur(w), r = i >= 0 ? d.rows[i] : null, q = F();
   const t = r ? r[0] : (d.rows.length ? Math.min(900, d.rows[d.rows.length - 1][0] + 30) : (w === 'ch' ? 420 : 450));
   let html = '<h3>' + (r ? '修改这一档' : '添加一档') + '</h3><div class="sub">' + (w === 'ch' ? '电池温度到这个值时生效' : '机身温度到这个值时生效') + '</div>';
   html += '<div class="fld"><div class="fl">温度 (°C)</div>' + stepper('sh-t', (t / 10).toFixed(1)) + '</div>';
   let o0, o6, oc;
   if (w === 'rt') {
-    o0 = asc(withCur(RT_F0, r && r[1])).map(v => ({ v, label: cpuMHz(v) })).concat([{ v: 0, label: '不限制' }]);
-    o6 = asc(withCur(RT_F6, r && r[2])).map(v => ({ v, label: cpuMHz(v) + (BOOST.indexOf(v) >= 0 ? '（需开最高两档）' : '') })).concat([{ v: 0, label: '不限制' }]);
+    o0 = asc(withCur(q.f0, r && r[1])).map(v => ({ v, label: cpuMHz(v) })).concat([{ v: 0, label: '不限制' }]);
+    o6 = asc(withCur(q.f6, r && r[2])).map(v => ({ v, label: cpuMHz(v) + (q.boost.indexOf(v) >= 0 ? '（需开最高两档）' : '') })).concat([{ v: 0, label: '不限制' }]);
     html += slider('sh-v0', o0, r ? r[1] : 2745600, '性能核最高');
     html += '<div class="fld" style="border-bottom:0;padding-bottom:0"><label class="check"><input type="checkbox" id="sh-fol"' + (!r || r[2] === '' ? ' checked' : '') + '> 超大核跟随性能核自动选择</label></div>';
     html += slider('sh-v6', o6, r && r[2] !== '' ? r[2] : 3859200, '超大核最高');
   } else if (w === 'gpu') {
-    o0 = asc(withCur(GPU_F, r && r[1])).map(v => ({ v, label: gpuMHz(v) })).concat([{ v: 0, label: '不限制' }]);
+    o0 = asc(withCur(q.gpu, r && r[1])).map(v => ({ v, label: gpuMHz(v) })).concat([{ v: 0, label: '不限制' }]);
     html += slider('sh-v0', o0, r ? r[1] : 826000000, 'GPU 最高');
   } else {
     oc = asc(withCur(CH_MA, r && r[1])).map(v => ({ v, label: chA(v) + '（' + v + 'mA）' }));
-    html += '<div class="fld" style="border-bottom:0;padding-bottom:0"><label class="check"><input type="checkbox" id="sh-orig"' + (r && r[1] === 0 ? ' checked' : '') + '> 从这个温度起交给系统（不再限流）</label></div>';
-    html += slider('sh-v0', oc, r && r[1] ? r[1] : 8000, '最大电流');
+    html += '<div class="fld" style="border-bottom:0;padding-bottom:0"><label class="check"><input type="checkbox" id="sh-orig"' + (r && r[1] === 0 ? ' checked' : '') + '> 从这个温度起交给系统</label></div>';
+    html += slider('sh-v0', oc, r && r[1] ? r[1] : 8000, '封顶电流');
+    html += '<div class="hint">封顶期间系统充电温控恢复参与，实际电流取两者中更小的。</div>';
   }
   html += '<div class="sbtns">' + (r ? '<button class="d" data-act="delstep">删除</button>' : '') + '<button class="s" data-act="close">取消</button><button class="p" data-act="done">完成</button></div>';
   openSheet(html, () => {
@@ -1012,20 +1096,20 @@ function stepSheet(w, i){
 }
 function wdSheet(w){
   const d = cur(w);
-  openSheet('<h3>过热时停用</h3><div class="sub">机身温度到这个值后，本模块不再管' + (w === 'rt' ? ' CPU' : ' GPU') + '，交给系统自己的温控。</div>' +
+  openSheet('<h3>过热时交给系统</h3><div class="sub">机身温度到这个值后，模块撤掉' + (w === 'rt' ? ' CPU' : ' GPU') + ' 上限，交给系统自己的温控。</div>' +
     '<div class="fld"><label class="check"><input type="checkbox" id="sh-on"' + (d.wd > 0 ? ' checked' : '') + '> 开启</label></div>' +
-    '<div class="fld"><div class="fl">停用温度 (°C)</div>' + stepper('sh-t', ((d.wd > 0 ? d.wd : 570) / 10).toFixed(1)) + '</div>' +
+    '<div class="fld"><div class="fl">温度 (°C)</div>' + stepper('sh-t', ((d.wd > 0 ? d.wd : 570) / 10).toFixed(1)) + '</div>' +
     '<div class="sbtns"><button class="s" data-act="close">取消</button><button class="p" data-act="done">完成</button></div>', () => {
     if (!$('sh-on').checked) { edit(w, d => { d.wd = 0; }); return true; }
     const v = parseFloat($('sh-t').value);
-    if (!isFinite(v) || v < 30 || v > 90) { toast('停用温度应在 30–90°C'); return false; }
+    if (!isFinite(v) || v < 30 || v > 90) { toast('温度应在 30–90°C'); return false; }
     edit(w, d => { d.wd = Math.round(v * 10); }); return true;
   });
   $('sh-t').step = '0.5';
 }
 function hystSheet(){
   const d = cur('ch');
-  openSheet('<h3>降温缓冲</h3><div class="sub">升温时马上换到下一档；降温时要比该档温度再低这么多才放松，避免在边界来回跳。</div>' +
+  openSheet('<h3>降温缓冲</h3><div class="sub">升温时马上换到下一档；降温时要比该档温度再低这么多才放松。</div>' +
     '<div class="fld"><div class="fl">缓冲 (°C)，0–5</div>' + stepper('sh-t', (d.hyst / 10).toFixed(1)) + '</div>' +
     '<div class="sbtns"><button class="s" data-act="close">取消</button><button class="p" data-act="done">完成</button></div>', () => {
     const v = parseFloat($('sh-t').value);
@@ -1041,13 +1125,12 @@ function presetSheet(w){
   SHEET.pick = i => { const p = PRESETS[w][i]; edit(w, d => { d.rows = p.rows.map(r => r.slice()); if (w !== 'ch') d.wd = p.wd; }); closeSheet(); toast('已填入「' + p.name + '」，记得保存'); };
 }
 function fuseSheet(){
-  const fv = fuseVals(CONF);
-  // 降到恢复温度以下才会解除，上限不高于恢复温度会反复触发
-  const rb = int(cv(CONF, 'REARM_TEMP')) / 10, rd = int(cv(CONF, 'TDIE_REARM')) / 10;
-  openSheet('<h3>过热保护</h3><div class="sub">优先级最高。电池过热：CPU/GPU 限频和充电全部交给系统；充电芯片过热：只把充电交给系统。降温后自动恢复。</div>' +
+  const fv = fuseVals(S.cf);
+  const rb = int(cv(S.cf, 'REARM_TEMP')) / 10, rd = int(cv(S.cf, 'TDIE_REARM')) / 10;
+  openSheet('<h3>保护</h3><div class="sub">优先级最高。电池超过上限：CPU、GPU 上限和充电全部交给系统；充电芯片超过上限：只把充电交给系统。降温后恢复。</div>' +
     '<div class="fld"><div class="fl">电池温度上限 (°C)，30–60</div>' + stepper('sh-b', fv.b.toFixed(1)) + '</div>' +
     '<div class="fld"><div class="fl">充电芯片温度上限 (°C)，60–125</div>' + stepper('sh-d', fv.d.toFixed(1)) + '</div>' +
-    '<div class="hint">充电芯片（电荷泵）会被充电本身加热，它不是电池，也不是 CPU。厂商给它的上限是 125°C。触发后电池降到 ' + rb.toFixed(1) + '°C、充电芯片降到 ' + rd.toFixed(1) + '°C 以下才恢复，所以上限要分别高于这两个温度。</div>' +
+    '<div class="hint">充电芯片（电荷泵）由充电本身加热，厂商上限 125°C。触发后电池降到 ' + rb.toFixed(1) + '°C、充电芯片降到 ' + rd.toFixed(1) + '°C 以下才恢复，所以上限要分别高于这两个温度。</div>' +
     '<div class="sbtns"><button class="s" data-act="close">取消</button><button class="p" data-act="done">保存</button></div>', async () => {
     const b = parseFloat($('sh-b').value), d = parseFloat($('sh-d').value);
     if (!isFinite(b) || !isFinite(d)) { toast('请输入数字'); return false; }
@@ -1056,16 +1139,16 @@ function fuseSheet(){
     if (d <= b) { toast('充电芯片上限必须高于电池上限'); return false; }
     if (b <= rb) { toast('电池上限要高于恢复温度 ' + rb.toFixed(1) + '°C'); return false; }
     if (d <= rd) { toast('充电芯片上限要高于恢复温度 ' + rd.toFixed(1) + '°C'); return false; }
-    const fb = Math.round(b * 10), fd = Math.round(d * 10);
-    try { await confRun(CTLQ + ' fuse ' + fb + ' ' + fd, { FUSE_TEMP: String(fb), TDIE_FUSE: String(fd) }); } catch (e) { toast(e.message); return false; }
-    toast('已保存：电池 ' + b + '°C，充电芯片 ' + d + '°C'); setTimeout(refresh, 800); return true;
+    try { const pend = await apply({ FUSE_TEMP: String(Math.round(b * 10)), TDIE_FUSE: String(Math.round(d * 10)) }); toast(saveText(true, '', pend) + '：电池 ' + b + '°C，充电芯片 ' + d + '°C'); }
+    catch (e) { toast(saveText(false, e.message)); return false; }
+    render(); return true;
   });
   $('sh-b').step = '0.5'; $('sh-d').step = '1';
 }
 function tjSheet(){
-  const g = k => int(cv(CONF, k));
-  const rng = (id, lo, hi, st, v, unit) => '<input type="range" id="' + id + '" min="' + lo + '" max="' + hi + '" step="' + st + '" value="' + v + '">';
-  openSheet('<h3>芯片降频温度与过热保护</h3>' +
+  const g = k => int(cv(S.cf, k));
+  const rng = (id, lo, hi, st, v) => '<input type="range" id="' + id + '" min="' + lo + '" max="' + hi + '" step="' + st + '" value="' + v + '">';
+  openSheet('<h3>芯片降频温度与保护</h3>' +
     '<div class="acts"><button class="chip" data-act="tjp" data-t="105" data-g="107">极限 105 / 107</button><button class="chip" data-act="tjp" data-t="100" data-g="103">均衡 100 / 103</button><button class="chip" data-act="tjp" data-t="95" data-g="100">系统默认 95 / 100</button></div>' +
     '<div class="fld"><div class="fl">到多少度开始降频<b id="sh-tl"></b></div>' + rng('sh-tt', 80, 105, 0.5, g('TJ_TARGET') / 1000) + '<div class="rl"><span>80°C</span><span>105°C 处理器上限</span></div></div>' +
     '<div class="fld"><div class="fl">超过多少度触发保护<b id="sh-gl"></b></div>' + rng('sh-tg', 81, 115, 0.5, g('TJ_GUARD') / 1000) + '<div class="rl"><span>81°C</span><span>115°C</span></div></div>' +
@@ -1078,13 +1161,10 @@ function tjSheet(){
     if (!isFinite(r) || r < 60 || r >= gd) { toast('解除温度应在 60°C 以上，且低于保护温度'); return false; }
     if (!isFinite(h) || h < 2 || h > 60) { toast('触发秒数应在 2–60'); return false; }
     if (!isFinite(c) || c < 10 || c > 900) { toast('解除秒数应在 10–900'); return false; }
-    const mc = v => Math.round(v * 1000);
-    try {
-      await confRun([CTLQ + ' tj-target ' + mc(t), CTLQ + ' tj-guard ' + mc(gd), CTLQ + ' set TJ_GUARD_HOLD ' + h,
-        CTLQ + ' set TJ_GUARD_REARM ' + mc(r), CTLQ + ' set TJ_GUARD_COOL ' + c].join(' && '),
-        { TJ_TARGET: String(mc(t)), TJ_GUARD: String(mc(gd)), TJ_GUARD_HOLD: String(h), TJ_GUARD_REARM: String(mc(r)), TJ_GUARD_COOL: String(c) });
-    } catch (e) { toast(e.message); return false; }
-    toast('已保存：' + t + '°C 降频，' + gd + '°C 触发保护'); setTimeout(refresh, 2500); return true;
+    const mc = v => String(Math.round(v * 1000));
+    try { const pend = await apply({ TJ_TARGET: mc(t), TJ_GUARD: mc(gd), TJ_GUARD_HOLD: String(h), TJ_GUARD_REARM: mc(r), TJ_GUARD_COOL: String(c) }); toast(saveText(true, '', pend) + '：' + t + '°C 降频，' + gd + '°C 保护'); }
+    catch (e) { toast(saveText(false, e.message)); return false; }
+    render(); return true;
   });
   const upd = () => { $('sh-tl').textContent = parseFloat($('sh-tt').value).toFixed(1) + '°C'; $('sh-gl').textContent = parseFloat($('sh-tg').value).toFixed(1) + '°C'; };
   $('sh-tt').addEventListener('input', upd); $('sh-tg').addEventListener('input', upd); upd();
@@ -1118,7 +1198,7 @@ document.addEventListener('click', async e => {
     else if (act === 'fuse') fuseSheet();
     else if (act === 'tj') tjSheet();
     else if (act === 'log') logSheet();
-    else if (act === 'saveall') saveAll();
+    else if (act === 'save') save();
     else if (act === 'discard') discard();
     return;
   }
@@ -1126,79 +1206,73 @@ document.addEventListener('click', async e => {
 });
 
 // ==================== 渲染 ====================
-function renderOverview(L){
-  const kv = KV, conf = CONF;
-  const nowSec = Date.now() / 1000, gl = guardLive(kv, conf, ALIVE, nowSec);
-  const h = heroState(kv, conf, ALIVE, nowSec);
+function render(){
+  const kv = S.st, conf = S.cf, nowSec = Date.now() / 1000;
+  const alive = S.meta.alive === '1';
+  $('aliveDot').className = 'dot ' + (alive ? 'ok' : 'err');
+  $('aliveTx').textContent = alive ? '后台运行中' : '后台未运行';
+  $('ver').textContent = S.meta.version || '版本未知';
+  const L = layerInfo(S), gl = liveBlock(S, nowSec);
+  const h = heroState(S, nowSec);
   $('hero').className = 'hero st-' + h.lv;
   $('heroT').textContent = h.title; $('heroS').textContent = h.sub;
-  setSw('all', cv(conf, 'ENABLE') === '1');
+  setSw('ENABLE', cv(conf, 'ENABLE') === '1');
 
   const body = int(kv.body), rtWd = int(cv(conf, 'RUNTIME_WITHDRAW')) || 0;
   gauge('g-body', { v: body, lo: 250, hi: Math.max(650, rtWd + 30), txt: body == null ? '—' : (body / 10).toFixed(1),
     ticks: [{ v: rtWd > 0 ? rtWd : null, g: true }], lv: margin(body, rtWd > 0 ? rtWd : 550),
     label: '机身', foot: rtWd > 0 ? (rtWd / 10).toFixed(0) + '°C 交给系统' : '表面估算' });
-  const hold = L.tjs === 'armed';   // 只有 armed 时按设定值降频；保护、电池过热、读不到时都是 95°C
+  const hold = L.tjs === 'armed';
   const tn = L.now == null ? null : L.now / 100, tg = hold ? L.tgt / 100 : 950, gg = L.own ? L.grd / 100 : null;
+  const cc = chipCard(L, gl);
   gauge('g-tj', { v: tn, lo: 300, hi: 1150, txt: tn == null ? '—' : (tn / 10).toFixed(1),
     ticks: [{ v: tg }, { v: gg, g: true }], lv: L.tjs === 'guard' ? 'err' : (tn != null && tn >= tg - 30 ? 'warn' : ''),
-    label: '芯片', foot: chipCard(L, gl).foot });
+    label: '芯片', foot: cc.s });
   const bat = int(kv.batt), fz = int(cv(conf, 'FUSE_TEMP'));
   gauge('g-bat', { v: bat, lo: 200, hi: Math.max(550, (fz || 0) + 20), txt: bat == null ? '—' : (bat / 10).toFixed(1),
     ticks: [{ v: fz, g: true }], lv: margin(bat, fz), label: '电池', foot: (kv.usb === '1' ? '充电中' : '未接电') });
 
-  // 保护：每一道兜底的阈值、当前值、余量
   const mode = (kv.mode || '').trim(), tripped = mode === 'TRIPPED', src = (kv.trip_src || '').trim();
   const meter = (v, lo, lim, lv) => '<div class="meter' + (lv ? ' lv-' + lv : '') + '"><i style="width:' + (v == null || !lim ? 0 : clamp01((v - lo) / (lim - lo)) * 100).toFixed(1) + '%"></i></div>';
   const row = (act, name, b, right, m) => '<div class="guard" data-act="' + act.split(':')[0] + '"' + (act.indexOf(':') > 0 ? ' data-w="' + act.split(':')[1] + '"' : '') + '><div class="gn">' + name + ' ' + badge(b) + '</div><div class="gr num">' + right + '</div>' + m + '</div>';
   const armed = { cls: 'b-on', text: '监视中' }, off = { cls: 'b-off', text: '未开启' };
   const die = int(kv.tdie), dz = int(cv(conf, 'TDIE_FUSE'));
   let g = '';
-  g += row('fuse', '电池过热', gl || (tripped && src !== 'tdie' ? { cls: 'b-err', text: '已触发' } : armed),
+  g += row('fuse', '电池', gl || (tripped && src !== 'tdie' ? { cls: 'b-err', text: '保护中' } : armed),
     '<b>' + fmtTemp(bat) + '</b> / ' + fmtTemp(fz), meter(bat, 200, fz, tripped && src !== 'tdie' ? 'err' : margin(bat, fz)));
-  g += row('fuse', '充电芯片过热', gl || (tripped && src === 'tdie' ? { cls: 'b-err', text: '已触发' } : (die ? armed : { cls: 'b-off', text: '未充电' })),
+  g += row('fuse', '充电芯片', gl || (tripped && src === 'tdie' ? { cls: 'b-err', text: '保护中' } : (die ? armed : { cls: 'b-off', text: '未充电' })),
     '<b>' + (die ? fmtTemp(die) : '—') + '</b> / ' + fmtTemp(dz), meter(die || null, 300, dz, margin(die, dz)));
-  const tjOn = L.own;
-  g += row('tj', '芯片过热', gl || (L.tjs === 'guard' ? { cls: 'b-err', text: '已触发' } : (tjOn ? armed : off)),
-    '<b>' + fmtMC(L.now) + '</b> / ' + (tjOn ? fmtMC(L.grd) : '—'), meter(tjOn ? L.now : null, 30000, L.grd, L.tjs === 'guard' ? 'err' : (L.now >= L.grd - 2000 ? 'err' : (L.now >= L.grd - 6000 ? 'warn' : ''))));
+  g += row('tj', '芯片', gl || (L.tjs === 'guard' ? { cls: 'b-err', text: '保护中' } : (L.own ? armed : off)),
+    '<b>' + fmtMC(L.now) + '</b> / ' + (L.own ? fmtMC(L.grd) : '—'), meter(L.own ? L.now : null, 30000, L.grd, L.tjs === 'guard' ? 'err' : (L.now >= L.grd - 2000 ? 'err' : (L.now >= L.grd - 6000 ? 'warn' : ''))));
   const gWd = int(cv(conf, 'GPU_WITHDRAW')) || 0, rtOn = cv(conf, 'RUNTIME_ENABLE') === '1', gOn = cv(conf, 'GPU_ENABLE') === '1';
-  g += row('wd:rt', 'CPU 限频过热停用', gl || (rtOn && rtWd > 0 ? (body >= rtWd ? { cls: 'b-warn', text: '已停用' } : armed) : off),
+  g += row('wd:rt', 'CPU 上限过热交给系统', gl || (rtOn && rtWd > 0 ? (body >= rtWd ? { cls: 'b-warn', text: '已交给系统' } : armed) : off),
     '<b>' + fmtTemp(body) + '</b> / ' + (rtWd > 0 ? fmtTemp(rtWd) : '—'), meter(rtOn && rtWd > 0 ? body : null, 250, rtWd, margin(body, rtWd)));
-  if (gOn) g += row('wd:gpu', 'GPU 限频过热停用', gl || (gWd > 0 ? (body >= gWd ? { cls: 'b-warn', text: '已停用' } : armed) : off),
+  if (gOn) g += row('wd:gpu', 'GPU 上限过热交给系统', gl || (gWd > 0 ? (body >= gWd ? { cls: 'b-warn', text: '已交给系统' } : armed) : off),
     '<b>' + fmtTemp(body) + '</b> / ' + (gWd > 0 ? fmtTemp(gWd) : '—'), meter(gWd > 0 ? body : null, 250, gWd, margin(body, gWd)));
   $('guards').innerHTML = g;
 
-  // 功能卡：芯片卡与保护行一样，后台没运行、总开关关闭或状态过期时不按旧状态显示
-  const cc = chipCard(L, gl);
-  $('m-chip').textContent = cc.v;
-  $('m-chip-b').innerHTML = badge(cc.b);
-  $('m-chip-s').textContent = gl ? gl.text : L.layer === 'active' ? (L.reload ? '已接管，等系统温控服务重新加载' : L.gRemoved ? '已接管，含 GPU' : '已接管，GPU 仍由系统限频') : (L.layer.indexOf('skip:') === 0 ? '没有接管' : '系统默认');
-  const uc = cpuCard(kv, conf, gl), gc = gpuCard(kv, conf, L, gl);
+  $('m-chip').textContent = cc.v; $('m-chip-b').innerHTML = badge(cc.b); $('m-chip-s').textContent = cc.s;
+  const uc = cpuCard(S, gl), gc = gpuCard(S, L, gl);
   $('m-cpu').textContent = uc.v; $('m-cpu-b').innerHTML = badge(uc.b); $('m-cpu-s').textContent = uc.s;
   $('m-gpu').textContent = gc.v; $('m-gpu-b').innerHTML = badge(gc.b); $('m-gpu-s').textContent = gc.s;
-  const cs = chargeStatus(kv);
-  $('m-chg').textContent = kv.usb === '1' ? (cs.text.indexOf('限流') === 0 ? cs.text.slice(3) : cs.text) : '未接电';
-  $('m-chg-b').innerHTML = badge(cv(conf, 'CHARGE_ENABLE') === '1' ? (kv.usb === '1' ? (cs.text.indexOf('限流') === 0 ? { cls: 'b-on', text: '限流' } : cs) : { cls: 'b-off', text: '未接电' }) : { cls: 'b-off', text: '关闭' });
-  $('m-chg-s').textContent = '电池 ' + fmtTemp(kv.batt) + ((kv.ch_mode || '').indexOf('limit:') === 0 && int(kv.ch_band) ? ' · 第 ' + kv.ch_band + ' 档' : '');
+  const ch = chargeView(S);
+  $('m-chg').textContent = gl ? '—' : ch.short; $('m-chg-b').innerHTML = badge(gl || { cls: ch.badge.cls, text: ch.word });
+  $('m-chg-s').textContent = gl ? gl.text : '电池 ' + fmtTemp(kv.batt);
 
   const DN = { F: '前', B: '后', L: '左', R: '右', T: '顶' };
   const dirs = (kv.dirs || '').replace(/([FBLRT]):(\d+)/g, (_, d, v) => DN[d] + ' ' + (v / 10).toFixed(1)).replace(/\s+(?=[前后左右顶])/g, ' · ');
-  $('foot').innerHTML = esc(kv.ts ? '更新于 ' + (/(\d\d:\d\d:\d\d)/.exec(kv.ts) || ['', ''])[1] + ' · 每 5 秒刷新' : '') +
-    (dirs ? '<span class="dirs">机身各面 ' + esc(dirs) + '</span>' : '');
-}
-function renderEvents(){
-  const ev = parseEvents(LOGTXT, 8);
-  const today = (/\d{4}-(\d\d-\d\d)/.exec(KV.ts || '') || ['', ''])[1];
-  $('events').innerHTML = ev.length ? ev.map(e => '<div class="ev k-' + (e.kind || 'n') + '"><time class="num">' + (e.date === today ? e.time : e.date) + '</time><span class="ed"></span><span class="em">' +
-    esc(e.text) + (e.extra ? ' <span class="ex">' + esc(e.extra) + '</span>' : '') + '</span></div>').join('') : '<div class="empty">还没有记录</div>';
-}
-function renderChip(L){
-  const kv = KV, conf = CONF;
+  $('foot').innerHTML = esc(kv.ts ? '更新于 ' + (/(\d\d:\d\d:\d\d)/.exec(kv.ts) || ['', ''])[1] + ' · 每 5 秒刷新' : '') + (dirs ? '<span class="dirs">机身各面 ' + esc(dirs) + '</span>' : '');
+
+  // 芯片页
   $('c-layer-b').innerHTML = badge(L.layerBadge); $('c-layer').textContent = L.layerLine;
   $('c-gs-b').innerHTML = badge(L.gBadge); $('c-gs').textContent = L.gLine;
-  setSw('tj', cv(conf, 'TJ_LAYER') === '1', cv(conf, 'ENABLE') !== '1');
-  setSw('gstock', L.gOff, cv(conf, 'TJ_LAYER') !== '1' || cv(conf, 'ENABLE') !== '1');
-  $('c-tjstate').innerHTML = badge(guardLive(kv, conf, ALIVE, Date.now() / 1000) || L.tjBadge);
+  setSw('TJ_LAYER', cv(conf, 'TJ_LAYER') === '1', cv(conf, 'ENABLE') !== '1');
+  setSw('GPU_STOCK_OFF', L.gOff, cv(conf, 'TJ_LAYER') !== '1' || cv(conf, 'ENABLE') !== '1');
+  $('c-cs-b').innerHTML = badge(L.cBadge); $('c-cs').textContent = L.cLine;
+  setSw('CHG_STOCK_OFF', L.cOff, cv(conf, 'TJ_LAYER') !== '1' || cv(conf, 'ENABLE') !== '1');
+  setSw('FUSE_CPU_KEEP', cv(conf, 'FUSE_CPU_KEEP') === '1');
+  $('fk-s').textContent = cv(conf, 'FUSE_CPU_KEEP') === '1' ? '电池超过保护温度时只把充电交给系统，CPU/GPU 上限保留' : '电池超过保护温度时 CPU/GPU 上限和充电全部交给系统，系统会把 CPU 压到约 1 GHz 直到恢复';
+  $('c-tjstate').innerHTML = badge(gl || L.tjBadge);
   $('c-tjmax').textContent = fmtMC(L.now);
   const lo = 30000, hi = 115000, p = v => (clamp01((v - lo) / (hi - lo)) * 100).toFixed(1) + '%';
   $('th-fill').style.width = L.now == null ? '0' : p(L.now);
@@ -1216,84 +1290,61 @@ function renderChip(L){
   $('c-tgt').textContent = fmtMC(cv(conf, 'TJ_TARGET'));
   $('c-grd').textContent = '超过 ' + fmtMC(cv(conf, 'TJ_GUARD')) + ' 持续 ' + cv(conf, 'TJ_GUARD_HOLD') + ' 秒';
   $('c-rearm').textContent = '低于 ' + fmtMC(cv(conf, 'TJ_GUARD_REARM')) + ' 保持 ' + cv(conf, 'TJ_GUARD_COOL') + ' 秒';
-}
-function renderPerf(){
-  const kv = KV, conf = CONF, tripped = (kv.mode || '').trim() === 'TRIPPED' && kv.trip_src === 'batt';
-  const rtOn = cv(conf, 'RUNTIME_ENABLE') === '1', gOn = cv(conf, 'GPU_ENABLE') === '1';
-  setSw('rt', rtOn); setSw('gpu', gOn); setSw('boost', cv(conf, 'BOOST_ENABLE') === '1');
-  $('b-rt').innerHTML = badge(tripped && rtOn ? { cls: 'b-err', text: '过热，交给系统' } : (kv.rt_active === '1' ? { cls: 'b-on', text: '生效' } : (rtOn ? { cls: 'b-off', text: '未到温度' } : { cls: 'b-off', text: '关闭' })));
+
+  // 性能页
+  const trB = tripped && src === 'batt';
+  setSw('RUNTIME_ENABLE', rtOn); setSw('GPU_ENABLE', gOn); setSw('BOOST_ENABLE', cv(conf, 'BOOST_ENABLE') === '1');
+  $('b-rt').innerHTML = badge(gl || (trB && rtOn ? { cls: 'b-err', text: '保护中，交给系统' } : (kv.rt_active === '1' ? { cls: 'b-on', text: '封顶中' } : (rtOn ? { cls: 'b-off', text: '未到温度' } : { cls: 'b-off', text: '关闭' }))));
   const p6 = int(kv.p6_max);
-  $('rt-live').innerHTML = '现在最高：性能核 <b>' + (kv.p0_max ? cpuG(int(kv.p0_max)) : '—') + '</b> GHz · 超大核 <b>' + (p6 ? cpuG(p6) : '—') + '</b> GHz';
-  $('b-gpu').innerHTML = badge(tripped && gOn ? { cls: 'b-err', text: '过热，交给系统' } : (kv.gpu_active === '1' ? { cls: 'b-on', text: '生效' } : (gOn ? { cls: 'b-off', text: '未到温度' } : { cls: 'b-off', text: '关闭' })));
-  const L = layerInfo(kv, conf);
-  $('gpu-live').innerHTML = '现在最高 <b>' + (kv.gpu_max ? gpuMHz(int(kv.gpu_max)) : '—') + '</b> · ' + (kv.gpu_active === '1' ? '由本模块控制' : '由系统控制') + (L.gRemoved ? '，系统不再插手' : '');
+  $('rt-live').innerHTML = '测量：性能核上限 <b>' + (kv.p0_max ? cpuG(int(kv.p0_max)) : '—') + '</b> GHz · 超大核上限 <b>' + (p6 ? cpuG(p6) : '—') + '</b> GHz';
+  $('b-gpu').innerHTML = badge(gl || (trB && gOn ? { cls: 'b-err', text: '保护中，交给系统' } : (kv.gpu_active === '1' ? { cls: 'b-on', text: '封顶中' } : (gOn ? { cls: 'b-off', text: '未到温度' } : { cls: 'b-off', text: '关闭' }))));
+  $('gpu-live').innerHTML = '测量：GPU 上限 <b>' + (kv.gpu_max ? gpuMHz(int(kv.gpu_max)) : '—') + '</b> · ' + (kv.gpu_active === '1' ? '模块控制' : '系统控制') + (L.gRemoved ? '，系统不再插手' : '');
   const bEna = cv(conf, 'BOOST_ENABLE') === '1', bNow = (kv.boost || '').trim();
   $('boost-s').textContent = (bNow === '0' ? '已关闭，超大核最高 4396.8 MHz' : (bNow === '1' ? '已开启，超大核最高 4608.0 MHz' : '—')) +
     ((bEna && bNow === '0') ? '（设置是开，但被其他软件关了）' : ((!bEna && bNow === '1') ? '（设置是关，还没生效）' : ''));
   renderCurve('rt'); renderCurve('gpu');
-}
-function renderCharge(){
-  const kv = KV, conf = CONF, cs = chargeStatus(kv);
-  const chOn = cv(conf, 'CHARGE_ENABLE') === '1';
-  setSw('ch', chOn);
-  $('chg-b').innerHTML = badge(cs);
+
+  // 充电页
+  setSw('CHARGE_ENABLE', ch.on);
+  $('chg-b').innerHTML = badge(gl || ch.badge);
   $('chg-bat').textContent = fmtTemp(kv.batt);
   $('chg-die').textContent = int(kv.tdie) ? fmtTemp(kv.tdie) : '—';
-  $('chg-band').textContent = (kv.ch_mode || '').indexOf('limit:') === 0 && int(kv.ch_band) ? '第 ' + kv.ch_band + ' 档' : '—';
-  $('chg-eff').textContent = kv.usb === '1' ? effLabel(kv.ch_effective) : '未接电';
-  $('b-ch').innerHTML = badge(chOn ? (kv.usb === '1' ? cs : { cls: 'b-off', text: '未接电' }) : { cls: 'b-off', text: '关闭' });
-  $('ch-live').textContent = chOn ? '按电池温度限制充电电流' : '已关闭，充电完全由系统控制';
+  $('chg-body').textContent = fmtTemp(kv.body);
+  $('chg-mod').textContent = gl ? gl.text : ch.mod;
+  $('chg-sys').textContent = gl ? '—' : ch.sys;
+  $('chg-meas').textContent = gl ? '—' : ch.meas;
+  $('chg-note').textContent = gl ? '' : ch.note;
+  $('chg-cs-b').innerHTML = badge(L.cBadge); $('chg-cs').textContent = L.cLine;
+  $('b-ch').innerHTML = badge(gl || (ch.on ? ch.badge : { cls: 'b-off', text: '关闭' }));
+  $('ch-live').textContent = ch.on ? '按电池温度放行或封顶充电电流' : '已关闭，充电交给系统';
   renderCurve('ch');
+  renderSavebar();
 }
-
-let LAST_LOG = 0;
+function renderEvents(){
+  const ev = parseEvents(LOGTXT, 8);
+  const today = (/\d{4}-(\d\d-\d\d)/.exec(S.st.ts || '') || ['', ''])[1];
+  $('events').innerHTML = ev.length ? ev.map(e => '<div class="ev k-' + (e.kind || 'n') + '"><time class="num">' + (e.date === today ? e.time : e.date) + '</time><span class="ed"></span><span class="em">' +
+    esc(e.text) + (e.extra ? ' <span class="ex">' + esc(e.extra) + '</span>' : '') + '</span></div>').join('') : '<div class="empty">还没有记录</div>';
+}
 async function loadLog(){
   try { LOGTXT = await run(CTLQ + ' log 80'); LAST_LOG = Date.now(); renderEvents(); } catch (e) {}
 }
-// 所有改配置的命令都走这里：成功后把写入值并进当前基准，不等刷新
-async function confRun(cmd, upd){
-  WSEQ++; WPEND++;
-  try { const out = await run(cmd); Object.assign(CONF, upd || {}); return out; }
-  finally { WSEQ++; WPEND--; }
-}
-// 读配置：发出到返回之间有任何写入（含失败的写入）就丢弃这份快照，等下一次刷新
-async function loadConf(){
-  const s0 = WSEQ, p0 = WPEND;
-  const txt = await run(CTLQ + ' list');
-  if (p0 || WPEND || s0 !== WSEQ) return false;
-  CONF = parseKv(txt); return true;
-}
+// 一次 snapshot 取全部：状态、配置与哈希来自同一时刻
 async function refresh(){
-  let aliveTxt = '', errs = [];
-  try { aliveTxt = (await run(CTLQ + ' alive')).trim(); } catch (e) { errs.push('alive: ' + e.message); }
-  try { KV = parseKv(await run(CTLQ + ' status')); } catch (e) { errs.push('status: ' + e.message); }
-  try { await loadConf(); } catch (e) { errs.push('list: ' + e.message); }
-  if (errs.length) showErr(errs.join('\n')); else clearErr();
-  ALIVE = aliveTxt.indexOf('alive') === 0;
-  $('aliveDot').className = 'dot ' + (ALIVE ? 'ok' : 'err');
-  $('aliveTx').textContent = ALIVE ? '后台运行中' : '后台未运行';
-  const L = layerInfo(KV, CONF);
-  renderOverview(L); renderChip(L); renderPerf(); renderCharge();
+  try { S = parseSnapshot(await run(CTLQ + ' snapshot')); clearErr(); }
+  catch (e) { showErr('snapshot: ' + e.message); S.meta.alive = '0'; }
+  render();
   if ($('pg-ov').classList.contains('on') && Date.now() - LAST_LOG > 9000) loadLog();
 }
-async function loadFreqs(){
-  const nums = s => s.split('\n').map(x => parseInt(x.trim(), 10)).filter(n => isFinite(n) && n > 0);
-  try { RT_F0 = nums(await run(CTLQ + ' freqs')); } catch (e) { RT_F0 = []; }
-  try { RT_F6 = nums(await run(CTLQ + ' freqs6')); } catch (e) { RT_F6 = []; }
-  try { BOOST = nums(await run(CTLQ + ' boostfreqs')); } catch (e) { BOOST = []; }
-  try { GPU_F = nums(await run(CTLQ + ' gpfreqs')); } catch (e) { GPU_F = []; }
-}
-// 版本号从 module.prop 读（唯一来源），不在页面里写死
-async function loadVersion(){
-  try { const m = /version=(\S+)/.exec(await run(CTLQ + ' version') || ''); $('ver').textContent = m && m[1] && m[1] !== 'unknown' ? m[1] : '未知版本'; }
-  catch (e) { $('ver').textContent = '版本未知'; }
+async function loadDefaults(){
+  try { CONF_DEFAULT = parseDefaults(await run(CTLQ + ' defaults')); } catch (e) { showErr('defaults: ' + e.message); }
 }
 
 (async () => {
   try { const t = localStorage.getItem('xtc_tab'); if (t && $('pg-' + t)) showTab(t); } catch (e) {}
-  await loadVersion(); await loadFreqs(); await refresh(); loadLog();
+  await loadDefaults(); await refresh(); loadLog();
 })();
-setInterval(() => { if (!document.hidden) refresh(); }, 5000);
+setInterval(() => { if (!document.hidden && !APPLYING) refresh(); }, 5000);
 </script>
 </body>
 </html>

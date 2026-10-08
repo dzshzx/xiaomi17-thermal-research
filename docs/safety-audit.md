@@ -2,7 +2,7 @@
 
 ## 当前结论速览
 
-核对日期：**2026-10-08（UTC+08:00）**。11:55手机原地部署正式v2.0.12/2012（tag→`17e858b`，CI 37730601109，Release资产SHA-256 `3630a5325947cf8b1ebcd2e8939666b3eb8a955ce376308940bf05352013a61b`），223个运行文件逐字节一致，守护ARMED，配置层active/nogpu，dynamic_tj与降频点105000，用户配置`2775cd10…`未变；issue #1后续复审（R1–R4至R7）整改与验收见下方各节及[data/releases/v2.0.12](../data/releases/v2.0.12/README.md)。此前：10-07 22:24手机原地部署正式v2.0.11/2011（Release资产SHA-256 `99948891254361fc1e9a2e150048baf7d012f42c2e7acc0b59d80efb5528b8c6`），223个运行文件逐字节一致，守护ARMED，配置层active/nogpu，dynamic_tj与降频点105000，用户配置`4990bb43…`未变；issue #1整改与验收见下节及[data/releases/v2.0.11](../data/releases/v2.0.11/README.md)。v2.0.10时期核验见[data/knowledge-closeout/20261007-v2.0.10](../data/knowledge-closeout/20261007-v2.0.10/README.md)。v2.0.9/v2.0.10的真机验收见下方“v2.0.9 发布验收”与data/tj-layer-acceptance/20261007/。
+核对日期：**2026-10-08（UTC+08:00）**。v2.0.13 发布与安装身份见[data/releases/v2.0.13](../data/releases/v2.0.13/README.md)（发布后补）。此前 11:55手机原地部署正式v2.0.12/2012（tag→`17e858b`，CI 37730601109，Release资产SHA-256 `3630a5325947cf8b1ebcd2e8939666b3eb8a955ce376308940bf05352013a61b`），223个运行文件逐字节一致，守护ARMED，配置层active/nogpu，dynamic_tj与降频点105000，用户配置`2775cd10…`未变；issue #1后续复审（R1–R4至R7）整改与验收见下方各节及[data/releases/v2.0.12](../data/releases/v2.0.12/README.md)。此前：10-07 22:24手机原地部署正式v2.0.11/2011（Release资产SHA-256 `99948891254361fc1e9a2e150048baf7d012f42c2e7acc0b59d80efb5528b8c6`），223个运行文件逐字节一致，守护ARMED，配置层active/nogpu，dynamic_tj与降频点105000，用户配置`4990bb43…`未变；issue #1整改与验收见下节及[data/releases/v2.0.11](../data/releases/v2.0.11/README.md)。v2.0.10时期核验见[data/knowledge-closeout/20261007-v2.0.10](../data/knowledge-closeout/20261007-v2.0.10/README.md)。v2.0.9/v2.0.10的真机验收见下方“v2.0.9 发布验收”与data/tj-layer-acceptance/20261007/。
 
 以下为v2.0.8时期的安装候选身份（历史），其验收结论仍由下方矩阵引用。
 
@@ -148,6 +148,19 @@
 | R7-3 测试可能结束真实守护 | test_safety的CTL前缀默认设置XTC_MODDIR为测试副本；AGENTS.md/CLAUDE.md同步。restart并发用例：测试副本用sleep函数转到替身（busybox ash的sleep是内建、不查PATH），超时放宽到170秒 |
 
 真机：10-08 09:18守护停止（cleanup已回95000、撤nolimit/force/WTR，配置层文件保留），推断为整改期间在共用/proc的Debian里运行restart用例；11:11以已部署v2.0.11的`ctl.sh restart`恢复并读回ARMED/active/nogpu/105000。
+
+## v2.0.13 真机验证（2026-10-08，候选阶段）
+
+发布前以候选 `cand-chg-ed64066`（15:14 部署）与 `cand-tjc-ed64066`（15:44 部署，内容为正式 v2.0.13 去掉 system.prop）在真机验证，证据见 [data/webui-rewrite/20261008](../data/webui-rewrite/20261008/README.md) 与手机 thermal_work/load-observe-20261008-{1525,1548-tjc}。
+
+| 项 | 结果 |
+|---|---|
+| 配置层四套载荷 | 部署后 layer active/nogpu-nochg，mi_thermald 当前场景 29 段，dynamic_ttj/专用 GPU/battery/thermal_fcc_override 段均为 0；`wired_ctrl_limit=0`、`wired_chg_curr=22000000` |
+| CHG_STOCK_OFF 效果 | 16:22 充电：机身 48.8°C、电池 47.0°C 时快充芯片工作中（19.0V/1.83A），电池 6.9A 约 31W；同日下午同温度系统规则在场时 0.3–0.9A 约 5.7W。新出现投票者 `mca_thermal_fail` 把各快充通路限在 3771mA（合计约 7.5A），来源未查 |
+| FUSE_CPU_KEEP=1 | 两次电池保险丝（15:28:03 485、16:05:45 487）均记 `charge only (cpu/gpu curve kept, FUSE_CPU_KEEP=1)`，CPU 冷却设备不动、RT_ALLOW 保持；载荷换回 nogpu，re-arm 后换回 nogpu-nochg |
+| TJ_CURVE | 真机按芯片温度写 cdev 3/11 并持有；满负载两轮对照无改善（见 module-v2.md 3b 节与 lmh-mechanism.md），功能保留默认空 |
+| WebUI snapshot/apply | `ctl.sh apply` 经 KernelSU 桥接与 /system/bin/sh -c 均写入成功；`conf_sha` 两边一致判定「已生效」；SukiSU 页面打开正常，逐项交互验收未做 |
+| system.prop 刷新率阈值 | 发布后安装重启验证（见 data/releases/v2.0.13） |
 
 ## 验收矩阵
 

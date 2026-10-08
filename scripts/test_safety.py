@@ -138,11 +138,18 @@ cases += [
 # 第五轮 M-2：保险丝、退出清理只清零本模块持有的冷却设备
 CD2='echo 2 > "$CD_L0/cur_state"; echo 2 > "$CD_L1/cur_state"; echo 2 > "$CD_GPU/cur_state"\n'
 CDOUT='echo "c0=$(cat "$CD_L0/cur_state") c1=$(cat "$CD_L1/cur_state") g=$(cat "$CD_GPU/cur_state") desc=$RT_DESC gdesc=$GPU_DESC nl=$(cat "$NLIMIT")"'
-FZ='ENABLE=1; state=ARMED; TRIP_SRC=""; FUSE_TEMP=480; TDIE_FUSE=850; T=490; CP=400; '
+FZ='ENABLE=1; state=ARMED; TRIP_SRC=""; FUSE_TEMP=480; TDIE_FUSE=850; T=490; CP=400; FUSE_CPU_KEEP=0; '
+FK='ENABLE=1; state=ARMED; TRIP_SRC=""; FUSE_TEMP=480; TDIE_FUSE=850; T=490; CP=400; FUSE_CPU_KEEP=1; '
+LSEL=between("  # ---- ①c 配置层与芯片温度阈值 ----", "  layer_tick")
 cases += [
 ("电池跳闸不清零未持有的冷却设备", FZ+'RT_ACTIVE=0; RT_REL=0; RT_DESC=withdrawn; GPU_ACTIVE=0; GPU_DESC=withdrawn\n'+CD2+fuse+CDOUT, "c0=2 c1=2 g=2 desc=fuse gdesc=off nl=0"),
 ("电池跳闸交还持有的曲线", FZ+'RT_ACTIVE=1; RT_REL=0; RT_DESC=nolimit; GPU_ACTIVE=1; GPU_DESC=cap; echo 51000 > "$NLIMIT"\n'+CD2+fuse+CDOUT, "c0=0 c1=0 g=0 desc=fuse gdesc=off nl=0"),
 ("电池跳闸时交还未确认只撤豁免", FZ+'RT_ACTIVE=0; RT_REL=1; RT_DESC=release_error; GPU_ACTIVE=0; GPU_DESC=off; echo 51000 > "$NLIMIT"\n'+CD2+fuse+CDOUT, "c0=2 c1=2 g=2 desc=fuse gdesc=off nl=0"),
+# FUSE_CPU_KEEP=1：电池保险丝只交还充电，CPU/GPU 曲线与冷却设备不动；RT_ALLOW 保持；载荷集换回含充电段但保留去 GPU
+("电池跳闸只交还充电（FUSE_CPU_KEEP=1）", FK+'RT_ACTIVE=1; RT_REL=0; RT_DESC=nolimit; GPU_ACTIVE=1; GPU_DESC=cap; echo 51000 > "$NLIMIT"; CH_MODE=limit:18400\n'+CD2+fuse+'echo "st=$state src=$TRIP_SRC rt=$RT_ACTIVE $(cat "$CD_L0/cur_state") $(cat "$CD_L1/cur_state") g=$(cat "$CD_GPU/cur_state") gdesc=$GPU_DESC nl=$(cat "$NLIMIT") wtr=$(cat "$WTR")"', "st=TRIPPED src=batt rt=1 2 2 g=2 gdesc=cap nl=51000 wtr=0"),
+("电池跳闸后曲线继续允许（FUSE_CPU_KEEP=1）", FK+'state=TRIPPED; TRIP_SRC=batt; RUNTIME_ENABLE=0\n'+runtime+'echo "allow=$RT_ALLOW"', "allow=1"),
+("电池跳闸后曲线不允许（FUSE_CPU_KEEP=0）", FZ+'state=TRIPPED; TRIP_SRC=batt; RUNTIME_ENABLE=0\n'+runtime+'echo "allow=$RT_ALLOW"', "allow=0"),
+("载荷集选择：正常 nogpu-nochg，保险丝期间换回充电段", 'TJ_LAYER=1; ENABLE=1; GPU_STOCK_OFF=1; CHG_STOCK_OFF=1; FUSE_CPU_KEEP=1; o=""; for st in "ARMED:" "TRIPPED:batt" "TRIPPED:tdie"; do state=${st%%:*}; TRIP_SRC=${st#*:}\n'+LSEL+'o="$o $state/$TRIP_SRC=$_ls"; done; FUSE_CPU_KEEP=0; state=TRIPPED; TRIP_SRC=batt\n'+LSEL+'o="$o keep0=$_ls"; CHG_STOCK_OFF=0; state=ARMED; TRIP_SRC=\'\'\n'+LSEL+'o="$o chg0=$_ls"; GPU_STOCK_OFF=0\n'+LSEL+'echo "${o# } both0=$_ls"', "ARMED/=nogpu-nochg TRIPPED/batt=nogpu TRIPPED/tdie=nogpu keep0=base chg0=nogpu both0=base"),
 ("退出清理不清零未持有的冷却设备", 'RT_ACTIVE=0; GPU_ACTIVE=0; LAYER=off; echo 51000 > "$NLIMIT"\n'+CD2+'cleanup; '+CDOUT, "c0=2 c1=2 g=2 desc= gdesc= nl=0"),
 ("退出清理归零持有的冷却设备", 'RT_ACTIVE=1; GPU_ACTIVE=1; LAYER=off\n'+CD2+'cleanup; '+CDOUT, "c0=0 c1=0 g=0 desc= gdesc= nl=0"),
 ]
@@ -210,6 +217,33 @@ cases += [
 ("ctl get 只有注释与空白的值视为空", CTL+'printf "FUSE_TEMP = 500  # 覆盖\\nFUSE_TEMP=   # 留空\\n#FUSE_TEMP=470\\n" > "$XTC_DATA/config.conf"; '+GET, "get=500 daemon=500"),
 ("ctl get 同名多处取最后一个非空值", CTL+'printf "FUSE_TEMP=500\\nFUSE_TEMP=490\\n" > "$XTC_DATA/config.conf"; '+GET, "get=490 daemon=490"),
 ("ctl get 全部为空输出空", CTL+'printf "FUSE_TEMP=\\nCHARGE_CURVE= 400:8000  450:5000 \\n" > "$XTC_DATA/config.conf"; echo "<$(sh "$MODSRC/ctl.sh" get FUSE_TEMP)> <$(sh "$MODSRC/ctl.sh" get CHARGE_CURVE)> rc=$?"', "<> <400:8000  450:5000> rc=0"),
+]
+# WebUI 合同：apply 多键原子写入、defaults 与守护默认同源、snapshot 一次给齐
+APPLY=CTL+'printf "ENABLE=1\\nCHARGE_CURVE=420:18400   # old\\nFUSE_TEMP=\\nFUSE_TEMP=485\\n" > "$XTC_DATA/config.conf"; '
+cases += [
+("ctl apply 任一项非法整批不写", APPLY+'sh "$MODSRC/ctl.sh" apply "CHARGE_CURVE=200:18400" "TJ_TARGET=200000" >/dev/null; echo "rc=$? $(sh "$MODSRC/ctl.sh" get CHARGE_CURVE)"', "rc=1 420:18400"),
+("ctl apply 拒绝未知键与重复键", APPLY+'sh "$MODSRC/ctl.sh" apply "FOO=1" >/dev/null; a=$?; sh "$MODSRC/ctl.sh" apply "FUSE_TEMP=490" "FUSE_TEMP=491" >/dev/null; b=$?; echo "rc=$a$b $(sh "$MODSRC/ctl.sh" get FUSE_TEMP)"', "rc=11 485"),
+("ctl apply 拒绝注入字符与空充电曲线", APPLY+'sh "$MODSRC/ctl.sh" apply "CHARGE_CURVE=200:18400;rm" >/dev/null; a=$?; sh "$MODSRC/ctl.sh" apply "CHARGE_CURVE=" >/dev/null; b=$?; sh "$MODSRC/ctl.sh" apply "ENABLE=2" >/dev/null; c=$?; echo "rc=$a$b$c"', "rc=111"),
+("ctl apply 多键一次写入并读回；同名键全部改写、注释行保留", APPLY+'sh "$MODSRC/ctl.sh" apply "CHARGE_CURVE=200:18400 430:18400" "CHARGE_HYST=40" "FUSE_TEMP=490" "GPU_CURVE=" >/dev/null; r=$?; CONF="$XTC_DATA/config.conf"; load_conf; echo "rc=$r $CHARGE_CURVE|$CHARGE_HYST|$FUSE_TEMP|$GPU_CURVE| $(grep -c "^FUSE_TEMP=490$" "$CONF") $(grep -c "^GPU_CURVE=$" "$CONF")"', "rc=0 200:18400 430:18400|40|490|| 2 1"),
+("ctl apply 配置缺失或无参数失败", CTL+'rm -f "$XTC_DATA/config.conf"; sh "$MODSRC/ctl.sh" apply "ENABLE=1" >/dev/null; a=$?; printf "ENABLE=1\\n" > "$XTC_DATA/config.conf"; sh "$MODSRC/ctl.sh" apply >/dev/null; b=$?; echo "rc=$a$b"', "rc=11"),
+("ctl defaults 与守护 load_conf 内置默认逐键一致", CTL+'CONF="$XTC_DATA/nonexist.conf"; load_conf; sh "$MODSRC/ctl.sh" defaults | while IFS= read -r l; do k=${l%%=*}; v=${l#*=}; eval "d=\\$$k"; [ "$d" = "$v" ] || echo "DIFF $k ctl=<$v> daemon=<$d>"; done; echo "n=$(sh "$MODSRC/ctl.sh" defaults | wc -l | tr -d \' \')"', "n=31"),
+("ctl snapshot 一次给出存活、哈希、状态、生效配置与频率表", APPLY+'printf "ts=1\\nmode=ARMED\\nconf_sha=x\\n" > "$XTC_DATA/state.txt"; o=$(sh "$MODSRC/ctl.sh" snapshot); echo "alive=$(echo "$o" | sed -n s/^meta.alive=//p) st=$(echo "$o" | grep -c ^st\\.) cf=$(echo "$o" | grep -c ^cf\\.) fq=$(echo "$o" | grep -c ^fq\\.) fuse=$(echo "$o" | sed -n s/^cf.FUSE_TEMP=//p)"; echo "$o" | sed -n s/^meta.conf_sha=//p | cut -c1-8 > "$WTR.sha"; sha256sum "$XTC_DATA/config.conf" | cut -c1-8 | cmp -s - "$WTR.sha" && echo sha-match', "alive=0 st=3 cf=31 fq=4 fuse=485\nsha-match"),
+]
+# TJ_CURVE（芯片温度曲线，实验项）：与机身曲线取较严；回差；无命中不封顶；CPU 传感器取自 TJ_ZONES 里 cpu-* 类型
+TJC=('RT_ALLOW=1; ENABLE=1; RUNTIME_ENABLE=1; RUNTIME_WITHDRAW=0; RUNTIME_CURVE="200:3628800/4608000"; CDEV_F0="3628800 3302400 2745600"; CDEV_F6="4608000 3859200 3513600 2745600"; '
+     'TJ_CURVE="100000:3628800/3859200 103000:3302400/3513600"; TJ_CURVE_HYST=3000; TJC_TH=0; RT_ACTIVE=0; RT_REL=0; RT_DESC=off; RT_LAST=off; BODY=400; '
+     'mkdir -p "$WTR.z/a" "$WTR.z/b"; echo cpu-1-1-1 > "$WTR.z/a/type"; echo cpu-0-0-0 > "$WTR.z/b/type"; TJ_ZONES="$WTR.z/a/temp $WTR.z/b/temp"; '
+     'tj_cpu_max() { _m=""; for _p in $TJ_ZONES; do read -r _v < "$_p" || continue; if [ -z "$_m" ] || [ "$_v" -gt "$_m" ]; then _m=$_v; fi; done; echo "$_m"; }; '
+     'tz() { echo "$1" > "$WTR.z/a/temp"; echo "$2" > "$WTR.z/b/temp"; }\n')
+cases += [
+("芯片曲线：低温不封顶", TJC+'tz 95000 90000\n'+runtime+'echo "c0=$(cat "$CD_L0/cur_state") c1=$(cat "$CD_L1/cur_state") desc=$RT_DESC th=$TJC_TH"', "c0=0 c1=0 desc=p0:3628800 p6:4608000 th=0"),
+("芯片曲线：机身未到档只按芯片曲线", TJC+'BODY=150; tz 100500 0\n'+runtime+'echo "c0=$(cat "$CD_L0/cur_state") c1=$(cat "$CD_L1/cur_state") desc=$RT_DESC"', "c0=0 c1=1 desc=nolimit tj:3628800/3859200@100000"),
+("芯片曲线：100°C 第一档", TJC+'tz 100500 90000\n'+runtime+'echo "c0=$(cat "$CD_L0/cur_state") c1=$(cat "$CD_L1/cur_state") th=$TJC_TH"', "c0=0 c1=1 th=100000"),
+("芯片曲线：103°C 第二档（性能核触发）", TJC+'tz 99000 103200\n'+runtime+'echo "c0=$(cat "$CD_L0/cur_state") c1=$(cat "$CD_L1/cur_state") th=$TJC_TH"', "c0=1 c1=2 th=103000"),
+("芯片曲线：回差内不放宽、回差外放宽", TJC+'tz 103200 0\n'+runtime+'tz 100500 0\n'+runtime+'a="$(cat "$CD_L1/cur_state")@$TJC_TH"; tz 99900 0\n'+runtime+'b="$(cat "$CD_L1/cur_state")@$TJC_TH"; tz 96900 0\n'+runtime+'echo "$a $b $(cat "$CD_L1/cur_state")@$TJC_TH"', "2@103000 1@100000 0@0"),
+("芯片曲线与机身曲线取较严", TJC+'RUNTIME_CURVE="200:2745600/4608000"; tz 100500 0\n'+runtime+'echo "c0=$(cat "$CD_L0/cur_state") c1=$(cat "$CD_L1/cur_state")"', "c0=2 c1=1"),
+("芯片曲线为空不影响原逻辑", TJC+'TJ_CURVE=""; tz 108000 0\n'+runtime+'echo "c0=$(cat "$CD_L0/cur_state") c1=$(cat "$CD_L1/cur_state") desc=$RT_DESC"', "c0=0 c1=0 desc=p0:3628800 p6:4608000"),
+("芯片曲线传感器缺失不封顶", TJC+'TJ_ZONES=""; '+runtime+'echo "c0=$(cat "$CD_L0/cur_state") c1=$(cat "$CD_L1/cur_state") th=$TJC_TH"', "c0=0 c1=0 th=0"),
 ]
 export=[]
 failures=0

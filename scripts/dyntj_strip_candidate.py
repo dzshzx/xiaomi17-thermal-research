@@ -19,12 +19,17 @@ sensor VIRTUAL-SENSOR-FORMULA) are removed as well, using the schema-checked
 patch() of gpu_profile_candidate.py; mixed safety sections that also name gpu
 (BCL and similar) are kept byte-for-byte.
 
-Usage: dyntj_strip_candidate.py MI_THERMALD_ELF ODM_ETC_DIR NEW_OUTPUT_DIR [--strip-gpu]
+With --strip-charge the wired-charge throttles are removed as well (monitor/device=battery
+and sic/device=thermal_fcc_override, schema-checked by charge_profile_candidate.py);
+wireless, BCL and other mixed sections are kept byte-for-byte.
+
+Usage: dyntj_strip_candidate.py MI_THERMALD_ELF ODM_ETC_DIR NEW_OUTPUT_DIR [--strip-gpu] [--strip-charge]
 """
 import argparse, hashlib, json, pathlib, re, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from xiaomi_thermal_codec import ThermalCodec, CodecError  # noqa: E402
 import gpu_profile_candidate  # noqa: E402
+import charge_profile_candidate  # noqa: E402
 
 DEVICE = 'dynamic_ttj'
 CONTROL = re.compile(r"thermal-(?:map(?:-[a-z]+)?|region-map)\.conf")
@@ -57,6 +62,7 @@ def strip(plain):
 def main():
     p = argparse.ArgumentParser(); p.add_argument('elf'); p.add_argument('source_directory'); p.add_argument('new_output_directory')
     p.add_argument('--strip-gpu', action='store_true')
+    p.add_argument('--strip-charge', action='store_true')
     a = p.parse_args()
     codec = ThermalCodec(a.elf)
     src = pathlib.Path(a.source_directory).resolve(); dst = pathlib.Path(a.new_output_directory).resolve()
@@ -81,6 +87,14 @@ def main():
                 rec['removed_gpu'] = [g['section'] for g in grec['removed']]
                 rec['retained_mixed_gpu'] = [g['section'] for g in grec['retained_mixed_gpu_sections']]
                 removed = removed + [{'section': x, 'device': 'gpu'} for x in rec['removed_gpu']]
+            if a.strip_charge:
+                try:
+                    new_plain, crec = charge_profile_candidate.patch(new_plain)
+                except charge_profile_candidate.ProfileError as e:
+                    raise CodecError('charge strip failed in %s: %s' % (path.name, e))
+                rec['removed_charge'] = [c['section'] for c in crec['removed']]
+                rec['retained_other_charge'] = crec['retained_other_charge_sections']
+                removed = removed + [{'section': c['section'], 'device': c['device']} for c in crec['removed']]
             if not removed:
                 out = b
             else:
@@ -88,6 +102,8 @@ def main():
                     raise CodecError('dynamic_ttj still present after strip: ' + path.name)
                 if a.strip_gpu and any(gpu_profile_candidate.devices(b) == ['gpu'] for b in gpu_profile_candidate.blocks(new_plain)):
                     raise CodecError('dedicated gpu monitor still present: ' + path.name)
+                if a.strip_charge and any(d in ('battery', 'thermal_fcc_override') for b in gpu_profile_candidate.blocks(new_plain) for d in gpu_profile_candidate.devices(b)):
+                    raise CodecError('charge throttle still present: ' + path.name)
                 out = codec.encrypt(new_plain, kind)
                 back, kind2 = codec.decode(out)
                 if back != new_plain or kind2 != kind:
@@ -107,15 +123,19 @@ def main():
         'elf_sha256': codec.elf_sha256,
         'file_count': len(recs),
         'changed_count': sum(r['changed'] for r in recs),
-        'removed_targets': sorted({t for r in recs for s in r['removed'] if s.get('device') != 'gpu' for t in (s.get('target') or [])}),
+        'removed_targets': sorted({t for r in recs for s in r['removed'] if s.get('device') not in ('gpu', 'battery', 'thermal_fcc_override') for t in (s.get('target') or [])}),
         'strip_gpu': a.strip_gpu,
         'removed_gpu_sections': sum(len(r.get('removed_gpu', [])) for r in recs),
         'retained_mixed_gpu_sections': sum(len(r.get('retained_mixed_gpu', [])) for r in recs),
+        'strip_charge': a.strip_charge,
+        'removed_charge_sections': sum(len(r.get('removed_charge', [])) for r in recs),
+        'retained_other_charge_sections': sum(len(r.get('retained_other_charge', [])) for r in recs),
         'files': recs,
     }
     (dst / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + '\n')
     print('DYNTJ_STRIP_PASS:', manifest['file_count'], 'files,', manifest['changed_count'], 'changed, targets', manifest['removed_targets'],
-          '| gpu removed', manifest['removed_gpu_sections'], 'mixed kept', manifest['retained_mixed_gpu_sections'])
+          '| gpu removed', manifest['removed_gpu_sections'], 'mixed kept', manifest['retained_mixed_gpu_sections'],
+          '| charge removed', manifest['removed_charge_sections'], 'other charge kept', manifest['retained_other_charge_sections'])
 
 
 if __name__ == '__main__':

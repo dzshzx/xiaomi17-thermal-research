@@ -4,18 +4,22 @@
 为什么需要它：WebUI 依赖 KernelSU 注入的 `window.ksu`，普通浏览器拿不到真实数据。
 ksu.exec 是回调式的：`ksu.exec(cmd, optsJson, cbName)`，`window[cbName] = (errno, stdout, stderr)`。
 
+页面只用四条命令：snapshot（一次取全部状态/配置/哈希/频率表）、apply KEY=VALUE ...（多键原子写入）、
+defaults（内置默认）、log N。模拟桥接把 snapshot 拆成 meta/st/cf/fq 四组在内存里维护，
+apply 真实改写 cf 并同步 meta.conf_sha（可选延迟同步 st.conf_sha 以模拟「已保存未生效」）。
+
 用法：
-    # 1. 在设备上采集各命令的真实输出到 WORK 目录（alive/status/list/log/freqs/freqs6/boostfreqs/gpfreqs/version 的 .txt）：
-    #      for c in alive status list freqs freqs6 boostfreqs gpfreqs version; do sh ctl.sh $c > WORK/$c.txt; done
-    #      sh ctl.sh log 60 > WORK/log.txt
+    # 1. 在设备上采集真实输出到 WORK 目录：
+    #      for c in snapshot defaults; do sh ctl.sh $c > WORK/$c.txt; done; sh ctl.sh log 60 > WORK/log.txt
     # 2. 生成页面（默认读仓库 module/v2/webroot/index.html）：
     python3 scripts/webui_mock_test.py WORK OUT_DIR
     # 3. 用任意静态服务器打开 OUT_DIR/index.html?sc=<场景>；OUT_DIR/dark.html 强制深色。
 
-场景 sc：live（原样）、charge（充电限流中）、guard（芯片过热保护中）、trip（电池保险丝触发）、
-off（配置层关闭）、skip（检测到其他温控模块）。
-模拟桥接会真实改写内存中的配置（开关、set、曲线、保险丝），因此可以检验保存与开关的往返；
+场景 sc：live（原样）、charge（封顶中，快充芯片未工作）、bypass（放行，快充中）、guard（芯片保护中）、
+trip（电池保护触发）、off（配置层关闭）、skip（检测到其他温控模块）、stale（守护 conf_sha 落后，显示待生效）、
+dead（后台未运行）。
 页面底部 #mockcmds 记录发出的写命令，#mocktoast 记录提示文字，便于自动化断言。
+?applyfail=1 让 apply 返回 ctl.sh 式的拒绝原因；?lag=1 让 apply 后守护哈希延迟 6 秒同步。
 
 注意：模拟只能覆盖已知路径。真实桥接的注入时机、安全区变量、深浅色与触控都要在真机页面验收。
 """
@@ -25,54 +29,74 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = os.path.join(ROOT, 'module', 'v2', 'webroot', 'index.html')
-KEYS = ['alive', 'status', 'list', 'freqs', 'freqs6', 'boostfreqs', 'gpfreqs', 'version', 'log']
+KEYS = ['snapshot', 'defaults', 'log']
 
 MOCK = r"""
 <script>
 (function(){
   const OUT = __OUT__;
-  const sc = (location.search.match(/sc=(\w+)/) || [,'live'])[1];
-  function kvparse(t){ const o={}; t.split('\n').forEach(l=>{const i=l.indexOf('='); if(i>0 && l[0]!=='#') o[l.slice(0,i)]=l.slice(i+1);}); return o; }
-  const st = kvparse(OUT.status);
-  let list = OUT.list;
-  const S = (k,v)=>{ st[k]=v; };
-  if (sc==='guard'){ S('tj_state','guard'); S('tj_max','107400'); S('dyntj','95000'); S('hwtrip','95000'); S('gpu_trip','95000'); }
-  if (sc==='off'){ S('layer','off'); S('layer_set',''); S('tj_state','off'); S('dyntj','95000'); S('hwtrip','95000'); S('gpu_trip','95000'); list=list.replace('TJ_LAYER=1','TJ_LAYER=0'); }
-  if (sc==='skip'){ S('layer','skip:conflict_eclipse'); S('layer_set',''); S('tj_state','off'); S('dyntj','0'); }
-  if (sc==='charge'){ S('usb','1'); S('batt','463'); S('ch_mode','limit:9000'); S('ch_band','5'); S('body','472'); S('tj_max','98200'); }
-  if (sc==='trip'){ S('mode','TRIPPED'); S('trip_src','batt'); S('trip','batt 52.3'); S('batt','523'); S('usb','1'); S('tj_state','fuse'); S('dyntj','95000'); S('layer_set','base'); S('ch_mode','original'); S('rt_active','0'); S('gpu_active','0'); }
-  function setConf(k,v){ const re=new RegExp('^'+k+'=.*$','m'); list = re.test(list) ? list.replace(re,k+'='+v) : list + k+'='+v+'\n'; }
-  function note(id, t){ let d=document.getElementById(id); if(!d){ d=document.createElement('pre'); d.id=id; document.body.appendChild(d); } d.textContent += t + '\n'; }
-  const SW = { 'tj-on':['TJ_LAYER',1], 'tj-off':['TJ_LAYER',0], 'gpu-stock-off':['GPU_STOCK_OFF',1], 'gpu-stock-on':['GPU_STOCK_OFF',0],
-    'rt-on':['RUNTIME_ENABLE',1], 'rt-off':['RUNTIME_ENABLE',0], 'ch-on':['CHARGE_ENABLE',1], 'ch-off':['CHARGE_ENABLE',0],
-    'gpu-on':['GPU_ENABLE',1], 'gpu-off':['GPU_ENABLE',0], 'boost-on':['BOOST_ENABLE',1], 'boost-off':['BOOST_ENABLE',0] };
+  const q = k => (location.search.match(new RegExp('[?&]' + k + '=(\\w+)')) || [,''])[1];
+  const sc = q('sc') || 'live', applyfail = q('applyfail') === '1', lag = q('lag') === '1';
+  const G = { meta: {}, st: {}, cf: {}, fq: {} };
+  OUT.snapshot.split('\n').forEach(l => { const i = l.indexOf('='); if (i <= 0) return; const k = l.slice(0, i), v = l.slice(i + 1); const d = k.indexOf('.'); if (d > 0 && G[k.slice(0, d)]) G[k.slice(0, d)][k.slice(d + 1)] = v; });
+  const S = (k, v) => { G.st[k] = v; }, C = (k, v) => { G.cf[k] = v; };
+  // 采集时的 conf_sha 两边一致即可；场景只改相对关系
+  G.meta.conf_sha = 'sha-current'; G.st.conf_sha = 'sha-current';
+  if (sc === 'charge') { S('usb', '1'); S('batt', '426'); S('body', '439'); S('ch_mode', 'limit:18400'); S('ch_band', '1'); S('ch_effective', 'DEBUG_FORCE_CLIENT type=Min v=18400');
+    S('usb_uv', '8887000'); S('usb_ua', '644000'); S('bat_ua', '-436000'); S('cp_vbus', '0'); S('cp_ibus', '0'); S('wtr', '0'); S('wctrl', '14'); C('CHARGE_CURVE', '200:18400 430:18400 450:6000 480:2000'); }
+  if (sc === 'bypass') { S('usb', '1'); S('batt', '381'); S('body', '402'); S('ch_mode', 'bypass'); S('ch_band', ''); S('ch_effective', 'jeita type=Min v=8136');
+    S('usb_uv', '18199000'); S('usb_ua', '3100000'); S('bat_ua', '-8600000'); S('cp_vbus', '18175'); S('cp_ibus', '3091'); S('wtr', '1'); S('wctrl', '14'); C('CHARGE_CURVE', '420:18400 450:6000 480:2000'); }
+  if (sc === 'guard') { S('tj_state', 'guard'); S('tj_max', '107400'); S('dyntj', '95000'); S('hwtrip', '95000'); S('gpu_trip', '95000'); }
+  if (sc === 'off') { S('layer', 'off'); S('layer_set', ''); S('tj_state', 'off'); S('dyntj', '95000'); S('hwtrip', '95000'); S('gpu_trip', '95000'); C('TJ_LAYER', '0'); }
+  if (sc === 'skip') { S('layer', 'skip:conflict_eclipse'); S('layer_set', ''); S('tj_state', 'off'); S('dyntj', '0'); }
+  if (sc === 'trip') { S('mode', 'TRIPPED'); S('trip_src', 'batt'); S('trip', 'batt 52.3'); S('batt', '523'); S('usb', '1'); S('tj_state', 'fuse'); S('dyntj', '95000'); S('layer_set', 'base'); S('ch_mode', 'original'); S('rt_active', '0'); S('gpu_active', '0'); }
+  if (sc === 'stale') { G.st.conf_sha = 'sha-old'; }
+  if (sc === 'dead') { G.meta.alive = '0'; G.meta.pid = ''; }
+  function sha(){ return 'sha-' + Object.keys(G.cf).sort().map(k => k + '=' + G.cf[k]).join('|').length + '-' + Math.abs([...Object.keys(G.cf).sort().map(k => k + '=' + G.cf[k]).join('|')].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)); }
+  function note(id, t){ let d = document.getElementById(id); if (!d) { d = document.createElement('pre'); d.id = id; document.body.appendChild(d); } d.textContent += t + '\n'; }
+  function snapshot(){
+    G.meta.now = String(Math.floor(Date.now() / 1000));
+    if (G.st.ts_epoch !== undefined && sc !== 'dead') G.st.ts_epoch = G.meta.now;   // 采集时刻改成现在，否则一直「状态没更新」
+    const lines = [];
+    for (const g of ['meta', 'st', 'cf', 'fq']) for (const k of Object.keys(G[g])) lines.push(g + '.' + k + '=' + G[g][k]);
+    return lines.join('\n');
+  }
+  // 与 ctl.sh conf_check 同样的拒绝：引号/$/反引号/反斜杠、未知键、TJ 范围、曲线字符
+  const KEYS = OUT.defaults.split('\n').map(l => l.split('=')[0]).filter(Boolean);
+  function check(k, v){
+    if (!/^[A-Z0-9_]+$/.test(k)) return '键名只能是大写字母、数字和下划线';
+    if (KEYS.indexOf(k) < 0) return '未知配置项 ' + k;
+    if (/["$`\\\n\r]/.test(v)) return k + ' 含非法字符（引号、$、反引号、反斜杠或换行）';
+    if (/^(ENABLE|RUNTIME_ENABLE|BOOST_ENABLE|CHARGE_ENABLE|CHARGE_CLAMP|REARM_ENABLE|REASSERT|TJ_LAYER|GPU_STOCK_OFF|GPU_ENABLE)$/.test(k) && !/^[01]$/.test(v)) return k + ' 只能是 0 或 1';
+    if (k === 'RUNTIME_CURVE' && (!v || /[^0-9:\/ ]/.test(v))) return '曲线格式非法（应为 数字:数字 或 数字:数字/数字，空格分隔）';
+    if ((k === 'CHARGE_CURVE' || k === 'GPU_CURVE') && /[^0-9: ]/.test(v)) return '曲线格式非法（应为 数字:数字，空格分隔）';
+    if (k === 'CHARGE_CURVE' && !v) return '充电曲线至少需要一档';
+    if (k === 'TJ_TARGET' && !(/^\d+$/.test(v) && +v >= 80000 && +v <= 105000)) return '范围 80000..105000';
+    if (k === 'TJ_GUARD' && !(/^\d+$/.test(v) && +v > 80000 && +v <= 115000)) return '范围 80001..115000';
+    if (!/CURVE|TJ_/.test(k) && !/^\d+$/.test(v)) return k + ' 数值非法（非负整数）';
+    return '';
+  }
   window.ksu = { exec: function(cmd, opts, cb){
-    if (!/ (status|list|alive)$/.test(cmd)) note('mockcmds', cmd.replace(/sh '[^']+' /g, ''));
+    const c = cmd.replace(/^sh '[^']+' /, '');
     let out = '', code = 0;
-    for (const c of cmd.split(' && ').map(c => c.replace(/^sh '[^']+' /, ''))) {
-      const p = c.split(' ');
-      if (SW[p[0]]) { setConf(SW[p[0]][0], SW[p[0]][1]); out = 'OK'; continue; }
-      if (p[0]==='enable') { setConf('ENABLE', p[1]); continue; }
-      if (p[0]==='set') { setConf(p[1], p[2]); continue; }
-      if (p[0]==='tj-target') { setConf('TJ_TARGET', p[1]); continue; }
-      if (p[0]==='tj-guard') { setConf('TJ_GUARD', p[1]); continue; }
-      if (p[0]==='fuse') { setConf('FUSE_TEMP', p[1]); setConf('TDIE_FUSE', p[2]); continue; }
-      if (p[0]==='rt-curve') { setConf('RUNTIME_CURVE', c.slice(9).replace(/"/g,'')); continue; }
-      if (p[0]==='ch-curve') { setConf('CHARGE_CURVE', c.slice(9).replace(/"/g,'')); continue; }
-      if (p[0]==='gpu-curve') { setConf('GPU_CURVE', c.slice(10).replace(/"/g,'')); continue; }
-      // 采集里的 ts_epoch 是采集时刻，回放时改成当前时间，否则页面会一直显示「状态没有更新」；不含该键的旧采集不加
-      if (p[0]==='status') { if (st.ts_epoch !== undefined) st.ts_epoch = String(Math.floor(Date.now() / 1000)); out = Object.keys(st).map(k=>k+'='+st[k]).join('\n'); continue; }
-      if (p[0]==='list') { out = list; continue; }
-      if (p[0]==='log') { out = OUT.log; continue; }
-      if (OUT[p[0]] !== undefined) { out = OUT[p[0]]; continue; }
-      out = 'unknown ' + p[0]; code = 1;
-    }
-    setTimeout(function(){ window[cb](code, out, code ? out : ''); }, 15);
+    if (c === 'snapshot') out = snapshot();
+    else if (c === 'defaults') out = OUT.defaults;
+    else if (/^log( \d+)?$/.test(c)) out = OUT.log;
+    else if (c.indexOf('apply ') === 0) {
+      note('mockcmds', c);
+      const args = []; const re = /'([^']*)'/g; let m; while ((m = re.exec(c))) args.push(m[1]);
+      const kv = {}; let err = '';
+      for (const a of args) { const i = a.indexOf('='); const k = a.slice(0, i), v = a.slice(i + 1); err = check(k, v); if (err) break; if (kv[k] !== undefined) { err = '重复的键 ' + k; break; } kv[k] = v; }
+      if (applyfail && !err) err = '曲线格式非法（应为 数字:数字，空格分隔）';
+      if (err) { out = err; code = 1; }
+      else { Object.assign(G.cf, kv); G.meta.conf_sha = sha(); if (lag) setTimeout(() => { G.st.conf_sha = G.meta.conf_sha; }, 6000); else G.st.conf_sha = G.meta.conf_sha; out = 'OK ' + args.length + ' 项已写入'; }
+    } else { out = '未知命令: ' + c; code = 1; note('mockcmds', 'UNKNOWN ' + c); }
+    setTimeout(function(){ window[cb](code, out, code ? '' : ''); }, 15);
   }};
   window.confirm = () => true;
   document.addEventListener('DOMContentLoaded', () => {
     const t = document.getElementById('toast');
-    if (t) new MutationObserver(() => { if (t.textContent) note('mocktoast', t.textContent); }).observe(t, {childList:true, characterData:true, subtree:true});
+    if (t) new MutationObserver(() => { if (t.textContent) note('mocktoast', t.textContent); }).observe(t, { childList: true, characterData: true, subtree: true });
   });
 })();
 </script>
@@ -90,7 +114,6 @@ def main(argv):
         p = os.path.join(work, k + '.txt')
         out[k] = open(p, encoding='utf-8').read() if os.path.exists(p) else ''
     html = open(page, encoding='utf-8').read()
-    # 离屏浏览器里过渡动画可能停在初始帧，关闭以便截图与断言
     html = html.replace('</style>', '*{transition:none!important;animation:none!important}</style>', 1)
     html = html.replace('<body>', '<body>' + MOCK.replace('__OUT__', json.dumps(out)), 1)
     os.makedirs(out_dir, exist_ok=True)

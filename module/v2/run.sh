@@ -21,6 +21,9 @@ SCONF=$TM/sconfig
 WTR=/sys/class/xm_power/charger/charger_thermal/wired_thermal_remove
 BATTT=/sys/class/power_supply/battery/temp
 TDIEF=/sys/class/xm_power/cp_master/tdie
+CP_VBUS=/sys/class/xm_power/cp_master/vbus      # 电荷泵输入电压(mV)，0 = 电荷泵未工作
+CP_IBUS=/sys/class/xm_power/cp_master/ibus      # 电荷泵输入电流(mA)
+WCTRL=/sys/class/xm_power/charger/charger_thermal/wired_ctrl_limit   # 系统充电温控档位（0 = 不介入）
 BOOSTF=/sys/devices/system/cpu/cpufreq/boost
 # votable 根目录：debugfs 挂载在 /dev 下，**两段目录名每次开机随机化**
 # （实测 ksm_wnuw/ngn_fsjb → kziymrmw/nujxhwkc），因此必须动态发现，不能写死。
@@ -121,6 +124,10 @@ REASSERT=1
 CHARGE_HYST=10                              # 充电曲线回差(0.1°C)：升温立即进下一档，降温需低于该档阈值减回差
 TJ_LAYER=1                                  # 1=配置层（删 DYNAMIC-TTJ）+ 持有芯片温度阈值；0=交还原厂
 GPU_STOCK_OFF=1                             # 1=配置层同时移除原厂 GPU 限频段（GPU 只受模块曲线与芯片阈值约束）
+CHG_STOCK_OFF=1                             # 1=配置层同时移除原厂按机身温度压充电的段（MONITOR-BAT 15 档表 + SIC-BAT PID）
+FUSE_CPU_KEEP=1                             # 1=电池保险丝只交还充电，CPU/GPU 曲线保留；0=整机退让（旧行为）
+TJ_CURVE=""                                 # 按 CPU 芯片温度(m°C)的 CPU 上限曲线，格式同 RUNTIME_CURVE；与机身曲线取较严者。实验项
+TJ_CURVE_HYST=3000                          # 芯片曲线回差(m°C)：降温需低于该档阈值减回差才放宽
 TJ_TARGET=105000                            # 芯片温度阈值(m°C)，80000..105000（CPU 固件上限 105000）
 TJ_GUARD=107000                             # 独立 Tj 保险(m°C)
 TJ_GUARD_HOLD=4                             # 持续秒数
@@ -161,6 +168,7 @@ load_conf() {
   FUSE_TEMP=480; TDIE_FUSE=850; TDIE_REARM=750
   REARM_ENABLE=1; REARM_TEMP=430; REARM_HOLD=120; REASSERT=1; CHARGE_HYST=10
   GPU_STOCK_OFF=1; TJ_LAYER=1; TJ_TARGET=105000; TJ_GUARD=107000; TJ_GUARD_HOLD=4; TJ_GUARD_REARM=95000; TJ_GUARD_COOL=60
+  CHG_STOCK_OFF=1; FUSE_CPU_KEEP=1; TJ_CURVE=""; TJ_CURVE_HYST=3000
   [ -f "$CONF" ] || { tj_conf_check; return 0; }
   _ws=$(printf ' \t\r')
   while IFS= read -r line || [ -n "$line" ]; do   # 最后一行没有换行也要读
@@ -195,6 +203,10 @@ load_conf() {
       REASSERT) REASSERT=$v ;;
       TJ_LAYER) TJ_LAYER=$v ;;
       GPU_STOCK_OFF) GPU_STOCK_OFF=$v ;;
+      CHG_STOCK_OFF) CHG_STOCK_OFF=$v ;;
+      FUSE_CPU_KEEP) FUSE_CPU_KEEP=$v ;;
+      TJ_CURVE) TJ_CURVE=$v ;;
+      TJ_CURVE_HYST) TJ_CURVE_HYST=$v ;;
       TJ_TARGET) TJ_TARGET=$v ;;
       TJ_GUARD) TJ_GUARD=$v ;;
       TJ_GUARD_HOLD) TJ_GUARD_HOLD=$v ;;
@@ -233,6 +245,12 @@ dec_norm() { # $1=变量名：去掉纯数字值的前导零（dash/busybox 把 
 tj_conf_check() { # 非法值回落默认；保险须高于目标、恢复门槛须低于保险
   case "$TJ_LAYER" in 0|1) ;; *) TJ_LAYER=1 ;; esac
   case "$GPU_STOCK_OFF" in 0|1) ;; *) GPU_STOCK_OFF=1 ;; esac
+  case "$CHG_STOCK_OFF" in 0|1) ;; *) CHG_STOCK_OFF=1 ;; esac
+  case "$FUSE_CPU_KEEP" in 0|1) ;; *) FUSE_CPU_KEEP=1 ;; esac
+  case "$TJ_CURVE" in *[!0-9:/\ ]*) TJ_CURVE="" ;; esac
+  case "$TJ_CURVE_HYST" in ''|*[!0-9]*) TJ_CURVE_HYST=3000 ;; esac
+  dec_norm TJ_CURVE_HYST
+  [ "$TJ_CURVE_HYST" -le 10000 ] || TJ_CURVE_HYST=10000
   for x in TJ_TARGET TJ_GUARD TJ_GUARD_HOLD TJ_GUARD_REARM TJ_GUARD_COOL; do
     eval "n=\$$x"; case "$n" in ''|*[!0-9]*) eval "$x=0";; esac
     dec_norm "$x"
@@ -476,8 +494,11 @@ adapter_vote() {
 
 # ============ 配置层（mi_thermald 覆盖目录） ============
 # 两套载荷，均由原厂 /odm/etc 解码后裁剪、其余字节不变，各带 manifest.txt（文件名 原厂SHA-256 载荷SHA-256）：
-#   thermal/        只删 device=dynamic_ttj 段
-#   thermal-nogpu/  另删专用 GPU monitor 段（device=gpu）；BCL 等混合保护段保留
+#   thermal/              只删 device=dynamic_ttj 段
+#   thermal-nogpu/        另删专用 GPU monitor 段（device=gpu）；BCL 等混合保护段保留
+#   thermal-nochg/        另删原厂按机身温度压充电的段（monitor/device=battery 与 sic/device=thermal_fcc_override）；无线充电段保留
+#   thermal-nogpu-nochg/  同时删 GPU 段与充电段
+# 载荷集名：base | nogpu | nochg | nogpu-nochg
 # 只在原厂文件逐一匹配、目标目录为空或只含本模块文件时写入；从不覆盖或删除他人文件。
 # 应用时把两套清单合并存到数据目录，模块目录消失或卸载时仍能按哈希撤下自己的文件。
 # 数据目录清单同时保留目标目录中仍存在的旧载荷条目：载荷升级（输出哈希变化）后旧文件仍认作本模块所有，
@@ -499,10 +520,11 @@ thermald_restart() {
   done
   return 1
 }
-layer_set_dir() { if [ "$1" = nogpu ]; then echo "$SELFDIR/thermal-nogpu"; else echo "$SELFDIR/thermal"; fi; }
+LAYER_SETS="base nogpu nochg nogpu-nochg"
+layer_set_dir() { case "$1" in base|'') echo "$SELFDIR/thermal" ;; *) echo "$SELFDIR/thermal-$1" ;; esac; }
 layer_mod_manifests() { # 模块目录中现有的载荷清单
   _u=""
-  for _m in "$SELFDIR/thermal/manifest.txt" "$SELFDIR/thermal-nogpu/manifest.txt"; do
+  for _m in "$SELFDIR/thermal/manifest.txt" "$SELFDIR/thermal-nogpu/manifest.txt" "$SELFDIR/thermal-nochg/manifest.txt" "$SELFDIR/thermal-nogpu-nochg/manifest.txt"; do
     [ -f "$_m" ] && _u="$_u $_m"
   done
   echo $_u
@@ -660,7 +682,7 @@ layer_drop() { # 有本模块文件就撤下；撤不净返回 1（调用方报 
   [ "$(layer_owned_count)" -gt 0 ] || return 0
   layer_revert
 }
-# $1=是否要求启用(0/1) $2=载荷 base|nogpu；结果写入 LAYER：active | off | skip:<原因>
+# $1=是否要求启用(0/1) $2=载荷 base|nogpu|nochg|nogpu-nochg；结果写入 LAYER：active | off | skip:<原因>
 layer_sync() {
   if [ "$1" != 1 ]; then
     layer_drop || { LAYER="error:revert"; return 0; }
@@ -807,6 +829,37 @@ tj_max() { # m°C；没有任何有效读数时输出空串（故障），不能
   done
   echo "$_m"
 }
+tj_cpu_max() { # 只取 CPU 核心传感器(cpu-0-*/cpu-1-*)的最高值(m°C)；无读数输出空串
+  _m=""
+  for _p in $TJ_ZONES; do
+    case "$_p" in */thermal_zone*) ;; *) continue ;; esac
+    _ty=$(cat "${_p%/temp}/type" 2>/dev/null)
+    case "$_ty" in cpu-0-*|cpu-1-*) ;; *) continue ;; esac
+    read -r _v 2>/dev/null < "$_p" || continue
+    case "$_v" in ''|*[!0-9]*) continue ;; esac
+    if [ -z "$_m" ] || [ "$_v" -gt "$_m" ]; then _m=$_v; fi
+  done
+  echo "$_m"
+}
+# 芯片温度曲线：命中档阈值记在 TJC_TH；温度回落到 TJC_TH-回差 以上时仍按 TJC_TH 这档
+TJC_TH=0
+tj_curve_eval() { # $1=CPU 芯片温度(m°C) -> CURVE_HIT/CURVE_V0/CURVE_V6（与 curve_lookup_rt 相同输出）
+  _t=$1; CURVE_HIT=0; CURVE_V0=""; CURVE_V6=""
+  [ -n "$TJ_CURVE" ] && [ -n "$_t" ] || { TJC_TH=0; return 1; }
+  _hit_th=0; _hyst_th=0
+  for e in $TJ_CURVE; do
+    th=${e%%:*}; case "$th" in ''|*[!0-9]*) continue;; esac
+    [ "$_t" -ge "$th" ] && _hit_th=$th
+    [ $((_t + TJ_CURVE_HYST)) -ge "$th" ] && _hyst_th=$th
+  done
+  # 回差（与充电曲线同义）：目标档比当前档更松时，按 T+回差 再判一次，取两者中更紧的
+  if [ "$_hit_th" -lt "$TJC_TH" ] && [ "$_hyst_th" -gt "$_hit_th" ]; then
+    [ "$_hyst_th" -le "$TJC_TH" ] && _hit_th=$_hyst_th || _hit_th=$TJC_TH
+  fi
+  TJC_TH=$_hit_th
+  [ "$_hit_th" -gt 0 ] || return 1
+  curve_lookup_rt "$_hit_th" "$TJ_CURVE"
+}
 dyntj_write() { echo "$1" > "$DTJF" 2>/dev/null; [ "$(cat "$DTJF" 2>/dev/null)" = "$1" ]; }
 trip_check() { # $1 = 期望值；仅在 dynamic_tj 已等于期望值时调用
   _want=$1; _bad=""; _n=0
@@ -894,6 +947,8 @@ tj_step() {
 # 先取 mtime 再读配置：等待节点（最长约 180 秒）期间的保存会在首轮被发现并重载
 CONF_MT=$(stat -c %Y "$CONF" 2>/dev/null || echo 0)
 load_conf
+# 已加载配置的哈希写进状态文件：WebUI 用它与文件当前哈希比较，区分「已保存」和「已生效」
+CONF_SHA=$(sha_of "$CONF")
 layer_pend_load
 VERSION=$(sed -n 's/^version=//p' "$SELFDIR/module.prop" 2>/dev/null | head -1)
 [ -n "$VERSION" ] || VERSION=unknown
@@ -959,7 +1014,7 @@ while :; do
 
   nm=$(stat -c %Y "$CONF" 2>/dev/null || echo 0)
   if [ "$nm" != "$CONF_MT" ]; then
-    CONF_MT=$nm; load_conf; LAYER_WANT=""; log "config reloaded: RT=$RUNTIME_ENABLE CH=$CHARGE_ENABLE TJ=$TJ_LAYER/$TJ_TARGET"
+    CONF_MT=$nm; load_conf; CONF_SHA=$(sha_of "$CONF"); LAYER_WANT=""; log "config reloaded: RT=$RUNTIME_ENABLE CH=$CHARGE_ENABLE TJ=$TJ_LAYER/$TJ_TARGET"
   fi
 
   sz=$(wc -c < "$LOG" 2>/dev/null | tr -d ' ')
@@ -992,7 +1047,14 @@ while :; do
     tripped=""; tsrc=""
     if [ -n "$T" ] && [ "$T" -ge "$FUSE_TEMP" ]; then tripped="batt ${T}>=${FUSE_TEMP}"; tsrc="batt"; fi
     if [ -z "$tripped" ] && [ -n "$CP" ] && [ "$CP" -ge "$TDIE_FUSE" ]; then tripped="tdie ${CP}>=${TDIE_FUSE}"; tsrc="tdie"; fi
-    if [ "$tsrc" = "batt" ]; then
+    if [ "$tsrc" = "batt" ] && [ "$FUSE_CPU_KEEP" = 1 ]; then
+      # 电池热但用户选择只交还充电：CPU/GPU 曲线保留（与 tdie 路径相同），避免被原厂表压到约 1GHz
+      if [ "$TRIP_SRC" != "batt" ]; then
+        charge_original
+        state=TRIPPED; hold=0; TRIP_REASON="$tripped"; TRIP_SRC="batt"
+        log "fuse trip: $tripped; charge only (cpu/gpu curve kept, FUSE_CPU_KEEP=1)"
+      fi
+    elif [ "$tsrc" = "batt" ]; then
       # 电池真热：整机退让（含由 tdie 升级为 batt 的情形）
       if [ "$TRIP_SRC" != "batt" ]; then
         # 只撤本模块持有的：CPU 曲线生效中才交还并清零冷却设备一次，交还未确认时只撤豁免；
@@ -1049,9 +1111,12 @@ while :; do
   # 文件校验较重：只在期望变化、配置重载或每 300 秒复核；阈值与保险每轮评估。
   _lw=0; [ "$ENABLE" = 1 ] && [ "$TJ_LAYER" = 1 ] && _lw=1
   if [ -e "$SELFDIR/disable" ] || [ -e "$SELFDIR/remove" ]; then _lw=0; fi
-  # 电池保险丝期间换回保留原厂 GPU 段的载荷：模块此时撤销 GPU 曲线，不能让 GPU 无人限制
-  _ls=base
-  if [ "$GPU_STOCK_OFF" = 1 ] && ! { [ "$state" = TRIPPED ] && [ "$TRIP_SRC" = batt ]; }; then _ls=nogpu; fi
+  # 保险丝期间换回保留原厂段的载荷：电池保险丝整机退让（FUSE_CPU_KEEP=0）时模块撤销 GPU 曲线，不能让 GPU 无人限制；
+  # 任一保险丝触发时充电已交还系统，原厂按机身温度压充电的段也要在场
+  _lg=0; _lc=0
+  if [ "$GPU_STOCK_OFF" = 1 ] && ! { [ "$state" = TRIPPED ] && [ "$TRIP_SRC" = batt ] && [ "$FUSE_CPU_KEEP" != 1 ]; }; then _lg=1; fi
+  if [ "$CHG_STOCK_OFF" = 1 ] && [ "$state" != TRIPPED ]; then _lc=1; fi
+  case "$_lg$_lc" in 00) _ls=base ;; 10) _ls=nogpu ;; 01) _ls=nochg ;; *) _ls=nogpu-nochg ;; esac
   layer_tick "$_lw" "$_ls"
   tj_step
 
@@ -1062,7 +1127,7 @@ while :; do
   # 使"充电时跑高负载"完全不可能（2026-10-05 实测确认）。
   RT_ALLOW=1
   [ "$ENABLE" = 1 ] || RT_ALLOW=0
-  if [ "$state" = TRIPPED ] && [ "$TRIP_SRC" = "batt" ]; then RT_ALLOW=0; fi
+  if [ "$state" = TRIPPED ] && [ "$TRIP_SRC" = "batt" ] && [ "$FUSE_CPU_KEEP" != 1 ]; then RT_ALLOW=0; fi
   RT_RESULT=""
   if [ "$ENABLE" = 1 ] && [ "$RUNTIME_ENABLE" = 1 ] && [ "$RT_ALLOW" = 1 ]; then
     # 过热交还原厂优先：cpu_nolimit_temp 是全局节点，交还必然同时影响两簇
@@ -1072,36 +1137,50 @@ while :; do
       elif [ "$RT_DESC" = error ]; then
         RT_DESC=withdrawn
       fi
-    elif curve_lookup_rt "$BODY" "$RUNTIME_CURVE"; then
+    else
+    # 芯片温度曲线（实验项）：与机身曲线各自算出档位，每簇取较严（state 更大）的那个
+    TJ_CPU=$(tj_cpu_max); tst=0; tst6=0; TJC_DESC=""
+    if tj_curve_eval "$TJ_CPU"; then
+      if [ "$CURVE_V0" = 0 ]; then tst=0; else tst=$(state_of_freq "$CURVE_V0" "$CDEV_F0"); fi
+      if [ -z "$CURVE_V6" ]; then tst6=$tst
+      elif [ "$CURVE_V6" = 0 ]; then tst6=0
+      else tst6=$(state_of_freq "$CURVE_V6" "$CDEV_F6"); fi
+      TJC_DESC=" tj:${CURVE_V0}/${CURVE_V6:-follow}@$TJC_TH"
+    fi
+    if curve_lookup_rt "$BODY" "$RUNTIME_CURVE"; then
       if [ "$CURVE_V0" = 0 ]; then st=0; else st=$(state_of_freq "$CURVE_V0" "$CDEV_F0"); fi
       if [ -z "$CURVE_V6" ]; then st6=$st
       elif [ "$CURVE_V6" = 0 ]; then st6=0
       else st6=$(state_of_freq "$CURVE_V6" "$CDEV_F6"); fi
+      [ "$tst" -gt "$st" ] && st=$tst
+      [ "$tst6" -gt "$st6" ] && st6=$tst6
       # 先写上限并读回确认，再放宽原厂表；任一簇失败则撤豁免，下一轮重试
       if set_cpu_state "$st" "$st6"; then
         nolimit_on
-        RT_ACTIVE=1; RT_REL=0; RT_DESC="p0:${CURVE_V0} p6:${CURVE_V6:-follow}"
+        RT_ACTIVE=1; RT_REL=0; RT_DESC="p0:${CURVE_V0} p6:${CURVE_V6:-follow}$TJC_DESC"
         if [ "$RT_DESC" != "$RT_LAST" ]; then
-          log "runtime: cap p0=${CURVE_V0}(s$st) p6=${CURVE_V6:-follow}(s$st6) body=$BODY"
+          log "runtime: cap p0=${CURVE_V0}(s$st) p6=${CURVE_V6:-follow}(s$st6) body=$BODY${TJC_DESC:+ tjcpu=$TJ_CPU$TJC_DESC}"
         fi
       else
         rt_release error
         [ "$RT_DESC" = error ] && [ "$RT_DESC" != "$RT_LAST" ] && log "runtime: cap write s$st/s$st6 not confirmed (l0=${CD_L0:-MISSING} l1=${CD_L1:-MISSING}); stock limits kept"
       fi
     else
-      # 未过热：放宽且不设 cap（同样要求两簇确认归零）
-      if set_cpu_state 0 0; then
+      # 机身未过热：只按芯片曲线（无命中即 0/0 不设 cap）；同样要求两簇确认
+      if set_cpu_state "$tst" "$tst6"; then
         nolimit_on
-        RT_ACTIVE=1; RT_REL=0; RT_DESC="nolimit"
-        if [ "$RT_DESC" != "$RT_LAST" ]; then log "runtime: nolimit no-cap (body=$BODY)"; fi
+        RT_ACTIVE=1; RT_REL=0
+        if [ -n "$TJC_DESC" ]; then RT_DESC="nolimit$TJC_DESC"; else RT_DESC="nolimit"; fi
+        if [ "$RT_DESC" != "$RT_LAST" ]; then log "runtime: nolimit no-cap (body=$BODY)${TJC_DESC:+ tjcpu=$TJ_CPU$TJC_DESC s$tst/s$tst6}"; fi
       else
         rt_release error
         [ "$RT_DESC" = error ] && [ "$RT_DESC" != "$RT_LAST" ] && log "runtime: cap reset not confirmed (l0=${CD_L0:-MISSING} l1=${CD_L1:-MISSING}); stock limits kept"
       fi
     fi
+    fi
     RT_LAST=$RT_DESC
   elif [ "$RT_ACTIVE" = 1 ] || [ "$RT_REL" = 1 ]; then
-    _rd=off; [ "$state" = TRIPPED ] && [ "$TRIP_SRC" = batt ] && _rd=fuse
+    _rd=off; [ "$state" = TRIPPED ] && [ "$TRIP_SRC" = batt ] && [ "$FUSE_CPU_KEEP" != 1 ] && _rd=fuse
     rt_release "$_rd" && log "runtime: disabled ($_rd)"
     RT_LAST=$RT_DESC
   elif [ "$RT_DESC" = error ]; then
@@ -1216,6 +1295,15 @@ while :; do
     echo "tdie=$CP"
     echo "usb=$(cat /sys/class/power_supply/usb/online 2>/dev/null)"
     echo "ch_effective=$(sed -n 's/.*effective=\(.*\)/\1/p' "$VOTE/status" 2>/dev/null | head -1)"
+    # 充电测量：WebUI 并排显示模块动作、系统动作与测量值，不由页面推断因果
+    echo "usb_uv=$(cat /sys/class/power_supply/usb/voltage_now 2>/dev/null)"
+    echo "usb_ua=$(cat /sys/class/power_supply/usb/current_now 2>/dev/null)"
+    echo "bat_ua=$(cat /sys/class/power_supply/battery/current_now 2>/dev/null)"
+    echo "cp_vbus=$(cat "$CP_VBUS" 2>/dev/null)"
+    echo "cp_ibus=$(cat "$CP_IBUS" 2>/dev/null)"
+    echo "wtr=$(cat "$WTR" 2>/dev/null)"
+    echo "wctrl=$(cat "$WCTRL" 2>/dev/null)"
+    echo "conf_sha=$CONF_SHA"
     echo "boost_enable=$BOOST_ENABLE"
     echo "boost=$(cat "$BOOSTF" 2>/dev/null)"
     echo "sconfig=$(cat "$SCONF" 2>/dev/null)"
@@ -1224,6 +1312,10 @@ while :; do
     echo "layer_set=$LAYER_SET"
     echo "layer_reload=$LAYER_RS_TD"
     echo "gpu_stock_off=$GPU_STOCK_OFF"
+    echo "chg_stock_off=$CHG_STOCK_OFF"
+    echo "fuse_cpu_keep=$FUSE_CPU_KEEP"
+    echo "tj_cpu=${TJ_CPU:-}"
+    echo "tjc_th=${TJC_TH:-0}"
     echo "tj_layer=$TJ_LAYER"
     echo "tj_target=$TJ_TARGET"
     echo "tj_state=$TJ_STATE"

@@ -2,7 +2,7 @@
 
 ## 当前结论速览
 
-2026-10-08：正式v2.0.12/2012为GitHub latest（tag→`17e858b`，CI 37730601109成功），资产962573字节、224文件，SHA-256 `3630a532…3a61b`；重新下载与本地构建逐字节一致，原地部署后223个运行文件一致，验收见data/releases/v2.0.12/。此前2026-10-07：正式v2.0.11/2011曾为GitHub latest（tag→`cc3c08f`，CI 37636196632成功），资产952452字节、224文件，SHA-256 `99948891…b8c6`；重新下载与本地构建逐字节一致，原地部署后223个运行文件一致，验收见data/releases/v2.0.11/。v2.0.10（tag→`b2133fb`，CI 37621249828）核验见data/knowledge-closeout/20261007-v2.0.10/。v2.0.9与v2.0.8发布记录分别在data/releases/v2.0.9/、data/releases/v2.0.8/；部署与验收身份见[safety-audit.md](safety-audit.md)。
+2026-10-08：正式v2.0.13/2013发布记录见data/releases/v2.0.13/（发布后补）。此前同日：正式v2.0.12/2012曾为GitHub latest（tag→`17e858b`，CI 37730601109成功），资产962573字节、224文件，SHA-256 `3630a532…3a61b`；重新下载与本地构建逐字节一致，原地部署后223个运行文件一致，验收见data/releases/v2.0.12/。此前2026-10-07：正式v2.0.11/2011曾为GitHub latest（tag→`cc3c08f`，CI 37636196632成功），资产952452字节、224文件，SHA-256 `99948891…b8c6`；重新下载与本地构建逐字节一致，原地部署后223个运行文件一致，验收见data/releases/v2.0.11/。v2.0.10（tag→`b2133fb`，CI 37621249828）核验见data/knowledge-closeout/20261007-v2.0.10/。v2.0.9与v2.0.8发布记录分别在data/releases/v2.0.9/、data/releases/v2.0.8/；部署与验收身份见[safety-audit.md](safety-audit.md)。
 
 ## 发布门槛
 
@@ -28,11 +28,11 @@ python3 scripts/build_module_zip.py
 
 ## 版本与CI路径
 
-- version/versionCode以module/v2/module.prop为源；versionCode必须单调递增。已发布记录v2.0.0..v2.0.12对应2000..2012，不以曾出现的“修订号乘10”推算。
+- version/versionCode以module/v2/module.prop为源；versionCode必须单调递增。已发布记录v2.0.0..v2.0.13对应2000..2013，不以曾出现的“修订号乘10”推算。
 - 标签统一为vX.Y.Z，资产名为xiaomi17_charge_thermal_vX.Y.Z.zip及.sha256。
 - `.github/workflows/release.yml`与`ci/release.yml`内容保持一致。
 - 推送v*标签或人工workflow_dispatch可启动CI。手动触发必须填写已存在的标签，CI按`refs/tags/<tag>`检出并断言HEAD等于标签提交，再校验module.prop版本与CHANGELOG（issue #1 第五轮 D1之前，手动触发构建的是触发分支的HEAD）。
-- 工作流运行check.sh、test_safety.py、test_tj_layer.py、test_webui_units.js与test_deploy_inplace.py，是否成功以该标签的CI结果为准。v2.0.9至v2.0.12均由`scripts/release.sh`发布。
+- 工作流运行check.sh、test_safety.py、test_tj_layer.py、test_webui_units.js与test_deploy_inplace.py，是否成功以该标签的CI结果为准。v2.0.9至v2.0.13均由`scripts/release.sh`发布。
 - Release已存在时，构建结果与远端资产哈希一致只更新说明；哈希不同默认失败，只有手动触发并勾选overwrite才替换资产。只有版本号最高的v*标签设为最新（`--latest`），其余显式`--latest=false`。标签输入经环境变量传入并校验字符集。
 
 ## 本地发布脚本的实际合同

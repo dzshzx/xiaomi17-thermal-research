@@ -74,7 +74,7 @@ echo "copied=$n bad=$bad"
 [ "$bad" = 0 ] || fail "$bad 个文件复制后与 ZIP 不一致"
 rm -f "$M/customize.sh"
 # 删除模块目录中 zip 未含的旧载荷文件（仅 thermal*/ 子目录）
-for d in thermal thermal-nogpu; do
+for d in thermal thermal-nogpu thermal-nochg thermal-nogpu-nochg; do
   [ -d "$M/$d" ] || continue
   for f in "$M/$d"/*; do
     [ -f "$f" ] || continue

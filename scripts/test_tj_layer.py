@@ -52,6 +52,15 @@ def fixture(d):
         (d / 'mod/thermal-nogpu' / name).write_bytes(out)
         glines.append('%s %s %s\n' % (name, sha(src), sha(out)))
     (d / 'mod/thermal-nogpu/manifest.txt').write_text(''.join(glines))
+    # third/fourth payloads: charge throttles stripped (normal differs again; camera identical)
+    for setname, tag in (('thermal-nochg', 'nochg'), ('thermal-nogpu-nochg', 'nogpu-nochg')):
+        (d / 'mod' / setname).mkdir(parents=True, exist_ok=True)
+        cl = []
+        for name, src, out in (('thermal-normal.conf', b'stock-normal', ('layer-normal-' + tag).encode()),
+                               ('thermal-camera.conf', b'stock-camera', b'layer-camera')):
+            (d / 'mod' / setname / name).write_bytes(out)
+            cl.append('%s %s %s\n' % (name, sha(src), sha(out)))
+        (d / 'mod' / setname / 'manifest.txt').write_text(''.join(cl))
     (d / 'tm/dynamic_tj').write_text('95000\n')
     (d / 'z/cpu/temp').write_text('60000\n')
     (d / 'z/gpu/temp').write_text('55000\n')
@@ -155,6 +164,11 @@ case('恢复按秒计时', 'layer_sync 1; step; echo 108000 > $D/z/cpu/temp; ste
 case('切换到去GPU载荷', 'layer_sync 1 base; r0=$(wc -l < $D/restarts); layer_sync 1 nogpu; echo "L=$LAYER/$LAYER_SET normal=$(cat $D/dst/thermal-normal.conf) r=$(( $(wc -l < $D/restarts) - r0 ))"', 'L=active/nogpu normal=layer-normal-nogpu r=1')
 # 25. files of the other set are recognised as ours (no foreign skip)
 case('另一套载荷文件不算他人', 'layer_sync 1 nogpu; layer_sync 1 base; echo "L=$LAYER/$LAYER_SET normal=$(cat $D/dst/thermal-normal.conf)"', 'L=active/base normal=layer-normal')
+# 24b. four sets: switch among them replaces only normal and restarts once each; revert removes all
+case('切换到去充电载荷', 'layer_sync 1 nogpu; r0=$(wc -l < $D/restarts); layer_sync 1 nogpu-nochg; a=$LAYER/$LAYER_SET:$(cat $D/dst/thermal-normal.conf); layer_sync 1 nochg; echo "$a $LAYER/$LAYER_SET:$(cat $D/dst/thermal-normal.conf) r=$(( $(wc -l < $D/restarts) - r0 )) n=$(ls $D/dst | wc -l)"', 'active/nogpu-nochg:layer-normal-nogpu-nochg active/nochg:layer-normal-nochg r=2 n=2')
+case('撤下去充电载荷', 'layer_sync 1 nogpu-nochg; layer_sync 0; echo "n=$(ls $D/dst | wc -l)"', 'n=0')
+case('模块消失后撤下去充电载荷', 'layer_sync 1 nochg; rm -rf $D/mod; layer_sync 0; echo "n=$(ls $D/dst | wc -l)"', 'n=0')
+case('去充电载荷清单缺失跳过', 'rm $D/mod/thermal-nochg/manifest.txt; layer_sync 1 nochg; echo "L=$LAYER n=$(ls $D/dst | wc -l)"', 'L=skip:no_payload n=0')
 # 26. revert removes nogpu files too
 case('撤下去GPU载荷', 'layer_sync 1 nogpu; layer_sync 0; echo "n=$(ls $D/dst | wc -l)"', 'n=0')
 # 27. stored union manifest lets uninstall-path revert nogpu files with module gone

@@ -45,4 +45,8 @@ if [ "$LR" -gt 0 ] || [ "$LP" = 1 ]; then
 fi
 rm -f "$D/layer.pending" 2>/dev/null
 rm -rf "$D/daemon.lock" 2>/dev/null
+# system.prop 设的 persist 属性会落盘，卸载时清掉（KernelSU/Magisk 都带 resetprop）
+RP=""
+for p in /data/adb/ksu/bin/resetprop /data/adb/magisk/resetprop; do [ -x "$p" ] && { RP=$p; break; }; done
+[ -n "$RP" ] && "$RP" --delete persist.sys.smartpower.display_thermal_temp_threshold 2>/dev/null
 echo "$(date '+%Y-%m-%d %H:%M:%S') uninstall: layer_removed=$LR layer_left=$LF pending=$LP nolimit=$(cat $NL 2>/dev/null) votable=${V:-none} wtr=$(cat /sys/class/xm_power/charger/charger_thermal/wired_thermal_remove 2>/dev/null)" >> "$L" 2>/dev/null

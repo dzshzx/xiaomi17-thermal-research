@@ -43,6 +43,8 @@
 | `charge-compare/20261007/` | 原厂兜底与模块接管两轮充电记录，按电池温度档与亮/熄屏的功率汇总 | 本目录README |
 | `lag-check/20261007/` | 日常操作掉帧排查：冷启动LMH短压与原厂GPU段周期压频 | 本目录README |
 | `releases/v2.0.12/` | v2.0.12（issue #1后续复审整改）发布与真机验收：部署身份、守护日志、WebUI页面验收、状态更新间隔一小时观察 | docs/safety-audit.md |
+| `releases/v2.0.13/` | v2.0.13 发布与安装：资产身份、重启后刷新率阈值属性与配置层验收（发布后补） | docs/safety-audit.md |
+| `webui-rewrite/20261008/` | WebUI 逻辑重写候选 v2.0.13：snapshot/apply/defaults 合同离线验证、手机双 shell 导出测试、离屏浏览器场景记录、现役守护快照采集 | docs/module-v2.md 第4节 |
 | `releases/v2.0.11/` | v2.0.11（issue #1整改）发布前真机验收：原地部署身份、启动接管日志、WebUI过热保护原值保存与保存竞态 | docs/safety-audit.md |
 | `releases/v2.0.9/` | v2.0.9发布前真机验收：配置层/GPU场景限频切换、GPU冷却设备采样、芯片过热保护触发与恢复日志 | docs/safety-audit.md |
 | `peer-module-live/20261007/` | 定制温控v6.2安装后只读实测：danger配置内容、danger/Scene HP/Scene EP三轮短负载、“卓越性能”对dynTj与GPU/NPU trip的影响、真实负载APP 8.4分钟记录 | docs/community-research.md、docs/scene-coexistence.md |

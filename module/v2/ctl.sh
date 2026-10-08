@@ -20,6 +20,9 @@ VOTE_GLOB="$SR/dev/*/*/business-votable/curr_max"
 usage() {
   echo "用法: sh ctl.sh <命令>"
   echo "  status                  打印实时状态"
+  echo "  snapshot                一次打印守护存活、版本、状态、生效配置、配置哈希与频率表（WebUI 用）"
+  echo "  apply KEY=VALUE ...     校验后一次写入多项配置；任一项非法则整批不写（WebUI 用）"
+  echo "  defaults                打印内置默认值（与守护 load_conf 同源）"
   echo "  list                    打印当前配置"
   echo "  get <KEY>               读取单项配置"
   echo "  set <KEY> <VALUE>       写入单项配置"
@@ -108,10 +111,141 @@ find_daemon() {
   return 1
 }
 
+# ---- 配置合同：键清单、默认值与校验，供 apply / defaults / snapshot ----
+# 默认值与 run.sh load_conf 逐键一致（scripts/test_webui_units.js 与 test_safety.py 核对）
+CONF_KEYS="ENABLE RUNTIME_ENABLE RUNTIME_TRIGGER RUNTIME_CURVE RUNTIME_WITHDRAW BOOST_ENABLE GPU_ENABLE GPU_CURVE GPU_WITHDRAW CHARGE_ENABLE CHARGE_CLAMP CHARGE_CURVE CHARGE_HYST FUSE_TEMP TDIE_FUSE TDIE_REARM REARM_ENABLE REARM_TEMP REARM_HOLD REASSERT TJ_LAYER GPU_STOCK_OFF TJ_TARGET TJ_GUARD TJ_GUARD_HOLD TJ_GUARD_REARM TJ_GUARD_COOL CHG_STOCK_OFF FUSE_CPU_KEEP TJ_CURVE TJ_CURVE_HYST"
+conf_default() { # $1=KEY -> 打印内置默认
+  case "$1" in
+    ENABLE|RUNTIME_ENABLE|BOOST_ENABLE|CHARGE_ENABLE|CHARGE_CLAMP|REARM_ENABLE|REASSERT|TJ_LAYER|GPU_STOCK_OFF|CHG_STOCK_OFF|FUSE_CPU_KEEP) echo 1 ;;
+    GPU_ENABLE|GPU_WITHDRAW) echo 0 ;;
+    GPU_CURVE|TJ_CURVE) echo "" ;;
+    TJ_CURVE_HYST) echo 3000 ;;
+    RUNTIME_TRIGGER) echo 51000 ;;
+    RUNTIME_CURVE) echo "420:3187200/4262400 460:2745600/3859200 500:2227200/3129600 540:1900800/2880000" ;;
+    RUNTIME_WITHDRAW) echo 570 ;;
+    CHARGE_CURVE) echo "400:8000 450:5000 480:0" ;;
+    CHARGE_HYST) echo 10 ;;
+    FUSE_TEMP) echo 480 ;;
+    TDIE_FUSE) echo 850 ;;
+    TDIE_REARM) echo 750 ;;
+    REARM_TEMP) echo 430 ;;
+    REARM_HOLD) echo 120 ;;
+    TJ_TARGET) echo 105000 ;;
+    TJ_GUARD) echo 107000 ;;
+    TJ_GUARD_HOLD) echo 4 ;;
+    TJ_GUARD_REARM) echo 95000 ;;
+    TJ_GUARD_COOL) echo 60 ;;
+    *) return 1 ;;
+  esac
+}
+# 读生效值：与 get 同一规则（# 行跳过、键名去空白、值剥行尾注释、空值不覆盖、同名取最后一个非空值）
+conf_get() {
+  _r=""
+  if [ -f "$CONF" ]; then
+    while IFS= read -r line || [ -n "$line" ]; do
+      case "$line" in '#'*) continue ;; esac
+      line_key; [ "$_lk" = "$1" ] || continue
+      _v=${line#*=}; _v=${_v%%#*}
+      _v=${_v#"${_v%%[!$_ws]*}"}; _v=${_v%"${_v##*[!$_ws]}"}
+      [ -n "$_v" ] && _r=$_v
+    done < "$CONF"
+  fi
+  printf '%s' "$_r"
+}
+# 单项校验：$1=KEY $2=VALUE；非法时打印原因并返回 1。规则与各单项命令一致
+conf_check() {
+  _cr=$(printf '\r'); _lf='
+'
+  case "$1" in *[!A-Z0-9_]*|'') echo "键名只能是大写字母、数字和下划线"; return 1 ;; esac
+  case " $CONF_KEYS " in *" $1 "*) ;; *) echo "未知配置项 $1"; return 1 ;; esac
+  case "$2" in *'"'*|*'$'*|*'`'*|*'\'*|*"$_lf"*|*"$_cr"*) echo "$1 含非法字符（引号、\$、反引号、反斜杠或换行）"; return 1 ;; esac
+  case "$1" in
+    ENABLE|RUNTIME_ENABLE|BOOST_ENABLE|CHARGE_ENABLE|CHARGE_CLAMP|REARM_ENABLE|REASSERT|TJ_LAYER|GPU_STOCK_OFF|GPU_ENABLE|CHG_STOCK_OFF|FUSE_CPU_KEEP)
+      case "$2" in 0|1) ;; *) echo "$1 只能是 0 或 1"; return 1 ;; esac ;;
+    RUNTIME_CURVE)
+      case "$2" in ''|*[!0-9:/\ ]*) echo "曲线格式非法（应为 数字:数字 或 数字:数字/数字，空格分隔）"; return 1 ;; esac ;;
+    TJ_CURVE)
+      case "$2" in *[!0-9:/\ ]*) echo "曲线格式非法（应为 数字:数字 或 数字:数字/数字，空格分隔）"; return 1 ;; esac ;;
+    CHARGE_CURVE|GPU_CURVE)
+      case "$2" in *[!0-9:\ ]*) echo "曲线格式非法（应为 数字:数字，空格分隔）"; return 1 ;; esac
+      [ "$1" = CHARGE_CURVE ] && [ -z "$2" ] && { echo "充电曲线至少需要一档"; return 1; } ;;
+    TJ_TARGET)
+      case "$2" in ''|*[!0-9]*) echo "数值非法（m°C 整数）"; return 1 ;; esac
+      { [ "$2" -ge 80000 ] && [ "$2" -le 105000 ]; } || { echo "范围 80000..105000"; return 1; } ;;
+    TJ_GUARD)
+      case "$2" in ''|*[!0-9]*) echo "数值非法（m°C 整数）"; return 1 ;; esac
+      { [ "$2" -gt 80000 ] && [ "$2" -le 115000 ]; } || { echo "范围 80001..115000"; return 1; } ;;
+    *)
+      case "$2" in ''|*[!0-9]*) echo "$1 数值非法（非负整数）"; return 1 ;; esac ;;
+  esac
+  return 0
+}
+# 多键原子写入：全部校验通过后一次改写文件，任何一步失败配置保持原样
+set_kv_multi() { # $@ = KEY=VALUE ...
+  [ -f "$CONF" ] || { echo "配置文件不存在"; return 1; }
+  [ $# -gt 0 ] || { echo "用法: apply KEY=VALUE ..."; return 1; }
+  _keys=""
+  for _a in "$@"; do
+    case "$_a" in *=*) ;; *) echo "参数格式应为 KEY=VALUE：$_a"; return 1 ;; esac
+    _k=${_a%%=*}; _v=${_a#*=}
+    conf_check "$_k" "$_v" || return 1
+    case " $_keys " in *" $_k "*) echo "重复的键 $_k"; return 1 ;; esac
+    _keys="$_keys $_k"
+  done
+  tmp="$CONF.tmp.$$"
+  true 2>/dev/null > "$tmp" || { echo "无法写入临时文件"; return 1; }
+  { while IFS= read -r line || [ -n "$line" ]; do
+      line_key
+      _hit=""
+      if [ -n "$_lk" ]; then
+        for _a in "$@"; do
+          [ "${_a%%=*}" = "$_lk" ] && { _hit=$_a; break; }
+        done
+      fi
+      if [ -n "$_hit" ]; then printf '%s\n' "$_hit"; else printf '%s\n' "$line"; fi
+    done < "$CONF"
+    for _a in "$@"; do
+      _k=${_a%%=*}
+      grep -qE "^[[:space:]]*$_k[[:space:]]*=" "$CONF" || printf '%s\n' "$_a"
+    done
+  } >> "$tmp" 2>/dev/null || { rm -f "$tmp"; echo "写入失败"; return 1; }
+  mv -f "$tmp" "$CONF" 2>/dev/null || { rm -f "$tmp"; echo "替换配置文件失败"; return 1; }
+  for _a in "$@"; do
+    grep -qxF -- "$_a" "$CONF" || { echo "读回不一致：$_a"; return 1; }
+  done
+  return 0
+}
+snapshot() {
+  p=$(find_daemon)
+  if [ -n "$p" ]; then echo "meta.alive=1"; echo "meta.pid=$p"; else echo "meta.alive=0"; echo "meta.pid="; fi
+  echo "meta.version=$(sed -n 's/^version=//p' "$MODDIR/module.prop" 2>/dev/null | head -1)"
+  echo "meta.now=$(date +%s)"
+  echo "meta.conf_sha=$(sha256sum "$CONF" 2>/dev/null | cut -d' ' -f1)"
+  if [ -f "$STATE" ]; then
+    while IFS= read -r line || [ -n "$line" ]; do
+      case "$line" in *=*) printf 'st.%s\n' "$line" ;; esac
+    done < "$STATE"
+  fi
+  for k in $CONF_KEYS; do printf 'cf.%s=%s\n' "$k" "$(conf_get "$k")"; done
+  echo "fq.f0=$(sh "$0" freqs 2>/dev/null | tr '\n' ' ')"
+  echo "fq.f6=$(sh "$0" freqs6 2>/dev/null | tr '\n' ' ')"
+  echo "fq.boost=$(sh "$0" boostfreqs 2>/dev/null | tr '\n' ' ')"
+  echo "fq.gpu=$(sh "$0" gpfreqs 2>/dev/null | tr '\n' ' ')"
+}
+
 cmd=$1; [ $# -gt 0 ] && shift   # dash 下无参数时 shift 失败会直接退出
 case "$cmd" in
   status)
     [ -f "$STATE" ] && cat "$STATE" || echo "no state yet"
+    ;;
+  snapshot)
+    snapshot
+    ;;
+  apply)
+    if set_kv_multi "$@"; then echo "OK $# 项已写入"; else exit 1; fi
+    ;;
+  defaults)
+    for k in $CONF_KEYS; do printf '%s=%s\n' "$k" "$(conf_default "$k")"; done
     ;;
   list)
     cat "$CONF" 2>/dev/null || echo "no config"

@@ -2,6 +2,36 @@
 
 本项目版本号对应 KernelSU 模块版本；每个 release 附可刷入 zip。
 
+## [v2.0.13] — 2026-10-08
+
+WebUI 逻辑重写，新增充电/保护两项开关（默认开）、芯片温度曲线（默认空）与刷新率温控阈值属性。安装保留现有用户配置；`system.prop` 需重启生效。
+
+### 新增
+
+- `CHG_STOCK_OFF`（默认 1）：配置层同时移除系统按机身温度压充电的两类段（`MONITOR-BAT` 15 档表、`SIC-BAT` PID；normal 场景机身 45.5°C 起把电池充电电流压到 1A 以下，快充芯片随之停止）。无线充电段与 BCL 等混合段保留。载荷集由两套扩为四套：`thermal`、`thermal-nogpu`、`thermal-nochg`、`thermal-nogpu-nochg`，由 `dyntj_strip_candidate.py --strip-charge`（`charge_profile_candidate.py` 做模式校验）生成，base/nogpu 两套与 v2.0.12 逐字节一致。任一保险丝触发期间自动换回含充电段的载荷。
+- `FUSE_CPU_KEEP`（默认 1）：电池保险丝只交还充电，CPU/GPU 曲线保留（与充电芯片保险丝相同路径）；0 为旧行为（整机退让，系统表把 CPU 压到约 1GHz 直到恢复）。两种情况下芯片降频温度都暂回 95°C。
+- WebUI：芯片页增加「取消系统按机身温度压充电」开关（打开前确认），总览保护区增加「电池保护时保留 CPU/GPU 上限」开关，充电页显示该规则当前状态。
+- `state.txt` 增加 `chg_stock_off`、`fuse_cpu_keep`。
+- `TJ_CURVE`/`TJ_CURVE_HYST`（默认空）：按 CPU 核心芯片温度的 CPU 上限曲线，与机身曲线每簇取较严。真机满负载对照（2026-10-08 两轮）显示固件 LMH 在 105°C 的温度闭环已是实际上限，模块叠加上限无改善；功能保留供轻负载场景试验，不建议设置。
+- `system.prop`：`persist.sys.smartpower.display_thermal_temp_threshold=52`。MIUI 刷新率策略（system_server `RefreshRatePolicy`）在机身温度超过该值（默认 46°C）时拦截所有交互触发的 120Hz 升频，本机实测 47°C 滑动只有 90Hz 而 CPU 未受限。KernelSU 开机经 resetprop 加载，重启后生效；卸载时 `uninstall.sh` 删除该属性。
+
+### 变更
+
+- `ctl.sh` 新增 `snapshot`（一次返回存活、版本、配置文件哈希、全部状态、27 项生效配置与频率表）、`apply`（多键原子写入，任一项非法整批不写，打印拒绝原因）、`defaults`（内置默认，与 `run.sh load_conf` 同源）。原有单项命令保留。
+- `run.sh` 的 `state.txt` 增加 `conf_sha`（守护已加载配置的哈希）与充电测量 `usb_uv`、`usb_ua`、`bat_ua`、`cp_vbus`、`cp_ibus`、`wtr`、`wctrl`。
+- WebUI：每 5 秒只调一次 `snapshot`，保存只调一次 `apply`；删除 `SAVING`/`INFLIGHT`/`WSEQ`/`WPEND` 四个并发标志，并发规则只剩「同一时刻一个 `apply`」。
+- WebUI：保存结果只有「已生效」「已保存，等待守护读取」「保存失败：<ctl.sh 原话>」三种，按配置文件哈希与守护已加载哈希比较得出，不再用固定延时猜。
+- WebUI 充电卡片改为「模块 / 系统 / 测量」三行并排：模块做了什么、系统充电温控第几档参与、输入电压电流与快充芯片是否工作；不连成因果，快充芯片未工作时明确写「原因页面现有信息不能判断」。
+- WebUI 曲线第一档旁固定说明「电池到 X°C 起：模块封顶 Y A，系统充电温控同时恢复参与。低于此温度放行」。
+- WebUI 文案统一为五个动作词：放行、封顶、交给系统、接管、保护；不再使用「限流」。顶部状态固定为「模块状态 + 待生效项」句式。
+- 默认值单一来源：页面启动时读 `ctl.sh defaults`，不再在页面里维护默认表。
+
+### 测试
+
+- `test_safety.py` 新增 `apply`/`defaults`/`snapshot` 7 项与 `FUSE_CPU_KEEP`/载荷集选择 4 项（106 项）；`test_tj_layer.py` 新增四套载荷切换/撤下 4 项（94 项）；导出脚本在手机 mksh 与 busybox ash 下通过。
+- `test_webui_units.js` 重写为按快照断言推导层文案（含 13:12 真实读数的充电三行）。
+- `webui_mock_test.py` 改为模拟新合同，新增 `bypass`、`stale`、`dead` 场景与 `applyfail`、`lag` 开关。
+
 ## [v2.0.12] — 2026-10-08
 
 按 [issue #1](https://github.com/dzshzx/xiaomi17-thermal-research/issues/1) 对 v2.0.11 的后续复审（R1–R4、N1–N9、M1–M4、第五轮 D1/L1–L4/M-1–M-3/C2/W1–W5/D2–D4、第六轮 R6-1–R6-10、手机端复核 R7-1–R7-3）整改；复审方已于 2026-10-08 关闭 issue。安装保留现有用户配置。

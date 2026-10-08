@@ -1,0 +1,8 @@
+ctl apply 任一项非法整批不写: PASS
+ctl apply 拒绝未知键与重复键: PASS
+ctl apply 拒绝注入字符与空充电曲线: PASS
+ctl apply 多键一次写入并读回；同名键全部改写、注释行保留: PASS
+ctl apply 配置缺失或无参数失败: PASS
+ctl defaults 与守护 load_conf 内置默认逐键一致: PASS
+ctl snapshot 一次给出存活、哈希、状态、生效配置与频率表: PASS
+SUMMARY: 102 PASS, 0 FAIL

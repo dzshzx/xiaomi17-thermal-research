@@ -333,17 +333,64 @@ mi_thermald 只在 dynTj 目标变化或自身重启时把 dynamic_tj 下发到 
 任一触发即**同时**撤销运行曲线 + 恢复充电原厂；温度回落后按 `REARM_TEMP`/`REARM_HOLD` 自动重新武装。
 保险丝检查排在曲线之前，且曲线动作被 `state=ARMED` 门控，不会互相打架。
 
+## 3b. 充电段配置层与电池保险丝范围（v2.0.13）
+
+2026-10-08 实测：mi_thermald 另有一层按**机身温度**压充电的规则，模块此前没有触及，`wired_thermal_remove` 对它无效：
+
+| 段 | 作用 | normal 场景阈值 |
+|---|---|---|
+| `MONITOR-BAT`（monitor，device=battery） | 设 cooling_device `battery` 档位 = `wired_ctrl_limit`，驱动 15 档各通路电流表 | 机身 34–45°C 对应 5–15 档 |
+| `SIC-BAT`（sic，device=thermal_fcc_override） | PID 输出写 `wired_chg_curr`（电池充电电流上限），clamp 到表的 min/max | 机身 45.5/46.0/46.5°C 起上限 1000/500/300 mA |
+
+机身 46°C 以上电池电流被压到 1A 以下，快充芯片（电荷泵）无法工作，只剩 9V 普通充电约 5–8W。电池 48.0°C 系统 JEITA 停充，<46°C 恢复，与此无关。
+
+`CHG_STOCK_OFF=1`（默认）时配置层改用去掉这两类段的载荷集（`nochg` / `nogpu-nochg`，共删 148 段，102 个无线充电段保留）。载荷集由 `GPU_STOCK_OFF` 与 `CHG_STOCK_OFF` 共同决定：
+
+| 状态 | 载荷集 |
+|---|---|
+| 两项都关 | base |
+| 只开 GPU | nogpu |
+| 只开充电 | nochg |
+| 都开（默认） | nogpu-nochg |
+| 任一保险丝触发期间 | 充电段换回（nochg 位清零）；电池保险丝且 `FUSE_CPU_KEEP=0` 时 GPU 段也换回 |
+
+去掉后充电热量只由模块电池温度曲线、`FUSE_TEMP`/`TDIE_FUSE` 保险丝和驱动 48°C 快充门控约束，机身温度不再是充电限制条件。
+
+`FUSE_CPU_KEEP=1`（默认）：电池保险丝走与 tdie 相同的「只交还充电」路径，`RT_ALLOW` 保持、冷却设备不清零、GPU 曲线保留；`TJ_STATE=fuse`（芯片阈值暂回 95000）不变。`FUSE_CPU_KEEP=0` 为 v2.0.12 的整机退让。
+
+### 3c. 芯片温度曲线（实验项，默认空）
+
+`TJ_CURVE`（格式同 `RUNTIME_CURVE`，阈值为 m°C）按 CPU 核心传感器（cpu-0-*/cpu-1-*）最高温度算出每簇档位，与机身曲线每簇取较严；`TJ_CURVE_HYST`（默认 3000）回差语义同充电曲线。state 增加 `tj_cpu`、`tjc_th`。2026-10-08 两轮满负载对照（基线与 `100000:3628800/3859200 103000:3302400/3513600`）：性能核 107–108°C、超大核 104–105°C，固件 LMH 介入 100%，超大核实测 2.84→2.39 vs 3.14→2.41GHz，电池 43→48.5°C 均约 130 秒。固件 105°C 温度闭环已是实际上限，模块叠任何上限都无益；只有散热能提高持续性能。功能保留供轻负载试验，不建议设置。
+
+### 3d. 刷新率温控阈值（system.prop）
+
+MIUI 刷新率策略（system_server，miui-services.jar `com.miui.server.mirim.policy.RefreshRatePolicy`）由 libmiui_service.so 读 `board_sensor_temp` 经 JNI 通知，机身温度 > `persist.sys.smartpower.display_thermal_temp_threshold`（默认 46）即拦截所有交互触发的 120Hz 升频（日志 `[Intercept] reason=thermalWarning`），基础渲染率由内容检测决定（空闲 60、交互 90）。它不经 mi_thermald，配置层与冷却设备无效。模块 `system.prop` 设该属性为 52，KernelSU 开机 resetprop 加载，重启后生效；`uninstall.sh` 删除该属性。证据：手机 thermal_work/refresh-rate-20261008（反编译摘录）。
+
 ## 4. WebUI（KernelSU 内置，不开端口）
 `webroot/index.html` 通过 `window.ksu.exec()` 调用 `ctl.sh`，**不监听任何端口**，天然仅本机可用。
-v2.0.9 起为四页：总览（总状态与总开关、机身/芯片/电池仪表、全部过热保护余量、当前状态、事件时间线）、芯片（配置层与 GPU 场景限频开关、芯片温度标尺、降频温度与过热保护）、性能（CPU/GPU 阶梯图与档位、超大核最高两档）、充电（状态与电流阶梯图）。页面跟随 `prefers-color-scheme`，用 `--window-inset-*` 预留安全区；曲线编辑先存草稿，底部保存条统一提交。界面文字用白话，`test_webui_units.js` 扫描可见文字中的内部术语。
+v2.0.9 起为四页：总览、芯片、性能、充电。页面跟随 `prefers-color-scheme`，用 `--window-inset-*` 预留安全区；曲线编辑先存草稿，底部保存条统一提交。
 
-- 版本号**不在页面里写死**：初始化时调 `ctl.sh version` 读 `module.prop` 填充页头。
+v2.0.13 起页面与 `ctl.sh` 之间只有四条命令，构成读写合同：
+
+| 命令 | 作用 | 说明 |
+|---|---|---|
+| `snapshot` | 一次返回全部：`meta.*`（存活、PID、版本、当前时间、配置文件哈希）、`st.*`（state.txt 全部键）、`cf.*`（27 个配置键的生效值，规则同 `get`）、`fq.*`（四张频率表） | 状态、配置与两个哈希来自同一时刻，页面不再需要并发计数器 |
+| `apply 'KEY=VALUE' ...` | 多键原子写入：全部校验通过后一次改写文件、读回确认；任一项非法整批不写，并打印 `ctl.sh` 的拒绝原因 | 校验规则（`conf_check`）与各单项命令一致；键必须在 `CONF_KEYS` 内 |
+| `defaults` | 打印内置默认（`conf_default`，与 `run.sh load_conf` 逐键一致，`test_safety.py` 与 `test_webui_units.js` 各核对一次） | 页面启动时读取，不再在页面里维护默认表 |
+| `log N` | 日志尾部 | 不变 |
+
+守护把已加载配置的哈希写进 `state.txt`（`conf_sha`）。页面比较 `meta.conf_sha` 与 `st.conf_sha`：相同为「已生效」，不同为「已保存，等待守护读取」；旧守护没有该键时不提示。保存结果只有三种文案：`已生效`、`已保存，等待守护读取`、`保存失败：<ctl.sh 原话>`。
+
+`state.txt` 同时增加充电测量：`usb_uv`、`usb_ua`、`bat_ua`、`cp_vbus`、`cp_ibus`、`wtr`、`wctrl`（系统充电温控档位）。充电卡片按「模块 / 系统 / 测量」三行并排显示，不由页面推断因果；快充芯片未工作时只写「原因页面现有信息不能判断」。
+
+页面结构分四层：桥接（`run`、`apply`，同一时刻只有一个 `apply`）、状态（最近快照 `S`、曲线草稿 `D`）、推导（`// ==== pure:begin ====` 到 `// ==== pure:end ====`，纯函数，输入快照输出视图模型，`test_webui_units.js` 只执行这一段）、渲染（`render()` 填 DOM，不做判断）。文案分四类不混用：模块动作（"模块已…"）、系统动作（"系统…"）、测量值、未知；全页只用五个动作词：放行、封顶、交给系统、接管、保护，不再使用「限流」（它既指模块封顶也指系统限流）。
+
+- 版本号**不在页面里写死**：来自 `snapshot` 的 `meta.version`（读 `module.prop`）。
   `scripts/check.sh` 第 9 项会机械拦住"页面里出现 `vX.Y.Z` 字面量"的回退。
-- 数据换算集中在 `// ==== pure:begin ====` 与 `// ==== pure:end ====` 之间，离线测试只执行这一段；频率选项来自 `ctl.sh freqs/freqs6/gpfreqs`。
 - 配置改动由守护**每 2 秒检测 mtime 自动热重载**，无需重启。
 
 注意：WebUI 依赖 KernelSU 注入的 `window.ksu`，**无法在普通浏览器端到端验证**；
-离线只能验 JS 语法与纯函数逻辑（`scripts/test_webui_units.js`）；`scripts/webui_mock_test.py` 生成带模拟桥接、可切换场景的页面，用于离屏浏览器查看与操作。
+离线只能验 JS 语法与推导层（`scripts/test_webui_units.js`）；`scripts/webui_mock_test.py` 生成带模拟桥接、可切换场景的页面（含 `applyfail`、`lag`、`stale`、`dead` 等故障场景），用于离屏浏览器查看与操作。
 **凡动 WebUI 的改动，必须由用户在真实模块页面验收通过才允许发版。**
 
 ## 5. 开发期验证记录

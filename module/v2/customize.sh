@@ -14,5 +14,5 @@ if [ -f "$MODPATH/clean.sh" ]; then
   [ -n "$OUT" ] && echo "- $OUT"
 fi
 chmod 755 "$MODPATH/run.sh" "$MODPATH/ctl.sh" "$MODPATH/clean.sh" "$MODPATH/service.sh" "$MODPATH/action.sh" "$MODPATH/uninstall.sh" 2>/dev/null
-chmod 644 "$MODPATH/module.prop" "$MODPATH/config.default.conf" "$MODPATH/webroot/index.html" 2>/dev/null
+chmod 644 "$MODPATH/module.prop" "$MODPATH/config.default.conf" "$MODPATH/webroot/index.html" "$MODPATH/system.prop" 2>/dev/null
 echo "- Xiaomi 17 温控模块文件已就位"
