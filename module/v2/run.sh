@@ -564,6 +564,8 @@ layer_is_ours() { # $1=文件名 $2=哈希
 # 第 n 次失败后跳过 0/1/3/7/9 次机会（间隔约 30/60/120/240/300 秒封顶），避免反复阻塞或反复重启服务。
 # 接管后服务重启未确认同样记为待重启（LAYER_RS_TD=1），按同一退避补做；此时文件已放好、服务尚未重载。
 # 待恢复标记落盘到 $LAYER_PEND：守护被重启（ctl restart、原地部署、崩溃）后新实例读回补做。
+# 服务重启最长阻塞约 10 秒，期间收到 TERM 会在当前命令后退出：删除或放入服务要加载的文件之前，
+# 先把"需要重启"记为待办并落盘（layer_td_hold），退出清理再落盘一次，新实例才能补重启。
 LAYER_RS_DTJ=0; LAYER_RS_TD=0; LAYER_RS_N=0; LAYER_RS_WAIT=0
 LAYER_PEND="$DATA/layer.pending"
 LAYER_FRESH=""   # 本轮新放（目标原本不存在）、服务还没加载过的文件：撤下它们不需要重启服务
@@ -596,6 +598,13 @@ layer_pend_save() { # 有待恢复就落盘，全部确认后删除；内容不�
   [ "$(cat "$LAYER_PEND" 2>/dev/null)" = "$_pv" ] && return 0
   echo "$_pv" > "$LAYER_PEND" 2>/dev/null || log "layer: cannot save pending restore to $LAYER_PEND"
 }
+layer_td_hold() { # 即将改动服务已加载或要加载的文件：先记为待重启并落盘；之前的待重启状态存在 _hold
+  _hold="$LAYER_RS_TD $LAYER_RS_N $LAYER_RS_WAIT"
+  layer_rs_td_new; layer_pend_save
+}
+layer_td_unhold() { # $1=_hold：实际没有改动服务要加载的文件，回到预记之前的状态（磁盘由下次落盘更正）
+  set -- $1; LAYER_RS_TD=$1; LAYER_RS_N=$2; LAYER_RS_WAIT=$3
+}
 layer_pend_load() { # 启动时读回上一实例没确认的恢复：按待恢复处理，首轮同步时补做
   [ -f "$LAYER_PEND" ] || return 0
   _pv=$(cat "$LAYER_PEND" 2>/dev/null)
@@ -615,7 +624,11 @@ layer_revert() { # 只删本模块的文件；阈值先回出厂（即使删除�
   if [ -n "$_own" ]; then
     if dyntj_write "$TJ_FACTORY"; then LAYER_RS_DTJ=0; else LAYER_RS_DTJ=1; fi
   fi
-  _rmall=0
+  _rmall=0; _hold=""
+  # 要删的文件里有服务已加载过的：删之前先记待重启并落盘，删到一半被结束也不丢
+  for _name in $_own; do
+    case " $LAYER_FRESH " in *" $_name "*) ;; *) layer_td_hold; break ;; esac
+  done
   for _name in $_own; do
     chattr -i "$LAYER_DST/$_name" 2>/dev/null
     if rm -f "$LAYER_DST/$_name" 2>/dev/null && [ ! -e "$LAYER_DST/$_name" ]; then
@@ -628,8 +641,8 @@ layer_revert() { # 只删本模块的文件；阈值先回出厂（即使删除�
   [ "$_left" = 0 ] && rm -f "$LAYER_MAN" 2>/dev/null
   LAYER_SET=""
   [ "$_rmall" -gt 0 ] && log "layer: reverted $_rmall files"
-  # 只有删掉服务已加载过的文件才需要重启服务（由 layer_restore 重启并确认）
-  [ "$_rm" -gt 0 ] && layer_rs_td_new
+  # 只有删掉服务已加载过的文件才需要重启服务（由 layer_restore 重启并确认）；一个也没删掉就撤回预记
+  [ "$_rm" -gt 0 ] || [ -z "$_hold" ] || layer_td_unhold "$_hold"
   if [ "$_left" != 0 ]; then
     log "layer: revert incomplete, $_left files left; threshold set to $TJ_FACTORY, will retry"
     # 已删掉的文件不等全部删净：立即让服务重新加载回到原厂规则；未确认的留待后续重试（按退避）
@@ -698,7 +711,8 @@ layer_sync() {
   fi
   mkdir -p "$LAYER_DST" 2>/dev/null
   # 每个文件先写到同目录隐藏临时名、核对哈希后再改名：复制中途失败不会在正式文件名留下半截文件
-  _cfail=0
+  # 放入或覆盖之前先记待重启并落盘：放到一半被结束，新实例看到文件已就位也会补重启
+  _cfail=0; _mvold=0; layer_td_hold; _thold=$_hold
   while read -r _name _src _out; do
     [ -n "$_name" ] || continue
     _tmp="$LAYER_DST/.xtc.$_name.tmp"
@@ -709,7 +723,7 @@ layer_sync() {
       _new=0; [ -e "$LAYER_DST/$_name" ] || _new=1
       chattr -i "$LAYER_DST/$_name" 2>/dev/null
       if mv -f "$_tmp" "$LAYER_DST/$_name" 2>/dev/null; then
-        [ "$_new" = 1 ] && LAYER_FRESH="$LAYER_FRESH $_name"
+        if [ "$_new" = 1 ]; then LAYER_FRESH="$LAYER_FRESH $_name"; else _mvold=1; fi
       else
         _cfail=1
       fi
@@ -719,11 +733,14 @@ layer_sync() {
     rm -f "$_tmp" 2>/dev/null
   done < "$LAYER_SRC/manifest.txt"
   restorecon -RF "$LAYER_DST" >/dev/null 2>&1
+  # 下面两个撤回分支：只放了新文件（服务没加载过）就不需要重启，先撤回预记；覆盖过旧文件则保留
   if [ "$_cfail" = 1 ] || [ "$(layer_match "$LAYER_SRC/manifest.txt")" != "$_total" ]; then
+    [ "$_mvold" = 1 ] || layer_td_unhold "$_thold"
     layer_revert || { LAYER="error:revert"; return 0; }
     layer_out "skip:copy_failed"; log "layer: copy failed, reverted"; return 0
   fi
   if ! layer_record; then   # 旧载荷已被覆盖：去掉不再存在的旧条目；写不进则撤回刚放的文件
+    [ "$_mvold" = 1 ] || layer_td_unhold "$_thold"
     layer_revert || { LAYER="error:revert"; return 0; }
     layer_out "skip:record_failed"; log "layer: cannot update ownership record; reverted"; return 0
   fi
@@ -923,6 +940,8 @@ cleanup() {
   [ -e "$BOOSTF" ] && echo 1 > "$BOOSTF" 2>/dev/null
   # 配置层文件保留（原厂其余规则都在），但芯片阈值回到出厂值：守护不在就没有 Tj 保险
   case "$LAYER" in active|error:*) dyntj_write "$TJ_FACTORY" ;; esac
+  # 撤下或接管途中（服务重启最长阻塞约 10 秒）被结束：把未确认的恢复落盘，新实例读回补做
+  layer_pend_save
   return 0
 }
 trap 'cleanup; rm -rf "$LOCK" 2>/dev/null; echo "[run] exit: restore attempted" >> "$LOG" 2>/dev/null; exit 0' EXIT TERM INT HUP

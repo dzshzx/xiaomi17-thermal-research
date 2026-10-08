@@ -118,6 +118,25 @@
 
 离线（sh与dash各一遍）：check.sh 9项、test_safety 83项+打包+陈旧锁、test_tj_layer 81项+卸载2项、test_webui_units全部、test_deploy_inplace 10项通过；test_safety与test_tj_layer另以手机的mksh与busybox ash解释器（Debian工具集）各跑一遍通过。手机临时目录（toybox工具集，不碰温控节点和模块目录）：test_safety导出83项在mksh与busybox ash下通过。
 
+## Issue #1 第六轮复核 R6-1–R6-10（2026-10-08，本机修复未发版）
+
+来源：issue #1 中对a2e0245的第六轮复核。第五轮各项除下列缺口外复核成立；本机在任务分支修复，新增用例均先在修复前代码上确认失败；合入前经非作者审查（含CI改动），其三条建议已一并修复。未部署到手机。
+
+| 项 | 修复与回归 |
+|---|---|
+| R6-1 CI下载失败被当作“没有资产”而覆盖 | 先列远端资产名；资产存在但下载失败直接失败，内容不同未勾选overwrite失败，资产不存在才补传。workflow片段以替身gh对照12个场景 |
+| R6-2 WebUI忽略layer_reload | 待重载且涉及GPU段（切到nogpu或GPU_STOCK_OFF=1）时GPU行“待生效”，总状态不宣称已切换（电池过热时为“正在交给系统”并保留恢复条件）；GPU_STOCK_OFF=0下首次接管仍显示系统默认。test_webui_units新增2段 |
+| R6-3 撤下/接管途中被结束丢失待重启 | 动服务已加载文件前先写盘“需重启服务”（只撤本轮新放文件时还原），cleanup保存待恢复。test_tj_layer新增7项（截取真实cleanup，TERM注入） |
+| R6-4 连续restart出现两个守护 | 强杀后不删锁；以锁内PID认定另一次重启起的守护（不持锁的同名进程不算），有则不恢复不另起；否则先撤销放宽，被杀守护仍未结束时不启动新实例并返回1。restore_stock节点可由XTC_SYSROOT覆盖供测试。test_safety新增4项 |
+| R6-5 set_kv的echo解释反斜杠 | 改printf，set拒绝反斜杠。test_safety新增2项 |
+| R6-6 空值同名键取值不一致 | ctl get与WebUI parseKv跳过空值、取最后一个非空值。test_safety新增4项、test_webui_units新增1段 |
+| R6-7 只比对zip | zip与.sha256分别核对，只缺.sha256时补传 |
+| R6-8 rc标签抢走“最新” | 最高标签只取vX.Y.Z |
+| R6-9 部署测试未单独覆盖id=other | test_deploy_inplace新增1项 |
+| R6-10 芯片卡不判过期、阈值偏紧、预览不刷新ts_epoch | 芯片卡经存活/过期判断；阈值30秒；webui_mock_test回放刷新ts_epoch。test_webui_units新增2段 |
+
+离线（sh与dash各一遍）：check.sh 9项、test_safety 95项、test_tj_layer 90项、test_webui_units全部、test_deploy_inplace 11项通过。未在手机mksh、busybox ash与toybox下运行；restart并发用例依赖Python与setsid，只能在本机运行。workflow改动未在GitHub实跑。
+
 ## 验收矩阵
 
 | 项目 | 证据 | 结论与范围 |

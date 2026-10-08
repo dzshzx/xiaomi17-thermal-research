@@ -124,24 +124,39 @@ jobs:
         run: |
           set -euo pipefail
           ZIP="module/release/xiaomi17_charge_thermal_v${V}.zip"
-          NAME="$(basename "$ZIP")"
-          # 只有版本号最高的 v* 标签才标为最新：重跑旧标签不能把旧版本顶成最新
-          TOP="$(git tag -l 'v*' | sort -V | tail -1)"
+          # 只有版本号最高的正式版标签（vX.Y.Z）才标为最新：重跑旧标签不能把旧版本顶成最新；
+          # 预发布标签（如 v2.1.0-rc1）不参与比较，sort -V 会把它排在 v2.1.0 之后
+          TOP="$(git tag -l 'v*' | { grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || true; } | sort -V | tail -1)"
           if [ "$TOP" = "$TAG" ]; then LATEST=--latest; else LATEST=--latest=false; fi
-          echo "最高版本标签: $TOP  本次: $TAG  -> $LATEST"
+          echo "最高正式版标签: ${TOP:-无}  本次: $TAG  -> $LATEST"
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG 已存在"
-            NEW="$(sha256sum "$ZIP" | cut -d' ' -f1)"
-            OLD=""
-            if gh release download "$TAG" -p "$NAME" -D /tmp/remote --clobber 2>/dev/null; then
-              OLD="$(sha256sum "/tmp/remote/$NAME" | cut -d' ' -f1)"
-            fi
-            echo "远端资产: ${OLD:-无}  本次构建: $NEW"
-            if [ -n "$OLD" ] && [ "$OLD" != "$NEW" ] && [ "$OVERWRITE" != 1 ]; then
-              echo "ERR: 远端已发布资产与本次构建不同；同版本覆盖需手动触发并勾选 overwrite"; exit 1
-            fi
-            if [ "$OLD" != "$NEW" ]; then
-              gh release upload "$TAG" "$ZIP" "$ZIP.sha256" --clobber
+            # 先按名字列出远端资产：资产存在但下载失败要报错退出，不能当成「没有资产」去覆盖
+            ASSETS="$(gh release view "$TAG" --json assets --jq '.assets[].name')"
+            UP=()
+            for F in "$ZIP" "$ZIP.sha256"; do
+              N="$(basename "$F")"
+              NEW="$(sha256sum "$F" | cut -d' ' -f1)"
+              if printf '%s\n' "$ASSETS" | grep -qxF -- "$N"; then
+                rm -f "/tmp/remote/$N"
+                gh release download "$TAG" -p "$N" -D /tmp/remote --clobber || {
+                  echo "ERR: 远端有资产 $N 但下载失败，无法比对，停止发布"; exit 1; }
+                OLD="$(sha256sum "/tmp/remote/$N" | cut -d' ' -f1)"
+                echo "$N 远端: $OLD  本次构建: $NEW"
+                if [ "$OLD" != "$NEW" ]; then
+                  if [ "$OVERWRITE" != 1 ]; then
+                    echo "ERR: 远端已发布资产 $N 与本次构建不同；同版本覆盖需手动触发并勾选 overwrite"; exit 1
+                  fi
+                  UP+=("$F")
+                fi
+              else
+                echo "$N 远端: 无  本次构建: $NEW（补传）"
+                UP+=("$F")
+              fi
+            done
+            # 两个资产都比对完才上传：任一资产被拒绝时另一个也不动
+            if [ "${#UP[@]}" -gt 0 ]; then
+              gh release upload "$TAG" "${UP[@]}" --clobber
             fi
             # --draft=false：标签曾被删除时 GitHub 会把已发布 Release 转为草稿，草稿不能设为最新（HTTP 422）
             gh release edit "$TAG" --draft=false --notes-file /tmp/notes.md "$LATEST"

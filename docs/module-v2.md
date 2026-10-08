@@ -18,6 +18,7 @@
 | 撤下后恢复确认（issue #1 N8/N9、M1/M2） | dynamic_tj读回95000与mi_thermald重启确认未完成时报layer=error:restore，30秒重试；阈值每次重试都回写，服务重启连续失败按机会退避（约30/60/120/240/300秒封顶）；部分撤下（error:revert）时已删文件立即重启服务，未确认的并入待恢复 |
 | 待恢复落盘与重载（issue #1 第五轮 L1–L3） | 待恢复写入$DATA/layer.pending（dtj=、td=），确认后删除；新守护启动读回并按layer=error:restore补做，卸载也补做。接管/切换载荷后服务重启未确认同样记为待重启（state layer_reload=1，WebUI“待生效”），30秒复核按同一退避重试。已在待重启时新删文件不清零退避；本轮新放、目标原本不存在的文件被撤下不算需要重启 |
 | 共享节点所有权（issue #1 第五轮 M-2/M-3） | 电池保险丝、退出清理、模块目录消失只在RT_ACTIVE=1时清零CPU冷却设备、GPU_ACTIVE=1时清零GPU冷却设备，交还未确认时只撤cpu_nolimit_temp；新守护以RT_REL=1起步，首轮只撤可能残留的豁免。ctl restart强杀后另撤force_active/WTR/豁免并按state.txt的layer回写95000 |
+| 退出途中的待恢复（issue #1 第六轮 R6-3/R6-4） | 动服务已加载的温控文件前先把“需重启服务”写入layer.pending，只撤本轮新放的文件不算；cleanup退出时也保存待恢复。ctl restart强杀后不删守护锁，复查到已有别的守护时不恢复、不另起实例 |
 | 启动失败（issue #1 第五轮 L4） | 等不到WTR节点退出前先撤豁免并撤下配置层（layer_sync 0），再删锁退出 |
 | 临时文件清理（issue #1 M4） | 本模块.xtc.*.tmp在接管、所有撤下/跳过路径与卸载时清理，他人隐藏文件不动 |
 | 载荷复制（issue #1 N7） | 先写同目录隐藏临时名，核对哈希后改名；中途失败不留半文件 |

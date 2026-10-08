@@ -14,7 +14,7 @@ const a = js.indexOf('// ==== pure:begin ===='), b = js.indexOf('// ==== pure:en
 assert(a >= 0 && b > a, 'pure block markers missing');
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(js.slice(a, b) + '\nthis.api = { tripLabel, effLabel, parseCurveRt, serRt, parseCurve2, ser2, normRows, activeStep, chargeStatus, layerInfo, heroState, parseEvents, gpuMHz, cpuMHz, chA, cv, CONF_DEFAULT, draftOf, fuseVals, guardLive, tjEff };', ctx);
+vm.runInContext(js.slice(a, b) + '\nthis.api = { tripLabel, effLabel, parseCurveRt, serRt, parseCurve2, ser2, normRows, activeStep, chargeStatus, layerInfo, heroState, parseEvents, gpuMHz, cpuMHz, chA, cv, CONF_DEFAULT, draftOf, fuseVals, guardLive, tjEff, parseKv, chipCard, STATE_STALE_S };', ctx);
 const P = ctx.api;
 
 // 曲线解析与序列化往返；旧格式「0」档被忽略；同温去重
@@ -210,6 +210,82 @@ assert.strictEqual(Lrl.layerBadge.text, '待生效'); assert(Lrl.layerLine.inclu
 assert(!Lr.layerLine.includes('30 秒'), Lr.layerLine);
 assert(!P.heroState({ mode: 'ARMED', layer: 'error:restore', tj_state: 'off' }, {}, true).sub.includes('30 秒'));
 console.log('PASS reload pending and restore wording');
+
+// R6-2：待重载时服务仍按上一套规则运行，GPU 行与总状态不能宣称已经切换（两个方向）
+{
+  // 电池过热 nogpu -> base，服务未确认重载：不能说「暂时恢复系统 GPU 限频」「已全部交给系统」
+  const kvF = { mode: 'TRIPPED', trip_src: 'batt', layer: 'active', layer_set: 'base', layer_reload: '1', tj_state: 'fuse' };
+  const Lf2 = P.layerInfo(kvF, {});
+  assert.strictEqual(Lf2.gBadge.cls, 'b-warn'); assert.strictEqual(Lf2.gBadge.text, '待生效');
+  assert(!Lf2.gLine.includes('暂时恢复系统 GPU 限频'), Lf2.gLine); assert(Lf2.gLine.includes('重新加载'), Lf2.gLine);
+  assert(!Lf2.gRemoved);
+  const hF = P.heroState(kvF, { REARM_TEMP: '430', REARM_HOLD: '120' }, true);
+  assert.strictEqual(hF.lv, 'err'); assert(!hF.title.includes('已全部交给系统'), hF.title); assert(hF.sub.includes('重新加载'), hF.sub);
+  // 对照：已确认重载时仍按原文案
+  const hF0 = P.heroState(Object.assign({}, kvF, { layer_reload: '0' }), { REARM_TEMP: '430', REARM_HOLD: '120' }, true);
+  assert(hF0.title.includes('已全部交给系统'), hF0.title);
+  // 反方向 base -> nogpu 未重载：不能显示「已取消 / 系统不再插手」，总状态不能是 ok
+  const kvN = { mode: 'ARMED', layer: 'active', layer_set: 'nogpu', layer_reload: '1', tj_state: 'armed', tj_target: '105000' };
+  const Ln = P.layerInfo(kvN, {});
+  assert.strictEqual(Ln.gBadge.text, '待生效'); assert.strictEqual(Ln.gBadge.cls, 'b-warn');
+  assert(!Ln.gLine.includes('不再'), Ln.gLine); assert(!Ln.gRemoved);
+  const hN = P.heroState(kvN, {}, true);
+  assert.strictEqual(hN.lv, 'warn'); assert(hN.sub.includes('重新加载'), hN.sub);
+  // 已确认时 GPU 行回到「已取消」
+  assert.strictEqual(P.layerInfo(Object.assign({}, kvN, { layer_reload: '0' }), {}).gBadge.text, '已取消');
+  console.log('PASS reload pending GPU row and hero');
+}
+
+// R6-2 补：base 待重载时按 GPU_STOCK_OFF 区分。gOff=0 首次接管时 GPU 限频从没取消过，
+// GPU 行维持「系统默认」；电池过热总状态只在 gOff=1 时提 GPU，且两种都带恢复条件
+{
+  const kvB = { mode: 'ARMED', layer: 'active', layer_set: 'base', layer_reload: '1', tj_state: 'armed', tj_target: '105000' };
+  const Lb0 = P.layerInfo(kvB, { GPU_STOCK_OFF: '0' });
+  assert.strictEqual(Lb0.gBadge.text, '系统默认'); assert.strictEqual(Lb0.gBadge.cls, 'b-off');
+  assert(!Lb0.gLine.includes('恢复系统 GPU 限频'), Lb0.gLine); assert.strictEqual(Lb0.gLine, '系统照常按场景压低 GPU 频率');
+  const Lb1 = P.layerInfo(Object.assign({}, kvB, { mode: 'TRIPPED', trip_src: 'batt', tj_state: 'fuse' }), { GPU_STOCK_OFF: '1' });
+  assert.strictEqual(Lb1.gBadge.text, '待生效'); assert(Lb1.gLine.includes('重新加载'), Lb1.gLine);
+  const kvT = { mode: 'TRIPPED', trip_src: 'batt', layer: 'active', layer_set: 'base', layer_reload: '1', tj_state: 'fuse' };
+  const rc = { REARM_TEMP: '430', REARM_HOLD: '120' };
+  const h0 = P.heroState(kvT, Object.assign({ GPU_STOCK_OFF: '0' }, rc), true);
+  assert(!h0.sub.includes('GPU 限频要等'), h0.sub); assert(!h0.title.includes('正在交给系统'), h0.title);
+  assert(h0.sub.includes('电池降到 43.0°C 并保持 120 秒后自动恢复'), h0.sub);
+  const h1 = P.heroState(kvT, Object.assign({ GPU_STOCK_OFF: '1' }, rc), true);
+  assert(h1.sub.includes('GPU') && h1.sub.includes('重新加载'), h1.sub);
+  assert(h1.sub.includes('电池降到 43.0°C 并保持 120 秒后自动恢复'), h1.sub);
+  console.log('PASS base reload pending follows GPU_STOCK_OFF');
+}
+
+// R6-6：与守护 load_conf 一致，空值不覆盖前面的值，同名多处取最后一个非空值
+{
+  const c = P.parseKv('FUSE_TEMP=500\nFUSE_TEMP=\nTDIE_FUSE=   # 留空\nTJ_TARGET=100000\nTJ_TARGET=101000 # 注释\n');
+  assert.strictEqual(P.cv(c, 'FUSE_TEMP'), '500');
+  assert.strictEqual(P.fuseVals(c).b, 50);
+  assert.strictEqual(P.cv(c, 'TDIE_FUSE'), '850');   // 只有空值：等同缺键，回落默认
+  assert.strictEqual(P.cv(c, 'TJ_TARGET'), '101000');
+  assert.strictEqual(P.fuseVals(P.parseKv('FUSE_TEMP=\n')).b, 48);
+  console.log('PASS config parse skips empty values like daemon');
+}
+
+// R6-10a：芯片卡与表盘底部文字随存活与过期判断，不按旧状态显示「生效 / 105°C 降频」
+{
+  const La = P.layerInfo({ layer: 'active', layer_set: 'nogpu', tj_state: 'armed', tj_target: '105000', tj_guard: '107000' }, {});
+  const live = P.chipCard(La, null);
+  assert.strictEqual(live.b.text, '生效'); assert.strictEqual(live.foot, '105°C 降频'); assert.strictEqual(live.v, '105.0°C');
+  for (const [kv, conf, alive] of [[{ ts_epoch: '900' }, {}, true], [{}, {}, false], [{}, { ENABLE: '0' }, true]]) {
+    const gl = P.guardLive(kv, conf, alive, 1000);
+    const cc = P.chipCard(La, gl);
+    assert.notStrictEqual(cc.b.text, '生效'); assert(!cc.foot.includes('105'), cc.foot); assert.strictEqual(cc.v, '—');
+  }
+  console.log('PASS chip card follows daemon liveness');
+}
+
+// R6-10b：正常长轮次（服务重启确认约 10 秒 + 完整核对 + 2 秒间隔）不能误报过期
+assert(P.STATE_STALE_S >= 30, String(P.STATE_STALE_S));
+assert.strictEqual(P.guardLive({ ts_epoch: '980' }, {}, true, 1000), null);
+assert.strictEqual(P.heroState({ mode: 'ARMED', ts_epoch: '980' }, {}, true, 1000).title, '运行中');
+assert.strictEqual(P.guardLive({ ts_epoch: '960' }, {}, true, 1000).text, '状态没更新');
+console.log('PASS stale threshold tolerates long daemon rounds');
 
 // 保存流程：截取页面里真实的 草稿/保存 函数，桥接用可控 Promise，DOM 用最小替身
 (async () => {

@@ -6,13 +6,16 @@ CONF="$DATA/config.conf"
 STATE="$DATA/state.txt"
 LOG="$DATA/engine.log"
 PIDF="$DATA/engine.pid"
+LOCKD="$DATA/daemon.lock"   # 与 run.sh 的单实例锁同一路径，锁内 pid 文件记持有者
 MODDIR=${XTC_MODDIR:-/data/adb/modules/xiaomi17_charge_thermal}
 # 守护被强杀时 trap 不执行：restart 用这些节点撤掉可能残留的放宽（与 run.sh cleanup 相同的节点）
-SYS_NL=/sys/class/thermal/thermal_message/cpu_nolimit_temp
-SYS_DTJ=/sys/class/thermal/thermal_message/dynamic_tj
-SYS_WTR=/sys/class/xm_power/charger/charger_thermal/wired_thermal_remove
-SYS_BOOST=/sys/devices/system/cpu/cpufreq/boost
-VOTE_GLOB='/dev/*/*/business-votable/curr_max'
+# XTC_SYSROOT 仅供离线测试把这些节点指向临时目录
+SR=${XTC_SYSROOT:-}
+SYS_NL=$SR/sys/class/thermal/thermal_message/cpu_nolimit_temp
+SYS_DTJ=$SR/sys/class/thermal/thermal_message/dynamic_tj
+SYS_WTR=$SR/sys/class/xm_power/charger/charger_thermal/wired_thermal_remove
+SYS_BOOST=$SR/sys/devices/system/cpu/cpufreq/boost
+VOTE_GLOB="$SR/dev/*/*/business-votable/curr_max"
 
 usage() {
   echo "用法: sh ctl.sh <命令>"
@@ -44,20 +47,26 @@ usage() {
   echo "  restart                 重启守护"
 }
 
+_ws=$(printf ' \t\r')
+line_key() { # 键名按守护同样去首尾空白（如 "FUSE_TEMP =500"），结果放在 _lk；不是 键=值 的行为空
+  _lk=""
+  case "$line" in *=*) _lk=${line%%=*}; _lk=${_lk#"${_lk%%[!$_ws]*}"}; _lk=${_lk%"${_lk##*[!$_ws]}"} ;; esac
+}
+
+# 配置行一律用 printf '%s\n' 原样写回：dash、mksh 的 echo 会解释 \n、\c 等转义，
+# 会把值拆成新的配置行或吞掉注释后面的内容
 set_kv() { # 写入并读回确认；任何一步失败返回 1，配置保持原样
   k=$1; v=$2
   [ -f "$CONF" ] || return 1
   tmp="$CONF.tmp.$$"
   found=0
   true 2>/dev/null > "$tmp" || return 1   # 不用特殊内建 ':'：其重定向失败会让 dash 直接退出
-  _ws=$(printf ' \t\r')
   { while IFS= read -r line || [ -n "$line" ]; do   # 最后一行没有换行也要保留
-      # 键名按守护同样去首尾空白再比较（如 "FUSE_TEMP =500"），避免写一处、守护读另一处
-      _lk=""
-      case "$line" in *=*) _lk=${line%%=*}; _lk=${_lk#"${_lk%%[!$_ws]*}"}; _lk=${_lk%"${_lk##*[!$_ws]}"} ;; esac
-      if [ "$_lk" = "$k" ]; then echo "$k=$v"; found=1; else echo "$line"; fi
+      # 同名键全部写同一值，避免写一处、守护读另一处
+      line_key
+      if [ "$_lk" = "$k" ]; then printf '%s\n' "$k=$v"; found=1; else printf '%s\n' "$line"; fi
     done < "$CONF"
-    if [ "$found" = 0 ]; then echo "$k=$v"; fi
+    if [ "$found" = 0 ]; then printf '%s\n' "$k=$v"; fi
   } >> "$tmp" 2>/dev/null || { rm -f "$tmp"; return 1; }
   mv -f "$tmp" "$CONF" 2>/dev/null || { rm -f "$tmp"; return 1; }
   grep -qxF -- "$k=$v" "$CONF"
@@ -110,19 +119,28 @@ case "$cmd" in
     ;;
   get)
     [ -n "$1" ] || { usage; exit 1; }
-    # 必须剥掉行尾 # 注释并 trim：配置文件允许写注释，
-    # 否则调用方（尤其 WebUI 的 number 输入框）会拿到 "480     # 电池保险丝 48.0°C" 这种脏值。
-    # 注意只去首尾空白，值内部的空格要保留（曲线串靠空格分隔）。
-    # 与守护一致：键名两侧空白忽略，同名多处取最后一处
-    sed -n "s/^[[:space:]]*$1[[:space:]]*=//p" "$CONF" 2>/dev/null | tail -1 \
-      | sed -e 's/#.*//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//'
+    # 与守护 load_conf 同一规则：# 开头的行跳过，键名两侧空白忽略；值剥掉行尾 # 注释、只去首尾空白
+    # （值内部的空格要保留，曲线串靠空格分隔）；空值等同缺键、不覆盖前面的值，同名多处取最后一个非空值。
+    # 否则用户把覆盖值写在默认模板的空键（如 "FUSE_TEMP="）上方时，守护按覆盖值运行，这里却读出空
+    _r=""
+    if [ -f "$CONF" ]; then
+      while IFS= read -r line || [ -n "$line" ]; do
+        case "$line" in '#'*) continue ;; esac
+        line_key; [ "$_lk" = "$1" ] || continue
+        _v=${line#*=}; _v=${_v%%#*}
+        _v=${_v#"${_v%%[!$_ws]*}"}; _v=${_v%"${_v##*[!$_ws]}"}
+        [ -n "$_v" ] && _r=$_v
+      done < "$CONF"
+    fi
+    if [ -n "$_r" ]; then printf '%s\n' "$_r"; fi
     ;;
   set)
     [ -n "$1" ] && [ -n "$2" ] || { usage; exit 1; }
     case "$1" in *[!A-Z0-9_]*) echo "键名只能是大写字母、数字和下划线"; exit 1 ;; esac
     _cr=$(printf '\r'); _lf='
 '
-    case "$2" in *'"'*|*'$'*|*'`'*|*"$_lf"*|*"$_cr"*) echo "非法字符（含引号、\$、反引号或换行）"; exit 1 ;; esac
+    # 反斜杠同样拒绝：配置值不需要它，混进去的转义序列在不同 shell 下含义不一
+    case "$2" in *'"'*|*'$'*|*'`'*|*'\'*|*"$_lf"*|*"$_cr"*) echo "非法字符（含引号、\$、反引号、反斜杠或换行）"; exit 1 ;; esac
     set_kv "$1" "$2" && echo "OK $1=$2"
     ;;
   rt-on)  set_kv RUNTIME_ENABLE 1 && echo "OK 运行温控已开启" ;;
@@ -247,13 +265,41 @@ case "$cmd" in
     [ "$n" -gt 1 ] && echo "检测到 $n 个守护实例，已全部结束"
     i=0
     while [ $i -lt 20 ] && [ -n "$(daemon_pids)" ]; do sleep 1; i=$((i+1)); done
-    if [ -n "$(daemon_pids)" ]; then
-      for q in $(daemon_pids); do kill -9 "$q" 2>/dev/null; done
+    killed=$(daemon_pids)
+    if [ -n "$killed" ]; then
+      for q in $killed; do kill -9 "$q" 2>/dev/null; done
       echo "存在未响应 TERM 的守护，已强制结束"
       sleep 2
+      # 等待期间可能有另一次 restart 已经起了新守护：此时撤销放宽会把它刚接管的节点改回原厂，
+      # 再起一个也会与它并存。认定新守护以锁为准：锁里的 PID 仍存活、不是刚强杀的那些。
+      # 只看命令行会把 run.sh 命令替换留下的孤儿子 shell（命令行相同、不持锁）误认成新守护。
+      # 强杀后不删锁：run.sh 按 PID 与命令行认出陈旧锁并接管
+      left=$(daemon_pids)
+      lp=$(cat "$LOCKD/pid" 2>/dev/null)
+      case "$lp" in ''|*[!0-9]*) lp=x ;; esac   # 无锁或内容异常：不会与任何 PID 匹配
+      case " $(echo $left) " in
+        *" $lp "*)
+          case " $(echo $killed) " in
+            *" $lp "*) ;;
+            *)
+              echo "另一次重启已启动守护，未撤销放宽、未另起实例"
+              echo "restarted pid=$lp"
+              exit 0
+              ;;
+          esac
+          ;;
+      esac
+      # SIGKILL 已送达：被杀进程即使卡在内核读写里暂未结束，也不会再执行退出清理，放宽照样要撤销
       restore_stock
-      rm -rf "$DATA/daemon.lock" 2>/dev/null
       echo "已撤销被强制结束的守护可能留下的放宽"
+      stuck=""
+      for q in $left; do
+        case " $(echo $killed) " in *" $q "*) stuck="$stuck $q" ;; esac
+      done
+      if [ -n "$stuck" ]; then
+        echo "强制结束失败：守护 pid=${stuck# } 仍未结束；已撤销放宽，未启动新守护"
+        exit 1
+      fi
     fi
     if [ -f "$MODDIR/run.sh" ]; then
       XTC_DATA="$DATA" setsid sh "$MODDIR/run.sh" >/dev/null 2>&1 </dev/null &

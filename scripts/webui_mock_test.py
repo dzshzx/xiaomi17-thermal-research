@@ -60,7 +60,8 @@ MOCK = r"""
       if (p[0]==='rt-curve') { setConf('RUNTIME_CURVE', c.slice(9).replace(/"/g,'')); continue; }
       if (p[0]==='ch-curve') { setConf('CHARGE_CURVE', c.slice(9).replace(/"/g,'')); continue; }
       if (p[0]==='gpu-curve') { setConf('GPU_CURVE', c.slice(10).replace(/"/g,'')); continue; }
-      if (p[0]==='status') { out = Object.keys(st).map(k=>k+'='+st[k]).join('\n'); continue; }
+      // 采集里的 ts_epoch 是采集时刻，回放时改成当前时间，否则页面会一直显示「状态没有更新」；不含该键的旧采集不加
+      if (p[0]==='status') { if (st.ts_epoch !== undefined) st.ts_epoch = String(Math.floor(Date.now() / 1000)); out = Object.keys(st).map(k=>k+'='+st[k]).join('\n'); continue; }
       if (p[0]==='list') { out = list; continue; }
       if (p[0]==='log') { out = OUT.log; continue; }
       if (OUT[p[0]] !== undefined) { out = OUT[p[0]]; continue; }

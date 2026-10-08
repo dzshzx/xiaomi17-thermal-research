@@ -2,7 +2,7 @@
 """Extract real shell branches and test against temporary files; never touch sysfs."""
 from pathlib import Path
 import subprocess,tempfile
-import re, os, runpy, contextlib, io, zipfile, shutil
+import re, os, runpy, contextlib, io, zipfile, shutil, time
 src=Path(__file__).resolve().parents[1].joinpath("module/v2/run.sh").read_text()
 def between(a,b): return src.split(a,1)[1].split(b,1)[0]+"\n"
 def function(name):
@@ -113,7 +113,8 @@ cases += [
 ]
 # 复审文字项：set_kv 临时文件建不出（文件名超长）时返回 1，不让 dash 直接退出
 CTLSRC=MOD.joinpath("ctl.sh").read_text()
-SETKV=re.search(r"^set_kv\(\).*?^}\n", CTLSRC, re.M|re.S).group(0)
+SETKV=(re.search(r"^_ws=.*\n", CTLSRC, re.M).group(0)+re.search(r"^line_key\(\).*?^}\n", CTLSRC, re.M|re.S).group(0)
+       +re.search(r"^set_kv\(\).*?^}\n", CTLSRC, re.M|re.S).group(0))
 LONG="c"*248
 cases += [
 ("set_kv 临时文件失败返回 1", 'mkdir -p "$WTR.k"; CONF="$WTR.k/'+LONG+'"; echo K=1 > "$CONF"\n'+SETKV+'set_kv K 2; echo "rc=$? $(cat "$CONF") tmp=$(ls "$WTR.k" | wc -l | tr -d \' \')"', "rc=1 K=1 tmp=1"),
@@ -195,6 +196,20 @@ cases += [
 ("充电器投票为0后恢复仍按回差", ADP('curr_max: adapter:\\t\\t\\ten=1 v=0')+'CHARGE_CURVE="430:9000 450:5000"; CHARGE_HYST=10\n'+charge
   +'printf "curr_max: adapter:\\t\\t\\ten=1 v=24000\\n" > "$VOTE/status"; T=445\n'+charge+ADPOUT, "mode=limit:5000 fa=1 fv=5000 wtr=0"),
 ]
+# 第六轮 R6-5：配置行原样写回（dash、mksh 的 echo 会解释反斜杠转义）；set 拒绝反斜杠
+cases += [
+("ctl set 拒绝反斜杠且不注入配置行", CTL+'printf "FUSE_TEMP=480\\nRUNTIME_CURVE=420:1\\n" > "$XTC_DATA/config.conf"; sh "$MODSRC/ctl.sh" set RUNTIME_CURVE \'420:1\\nFUSE_TEMP=900\' >/dev/null; echo "rc=$?" $(cat "$XTC_DATA/config.conf")', "rc=1 FUSE_TEMP=480 RUNTIME_CURVE=420:1"),
+("ctl set 原样保留含反斜杠的其余行", CTL+'printf "%s\\n" \'# 说明 \\c 后面的字\' \'NOTE=a\\nb\' "FUSE_TEMP=480" "# 尾行" > "$XTC_DATA/config.conf"; cp "$XTC_DATA/config.conf" "$WTR.before"; sh "$MODSRC/ctl.sh" fuse 500 >/dev/null; r=$?; '
+ 'sed "s/^FUSE_TEMP=500$/FUSE_TEMP=480/" "$XTC_DATA/config.conf" | cmp -s - "$WTR.before"; echo "rc=$r same=$? $(grep -c ^FUSE_TEMP=500$ "$XTC_DATA/config.conf")"', "rc=0 same=0 1"),
+]
+# R6-6：ctl get 与守护 load_conf 同一规则：空值跳过，取最后一个非空值
+GET=CTL+'CONF="$XTC_DATA/config.conf"; load_conf; echo "get=$(sh "$MODSRC/ctl.sh" get FUSE_TEMP) daemon=$FUSE_TEMP"'
+cases += [
+("ctl get 跳过模板空键取覆盖值", CTL+'printf "FUSE_TEMP=500\\n# 默认模板\\nFUSE_TEMP=\\n" > "$XTC_DATA/config.conf"; '+GET, "get=500 daemon=500"),
+("ctl get 只有注释与空白的值视为空", CTL+'printf "FUSE_TEMP = 500  # 覆盖\\nFUSE_TEMP=   # 留空\\n#FUSE_TEMP=470\\n" > "$XTC_DATA/config.conf"; '+GET, "get=500 daemon=500"),
+("ctl get 同名多处取最后一个非空值", CTL+'printf "FUSE_TEMP=500\\nFUSE_TEMP=490\\n" > "$XTC_DATA/config.conf"; '+GET, "get=490 daemon=490"),
+("ctl get 全部为空输出空", CTL+'printf "FUSE_TEMP=\\nCHARGE_CURVE= 400:8000  450:5000 \\n" > "$XTC_DATA/config.conf"; echo "<$(sh "$MODSRC/ctl.sh" get FUSE_TEMP)> <$(sh "$MODSRC/ctl.sh" get CHARGE_CURVE)> rc=$?"', "<> <400:8000  450:5000> rc=0"),
+]
 export=[]
 failures=0
 with tempfile.TemporaryDirectory(prefix="xtc_audit_") as d:
@@ -250,5 +265,76 @@ with tempfile.TemporaryDirectory(prefix="xtc_lock_") as d:
   ok=r.stdout.strip()=="acquired=1 pid_ok=y" and r.returncode==0
   failures += int(not ok)
   print("陈旧锁PID为自己时接管:", "PASS" if ok else "FAIL", r.stdout.strip(), r.stderr.strip()[:200])
-print(f"SUMMARY: {len(cases)+2-failures} PASS, {failures} FAIL")
+# 第六轮 R6-4：ctl restart 强杀分支。真实 ctl.sh + 用真实锁段的假守护；sleep 换成快速替身（PATH），
+# 节点由 XTC_SYSROOT 指向临时目录。只按 /proc 中命令行含本次临时目录的 PID 结束进程。
+# mode：plain 无并发；concurrent 强杀等待期间另一次 restart 已起守护（持锁）；
+# orphan 等待期间出现命令行相同但不持锁的进程（模拟 run.sh 命令替换留下的孤儿子 shell）；
+# stuck 被强杀的守护看似仍存活。离线造不出 SIGKILL 后仍存活的进程（不可中断内核读写），
+# 改用替身：测试副本把 ctl.sh 的 daemon_pids 改名为 _dp_real，新的 daemon_pids 在其输出上
+# 补报 stuck 文件里的 PID（即已被 kill -9 的旧守护；它是测试进程的子进程，未回收前是空命令行的僵尸），
+# 其余代码与真实 ctl.sh 相同。
+def restart_race(mode):
+  concurrent = mode=="concurrent"
+  with tempfile.TemporaryDirectory(prefix="xtc_restart_") as d:
+    t=Path(d); m=t/"mod"; m.mkdir(); data=t/"data"; data.mkdir(); b=t/"bin"; b.mkdir()
+    ctl=(MOD/"ctl.sh").read_text()
+    if mode=="stuck":
+      assert ctl.count("\ndaemon_pids() {")==1
+      ctl=ctl.replace("\ndaemon_pids() {", "\ndaemon_pids() {\n  _o=$(_dp_real); [ -n \"$_o\" ] && echo \"$_o\"\n  [ -f \"$XTC_TEST_STUCK\" ] && { _sp=$(cat \"$XTC_TEST_STUCK\"); case \" $(echo $_o) \" in *\" $_sp \"*) ;; *) echo \"$_sp\" ;; esac; }\n  return 0\n}\n_dp_real() {")
+    m.joinpath("ctl.sh").write_text(ctl)
+    m.joinpath("run.sh").write_text(f'DATA="{data}"; SELFDIR="{m}"; LOCK="$DATA/daemon.lock"; PIDF="$DATA/engine.pid"\n'+LOCKSEG
+      +f'if [ -f "{t}/ignore_term" ]; then trap "" TERM; else trap \'rm -rf "$LOCK"; exit 0\' TERM; fi\nwhile :; do /bin/sleep 0.1; done\n')
+    # 替身 sleep：一律短睡；ctl 强杀后的 "sleep 2" 期间按需模拟另一次 restart 已起的新守护（等它拿到锁）
+    t.joinpath("orphan.sh").write_text(f'echo $$ > "{t}/orphan.pid"\nwhile :; do /bin/sleep 0.1; done\n')
+    b.joinpath("sleep").write_text(f'#!/bin/sh\nif [ "$1" = 2 ] && [ -f "{t}/ohook" ]; then rm -f "{t}/ohook"\n'
+      f'  setsid sh "{t}/orphan.sh" "{m}/run.sh" >/dev/null 2>&1 </dev/null &\n'
+      f'  i=0; while [ $i -lt 100 ] && [ ! -s "{t}/orphan.pid" ]; do /bin/sleep 0.05; i=$((i+1)); done\nfi\n'
+      f'if [ "$1" = 2 ] && [ -f "{t}/hook" ]; then rm -f "{t}/hook" "{t}/ignore_term"\n'
+      f'  setsid sh "{m}/run.sh" >/dev/null 2>&1 </dev/null &\n'
+      f'  i=0; while [ $i -lt 100 ] && [ "$(cat "{data}/engine.pid" 2>/dev/null)" = "$(cat "{t}/d0")" ]; do /bin/sleep 0.05; i=$((i+1)); done\nfi\nexec /bin/sleep 0.05\n')
+    b.joinpath("sleep").chmod(0o755)
+    sr=t/"sr"; tmsg=sr/"sys/class/thermal/thermal_message"; tmsg.mkdir(parents=True)
+    vote=sr/"dev/a/b/business-votable/curr_max"; vote.mkdir(parents=True)
+    (tmsg/"cpu_nolimit_temp").write_text("51000\n"); (tmsg/"dynamic_tj").write_text("105000\n"); (vote/"force_active").write_text("1\n")
+    (data/"state.txt").write_text("layer=active\n")
+    (t/"ignore_term").write_text("")
+    if concurrent: (t/"hook").write_text("")
+    if mode=="orphan": (t/"ohook").write_text("")
+    def alive():
+      out=[]
+      for q in Path("/proc").iterdir():
+        if q.name.isdigit():
+          try: c=(q/"cmdline").read_bytes().replace(b"\0", b" ").decode()
+          except OSError: continue
+          if f"{m}/run.sh" in c: out.append(int(q.name))
+      return out
+    d0=subprocess.Popen(["sh", str(m/"run.sh")], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    for _ in range(100):
+      if (data/"engine.pid").exists() and (data/"engine.pid").read_text().strip()==str(d0.pid): break
+      time.sleep(0.05)
+    (t/"d0").write_text(f"{d0.pid}\n")
+    env=dict(os.environ, PATH=f"{b}:{os.environ['PATH']}", XTC_DATA=str(data), XTC_MODDIR=str(m), XTC_SYSROOT=str(sr))
+    if mode=="stuck": (t/"stuck").write_text(f"{d0.pid}\n"); env["XTC_TEST_STUCK"]=str(t/"stuck")
+    orphan=lambda: int((t/"orphan.pid").read_text()) if (t/"orphan.pid").exists() and (t/"orphan.pid").read_text().strip() else None
+    try:
+      r=subprocess.run([os.environ.get("TEST_SHELL","sh"), str(m/"ctl.sh"), "restart"], env=env, text=True, capture_output=True, timeout=60)
+      d0.wait(timeout=5)
+      time.sleep(0.5)
+      pids=[q for q in alive() if q!=orphan()]; lp=(data/"daemon.lock/pid").read_text().strip() if (data/"daemon.lock/pid").exists() else ""
+      res=(f"rc={r.returncode} alive={len(pids)} lock_ok={'y' if pids and lp==str(pids[0]) else 'n'} "
+           f"nl={(tmsg/'cpu_nolimit_temp').read_text().strip()} dtj={(tmsg/'dynamic_tj').read_text().strip()} fa={(vote/'force_active').read_text().strip()} "
+           f"restored={'y' if '已撤销' in r.stdout else 'n'} started={'y' if 'restarted' in r.stdout else 'n'}"
+           +(f" orphan_alive={'y' if orphan() in alive() else 'n'}" if mode=="orphan" else ""))
+      return res, r.stdout.strip().replace("\n", " / ")
+    finally:
+      for q in alive(): os.kill(q, 9)
+for name, conc, exp in (("restart 强杀后另一次重启已起守护：不撤销、不并存", "concurrent", "rc=0 alive=1 lock_ok=y nl=51000 dtj=105000 fa=1 restored=n started=y"),
+                        ("对照：restart 强杀后撤销放宽并接管陈旧锁", "plain", "rc=0 alive=1 lock_ok=y nl=0 dtj=95000 fa=0 restored=y started=y"),
+                        ("restart 强杀后旧守护仍未结束：照样撤销放宽、不起新实例", "stuck", "rc=1 alive=0 lock_ok=n nl=0 dtj=95000 fa=0 restored=y started=n"),
+                        ("restart 强杀后只剩不持锁的同名进程：按无新守护撤销并启动", "orphan", "rc=0 alive=1 lock_ok=y nl=0 dtj=95000 fa=0 restored=y started=y orphan_alive=y")):
+  res, out = restart_race(conc)
+  ok = res==exp
+  failures += int(not ok)
+  print(f"{name}: {'PASS' if ok else 'FAIL'}\n  expected: {exp}\n  actual:   {res}\n  ctl: {out}")
+print(f"SUMMARY: {len(cases)+6-failures} PASS, {failures} FAIL")
 raise SystemExit(1 if failures else 0)

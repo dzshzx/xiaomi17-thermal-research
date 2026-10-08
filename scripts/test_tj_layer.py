@@ -25,7 +25,7 @@ def fn(name):
 
 LAYER = '# ============ 配置层' + block('# ============ 配置层', '# ============ 芯片温度阈值')
 TJ = '# ============ 芯片温度阈值' + block('# ============ 芯片温度阈值', '# ============ 启动')
-FUNCS = LAYER + TJ + fn('dec_norm') + fn('tj_conf_check')
+FUNCS = LAYER + TJ + fn('dec_norm') + fn('tj_conf_check') + fn('cleanup')
 UNINSTALL = (ROOT / 'module/v2/uninstall.sh').read_text(encoding='utf-8')
 
 
@@ -68,7 +68,7 @@ XTC_LAYER_DST="$D/dst"; XTC_LAYER_ODM="$D/odm"; XTC_LAYER_PEER="$D/peer"
 log() {{ echo "LOG $*" >> "$D/log"; }}
 setprop() {{ echo x >> "$D/restarts"; }}
 pidof() {{ wc -l < "$D/restarts" | tr -d ' '; }}
-chattr() {{ :; }}; restorecon() {{ :; }}; chown() {{ :; }}
+chattr() {{ :; }}; restorecon() {{ :; }}; chown() {{ :; }}; charge_original() {{ :; }}
 sleep() {{ :; }}
 ENABLE=1; TJ_LAYER=1; TJ_TARGET=105000; TJ_GUARD=107000; TJ_GUARD_HOLD=4
 TJ_GUARD_REARM=95000; TJ_GUARD_COOL=60; state=ARMED; TRIP_SRC=""
@@ -299,7 +299,7 @@ case('无载荷跳过时清理残留临时文件', 'layer_sync 1; touch $D/dst/.
 
 # 74-80. 第五轮 L1/L2/L3：接管后重载未确认要重试；待恢复落盘跨守护重启；新放文件被删不算新删除
 NEWD = ('LAYER=off; LAYER_SET=""; LAYER_RS_DTJ=0; LAYER_RS_TD=0; LAYER_RS_N=0; LAYER_RS_WAIT=0; LAYER_WANT=""; LAYER_AGE=0; '
-        'TJ_STATE=off; layer_pend_load; ')   # 模拟新守护进程：内存状态全部丢失，只剩数据目录
+        'LAYER_FRESH=""; TJ_STATE=off; layer_pend_load; ')   # 模拟新守护进程：内存状态全部丢失，只剩数据目录
 PF = '$([ -e $D/data/layer.pending ] && cat $D/data/layer.pending || echo none)'
 case('服务重启未确认跨守护重启仍补做', 'layer_sync 1 nogpu; LAYER_WANT=1:nogpu; ' + SPFAIL + 'layer_tick 0 base; a="$LAYER pf=' + PF + '"; '
      + NEWD + SPOK + 'r0=$(wc -l < $D/restarts); layer_tick 0 base; echo "$a | $LAYER +$(( $(wc -l < $D/restarts)-r0 )) pf=' + PF + '"',
@@ -326,6 +326,32 @@ case('撤不掉的旧文件不引发反复重启', STUCK + 'LAYER_WANT=""; ' + S
 case('待重启期间新删文件不清零退避', 'layer_sync 1 nogpu; LAYER_WANT=1:nogpu; ' + SPCNT + 'layer_tick 0 base; layer_tick 0 base; '
      'a="n=$LAYER_RS_N w=$LAYER_RS_WAIT"; LAYER_FRESH=""; layer_rs_td_new; echo "$a | n=$LAYER_RS_N w=$LAYER_RS_WAIT td=$LAYER_RS_TD"',
      'n=1 w=0 | n=1 w=0 td=1')
+
+# 第六轮 R6-3：撤下或接管途中收到 TERM（dash 在当前命令后执行 trap）：真实 cleanup 落盘待重启，新守护补重启。
+# on_term 模拟 run.sh 的 trap：先跑真实 cleanup 记下 pending，再以新守护身份同步一次；KILL 在指定时刻给自己发 TERM。
+def on_term(want):
+    return ('on_term() { unset -f rm mv; cleanup; a="pf=' + PF + '"; ' + NEWD + SPOK + 'r0=$(wc -l < $D/restarts); layer_tick ' + want + '; '
+            'echo "$a | $LAYER td=$LAYER_RS_TD +$(( $(wc -l < $D/restarts)-r0 )) pf=' + PF + '"; exit 0; }; trap on_term TERM; ')
+KILL = 'kill -TERM $$; '
+case('撤下时服务重启中被结束新守护补重启', 'layer_sync 1 nogpu; LAYER_WANT=1:nogpu; ' + on_term('0 base') + 'setprop() { ' + KILL + '}; layer_tick 0 base; echo notreached',
+     'pf=dtj=0 td=1 | off td=0 +1 pf=none')
+case('接管时服务重启中被结束新守护补重启', on_term('1 nogpu') + 'setprop() { ' + KILL + '}; layer_tick 1 nogpu; echo notreached',
+     'pf=dtj=0 td=1 | active td=0 +1 pf=none')
+# 文件刚删完或刚放好、还没记待重启时被结束：须在改动前已落盘
+case('撤下删完文件即被结束新守护补重启', 'layer_sync 1 nogpu; LAYER_WANT=1:nogpu; ' + on_term('0 base')
+     + 'rm() { command rm "$@"; [ -n "$(ls $D/dst)" ] || ' + KILL + '}; layer_tick 0 base; echo notreached',
+     'pf=dtj=0 td=1 | off td=0 +1 pf=none')
+case('接管放好文件即被结束新守护补重启', on_term('1 nogpu')
+     + 'mv() { command mv "$@"; case "$*" in *"$D/dst/thermal-camera.conf") ' + KILL + ';; esac; }; layer_tick 1 nogpu; echo notreached',
+     'pf=dtj=0 td=1 | active td=0 +1 pf=none')
+case('切换载荷覆盖文件即被结束新守护补重启', 'layer_sync 1 base; LAYER_WANT=1:base; ' + on_term('1 nogpu')
+     + 'mv() { command mv "$@"; case "$*" in *"$D/dst/thermal-normal.conf") ' + KILL + ';; esac; }; layer_tick 1 nogpu; echo notreached',
+     'pf=dtj=0 td=1 | active td=0 +1 pf=none')
+# 对照：只放了新文件又撤回（服务没加载过）不留待重启、不重启服务（L3 语义）
+case('只撤本轮新放文件不记待重启', BIG + CPLIM + 'layer_tick 1 base; echo "L=$LAYER td=$LAYER_RS_TD r=$(wc -l < $D/restarts) pf=' + PF + '"',
+     'L=skip:copy_failed td=0 r=0 pf=none')
+case('对照：正常退出清理不留待恢复', 'layer_tick 1 base; cleanup; echo "L=$LAYER dtj=$(cat $TM/dynamic_tj) pf=' + PF + '"',
+     'L=active dtj=95000 pf=none')
 
 
 def uninstall_case(d):

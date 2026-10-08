@@ -71,13 +71,17 @@ def setup(t):
     return mod, work, bin_, z
 
 
-def run(name, fault=None, fault_file='run.sh', when='once', sha=None, chmod_fail='', restart_fail='', nested=False, rm_backup=''):
+def run(name, fault=None, fault_file='run.sh', when='once', sha=None, chmod_fail='', restart_fail='', nested=False, rm_backup='', other_id=False):
     with tempfile.TemporaryDirectory(prefix='xtc_deploy_') as t:
         mod, work, bin_, z = setup(t)
         if nested:   # 打包时多套了一层目录
             with zipfile.ZipFile(z, 'w') as zf:
                 for k, v in NEW.items():
                     zf.writestr('xiaomi17_charge_thermal/' + k, v)
+        if other_id:   # 根目录有 run.sh，但 module.prop 属于其他模块：只靠 id 判断拦截
+            with zipfile.ZipFile(z, 'w') as zf:
+                for k, v in NEW.items():
+                    zf.writestr(k, 'id=other\nversion=new\n' if k == 'module.prop' else v)
         before = tree(mod)
         env = dict(os.environ, PATH=f'{bin_}:{os.environ["PATH"]}', REAL_CP=REAL_CP,
                    XTC_DEPLOY_MOD=str(mod), XTC_DEPLOY_WORK=str(work), XTC_MOD=str(mod),
@@ -109,12 +113,14 @@ CASES = [
     ('权限设置失败：回滚且不重启', dict(chmod_fail='run.sh'), dict(rc=1, restarted=0, same_as_before=True, backups=1)),
     ('文件已更新但守护重启失败：单独退出码', dict(restart_fail='1'), dict(rc=3, restarted=1, same_as_new=True, backups=1)),
     ('ZIP 多套一层目录：不部署不重启', dict(nested=True), dict(rc=1, restarted=0, same_as_before=True, backups=0, leftovers=0)),
+    ('ZIP 根目录是其他模块（id=other）：不部署不重启', dict(other_id=True), dict(rc=1, restarted=0, same_as_before=True, backups=0, leftovers=0)),
     ('回滚时备份已不在：不删光模块目录', dict(fault='fail', rm_backup='1'), dict(rc=2, restarted=0, wiped=False)),
 ]
 
 MUST_SAY = {'复制后字节不符：回滚且不重启': '已回滚', '复制失败：回滚且不重启': '已回滚',
             '回滚也失败：报告失败、保留备份、不重启': '回滚未确认', '权限设置失败：回滚且不重启': '已回滚',
             '文件已更新但守护重启失败：单独退出码': '文件已更新', 'ZIP 多套一层目录：不部署不重启': 'ZIP 结构不对',
+            'ZIP 根目录是其他模块（id=other）：不部署不重启': 'ZIP 结构不对',
             '回滚时备份已不在：不删光模块目录': '回滚未确认'}
 
 if __name__ == '__main__':

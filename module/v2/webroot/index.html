@@ -451,12 +451,14 @@ function draftOf(w, conf){
 }
 
 // 剥掉行尾 # 注释再解析：配置允许行尾注释，不剥会污染数值
+// 与守护 load_conf 一致：空值与缺键同义、不覆盖前面的值，同名多处取最后一个非空值
+// （安装默认文件里留空的键排在用户写的值下面时，仍按用户的值显示和保存）
 function parseKv(txt){
   const kv = {};
   (txt || '').split('\n').forEach(l => {
     l = l.replace(/#.*$/, '');
-    const i = l.indexOf('=');
-    if (i > 0) kv[l.slice(0, i).trim()] = l.slice(i + 1).trim();
+    const i = l.indexOf('='), v = l.slice(i + 1).trim();
+    if (i > 0 && v !== '') kv[l.slice(0, i).trim()] = v;
   });
   return kv;
 }
@@ -518,12 +520,12 @@ function layerInfo(kv, conf){
   const own = tjs === 'armed' || tjs === 'guard' || tjs === 'fuse' || tjs === 'fault';
   const enabled = cv(conf, 'ENABLE') === '1' && cv(conf, 'TJ_LAYER') === '1';
   const gOff = cv(conf, 'GPU_STOCK_OFF') === '1';
-  const gRemoved = layer === 'active' && lset === 'nogpu';
-  const o = { layer, lset, tjs, tgt, grd, now, dtj, own, enabled, gOff, gRemoved };
+  // 服务待重载时仍按上一套规则运行，不能算已取消 GPU 限频
+  const reload = layer === 'active' && (kv.layer_reload || '').trim() === '1';
+  const gRemoved = layer === 'active' && lset === 'nogpu' && !reload;
+  const o = { layer, lset, tjs, tgt, grd, now, dtj, own, enabled, gOff, gRemoved, reload };
   const rvErr = layer.indexOf('error:') === 0;
   o.rvErr = rvErr;
-  const reload = layer === 'active' && (kv.layer_reload || '').trim() === '1';
-  o.reload = reload;
   o.layerBadge = reload ? { cls: 'b-warn', text: '待生效' } : layer === 'active' ? { cls: 'b-on', text: '已接管' } : layer === 'error:restore' ? { cls: 'b-warn', text: '待恢复' }
     : rvErr ? { cls: 'b-err', text: '撤回失败' }
     : (skip ? { cls: 'b-warn', text: '未接管' } : { cls: 'b-off', text: '系统默认' });
@@ -539,8 +541,13 @@ function layerInfo(kv, conf){
     : tjs === 'fuse' ? '电池过热期间按 95°C 降频'
     : tjs === 'fault' ? '芯片温度读不到，暂时按 95°C 降频，读数恢复后自动恢复'
     : (skip || '由系统决定（95°C）');
-  o.gBadge = gRemoved ? { cls: 'b-on', text: '已取消' } : { cls: 'b-off', text: '系统默认' };
-  o.gLine = gRemoved ? '系统不再按场景压低 GPU 频率（硬件自保护仍在）'
+  // 待重载时服务仍按上一套规则运行：只说要切到哪一套、还没生效，不宣称已经切换。
+  // base 且没开「移除 GPU 限频」时（如首次接管）GPU 限频从没取消过，按系统默认显示
+  const gPend = reload && (lset === 'nogpu' || gOff);
+  o.gBadge = gPend ? { cls: 'b-warn', text: '待生效' } : gRemoved ? { cls: 'b-on', text: '已取消' } : { cls: 'b-off', text: '系统默认' };
+  o.gLine = gPend ? (lset === 'nogpu' ? '取消系统 GPU 限频还没生效，等系统温控服务重新加载，稍后自动重试'
+      : '电池过热，正在恢复系统 GPU 限频，等系统温控服务重新加载才生效，稍后自动重试')
+    : gRemoved ? '系统不再按场景压低 GPU 频率（硬件自保护仍在）'
     : (gOff && layer === 'active' ? '电池过热期间暂时恢复系统 GPU 限频'
     : (gOff ? (enabled ? '接管未生效，系统 GPU 限频仍在' : '需先打开「接管系统温控」') : '系统照常按场景压低 GPU 频率'));
   o.dtjBad = dtj != null && (dtj < 80000 || dtj > 105000);
@@ -548,8 +555,10 @@ function layerInfo(kv, conf){
 }
 
 // 顶部总状态：只回答「现在谁在管、有没有出事」
-// 状态文件超过这么多秒没更新就当过期（守护约 2 秒写一次）
-const STATE_STALE_S = 15;
+// 状态文件超过这么多秒没更新就当过期。守护约 2 秒写一次，但正常的长轮次也会拖慢：
+// 温控服务重启未确认要等约 10 秒，撤回出错或待重载时每 30 秒完整核对一遍上百个温控文件，
+// 再加每轮 2 秒间隔；15 秒会把这类正常轮次误报为过期，放宽到 30 秒
+const STATE_STALE_S = 30;
 function stateStale(kv, nowSec){ const ts = int(kv.ts_epoch); return ts != null && nowSec != null && nowSec - ts > STATE_STALE_S; }
 // 保护行能否显示「监视中」：后台没运行、总开关关闭或状态过期时都不能
 function guardLive(kv, conf, alive, nowSec){
@@ -558,6 +567,12 @@ function guardLive(kv, conf, alive, nowSec){
   if (stateStale(kv, nowSec)) return { cls: 'b-warn', text: '状态没更新' };
   return null;
 }
+// 总览芯片卡与芯片表盘底部文字：与保护行一样，gl（guardLive 结果）非空时不按旧状态显示
+function chipCard(L, gl){
+  if (gl) return { v: '—', b: gl, foot: gl.text };
+  return { v: L.tjs === 'armed' ? fmtMC(L.tgt) : '95.0°C', b: L.tjBadge,
+    foot: L.tjs === 'guard' ? '过热保护中' : (L.tjs === 'armed' ? (L.tgt / 1000).toFixed(0) + '°C 降频' : '95°C 降频') };
+}
 function heroState(kv, conf, alive, nowSec){
   if (!alive) return { lv: 'err', title: '后台服务没有运行', sub: '所有设置都不会生效，可在「完整日志」里查原因。' };
   if (cv(conf, 'ENABLE') !== '1') return { lv: 'off', title: '已停用', sub: '总开关已关闭，温控和充电全部交给系统。' };
@@ -565,9 +580,13 @@ function heroState(kv, conf, alive, nowSec){
   if ((kv.mode || '').trim() === 'TRIPPED') {
     const src = (kv.trip_src || '').trim();
     const re = (int(cv(conf, 'REARM_TEMP')) / 10).toFixed(1) + '°C';
+    // 只有开了「移除 GPU 限频」时，待重载才意味着系统 GPU 限频还没恢复
+    const rl = (kv.layer || '').trim() === 'active' && (kv.layer_reload || '').trim() === '1' && cv(conf, 'GPU_STOCK_OFF') === '1';
+    const back = '电池降到 ' + re + ' 并保持 ' + cv(conf, 'REARM_HOLD') + ' 秒后自动恢复。';
     return src === 'tdie'
       ? { lv: 'err', title: '充电芯片过热', sub: '充电已交给系统，CPU/GPU 设置照常；降温后自动恢复。' }
-      : { lv: 'err', title: '电池过热，已全部交给系统', sub: 'CPU/GPU 限频和充电都由系统接管，芯片按 95°C 降频；电池降到 ' + re + ' 并保持 ' + cv(conf, 'REARM_HOLD') + ' 秒后自动恢复。' };
+      : rl ? { lv: 'err', title: '电池过热，正在交给系统', sub: 'CPU 限频和充电已交给系统，芯片按 95°C 降频；系统 GPU 限频要等系统温控服务重新加载才恢复，稍后自动重试；' + back }
+      : { lv: 'err', title: '电池过热，已全部交给系统', sub: 'CPU/GPU 限频和充电都由系统接管，芯片按 95°C 降频；' + back };
   }
   const L = layerInfo(kv, conf);
   if (L.layer === 'error:restore') return { lv: 'warn', title: '系统温控还没确认恢复', sub: '温控文件已撤回，降频温度或温控服务的恢复还没确认，稍后自动重试。' };
@@ -576,6 +595,7 @@ function heroState(kv, conf, alive, nowSec){
   if ((kv.rt_desc || '').trim() === 'release_error') return { lv: 'warn', title: 'CPU 没能交还系统', sub: '系统 CPU 限频暂未恢复，每 2 秒自动重试，可在「完整日志」里查原因。' };
   if ((kv.rt_desc || '').trim() === 'error') return { lv: 'warn', title: 'CPU 限频没能写入', sub: 'CPU 已交给系统限频，每 2 秒自动重试，可在「完整日志」里查原因。' };
   if (L.tjs === 'guard') return { lv: 'warn', title: '芯片过热保护中', sub: '暂时按 95°C 降频；芯片降到 ' + fmtMC(cv(conf, 'TJ_GUARD_REARM')) + ' 以下并保持 ' + cv(conf, 'TJ_GUARD_COOL') + ' 秒后恢复。' };
+  if (L.reload) return { lv: 'warn', title: '设置还没生效', sub: '温控文件已放好，等系统温控服务重新加载，稍后自动重试。' };
   const parts = [];
   if (L.tjs === 'armed') parts.push('芯片 ' + (L.tgt / 1000).toFixed(0) + '°C 才降频');
   if (kv.rt_active === '1') parts.push('CPU 限频中');
@@ -1106,7 +1126,7 @@ function renderOverview(L){
   const tn = L.now == null ? null : L.now / 100, tg = hold ? L.tgt / 100 : 950, gg = L.own ? L.grd / 100 : null;
   gauge('g-tj', { v: tn, lo: 300, hi: 1150, txt: tn == null ? '—' : (tn / 10).toFixed(1),
     ticks: [{ v: tg }, { v: gg, g: true }], lv: L.tjs === 'guard' ? 'err' : (tn != null && tn >= tg - 30 ? 'warn' : ''),
-    label: '芯片', foot: L.tjs === 'guard' ? '过热保护中' : (hold ? (L.tgt / 1000).toFixed(0) + '°C 降频' : '95°C 降频') });
+    label: '芯片', foot: chipCard(L, gl).foot });
   const bat = int(kv.batt), fz = int(cv(conf, 'FUSE_TEMP'));
   gauge('g-bat', { v: bat, lo: 200, hi: Math.max(550, (fz || 0) + 20), txt: bat == null ? '—' : (bat / 10).toFixed(1),
     ticks: [{ v: fz, g: true }], lv: margin(bat, fz), label: '电池', foot: (kv.usb === '1' ? '充电中' : '未接电') });
@@ -1132,10 +1152,11 @@ function renderOverview(L){
     '<b>' + fmtTemp(body) + '</b> / ' + (gWd > 0 ? fmtTemp(gWd) : '—'), meter(gWd > 0 ? body : null, 250, gWd, margin(body, gWd)));
   $('guards').innerHTML = g;
 
-  // 功能卡
-  $('m-chip').textContent = L.tjs === 'armed' ? fmtMC(L.tgt) : '95.0°C';
-  $('m-chip-b').innerHTML = badge(L.tjBadge);
-  $('m-chip-s').textContent = L.layer === 'active' ? (L.gRemoved ? '已接管，含 GPU' : '已接管，GPU 仍由系统限频') : (L.layer.indexOf('skip:') === 0 ? '没有接管' : '系统默认');
+  // 功能卡：芯片卡与保护行一样，后台没运行、总开关关闭或状态过期时不按旧状态显示
+  const cc = chipCard(L, gl);
+  $('m-chip').textContent = cc.v;
+  $('m-chip-b').innerHTML = badge(cc.b);
+  $('m-chip-s').textContent = L.layer === 'active' ? (L.reload ? '已接管，等系统温控服务重新加载' : L.gRemoved ? '已接管，含 GPU' : '已接管，GPU 仍由系统限频') : (L.layer.indexOf('skip:') === 0 ? '没有接管' : '系统默认');
   $('m-cpu').textContent = kv.p0_max ? cpuG(int(kv.p0_max)) + ' / ' + cpuG(int(kv.p6_max)) : '—';
   $('m-cpu-b').innerHTML = badge(tripped && src === 'batt' ? { cls: 'b-err', text: '交给系统' } : (kv.rt_active === '1' ? { cls: 'b-on', text: '生效' } : (rtOn ? { cls: 'b-off', text: '未到温度' } : { cls: 'b-off', text: '关闭' })));
   $('m-cpu-s').textContent = 'GHz · 性能核 / 超大核';
