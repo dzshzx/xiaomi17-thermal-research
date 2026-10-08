@@ -2,7 +2,7 @@
 
 ## 当前结论速览
 
-核对日期：**2026-10-07（UTC+08:00）**。22:24手机原地部署正式v2.0.11/2011（Release资产SHA-256 `99948891254361fc1e9a2e150048baf7d012f42c2e7acc0b59d80efb5528b8c6`），223个运行文件逐字节一致，守护ARMED，配置层active/nogpu，dynamic_tj与降频点105000，用户配置`4990bb43…`未变；issue #1整改与验收见下节及[data/releases/v2.0.11](../data/releases/v2.0.11/README.md)。v2.0.10时期核验见[data/knowledge-closeout/20261007-v2.0.10](../data/knowledge-closeout/20261007-v2.0.10/README.md)。v2.0.9/v2.0.10的真机验收见下方“v2.0.9 发布验收”与data/tj-layer-acceptance/20261007/。
+核对日期：**2026-10-08（UTC+08:00）**。11:55手机原地部署正式v2.0.12/2012（tag→`17e858b`，CI 37730601109，Release资产SHA-256 `3630a5325947cf8b1ebcd2e8939666b3eb8a955ce376308940bf05352013a61b`），223个运行文件逐字节一致，守护ARMED，配置层active/nogpu，dynamic_tj与降频点105000，用户配置`2775cd10…`未变；issue #1后续复审（R1–R4至R7）整改与验收见下方各节及[data/releases/v2.0.12](../data/releases/v2.0.12/README.md)。此前：10-07 22:24手机原地部署正式v2.0.11/2011（Release资产SHA-256 `99948891254361fc1e9a2e150048baf7d012f42c2e7acc0b59d80efb5528b8c6`），223个运行文件逐字节一致，守护ARMED，配置层active/nogpu，dynamic_tj与降频点105000，用户配置`4990bb43…`未变；issue #1整改与验收见下节及[data/releases/v2.0.11](../data/releases/v2.0.11/README.md)。v2.0.10时期核验见[data/knowledge-closeout/20261007-v2.0.10](../data/knowledge-closeout/20261007-v2.0.10/README.md)。v2.0.9/v2.0.10的真机验收见下方“v2.0.9 发布验收”与data/tj-layer-acceptance/20261007/。
 
 以下为v2.0.8时期的安装候选身份（历史），其验收结论仍由下方矩阵引用。
 
@@ -46,7 +46,7 @@
 
 离线：check.sh 9项、test_safety 34项+打包1项、test_tj_layer 51项+卸载1项、test_webui_units全部、test_deploy_inplace 6项通过。每项回归先在修复前确认失败。手机端（只读写/data/local/tmp/eta临时目录，未碰温控节点和模块目录）：test_safety导出34项与test_tj_layer 51项在mksh与busybox ash下通过；deploy_inplace.sh以真实busybox unzip/cp/cmp跑正常、复制后不一致、复制失败、回滚也失败4例通过。WebUI保存竞态测试使用最小DOM替身，真实页面仍需用户验收。原厂共享节点的读回竞争（其他控制方在写入与读回之间改写cur_state）会被判为写失败并撤豁免，属于保守方向，真机频度待观察。
 
-## Issue #1 复查追加 R1–R4（2026-10-07，已入库未发版）
+## Issue #1 复查追加 R1–R4（2026-10-07，v2.0.12发布）
 
 来源：issue #1 中对v2.0.11的独立复查（基线1f5edcf）。四项均先在临时目录用当前真实函数复现、加入修复前失败的回归，再修复；未部署到手机，等待远端复审后再定候选与发版。
 
@@ -60,7 +60,7 @@
 
 离线：check.sh 9项、test_safety 42项+打包、test_tj_layer 56项+卸载、test_webui_units全部、test_deploy_inplace 8项通过。手机临时目录（不碰温控节点和模块目录）：test_safety导出42项与test_tj_layer 56项在mksh与busybox ash下通过。部署脚本新增两例只在离线临时目录覆盖。
 
-## Issue #1 第三轮复审 N1–N9（2026-10-08，已入库未发版）
+## Issue #1 第三轮复审 N1–N9（2026-10-08，v2.0.12发布）
 
 来源：issue #1 中对c729dd7的独立复审。N1、N4–N9先在临时目录用当前真实函数复现，N2、N3由代码确认；每项先加修复前失败的回归，再修复。未部署到手机。
 
@@ -77,7 +77,7 @@
 
 离线：check.sh 9项、test_safety 53项+打包、test_tj_layer 67项+卸载、test_webui_units全部、test_deploy_inplace 8项通过。手机临时目录（不碰温控节点和模块目录）：test_safety导出53项与test_tj_layer 67项在mksh与busybox ash下通过（ctl.sh读回用toybox grep）。
 
-## Issue #1 第四轮复审 M1–M4（2026-10-08，已修复未发版）
+## Issue #1 第四轮复审 M1–M4（2026-10-08，v2.0.12发布）
 
 来源：issue #1 中对c19f11e的复审，均为P3。M1、M2、M4与ctl.sh文字项先在临时目录用当前真实函数复现，M3由代码确认；回归先确认修复前失败（“退避期间阈值仍每次重试”为新退避的保护用例，修复前即通过）。未部署到手机。
 
@@ -91,7 +91,7 @@
 
 离线（sh与dash各一遍）：check.sh 9项、test_safety 54项+打包、test_tj_layer 74项+卸载、test_webui_units全部、test_deploy_inplace 8项通过。手机临时目录（不碰温控节点和模块目录）：test_safety导出54项与test_tj_layer 74项+卸载在mksh与busybox ash下通过。
 
-## Issue #1 第五轮复审（2026-10-08，已修复未发版）
+## Issue #1 第五轮复审（2026-10-08，v2.0.12发布）
 
 来源：issue #1 中对7db2f6e的第五轮复审与扩大排查。均已处理（C1按用户决定维持设计并修正钳位）；M-1、M-2、M-3、L1、L2、L3、W1、W2、W4（守护侧）、P3读数/换行/前导零/rt_desc、ctl键名与换行、部署脚本两项均先用修复前代码跑新回归确认失败（与复审给出的复现一致，如L3修复前300秒内重启服务10次）；D1–D4、L4、C2、W3、W5由代码确认。未部署到手机。
 
@@ -118,7 +118,7 @@
 
 离线（sh与dash各一遍）：check.sh 9项、test_safety 83项+打包+陈旧锁、test_tj_layer 81项+卸载2项、test_webui_units全部、test_deploy_inplace 10项通过；test_safety与test_tj_layer另以手机的mksh与busybox ash解释器（Debian工具集）各跑一遍通过。手机临时目录（toybox工具集，不碰温控节点和模块目录）：test_safety导出83项在mksh与busybox ash下通过。
 
-## Issue #1 第六轮复核 R6-1–R6-10（2026-10-08，本机修复未发版）
+## Issue #1 第六轮复核 R6-1–R6-10（2026-10-08，v2.0.12发布）
 
 来源：issue #1 中对a2e0245的第六轮复核。第五轮各项除下列缺口外复核成立；本机在任务分支修复，新增用例均先在修复前代码上确认失败；合入前经非作者审查（含CI改动），其三条建议已一并修复。未部署到手机。
 
@@ -137,7 +137,7 @@
 
 离线（sh与dash各一遍）：check.sh 9项、test_safety 95项、test_tj_layer 90项、test_webui_units全部、test_deploy_inplace 11项通过。未在手机mksh、busybox ash与toybox下运行；restart并发用例依赖Python与setsid，只能在本机运行。workflow改动未在GitHub实跑。
 
-## Issue #1 手机端复核 R7-1–R7-3（2026-10-08，未发版）
+## Issue #1 手机端复核 R7-1–R7-3（2026-10-08，v2.0.12发布）
 
 来源：手机端对8f2aeb9的复核（issue #1评论）。第六轮各项在手机mksh、busybox ash与toybox导出版下成立，WebUI“待生效”、过期/未运行、空键覆盖值保存在模拟页面通过。
 

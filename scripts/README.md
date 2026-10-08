@@ -83,6 +83,8 @@
 
 `charge_only_observe.sh`：只读充电记录器（设备端），1秒采样电池/USB/CP/台账/屏幕状态，每10秒记全部台账生效行，可选环形日志；不写任何节点。用法 `sh charge_only_observe.sh 输出目录 [最长秒数]`，touch 输出目录/STOP 提前结束。
 
+`stale_observe.sh`：只读观察state.txt的ts_epoch与当前时间之差，每秒一次，检验WebUI 30秒过期阈值在真机长轮次下是否误报；超过15秒的样本附layer与layer_reload写入gaps.txt，每60秒更新progress.txt，结束写summary.txt。用法 `sh stale_observe.sh 输出目录 [秒数]`（默认3600）。
+
 `charge_band_summary.py`：把上述 samples.csv 按电池温度1°C档与亮/熄屏汇总电池端功率中位数，输出JSON。用法 `python3 scripts/charge_band_summary.py samples.csv ...`。
 
 `dyntj_strip_candidate.py`：离线生成配置层载荷。读固定SHA-256的mi_thermald ELF与`/odm/etc`原厂配置，删除每个文件中`device=dynamic_ttj`的monitor段（各场景段名不同），其余字节保留，按原codec重新加密并校验往返；输出新目录与manifest.json。不安装、不重启mi_thermald。用法 `python3 scripts/dyntj_strip_candidate.py ELF ODM_ETC 新输出目录`；正式载荷存于`module/v2/thermal/`（`--strip-gpu`输出存`module/v2/thermal-nogpu/`），`build_module_zip.py`默认打入并逐文件核对manifest哈希；`--thermal-payload*`可指定其他目录做候选。ROM升级导致`/odm/etc`哈希变化时需重新生成并替换这两个目录。

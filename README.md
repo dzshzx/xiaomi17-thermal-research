@@ -1,21 +1,21 @@
 # Xiaomi 17（pudding）温控研究
 
 Xiaomi 17 的充电、CPU/GPU 温控机制研究，以及可配置、可回退的 KernelSU 模块。
-设备：SM8850/canoe，Android 16，内核 6.12.69；以下状态核对日期为 **2026-10-07（UTC+08:00）**。
+设备：SM8850/canoe，Android 16，内核 6.12.69；以下状态核对日期为 **2026-10-08（UTC+08:00）**。
 
 ## 当前交付状态
 
 | 层次 | 已核实状态 |
 |---|---|
-| GitHub 正式分发 | v2.0.11 / 2011（issue #1整改：默认配置、故障恢复、WebUI保存、部署校验）；v2.0.9 起正式包含配置层载荷；以Release页为准 |
-| Git与工程归档 | 标签v2.0.8→`1538b60`、v2.0.9→`846e63d`、v2.0.10→`b2133fb`、v2.0.11→`cc3c08f`；提交身份以Git记录为准 |
-| 手机安装 | 原地部署正式v2.0.11，223个运行文件与Release资产逐字节一致；配置层active/nogpu，芯片降频温度105°C |
+| GitHub 正式分发 | v2.0.12 / 2012（issue #1后续复审整改，复审方已关闭issue）；v2.0.9 起正式包含配置层载荷；以Release页为准 |
+| Git与工程归档 | 标签v2.0.8→`1538b60`、v2.0.9→`846e63d`、v2.0.10→`b2133fb`、v2.0.11→`cc3c08f`、v2.0.12→`17e858b`；提交身份以Git记录为准 |
+| 手机安装 | 原地部署正式v2.0.12，223个运行文件与Release资产逐字节一致；配置层active/nogpu，芯片降频温度105°C |
 | 运行态 | 守护ARMED；现场配置为用户10-07 20:08经WebUI保存的版本（TJ_GUARD=110000、FUSE_TEMP=485、CHARGE_HYST=20） |
 | 验收 | v2.0.8各项保留；配置层放置/撤下、GPU场景限频切换、芯片过热保护触发与恢复、ROM哈希不符退出、电池保险丝换载荷、降频点改正、新版WebUI均已真机验收 |
 | 尚待验收 | WebUI完整编辑场景、自然高温下的保险丝触发（已做人为触发）、台账运行中失效、强制限流中退出等 |
 
 部署身份、逐项验收与工程待办以 [safety-audit.md](docs/safety-audit.md) 为准。2026-10-07复核v2.0.10安装文件与Release资产逐字节一致；当前知识凭证见[data/knowledge-closeout/20261007-v2.0.10](data/knowledge-closeout/20261007-v2.0.10/README.md)。
-发布阶段证据见`data/releases/v2.0.11/`、`data/releases/v2.0.9/`与`data/releases/v2.0.8/`；2026-10-07上午、10-06、10-05的历史收尾保留在`data/knowledge-closeout/`。
+发布阶段证据见`data/releases/v2.0.12/`、`data/releases/v2.0.11/`、`data/releases/v2.0.9/`与`data/releases/v2.0.8/`；2026-10-07上午、10-06、10-05的历史收尾保留在`data/knowledge-closeout/`。
 
 ## 模块能力（v2.0.10）
 
