@@ -88,12 +88,11 @@ restore_stock() {
 }
 
 # 列出所有存活的守护 PID（可能有历史残留，因此返回全部而非单个）
+# 命令行含 "$MODDIR/run.sh" 的进程。手机上约 1000 个进程，逐个 cat|tr 一次扫描要 3–7 秒；
+# 改为一次 grep -l。模式里的点按 BRE 转义：grep 自己的命令行里是 "run\.sh"，不会匹配到自身
 daemon_pids() {
-  for p in /proc/[0-9]*; do
-    case "$(cat "$p/cmdline" 2>/dev/null | tr '\0' ' ')" in
-      *"$MODDIR/run.sh"*) echo "${p#/proc/}" ;;
-    esac
-  done
+  _pat=$(printf '%s' "$MODDIR/run.sh" | sed 's/[][\.*^$]/\\&/g')
+  grep -l -- "$_pat" /proc/[0-9]*/cmdline 2>/dev/null | sed -n 's#^/proc/\([0-9]*\)/cmdline$#\1#p'
 }
 
 # 找一个守护 PID：PIDF 优先，过时则回退扫描（覆盖 PIDF 未及时写入或 PID 变更）

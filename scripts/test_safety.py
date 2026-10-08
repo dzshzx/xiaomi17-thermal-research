@@ -105,7 +105,8 @@ cases += [
 ("关闭充电温控仍清档位", 'CHARGE_CURVE="400:8000 450:5000 480:0"; ENABLE=1; CHARGE_ENABLE=1; CHARGE_CLAMP=0; state=ARMED; CHARGE_HYST=10; VOTE_WARNED=0; T=480\n'+charge+'CHARGE_ENABLE=0\n'+charge+'CHARGE_ENABLE=1; T=479\n'+charge+'echo "$CH_MODE"', "limit:5000"),
 ]
 # N4：ctl fuse 任一项写入失败返回非零，不报成功
-CTL='XTC_DATA="$WTR.d"; export XTC_DATA; mkdir -p "$XTC_DATA"; '
+# XTC_MODDIR 一律指向测试副本：Eta 的 Debian 环境与手机共用 /proc，留默认路径时 restart/alive 会按真实模块路径找到并结束真实守护
+CTL='XTC_DATA="$WTR.d"; XTC_MODDIR="$MODSRC"; export XTC_DATA XTC_MODDIR; mkdir -p "$XTC_DATA"; '
 cases += [
 ("ctl fuse 无配置文件返回失败", CTL+'o=$(sh "$MODSRC/ctl.sh" fuse 500 900 2>&1); echo "rc=$? conf=$([ -f "$XTC_DATA/config.conf" ] && echo y || echo n) ok=$(echo "$o" | grep -c ^OK)"', "rc=1 conf=n ok=0"),
 ("ctl fuse 正常写入", CTL+'printf "FUSE_TEMP=480\\nTDIE_FUSE=850\\n" > "$XTC_DATA/config.conf"; sh "$MODSRC/ctl.sh" fuse 500 900 >/dev/null; r=$?; echo "rc=$r" $(grep -E "^(FUSE_TEMP|TDIE_FUSE)=" "$XTC_DATA/config.conf")', "rc=0 FUSE_TEMP=500 TDIE_FUSE=900"),
@@ -281,6 +282,9 @@ def restart_race(mode):
     if mode=="stuck":
       assert ctl.count("\ndaemon_pids() {")==1
       ctl=ctl.replace("\ndaemon_pids() {", "\ndaemon_pids() {\n  _o=$(_dp_real); [ -n \"$_o\" ] && echo \"$_o\"\n  [ -f \"$XTC_TEST_STUCK\" ] && { _sp=$(cat \"$XTC_TEST_STUCK\"); case \" $(echo $_o) \" in *\" $_sp \"*) ;; *) echo \"$_sp\" ;; esac; }\n  return 0\n}\n_dp_real() {")
+    # busybox ash 的 sleep 是内建，不查 PATH：测试副本里用函数（优先于内建）转到下面的替身
+    _first, _rest = ctl.split("\n", 1)
+    ctl = _first + f'\nsleep() {{ "{b}/sleep" "$@"; }}\n' + _rest
     m.joinpath("ctl.sh").write_text(ctl)
     m.joinpath("run.sh").write_text(f'DATA="{data}"; SELFDIR="{m}"; LOCK="$DATA/daemon.lock"; PIDF="$DATA/engine.pid"\n'+LOCKSEG
       +f'if [ -f "{t}/ignore_term" ]; then trap "" TERM; else trap \'rm -rf "$LOCK"; exit 0\' TERM; fi\nwhile :; do /bin/sleep 0.1; done\n')
@@ -317,7 +321,7 @@ def restart_race(mode):
     if mode=="stuck": (t/"stuck").write_text(f"{d0.pid}\n"); env["XTC_TEST_STUCK"]=str(t/"stuck")
     orphan=lambda: int((t/"orphan.pid").read_text()) if (t/"orphan.pid").exists() and (t/"orphan.pid").read_text().strip() else None
     try:
-      r=subprocess.run([os.environ.get("TEST_SHELL","sh"), str(m/"ctl.sh"), "restart"], env=env, text=True, capture_output=True, timeout=60)
+      r=subprocess.run([os.environ.get("TEST_SHELL","sh"), str(m/"ctl.sh"), "restart"], env=env, text=True, capture_output=True, timeout=170)   # 手机上 4 个场景各约 45–105 秒
       d0.wait(timeout=5)
       time.sleep(0.5)
       pids=[q for q in alive() if q!=orphan()]; lp=(data/"daemon.lock/pid").read_text().strip() if (data/"daemon.lock/pid").exists() else ""

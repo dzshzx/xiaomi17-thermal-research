@@ -137,6 +137,18 @@
 
 离线（sh与dash各一遍）：check.sh 9项、test_safety 95项、test_tj_layer 90项、test_webui_units全部、test_deploy_inplace 11项通过。未在手机mksh、busybox ash与toybox下运行；restart并发用例依赖Python与setsid，只能在本机运行。workflow改动未在GitHub实跑。
 
+## Issue #1 手机端复核 R7-1–R7-3（2026-10-08，未发版）
+
+来源：手机端对8f2aeb9的复核（issue #1评论）。第六轮各项在手机mksh、busybox ash与toybox导出版下成立，WebUI“待生效”、过期/未运行、空键覆盖值保存在模拟页面通过。
+
+| 项 | 修复与回归 |
+|---|---|
+| R7-1 总览CPU/GPU卡不判存活与过期 | 新增pure函数cpuCard/gpuCard，gl非空时显示原因、数值为“—”；芯片卡副标题同样改为原因。test_webui_units新增1段（修复前代码缺函数失败） |
+| R7-2 daemon_pids每次3–7秒 | 改为一次`grep -l`扫/proc/*/cmdline，模式里的点按BRE转义，grep不匹配自身；手机实测约0.04秒，mksh、toybox、busybox ash结果与逐个扫描一致 |
+| R7-3 测试可能结束真实守护 | test_safety的CTL前缀默认设置XTC_MODDIR为测试副本；AGENTS.md/CLAUDE.md同步。restart并发用例：测试副本用sleep函数转到替身（busybox ash的sleep是内建、不查PATH），超时放宽到170秒 |
+
+真机：10-08 09:18守护停止（cleanup已回95000、撤nolimit/force/WTR，配置层文件保留），推断为整改期间在共用/proc的Debian里运行restart用例；11:11以已部署v2.0.11的`ctl.sh restart`恢复并读回ARMED/active/nogpu/105000。
+
 ## 验收矩阵
 
 | 项目 | 证据 | 结论与范围 |

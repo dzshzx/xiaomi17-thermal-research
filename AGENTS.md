@@ -35,7 +35,7 @@ Xiaomi 17（pudding）的温控研究与KernelSU模块。先读README，再按do
 - CPU频率为kHz，GPU频率为Hz；thermal_zone/temp为m°C，电池temp和CP tdie为0.1°C。
 - 标定表以freq_table.conf与gpu_freq_table.conf为源；共享节点释放后可被其他控制方改写。
 - `state.txt`一行一键；观察限流须检查force_active/force_val/effective，不能只信日志。
-- 测试调用ctl.sh/run.sh显式设置XTC_DATA。test_module.sh会停真机守护并写sysfs，不能当作普通离线测试。
+- 测试调用ctl.sh/run.sh显式设置XTC_DATA，调用ctl.sh还要设置XTC_MODDIR指向测试副本：Eta的Debian环境与手机共用/proc，默认路径下restart/alive会找到并结束真实守护（Debian里看不到模块目录，只杀不起）。test_module.sh会停真机守护并写sysfs，不能当作普通离线测试。
 - 格式变化同步检查写入、校验、解析和WebUI；采样记录时间窗，区分请求值、最终策略和实测值。
 - `scaling_min/max_freq`读回全部QoS客户的聚合值，临时写入的恢复目标须在整组写入前捕获；实验中止检查频率不低于采样频率。
 - 修改当下状态摘要时同步README、专题索引和获准记忆，避免同一状态多处独立维护。

@@ -51,7 +51,7 @@ node scripts/test_webui_units.js # WebUI 语法与 pure 段换算
 - 标定表以 `freq_table.conf`、`gpu_freq_table.conf` 为源。共享节点释放后可被其他控制方改写。
 - 观察限流须读 force_active/force_val/effective，日志只是旁证。记录采样时间窗，区分请求值、最终策略和实测值。
 - `scaling_min/max_freq` 读回的是全部 QoS 客户的聚合值：临时写入的恢复目标在整组写入前捕获；实验中止检查频率不低于采样频率。
-- 测试调用 ctl.sh/run.sh 时显式设置 `XTC_DATA`。
+- 测试调用 ctl.sh/run.sh 时显式设置 `XTC_DATA`；调用 ctl.sh 还要设置 `XTC_MODDIR` 指向测试副本：手机端 Eta 的 Debian 环境与手机共用 /proc，默认路径下 restart/alive 会找到并结束真实守护（Debian 里看不到模块目录，只杀不起）。
 - `.github/workflows/release.yml` 与 `ci/release.yml` 保持逐字节一致（check.sh 第 8 项）。
 - 文档、脚本、提交信息用文字表达，项目内不使用 emoji（check.sh 第 6 项）。`docs/` 新文档须登记进 docs/README.md（第 5 项）。
 

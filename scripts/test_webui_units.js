@@ -14,7 +14,7 @@ const a = js.indexOf('// ==== pure:begin ===='), b = js.indexOf('// ==== pure:en
 assert(a >= 0 && b > a, 'pure block markers missing');
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(js.slice(a, b) + '\nthis.api = { tripLabel, effLabel, parseCurveRt, serRt, parseCurve2, ser2, normRows, activeStep, chargeStatus, layerInfo, heroState, parseEvents, gpuMHz, cpuMHz, chA, cv, CONF_DEFAULT, draftOf, fuseVals, guardLive, tjEff, parseKv, chipCard, STATE_STALE_S };', ctx);
+vm.runInContext(js.slice(a, b) + '\nthis.api = { tripLabel, effLabel, parseCurveRt, serRt, parseCurve2, ser2, normRows, activeStep, chargeStatus, layerInfo, heroState, parseEvents, gpuMHz, cpuMHz, chA, cv, CONF_DEFAULT, draftOf, fuseVals, guardLive, tjEff, parseKv, chipCard, cpuCard, gpuCard, STATE_STALE_S };', ctx);
 const P = ctx.api;
 
 // 曲线解析与序列化往返；旧格式「0」档被忽略；同温去重
@@ -278,6 +278,21 @@ console.log('PASS reload pending and restore wording');
     assert.notStrictEqual(cc.b.text, '生效'); assert(!cc.foot.includes('105'), cc.foot); assert.strictEqual(cc.v, '—');
   }
   console.log('PASS chip card follows daemon liveness');
+}
+
+// R7-1：总览 CPU / GPU 卡随存活与过期判断；守护退出后不再显示「生效」「本模块控制，系统不再插手」
+{
+  const kv = { rt_active: '1', gpu_active: '1', p0_max: '3628800', p6_max: '4608000', gpu_max: '1200000000', layer: 'active', layer_set: 'nogpu', tj_state: 'armed' };
+  const La = P.layerInfo(kv, {});
+  assert.strictEqual(P.cpuCard(kv, {}, null).b.text, '生效');
+  assert.strictEqual(P.gpuCard(kv, {}, La, null).s, '本模块控制，系统不再插手');
+  assert.strictEqual(P.cpuCard({ mode: 'TRIPPED', trip_src: 'batt' }, {}, null).b.text, '交给系统');
+  for (const [k2, conf, alive] of [[{ ...kv, ts_epoch: '900' }, {}, true], [kv, {}, false], [kv, { ENABLE: '0' }, true]]) {
+    const gl = P.guardLive(k2, conf, alive, 1000);
+    const uc = P.cpuCard(k2, conf, gl), gc = P.gpuCard(k2, conf, La, gl);
+    for (const c of [uc, gc]) { assert.notStrictEqual(c.b.text, '生效'); assert.strictEqual(c.v, '—'); assert(!c.s.includes('本模块'), c.s); }
+  }
+  console.log('PASS cpu/gpu cards follow daemon liveness');
 }
 
 // R6-10b：正常长轮次（服务重启确认约 10 秒 + 完整核对 + 2 秒间隔）不能误报过期

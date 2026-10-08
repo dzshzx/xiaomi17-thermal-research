@@ -573,6 +573,22 @@ function chipCard(L, gl){
   return { v: L.tjs === 'armed' ? fmtMC(L.tgt) : '95.0°C', b: L.tjBadge,
     foot: L.tjs === 'guard' ? '过热保护中' : (L.tjs === 'armed' ? (L.tgt / 1000).toFixed(0) + '°C 降频' : '95°C 降频') };
 }
+// 总览 CPU / GPU 卡：同样经 gl 判断。守护退出时已把 CPU/GPU 交还系统，状态文件里的「生效」与频率都是旧值
+function cpuCard(kv, conf, gl){
+  if (gl) return { v: '—', b: gl, s: gl.text };
+  const tripped = (kv.mode || '').trim() === 'TRIPPED' && (kv.trip_src || '').trim() === 'batt';
+  const rtOn = cv(conf, 'RUNTIME_ENABLE') === '1';
+  return { v: kv.p0_max ? cpuG(int(kv.p0_max)) + ' / ' + cpuG(int(kv.p6_max)) : '—',
+    b: tripped ? { cls: 'b-err', text: '交给系统' } : (kv.rt_active === '1' ? { cls: 'b-on', text: '生效' } : (rtOn ? { cls: 'b-off', text: '未到温度' } : { cls: 'b-off', text: '关闭' })),
+    s: 'GHz · 性能核 / 超大核' };
+}
+function gpuCard(kv, conf, L, gl){
+  if (gl) return { v: '—', b: gl, s: gl.text };
+  const gOn = cv(conf, 'GPU_ENABLE') === '1', act = kv.gpu_active === '1';
+  return { v: kv.gpu_max ? gpuMHz(int(kv.gpu_max)) : '—',
+    b: act ? { cls: 'b-on', text: '生效' } : (gOn ? { cls: 'b-off', text: '未到温度' } : { cls: 'b-off', text: '关闭' }),
+    s: act ? (L.gRemoved ? '本模块控制，系统不再插手' : '本模块控制') : '系统控制' };
+}
 function heroState(kv, conf, alive, nowSec){
   if (!alive) return { lv: 'err', title: '后台服务没有运行', sub: '所有设置都不会生效，可在「完整日志」里查原因。' };
   if (cv(conf, 'ENABLE') !== '1') return { lv: 'off', title: '已停用', sub: '总开关已关闭，温控和充电全部交给系统。' };
@@ -1156,13 +1172,10 @@ function renderOverview(L){
   const cc = chipCard(L, gl);
   $('m-chip').textContent = cc.v;
   $('m-chip-b').innerHTML = badge(cc.b);
-  $('m-chip-s').textContent = L.layer === 'active' ? (L.reload ? '已接管，等系统温控服务重新加载' : L.gRemoved ? '已接管，含 GPU' : '已接管，GPU 仍由系统限频') : (L.layer.indexOf('skip:') === 0 ? '没有接管' : '系统默认');
-  $('m-cpu').textContent = kv.p0_max ? cpuG(int(kv.p0_max)) + ' / ' + cpuG(int(kv.p6_max)) : '—';
-  $('m-cpu-b').innerHTML = badge(tripped && src === 'batt' ? { cls: 'b-err', text: '交给系统' } : (kv.rt_active === '1' ? { cls: 'b-on', text: '生效' } : (rtOn ? { cls: 'b-off', text: '未到温度' } : { cls: 'b-off', text: '关闭' })));
-  $('m-cpu-s').textContent = 'GHz · 性能核 / 超大核';
-  $('m-gpu').textContent = kv.gpu_max ? gpuMHz(int(kv.gpu_max)) : '—';
-  $('m-gpu-b').innerHTML = badge(kv.gpu_active === '1' ? { cls: 'b-on', text: '生效' } : (gOn ? { cls: 'b-off', text: '未到温度' } : { cls: 'b-off', text: '关闭' }));
-  $('m-gpu-s').textContent = kv.gpu_active === '1' ? (L.gRemoved ? '本模块控制，系统不再插手' : '本模块控制') : '系统控制';
+  $('m-chip-s').textContent = gl ? gl.text : L.layer === 'active' ? (L.reload ? '已接管，等系统温控服务重新加载' : L.gRemoved ? '已接管，含 GPU' : '已接管，GPU 仍由系统限频') : (L.layer.indexOf('skip:') === 0 ? '没有接管' : '系统默认');
+  const uc = cpuCard(kv, conf, gl), gc = gpuCard(kv, conf, L, gl);
+  $('m-cpu').textContent = uc.v; $('m-cpu-b').innerHTML = badge(uc.b); $('m-cpu-s').textContent = uc.s;
+  $('m-gpu').textContent = gc.v; $('m-gpu-b').innerHTML = badge(gc.b); $('m-gpu-s').textContent = gc.s;
   const cs = chargeStatus(kv);
   $('m-chg').textContent = kv.usb === '1' ? (cs.text.indexOf('限流') === 0 ? cs.text.slice(3) : cs.text) : '未接电';
   $('m-chg-b').innerHTML = badge(cv(conf, 'CHARGE_ENABLE') === '1' ? (kv.usb === '1' ? (cs.text.indexOf('限流') === 0 ? { cls: 'b-on', text: '限流' } : cs) : { cls: 'b-off', text: '未接电' }) : { cls: 'b-off', text: '关闭' });
