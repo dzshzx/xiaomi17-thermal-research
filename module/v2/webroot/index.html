@@ -497,7 +497,8 @@ function layerInfo(kv, conf){
   const o = { layer, lset, tjs, tgt, grd, now, dtj, own, enabled, gOff, gRemoved };
   const rvErr = layer.indexOf('error:') === 0;
   o.rvErr = rvErr;
-  o.layerBadge = layer === 'active' ? { cls: 'b-on', text: '已接管' } : rvErr ? { cls: 'b-err', text: '撤回失败' }
+  o.layerBadge = layer === 'active' ? { cls: 'b-on', text: '已接管' } : layer === 'error:restore' ? { cls: 'b-warn', text: '待恢复' }
+    : rvErr ? { cls: 'b-err', text: '撤回失败' }
     : (skip ? { cls: 'b-warn', text: '未接管' } : { cls: 'b-off', text: '系统默认' });
   o.layerLine = layer === 'active' ? '芯片降频温度由本模块设定'
     : layer === 'error:restore' ? '温控文件已撤回，但还没确认系统温控恢复（降频温度或温控服务），30 秒后自动重试'

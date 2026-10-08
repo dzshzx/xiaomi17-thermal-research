@@ -25,6 +25,7 @@ echo 0 > /sys/class/xm_power/charger/charger_thermal/wired_thermal_remove 2>/dev
 LM=$D/layer.manifest
 LD=/data/vendor/thermal/config
 LR=0; LF=0
+rm -f "$LD"/.xtc.*.tmp 2>/dev/null   # 守护复制中断留下的本模块临时文件
 if [ -f "$LM" ]; then
   while read -r n s o; do
     [ -n "$n" ] || continue

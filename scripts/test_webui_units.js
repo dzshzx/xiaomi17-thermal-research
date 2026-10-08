@@ -143,6 +143,9 @@ const Le = P.layerInfo({ layer: 'error:revert', tj_state: 'off', dyntj: '95000' 
 assert.strictEqual(Le.layerBadge.cls, 'b-err'); assert(Le.layerLine.includes('95°C'), Le.layerLine);
 const hr = P.heroState({ mode: 'ARMED', layer: 'error:revert', tj_state: 'off' }, {}, true);
 assert.strictEqual(hr.lv, 'warn'); assert(hr.title.includes('没能撤回'), hr.title);
+const Lr = P.layerInfo({ layer: 'error:restore', tj_state: 'off', dyntj: '95000' }, {});
+assert.strictEqual(Lr.layerBadge.text, '待恢复'); assert.strictEqual(Lr.layerBadge.cls, 'b-warn'); assert(Lr.layerLine.includes('已撤回'), Lr.layerLine);
+assert.strictEqual(Le.layerBadge.text, '撤回失败');
 console.log('PASS layer revert failure label');
 
 // 保存流程：截取页面里真实的 草稿/保存 函数，桥接用可控 Promise，DOM 用最小替身

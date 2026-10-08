@@ -272,6 +272,30 @@ case('跳过路径同样确认恢复', 'layer_sync 1; step; ' + DTJBAD + 'mkdir 
 case('重新接管清除待恢复', 'layer_sync 1; step; ' + DTJBAD + 'layer_sync 0; ' + DTJOK + 'layer_sync 1; step; echo "L=$LAYER pend=$LAYER_RS_DTJ$LAYER_RS_TD dtj=$(cat $TM/dynamic_tj)"',
      'L=active pend=00 dtj=105000')
 
+# 67-73. M1/M2/M4: restart backoff, restart after partial revert, temp-file cleanup on every drop path
+SPCNT = 'setprop() { echo s >> $D/sp; }; sleep() { echo z >> $D/sl; }; : > $D/sp; : > $D/sl; '
+case('恢复确认持续失败按退避重启', 'layer_sync 1 nogpu; LAYER_WANT=1:nogpu; ' + SPCNT +
+     'i=0; while [ $i -lt 150 ]; do layer_tick 0 base; i=$((i+1)); done; echo "L=$LAYER setprop=$(wc -l < $D/sp) sleeps=$(wc -l < $D/sl)"',
+     'L=error:restore setprop=4 sleeps=80')
+case('退避期间阈值仍每次重试', 'layer_sync 1; step; ' + DTJBAD + SPFAIL + 'layer_sync 0; layer_sync 0; ' + DTJOK +
+     'layer_sync 0; echo "L=$LAYER dtj=$(cat $TM/dynamic_tj) pend=$LAYER_RS_DTJ$LAYER_RS_TD"',
+     'L=error:restore dtj=95000 pend=01')
+case('退避后服务恢复仍能确认', 'layer_sync 1 nogpu; ' + SPFAIL + 'layer_sync 0; layer_sync 0; layer_sync 0; a=$LAYER; ' + SPOK +
+     'layer_sync 0; echo "a=$a L=$LAYER n=$LAYER_RS_N"',
+     'a=error:restore L=off n=0')
+CAMFAIL = 'rm() { case "$*" in *"$D/dst/thermal-camera.conf"*) return 1;; *) command rm "$@";; esac; }; '
+case('部分撤下立即重启已删文件', 'layer_sync 1; r0=$(wc -l < $D/restarts); ' + CAMFAIL +
+     'layer_sync 0; a="$LAYER +$(( $(wc -l < $D/restarts)-r0 ))"; layer_sync 0; b="$LAYER +$(( $(wc -l < $D/restarts)-r0 ))"; '
+     'unset -f rm; layer_sync 0; echo "$a | $b | $LAYER +$(( $(wc -l < $D/restarts)-r0 ))"',
+     'error:revert +1 | error:revert +1 | off +2')
+case('部分撤下重启未确认后续补做', 'layer_sync 1; ' + CAMFAIL + SPFAIL + 'layer_sync 0; a="$LAYER td=$LAYER_RS_TD"; r0=$(wc -l < $D/restarts); ' + SPOK +
+     'layer_sync 0; echo "$a | $LAYER td=$LAYER_RS_TD +$(( $(wc -l < $D/restarts)-r0 ))"',
+     'error:revert td=1 | error:revert td=0 +1')
+case('关闭时清理残留临时文件', 'layer_sync 1; touch $D/dst/.xtc.thermal-normal.conf.tmp; layer_sync 0; echo "L=$LAYER left=$(ls -A $D/dst | tr \"\\n\" \" \")end"',
+     'L=off left=end')
+case('无载荷跳过时清理残留临时文件', 'layer_sync 1; touch $D/dst/.xtc.thermal-camera.conf.tmp; rm $D/mod/thermal/manifest.txt; layer_sync 1; echo "L=$LAYER left=$(ls -A $D/dst | tr \"\\n\" \" \")end"',
+     'L=skip:no_payload left=end')
+
 
 def uninstall_case(d):
     # real uninstall.sh with literal path substitution; sysfs nodes point into the fixture
@@ -304,7 +328,7 @@ def run_case(name, body, expect):
 def run_uninstall():
     with tempfile.TemporaryDirectory(prefix='xtc_tj_') as d:
         fixture(d)
-        setup = prelude(d) + FUNCS + tail(d) + 'layer_sync 1; echo 105000 > $TM/dynamic_tj; echo theirs > $D/dst/extra.conf\n'
+        setup = prelude(d) + FUNCS + tail(d) + 'layer_sync 1; echo 105000 > $TM/dynamic_tj; echo theirs > $D/dst/extra.conf; touch $D/dst/.xtc.thermal-normal.conf.tmp\n'
         subprocess.run(['sh'], input=setup, text=True, capture_output=True)
         r = subprocess.run(['sh'], input=uninstall_case(d), text=True, capture_output=True)
         left = sorted(os.listdir(Path(d) / 'dst'))

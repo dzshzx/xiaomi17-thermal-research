@@ -43,7 +43,7 @@ set_kv() { # 写入并读回确认；任何一步失败返回 1，配置保持�
   [ -f "$CONF" ] || return 1
   tmp="$CONF.tmp.$$"
   found=0
-  : > "$tmp" 2>/dev/null || return 1
+  true 2>/dev/null > "$tmp" || return 1   # 不用特殊内建 ':'：其重定向失败会让 dash 直接退出
   { while IFS= read -r line; do
       case "$line" in
         "$k"=*) echo "$k=$v"; found=1 ;;

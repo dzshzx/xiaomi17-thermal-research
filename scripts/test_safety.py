@@ -111,6 +111,13 @@ cases += [
 ("ctl fuse 正常写入", CTL+'printf "FUSE_TEMP=480\\nTDIE_FUSE=850\\n" > "$XTC_DATA/config.conf"; sh "$MODSRC/ctl.sh" fuse 500 900 >/dev/null; r=$?; echo "rc=$r" $(grep -E "^(FUSE_TEMP|TDIE_FUSE)=" "$XTC_DATA/config.conf")', "rc=0 FUSE_TEMP=500 TDIE_FUSE=900"),
 ("ctl fuse 非数字拒绝", CTL+'printf "FUSE_TEMP=480\\n" > "$XTC_DATA/config.conf"; sh "$MODSRC/ctl.sh" fuse 50x 900 >/dev/null 2>&1; echo "rc=$? $(cat "$XTC_DATA/config.conf")"', "rc=1 FUSE_TEMP=480"),
 ]
+# 复审文字项：set_kv 临时文件建不出（文件名超长）时返回 1，不让 dash 直接退出
+CTLSRC=MOD.joinpath("ctl.sh").read_text()
+SETKV=re.search(r"^set_kv\(\).*?^}\n", CTLSRC, re.M|re.S).group(0)
+LONG="c"*248
+cases += [
+("set_kv 临时文件失败返回 1", 'mkdir -p "$WTR.k"; CONF="$WTR.k/'+LONG+'"; echo K=1 > "$CONF"\n'+SETKV+'set_kv K 2; echo "rc=$? $(cat "$CONF") tmp=$(ls "$WTR.k" | wc -l | tr -d \' \')"', "rc=1 K=1 tmp=1"),
+]
 # F4：CPU 上限写失败、节点缺失或读回不符时，不得保留原厂限频豁免
 RT0='ENABLE=1; RUNTIME_ENABLE=1; state=ARMED; TRIP_SRC=""; RUNTIME_WITHDRAW=0; RUNTIME_CURVE="460:1000"; CDEV_F0="3000 2000 1000"; CDEV_F6="3000 2000 1000"; RT_ACTIVE=1; RT_LAST=""; echo 51000 > "$NLIMIT"; '
 RTOUT='echo "rt=$RT_ACTIVE desc=$RT_DESC nl=$(cat "$NLIMIT") c0=$(cat "$CD_L0/cur_state" 2>/dev/null) c1=$(cat "$CD_L1/cur_state" 2>/dev/null)"'

@@ -77,6 +77,20 @@
 
 离线：check.sh 9项、test_safety 53项+打包、test_tj_layer 67项+卸载、test_webui_units全部、test_deploy_inplace 8项通过。手机临时目录（不碰温控节点和模块目录）：test_safety导出53项与test_tj_layer 67项在mksh与busybox ash下通过（ctl.sh读回用toybox grep）。
 
+## Issue #1 第四轮复审 M1–M4（2026-10-08，已修复未发版）
+
+来源：issue #1 中对c19f11e的复审，均为P3。M1、M2、M4与ctl.sh文字项先在临时目录用当前真实函数复现，M3由代码确认；回归先确认修复前失败（“退避期间阈值仍每次重试”为新退避的保护用例，修复前即通过）。未部署到手机。
+
+| 项 | 修复与回归 |
+|---|---|
+| M1 恢复确认持续失败时主循环周期阻塞 | 服务重启连续失败后按重试机会退避，第n次失败后跳过0/1/3/7/9次（约30/60/120/240/300秒封顶）；阈值回写不受退避影响，每次重试都做；新删文件或重新接管成功时计数清零。主循环同步逻辑抽为layer_tick供测试。test_tj_layer新增3项（300秒内重启4次、等待80次，此前10次/200次） |
+| M2 部分撤下时推迟重启 | 选择“有文件被删就立即重启”：error:revert期间已删文件即重启服务回到原厂规则，未确认的并入待恢复按退避重试；之后没有新删除的重试不再重复重启。test_tj_layer新增2项 |
+| M3 error:restore徽标显示“撤回失败” | 单独显示“待恢复”（警告色），error:revert仍为“撤回失败”。test_webui_units补断言 |
+| M4 临时文件只在接管路径清理 | layer_drop、layer_revert与uninstall.sh同样清理本模块.xtc.*.tmp。test_tj_layer新增2项，卸载用例加残留临时文件 |
+| 文字项 ctl.sh set_kv | `:`为特殊内建，dash下重定向失败直接退出；复审建议的`{ :; }`写法实测仍会退出，改用普通内建`true`。test_safety新增1项（文件名超长使临时文件建不出，dash下返回1、配置不变） |
+
+离线（sh与dash各一遍）：check.sh 9项、test_safety 54项+打包、test_tj_layer 74项+卸载、test_webui_units全部、test_deploy_inplace 8项通过。手机临时目录（不碰温控节点和模块目录）：test_safety导出54项与test_tj_layer 74项+卸载在mksh与busybox ash下通过。
+
 ## 验收矩阵
 
 | 项目 | 证据 | 结论与范围 |
