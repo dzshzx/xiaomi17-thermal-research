@@ -182,6 +182,19 @@ cases += [
 ("强杀后未接管时不动阈值", 'STATE="$WTR.state"; echo "layer=off" > "$STATE"; SYS_NL="$NLIMIT"; SYS_DTJ="$WTR.dtj"; SYS_WTR="$WTR"; SYS_BOOST="$BOOSTF"; VOTE_GLOB="$VOTE"\n'
  'echo 1095095 > "$SYS_DTJ"\n'+RS+'restore_stock; echo "dtj=$(cat "$SYS_DTJ")"', "dtj=1095095"),
 ]
+# C1 小修：充电器投票按 en 判断；en=1 v=0 交给系统，不再当作"读不到"而不钳位
+ADP=lambda line: ('ENABLE=1; CHARGE_ENABLE=1; CHARGE_CLAMP=1; state=ARMED; CH_MODE=bypass; T=460; CHARGE_CURVE="450:9000"; VOTE_WARNED=0\n'
+  'printf "curr_max: jeita:\\t\\t\\ten=1 v=8136\\n'+line+'\\n" > "$VOTE/status"; echo 1 > "$WTR"\n')
+ADPOUT='echo "mode=$CH_MODE fa=$(cat "$VOTE/force_active") fv=$(cat "$VOTE/force_val") wtr=$(cat "$WTR")"'
+cases += [
+("充电器投票启用时钳位", ADP('curr_max: adapter:\\t\\t\\ten=1 v=6000')+charge+ADPOUT, "mode=limit:6000 fa=1 fv=6000 wtr=0"),
+("充电器投票高于曲线不改曲线值", ADP('curr_max: adapter:\\t\\t\\ten=1 v=24000')+charge+ADPOUT, "mode=limit:9000 fa=1 fv=9000 wtr=0"),
+("充电器投票未启用不钳位", ADP('curr_max: adapter:\\t\\t\\ten=0 v=3000')+charge+ADPOUT, "mode=limit:9000 fa=1 fv=9000 wtr=0"),
+("充电器投票为0交给系统", ADP('curr_max: adapter:\\t\\t\\ten=1 v=0')+charge+ADPOUT, "mode=original fa=0 fv=0 wtr=0"),
+("充电器投票缺失按曲线", ADP('curr_max: channel:\\t\\t\\ten=1 v=18400')+charge+ADPOUT, "mode=limit:9000 fa=1 fv=9000 wtr=0"),
+("充电器投票为0后恢复仍按回差", ADP('curr_max: adapter:\\t\\t\\ten=1 v=0')+'CHARGE_CURVE="430:9000 450:5000"; CHARGE_HYST=10\n'+charge
+  +'printf "curr_max: adapter:\\t\\t\\ten=1 v=24000\\n" > "$VOTE/status"; T=445\n'+charge+ADPOUT, "mode=limit:5000 fa=1 fv=5000 wtr=0"),
+]
 export=[]
 failures=0
 with tempfile.TemporaryDirectory(prefix="xtc_audit_") as d:

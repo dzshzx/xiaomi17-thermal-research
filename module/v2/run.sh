@@ -463,9 +463,15 @@ charge_original() { # 回原厂；两项均尝试，不能因前一项失败漏�
   echo 0 > "$WTR" 2>/dev/null || _restore_rc=1
   return "$_restore_rc"
 }
+# 充电器（adapter）投票：启用（en=1）时输出其上限 mA，可能为 0（充电器明确要求不给电流）；
+# 未启用、找不到或格式不对时输出空串，此时不钳位。旧实现不看 en，并把 v=0 当成"读不到"而不钳位
 adapter_vote() {
-  v=$(sed -n 's/^curr_max: adapter:.*v=\([0-9]*\).*/\1/p' "$VOTE/status" 2>/dev/null | head -1)
-  case "$v" in ''|*[!0-9]*) echo 0 ;; *) echo "$v" ;; esac
+  _al=$(grep -m1 '^curr_max: adapter:' "$VOTE/status" 2>/dev/null)
+  _ae=$(echo "$_al" | sed -n 's/.*en=\([0-9]*\).*/\1/p')
+  _av=$(echo "$_al" | sed -n 's/.*v=\([0-9]*\).*/\1/p')
+  [ "$_ae" = 1 ] || return 0
+  case "$_av" in ''|*[!0-9]*) return 0 ;; esac
+  echo "$_av"
 }
 
 # ============ 配置层（mi_thermald 覆盖目录） ============
@@ -1135,9 +1141,14 @@ while :; do
       if [ "$cval" != 0 ]; then
         lim=$cval
         if [ "$CHARGE_CLAMP" = 1 ]; then
-          av=$(adapter_vote); [ "$av" -gt 0 ] && [ "$lim" -gt "$av" ] && lim=$av
+          av=$(adapter_vote)
+          if [ -n "$av" ] && [ "$lim" -gt "$av" ]; then lim=$av; fi
         fi
-        if charge_limit "$lim"; then
+        if [ "$lim" = 0 ]; then
+          # 充电器明确要求 0：不强制（force_val=0 语义未标定），交给系统；档位记录保留以便按回差恢复
+          CH_KEEP=1
+          [ "$CH_MODE" != original ] && log "charge: adapter vote 0; handing back to stock"
+        elif charge_limit "$lim"; then
           CH_NEXT="limit:$lim"
         else
           log "charge: limit failed; restoring original"

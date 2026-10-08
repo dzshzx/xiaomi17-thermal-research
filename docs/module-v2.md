@@ -225,7 +225,8 @@ policy6: 4608000 -> 5775 jiffies
   channel / adapter / jeita 三个投票者全部被忽略。
 - 曲线语义：`温度(0.1°C):电流上限(mA)`，升序，取最后一个命中档。
   末档 `0` = 回原厂（`force_active=0` + `wired_thermal_remove=0`）。
-- **自动钳位**：写入前读 `adapter` 投票值（`CHARGE_CLAMP=1`），取 min，避免超出适配器规格。
+- **自动钳位**：写入前读 `adapter` 投票（`CHARGE_CLAMP=1`）：en=1 时取 min，避免超出适配器规格；en=1 且 v=0 时不强制、交给系统（档位记录保留，按回差恢复）；en=0 或找不到时不钳位。
+- **与原厂温控投票的关系（用户决定，2026-10-08，issue #1 C1）**：限流期间 jeita / thermal 等投票不参与，曲线值高于它们时以曲线为准（例如电池 44–45°C 时 JEITA 实测约 8.1A，曲线可给更高电流）。这是有意保留的设计，电池过热保护（FUSE_TEMP）和固件 48°C 快充门控仍在。
 - 未过热（低于首档阈值）= `wired_thermal_remove=1` + `force_active=0`（放行，即 v1.0 行为）。
 
 出厂默认：
