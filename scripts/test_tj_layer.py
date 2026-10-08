@@ -25,7 +25,7 @@ def fn(name):
 
 LAYER = '# ============ 配置层' + block('# ============ 配置层', '# ============ 芯片温度阈值')
 TJ = '# ============ 芯片温度阈值' + block('# ============ 芯片温度阈值', '# ============ 启动')
-FUNCS = LAYER + TJ + fn('tj_conf_check')
+FUNCS = LAYER + TJ + fn('dec_norm') + fn('tj_conf_check')
 UNINSTALL = (ROOT / 'module/v2/uninstall.sh').read_text(encoding='utf-8')
 
 
@@ -297,6 +297,37 @@ case('无载荷跳过时清理残留临时文件', 'layer_sync 1; touch $D/dst/.
      'L=skip:no_payload left=end')
 
 
+# 74-80. 第五轮 L1/L2/L3：接管后重载未确认要重试；待恢复落盘跨守护重启；新放文件被删不算新删除
+NEWD = ('LAYER=off; LAYER_SET=""; LAYER_RS_DTJ=0; LAYER_RS_TD=0; LAYER_RS_N=0; LAYER_RS_WAIT=0; LAYER_WANT=""; LAYER_AGE=0; '
+        'TJ_STATE=off; layer_pend_load; ')   # 模拟新守护进程：内存状态全部丢失，只剩数据目录
+PF = '$([ -e $D/data/layer.pending ] && cat $D/data/layer.pending || echo none)'
+case('服务重启未确认跨守护重启仍补做', 'layer_sync 1 nogpu; LAYER_WANT=1:nogpu; ' + SPFAIL + 'layer_tick 0 base; a="$LAYER pf=' + PF + '"; '
+     + NEWD + SPOK + 'r0=$(wc -l < $D/restarts); layer_tick 0 base; echo "$a | $LAYER +$(( $(wc -l < $D/restarts)-r0 )) pf=' + PF + '"',
+     'error:restore pf=dtj=0 td=1 | off +1 pf=none')
+case('阈值未回写跨守护重启仍补写', 'layer_sync 1; step; LAYER_WANT=1:base; ' + DTJBAD + 'layer_tick 0 base; a="$LAYER pf=' + PF + '"; ' + DTJOK
+     + NEWD + 'layer_tick 0 base; step; echo "$a | L=$LAYER tj=$TJ_STATE dtj=$(cat $TM/dynamic_tj) pf=' + PF + '"',
+     'error:restore pf=dtj=1 td=0 | L=off tj=off dtj=95000 pf=none')
+case('待恢复记录在重新接管后清除', 'layer_sync 1 nogpu; LAYER_WANT=1:nogpu; ' + SPFAIL + 'layer_tick 0 base; ' + NEWD + SPOK
+     + 'layer_tick 1 nogpu; step; echo "L=$LAYER dtj=$(cat $TM/dynamic_tj) pf=' + PF + '"',
+     'L=active dtj=105000 pf=none')
+case('接管后服务重启未确认按30秒重试', SPFAIL + 'layer_tick 1 nogpu; a="$LAYER/$LAYER_SET td=$LAYER_RS_TD pf=' + PF + '"; ' + SPOK
+     + 'r0=$(wc -l < $D/restarts); i=0; while [ $i -lt 20 ]; do layer_tick 1 nogpu; i=$((i+1)); done; '
+     'echo "$a | $LAYER td=$LAYER_RS_TD +$(( $(wc -l < $D/restarts)-r0 )) pf=' + PF + '"',
+     'active/nogpu td=1 pf=dtj=0 td=1 | active td=0 +1 pf=none')
+case('接管后服务持续不重载按退避', SPCNT + 'i=0; while [ $i -lt 151 ]; do layer_tick 1 nogpu; i=$((i+1)); done; echo "L=$LAYER td=$LAYER_RS_TD setprop=$(wc -l < $D/sp) sleeps=$(wc -l < $D/sl)"',
+     'L=active td=1 setprop=4 sleeps=80')
+# L3：一个旧的自有文件既删不掉也覆盖不了，另一个文件能新放进去：不能每 30 秒"放→删→重启服务"
+STUCK = ('layer_sync 1; rm $D/dst/thermal-camera.conf; ' + newpay(['thermal-normal.conf']) +
+         'rm() { case "$*" in *"$D/dst/thermal-normal.conf"*) return 1;; *) command rm "$@";; esac; }; '
+         'mv() { case "$*" in *"$D/dst/thermal-normal.conf"*) return 1;; *) command mv "$@";; esac; }; ')
+case('撤不掉的旧文件不引发反复重启', STUCK + 'LAYER_WANT=""; ' + SPCNT + 'i=0; while [ $i -lt 150 ]; do layer_tick 1 base; i=$((i+1)); done; '
+     'echo "L=$LAYER setprop=$(wc -l < $D/sp) camera=$([ -e $D/dst/thermal-camera.conf ] && echo y || echo n)"',
+     'L=error:revert setprop=0 camera=n')
+case('待重启期间新删文件不清零退避', 'layer_sync 1 nogpu; LAYER_WANT=1:nogpu; ' + SPCNT + 'layer_tick 0 base; layer_tick 0 base; '
+     'a="n=$LAYER_RS_N w=$LAYER_RS_WAIT"; LAYER_FRESH=""; layer_rs_td_new; echo "$a | n=$LAYER_RS_N w=$LAYER_RS_WAIT td=$LAYER_RS_TD"',
+     'n=1 w=0 | n=1 w=0 td=1')
+
+
 def uninstall_case(d):
     # real uninstall.sh with literal path substitution; sysfs nodes point into the fixture
     u = UNINSTALL
@@ -329,8 +360,9 @@ def run_uninstall():
     with tempfile.TemporaryDirectory(prefix='xtc_tj_') as d:
         fixture(d)
         setup = prelude(d) + FUNCS + tail(d) + 'layer_sync 1; echo 105000 > $TM/dynamic_tj; echo theirs > $D/dst/extra.conf; touch $D/dst/.xtc.thermal-normal.conf.tmp\n'
-        subprocess.run(['sh'], input=setup, text=True, capture_output=True)
-        r = subprocess.run(['sh'], input=uninstall_case(d), text=True, capture_output=True)
+        shell = os.environ.get('TEST_SHELL', 'sh')
+        subprocess.run([shell], input=setup, text=True, capture_output=True)
+        r = subprocess.run([shell], input=uninstall_case(d), text=True, capture_output=True)
         left = sorted(os.listdir(Path(d) / 'dst'))
         dtj = (Path(d) / 'tm/dynamic_tj').read_text().strip()
         man = (Path(d) / 'data/layer.manifest').exists()
@@ -343,9 +375,32 @@ def run_uninstall():
         return ok
 
 
+def run_uninstall_pending():
+    # 守护记下待恢复（文件已撤、服务重启没确认）后被卸载：卸载脚本补回写 95000 并重启服务
+    with tempfile.TemporaryDirectory(prefix='xtc_tj_') as d:
+        fixture(d)
+        shell = os.environ.get('TEST_SHELL', 'sh')
+        setup = (prelude(d) + FUNCS + tail(d) + 'layer_sync 1 nogpu; LAYER_WANT=1:nogpu; setprop() { :; }; layer_tick 0 base; '
+                 'echo 105000 > $TM/dynamic_tj\n')
+        subprocess.run([shell], input=setup, text=True, capture_output=True)
+        before = (Path(d) / 'data/layer.pending').exists()
+        r0 = len((Path(d) / 'restarts').read_text().splitlines())
+        r = subprocess.run([shell], input=uninstall_case(d), text=True, capture_output=True)
+        r1 = len((Path(d) / 'restarts').read_text().splitlines())
+        actual = (f"pending_before={before} dtj={(Path(d) / 'tm/dynamic_tj').read_text().strip()} "
+                  f"restarts=+{r1 - r0} pending_after={(Path(d) / 'data/layer.pending').exists()}")
+        expect = 'pending_before=True dtj=95000 restarts=+1 pending_after=False'
+        ok = actual == expect
+        print(f"卸载补做待恢复: {'PASS' if ok else 'FAIL'}\n  expected: {expect}\n  actual:   {actual}")
+        if r.stderr.strip():
+            print('  stderr:', r.stderr.strip()[:400])
+        return ok
+
+
 if __name__ == '__main__':
     results = [run_case(n, b, e) for n, b, e, _ in CASES]
     results.append(run_uninstall())
+    results.append(run_uninstall_pending())
     fails = results.count(False)
     print(f'SUMMARY: {len(results) - fails} PASS, {fails} FAIL')
     raise SystemExit(1 if fails else 0)

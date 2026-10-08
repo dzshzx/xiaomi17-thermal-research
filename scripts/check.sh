@@ -154,6 +154,8 @@ if [ -f ci/release.yml ] && [ -f .github/workflows/release.yml ]; then
   else
     fail "ci/release.yml 与 .github/workflows/release.yml 不一致（需同步）"
   fi
+else
+  fail "ci/release.yml 或 .github/workflows/release.yml 缺失（两份须同时存在且一致）"
 fi
 
 # ---------------------------------------------------------------- 9

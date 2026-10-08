@@ -10,7 +10,7 @@ def function(name):
     assert m, name
     return m.group(0)
 funcs=between("read_temp()", "# ============ 启动")
-funcs="read_temp()"+funcs+function("cleanup")+function("load_conf")+function("tj_conf_check")
+funcs="read_temp()"+funcs+function("cleanup")+function("load_conf")+function("dec_norm")+function("tj_conf_check")
 charge=between("# ---- ③ 充电侧曲线 ----", "# ---- ④ 状态文件")
 state=between("# ---- ⑤ 状态机 ----", "\ndone")
 gpu=between("# ---- ②b GPU 上限曲线", "# ---- ③ 充电侧曲线")
@@ -133,6 +133,55 @@ cases += [
 ("CPU上限故障恢复后重新接管", RT0+'BODY=470; '+BREAK1+'\n'+runtime+'a="$RT_ACTIVE/$(cat "$NLIMIT")"; rmdir "$CD_L1/cur_state"; echo 0 > "$CD_L1/cur_state"\n'+runtime+'printf "%s " "$a"; '+RTOUT,
  "0/0 rt=1 desc=p0:1000 p6:follow nl=51000 c0=2 c1=2", "Is a directory"),
 ]
+# 第五轮 M-2：保险丝、退出清理只清零本模块持有的冷却设备
+CD2='echo 2 > "$CD_L0/cur_state"; echo 2 > "$CD_L1/cur_state"; echo 2 > "$CD_GPU/cur_state"\n'
+CDOUT='echo "c0=$(cat "$CD_L0/cur_state") c1=$(cat "$CD_L1/cur_state") g=$(cat "$CD_GPU/cur_state") desc=$RT_DESC gdesc=$GPU_DESC nl=$(cat "$NLIMIT")"'
+FZ='ENABLE=1; state=ARMED; TRIP_SRC=""; FUSE_TEMP=480; TDIE_FUSE=850; T=490; CP=400; '
+cases += [
+("电池跳闸不清零未持有的冷却设备", FZ+'RT_ACTIVE=0; RT_REL=0; RT_DESC=withdrawn; GPU_ACTIVE=0; GPU_DESC=withdrawn\n'+CD2+fuse+CDOUT, "c0=2 c1=2 g=2 desc=fuse gdesc=off nl=0"),
+("电池跳闸交还持有的曲线", FZ+'RT_ACTIVE=1; RT_REL=0; RT_DESC=nolimit; GPU_ACTIVE=1; GPU_DESC=cap; echo 51000 > "$NLIMIT"\n'+CD2+fuse+CDOUT, "c0=0 c1=0 g=0 desc=fuse gdesc=off nl=0"),
+("电池跳闸时交还未确认只撤豁免", FZ+'RT_ACTIVE=0; RT_REL=1; RT_DESC=release_error; GPU_ACTIVE=0; GPU_DESC=off; echo 51000 > "$NLIMIT"\n'+CD2+fuse+CDOUT, "c0=2 c1=2 g=2 desc=fuse gdesc=off nl=0"),
+("退出清理不清零未持有的冷却设备", 'RT_ACTIVE=0; GPU_ACTIVE=0; LAYER=off; echo 51000 > "$NLIMIT"\n'+CD2+'cleanup; '+CDOUT, "c0=2 c1=2 g=2 desc= gdesc= nl=0"),
+("退出清理归零持有的冷却设备", 'RT_ACTIVE=1; GPU_ACTIVE=1; LAYER=off\n'+CD2+'cleanup; '+CDOUT, "c0=0 c1=0 g=0 desc= gdesc= nl=0"),
+]
+# M-3：新实例起步按"交还未确认"处理，上一实例被强杀留下的豁免要撤掉（不碰冷却设备）
+INIT=between("hold=0; miss=0\n", "\nwhile :; do")
+M3='echo 51000 > "$NLIMIT"\n'+INIT+'state=ARMED; RUNTIME_WITHDRAW=570; RUNTIME_CURVE="460:1000"; CDEV_F0="3000 2000 1000"; CDEV_F6="3000 2000 1000"; RT_LAST=""\n'+CD2
+M3OUT='echo "rt=$RT_ACTIVE pending=$RT_REL desc=$RT_DESC nl=$(cat "$NLIMIT") c0=$(cat "$CD_L0/cur_state")"'
+cases += [
+("强杀残留豁免：运行曲线关闭时撤销", M3+'ENABLE=1; RUNTIME_ENABLE=0; BODY=300\n'+runtime+M3OUT, "rt=0 pending=0 desc=off nl=0 c0=2"),
+("强杀残留豁免：交还区内撤销", M3+'ENABLE=1; RUNTIME_ENABLE=1; BODY=600\n'+runtime+M3OUT, "rt=0 pending=0 desc=withdrawn nl=0 c0=2"),
+("强杀残留豁免：总开关关闭时撤销", M3+'ENABLE=0; RUNTIME_ENABLE=1; BODY=300\n'+runtime+M3OUT, "rt=0 pending=0 desc=off nl=0 c0=2"),
+("新实例正常接管曲线", M3+'ENABLE=1; RUNTIME_ENABLE=1; BODY=470\n'+runtime+M3OUT, "rt=1 pending=0 desc=p0:1000 p6:follow nl=51000 c0=2"),
+]
+# W4：上限不高于恢复温度时不能"恢复→立即再触发"
+RA='REARM_ENABLE=1; REARM_HOLD=4; TDIE_REARM=750; TDIE_FUSE=850; CP=""; hold=0; state=TRIPPED; TRIP_SRC=batt; ENABLE=1\n'
+cases += [
+("电池上限低于恢复温度时不解除", RA+'FUSE_TEMP=420; REARM_TEMP=430; T=425\n'+state+state+state+'echo "mode=$state"', "mode=TRIPPED"),
+("电池低于上限后照常解除", RA+'FUSE_TEMP=420; REARM_TEMP=430; T=415\n'+state+state+state+'echo "mode=$state"', "mode=ARMED"),
+("充电芯片上限低于恢复温度时不解除", RA+'TRIP_SRC=tdie; TDIE_FUSE=700; CP=720; FUSE_TEMP=480; REARM_TEMP=430; T=300\n'+state+state+state+'echo "mode=$state"', "mode=TRIPPED"),
+]
+# 其余：读数白名单、最后一行无换行、前导零、CPU 写入错误不跨轮残留
+cases += [
+("温度读数只接受可选负号加数字", 'o=""; for v in - 1-2 -5 450 4-; do echo "$v" > "$WTR.t"; o="$o $v:$(read_temp "$WTR.t")"; done; echo "${o# }"', "-: 1-2: -5:-5 450:450 4-:"),
+("配置最后一行无换行也生效", 'CONF="$WTR.conf"; printf "FUSE_TEMP=485\\nCHARGE_HYST=20" > "$CONF"; load_conf; echo "$FUSE_TEMP|$CHARGE_HYST"', "485|20"),
+("数值前导零按十进制", 'CONF="$WTR.conf"; printf "CHARGE_HYST=08\\nFUSE_TEMP=0485\\nTJ_TARGET=0100000\\nTJ_GUARD=0103000\\n" > "$CONF"; load_conf; echo "$CHARGE_HYST|$FUSE_TEMP|$TJ_TARGET|$TJ_GUARD|$((CHARGE_HYST+1))"', "8|485|100000|103000|9"),
+("CPU写入错误在关闭曲线后不残留", 'ENABLE=1; RUNTIME_ENABLE=0; state=ARMED; RT_ACTIVE=0; RT_REL=0; RT_DESC=error; RT_LAST=error; BODY=300\n'+runtime+'echo "desc=$RT_DESC"', "desc=off"),
+]
+# ctl：键名与换行校验、enable 只认 0/1、restart 找不到 run.sh 返回失败、强杀后撤销残留放宽
+RS=re.search(r"^restore_stock\(\).*?^}\n", CTLSRC, re.M|re.S).group(0)
+cases += [
+("ctl set 拒绝换行与非法键名", CTL+'printf "FUSE_TEMP=480\\n" > "$XTC_DATA/config.conf"; sh "$MODSRC/ctl.sh" set FUSE_TEMP "10\nTDIE_FUSE=900" >/dev/null; a=$?; sh "$MODSRC/ctl.sh" set "fuse x" 1 >/dev/null; b=$?; sh "$MODSRC/ctl.sh" enable yes >/dev/null; c=$?; echo "rc=$a$b$c $(cat "$XTC_DATA/config.conf")"', "rc=111 FUSE_TEMP=480"),
+("ctl set 保留无换行的最后一行", CTL+'printf "FUSE_TEMP=480\\nCHARGE_HYST=20" > "$XTC_DATA/config.conf"; sh "$MODSRC/ctl.sh" set FUSE_TEMP 500 >/dev/null; echo "rc=$?" $(cat "$XTC_DATA/config.conf")', "rc=0 FUSE_TEMP=500 CHARGE_HYST=20"),
+("ctl set 与守护按同一键名规则（带空格的同名键）", CTL+'printf "FUSE_TEMP=480\\nFUSE_TEMP =500\\n" > "$XTC_DATA/config.conf"; a=$(sh "$MODSRC/ctl.sh" get FUSE_TEMP); sh "$MODSRC/ctl.sh" set FUSE_TEMP 490 >/dev/null; CONF="$XTC_DATA/config.conf"; load_conf; echo "get=$a daemon=$FUSE_TEMP get2=$(sh "$MODSRC/ctl.sh" get FUSE_TEMP)"', "get=500 daemon=490 get2=490"),
+("ctl 无参数显示用法", CTL+'sh "$MODSRC/ctl.sh" | head -1; echo "rc=$?"', "用法: sh ctl.sh <命令>\nrc=0"),
+("ctl restart 找不到守护脚本返回失败", CTL+'XTC_MODDIR="$WTR.nomod" sh "$MODSRC/ctl.sh" restart; echo "rc=$?"', "run.sh 不存在\nrc=1"),
+("强杀后撤销残留放宽", 'STATE="$WTR.state"; echo "layer=active" > "$STATE"; SYS_NL="$NLIMIT"; SYS_DTJ="$WTR.dtj"; SYS_WTR="$WTR"; SYS_BOOST="$BOOSTF"; VOTE_GLOB="$VOTE"\n'
+ 'echo 51000 > "$NLIMIT"; echo 105000 > "$SYS_DTJ"; echo 1 > "$WTR"; echo 1 > "$VOTE/force_active"; echo 0 > "$BOOSTF"\n'+CD2+RS+'restore_stock; echo "nl=$(cat "$NLIMIT") dtj=$(cat "$SYS_DTJ") wtr=$(cat "$WTR") fa=$(cat "$VOTE/force_active") boost=$(cat "$BOOSTF") c0=$(cat "$CD_L0/cur_state")"',
+ "nl=0 dtj=95000 wtr=0 fa=0 boost=1 c0=2"),
+("强杀后未接管时不动阈值", 'STATE="$WTR.state"; echo "layer=off" > "$STATE"; SYS_NL="$NLIMIT"; SYS_DTJ="$WTR.dtj"; SYS_WTR="$WTR"; SYS_BOOST="$BOOSTF"; VOTE_GLOB="$VOTE"\n'
+ 'echo 1095095 > "$SYS_DTJ"\n'+RS+'restore_stock; echo "dtj=$(cat "$SYS_DTJ")"', "dtj=1095095"),
+]
 export=[]
 failures=0
 with tempfile.TemporaryDirectory(prefix="xtc_audit_") as d:
@@ -178,5 +227,15 @@ with tempfile.TemporaryDirectory(prefix="xtc_package_") as d:
   present="gpu_freq_table.conf" in z.namelist()
   failures += int(not present)
   print("GPU table packaged:", "PASS" if present else "FAIL")
-print(f"SUMMARY: {len(cases)+1-failures} PASS, {failures} FAIL")
+# M-1：陈旧锁里的 PID 恰好分给了新守护自己时，按陈旧锁接管而不是自认另一实例退出
+LOCKSEG=between('LOCK="$DATA/daemon.lock"\n', '# ============ 默认配置')
+with tempfile.TemporaryDirectory(prefix="xtc_lock_") as d:
+  m=Path(d)/"mod"; m.mkdir()
+  m.joinpath("run.sh").write_text(f'DATA="{d}/data"; mkdir -p "$DATA"; SELFDIR="{m}"; LOCK="$DATA/daemon.lock"; PIDF="$DATA/engine.pid"\n'
+    'mkdir -p "$LOCK"; echo $$ > "$LOCK/pid"\n'+LOCKSEG+'echo "acquired=$_acquire pid_ok=$([ "$(cat "$LOCK/pid")" = "$$" ] && echo y)"\n')
+  r=subprocess.run([os.environ.get("TEST_SHELL","sh"), str(m/"run.sh")],text=True,capture_output=True)
+  ok=r.stdout.strip()=="acquired=1 pid_ok=y" and r.returncode==0
+  failures += int(not ok)
+  print("陈旧锁PID为自己时接管:", "PASS" if ok else "FAIL", r.stdout.strip(), r.stderr.strip()[:200])
+print(f"SUMMARY: {len(cases)+2-failures} PASS, {failures} FAIL")
 raise SystemExit(1 if failures else 0)

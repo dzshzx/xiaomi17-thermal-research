@@ -74,7 +74,8 @@ else
   # 判定锁持有者是否真的还活着：**必须校验 cmdline，不能只看 /proc/$pid 是否存在**。
   # 重启后 PID 会重新分配，陈旧锁里的 PID 极易被新进程复用；
   # 只检查存在性会导致守护误判"已有实例"并永久拒绝启动（实测复现）。
-  if [ -n "$lpid" ] && [ -d "/proc/$lpid" ]; then
+  # 陈旧锁里的 PID 也可能恰好分给了本进程自己：那一定不是另一个实例，按陈旧锁接管。
+  if [ -n "$lpid" ] && [ "$lpid" != "$$" ] && [ -d "/proc/$lpid" ]; then
     case "$(cat "/proc/$lpid/cmdline" 2>/dev/null | tr '\0' ' ')" in
       *"$SELFDIR/run.sh"*)
         echo "$(date '+%Y-%m-%d %H:%M:%S') [run] another instance alive (pid=$lpid); exit" >> "$DATA/engine.log" 2>/dev/null
@@ -162,7 +163,7 @@ load_conf() {
   GPU_STOCK_OFF=1; TJ_LAYER=1; TJ_TARGET=105000; TJ_GUARD=107000; TJ_GUARD_HOLD=4; TJ_GUARD_REARM=95000; TJ_GUARD_COOL=60
   [ -f "$CONF" ] || { tj_conf_check; return 0; }
   _ws=$(printf ' \t\r')
-  while IFS= read -r line; do
+  while IFS= read -r line || [ -n "$line" ]; do   # 最后一行没有换行也要读
     case "$line" in ''|'#'*) continue;; esac
     case "$line" in *=*) ;; *) continue;; esac
     k=${line%%=*}; v=${line#*=}; v=${v%%#*}
@@ -210,9 +211,11 @@ load_conf() {
   case "$BOOST_ENABLE" in 0|1) ;; *) BOOST_ENABLE=1 ;; esac
   case "$GPU_ENABLE" in 0|1) ;; *) GPU_ENABLE=0 ;; esac
   case "$CHARGE_HYST" in ''|*[!0-9]*) CHARGE_HYST=10 ;; esac
+  dec_norm CHARGE_HYST
   [ "$CHARGE_HYST" -le 50 ] || CHARGE_HYST=50
   for x in RUNTIME_TRIGGER RUNTIME_WITHDRAW FUSE_TEMP TDIE_FUSE TDIE_REARM REARM_TEMP REARM_HOLD GPU_WITHDRAW; do
     eval "n=\$$x"; case "$n" in ''|*[!0-9]*) eval "$x=0";; esac
+    dec_norm "$x"
   done
   [ "$FUSE_TEMP" = 0 ] && FUSE_TEMP=480
   [ "$TDIE_FUSE" = 0 ] && TDIE_FUSE=850
@@ -222,11 +225,17 @@ load_conf() {
   [ "$RUNTIME_TRIGGER" = 0 ] && RUNTIME_TRIGGER=51000
   tj_conf_check
 }
+dec_norm() { # $1=变量名：去掉纯数字值的前导零（dash/busybox 把 08、09 当八进制会让算术报错退出）
+  eval "_dn=\$$1"
+  while :; do case "$_dn" in 0[0-9]*) _dn=${_dn#0} ;; *) break ;; esac; done
+  eval "$1=\$_dn"
+}
 tj_conf_check() { # 非法值回落默认；保险须高于目标、恢复门槛须低于保险
   case "$TJ_LAYER" in 0|1) ;; *) TJ_LAYER=1 ;; esac
   case "$GPU_STOCK_OFF" in 0|1) ;; *) GPU_STOCK_OFF=1 ;; esac
   for x in TJ_TARGET TJ_GUARD TJ_GUARD_HOLD TJ_GUARD_REARM TJ_GUARD_COOL; do
     eval "n=\$$x"; case "$n" in ''|*[!0-9]*) eval "$x=0";; esac
+    dec_norm "$x"
   done
   { [ "$TJ_TARGET" -ge 80000 ] && [ "$TJ_TARGET" -le 105000 ]; } || TJ_TARGET=105000
   { [ "$TJ_GUARD" -gt "$TJ_TARGET" ] && [ "$TJ_GUARD" -le 115000 ]; } || TJ_GUARD=$((TJ_TARGET+2000))
@@ -283,7 +292,7 @@ discover() {
 read_temp() {
   [ -n "$1" ] || return 1
   v=$(cat "$1" 2>/dev/null | tr -d ' \r\n')
-  case "$v" in ''|*[!0-9-]*) return 1 ;; esac
+  case "$v" in ''|-|*[!0-9-]*|?*-*) return 1 ;; esac   # 只接受「可选前导负号 + 数字」
   [ "$v" -lt -40000 ] && return 1
   [ "$v" -gt 200000 ] && return 1
   echo "$v"
@@ -547,24 +556,48 @@ layer_is_ours() { # $1=文件名 $2=哈希
 # 调用方报 error:restore 并 30 秒重试，不能报 off/skip（文件已删、所有权已清，之后不会再有人补做）。
 # 阈值回写每次重试都做；服务重启每次最多阻塞主循环约 10 秒，连续失败按重试机会退避：
 # 第 n 次失败后跳过 0/1/3/7/9 次机会（间隔约 30/60/120/240/300 秒封顶），避免反复阻塞或反复重启服务。
+# 接管后服务重启未确认同样记为待重启（LAYER_RS_TD=1），按同一退避补做；此时文件已放好、服务尚未重载。
+# 待恢复标记落盘到 $LAYER_PEND：守护被重启（ctl restart、原地部署、崩溃）后新实例读回补做。
 LAYER_RS_DTJ=0; LAYER_RS_TD=0; LAYER_RS_N=0; LAYER_RS_WAIT=0
-layer_rs_td_new() { LAYER_RS_TD=1; LAYER_RS_N=0; LAYER_RS_WAIT=0; }   # 新删了文件：立即可重启
+LAYER_PEND="$DATA/layer.pending"
+LAYER_FRESH=""   # 本轮新放（目标原本不存在）、服务还没加载过的文件：撤下它们不需要重启服务
+layer_rs_td_new() { # 删掉了服务已加载的文件：需要重启。已在待重启时沿用现有退避，不清零计数
+  [ "$LAYER_RS_TD" = 1 ] && return 0
+  LAYER_RS_TD=1; LAYER_RS_N=0; LAYER_RS_WAIT=0
+}
+layer_td_try() { # 有待重启时按退避尝试一次；没有待办或重启确认返回 0
+  [ "$LAYER_RS_TD" = 1 ] || return 0
+  if [ "$LAYER_RS_WAIT" -gt 0 ]; then LAYER_RS_WAIT=$((LAYER_RS_WAIT-1)); return 1; fi
+  if thermald_restart; then LAYER_RS_TD=0; LAYER_RS_N=0; return 0; fi
+  LAYER_RS_N=$((LAYER_RS_N+1))
+  case "$LAYER_RS_N" in 1) LAYER_RS_WAIT=0 ;; 2) LAYER_RS_WAIT=1 ;; 3) LAYER_RS_WAIT=3 ;; 4) LAYER_RS_WAIT=7 ;; *) LAYER_RS_WAIT=9 ;; esac
+  log "layer: mi_thermald restart not confirmed (attempt $LAYER_RS_N); next attempt in ~$(( (LAYER_RS_WAIT+1)*30 ))s"
+  return 1
+}
 layer_restore() {
   if [ "$LAYER_RS_DTJ" = 1 ]; then
     if dyntj_write "$TJ_FACTORY"; then LAYER_RS_DTJ=0; else log "layer: dynamic_tj $TJ_FACTORY not confirmed after revert; will retry"; fi
   fi
-  if [ "$LAYER_RS_TD" = 1 ]; then
-    if [ "$LAYER_RS_WAIT" -gt 0 ]; then
-      LAYER_RS_WAIT=$((LAYER_RS_WAIT-1))
-    elif thermald_restart; then
-      LAYER_RS_TD=0; LAYER_RS_N=0
-    else
-      LAYER_RS_N=$((LAYER_RS_N+1))
-      case "$LAYER_RS_N" in 1) LAYER_RS_WAIT=0 ;; 2) LAYER_RS_WAIT=1 ;; 3) LAYER_RS_WAIT=3 ;; 4) LAYER_RS_WAIT=7 ;; *) LAYER_RS_WAIT=9 ;; esac
-      log "layer: mi_thermald restart not confirmed after revert (attempt $LAYER_RS_N); next attempt in ~$(( (LAYER_RS_WAIT+1)*30 ))s"
-    fi
-  fi
+  layer_td_try
   [ "$LAYER_RS_DTJ" = 0 ] && [ "$LAYER_RS_TD" = 0 ]
+}
+layer_pend_save() { # 有待恢复就落盘，全部确认后删除；内容不变不重写
+  if [ "$LAYER_RS_DTJ$LAYER_RS_TD" = 00 ]; then
+    [ -e "$LAYER_PEND" ] && rm -f "$LAYER_PEND" 2>/dev/null
+    return 0
+  fi
+  _pv="dtj=$LAYER_RS_DTJ td=$LAYER_RS_TD"
+  [ "$(cat "$LAYER_PEND" 2>/dev/null)" = "$_pv" ] && return 0
+  echo "$_pv" > "$LAYER_PEND" 2>/dev/null || log "layer: cannot save pending restore to $LAYER_PEND"
+}
+layer_pend_load() { # 启动时读回上一实例没确认的恢复：按待恢复处理，首轮同步时补做
+  [ -f "$LAYER_PEND" ] || return 0
+  _pv=$(cat "$LAYER_PEND" 2>/dev/null)
+  case "$_pv" in *dtj=1*) LAYER_RS_DTJ=1 ;; esac
+  case "$_pv" in *td=1*) LAYER_RS_TD=1 ;; esac
+  [ "$LAYER_RS_DTJ$LAYER_RS_TD" = 00 ] && { rm -f "$LAYER_PEND" 2>/dev/null; return 0; }
+  LAYER="error:restore"
+  log "layer: pending restore from previous run ($_pv)"
 }
 layer_tmp_clean() { rm -f "$LAYER_DST"/.xtc.*.tmp 2>/dev/null; }   # 复制中断留下的本模块临时文件
 layer_out() { # $1 = 撤下/跳过后的目标状态；恢复未确认则报 error:restore
@@ -576,17 +609,21 @@ layer_revert() { # 只删本模块的文件；阈值先回出厂（即使删除�
   if [ -n "$_own" ]; then
     if dyntj_write "$TJ_FACTORY"; then LAYER_RS_DTJ=0; else LAYER_RS_DTJ=1; fi
   fi
+  _rmall=0
   for _name in $_own; do
     chattr -i "$LAYER_DST/$_name" 2>/dev/null
-    rm -f "$LAYER_DST/$_name" 2>/dev/null && [ ! -e "$LAYER_DST/$_name" ] && _rm=$((_rm+1))
+    if rm -f "$LAYER_DST/$_name" 2>/dev/null && [ ! -e "$LAYER_DST/$_name" ]; then
+      _rmall=$((_rmall+1))
+      case " $LAYER_FRESH " in *" $_name "*) ;; *) _rm=$((_rm+1)) ;; esac
+    fi
   done
+  LAYER_FRESH=""
   _left=$(layer_owned_count)
   [ "$_left" = 0 ] && rm -f "$LAYER_MAN" 2>/dev/null
   LAYER_SET=""
-  if [ "$_rm" -gt 0 ]; then
-    layer_rs_td_new   # 由 layer_restore 重启 mi_thermald 并确认
-    log "layer: reverted $_rm files"
-  fi
+  [ "$_rmall" -gt 0 ] && log "layer: reverted $_rmall files"
+  # 只有删掉服务已加载过的文件才需要重启服务（由 layer_restore 重启并确认）
+  [ "$_rm" -gt 0 ] && layer_rs_td_new
   if [ "$_left" != 0 ]; then
     log "layer: revert incomplete, $_left files left; threshold set to $TJ_FACTORY, will retry"
     # 已删掉的文件不等全部删净：立即让服务重新加载回到原厂规则；未确认的留待后续重试（按退避）
@@ -610,7 +647,7 @@ layer_sync() {
     layer_drop || { LAYER="error:revert"; return 0; }
     layer_out off; return 0
   fi
-  _set=${2:-base}; LAYER_SRC=$(layer_set_dir "$_set")
+  _set=${2:-base}; LAYER_SRC=$(layer_set_dir "$_set"); LAYER_FRESH=""
   if [ ! -f "$LAYER_SRC/manifest.txt" ]; then
     layer_drop || { LAYER="error:revert"; return 0; }
     layer_out "skip:no_payload"; return 0
@@ -649,8 +686,8 @@ layer_sync() {
     layer_out "skip:record_failed"; return 0
   fi
   if [ "$(layer_match "$LAYER_SRC/manifest.txt")" = "$_total" ]; then
-    # 文件已就位：阈值由 tj_step 持有；先前撤下时没确认的服务重启在这里补上，让它加载当前文件
-    LAYER_RS_DTJ=0; [ "$LAYER_RS_TD" = 1 ] && thermald_restart && { LAYER_RS_TD=0; LAYER_RS_N=0; LAYER_RS_WAIT=0; }
+    # 文件已就位：阈值由 tj_step 持有；先前没确认的服务重启在这里按退避补上，让它加载当前文件
+    LAYER_RS_DTJ=0; layer_td_try
     LAYER=active; LAYER_SET=$_set; return 0
   fi
   mkdir -p "$LAYER_DST" 2>/dev/null
@@ -663,8 +700,13 @@ layer_sync() {
     if cp -f "$LAYER_SRC/$_name" "$_tmp" 2>/dev/null && [ "$(sha_of "$_tmp")" = "$_out" ]; then
       chmod 0771 "$_tmp" 2>/dev/null
       chown root:system "$_tmp" 2>/dev/null
+      _new=0; [ -e "$LAYER_DST/$_name" ] || _new=1
       chattr -i "$LAYER_DST/$_name" 2>/dev/null
-      mv -f "$_tmp" "$LAYER_DST/$_name" 2>/dev/null || _cfail=1
+      if mv -f "$_tmp" "$LAYER_DST/$_name" 2>/dev/null; then
+        [ "$_new" = 1 ] && LAYER_FRESH="$LAYER_FRESH $_name"
+      else
+        _cfail=1
+      fi
     else
       _cfail=1
     fi
@@ -679,20 +721,23 @@ layer_sync() {
     layer_revert || { LAYER="error:revert"; return 0; }
     layer_out "skip:record_failed"; log "layer: cannot update ownership record; reverted"; return 0
   fi
-  LAYER_RS_DTJ=0
-  if thermald_restart; then LAYER_RS_TD=0; LAYER_RS_N=0; LAYER_RS_WAIT=0; else log "layer: mi_thermald restart not confirmed after apply"; fi
+  LAYER_RS_DTJ=0; LAYER_FRESH=""
+  # 新放的文件要服务重启才加载：未确认时记为待重启，按退避补做（状态 layer_reload=1）
+  LAYER_RS_TD=1; LAYER_RS_WAIT=0; layer_td_try
   LAYER=active; LAYER_SET=$_set; log "layer: applied $_total files ($_set)"
   return 0
 }
 # 主循环每轮（2 秒）调用：期望变化、配置重载（LAYER_WANT 清空）或到期时同步。
-# 到期间隔：正常 300 秒复核；撤不净、恢复未确认或记录写不进 30 秒（服务重启另由 layer_restore 退避）
+# 到期间隔：正常 300 秒复核；撤不净、恢复未确认、服务待重载或记录写不进 30 秒（服务重启另按退避）
 LAYER_WANT=""; LAYER_AGE=0
 layer_tick() { # $1=是否要求启用 $2=载荷
   LAYER_AGE=$((LAYER_AGE+2))
   _lretry=300; case "$LAYER" in error:*|skip:record_failed) _lretry=30 ;; esac
+  [ "$LAYER_RS_TD" = 1 ] && _lretry=30
   if [ "$1:$2" != "$LAYER_WANT" ] || [ "$LAYER_AGE" -ge "$_lretry" ]; then
     _prev="$LAYER/$LAYER_SET"
     layer_sync "$1" "$2"; LAYER_WANT="$1:$2"; LAYER_AGE=0
+    layer_pend_save
     [ "$LAYER/$LAYER_SET" != "$_prev" ] && log "layer: $_prev -> $LAYER/$LAYER_SET"
   fi
   return 0
@@ -823,7 +868,10 @@ tj_step() {
 }
 
 # ============ 启动 ============
+# 先取 mtime 再读配置：等待节点（最长约 180 秒）期间的保存会在首轮被发现并重载
+CONF_MT=$(stat -c %Y "$CONF" 2>/dev/null || echo 0)
 load_conf
+layer_pend_load
 VERSION=$(sed -n 's/^version=//p' "$SELFDIR/module.prop" 2>/dev/null | head -1)
 [ -n "$VERSION" ] || VERSION=unknown
 log "start $VERSION: ENABLE=$ENABLE RT=$RUNTIME_ENABLE/$RUNTIME_TRIGGER CH=$CHARGE_ENABLE/$CHARGE_CLAMP"
@@ -835,7 +883,14 @@ log "  GPU_ENABLE=$GPU_ENABLE curve='${GPU_CURVE:-none}' withdraw>=$GPU_WITHDRAW
 
 i=0
 while [ ! -e "$WTR" ] && [ $i -lt 90 ]; do sleep 2; i=$((i+1)); done
-if [ ! -e "$WTR" ]; then log "FATAL: $WTR 不存在，退出"; exit 1; fi
+if [ ! -e "$WTR" ]; then
+  log "FATAL: $WTR 不存在，退出"
+  # 守护不运行就没有芯片过热保险与 GPU 曲线：先撤下本模块放进系统的温控文件、撤销上一实例可能残留的豁免
+  nolimit_off
+  layer_sync 0; layer_pend_save
+  rm -rf "$LOCK" 2>/dev/null
+  exit 1
+fi
 
 discover || log "WARN: 部分节点缺失，降级运行"
 discover_tj
@@ -846,9 +901,16 @@ CLEANED=$(sh "$SELFDIR/clean.sh" "$SELFDIR" 2>/dev/null)
 [ -n "$CLEANED" ] && log "clean:$CLEANED"
 
 cleanup() {
-  [ -n "$CD_L0" ] && echo 0 > "$CD_L0/cur_state" 2>/dev/null
-  [ -n "$CD_L1" ] && echo 0 > "$CD_L1/cur_state" 2>/dev/null
-  [ -n "$CD_GPU" ] && echo 0 > "$CD_GPU/cur_state" 2>/dev/null
+  # 冷却设备只在本模块持有时归零：已交还、未开启或从未接管时它们归原厂，不能把原厂限频清掉
+  if [ "$RT_ACTIVE" = 1 ]; then
+    [ -n "$CD_L0" ] && echo 0 > "$CD_L0/cur_state" 2>/dev/null
+    [ -n "$CD_L1" ] && echo 0 > "$CD_L1/cur_state" 2>/dev/null
+    RT_ACTIVE=0
+  fi
+  if [ "$GPU_ACTIVE" = 1 ]; then
+    [ -n "$CD_GPU" ] && echo 0 > "$CD_GPU/cur_state" 2>/dev/null
+    GPU_ACTIVE=0
+  fi
   [ -e "$NLIMIT" ] && echo 0 > "$NLIMIT" 2>/dev/null
   charge_original
   # 退出时还原 boost，不留残留
@@ -859,9 +921,11 @@ cleanup() {
 }
 trap 'cleanup; rm -rf "$LOCK" 2>/dev/null; echo "[run] exit: restore attempted" >> "$LOG" 2>/dev/null; exit 0' EXIT TERM INT HUP
 
-CONF_MT=$(stat -c %Y "$CONF" 2>/dev/null || echo 0)
 state=IDLE
 hold=0; miss=0
+# RT_REL=1：上一实例可能被强杀而留下 cpu_nolimit_temp 放宽；首轮按"交还未确认"只撤豁免（不碰冷却设备），
+# 运行曲线生效时由正常路径接管清零
+RT_REL=1
 RT_ACTIVE=0; RT_DESC="off"; CH_MODE=original; TRIP_REASON=""; TRIP_SRC=""; BOOST_ACTIVE=0; BOOST_WARN=""; VOTE_WARNED=0
 GPU_ACTIVE=0; GPU_DESC="off"; GPU_LAST=""
 
@@ -879,7 +943,7 @@ while :; do
   if ! [ -f "$SELFDIR/module.prop" ]; then
     miss=$((miss+1))
     if [ $miss -ge 3 ]; then
-      runtime_release; charge_original; boost_restore
+      cleanup
       layer_sync 0
       log "module dir gone; restored; exit"; exit 0
     fi
@@ -906,11 +970,14 @@ while :; do
     if [ "$tsrc" = "batt" ]; then
       # 电池真热：整机退让（含由 tdie 升级为 batt 的情形）
       if [ "$TRIP_SRC" != "batt" ]; then
-        rt_release fuse
-        if [ "$GPU_ACTIVE" = 1 ] || [ "$GPU_DESC" != "off" ]; then
+        # 只撤本模块持有的：CPU 曲线生效中才交还并清零冷却设备一次，交还未确认时只撤豁免；
+        # 已交还、关闭或刚启动时冷却设备归原厂，最热的时候更不能把原厂限频清掉。GPU 同理
+        if [ "$RT_ACTIVE" = 1 ] || [ "$RT_REL" = 1 ]; then rt_release fuse; else RT_DESC=fuse; fi
+        if [ "$GPU_ACTIVE" = 1 ]; then
           [ -n "$CD_GPU" ] && echo 0 > "$CD_GPU/cur_state" 2>/dev/null
-          GPU_ACTIVE=0; GPU_DESC="off"; GPU_LAST=$GPU_DESC
         fi
+        GPU_ACTIVE=0
+        [ "$GPU_DESC" != off ] && { GPU_DESC="off"; GPU_LAST=$GPU_DESC; }
         charge_original
         state=TRIPPED; hold=0; TRIP_REASON="$tripped"; TRIP_SRC="batt"
         log "fuse trip: $tripped; runtime curve off, charge restored"
@@ -925,9 +992,15 @@ while :; do
 
   # ---- ①b boost 开关（独立项，不并入曲线；与保险丝无关——关闭 boost 本身更保守）----
   if [ "$ENABLE" = 1 ] && [ "$BOOST_ENABLE" = 0 ]; then
-    [ "$(cat "$BOOSTF" 2>/dev/null | tr -d ' \r\n')" != 0 ] && {
-      boost_apply; BOOST_ACTIVE=1; log "boost: disabled (Prime 上限降至 4396800)"
-    }
+    # 节点不存在或读不到时不动作；写不进时每轮重试但只记一次日志
+    _bv=$(cat "$BOOSTF" 2>/dev/null | tr -d ' \r\n')
+    if [ -n "$_bv" ] && [ "$_bv" != 0 ]; then
+      boost_apply
+      [ "$BOOST_WARN" != disable ] && log "boost: disabled (Prime 上限降至 4396800)"
+      BOOST_WARN=disable
+    elif [ "$_bv" = 0 ]; then
+      BOOST_WARN=""
+    fi
     BOOST_ACTIVE=1
   elif [ "$BOOST_ACTIVE" = 1 ]; then
     boost_restore; BOOST_ACTIVE=0; log "boost: restored"
@@ -971,6 +1044,8 @@ while :; do
     if [ "$RUNTIME_WITHDRAW" -gt 0 ] && [ "$BODY" -ge "$RUNTIME_WITHDRAW" ]; then
       if [ "$RT_ACTIVE" = 1 ] || [ "$RT_REL" = 1 ]; then
         rt_release withdrawn && log "runtime: withdrawn (body=$BODY >= $RUNTIME_WITHDRAW)"
+      elif [ "$RT_DESC" = error ]; then
+        RT_DESC=withdrawn
       fi
     elif curve_lookup_rt "$BODY" "$RUNTIME_CURVE"; then
       if [ "$CURVE_V0" = 0 ]; then st=0; else st=$(state_of_freq "$CURVE_V0" "$CDEV_F0"); fi
@@ -1004,6 +1079,8 @@ while :; do
     _rd=off; [ "$state" = TRIPPED ] && [ "$TRIP_SRC" = batt ] && _rd=fuse
     rt_release "$_rd" && log "runtime: disabled ($_rd)"
     RT_LAST=$RT_DESC
+  elif [ "$RT_DESC" = error ]; then
+    RT_DESC=off; RT_LAST=$RT_DESC
   fi
 
   # ---- ②b GPU 上限曲线（独立项，默认关闭；与 CPU 曲线互不影响）----
@@ -1012,7 +1089,8 @@ while :; do
   if [ "$ENABLE" = 1 ] && [ "$GPU_ENABLE" = 1 ] && [ "$RT_ALLOW" = 1 ] && [ -n "$CD_GPU" ]; then
     if [ "$GPU_WITHDRAW" -gt 0 ] && [ "$BODY" -ge "$GPU_WITHDRAW" ]; then
       [ "$GPU_DESC" != "withdrawn" ] && {
-        echo 0 > "$CD_GPU/cur_state" 2>/dev/null
+        # 只在本模块持有时归零一次；之后 GPU 冷却设备归原厂
+        [ "$GPU_ACTIVE" = 1 ] && echo 0 > "$CD_GPU/cur_state" 2>/dev/null
         GPU_DESC="withdrawn"; log "gpu: withdrawn (body=$BODY >= $GPU_WITHDRAW)"
       }
       GPU_ACTIVE=0
@@ -1079,6 +1157,7 @@ while :; do
   # ---- ④ 状态文件（供 WebUI 读取） ----
   {
     echo "ts=$(date '+%Y-%m-%d %H:%M:%S')"
+    echo "ts_epoch=$(date +%s)"
     echo "mode=$state"
     echo "body=$BODY"
     echo "dirs=F:$DIR_F B:$DIR_B L:$DIR_L R:$DIR_R T:$DIR_T"
@@ -1113,6 +1192,7 @@ while :; do
     echo "trip=$TRIP_REASON"
     echo "layer=$LAYER"
     echo "layer_set=$LAYER_SET"
+    echo "layer_reload=$LAYER_RS_TD"
     echo "gpu_stock_off=$GPU_STOCK_OFF"
     echo "tj_layer=$TJ_LAYER"
     echo "tj_target=$TJ_TARGET"
@@ -1150,11 +1230,12 @@ while :; do
     # 导致 tdie 早已回落却永远无法 re-arm（实测 CPU 长期卡在 1.3~1.7GHz）。
     cool_ok=0
     if [ "$REARM_ENABLE" = 1 ]; then
+      # 同时要求低于对应上限：上限设得不高于恢复温度时，不能"恢复→立即再触发"反复跳闸
       if [ "$TRIP_SRC" = "tdie" ]; then
-        if [ -n "$CP" ] && [ "$CP" -le "$TDIE_REARM" ]; then cool_ok=1; fi
+        if [ -n "$CP" ] && [ "$CP" -le "$TDIE_REARM" ] && [ "$CP" -lt "$TDIE_FUSE" ]; then cool_ok=1; fi
       else
-        if [ -n "$T" ] && [ "$T" -le "$REARM_TEMP" ]; then
-          if [ -n "$CP" ]; then [ "$CP" -le "$TDIE_REARM" ] && cool_ok=1; else cool_ok=1; fi
+        if [ -n "$T" ] && [ "$T" -le "$REARM_TEMP" ] && [ "$T" -lt "$FUSE_TEMP" ]; then
+          if [ -n "$CP" ]; then [ "$CP" -le "$TDIE_REARM" ] && [ "$CP" -lt "$TDIE_FUSE" ] && cool_ok=1; else cool_ok=1; fi
         fi
       fi
     fi

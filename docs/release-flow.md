@@ -31,13 +31,13 @@ python3 scripts/build_module_zip.py
 - version/versionCode以module/v2/module.prop为源；versionCode必须单调递增。已发布记录v2.0.0..v2.0.10对应2000..2010，不以曾出现的“修订号乘10”推算。
 - 标签统一为vX.Y.Z，资产名为xiaomi17_charge_thermal_vX.Y.Z.zip及.sha256。
 - `.github/workflows/release.yml`与`ci/release.yml`内容保持一致。
-- 推送v*标签或人工workflow_dispatch可启动CI。CI按输入/实际标签/module.prop解析版本，并校验CHANGELOG。
-- 工作流运行check.sh、test_safety.py、test_tj_layer.py与test_webui_units.js（v2.0.9起含配置层测试），是否成功以该标签的CI结果为准。v2.0.9、v2.0.10均由`scripts/release.sh`发布。
-- 已有Release的资产更新阶段支持upload --clobber及edit；不同发布入口同时操作同一tag仍需核对最终资产哈希。
+- 推送v*标签或人工workflow_dispatch可启动CI。手动触发必须填写已存在的标签，CI按`refs/tags/<tag>`检出并断言HEAD等于标签提交，再校验module.prop版本与CHANGELOG（issue #1 第五轮 D1之前，手动触发构建的是触发分支的HEAD）。
+- 工作流运行check.sh、test_safety.py、test_tj_layer.py、test_webui_units.js与test_deploy_inplace.py，是否成功以该标签的CI结果为准。v2.0.9、v2.0.10、v2.0.11均由`scripts/release.sh`发布。
+- Release已存在时，构建结果与远端资产哈希一致只更新说明；哈希不同默认失败，只有手动触发并勾选overwrite才替换资产。只有版本号最高的v*标签设为最新（`--latest`），其余显式`--latest=false`。标签输入经环境变量传入并校验字符集。
 
 ## 本地发布脚本的实际合同
 
-`scripts/release.sh`要求CHANGELOG章节存在、工作区干净、目标标签尚不存在；fetch后允许本地领先且可快进。随后构建、校验未污染工作区、创建标签、依次推送main和tag，再创建/更新Release。
+`scripts/release.sh`要求CHANGELOG章节存在、工作区干净、当前分支为main、目标标签在本地与远端都不存在；fetch后允许本地领先且可快进。随后跑五项离线检查（check.sh、test_safety、test_tj_layer、test_webui_units、test_deploy_inplace），任一失败即停止；再构建、校验未污染工作区、创建标签、依次推送main和tag，再创建Release；若CI已先建好Release，只更新说明，资产保持CI按标签构建的版本。
 
 脚本不自动提交工作区变更，且完整流程不是幂等重跑：标签已存在会在前置检查停止。若推送或上传中途失败，应先核对本地标签、远端main/tag、CI与Release资产，再决定恢复步骤；不要承诺失败时远端一定未改变。
 

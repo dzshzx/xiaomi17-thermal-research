@@ -91,6 +91,33 @@
 
 离线（sh与dash各一遍）：check.sh 9项、test_safety 54项+打包、test_tj_layer 74项+卸载、test_webui_units全部、test_deploy_inplace 8项通过。手机临时目录（不碰温控节点和模块目录）：test_safety导出54项与test_tj_layer 74项+卸载在mksh与busybox ash下通过。
 
+## Issue #1 第五轮复审（2026-10-08，已修复未发版）
+
+来源：issue #1 中对7db2f6e的第五轮复审与扩大排查。除C1外均已修复；M-1、M-2、M-3、L1、L2、L3、W1、W2、W4（守护侧）、P3读数/换行/前导零/rt_desc、ctl键名与换行、部署脚本两项均先用修复前代码跑新回归确认失败（与复审给出的复现一致，如L3修复前300秒内重启服务10次）；D1–D4、L4、C2、W3、W5由代码确认。未部署到手机。
+
+| 项 | 修复与回归 |
+|---|---|
+| D1 手动触发CI构建分支HEAD并覆盖资产 | 手动触发必须填已存在标签，按refs/tags检出并断言HEAD=标签提交；Release已存在时远端资产哈希不同默认失败，需勾选overwrite；CI增加test_deploy_inplace，标签经环境变量传入并校验 |
+| D2–D4 发布流程 | 只有版本最高的标签设为最新；release.sh要求在main分支、查远端标签、打标签前跑五项离线检查，CI已建好Release时只更新说明 |
+| C1 强制限流盖过JEITA等原厂投票 | 未改：属充电策略取舍，方案已在issue中写明，等用户决定（见工程开放项5） |
+| L1 接管后服务重启未确认不再重试 | 记为待重启（state layer_reload=1，WebUI“待生效”），30秒复核按同一退避重试。test_tj_layer新增2项 |
+| L2 待恢复只在内存 | 写入$DATA/layer.pending，新守护启动读回按error:restore补做，确认后删除；卸载也补做。test_tj_layer新增3项+卸载1项 |
+| L3 撤不掉的旧文件引发每30秒重启服务 | 待重启时新删文件不清零退避；本轮新放、目标原本不存在的文件被撤下不算需要重启。test_tj_layer新增2项 |
+| L4 FATAL退出在trap之前 | 退出前撤豁免、撤下配置层并删锁 |
+| M-1 陈旧锁PID恰为自己 | 存活判定排除$$。test_safety新增1项（以$SELFDIR/run.sh脚本身份运行） |
+| M-2 多条路径无条件清零共享cdev | 电池保险丝、cleanup、模块目录消失只在RT_ACTIVE/GPU_ACTIVE=1时清零对应冷却设备，交还未确认时只撤豁免；GPU进入交还区同样只在持有时归零。test_safety新增5项 |
+| M-3/C2 强杀后残留放宽 | 新守护以RT_REL=1起步，首轮只撤豁免；ctl restart强杀后撤force_active/WTR/豁免、boost复位，并按state.txt的layer回写95000；run.sh不存在返回1。test_safety新增6项 |
+| W1 不限制+跟随存成T:0 | 序列化为T:0/0；新增serRt→ctl字符集→curve_lookup_rt往返测试 |
+| W2 页面回落不完整 | cv补0/1开关、TJ_*（与tj_conf_check逐组对照7组）、CHARGE_HYST、交还温度非数字回落 |
+| W3 保护行不看ENABLE/ALIVE | 后台未运行、总开关关闭或state超过15秒未更新（新增ts_epoch）时保护行与芯片页状态不显示“监视中/生效” |
+| W4 上限不高于恢复温度时反复跳闸 | 守护解除条件加T<FUSE_TEMP、CP<TDIE_FUSE；面板要求上限高于恢复温度。test_safety新增3项 |
+| W5 待恢复文案写死30秒 | 改为“稍后自动重试” |
+| P3（已处理） | 配置最后一行无换行（load_conf与set_kv）、带空格同名键（ctl get/set按守护规则，同名取最后）、ctl set拒绝换行与非法键名、enable只认0/1、read_temp只接受可选负号加数字、数值前导零按十进制、rt_desc=error不残留、boost节点缺失不刷日志、CONF_MT在读配置前取、ctl无参数显示用法、ctl MODDIR可由XTC_MODDIR覆盖、芯片表盘在fuse/fault时按95°C、面板保存完成只关闭自己、deploy_inplace拒绝根目录不是本模块的ZIP且备份缺失时不删光模块目录（test_deploy_inplace新增2项）、check.sh第8项任一workflow缺失判失败、卸载用例随TEST_SHELL |
+
+未处理的P3：保险丝或配置层非active期间Tj保护状态清零、文件被外部删掉后关闭不重启服务、force_active写失败仍写force_val=0、充电曲线图在首个零值档截断、check.sh其余假阴性、actions未锁SHA、build_module_zip文件清单守卫。
+
+离线（sh与dash各一遍）：check.sh 9项、test_safety 77项+打包+陈旧锁、test_tj_layer 81项+卸载2项、test_webui_units全部、test_deploy_inplace 10项通过；test_safety与test_tj_layer另以手机的mksh与busybox ash解释器（Debian工具集）各跑一遍通过。手机临时目录（toybox工具集，不碰温控节点和模块目录）：test_safety导出77项在mksh与busybox ash下通过。
+
 ## 验收矩阵
 
 | 项目 | 证据 | 结论与范围 |
@@ -113,9 +140,9 @@
 2. **传感器故障策略**：合成温度有35°C兜底；芯片温度全失读与CPU上限写失败已在issue #1候选中处理（见上节），其余节点写失败读回与异常恢复仍需系统审查。
 3. **状态与并发**：充电曲线已有回差（CHARGE_HYST），CPU/GPU曲线仍无迟滞；配置并发写入、秒级mtime漏重载、陈旧锁并发接管。
 4. **参数合同**：CPU旧单值零档与独立withdraw的兼容；配置严格格式、阈值关系及字段范围的统一校验。正式config.default.conf与现场配置中的CPU曲线注释仍写Hz，实际值及解析使用kHz；保险丝注释未区分电池/CP来源，实际CP分支仅撤充电。当前解释以module-v2.md为准，注释修订待纳入下一模块候选，现场配置保持原字节。
-5. **充电语义**：5000mA强制限流与实际电流响应已验证；force_val=0和全过程单位/边界标定仍开放。
+5. **充电语义**：5000mA强制限流与实际电流响应已验证；force_val=0和全过程单位/边界标定仍开放。issue #1 第五轮C1：force_active=1后channel/adapter/jeita等投票被忽略，钳位只取adapter且不看en，曲线值高于当时启用的JEITA等投票时实际放宽原厂限值；是否改为取全部启用的非热控投票最小值待用户决定。
 6. **可观测性建议**：可分别显示模块上限、最终策略上限和固件上报限值；尚未实现，也不把频率读回自动当硬件测量。
-7. **发布过程**：本地release.sh的失败重试、同版本覆盖与CI并发仍应按实际阶段检查；详见release-flow.md。
+7. **发布过程**：本地release.sh的失败重试与CI并发仍应按实际阶段检查；手动触发CI已改为按标签构建、同版本覆盖需显式勾选（issue #1 第五轮D1），未在GitHub上实际运行验证；详见release-flow.md。
 8. **扩展快充有限许可**：隔离规范模型及真实指令组合通过；真实内核期限/独立撤回、表读写与缓冲生命周期、CP停机确认/恢复和最大响应延迟仍未实现或验证；用户已选定目标温界52°C，尚无实现候选。BAA不能以返回0或旧指针写回作为完整提交/恢复。详见[有限许可合同](charge-permission-lease.md)及[影子表生命周期](charge-shadow-lifetime.md)。新增真实指令证据显示切根/拒绝后status仍可达旧子表，同index换表也可能保留旧别名；停止只同步取消VFC，不当作全读者排空，实际接入必须覆盖持久引用与读写者。[接入覆盖矩阵](charge-integration-matrix.md)已把20个别名访问点、5工作项、BAA写者和remove逐行绑定模型义务并通过15项绑定测试，但每一行的适配均未实现。2026-10-06真机三次跨越确认48°C退出、同会话45.9°C再进入及重插清零回差；运行时内核模块改表因MODVERSIONS且无Module.symvers、无内核内存通道而不可行，dtbo改表技术可行但属持久分区修改，未生成候选，研究暂停，见[模块运行观察](module-runtime-observation.md)。
 
 ## 修复范围与验证留档

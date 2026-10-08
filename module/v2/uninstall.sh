@@ -37,9 +37,12 @@ if [ -f "$LM" ]; then
   # 有文件没删掉时保留清单，便于之后手动按哈希清理
   [ "$LF" = 0 ] && rm -f "$LM" 2>/dev/null
 fi
-[ $((LR+LF)) -gt 0 ] && echo 95000 > /sys/class/thermal/thermal_message/dynamic_tj 2>/dev/null
-if [ "$LR" -gt 0 ]; then
+# 守护记下的待恢复（撤下后阈值回写或服务重启没确认）在这里一并补做
+LP=0; [ -f "$D/layer.pending" ] && LP=1
+[ $((LR+LF+LP)) -gt 0 ] && echo 95000 > /sys/class/thermal/thermal_message/dynamic_tj 2>/dev/null
+if [ "$LR" -gt 0 ] || [ "$LP" = 1 ]; then
   setprop ctl.restart mi_thermald 2>/dev/null
 fi
+rm -f "$D/layer.pending" 2>/dev/null
 rm -rf "$D/daemon.lock" 2>/dev/null
-echo "$(date '+%Y-%m-%d %H:%M:%S') uninstall: layer_removed=$LR layer_left=$LF nolimit=$(cat $NL 2>/dev/null) votable=${V:-none} wtr=$(cat /sys/class/xm_power/charger/charger_thermal/wired_thermal_remove 2>/dev/null)" >> "$L" 2>/dev/null
+echo "$(date '+%Y-%m-%d %H:%M:%S') uninstall: layer_removed=$LR layer_left=$LF pending=$LP nolimit=$(cat $NL 2>/dev/null) votable=${V:-none} wtr=$(cat /sys/class/xm_power/charger/charger_thermal/wired_thermal_remove 2>/dev/null)" >> "$L" 2>/dev/null

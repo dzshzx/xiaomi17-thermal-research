@@ -6,7 +6,13 @@ CONF="$DATA/config.conf"
 STATE="$DATA/state.txt"
 LOG="$DATA/engine.log"
 PIDF="$DATA/engine.pid"
-MODDIR=/data/adb/modules/xiaomi17_charge_thermal
+MODDIR=${XTC_MODDIR:-/data/adb/modules/xiaomi17_charge_thermal}
+# 守护被强杀时 trap 不执行：restart 用这些节点撤掉可能残留的放宽（与 run.sh cleanup 相同的节点）
+SYS_NL=/sys/class/thermal/thermal_message/cpu_nolimit_temp
+SYS_DTJ=/sys/class/thermal/thermal_message/dynamic_tj
+SYS_WTR=/sys/class/xm_power/charger/charger_thermal/wired_thermal_remove
+SYS_BOOST=/sys/devices/system/cpu/cpufreq/boost
+VOTE_GLOB='/dev/*/*/business-votable/curr_max'
 
 usage() {
   echo "用法: sh ctl.sh <命令>"
@@ -44,16 +50,32 @@ set_kv() { # 写入并读回确认；任何一步失败返回 1，配置保持�
   tmp="$CONF.tmp.$$"
   found=0
   true 2>/dev/null > "$tmp" || return 1   # 不用特殊内建 ':'：其重定向失败会让 dash 直接退出
-  { while IFS= read -r line; do
-      case "$line" in
-        "$k"=*) echo "$k=$v"; found=1 ;;
-        *) echo "$line" ;;
-      esac
+  _ws=$(printf ' \t\r')
+  { while IFS= read -r line || [ -n "$line" ]; do   # 最后一行没有换行也要保留
+      # 键名按守护同样去首尾空白再比较（如 "FUSE_TEMP =500"），避免写一处、守护读另一处
+      _lk=""
+      case "$line" in *=*) _lk=${line%%=*}; _lk=${_lk#"${_lk%%[!$_ws]*}"}; _lk=${_lk%"${_lk##*[!$_ws]}"} ;; esac
+      if [ "$_lk" = "$k" ]; then echo "$k=$v"; found=1; else echo "$line"; fi
     done < "$CONF"
     if [ "$found" = 0 ]; then echo "$k=$v"; fi
   } >> "$tmp" 2>/dev/null || { rm -f "$tmp"; return 1; }
   mv -f "$tmp" "$CONF" 2>/dev/null || { rm -f "$tmp"; return 1; }
   grep -qxF -- "$k=$v" "$CONF"
+}
+
+# 守护被 kill -9 后没有执行退出清理：撤掉它可能留下的放宽。冷却设备不碰（归属不明，
+# 新守护首轮按"交还未确认"处理豁免、按曲线重新写上限）；芯片阈值按状态文件判断是否由本模块持有过
+restore_stock() {
+  [ -e "$SYS_NL" ] && echo 0 > "$SYS_NL" 2>/dev/null
+  for v in $VOTE_GLOB; do
+    [ -e "$v/force_active" ] && echo 0 > "$v/force_active" 2>/dev/null
+  done
+  [ -e "$SYS_WTR" ] && echo 0 > "$SYS_WTR" 2>/dev/null
+  [ -e "$SYS_BOOST" ] && echo 1 > "$SYS_BOOST" 2>/dev/null
+  case "$(sed -n 's/^layer=//p' "$STATE" 2>/dev/null | head -1)" in
+    active|error:*) echo 95000 > "$SYS_DTJ" 2>/dev/null ;;
+  esac
+  return 0
 }
 
 # 列出所有存活的守护 PID（可能有历史残留，因此返回全部而非单个）
@@ -78,7 +100,7 @@ find_daemon() {
   return 1
 }
 
-cmd=$1; shift 2>/dev/null
+cmd=$1; [ $# -gt 0 ] && shift   # dash 下无参数时 shift 失败会直接退出
 case "$cmd" in
   status)
     [ -f "$STATE" ] && cat "$STATE" || echo "no state yet"
@@ -91,19 +113,25 @@ case "$cmd" in
     # 必须剥掉行尾 # 注释并 trim：配置文件允许写注释，
     # 否则调用方（尤其 WebUI 的 number 输入框）会拿到 "480     # 电池保险丝 48.0°C" 这种脏值。
     # 注意只去首尾空白，值内部的空格要保留（曲线串靠空格分隔）。
-    sed -n "s/^$1=//p" "$CONF" 2>/dev/null | head -1 \
+    # 与守护一致：键名两侧空白忽略，同名多处取最后一处
+    sed -n "s/^[[:space:]]*$1[[:space:]]*=//p" "$CONF" 2>/dev/null | tail -1 \
       | sed -e 's/#.*//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//'
     ;;
   set)
     [ -n "$1" ] && [ -n "$2" ] || { usage; exit 1; }
-    case "$2" in *'"'*|*'$'*|*'`'*) echo "非法字符"; exit 1 ;; esac
+    case "$1" in *[!A-Z0-9_]*) echo "键名只能是大写字母、数字和下划线"; exit 1 ;; esac
+    _cr=$(printf '\r'); _lf='
+'
+    case "$2" in *'"'*|*'$'*|*'`'*|*"$_lf"*|*"$_cr"*) echo "非法字符（含引号、\$、反引号或换行）"; exit 1 ;; esac
     set_kv "$1" "$2" && echo "OK $1=$2"
     ;;
   rt-on)  set_kv RUNTIME_ENABLE 1 && echo "OK 运行温控已开启" ;;
   rt-off) set_kv RUNTIME_ENABLE 0 && echo "OK 运行温控已关闭" ;;
   ch-on)  set_kv CHARGE_ENABLE 1 && echo "OK 充电温控已开启" ;;
   ch-off) set_kv CHARGE_ENABLE 0 && echo "OK 充电温控已关闭" ;;
-  enable) set_kv ENABLE "$1" && echo "OK ENABLE=$1" ;;
+  enable)
+    case "$1" in 0|1) ;; *) echo "用法: enable <0|1>"; exit 1 ;; esac
+    set_kv ENABLE "$1" && echo "OK ENABLE=$1" ;;
   rt-curve)
     [ -n "$1" ] || { usage; exit 1; }
     # 运行曲线是双簇格式 温度:性能核[/Prime核]，必须允许 / —— v2.0.6 引入双簇后
@@ -223,6 +251,9 @@ case "$cmd" in
       for q in $(daemon_pids); do kill -9 "$q" 2>/dev/null; done
       echo "存在未响应 TERM 的守护，已强制结束"
       sleep 2
+      restore_stock
+      rm -rf "$DATA/daemon.lock" 2>/dev/null
+      echo "已撤销被强制结束的守护可能留下的放宽"
     fi
     if [ -f "$MODDIR/run.sh" ]; then
       XTC_DATA="$DATA" setsid sh "$MODDIR/run.sh" >/dev/null 2>&1 </dev/null &
@@ -236,7 +267,7 @@ case "$cmd" in
       p=$(find_daemon)
       if [ -n "$p" ]; then echo "restarted pid=$p"; else echo "restart 失败：守护未起来"; exit 1; fi
     else
-      echo "run.sh 不存在"
+      echo "run.sh 不存在"; exit 1
     fi
     ;;
   ""|-h|--help|help)

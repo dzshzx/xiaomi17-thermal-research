@@ -16,6 +16,9 @@
 | CPU上限写入（issue #1候选） | 两簇cur_state写入并读回一致后才写cpu_nolimit_temp；否则撤豁免、rt_desc=error、下一轮重试 |
 | 芯片温度失读（issue #1候选） | 芯片传感器无有效读数时不计冷却：保护中保持保护，否则tj_state=fault并回95000 |
 | 撤下后恢复确认（issue #1 N8/N9、M1/M2） | dynamic_tj读回95000与mi_thermald重启确认未完成时报layer=error:restore，30秒重试；阈值每次重试都回写，服务重启连续失败按机会退避（约30/60/120/240/300秒封顶）；部分撤下（error:revert）时已删文件立即重启服务，未确认的并入待恢复 |
+| 待恢复落盘与重载（issue #1 第五轮 L1–L3） | 待恢复写入$DATA/layer.pending（dtj=、td=），确认后删除；新守护启动读回并按layer=error:restore补做，卸载也补做。接管/切换载荷后服务重启未确认同样记为待重启（state layer_reload=1，WebUI“待生效”），30秒复核按同一退避重试。已在待重启时新删文件不清零退避；本轮新放、目标原本不存在的文件被撤下不算需要重启 |
+| 共享节点所有权（issue #1 第五轮 M-2/M-3） | 电池保险丝、退出清理、模块目录消失只在RT_ACTIVE=1时清零CPU冷却设备、GPU_ACTIVE=1时清零GPU冷却设备，交还未确认时只撤cpu_nolimit_temp；新守护以RT_REL=1起步，首轮只撤可能残留的豁免。ctl restart强杀后另撤force_active/WTR/豁免并按state.txt的layer回写95000 |
+| 启动失败（issue #1 第五轮 L4） | 等不到WTR节点退出前先撤豁免并撤下配置层（layer_sync 0），再删锁退出 |
 | 临时文件清理（issue #1 M4） | 本模块.xtc.*.tmp在接管、所有撤下/跳过路径与卸载时清理，他人隐藏文件不动 |
 | 载荷复制（issue #1 N7） | 先写同目录隐藏临时名，核对哈希后改名；中途失败不留半文件 |
 | 配置值空白（issue #1 R2） | 键与值去掉首尾空格/制表符/CR，只剩空白等同缺键 |
@@ -24,7 +27,7 @@
 | 配置层撤下（issue #1候选） | 撤下前先回95000；删不净报layer=error:revert并30秒重试；所有权=模块清单∪数据目录记录（保留仍在场的旧载荷条目） |
 | 电池保险丝 | 撤CPU/GPU并恢复充电；TRIPPED期间可从tdie来源升级为batt |
 | CP die保险丝 | 恢复充电；CPU/GPU继续按体感曲线工作 |
-| re-arm | tdie看CP阈值；batt看电池及可读CP阈值；满足持续时间后恢复 |
+| re-arm | tdie看CP阈值；batt看电池及可读CP阈值；同时要求低于对应上限（FUSE_TEMP/TDIE_FUSE），满足持续时间后恢复；WebUI要求上限高于恢复温度 |
 | boost | 独立开关；启用时校核为1，关闭时为0；退出尝试恢复1 |
 | 配置层 | TJ_LAYER=1：/odm/etc哈希一致才放置删DYNAMIC-TTJ段的载荷并重启mi_thermald；他人文件或其他温控模块在场则skip；撤下只删本模块哈希的文件 |
 | 芯片降频温度 | 持有dynamic_tj=TJ_TARGET（80000..105000）；TJ_GUARD持续TJ_GUARD_HOLD秒退回95000，低于TJ_GUARD_REARM持续TJ_GUARD_COOL秒恢复；电池跳闸及退出回95000 |

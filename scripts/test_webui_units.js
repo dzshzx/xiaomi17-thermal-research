@@ -14,7 +14,7 @@ const a = js.indexOf('// ==== pure:begin ===='), b = js.indexOf('// ==== pure:en
 assert(a >= 0 && b > a, 'pure block markers missing');
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(js.slice(a, b) + '\nthis.api = { tripLabel, effLabel, parseCurveRt, serRt, parseCurve2, ser2, normRows, activeStep, chargeStatus, layerInfo, heroState, parseEvents, gpuMHz, cpuMHz, chA, cv, CONF_DEFAULT, draftOf, fuseVals };', ctx);
+vm.runInContext(js.slice(a, b) + '\nthis.api = { tripLabel, effLabel, parseCurveRt, serRt, parseCurve2, ser2, normRows, activeStep, chargeStatus, layerInfo, heroState, parseEvents, gpuMHz, cpuMHz, chA, cv, CONF_DEFAULT, draftOf, fuseVals, guardLive, tjEff };', ctx);
 const P = ctx.api;
 
 // 曲线解析与序列化往返；旧格式「0」档被忽略；同温去重
@@ -147,6 +147,69 @@ const Lr = P.layerInfo({ layer: 'error:restore', tj_state: 'off', dyntj: '95000'
 assert.strictEqual(Lr.layerBadge.text, '待恢复'); assert.strictEqual(Lr.layerBadge.cls, 'b-warn'); assert(Lr.layerLine.includes('已撤回'), Lr.layerLine);
 assert.strictEqual(Le.layerBadge.text, '撤回失败');
 console.log('PASS layer revert failure label');
+
+// 第五轮 W2：页面回落规则与守护一致（开关只认 0/1、芯片阈值范围与相互关系、缓冲非数字）
+assert.strictEqual(P.cv({ ENABLE: 'yes' }, 'ENABLE'), '1');
+assert.strictEqual(P.heroState({ mode: 'ARMED' }, { ENABLE: 'yes' }, true).title, '运行中');
+assert.strictEqual(P.cv({ GPU_ENABLE: '2' }, 'GPU_ENABLE'), '0');
+assert.strictEqual(P.cv({ TJ_TARGET: 'abc' }, 'TJ_TARGET'), '105000');
+assert.strictEqual(P.cv({ TJ_TARGET: '100000', TJ_GUARD: '99000' }, 'TJ_GUARD'), '102000');
+assert.strictEqual(P.cv({ TJ_TARGET: '105000', TJ_GUARD: '103000' }, 'TJ_GUARD'), '107000');
+assert.strictEqual(P.cv({ TJ_TARGET: '95000', TJ_GUARD: '100000', TJ_GUARD_REARM: '100000' }, 'TJ_GUARD_REARM'), '95000');
+assert.strictEqual(P.cv({ TJ_TARGET: '0100000' }, 'TJ_TARGET'), '100000');
+assert.strictEqual(P.cv({ CHARGE_HYST: 'abc' }, 'CHARGE_HYST'), '10');
+assert.strictEqual(P.cv({ CHARGE_HYST: '80' }, 'CHARGE_HYST'), '50');
+assert.strictEqual(P.cv({ CHARGE_HYST: '08' }, 'CHARGE_HYST'), '8');
+assert.strictEqual(P.draftOf('ch', { CHARGE_HYST: 'abc' }).hyst, 10);
+assert.strictEqual(P.cv({ RUNTIME_WITHDRAW: 'x' }, 'RUNTIME_WITHDRAW'), '0');
+assert.strictEqual(P.cv({ FUSE_TEMP: '0485' }, 'FUSE_TEMP'), '485');
+console.log('PASS page fallback matches daemon');
+
+// 与 run.sh tj_conf_check 逐组对照：同一组输入，页面与守护得出同样的生效值
+{
+  const cp = require('child_process');
+  const fnSrc = name => { const m = runSh.match(new RegExp('^' + name + '\\(\\).*?^}\\n', 'ms')); assert(m, name); return m[0]; };
+  const groups = [{}, { TJ_TARGET: 'abc' }, { TJ_TARGET: '120000', TJ_GUARD: '90000', TJ_GUARD_REARM: '200000', TJ_GUARD_HOLD: '0' },
+    { TJ_TARGET: '100000', TJ_GUARD: '100000' }, { TJ_TARGET: '105000', TJ_GUARD: '103000' }, { TJ_GUARD: '115000', TJ_GUARD_REARM: '59000', TJ_GUARD_COOL: '1' },
+    { TJ_TARGET: '0090000', TJ_GUARD: '91000', TJ_GUARD_REARM: '91000' }];
+  for (const g of groups) {
+    const keys = ['TJ_TARGET', 'TJ_GUARD', 'TJ_GUARD_HOLD', 'TJ_GUARD_REARM', 'TJ_GUARD_COOL'];
+    const def = { TJ_TARGET: '105000', TJ_GUARD: '107000', TJ_GUARD_HOLD: '4', TJ_GUARD_REARM: '95000', TJ_GUARD_COOL: '60' };
+    const set = keys.map(k => k + '=' + (g[k] !== undefined ? g[k] : def[k])).join('; ');
+    const out = cp.execFileSync('sh', [], { input: fnSrc('dec_norm') + fnSrc('tj_conf_check') + 'TJ_LAYER=1; GPU_STOCK_OFF=1; ' + set + '\ntj_conf_check; echo "$TJ_TARGET $TJ_GUARD $TJ_GUARD_HOLD $TJ_GUARD_REARM $TJ_GUARD_COOL"\n' }).toString().trim();
+    const e = P.tjEff(g);
+    assert.strictEqual(keys.map(k => e[k]).join(' '), out, JSON.stringify(g));
+  }
+  console.log('PASS tj effective values match run.sh');
+
+  // W1：曲线面板序列化后交给 run.sh curve_lookup_rt，「不限制 + 跟随」不能被当作旧格式交还档跳过
+  const rows = [[420, 3187200, 4262400], [460, 2745600, 3859200], [500, 0, '']];
+  const ser = P.serRt(rows);
+  assert.strictEqual(ser, '420:3187200/4262400 460:2745600/3859200 500:0/0');
+  assert(/^[0-9:\/ ]+$/.test(ser), 'ctl rt-curve 字符集');
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(P.parseCurveRt(ser))), [[420, 3187200, 4262400], [460, 2745600, 3859200], [500, 0, 0]]);
+  const look = t => cp.execFileSync('sh', [], { input: fnSrc('curve_lookup_rt') + 'curve_lookup_rt ' + t + ' "' + ser + '"; echo "hit=$CURVE_HIT v0=$CURVE_V0 v6=$CURVE_V6"\n' }).toString().trim();
+  assert.strictEqual(look(520), 'hit=1 v0=0 v6=0');
+  assert.strictEqual(look(470), 'hit=1 v0=2745600 v6=3859200');
+  assert.strictEqual(P.serRt([[420, 2745600, '']]), '420:2745600');
+  console.log('PASS rt curve round trip through run.sh');
+}
+
+// W3：后台没运行、总开关关闭或状态过期时，保护行不显示「监视中」
+assert.strictEqual(P.guardLive({}, {}, false, 1000).text, '后台未运行');
+assert.strictEqual(P.guardLive({}, { ENABLE: '0' }, true, 1000).text, '未开启');
+assert.strictEqual(P.guardLive({ ts_epoch: '900' }, {}, true, 1000).text, '状态没更新');
+assert.strictEqual(P.guardLive({ ts_epoch: '995' }, {}, true, 1000), null);
+assert.strictEqual(P.heroState({ mode: 'ARMED', ts_epoch: '900' }, {}, true, 1000).title, '状态没有更新');
+assert.strictEqual(P.heroState({ mode: 'ARMED', ts_epoch: '995' }, {}, true, 1000).title, '运行中');
+console.log('PASS guard rows follow daemon liveness');
+
+// L1/W5：文件已放好但服务没确认重载显示「待生效」；待恢复文案不再写死 30 秒
+const Lrl = P.layerInfo({ layer: 'active', layer_set: 'nogpu', layer_reload: '1', tj_state: 'armed' }, {});
+assert.strictEqual(Lrl.layerBadge.text, '待生效'); assert(Lrl.layerLine.includes('重新加载'), Lrl.layerLine);
+assert(!Lr.layerLine.includes('30 秒'), Lr.layerLine);
+assert(!P.heroState({ mode: 'ARMED', layer: 'error:restore', tj_state: 'off' }, {}, true).sub.includes('30 秒'));
+console.log('PASS reload pending and restore wording');
 
 // 保存流程：截取页面里真实的 草稿/保存 函数，桥接用可控 Promise，DOM 用最小替身
 (async () => {

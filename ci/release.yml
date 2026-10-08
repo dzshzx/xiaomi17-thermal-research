@@ -2,9 +2,10 @@ name: Release
 
 # 触发方式：
 #   1. 推送 v* 标签 —— 使用该标签作为发布版本（正常路径）
-#   2. 手动 workflow_dispatch —— 可指定标签；留空则用 module/v2/module.prop 的当前版本
+#   2. 手动 workflow_dispatch —— 必须填已存在的标签；按该标签检出构建（不是触发分支的 HEAD）
 #
-# 幂等：Release 已存在则更新资产与说明，不会失败。本地 scripts/release.sh 发布过也能安全重跑。
+# 重跑：Release 已存在时，构建结果与远端资产哈希一致才更新说明；哈希不同默认失败，
+# 只有手动触发并勾选 overwrite 才替换资产。只有版本号最高的标签才标为最新。
 
 on:
   push:
@@ -13,9 +14,13 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: '要发布的标签（如 v2.0.1）；留空则用 module/v2/module.prop 的当前版本'
+        description: '要发布的已存在标签（如 v2.0.1）'
+        required: true
+      overwrite:
+        description: '远端资产与本次构建哈希不同时仍然替换（同版本覆盖，慎用）'
+        type: boolean
         required: false
-        default: ''
+        default: false
 
 permissions:
   contents: write
@@ -28,6 +33,9 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          # 手动触发按标签检出；推送标签时 github.ref 本身就是该标签
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.tag) || github.ref }}
+          persist-credentials: false
 
       - name: 安装 Python
         uses: actions/setup-python@v7
@@ -40,30 +48,33 @@ jobs:
           python3 scripts/test_safety.py
           python3 scripts/test_tj_layer.py
           node scripts/test_webui_units.js
+          python3 scripts/test_deploy_inplace.py
 
       - name: 确定版本并校验一致性
         id: ver
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
         run: |
           set -euo pipefail
 
-          # 优先手动输入的标签
-          TAG="${{ inputs.tag }}"
+          if [ "$EVENT" = "workflow_dispatch" ]; then TAG="$INPUT_TAG"; else TAG="$REF_NAME"; fi
+          case "$TAG" in v[0-9]*) ;; *) echo "ERR: 标签格式非法: $TAG"; exit 1 ;; esac
+          case "$TAG" in *[!A-Za-z0-9._-]*) echo "ERR: 标签含非法字符: $TAG"; exit 1 ;; esac
 
-          # 其次：tag 推送触发时用实际推送的标签
-          if [ -z "$TAG" ] && [ "${{ github.event_name }}" = "push" ]; then
-            TAG="${{ github.ref_name }}"
+          # 构建的必须正是标签指向的提交
+          git rev-parse -q --verify "refs/tags/$TAG" >/dev/null || { echo "ERR: 标签 $TAG 不存在"; exit 1; }
+          TAG_C="$(git rev-parse "refs/tags/$TAG^{commit}")"; HEAD_C="$(git rev-parse HEAD)"
+          if [ "$TAG_C" != "$HEAD_C" ]; then
+            echo "ERR: 检出的提交 $HEAD_C 不是标签 $TAG 指向的 $TAG_C"; exit 1
           fi
 
-          # 回退：读 module.prop
           PROP_V="$(sed -n 's/^version=//p' module/v2/module.prop | head -1)"
           PROP_V="${PROP_V#v}"
-
-          if [ -z "$TAG" ]; then
-            TAG="v$PROP_V"
-          fi
           V="${TAG#v}"
 
-          echo "触发方式: ${{ github.event_name }}  标签: $TAG  module.prop: $PROP_V"
+          echo "触发方式: $EVENT  标签: $TAG ($TAG_C)  module.prop: $PROP_V"
 
           # 一致性校验：标签版本必须与 module.prop 一致，避免打出错配的包
           if [ "$V" != "$PROP_V" ]; then
@@ -99,27 +110,45 @@ jobs:
           cat "$ZIP.sha256"
 
       - name: 生成发布说明
-        run: python3 scripts/release_notes.py "${{ steps.ver.outputs.tag }}" > /tmp/notes.md
+        env:
+          TAG: ${{ steps.ver.outputs.tag }}
+        run: python3 scripts/release_notes.py "$TAG" > /tmp/notes.md
 
-      - name: 发布 / 更新 Release（幂等）
+      - name: 发布 / 更新 Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ steps.ver.outputs.tag }}
+          V: ${{ steps.ver.outputs.version }}
+          OVERWRITE: ${{ github.event_name == 'workflow_dispatch' && inputs.overwrite && '1' || '0' }}
         run: |
           set -euo pipefail
-          TAG="${{ steps.ver.outputs.tag }}"
-          V="${{ steps.ver.outputs.version }}"
           ZIP="module/release/xiaomi17_charge_thermal_v${V}.zip"
+          NAME="$(basename "$ZIP")"
+          # 只有版本号最高的 v* 标签才标为最新：重跑旧标签不能把旧版本顶成最新
+          TOP="$(git tag -l 'v*' | sort -V | tail -1)"
+          if [ "$TOP" = "$TAG" ]; then LATEST=--latest; else LATEST=--latest=false; fi
+          echo "最高版本标签: $TOP  本次: $TAG  -> $LATEST"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG 已存在，更新资产与说明"
-            gh release upload "$TAG" "$ZIP" "$ZIP.sha256" --clobber
-            # --draft=false：若目标处于草稿态（手动建过草稿，或标签曾被删除时 GitHub
-            # 会把已发布 Release 转为草稿），必须先取消草稿才能设置 --latest，
-            # 否则报 HTTP 422 "Latest release cannot be draft or prerelease"
-            gh release edit "$TAG" --draft=false --notes-file /tmp/notes.md --latest
+            echo "Release $TAG 已存在"
+            NEW="$(sha256sum "$ZIP" | cut -d' ' -f1)"
+            OLD=""
+            if gh release download "$TAG" -p "$NAME" -D /tmp/remote --clobber 2>/dev/null; then
+              OLD="$(sha256sum "/tmp/remote/$NAME" | cut -d' ' -f1)"
+            fi
+            echo "远端资产: ${OLD:-无}  本次构建: $NEW"
+            if [ -n "$OLD" ] && [ "$OLD" != "$NEW" ] && [ "$OVERWRITE" != 1 ]; then
+              echo "ERR: 远端已发布资产与本次构建不同；同版本覆盖需手动触发并勾选 overwrite"; exit 1
+            fi
+            if [ "$OLD" != "$NEW" ]; then
+              gh release upload "$TAG" "$ZIP" "$ZIP.sha256" --clobber
+            fi
+            # --draft=false：标签曾被删除时 GitHub 会把已发布 Release 转为草稿，草稿不能设为最新（HTTP 422）
+            gh release edit "$TAG" --draft=false --notes-file /tmp/notes.md "$LATEST"
           else
             echo "创建 Release $TAG"
             gh release create "$TAG" "$ZIP" "$ZIP.sha256" \
-              --title "$TAG" --notes-file /tmp/notes.md --latest
+              --title "$TAG" --notes-file /tmp/notes.md "$LATEST"
           fi
           gh release view "$TAG" --json tagName,assets \
             --template '{{.tagName}}{{"\n"}}{{range .assets}}  {{.name}} ({{.size}} bytes){{"\n"}}{{end}}'

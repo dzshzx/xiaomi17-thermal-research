@@ -23,10 +23,15 @@ T=$W/unz-$TS
 B=$W/module-backup-$TS
 mkdir -p "$T" || { echo "无法创建临时目录 $T"; exit 1; }
 busybox unzip -q -o "$Z" -d "$T" || { rm -rf "$T"; echo "解包失败，模块未改动"; exit 1; }
+# ZIP 根目录必须就是本模块（嵌套一层目录的 ZIP 会把文件写进子目录、module.prop 不变却照样重启）
+if [ ! -f "$T/run.sh" ] || ! grep -qx 'id=xiaomi17_charge_thermal' "$T/module.prop" 2>/dev/null; then
+  rm -rf "$T"; echo "ZIP 结构不对：根目录没有本模块的 module.prop/run.sh，模块未改动"; exit 1
+fi
 
 files_of() { ( cd "$1" && find . -type f ) | sed 's#^\./##'; }
 # $1 与 $2 两个目录的文件集合与内容完全一致才返回 0
 same_tree() {
+  [ -d "$1" ] && [ -d "$2" ] || return 1   # 任一目录不存在不能当作"空对空一致"
   for f in $(files_of "$1"); do cmp -s "$1/$f" "$2/$f" || return 1; done
   for f in $(files_of "$2"); do [ -f "$1/$f" ] || return 1; done
   return 0
@@ -36,6 +41,7 @@ echo "backup=$B"
 
 # 失败后按备份恢复：覆盖备份里的文件、删除备份里没有的文件，再整体核对
 rollback() {
+  [ -d "$B" ] || return 1   # 备份不见了：不能按"备份里没有"删光模块目录
   for f in $(files_of "$B"); do
     mkdir -p "$M/$(dirname "$f")"
     cp -af "$B/$f" "$M/$f" 2>/dev/null
