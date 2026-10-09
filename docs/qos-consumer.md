@@ -1,7 +1,6 @@
-# QoS 等级的消费者追踪（第 2 项，2026-10-05）
+# QoS 等级的消费者与运行条件（2026-10-05）
 
-问题：`mi_thermal_qos_level` 由 mi_thermald 写入，但**谁读它**？此前（`mithermald-analysis.md` §7）
-把它列为未解，因为开源内核无引用、也没有进程持有该节点。
+本文记录mi_thermald写入`mi_thermal_qos_level`后的消费链路、温度载荷与本机QoS等级的运行条件。
 
 ## 当前结论速览
 

@@ -2,9 +2,6 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
-#
-# [tool.uv]
-# exclude-newer = "1 day"
 # ///
 # 从 PowerKeeper 的 dex 中提取 thermal 相关字符串及上下文
 import zipfile, re

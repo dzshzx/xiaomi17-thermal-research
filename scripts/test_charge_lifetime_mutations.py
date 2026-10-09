@@ -2,9 +2,6 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
-#
-# [tool.uv]
-# exclude-newer = "1 day"
 # ///
 """Test-strength checks on temporary copies; no source/runtime modifications."""
 import argparse,json,os,subprocess,tempfile

@@ -2,9 +2,6 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
-#
-# [tool.uv]
-# exclude-newer = "1 day"
 # ///
 """Build an OFFLINE profile candidate for shared-GPU ownership review.
 Removes only validated monitor/device=gpu/composite-body sections. Preserves mixed

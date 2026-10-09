@@ -2,9 +2,6 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
-#
-# [tool.uv]
-# exclude-newer = "1 day"
 # ///
 """正确版：按字节语义解析 const 族字面量。
 dexutil 的 insn['raw'] 是字节列表（不是 16-bit units）。

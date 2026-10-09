@@ -2,9 +2,6 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
-#
-# [tool.uv]
-# exclude-newer = "1 day"
 # ///
 """WebUI 离线模拟页：注入模拟的 KernelSU 桥接，在普通浏览器里查看与操作面板。
 

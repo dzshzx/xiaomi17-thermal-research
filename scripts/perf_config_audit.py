@@ -2,9 +2,6 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
-#
-# [tool.uv]
-# exclude-newer = "1 day"
 # ///
 """Offline audited decoder for captured Qualcomm Perf XML, including length payloads.
 Reads only explicit file inputs. Produces a report, never writes a performance node.

@@ -2,9 +2,6 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
-#
-# [tool.uv]
-# exclude-newer = "1 day"
 # ///
 """Offline shadow-table lifecycle specification. Pure linearized state, no lock,
 RCU, workqueue, CP readback, memory allocation or real driver integration.

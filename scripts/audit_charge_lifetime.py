@@ -2,9 +2,6 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
-#
-# [tool.uv]
-# exclude-newer = "1 day"
 # ///
 """Pinned ELF static evidence collector. Linear conservative register tracking;
 not a CFG/data-flow proof, caller coverage proof or runtime concurrency test.

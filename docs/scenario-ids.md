@@ -1,7 +1,6 @@
 # 场景 id 空间、监听器状态值与 processors（2026-10-05）
 
-本文收口此前清单上最后两项：
-① `processors` 里的 969 / 1602 等编号是什么；② `define` 具体状态值（如 `SpecialForeground_4=2`）的语义。
+本文记录`processors`场景编号族与`define`监听器状态值（如`SpecialForeground_4=2`）的语义。
 
 ## 当前结论速览
 

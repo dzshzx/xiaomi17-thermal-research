@@ -2,9 +2,6 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
-#
-# [tool.uv]
-# exclude-newer = "1 day"
 # ///
 """Deterministic lifecycle interleavings and static evidence parser checks."""
 import copy,itertools,unittest

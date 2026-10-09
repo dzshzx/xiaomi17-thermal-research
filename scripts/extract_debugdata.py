@@ -2,9 +2,6 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
-#
-# [tool.uv]
-# exclude-newer = "1 day"
 # ///
 # 提取 .gnu_debugdata（XZ 压缩的迷你符号表）
 import struct, lzma, sys, os

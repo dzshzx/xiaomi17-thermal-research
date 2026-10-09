@@ -2,9 +2,6 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
-#
-# [tool.uv]
-# exclude-newer = "1 day"
 # ///
 # 1) 各物理传感器对虚拟体感温度的贡献
 # 2) 表 -> 实测 逐点验证

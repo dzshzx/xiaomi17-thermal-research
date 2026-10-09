@@ -74,8 +74,8 @@ cp /tmp/u.bak module/v2/uninstall.sh
 ## 检查范围与独立回归
 
 - 文档检查使用scripts/check_docs.py，覆盖全部Markdown中的本地相对链接和表格分行；URL、托管平台Release链接与纯锚点分别处理。代码块中的示例不当作活链接。
-- scripts/test_safety.py：18个真实shell片段场景和1个打包断言，节点均为临时文件。
-- scripts/test_webui_units.js：3组离线检查；KernelSU页面保存需真机验收。
+- scripts/test_safety.py：真实shell片段场景、ctl命令与打包断言，节点均为临时文件。
+- scripts/test_webui_units.js：页面语法、换算、状态与保存链路离线检查；KernelSU页面保存需真机验收。
 - scripts/test_module.sh：设备实验，隔离的是配置目录，不是sysfs。会停真机守护并写节点，需另行授权。
 - pdp_window_trace.py / pdp_plm_trace.py：21/140项离线固件回放，输入固定镜像；锁、调度和末端执行使用替身。
 

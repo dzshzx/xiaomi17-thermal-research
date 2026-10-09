@@ -40,7 +40,7 @@
 | [scenario-matrix.md](scenario-matrix.md) | 离线复算 | 179条决策记录及可达场景分析 |
 | [thermal-verify.md](thermal-verify.md) | ROM样本验证 | 17场景、1427样本的表到输出比对与迟滞 |
 | [mca-events.md](mca-events.md) | 路由表 | 事件block/val与消费路径 |
-| [cloud-control.md](cloud-control.md) | 部分未解 | 本机温控配置来自ROM，10-07复核温控云模块仍为空；Joyose明文云配置含按场景CPU上下限 |
+| [cloud-control.md](cloud-control.md) | 部分未解 | 本机温控配置来自ROM，10-07温控云模块为空；Joyose明文云配置含按场景CPU上下限 |
 | [scene-coexistence.md](scene-coexistence.md) | 历史取证与共存边界 | CPU请求会叠加；历史关闭/重启记录及boost残留 |
 | [experiments.md](experiments.md) | 方法与历史 | A/D/E受控实验范围及原始证据 |
 

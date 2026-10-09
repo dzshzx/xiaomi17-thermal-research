@@ -59,7 +59,7 @@
 
 ## 安全状态机回归
 
-`test_safety.py`：提取真实守护分支（含配置加载、安装器、CPU 上限写入），在临时文件中运行 53 个用例（含真实 ctl.sh 写入）并验证 GPU 标定表入包；未声明的 stderr 判失败。不写 sysfs，不停止守护。`EXPORT_SHELL` 可导出 Android Shell 用例。
+`test_safety.py`：提取真实守护分支（含配置加载、安装器、CPU 上限写入），在临时文件中运行状态与故障用例（含真实 ctl.sh 写入）并验证 GPU 标定表入包；未声明的 stderr 判失败。不写 sysfs，不停止守护。`EXPORT_SHELL` 可导出 Android Shell 用例。
 
 `test_deploy_inplace.py`：在临时目录运行真实`deploy_inplace.sh`（`XTC_DEPLOY_MOD`/`XTC_DEPLOY_WORK`指向临时目录，unzip 用 Python 替身，cp 包装只注入故障），覆盖正常部署、哈希不符、复制后不一致、复制失败、权限设置失败、回滚也失败、重启失败（退出码 3）；改部署脚本后运行。不碰真实模块目录。
 
@@ -87,7 +87,7 @@
 
 `charge_band_summary.py`：把上述 samples.csv 按电池温度1°C档与亮/熄屏汇总电池端功率中位数，输出JSON。用法 `uv run --locked --script scripts/charge_band_summary.py samples.csv ...`。
 
-`dyntj_strip_candidate.py`：离线生成配置层载荷。读固定SHA-256的mi_thermald ELF与`/odm/etc`原厂配置，删除每个文件中`device=dynamic_ttj`的monitor段（各场景段名不同），其余字节保留，按原codec重新加密并校验往返；输出新目录与manifest.json。不安装、不重启mi_thermald。用法 `uv run --locked --script scripts/dyntj_strip_candidate.py ELF ODM_ETC 新输出目录`；正式载荷存于`module/v2/thermal/`（`--strip-gpu`输出存`module/v2/thermal-nogpu/`），`build_module_zip.py`默认打入并逐文件核对manifest哈希；`--thermal-payload*`可指定其他目录做候选。ROM升级导致`/odm/etc`哈希变化时需重新生成并替换这两个目录。
+`dyntj_strip_candidate.py`：离线生成配置层载荷。读固定SHA-256的mi_thermald ELF与`/odm/etc`原厂配置，删除每个文件中`device=dynamic_ttj`的monitor段（各场景段名不同），其余字节保留，按原codec重新加密并校验往返；输出新目录与manifest.json。不安装、不重启mi_thermald。用法 `uv run --locked --script scripts/dyntj_strip_candidate.py ELF ODM_ETC 新输出目录`；正式载荷存于`module/v2/thermal/`，`--strip-gpu`输出存`thermal-nogpu/`，`--strip-charge`输出存`thermal-nochg/`，两项同时启用的输出存`thermal-nogpu-nochg/`。`build_module_zip.py`默认打入四套载荷并逐文件核对manifest哈希；`--thermal-payload*`可指定其他目录做候选。ROM升级导致`/odm/etc`哈希变化时需重新生成并替换四个目录。
 
 `test_tj_layer.py`：离线测试run.sh配置层与芯片温度阈值逻辑（应用、幂等、原厂哈希不符、他人文件、Eclipse冲突、撤下只删本模块文件、模块目录消失、Tj保险触发与恢复、电池保险丝、外部改写纠正、配置回落）、芯片温度失读、撤下失败报错与重试、载荷输出哈希变化后的所有权迁移）及uninstall.sh撤下，全部在临时目录中运行。
 

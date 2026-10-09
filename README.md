@@ -7,11 +7,11 @@ Xiaomi 17 的充电、CPU/GPU 温控机制研究，以及可配置、可回退�
 
 | 层次 | 已核实状态 |
 |---|---|
-| GitHub 正式分发 | v2.0.13 / 2013（WebUI 重写、去系统机身温度压充电、电池保险丝保留 CPU、刷新率温控阈值属性）；v2.0.9 起正式包含配置层载荷；以Release页为准 |
+| GitHub 正式分发 | v2.0.13 / 2013（四页WebUI、独立充电段配置层、电池保险丝默认保留CPU/GPU曲线、刷新率温控阈值属性）；正式包包含四套配置层载荷；以Release页为准 |
 | Git与工程归档 | 标签v2.0.8→`1538b60`、v2.0.9→`846e63d`、v2.0.10→`b2133fb`、v2.0.11→`cc3c08f`、v2.0.12→`17e858b`、v2.0.13→见 data/releases/v2.0.13；提交身份以Git记录为准 |
 | 手机安装 | v2.0.13 由 KernelSU 安装 Release 资产并重启（身份见 data/releases/v2.0.13）；配置层 active/nogpu-nochg，芯片降频温度 105°C |
 | 运行态 | 守护ARMED；现场配置为用户10-07 20:08经WebUI保存的版本（TJ_GUARD=110000、FUSE_TEMP=485、CHARGE_HYST=20） |
-| 验收 | v2.0.8各项保留；配置层放置/撤下、GPU场景限频切换、芯片过热保护触发与恢复、ROM哈希不符退出、电池保险丝换载荷、降频点改正、v2.0.9四页WebUI均已真机验收；v2.0.13重写页面已核对snapshot/apply与页面打开，逐项交互未验收 |
+| 验收 | 配置层放置/撤下、GPU场景限频切换、芯片过热保护触发与恢复、ROM哈希不符退出、电池保险丝换载荷、降频点改正及v2.0.9四页WebUI已真机验收；v2.0.13页面已核对snapshot/apply与页面打开，逐项交互未验收；逐项版本与证据见验收台账 |
 | 尚待验收 | WebUI完整编辑场景、自然高温下的保险丝触发（已做人为触发）、台账运行中失效、强制限流中退出等 |
 
 部署身份、逐项验收与工程待办以 [safety-audit.md](docs/safety-audit.md) 为准。v2.0.13发布与安装身份见[data/releases/v2.0.13](data/releases/v2.0.13/README.md)；最近一次知识收尾凭证为[data/knowledge-closeout/20261007-v2.0.10](data/knowledge-closeout/20261007-v2.0.10/README.md)（覆盖到v2.0.10）。

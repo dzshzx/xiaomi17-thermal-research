@@ -1,16 +1,16 @@
 # 充电影子表：接入覆盖矩阵
 
-核对日期：2026-10-06（UTC+08:00），基线e4c483e。本页是[生命周期接入审查](charge-shadow-lifetime.md)第6节门槛的落实：把固定quickchg驱动里每一个触及持久别名槽的指令、每个工作项、BAA写者可达路径和原厂remove行为，逐一绑定到协作生命周期模型的具体义务。仍是离线静态证据与模型检查；适配器未实现，每一行的`adapter_status`均为`not_implemented`。
+核对日期：2026-10-06（UTC+08:00），基线e4c483e。本页把固定quickchg驱动里每一个触及持久别名槽的指令、每个工作项、BAA写者可达路径和原厂remove行为，逐一绑定到协作生命周期模型的具体义务，对应[生命周期接入审查](charge-shadow-lifetime.md)第6节的接入门槛。证据范围为离线静态分析与模型检查；适配器未实现，每一行的`adapter_status`均为`not_implemented`。
 
 ## 当前结论速览
 
 1. 对固定quickchg全部`.text`做穷举，触及`#3064/#3080/#3088`的指令共20条；其中16条读、3条写别名，1条是偏移碰撞（`vfc_work 27a0`以工作指针为基，实际读`D+3312`），被显式排除。表与ELF任一漂移都会让采集脚本失败。
-2. 新增此前未列出的读者：`select_stage`对`D+3080`三处、`D+3088`三处；`regulation`对`D+3080/3088`各一处及`D+3064`另三处；`start`第二处`998c`。parallel两个槽各自有独立读者，必须作为两个独立别名登记和重绑。
+2. 别名读者包括`select_stage`对`D+3080`三处、`D+3088`三处；`regulation`对`D+3080/3088`各一处及`D+3064`另三处；`start`第二处`998c`。parallel两个槽各自有独立读者，必须作为两个独立别名登记和重绑。
 3. BAA写者在quickchg内没有直接`bl`调用，只经`.data`中`g_quickchg_smartchg_if_ops`偏移72的重定位槽发布；mca_smart_charge内三处`ldr [x8,#72]`后`blr`均在`smart_charge_file_close`。写者入口是文件release回调，审计枚举的直接mutex调用没有覆盖它。
 4. 原厂`mca_quick_charge_remove`只调用`mca_sysfs_remove_link_group`，不取消或flush任何工作项。接入不能把remove当作worker排空。
 5. 矩阵10行：准入门控、parallel选择器、status/start/regulation/stage四类读者、5个工作项、BAA写者、remove、偏移碰撞；15项绑定测试把每个访问族作为pin回放，模型在该族释放前拒绝grace/collect；24种混合释放次序全部通过。5项模型故障和1项矩阵证据篡改都被检测。
 
-证据：[data/charge-integration-matrix/20261006](../data/charge-integration-matrix/20261006/README.md)。验收和开放项仍统一在[safety-audit.md](safety-audit.md)。
+证据：[data/charge-integration-matrix/20261006](../data/charge-integration-matrix/20261006/README.md)。验收和开放项统一在[safety-audit.md](safety-audit.md)。
 
 ## 1. 别名槽访问点
 

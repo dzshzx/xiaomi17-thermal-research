@@ -1,7 +1,7 @@
 # mi_thermald 二进制分析（2026-10-05 02:20）
 
 对象：`/system/vendor/bin/mi_thermald`（860232 字节，AArch64 PIE，**已 strip**）。
-本次首次拿到**函数级符号**，并解出了趋势/预测与 QoS 决策的完整算法。
+从`.gnu_debugdata`恢复了227个函数符号，并分析趋势/预测与QoS决策算法。
 
 ## 当前结论速览
 

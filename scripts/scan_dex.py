@@ -2,9 +2,6 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
-#
-# [tool.uv]
-# exclude-newer = "1 day"
 # ///
 # 在 dex/jar/二进制中搜索关键词（区分 UTF-8 与 UTF-16LE 文本）
 import sys, zipfile, re, io

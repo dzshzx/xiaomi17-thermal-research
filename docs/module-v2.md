@@ -12,20 +12,20 @@
 | 充电 | 原厂模式force=0/WTR=0；放行force=0/WTR=1；限流force=1、value读回匹配/WTR=0 |
 | 失败/关闭 | 充电关闭、总开关关闭、缺温度、台账/写入失败恢复原厂；恢复失败显示error |
 | 重载 | 约2秒检测秒级mtime；GPU删键后重置默认；并发/同秒变更仍有局限 |
-| 空值（issue #1） | 值留空与缺键同义，均用load_conf内置默认；WebUI按同一默认表显示生效值 |
-| CPU上限写入（issue #1） | 两簇cur_state写入并读回一致后才写cpu_nolimit_temp；否则撤豁免、rt_desc=error、下一轮重试 |
-| 芯片温度失读（issue #1） | 芯片传感器无有效读数时不计冷却：保护中保持保护，否则tj_state=fault并回95000 |
-| 撤下后恢复确认（issue #1 N8/N9、M1/M2） | dynamic_tj读回95000与mi_thermald重启确认未完成时报layer=error:restore，30秒重试；阈值每次重试都回写，服务重启连续失败按机会退避（约30/60/120/240/300秒封顶）；部分撤下（error:revert）时已删文件立即重启服务，未确认的并入待恢复 |
-| 待恢复落盘与重载（issue #1 第五轮 L1–L3） | 待恢复写入$DATA/layer.pending（dtj=、td=），确认后删除；新守护启动读回并按layer=error:restore补做，卸载也补做。接管/切换载荷后服务重启未确认同样记为待重启（state layer_reload=1，WebUI“待生效”），30秒复核按同一退避重试。已在待重启时新删文件不清零退避；本轮新放、目标原本不存在的文件被撤下不算需要重启 |
-| 共享节点所有权（issue #1 第五轮 M-2/M-3） | 电池保险丝、退出清理、模块目录消失只在RT_ACTIVE=1时清零CPU冷却设备、GPU_ACTIVE=1时清零GPU冷却设备，交还未确认时只撤cpu_nolimit_temp；新守护以RT_REL=1起步，首轮只撤可能残留的豁免。ctl restart强杀后另撤force_active/WTR/豁免并按state.txt的layer回写95000 |
-| 退出途中的待恢复（issue #1 第六轮 R6-3/R6-4） | 动服务已加载的温控文件前先把“需重启服务”写入layer.pending，只撤本轮新放的文件不算；cleanup退出时也保存待恢复。ctl restart强杀后不删守护锁，复查到已有别的守护时不恢复、不另起实例 |
-| 启动失败（issue #1 第五轮 L4） | 等不到WTR节点退出前先撤豁免并撤下配置层（layer_sync 0），再删锁退出 |
-| 临时文件清理（issue #1 M4） | 本模块.xtc.*.tmp在接管、所有撤下/跳过路径与卸载时清理，他人隐藏文件不动 |
-| 载荷复制（issue #1 N7） | 先写同目录隐藏临时名，核对哈希后改名；中途失败不留半文件 |
-| 配置值空白（issue #1 R2） | 键与值去掉首尾空格/制表符/CR，只剩空白等同缺键 |
-| 交还原厂确认（issue #1 R4/N1） | cpu_nolimit_temp读回0才记为已交还；否则rt_desc=release_error并每轮只重试该节点，冷却设备只在首次交还时归零 |
-| 所有权记录（issue #1 R3） | 恢复清单确认写入后才放文件；写不进报layer=skip:record_failed，30秒重试 |
-| 配置层撤下（issue #1） | 撤下前先回95000；删不净报layer=error:revert并30秒重试；所有权=模块清单∪数据目录记录（保留仍在场的旧载荷条目） |
+| 空值 | 值留空与缺键同义，均用load_conf内置默认；WebUI按同一默认表显示生效值 |
+| CPU上限写入 | 两簇cur_state写入并读回一致后才写cpu_nolimit_temp；否则撤豁免、rt_desc=error、下一轮重试 |
+| 芯片温度失读 | 芯片传感器无有效读数时不计冷却：保护中保持保护，否则tj_state=fault并回95000 |
+| 撤下后恢复确认 | dynamic_tj读回95000与mi_thermald重启确认未完成时报layer=error:restore，30秒重试；阈值每次重试都回写，服务重启连续失败按机会退避（约30/60/120/240/300秒封顶）；部分撤下（error:revert）时已删文件立即重启服务，未确认的并入待恢复 |
+| 待恢复落盘与重载 | 待恢复写入$DATA/layer.pending（dtj=、td=），确认后删除；新守护启动读回并按layer=error:restore补做，卸载也补做。接管/切换载荷后服务重启未确认同样记为待重启（state layer_reload=1，WebUI“待生效”），30秒复核按同一退避重试。已在待重启时新删文件不清零退避；本轮新放、目标原本不存在的文件被撤下不算需要重启 |
+| 共享节点所有权 | 电池保险丝、退出清理、模块目录消失只在RT_ACTIVE=1时清零CPU冷却设备、GPU_ACTIVE=1时清零GPU冷却设备，交还未确认时只撤cpu_nolimit_temp；新守护以RT_REL=1起步，首轮只撤可能残留的豁免。ctl restart强杀后另撤force_active/WTR/豁免并按state.txt的layer回写95000 |
+| 退出途中的待恢复 | 动服务已加载的温控文件前先把“需重启服务”写入layer.pending，只撤本轮新放的文件不算；cleanup退出时也保存待恢复。ctl restart强杀后不删守护锁，复查到已有别的守护时不恢复、不另起实例 |
+| 启动失败 | 等不到WTR节点退出前先撤豁免并撤下配置层（layer_sync 0），再删锁退出 |
+| 临时文件清理 | 本模块.xtc.*.tmp在接管、所有撤下/跳过路径与卸载时清理，他人隐藏文件不动 |
+| 载荷复制 | 先写同目录隐藏临时名，核对哈希后改名；中途失败不留半文件 |
+| 配置值空白 | 键与值去掉首尾空格/制表符/CR，只剩空白等同缺键 |
+| 交还原厂确认 | cpu_nolimit_temp读回0才记为已交还；否则rt_desc=release_error并每轮只重试该节点，冷却设备只在首次交还时归零 |
+| 所有权记录 | 恢复清单确认写入后才放文件；写不进报layer=skip:record_failed，30秒重试 |
+| 配置层撤下 | 撤下前先回95000；删不净报layer=error:revert并30秒重试；所有权=模块清单∪数据目录记录（保留仍在场的旧载荷条目） |
 | 电池保险丝 | 恢复充电，芯片降频温度暂回95°C；默认（FUSE_CPU_KEEP=1）保留CPU/GPU曲线，=0时撤CPU/GPU；TRIPPED期间可从tdie来源升级为batt |
 | CP die保险丝 | 恢复充电；CPU/GPU继续按体感曲线工作 |
 | re-arm | tdie看CP阈值；batt看电池及可读CP阈值；同时要求低于对应上限（FUSE_TEMP/TDIE_FUSE），满足持续时间后恢复；WebUI要求上限高于恢复温度 |
@@ -368,7 +368,7 @@ v2.0.13 起页面与 `ctl.sh` 之间只有四条命令，构成读写合同：
 
 | 命令 | 作用 | 说明 |
 |---|---|---|
-| `snapshot` | 一次返回全部：`meta.*`（存活、PID、版本、当前时间、配置文件哈希）、`st.*`（state.txt 全部键）、`cf.*`（27 个配置键的生效值，规则同 `get`）、`fq.*`（四张频率表） | 状态、配置与两个哈希来自同一时刻 |
+| `snapshot` | 一次返回全部：`meta.*`（存活、PID、版本、当前时间、配置文件哈希）、`st.*`（state.txt 全部键）、`cf.*`（31 个配置键的生效值，规则同 `get`）、`fq.*`（四张频率表） | 状态、配置与两个哈希来自同一时刻 |
 | `apply 'KEY=VALUE' ...` | 多键原子写入：全部校验通过后一次改写文件、读回确认；任一项非法整批不写，并打印 `ctl.sh` 的拒绝原因 | 校验规则（`conf_check`）与各单项命令一致；键必须在 `CONF_KEYS` 内 |
 | `defaults` | 打印内置默认（`conf_default`，与 `run.sh load_conf` 逐键一致，`test_safety.py` 与 `test_webui_units.js` 各核对一次） | 页面启动时读取，作为页面唯一的默认值来源 |
 | `log N` | 日志尾部 | — |
