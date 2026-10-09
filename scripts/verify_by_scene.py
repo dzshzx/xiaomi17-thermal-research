@@ -1,4 +1,11 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --locked --quiet --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "1 day"
+# ///
 """按场景前缀分别验证：表预测 vs thermal.dump 实际输出。
 
 段名规则：normal 场景无前缀（如 SS-CPU0）；其它场景带前缀（如 VIDEO-SS-CPU0）。

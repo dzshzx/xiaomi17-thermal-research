@@ -63,7 +63,7 @@ Xiaomi 17 的充电、CPU/GPU 温控机制研究，以及可配置、可回退�
 
 ```sh
 bash scripts/check.sh
-python3 scripts/test_safety.py
+uv run --locked --script scripts/test_safety.py
 node scripts/test_webui_units.js
 ```
 

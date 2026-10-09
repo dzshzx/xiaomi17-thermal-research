@@ -1,4 +1,11 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --locked --quiet --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "1 day"
+# ///
 """最终分析：可达场景集 + 遮蔽关系（用随机搜索，覆盖自由维过多的情形）。"""
 import xml.etree.ElementTree as ET
 import json, random, collections

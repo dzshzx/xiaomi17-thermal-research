@@ -1,4 +1,11 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --locked --quiet --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "1 day"
+# ///
 """Offline shadow-table lifecycle specification. Pure linearized state, no lock,
 RCU, workqueue, CP readback, memory allocation or real driver integration.
 Adapter MUST enroll status readers, retained aliases, workers and concurrent BAA

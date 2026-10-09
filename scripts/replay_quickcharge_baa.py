@@ -1,4 +1,11 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --locked --quiet --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "1 day"
+# ///
 """Offline bounded execution of the real MCA BAA updater and temperature gate.
 Uses synthetic memory and explicit allocation/log/copy/free substitutes. Never opens
 or writes smart_charge_cdev, sysfs, a live driver, or a partition. Fixture currents

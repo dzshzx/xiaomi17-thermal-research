@@ -1,4 +1,11 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --locked --quiet --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "1 day"
+# ///
 # 解析 powerkeeper 的 Thermal.xml（云控热控配置）
 import xml.etree.ElementTree as ET
 import json, sys

@@ -1,4 +1,11 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --locked --quiet --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "1 day"
+# ///
 """场景决策空间分析：
 1) 用树遍历（算法原样）与"最大 id 兼容"模型对比，验证等价性
 2) 枚举可达场景：哪些 define 真的能赢

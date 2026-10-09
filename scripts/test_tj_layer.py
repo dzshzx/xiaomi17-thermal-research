@@ -1,4 +1,11 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --locked --quiet --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "1 day"
+# ///
 """Offline tests for the run.sh configuration layer and chip-threshold guard.
 
 Extracts the real layer_* / tj_* / tj_conf_check functions from module/v2/run.sh and

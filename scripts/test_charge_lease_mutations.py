@@ -1,3 +1,10 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "1 day"
+# ///
 from pathlib import Path
 import json, subprocess, tempfile
 root=Path(__file__).resolve().parent.parent

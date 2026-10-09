@@ -1,4 +1,11 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --locked --quiet --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "1 day"
+# ///
 """Deterministic lifecycle interleavings and static evidence parser checks."""
 import copy,itertools,unittest
 from charge_shadow_lifetime import Lifetime,stop_dispatch_context

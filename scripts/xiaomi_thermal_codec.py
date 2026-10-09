@@ -1,4 +1,11 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --locked --quiet --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "1 day"
+# ///
 """Offline codec matching the inspected Xiaomi17 mi_thermald crypto path.
 Reads a pinned vendor ELF as data; reconstructs its bounded white-box table flow
 to unwrap the built-in profile material, then uses installed OpenSSL AES-CBC.

@@ -1,4 +1,11 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --locked --quiet --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "1 day"
+# ///
 import zipfile, re
 
 z = zipfile.ZipFile('/data/local/tmp/thermal_work/pk/PowerKeeper.apk')

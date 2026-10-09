@@ -1,4 +1,11 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --locked --quiet --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "1 day"
+# ///
 """Pinned real gate + status-reader instruction windows; synthetic memory only.
 Shows why a root-only swap doesn't release a selected subtable alias. Never frees
 kernel memory. --require-root-only-contract intentionally returns 1 on failure.

@@ -1,4 +1,11 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --locked --quiet --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "1 day"
+# ///
 """给定 .ko 与一组地址，报告每个地址所属函数（用 objdump 自己的标签）。"""
 import subprocess, re, sys
 

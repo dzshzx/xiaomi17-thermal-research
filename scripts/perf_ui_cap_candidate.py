@@ -1,4 +1,11 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --locked --quiet --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "1 day"
+# ///
 """Generate an OFFLINE narrow Perf XML candidate and audit; never installs it.
 Only exact canoe UI hint 0x11a0 types 1/2/10/11 lose their two CPU MAX resources.
 MIN, sched, GPU and other hints remain structurally identical. Full runtime

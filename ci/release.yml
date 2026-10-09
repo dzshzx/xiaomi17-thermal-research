@@ -42,13 +42,16 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: 安装 uv
+        uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+
       - name: 仓库守卫检查
         run: |
           scripts/check.sh
-          python3 scripts/test_safety.py
-          python3 scripts/test_tj_layer.py
+          uv run --locked --script scripts/test_safety.py
+          uv run --locked --script scripts/test_tj_layer.py
           node scripts/test_webui_units.js
-          python3 scripts/test_deploy_inplace.py
+          uv run --locked --script scripts/test_deploy_inplace.py
 
       - name: 确定版本并校验一致性
         id: ver
@@ -96,7 +99,7 @@ jobs:
           echo "OK: CHANGELOG 有 $TAG 章节"
 
       - name: 打包模块
-        run: python3 scripts/build_module_zip.py
+        run: uv run --locked --script scripts/build_module_zip.py
 
       - name: 生成校验和
         run: |
@@ -112,7 +115,7 @@ jobs:
       - name: 生成发布说明
         env:
           TAG: ${{ steps.ver.outputs.tag }}
-        run: python3 scripts/release_notes.py "$TAG" > /tmp/notes.md
+        run: uv run --locked --script scripts/release_notes.py "$TAG" > /tmp/notes.md
 
       - name: 发布 / 更新 Release
         env:

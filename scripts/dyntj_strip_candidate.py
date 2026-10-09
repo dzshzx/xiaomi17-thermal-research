@@ -1,4 +1,11 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --locked --quiet --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "1 day"
+# ///
 """Build an OFFLINE thermal profile set that removes only the dynamic_ttj monitors.
 
 Reads the stock /odm/etc thermal*.conf files, decodes them with the pinned-ELF

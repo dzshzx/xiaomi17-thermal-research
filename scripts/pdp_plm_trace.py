@@ -1,4 +1,11 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --locked --quiet --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "1 day"
+# ///
 """Offline replay of PLM request, aggregation, target selection and notification.
 
 Uses the fixed PDP image and the bounded Thumb interpreter in pdp_window_trace.

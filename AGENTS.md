@@ -44,12 +44,12 @@ Xiaomi 17（pudding）的温控研究与KernelSU模块。先读README，再按do
 
 ```sh
 bash scripts/check.sh
-python3 scripts/test_safety.py
-python3 scripts/test_tj_layer.py
+uv run --locked --script scripts/test_safety.py
+uv run --locked --script scripts/test_tj_layer.py
 node scripts/test_webui_units.js
 ```
 
-改`scripts/deploy_inplace.sh`后另跑`python3 scripts/test_deploy_inplace.py`（临时目录，不碰真实模块）。
+改`scripts/deploy_inplace.sh`后另跑`uv run --locked --script scripts/test_deploy_inplace.py`（临时目录，不碰真实模块）。
 
 固件回放须匹配记录的镜像SHA-256，分别运行pdp_window_trace.py与pdp_plm_trace.py。
 候选验收、开放问题以docs/safety-audit.md为唯一清单；正式发布步骤见docs/release-flow.md。

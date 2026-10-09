@@ -60,9 +60,9 @@ BASE=/workspace/mounts/data/local/tmp/thermal_work
 DRIVER=$BASE/strategy-engineering-20261006/drivers/mca_strategy_quickchg.ko
 SMART=$BASE/strategy-engineering-20261006/drivers/mca_smart_charge.ko
 cd scripts
-PYTHONDONTWRITEBYTECODE=1 python3 charge_integration_matrix.py "$DRIVER" "$SMART" 新矩阵目录
-MATRIX=新矩阵目录/matrix.json PYTHONDONTWRITEBYTECODE=1 python3 test_charge_integration_matrix.py
-PYTHONDONTWRITEBYTECODE=1 python3 test_charge_integration_matrix.py   # 使用归档矩阵
+PYTHONDONTWRITEBYTECODE=1 uv run --locked --script charge_integration_matrix.py "$DRIVER" "$SMART" 新矩阵目录
+MATRIX=新矩阵目录/matrix.json PYTHONDONTWRITEBYTECODE=1 uv run --locked --script test_charge_integration_matrix.py
+PYTHONDONTWRITEBYTECODE=1 uv run --locked --script test_charge_integration_matrix.py   # 使用归档矩阵
 ```
 
 下一步按矩阵逐行实现适配接口，先从读者登记（status/start/regulation/stage）和两个parallel别名开始，再处理worker排空与BAA写者协调；实际内核锁/RCU、停机读回和真机验收仍在[safety-audit.md](safety-audit.md)开放项。

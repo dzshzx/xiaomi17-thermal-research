@@ -460,7 +460,7 @@ v2.0.13 起页面与 `ctl.sh` 之间只有四条命令，构成读写合同：
 
 ### 安装包
 从 [GitHub Releases](../../releases/latest) 取（**构建产物不入库**）：
-`gh release download <tag>`，或用 `python3 scripts/build_module_zip.py` 本地重新生成
+`gh release download <tag>`，或用 `uv run --locked --script scripts/build_module_zip.py` 本地重新生成
 （自动读取 `module.prop` 的版本号命名，输出到已 gitignore 的 `module/release/`）。
 
 zip 根目录结构（KernelSU / Magisk 通用模块格式，无需 META-INF，共 11 个文件）：

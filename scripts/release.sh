@@ -62,14 +62,14 @@ echo "OK: 可快进推送（本地领先 $AHEAD 个提交）"
 # 6. 离线检查：任何一项失败都不打标签、不推送（CI 的检查在推送之后才跑，失败也撤不回）
 echo "== 离线检查"
 bash scripts/check.sh --quiet
-python3 scripts/test_safety.py > /tmp/xtc_release_safety.log 2>&1 || { tail -20 /tmp/xtc_release_safety.log; echo "ERR: test_safety 未通过"; exit 1; }
-python3 scripts/test_tj_layer.py > /tmp/xtc_release_tj.log 2>&1 || { grep -A3 FAIL /tmp/xtc_release_tj.log | head -40; echo "ERR: test_tj_layer 未通过"; exit 1; }
+uv run --locked --script scripts/test_safety.py > /tmp/xtc_release_safety.log 2>&1 || { tail -20 /tmp/xtc_release_safety.log; echo "ERR: test_safety 未通过"; exit 1; }
+uv run --locked --script scripts/test_tj_layer.py > /tmp/xtc_release_tj.log 2>&1 || { grep -A3 FAIL /tmp/xtc_release_tj.log | head -40; echo "ERR: test_tj_layer 未通过"; exit 1; }
 node scripts/test_webui_units.js > /tmp/xtc_release_webui.log 2>&1 || { tail -20 /tmp/xtc_release_webui.log; echo "ERR: test_webui_units 未通过"; exit 1; }
-python3 scripts/test_deploy_inplace.py > /tmp/xtc_release_deploy.log 2>&1 || { tail -20 /tmp/xtc_release_deploy.log; echo "ERR: test_deploy_inplace 未通过"; exit 1; }
+uv run --locked --script scripts/test_deploy_inplace.py > /tmp/xtc_release_deploy.log 2>&1 || { tail -20 /tmp/xtc_release_deploy.log; echo "ERR: test_deploy_inplace 未通过"; exit 1; }
 echo "OK: 离线检查全部通过"
 
 # 7. 打包
-python3 scripts/build_module_zip.py
+uv run --locked --script scripts/build_module_zip.py
 ZIP="module/release/xiaomi17_charge_thermal_v${VER}.zip"
 [ -f "$ZIP" ] || { echo "ERR: 未生成 $ZIP"; exit 1; }
 ( cd "$(dirname "$ZIP")" && sha256sum "$(basename "$ZIP")" > "$(basename "$ZIP").sha256" )
@@ -96,7 +96,7 @@ echo "OK: 已推送 main 与 $TAG"
 
 # 9. 发布（CI 可能已先建好 Release：此时只更新说明，资产以 CI 按标签构建的为准）
 NOTES_FILE="$(mktemp)"
-python3 scripts/release_notes.py "$TAG" > "$NOTES_FILE"
+uv run --locked --script scripts/release_notes.py "$TAG" > "$NOTES_FILE"
 
 if gh release view "$TAG" >/dev/null 2>&1; then
   echo "OK: Release $TAG 已存在（CI 已发布），只更新说明；资产保持 CI 构建版本"

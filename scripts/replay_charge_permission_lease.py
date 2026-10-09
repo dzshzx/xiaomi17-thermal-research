@@ -1,4 +1,11 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --locked --quiet --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "1 day"
+# ///
 """Real pinned MCA instructions + explicitly hypothetical lease dispatcher.
 No device access. Outputs never imply a kernel implementation or CP hardware test.
 --require-baa-contract deliberately exits 1 when BAA alone violates the contract.

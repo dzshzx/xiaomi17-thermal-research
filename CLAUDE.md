@@ -18,16 +18,16 @@ Xiaomi 17（pudding，SM8850/canoe，Android 16）的温控机制研究与 Kerne
 
 ```sh
 bash scripts/check.sh            # 9 项仓库守卫，--quiet 只出结论
-python3 scripts/test_safety.py   # 守护状态机：充电/GPU/保险丝/清理分支
-python3 scripts/test_tj_layer.py # 配置层与芯片降频温度
+uv run --locked --script scripts/test_safety.py   # 守护状态机：充电/GPU/保险丝/清理分支
+uv run --locked --script scripts/test_tj_layer.py # 配置层与芯片降频温度
 node scripts/test_webui_units.js # WebUI 语法与 pure 段换算
 ```
 
-- 测试脚本没有单用例选择器，整文件运行只需数秒。`TEST_SHELL=dash`（或 busybox sh）可换执行 shell；`EXPORT_SHELL=<文件> python3 scripts/test_safety.py` 导出可在手机上跑的 Android shell 版用例。
-- 构建：`python3 scripts/build_module_zip.py [--suffix <标记>]`，产物在已忽略的 `module/release/`；候选用 `--suffix` 带改动哈希，与同版本号正式包区分。
+- 测试脚本没有单用例选择器，整文件运行只需数秒。`TEST_SHELL=dash`（或 busybox sh）可换执行 shell；`EXPORT_SHELL=<文件> uv run --locked --script scripts/test_safety.py` 导出可在手机上跑的 Android shell 版用例。
+- 构建：`uv run --locked --script scripts/build_module_zip.py [--suffix <标记>]`，产物在已忽略的 `module/release/`；候选用 `--suffix` 带改动哈希，与同版本号正式包区分。
 - 固件回放：`pdp_window_trace.py`（21 项）与 `pdp_plm_trace.py`（140 项）分别运行，输入镜像须匹配记录的 SHA-256，参数见 scripts/README.md。
-- WebUI 离线预览：`python3 scripts/webui_mock_test.py <采集目录> <输出目录>`，`?sc=` 切换场景。
-- 改 `scripts/deploy_inplace.sh` 后另跑 `python3 scripts/test_deploy_inplace.py`（临时目录运行真实脚本并注入复制故障，不碰真实模块）。
+- WebUI 离线预览：`uv run --locked --script scripts/webui_mock_test.py <采集目录> <输出目录>`，`?sc=` 切换场景。
+- 改 `scripts/deploy_inplace.sh` 后另跑 `uv run --locked --script scripts/test_deploy_inplace.py`（临时目录运行真实脚本并注入复制故障，不碰真实模块）。
 - `scripts/test_module.sh` 是设备实验：会停真机守护并写 sysfs，需另行授权，不属于离线测试。
 
 ## 模块架构（module/v2/）

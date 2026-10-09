@@ -1,7 +1,14 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --locked --quiet --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "1 day"
+# ///
 """从 CHANGELOG.md 抽取指定版本的发布说明，并追加安装包信息。
 
-用法: python3 scripts/release_notes.py v2.0.1
+用法: uv run --locked --script scripts/release_notes.py v2.0.1
 输出: 发布说明（写到 stdout），供 gh release / CI 使用。
 """
 import os
