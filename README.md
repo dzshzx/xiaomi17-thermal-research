@@ -11,22 +11,23 @@ Xiaomi 17 的充电、CPU/GPU 温控机制研究，以及可配置、可回退�
 | Git与工程归档 | 标签v2.0.8→`1538b60`、v2.0.9→`846e63d`、v2.0.10→`b2133fb`、v2.0.11→`cc3c08f`、v2.0.12→`17e858b`、v2.0.13→见 data/releases/v2.0.13；提交身份以Git记录为准 |
 | 手机安装 | v2.0.13 由 KernelSU 安装 Release 资产并重启（身份见 data/releases/v2.0.13）；配置层 active/nogpu-nochg，芯片降频温度 105°C |
 | 运行态 | 守护ARMED；现场配置为用户10-07 20:08经WebUI保存的版本（TJ_GUARD=110000、FUSE_TEMP=485、CHARGE_HYST=20） |
-| 验收 | v2.0.8各项保留；配置层放置/撤下、GPU场景限频切换、芯片过热保护触发与恢复、ROM哈希不符退出、电池保险丝换载荷、降频点改正、新版WebUI均已真机验收 |
+| 验收 | v2.0.8各项保留；配置层放置/撤下、GPU场景限频切换、芯片过热保护触发与恢复、ROM哈希不符退出、电池保险丝换载荷、降频点改正、v2.0.9四页WebUI均已真机验收；v2.0.13重写页面已核对snapshot/apply与页面打开，逐项交互未验收 |
 | 尚待验收 | WebUI完整编辑场景、自然高温下的保险丝触发（已做人为触发）、台账运行中失效、强制限流中退出等 |
 
-部署身份、逐项验收与工程待办以 [safety-audit.md](docs/safety-audit.md) 为准。2026-10-07复核v2.0.10安装文件与Release资产逐字节一致；当前知识凭证见[data/knowledge-closeout/20261007-v2.0.10](data/knowledge-closeout/20261007-v2.0.10/README.md)。
+部署身份、逐项验收与工程待办以 [safety-audit.md](docs/safety-audit.md) 为准。v2.0.13发布与安装身份见[data/releases/v2.0.13](data/releases/v2.0.13/README.md)；最近一次知识收尾凭证为[data/knowledge-closeout/20261007-v2.0.10](data/knowledge-closeout/20261007-v2.0.10/README.md)（覆盖到v2.0.10）。
 发布阶段证据见`data/releases/v2.0.13/`、`data/releases/v2.0.12/`、`data/releases/v2.0.11/`、`data/releases/v2.0.9/`与`data/releases/v2.0.8/`；2026-10-07上午、10-06、10-05的历史收尾保留在`data/knowledge-closeout/`。
 
-## 模块能力（v2.0.10）
+## 模块能力（v2.0.13）
 
 | 能力 | 行为 |
 |---|---|
 | CPU双簇曲线 | 合成体感温度决定两簇上限；Prime可独立设置或跟随性能核同state；CPU值单位kHz |
 | GPU可选曲线 | 默认关闭；温度映射到标定state；单位Hz；曲线零值写state0，独立GPU_WITHDRAW控制交还 |
 | 充电曲线 | 温度决定放行、强制限流或原厂模式；零值档恢复原厂选举；降温回差默认1°C |
-| 保险丝 | 电池触发撤CPU/GPU并恢复充电；CP die触发仅恢复充电；按来源判定重新武装 |
+| 保险丝 | 电池触发恢复充电、芯片阈值暂回95°C，CPU/GPU曲线默认保留（FUSE_CPU_KEEP=0时撤）；CP die触发仅恢复充电；按来源判定重新武装 |
 | 芯片降频温度 | 温控配置层删DYNAMIC-TTJ段后持有dynamic_tj（默认105°C，CPU固件上限）；独立过热保护107°C持续4秒退回95°C，冷却后恢复；/odm/etc哈希不符或有其他温控模块时跳过 |
-| GPU场景限频 | 可选移除系统专用GPU限频段（默认开），保留BCL等混合保护段；电池跳闸期间自动恢复 |
+| GPU场景限频 | 可选移除系统专用GPU限频段（默认开），保留BCL等混合保护段；电池保险丝且FUSE_CPU_KEEP=0时自动换回 |
+| 充电段配置层 | 默认移除按机身温度压充电的段（CHG_STOCK_OFF=1），任一保险丝期间换回 |
 | 降频点核对 | 持有期间读回17个降频点，固件拒绝下发（-13）导致停在旧值时6秒后直写改正 |
 | boost | 独立开关；关闭时Prime最高两档不可用，启用时进行外部改动校核 |
 | WebUI | 跟随系统深浅色；总览/芯片/性能/充电四页，阶梯图编辑曲线，草稿统一保存，白话文案 |

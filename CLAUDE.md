@@ -8,13 +8,13 @@ Xiaomi 17（pudding，SM8850/canoe，Android 16）的温控机制研究与 Kerne
 
 - 模块行为与验收：docs/module-v2.md、docs/safety-audit.md（候选验收与开放问题的唯一清单）。
 - LMH 研究：docs/lmh-mechanism.md。发布步骤：docs/release-flow.md。
-- Git、正式包、部署与工作区身份：data/knowledge-closeout/ 下最新一份收尾凭证，操作前重新核对。
+- 正式包与部署身份见 data/releases/<现役版本>/；Git 与工作区收尾凭证见 data/knowledge-closeout/ 下最新一份，操作前重新核对。
 - 带「当前结论速览」的研究文档先读速览，再按需读证据章节；历史段带日期，不能当作当前行为。
 - scripts/README.md 登记每个工具及其副作用（新工具先登记）；data/README.md 登记证据主题。
 
 ## 常用命令
 
-交付前四项离线检查（CI 发布前也跑这四项，均不触碰 sysfs）：
+交付前四项离线检查（均不触碰 sysfs）；CI 与 release.sh 另跑 test_deploy_inplace.py，共五项：
 
 ```sh
 bash scripts/check.sh            # 9 项仓库守卫，--quiet 只出结论
@@ -40,8 +40,8 @@ node scripts/test_webui_units.js # WebUI 语法与 pure 段换算
 - `ctl.sh` 是 WebUI、终端和 action.sh 共用的命令入口（status/get/set/fuse/freqs/version/restart 等），set 只改配置文件，守护热重载生效。
 - WebUI 唯一源是 `webroot/index.html`：经 `ksu.exec` 回调调用 ctl.sh，读 state.txt 渲染；版本号运行时取自 `ctl.sh version`（module.prop）。数据换算集中在 `// ==== pure:begin/end ====` 段供离线测试；界面文字用白话，测试会扫描内部术语。
 - `state.txt` 一行一个 `key=value`，WebUI 按行解析。格式变化同步检查写入、校验、解析和 WebUI 四处。
-- 配置层：`thermal/`、`thermal-nogpu/` 是删去 dynamic_ttj 段后的 mi_thermald 加密配置载荷（nogpu 另删 GPU 专用限频段，保留 BCL 等混合段），供守护放到 `/data/vendor/thermal/config` 后由守护持有 dynamic_tj。载荷绑定当前 ROM 的 `/odm/etc` 哈希，运行时不符就跳过；ROM 升级后用 `scripts/dyntj_strip_candidate.py <mi_thermald ELF> <odm/etc 副本> <新目录> [--strip-gpu]` 重新生成两目录再发版。
-- 打包：`build_module_zip.py` 的 `FILES` 列表加两套载荷（逐文件核对 manifest.json 的 output_sha256，打包时转成 manifest.txt）。新增运行文件须加进 `FILES`。
+- 配置层：`thermal/`、`thermal-nogpu/`、`thermal-nochg/`、`thermal-nogpu-nochg/` 四套载荷是删去 dynamic_ttj 段后的 mi_thermald 加密配置载荷（nogpu 另删 GPU 专用限频段，保留 BCL 等混合段；nochg 另删 MONITOR-BAT/SIC-BAT 充电段），供守护放到 `/data/vendor/thermal/config` 后由守护持有 dynamic_tj。载荷绑定当前 ROM 的 `/odm/etc` 哈希，运行时不符就跳过；ROM 升级后用 `scripts/dyntj_strip_candidate.py <mi_thermald ELF> <odm/etc 副本> <新目录> [--strip-gpu] [--strip-charge]` 重新生成四个目录再发版。
+- 打包：`build_module_zip.py` 的 `FILES`（13 个文件）加默认打入的四套 `thermal*/` 载荷（逐文件核对 manifest.json 的 output_sha256，打包时转成 manifest.txt）。新增运行文件须加进 `FILES`。
 - `customize.sh` 只在用户配置不存在时复制 `config.default.conf`；安装保留现场配置，源码默认值与现场配置分开记录。
 
 ## 不变量

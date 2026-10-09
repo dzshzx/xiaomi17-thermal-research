@@ -10,7 +10,7 @@
 - 用local/global ATL表接入真实更新器和门控，两表各27项检查及700项原厂行为比较通过。新增期限/影子选择仍由模型执行，不是原厂指令自动获得这些能力。
 - 现有BAA入口单独不足以满足合同。下一接入门槛是驱动协作或有边界的内核适配可行性；仅有KernelSU和探针配置并不证明可安全接管。
 
-证据：[data/charge-permission-lease/20261006](../data/charge-permission-lease/20261006/README.md)。原先GPU/Perf离线原型保持不变，见[strategy-engineering.md](strategy-engineering.md)。
+证据：[data/charge-permission-lease/20261006](../data/charge-permission-lease/20261006/README.md)。GPU/Perf离线原型见[strategy-engineering.md](strategy-engineering.md)。
 
 ## 1. 先建立可以失败的反馈
 

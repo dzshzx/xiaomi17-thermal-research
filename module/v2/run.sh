@@ -1,10 +1,11 @@
 #!/system/bin/sh
-# xiaomi17_charge_thermal — 守护进程 v2.0.0
+# xiaomi17_charge_thermal — 守护进程
 #   运行侧：自合成体感温度(5 方位取最大) -> 分级频率上限。
 #           用 cpu_nolimit_temp 豁免原厂 SS 表，再通过 cpu-cluster0/1 冷却设备施加曲线（替代式）。
 #   充电侧：电池温度 -> 分级电流上限。用 votable curr_max 的 force_val 覆盖选举值；
 #           最热档回退原厂（force_active=0 + wired_thermal_remove=0），不用 force_val=0。
-#   保护：v1.0 双保险丝（电池 FUSE_TEMP / CP die TDIE_FUSE）优先级最高，触发时同时撤销运行曲线。
+#   保护：电池 FUSE_TEMP / CP die TDIE_FUSE 双保险丝优先级最高，触发即恢复充电原厂；电池来源另把芯片阈值回 95°C，
+#         FUSE_CPU_KEEP=0 时还撤 CPU/GPU 曲线（默认 1 保留）。
 #   所有阈值支持运行时改 config.conf（守护每循环检测 mtime 自动重载）。
 export PATH="/data/adb/ksu/bin:/data/adb/magisk:/system/bin:$PATH"
 
@@ -125,7 +126,7 @@ CHARGE_HYST=10                              # 充电曲线回差(0.1°C)：升�
 TJ_LAYER=1                                  # 1=配置层（删 DYNAMIC-TTJ）+ 持有芯片温度阈值；0=交还原厂
 GPU_STOCK_OFF=1                             # 1=配置层同时移除原厂 GPU 限频段（GPU 只受模块曲线与芯片阈值约束）
 CHG_STOCK_OFF=1                             # 1=配置层同时移除原厂按机身温度压充电的段（MONITOR-BAT 15 档表 + SIC-BAT PID）
-FUSE_CPU_KEEP=1                             # 1=电池保险丝只交还充电，CPU/GPU 曲线保留；0=整机退让（旧行为）
+FUSE_CPU_KEEP=1                             # 1=电池保险丝只交还充电，CPU/GPU 曲线保留；0=整机退让
 TJ_CURVE=""                                 # 按 CPU 芯片温度(m°C)的 CPU 上限曲线，格式同 RUNTIME_CURVE；与机身曲线取较严者。实验项
 TJ_CURVE_HYST=3000                          # 芯片曲线回差(m°C)：降温需低于该档阈值减回差才放宽
 TJ_TARGET=105000                            # 芯片温度阈值(m°C)，80000..105000（CPU 固件上限 105000）
@@ -361,7 +362,7 @@ curve_lookup() { # $1=温度 $2=曲线
 # 运行曲线查表：条目 "温度:性能核[/Prime核]"
 #   CURVE_V0 = 性能核上限(Hz)，0 = 该簇不限制
 #   CURVE_V6 = Prime 核上限(Hz)，0 = 该簇不限制，空 = 按与性能核相同的 state 索引跟随
-# 兼容旧格式：单值条目若为 0，视为"过热交还原厂"，不当作"不限制"
+# 单值条目为 0 时跳过：不当作不限制，也不触发交还；过热交还只由 RUNTIME_WITHDRAW 控制
 curve_lookup_rt() { # $1=体感温度 $2=曲线
   _t=$1; CURVE_HIT=0; CURVE_V0=""; CURVE_V6=""
   for e in $2; do
@@ -1037,7 +1038,7 @@ while :; do
 
   # ---- ① 保险丝（最高优先级） ----
   # 两个来源分开处理，语义完全不同：
-  #   batt -> 电池真热了：整机退让（撤 CPU 曲线 + 撤充电曲线）
+  #   batt -> 恢复充电；FUSE_CPU_KEEP=0 时另撤 CPU/GPU 曲线
   #   tdie -> 充电泵(CP)热了：**只撤充电**。tdie 由充电加热，与 CPU 温度无关；
   #            连带撤掉 CPU 曲线会把 CPU 从"模块曲线"打回更严的工厂表
   #            （实测 1.3~1.7GHz），既无助保护 CP，也让"充电时跑高负载"不可能。
@@ -1121,10 +1122,8 @@ while :; do
   tj_step
 
   # ---- ② 运行侧曲线 ----
-  # CPU 曲线是否允许持有：只有「功能关闭」或「batt 触发（电池真热）」才放手。
-  # 充电泵(tdie)过热不影响 CPU 曲线 —— 旧逻辑把曲线绑在 state=ARMED 上，
-  # 于是 tdie 一跳 CPU 就被打回工厂表（实测 1.3~1.7GHz），
-  # 使"充电时跑高负载"完全不可能（2026-10-05 实测确认）。
+  # CPU 曲线只在功能关闭或电池保险丝且 FUSE_CPU_KEEP=0 时放手；tdie 过热不影响 CPU 曲线
+  # （否则 CPU 被打回工厂表，实测 1.3–1.7GHz）。
   RT_ALLOW=1
   [ "$ENABLE" = 1 ] || RT_ALLOW=0
   if [ "$state" = TRIPPED ] && [ "$TRIP_SRC" = "batt" ] && [ "$FUSE_CPU_KEEP" != 1 ]; then RT_ALLOW=0; fi

@@ -127,7 +127,7 @@
 
 `perf_ui_cap_candidate.py`：在分离目录生成4个精确Canoe 0x11a0 UI提示的MAX删除候选，保留MIN/GPU/调度等资源与其它XML语义；不替换配置或重启服务。
 
-`replay_quickcharge_baa.py`：检查本机quickchg KO身份，执行真实BAA更新器核心后接温度门控；合成内存，显式分配/复制/释放/日志替身，不打开/dev接口。各表12项，结果不构成高温实机验收。
+`replay_quickcharge_baa.py`：检查本机quickchg KO身份，执行真实BAA更新器核心后接温度门控；合成内存，显式分配/复制/释放/日志替身，不打开/dev接口。各表12项，结果不构成高温实机验收。构造参数`allocation_fail_at`可注入分配失败（供replay_charge_permission_lease.py复用），命令行默认不注入。
 
 `test_strategy_engineering.py`：43项离线正反例，涵盖codec已知明文oracle/异常、GPU段作用域和Perf标量/变长/候选资源。用法 `PYTHONDONTWRITEBYTECODE=1 uv run --locked --script scripts/test_strategy_engineering.py`；不操作设备控制节点。
 
@@ -140,8 +140,6 @@
 `replay_charge_permission_lease.py`：固定KO/表身份，真实BAA/门控指令与假设影子调度组合，两表各27项及700项原厂比较；分配失败和旧缓冲kfree证据。`--require-baa-contract`预期退出1，表示现有BAA独立路径违反合同。输出必须新目录，不打开真实接口。
 
 `test_charge_lease_mutations.py`：临时副本植入五种故障，确保上述测试能失败；输出到新的JSON文件，不修改仓库实现。
-
-`replay_quickcharge_baa.py`新增可选分配失败注入；默认回放行为保持。全部副作用为新隔离文件/报告，详情见docs/charge-permission-lease.md。
 
 ## 充电影子表生命周期（离线）
 

@@ -12,7 +12,7 @@
 
 | 文档 | 状态 | 内容 |
 |---|---|---|
-| [module-v2.md](module-v2.md) | 当前实现 | 配置单位、运行/充电/GPU、配置层与芯片降频温度及桥接合同；标定与开发记录 |
+| [module-v2.md](module-v2.md) | 当前实现 | 配置单位、运行/充电/GPU、配置层与芯片降频温度及桥接合同；标定说明（开发记录见archive） |
 | [safety-audit.md](safety-audit.md) | v2.0.13已发布，部分开放项 | 候选身份、验收矩阵和工程开放项的权威清单 |
 | [control-map.md](control-map.md) | 当前判读 | 区分模块请求、最终策略、固件上报与测频 |
 | [module-runtime-observation.md](module-runtime-observation.md) | 连续观察与控制路径 | MSM/SCMI及UI提示、GPU共享节点、48°C门控回放、真机跨越与接管可行性 |
@@ -25,8 +25,8 @@
 | [repo-checks.md](repo-checks.md) | 检查说明 | 9项守卫、离线回归与真机测试范围 |
 | [lmh-mechanism.md](lmh-mechanism.md) | 研究进行中 | PLM两路汇总、DVFS窗口及LEVEL_GET已分析；真机确认稳态温度随dynTj平移、上报之外的实际时钟降低、dynTj经mi_thermald传播、95–105°C放松收益、cpu-hw-trip保持方式、删段持有dynTj与-13来源；LLM硬件控制律待解 |
 | [lmh-hardware-limit.md](lmh-hardware-limit.md) | 历史分析 | 早期限频归因的证据与演进；现役机制见lmh-mechanism |
-| [gpu-thermal.md](gpu-thermal.md) | 机制与样本 | 两类cdev、18档标定；候选已含可选GPU曲线 |
-| [charge-highload.md](charge-highload.md) | 历史问题与候选修复 | tdie按来源解耦；详细真机验收见safety-audit |
+| [gpu-thermal.md](gpu-thermal.md) | 机制与样本 | 两类cdev、18档标定；模块含可选GPU曲线（默认关闭） |
+| [charge-highload.md](charge-highload.md) | 历史问题与来源解耦 | tdie按来源解耦；详细真机验收见safety-audit |
 | [power-limit.md](power-limit.md) | 负载样本 | 功耗/内部热点/限值共同变化；原因判定按证据层级 |
 | [cp-thermal-limit.md](cp-thermal-limit.md) | 策略参数证据 | 策略die_temp_max=125°C；与芯片物理边界及用户阈值分开 |
 | [daily-thermal.md](daily-thermal.md) | ROM策略验证 | 体感公式、SS查表与多QoS客户；固件部分另见LMH专题 |
@@ -56,4 +56,4 @@
 
 ## 知识与清场
 
-当前知识凭证见[2026-10-07 v2.0.10收尾索引](../data/knowledge-closeout/20261007-v2.0.10/README.md)（上午的研究收尾见[20261007](../data/knowledge-closeout/20261007/README.md)），包括Git/正式Release/部署与现场状态核验、事实矩阵、回归和只读清理预览。2026-10-06与2026-10-05收尾作为历史保留。原始研究输入、运行监控和复核凭证继续保留。
+v2.0.13发布与安装身份见[data/releases/v2.0.13](../data/releases/v2.0.13/README.md)；最近一次知识收尾凭证为[2026-10-07 v2.0.10收尾索引](../data/knowledge-closeout/20261007-v2.0.10/README.md)（覆盖到v2.0.10；上午的研究收尾见[20261007](../data/knowledge-closeout/20261007/README.md)），包括Git/正式Release/部署与现场状态核验、事实矩阵、回归和只读清理预览。2026-10-06与2026-10-05收尾作为历史保留。原始研究输入、运行监控和复核凭证继续保留。

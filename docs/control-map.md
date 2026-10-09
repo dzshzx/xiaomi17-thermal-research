@@ -2,7 +2,7 @@
 
 ## 当前结论速览
 
-核对基线：2026-10-05当前候选、已归档内核源码与PDP分析。模块验收见[safety-audit.md](safety-audit.md)，固件细节见[lmh-mechanism.md](lmh-mechanism.md)。
+核对基线：2026-10-05模块候选、已归档内核源码与PDP分析。模块验收见[safety-audit.md](safety-audit.md)，固件细节见[lmh-mechanism.md](lmh-mechanism.md)。
 
 ### CPU与GPU
 
@@ -28,7 +28,7 @@
 | bypass | 1 | 0 |
 | limit | 0 | 1（force_val已写/读回） |
 
-关闭、缺失读数、施加失败时尝试恢复original；恢复失败显示error。电池跳闸撤CPU/GPU和充电，CP die跳闸恢复充电；re-arm按来源判定。控制分支解耦不等于芯片间没有热耦合。
+关闭、缺失读数、施加失败时尝试恢复original；恢复失败显示error。电池跳闸恢复充电，CPU/GPU曲线默认保留（FUSE_CPU_KEEP=0时撤）；CP die跳闸只恢复充电；re-arm按来源判定。控制分支解耦不等于芯片间没有热耦合。
 
 场景经sconfig选表；Scene等其他工具也可能提交CPU上限。判断谁在控制，优先证据是调用/请求与状态变化，频率数值匹配作为辅助。
 

@@ -48,7 +48,6 @@ done
 
 # ---------------------------------------------------------------- 3
 # state.txt 每行只放一个 key=value：WebUI 按行解析，一行多键会让字段恒空。
-# 历史上曾把 rt_enable/rt_active/rt_desc 写在一行 → 面板字段全空。
 section "3. state.txt 生成语句单键"
 MULTI=$(awk '/} > "\$STATEF"/{exit} /STATEF/{f=1} f&&/^ *echo "/{print}' module/v2/run.sh \
         | grep -E '"[a-z_]+=[^"]*" *"[a-z_]+=' || true)
@@ -160,8 +159,6 @@ fi
 
 # ---------------------------------------------------------------- 9
 # WebUI 不得写死版本号：页面里的版本只能运行时从 module.prop 取。
-# 历史上 index.html 停在 "v2.0.5+boost"，而 module.prop 已到 v2.0.7，
-# 面板显示的版本与真实版本不符（正是"看起来正常、信息已错"的一类静默失效）。
 section "9. WebUI 无写死版本号"
 HW=$(grep -nE 'v[0-9]+\.[0-9]+\.[0-9]+' module/v2/webroot/*.html 2>/dev/null || true)
 if [ -n "$HW" ]; then

@@ -91,8 +91,8 @@ restore_stock() {
 }
 
 # 列出所有存活的守护 PID（可能有历史残留，因此返回全部而非单个）
-# 命令行含 "$MODDIR/run.sh" 的进程。手机上约 1000 个进程，逐个 cat|tr 一次扫描要 3–7 秒；
-# 改为一次 grep -l。模式里的点按 BRE 转义：grep 自己的命令行里是 "run\.sh"，不会匹配到自身
+# 命令行含 "$MODDIR/run.sh" 的进程。用一次 grep -l 扫描全部 /proc/*/cmdline（手机上约 1000 个进程，
+# 逐个 cat|tr 需 3–7 秒）。模式里的点按 BRE 转义：grep 自己的命令行里是 "run\.sh"，不会匹配到自身
 daemon_pids() {
   _pat=$(printf '%s' "$MODDIR/run.sh" | sed 's/[][\.*^$]/\\&/g')
   grep -l -- "$_pat" /proc/[0-9]*/cmdline 2>/dev/null | sed -n 's#^/proc/\([0-9]*\)/cmdline$#\1#p'
@@ -285,8 +285,7 @@ case "$cmd" in
     set_kv ENABLE "$1" && echo "OK ENABLE=$1" ;;
   rt-curve)
     [ -n "$1" ] || { usage; exit 1; }
-    # 运行曲线是双簇格式 温度:性能核[/Prime核]，必须允许 / —— v2.0.6 引入双簇后
-    # 此校验漏改，导致 WebUI「保存运行曲线」对任何带 / 的曲线都报「退出码 1」。
+    # 运行曲线是双簇格式 温度:性能核[/Prime核]，校验必须允许 /
     case "$1" in *[!0-9:/\ ]*) echo "曲线格式非法（应为 数字:数字 或 数字:数字/数字，空格分隔）"; exit 1 ;; esac
     set_kv RUNTIME_CURVE "$1" && echo "OK 运行曲线=$1"
     ;;

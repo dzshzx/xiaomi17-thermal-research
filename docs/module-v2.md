@@ -2,7 +2,7 @@
 
 ## 当前结论速览
 
-2026-10-07：v2.0.9/2009在v2.0.8基础上加入温控配置层、芯片降频温度与独立过热保护、GPU场景限频开关和充电回差，WebUI重做（见第2e、4节）；v2.0.10/2010增加17个降频点读回与改正。交付身份和每项验收状态统一见[safety-audit.md](safety-audit.md)，以下是当前实现合同。
+现役v2.0.13，各版本变化见[CHANGELOG](../CHANGELOG.md)；交付身份和验收统一见[safety-audit.md](safety-audit.md)，以下是当前实现合同。
 
 | 项 | 当前行为 |
 |---|---|
@@ -12,9 +12,9 @@
 | 充电 | 原厂模式force=0/WTR=0；放行force=0/WTR=1；限流force=1、value读回匹配/WTR=0 |
 | 失败/关闭 | 充电关闭、总开关关闭、缺温度、台账/写入失败恢复原厂；恢复失败显示error |
 | 重载 | 约2秒检测秒级mtime；GPU删键后重置默认；并发/同秒变更仍有局限 |
-| 空值（issue #1候选） | 值留空与缺键同义，均用load_conf内置默认；WebUI按同一默认表显示生效值 |
-| CPU上限写入（issue #1候选） | 两簇cur_state写入并读回一致后才写cpu_nolimit_temp；否则撤豁免、rt_desc=error、下一轮重试 |
-| 芯片温度失读（issue #1候选） | 芯片传感器无有效读数时不计冷却：保护中保持保护，否则tj_state=fault并回95000 |
+| 空值（issue #1） | 值留空与缺键同义，均用load_conf内置默认；WebUI按同一默认表显示生效值 |
+| CPU上限写入（issue #1） | 两簇cur_state写入并读回一致后才写cpu_nolimit_temp；否则撤豁免、rt_desc=error、下一轮重试 |
+| 芯片温度失读（issue #1） | 芯片传感器无有效读数时不计冷却：保护中保持保护，否则tj_state=fault并回95000 |
 | 撤下后恢复确认（issue #1 N8/N9、M1/M2） | dynamic_tj读回95000与mi_thermald重启确认未完成时报layer=error:restore，30秒重试；阈值每次重试都回写，服务重启连续失败按机会退避（约30/60/120/240/300秒封顶）；部分撤下（error:revert）时已删文件立即重启服务，未确认的并入待恢复 |
 | 待恢复落盘与重载（issue #1 第五轮 L1–L3） | 待恢复写入$DATA/layer.pending（dtj=、td=），确认后删除；新守护启动读回并按layer=error:restore补做，卸载也补做。接管/切换载荷后服务重启未确认同样记为待重启（state layer_reload=1，WebUI“待生效”），30秒复核按同一退避重试。已在待重启时新删文件不清零退避；本轮新放、目标原本不存在的文件被撤下不算需要重启 |
 | 共享节点所有权（issue #1 第五轮 M-2/M-3） | 电池保险丝、退出清理、模块目录消失只在RT_ACTIVE=1时清零CPU冷却设备、GPU_ACTIVE=1时清零GPU冷却设备，交还未确认时只撤cpu_nolimit_temp；新守护以RT_REL=1起步，首轮只撤可能残留的豁免。ctl restart强杀后另撤force_active/WTR/豁免并按state.txt的layer回写95000 |
@@ -25,14 +25,14 @@
 | 配置值空白（issue #1 R2） | 键与值去掉首尾空格/制表符/CR，只剩空白等同缺键 |
 | 交还原厂确认（issue #1 R4/N1） | cpu_nolimit_temp读回0才记为已交还；否则rt_desc=release_error并每轮只重试该节点，冷却设备只在首次交还时归零 |
 | 所有权记录（issue #1 R3） | 恢复清单确认写入后才放文件；写不进报layer=skip:record_failed，30秒重试 |
-| 配置层撤下（issue #1候选） | 撤下前先回95000；删不净报layer=error:revert并30秒重试；所有权=模块清单∪数据目录记录（保留仍在场的旧载荷条目） |
-| 电池保险丝 | 撤CPU/GPU并恢复充电；TRIPPED期间可从tdie来源升级为batt |
+| 配置层撤下（issue #1） | 撤下前先回95000；删不净报layer=error:revert并30秒重试；所有权=模块清单∪数据目录记录（保留仍在场的旧载荷条目） |
+| 电池保险丝 | 恢复充电，芯片降频温度暂回95°C；默认（FUSE_CPU_KEEP=1）保留CPU/GPU曲线，=0时撤CPU/GPU；TRIPPED期间可从tdie来源升级为batt |
 | CP die保险丝 | 恢复充电；CPU/GPU继续按体感曲线工作 |
 | re-arm | tdie看CP阈值；batt看电池及可读CP阈值；同时要求低于对应上限（FUSE_TEMP/TDIE_FUSE），满足持续时间后恢复；WebUI要求上限高于恢复温度 |
 | boost | 独立开关；启用时校核为1，关闭时为0；退出尝试恢复1 |
 | 配置层 | TJ_LAYER=1：/odm/etc哈希一致才放置删DYNAMIC-TTJ段的载荷并重启mi_thermald；他人文件或其他温控模块在场则skip；撤下只删本模块哈希的文件 |
 | 芯片降频温度 | 持有dynamic_tj=TJ_TARGET（80000..105000）；TJ_GUARD持续TJ_GUARD_HOLD秒退回95000，低于TJ_GUARD_REARM持续TJ_GUARD_COOL秒恢复；电池跳闸及退出回95000 |
-| GPU场景限频 | GPU_STOCK_OFF=1用去专用GPU段载荷；电池跳闸期间换回保留GPU段载荷 |
+| GPU场景限频 | GPU_STOCK_OFF=1用去专用GPU段载荷；电池保险丝且FUSE_CPU_KEEP=0时换回保留GPU段载荷 |
 | 充电回差 | CHARGE_HYST（0.1°C，默认10，上限50）：升温立即进档，降温低于档阈值减回差才放松 |
 
 完整默认曲线以run.sh/load_conf为实现源；示例：
@@ -50,9 +50,9 @@ TDIE_FUSE=850
 
 WebUI桥接契约为`window.ksu.exec(command, optionsJsonString, callbackName)`，回调`(errno, stdout, stderr)`；调用时取桥接对象。界面验证和故障边界见验收台账。安装、升级和回滚执行[发布流程](release-flow.md)。
 
-## 设计、标定与开发期记录
+## 设计与标定说明
 
-以下保留早期设计、实测和迁移过程。当前默认值、部署状态及故障语义以本页速览和验收台账为准。
+以下为设计与标定说明；带日期的实测是当时快照，现行默认值与故障语义以速览和验收台账为准。
 
 v1.0 只做了一件事：开机置 `wired_thermal_remove=1` + 双保险丝回退。
 v2.0 在此之上加了**两条可运行时调整的温控曲线**，把"是否放宽"从二值开关升级为分级策略。
@@ -78,32 +78,28 @@ v2.0 在此之上加了**两条可运行时调整的温控曲线**，把"是否�
 - `RUNTIME_WITHDRAW` = 体感达到该温度后交还原厂（`cpu_nolimit_temp=0` + 两簇 cdev 归零）；`0` = 不交还。
   单独成项的原因：`cpu_nolimit_temp` 是**全局**节点，交还必然同时影响两簇，无法只作用于一个簇。
 
-向后兼容：旧格式（单值）仍可解析；旧末档 `570:0` 会被识别为「交还原厂」并按 `RUNTIME_WITHDRAW` 处理，
-**不会**被当成"不限制"（否则过热时反而全速，语义相反）。
+旧格式（单值）仍可解析；单值 0 条目（如旧末档 `570:0`）被跳过，不当作不限制，也不触发交还；过热交还只由 `RUNTIME_WITHDRAW`（默认 570）控制。
 
 出厂默认：
 
 ```
-RUNTIME_CURVE=420:3187200 460:2745600 500:2227200 540:1900800 570:0
+RUNTIME_CURVE=420:3187200/4262400 460:2745600/3859200 500:2227200/3129600 540:1900800/2880000
+RUNTIME_WITHDRAW=570
 ```
 
-| 体感温度 | 结果 |
+| 体感温度 | 结果（性能核 / Prime 核，kHz） |
 |---|---|
 | < 42.0°C | 满频（不设 cap） |
-| 42.0–46.0°C | 3187200 |
-| 46.0–50.0°C | 2745600（≈原厂） |
-| 50.0–54.0°C | 2227200 |
-| 54.0–57.0°C | 1900800 |
-| ≥ 57.0°C | 撤回原厂 |
+| 42.0–46.0°C | 3187200 / 4262400 |
+| 46.0–50.0°C | 2745600（≈原厂）/ 3859200 |
+| 50.0–54.0°C | 2227200 / 3129600 |
+| 54.0–57.0°C | 1900800 / 2880000 |
+| ≥ 57.0°C | 撤回原厂（由 `RUNTIME_WITHDRAW` 控制） |
 
 ### 冷却设备标定表（必读，不能公式推）
 标定表存放于 `module/v2/freq_table.conf`，是该表的**唯一来源**：
 `run.sh` 启动时读取它做「目标频率 → state」映射，`ctl.sh freqs` 把它输出给 WebUI 生成下拉选项。
 因此新增/修正档位只需改这一个文件，守护与界面自动同步。
-
-（历史上该表硬编码在 `run.sh` 内，WebUI 无法复用，只能让用户手输频率——
-这既容易写成 `3187`（回写 3187000Hz 而非真实的 3187200Hz，导致多降一档），
-用户也无从知道有哪些合法档位。）
 
 `state 0 = 最高频`，两张表都是降序，且**与 `scaling_available_frequencies` 不一致**：
 
@@ -228,7 +224,7 @@ policy6: 4608000 -> 5775 jiffies
   末档 `0` = 回原厂（`force_active=0` + `wired_thermal_remove=0`）。
 - **自动钳位**：写入前读 `adapter` 投票（`CHARGE_CLAMP=1`）：en=1 时取 min，避免超出适配器规格；en=1 且 v=0 时不强制、交给系统（档位记录保留，按回差恢复）；en=0 或找不到时不钳位。
 - **与原厂温控投票的关系（用户决定，2026-10-08，issue #1 C1）**：限流期间 jeita / thermal 等投票不参与，曲线值高于它们时以曲线为准（例如电池 44–45°C 时 JEITA 实测约 8.1A，曲线可给更高电流）。这是有意保留的设计，电池过热保护（FUSE_TEMP）和固件 48°C 快充门控仍在。
-- 未过热（低于首档阈值）= `wired_thermal_remove=1` + `force_active=0`（放行，即 v1.0 行为）。
+- 未过热（低于首档阈值）= `wired_thermal_remove=1` + `force_active=0`（放行）。
 
 出厂默认：
 
@@ -278,10 +274,8 @@ boost=0            -> p6 scaling_max = 4396800   （4.6G / 4.512G 被拦住）
 - 内核节点**重启归默认**，需要守护重写。守护在启动与每次循环（2 秒）检查，
   被外部改动会自动写回（实测：手工改回 1 后 5 秒内被改回 0）。
 - 退出（`kill`/`trap`）、配置改为启用、模块目录消失、`ENABLE=0` 时**均还原为 1**，不留残留。
-- **`BOOST_ENABLE=1` 时也主动校核**（2026-10-05 新增）：早先语义是"信任系统默认、不碰该节点"，
-  但实测有性能工具只在 powersave 档写 `boost=0`、**没有任何档位恢复它**，
-  于是"系统默认"被改成 0 后模块不会纠正 → Prime 最高两档静默不可达。
-  现在读到非 1 即写回 1，并按值去重记日志（`boost: corrected 0 -> 1 (外部改动且无人还原)`）。
+- **`BOOST_ENABLE=1` 时也每轮校核**：读到非 1 即写回 1（有性能工具在 powersave 档写 `0` 且不恢复），
+  按值去重记日志（`boost: corrected 0 -> 1 (外部改动且无人还原)`）。
   读到空值时不动作，避免读失败导致误写。
 
 ## 2d. GPU 上限曲线（独立项，默认关闭）
@@ -303,9 +297,9 @@ boost=0            -> p6 scaling_max = 4396800   （4.6G / 4.512G 被拦住）
 
 mi_thermald 只在 dynTj 目标变化或自身重启时把 dynamic_tj 下发到 17 个 trip（CPU 两个 hw trip、gpuss-0..10 与 nsphmx-0..3 的 trip2），而目标值来自各场景配置里 `device=dynamic_ttj` 的 monitor 段（段名各异）。删除这些段后 mi_thermald 不再改写 dynamic_tj，模块写入的值在场景切换、进出相机与 mi_thermald 重启后都保持。机制证据见 [lmh-mechanism.md](lmh-mechanism.md)。
 
-- **载荷**：`scripts/dyntj_strip_candidate.py` 离线解密 `/odm/etc` 原厂配置、删段、按原编码重新加密并校验往返；`--strip-gpu` 另删专用 GPU 段（复用 `gpu_profile_candidate.py` 的 `patch()` 规则），保留 BCL 等混合段。两套载荷分别放进 ZIP 的 `thermal/` 与 `thermal-nogpu/`，`manifest.txt` 记录每个文件的原厂与输出 SHA-256。
+- **载荷**：`scripts/dyntj_strip_candidate.py` 离线解密 `/odm/etc` 原厂配置、删段、按原编码重新加密并校验往返；`--strip-gpu` 另删专用 GPU 段（复用 `gpu_profile_candidate.py` 的 `patch()` 规则），保留 BCL 等混合段。四套载荷（base/nogpu/nochg/nogpu-nochg）分别放进 ZIP 的 `thermal*/`，`manifest.txt` 记录每个文件的原厂与输出 SHA-256。
 - **放置**：`layer_sync` 先核对 `/odm/etc` 哈希与 manifest，一致才复制到 `/data/vendor/thermal/config`、恢复 SELinux 上下文并重启 mi_thermald；目录内存在不属于任一载荷的文件、或检测到其他温控模块时记 `skip:*`，不覆盖。合并清单存 `$DATA/layer.manifest`，撤下（tj-off、总开关关、模块禁用/卸载）只删除哈希属于本模块载荷的文件。期望状态变化、配置重载或每 300 秒复核一次。
-- **降频点核对**（v2.0.9 之后的候选）：持有期间逐个读回 cpu-hw-trip-* 的 trip_point_0_temp 与 gpuss-*/nsphmx-* 的 trip_point_2_temp；dynamic_tj 已是期望值而某个 trip 不同，持续 6 秒后由模块直写，直写失败按 6→60 秒退避。原因是固件偶发拒绝 mi_thermald 的下发（-13），见 [lmh-mechanism.md](lmh-mechanism.md)“配置层持有dynTj与-13来源”。state.txt 增加 `trip_bad`、`trip_fixes`。
+- **降频点核对**（v2.0.10 起）：持有期间逐个读回 cpu-hw-trip-* 的 trip_point_0_temp 与 gpuss-*/nsphmx-* 的 trip_point_2_temp；dynamic_tj 已是期望值而某个 trip 不同，持续 6 秒后由模块直写，直写失败按 6→60 秒退避。原因是固件偶发拒绝 mi_thermald 的下发（-13），见 [lmh-mechanism.md](lmh-mechanism.md)“配置层持有dynTj与-13来源”。state.txt 增加 `trip_bad`、`trip_fixes`。
 - **持有与保护**：`tj_step` 每轮评估。保护传感器为 cpu-0-*/cpu-1-*/cpullc-*/gpuss-*/nsphmx-* 最高值；计时基于 `/proc/uptime`，不受循环周期影响。CPU 固件拒绝高于 105000 的值（ret=-34），GPU/NPU trip 无此上限。
 - **状态键**：layer、layer_set、gpu_stock_off、tj_layer、tj_target、tj_state（armed/guard/fuse/off）、tj_max、tj_guard、dyntj、hwtrip、gpu_trip、nolimit_bind、ch_band。
 - **ROM 绑定**：载荷来自本机当前 ROM（OS4.0.0.32.XPCCNXM）并入库；ROM 升级后哈希不符即跳过，需要重新生成、替换 `module/v2/thermal*/` 后发新包。
@@ -325,17 +319,17 @@ mi_thermald 只在 dynTj 目标变化或自身重启时把 dynamic_tj 下发到 
 > **两段目录名都随机化**。写死路径时 `charge_limit()` 会因 `[ -e $VOTE/force_val ]` 为假
 > 而直接返回，**充电限流完全没生效却仍在写日志**——
 > 表现为"日志正常、曲线却无效"，退化成纯放行。
-> 现已改为运行时发现，且在 votable 未就绪时每轮重试（debugfs 可能晚于守护挂载），
-> 并会明确记录一条「votable 不可用，限流无法施加」而不是静默失败。
+> 模块运行时发现；votable 未就绪时每轮重试（debugfs 可能晚于守护挂载），
+> 期间充电恢复原厂并记一次「charge: votable 不可用，恢复原厂」。
 
-## 3. 保险丝（最高优先级，沿用 v1.0）
+## 3. 保险丝（最高优先级）
 电池 `FUSE_TEMP`（默认 480 = 48.0°C）+ CP die `TDIE_FUSE`（默认 850 = 85.0°C）。
-任一触发即**同时**撤销运行曲线 + 恢复充电原厂；温度回落后按 `REARM_TEMP`/`REARM_HOLD` 自动重新武装。
-保险丝检查排在曲线之前，且曲线动作被 `state=ARMED` 门控，不会互相打架。
+任一触发即恢复充电原厂并换回原厂充电段；电池来源另把芯片阈值回 95°C，`FUSE_CPU_KEEP=0` 时还撤 CPU/GPU 曲线。回落后按 `REARM_TEMP`/`REARM_HOLD`（tdie 按 `TDIE_REARM`）重新武装。
+保险丝检查排在曲线之前；充电曲线只在 `state=ARMED` 时施加，CPU/GPU 曲线按 `RT_ALLOW` 判断，不会互相打架。
 
 ## 3b. 充电段配置层与电池保险丝范围（v2.0.13）
 
-2026-10-08 实测：mi_thermald 另有一层按**机身温度**压充电的规则，模块此前没有触及，`wired_thermal_remove` 对它无效：
+2026-10-08 实测：mi_thermald 另有一层按**机身温度**压充电的规则，`wired_thermal_remove` 对它无效：
 
 | 段 | 作用 | normal 场景阈值 |
 |---|---|---|
@@ -356,7 +350,7 @@ mi_thermald 只在 dynTj 目标变化或自身重启时把 dynamic_tj 下发到 
 
 去掉后充电热量只由模块电池温度曲线、`FUSE_TEMP`/`TDIE_FUSE` 保险丝和驱动 48°C 快充门控约束，机身温度不再是充电限制条件。
 
-`FUSE_CPU_KEEP=1`（默认）：电池保险丝走与 tdie 相同的「只交还充电」路径，`RT_ALLOW` 保持、冷却设备不清零、GPU 曲线保留；`TJ_STATE=fuse`（芯片阈值暂回 95000）不变。`FUSE_CPU_KEEP=0` 为 v2.0.12 的整机退让。
+`FUSE_CPU_KEEP=1`（默认）：电池保险丝走与 tdie 相同的「只交还充电」路径，`RT_ALLOW` 保持、冷却设备不清零、GPU 曲线保留；`TJ_STATE=fuse`（芯片阈值暂回 95000）不变。`FUSE_CPU_KEEP=0`：电池保险丝撤 CPU/GPU 曲线（RT_ALLOW=0、冷却设备清零、GPU 段换回原厂）并恢复充电。
 
 ### 3c. 芯片温度曲线（实验项，默认空）
 
@@ -374,16 +368,16 @@ v2.0.13 起页面与 `ctl.sh` 之间只有四条命令，构成读写合同：
 
 | 命令 | 作用 | 说明 |
 |---|---|---|
-| `snapshot` | 一次返回全部：`meta.*`（存活、PID、版本、当前时间、配置文件哈希）、`st.*`（state.txt 全部键）、`cf.*`（27 个配置键的生效值，规则同 `get`）、`fq.*`（四张频率表） | 状态、配置与两个哈希来自同一时刻，页面不再需要并发计数器 |
+| `snapshot` | 一次返回全部：`meta.*`（存活、PID、版本、当前时间、配置文件哈希）、`st.*`（state.txt 全部键）、`cf.*`（27 个配置键的生效值，规则同 `get`）、`fq.*`（四张频率表） | 状态、配置与两个哈希来自同一时刻 |
 | `apply 'KEY=VALUE' ...` | 多键原子写入：全部校验通过后一次改写文件、读回确认；任一项非法整批不写，并打印 `ctl.sh` 的拒绝原因 | 校验规则（`conf_check`）与各单项命令一致；键必须在 `CONF_KEYS` 内 |
-| `defaults` | 打印内置默认（`conf_default`，与 `run.sh load_conf` 逐键一致，`test_safety.py` 与 `test_webui_units.js` 各核对一次） | 页面启动时读取，不再在页面里维护默认表 |
-| `log N` | 日志尾部 | 不变 |
+| `defaults` | 打印内置默认（`conf_default`，与 `run.sh load_conf` 逐键一致，`test_safety.py` 与 `test_webui_units.js` 各核对一次） | 页面启动时读取，作为页面唯一的默认值来源 |
+| `log N` | 日志尾部 | — |
 
 守护把已加载配置的哈希写进 `state.txt`（`conf_sha`）。页面比较 `meta.conf_sha` 与 `st.conf_sha`：相同为「已生效」，不同为「已保存，等待守护读取」；旧守护没有该键时不提示。保存结果只有三种文案：`已生效`、`已保存，等待守护读取`、`保存失败：<ctl.sh 原话>`。
 
 `state.txt` 同时增加充电测量：`usb_uv`、`usb_ua`、`bat_ua`、`cp_vbus`、`cp_ibus`、`wtr`、`wctrl`（系统充电温控档位）。充电卡片按「模块 / 系统 / 测量」三行并排显示，不由页面推断因果；快充芯片未工作时只写「原因页面现有信息不能判断」。
 
-页面结构分四层：桥接（`run`、`apply`，同一时刻只有一个 `apply`）、状态（最近快照 `S`、曲线草稿 `D`）、推导（`// ==== pure:begin ====` 到 `// ==== pure:end ====`，纯函数，输入快照输出视图模型，`test_webui_units.js` 只执行这一段）、渲染（`render()` 填 DOM，不做判断）。文案分四类不混用：模块动作（"模块已…"）、系统动作（"系统…"）、测量值、未知；全页只用五个动作词：放行、封顶、交给系统、接管、保护，不再使用「限流」（它既指模块封顶也指系统限流）。
+页面结构分四层：桥接（`run`、`apply`，同一时刻只有一个 `apply`）、状态（最近快照 `S`、曲线草稿 `D`）、推导（`// ==== pure:begin ====` 到 `// ==== pure:end ====`，纯函数，输入快照输出视图模型，`test_webui_units.js` 只执行这一段）、渲染（`render()` 填 DOM，不做判断）。文案分四类不混用：模块动作（"模块已…"）、系统动作（"系统…"）、测量值、未知；全页只用五个动作词：放行、封顶、交给系统、接管、保护，不使用「限流」（它既指模块封顶也指系统限流）。
 
 - 版本号**不在页面里写死**：来自 `snapshot` 的 `meta.version`（读 `module.prop`）。
   `scripts/check.sh` 第 9 项会机械拦住"页面里出现 `vX.Y.Z` 字面量"的回退。
@@ -393,106 +387,11 @@ v2.0.13 起页面与 `ctl.sh` 之间只有四条命令，构成读写合同：
 离线只能验 JS 语法与推导层（`scripts/test_webui_units.js`）；`scripts/webui_mock_test.py` 生成带模拟桥接、可切换场景的页面（含 `applyfail`、`lag`、`stale`、`dead` 等故障场景），用于离屏浏览器查看与操作。
 **凡动 WebUI 的改动，必须由用户在真实模块页面验收通过才允许发版。**
 
-## 5. 开发期验证记录
-| 项目 | 结果 |
-|---|---|
-| 干跑（隔离 DATA 目录） | discover 7 传感器 + 2 cdev 全命中，missing=0 |
-| 曲线降档路径 | `100:2745600 200:1900800` → 写入 state=14，`p0_max` 随之下降 通过 |
-| 配置热重载 | 改 config 后 2 秒内切换曲线并生效 通过 |
-| trap 退出 | kill 后 `cpu_nolimit_temp` 归 0、cdev 归零、进程真正退出 通过 |
-| 上线实测 | `body=355`(35.5°C) → nolimit 档：**p0_max 3628800 / p6_max 4608000**（原厂 2745600 / 2438400）通过 |
-| v1.0 兼容 | 保险丝参数从旧 config 迁移保留 通过 |
-| 隔离测试（15 项） | 曲线 / GPU 曲线 / 保险丝 / boost（含外部改动校核）/ 单实例锁 / 陈旧锁 全通过 |
-| GPU 曲线线上实测 | `GPU_CURVE=300:578000000` -> cdev=8、`max_gpuclk=578000000` 稳定持有；外部改回 0 后 6 秒内被重写；关闭后 cdev=0 还原 |
-| boost 校核线上实测 | 手工写 `boost=0` 后 **1 秒内**被写回 1，日志 `boost: corrected 0 -> 1` |
-
-## 5b. 开发期修复记录
-
-以下改动已在设备上验证，**尚未发版**（线上 `module.prop` 仍标 `v2.0.7`）。
-
-| 项 | 内容 | 验证 |
-|---|---|---|
-| **曲线格式校验漏改（严重）** | `ctl.sh` 的 `rt-curve` 校验只允许 `数字/冒号/空格`，把双簇分隔符 `/` 判为非法 → **WebUI「保存运行曲线」对任何带 `/` 的曲线都返回退出码 1**。该缺陷自 v2.0.6 引入双簇格式起就存在，**活了 v2.0.6、v2.0.7 两个版本** | 设备实测：双簇可存（退出码 0）、单簇兼容、垃圾与注入仍被拒；新增测试第 10 节 |
-| boost 外部改动校核 | `BOOST_ENABLE=1` 时主动校核 `boost` 节点，被外部改成 0 时写回 1（旧语义"信任系统默认"在该默认被改后不纠正） | 测试 5b + 线上实测 1 秒内纠正 |
-| WebUI 版本运行时取 | 页头不再写死版本，改由 `ctl.sh version` 读 `module.prop`；`check.sh` 第 9 项机械拦回退 | 负例测试（塞回字面量即失败） |
-| GPU 上限曲线 | `GPU_ENABLE`（默认 0）/`GPU_CURVE`/`GPU_WITHDRAW` + `gpu_freq_table.conf` + WebUI 卡片 | 测试第 9 节 + 线上实测 |
-
-**教训（值得记住）**：
-
-1. 第 1 项是"参数校验与格式演进"漏改造成的 —— **离线测试完全没覆盖 `ctl.sh` 的参数校验分支**，
-   所以两个版本都没发现。凡改数据格式（如新增分隔符），必须同步检查**所有校验点**，
-   并给校验本身补测试。
-2. **测试脚本可以直接改到用户真实配置**：`ctl.sh` 的 `DATA` 默认指向真实数据目录，
-   与 `run.sh` 不同（后者靠 `XTC_DATA` 隔离）。测试里直接 `sh "$CTL" ...` 时若漏传
-   `XTC_DATA`，`set_kv` 就会写进真实 `config.conf`。
-   实测因此冲掉了用户的三条曲线（运行/充电/GPU），已逐条恢复。
-   修复：测试内统一用 `ctl(){ XTC_DATA="$T/data" sh "$CTL" "$@"; }`，
-   并加一条兜底自检断言"写入确实落在隔离配置上"。
-   **规律：凡在测试里调用模块脚本，都要显式传隔离数据目录。**
-3. **共享节点不能断言具体值**：GPU 冷却设备由原厂 `mi_thermald` 持续按体感改写，
-   模块退出后它会在数秒内接管（实测 4 秒内被写成 4）。
-   断言"退出时 cdev == 0"必然偶发失败 —— 那是**测量问题，不是缺陷**。
-   正确断言是"模块不再把它写回我们设的值"（连续采样均不回到目标 state）。
-
-## 6. 开发期问题记录（当前开放项见验收台账）
-1. **`force_val` 单位与停充语义未钉死**（高 SOC 无法区分），需低 SOC 复测。
-2. 标定过程中曾观察到 `cpu_nolimit_temp=51000` 时 p0 上限仅 3033600（还原瞬间 3513600）——
-   这两个值正是 PERFLOCKSD 写过的值。稳定运行后为 3628800，故判定为**过渡态**；但 PERFLOCKSD 仍是
-   一个可能与本模块竞争 min 的未解参与者（只会让结果更保守，不影响安全性）。
-3. GPU 已纳入为**可选曲线**（`GPU_ENABLE`，默认关闭），见 `docs/gpu-thermal.md` 与 2d 节。
-   **阶段 2 侦察结论**：
-   结论：上限就是冷却设备档位（`type=gpu` / `type=kgsl` 取较严者），写 `cur_state` 即可放宽且不会被回写；
-   **此处原判断「官方 nolimits 同样不放 GPU」已证伪** —— nolimits 的 `trig 51000` 永不触发，
-   实测 `cur_state` 停在 0（=1200MHz 满频）。真正压住 GPU 的是场景层（cgame 461MHz 等）与温度层（35°C 起 826MHz）。
-4. 频繁跨档时的抖动未做迟滞（原厂 SS 表有 trig/clr 双阈值），当前每 2 秒采样一次，
-   温度在阈值附近时可能来回切换。观察中，必要时加回差。
-
 ## 7. 文件
 - `module/v2/run.sh` — 守护进程（运行曲线 + GPU 曲线 + 充电曲线 + 保险丝 + 热重载 + trap 还原）
 - `module/v2/gpu_freq_table.conf` — GPU 档位标定表（`state` -> 频率 的单一来源）
 - `module/v2/ctl.sh` — 调参/查询（status / list / set / rt-curve / ch-curve / fuse / restart …）
 - `module/v2/webroot/index.html` — KernelSU WebUI 面板
-- `module/v2/thermal/`、`module/v2/thermal-nogpu/` — 配置层载荷与 manifest.json（由 `dyntj_strip_candidate.py` 生成，绑定当前 ROM 的 `/odm/etc`；打包时转为 ZIP 内 `manifest.txt`）
+- `module/v2/thermal/`、`thermal-nogpu/`、`thermal-nochg/`、`thermal-nogpu-nochg/` — 四套配置层载荷与 manifest.json（由 `dyntj_strip_candidate.py` 生成，绑定当前 ROM 的 `/odm/etc`；打包时转为 ZIP 内 `manifest.txt`）
 - `data/calibration/cdev_map.txt` — 冷却设备 state↔频率 权威标定原始输出
 - `data/calibration/calib_forceval.log` — `force_val` 标定原始记录
-
-## 8. 早期安装与升级过程（现行操作见发布流程）
-
-### 安装包
-从 [GitHub Releases](../../releases/latest) 取（**构建产物不入库**）：
-`gh release download <tag>`，或用 `uv run --locked --script scripts/build_module_zip.py` 本地重新生成
-（自动读取 `module.prop` 的版本号命名，输出到已 gitignore 的 `module/release/`）。
-
-zip 根目录结构（KernelSU / Magisk 通用模块格式，无需 META-INF，共 11 个文件）：
-
-```
-module.prop  service.sh  action.sh  uninstall.sh  customize.sh
-run.sh  ctl.sh  clean.sh  config.default.conf  freq_table.conf
-webroot/index.html
-```
-
-### 刷入方式
-KernelSU 管理器 → 模块 → **从存储安装** → 选择该 zip → 重启生效。
-首次开机后由 `service.sh`（late_start service）拉起守护。
-
-`customize.sh` 在安装阶段执行：创建 `/data/adb/xiaomi_charge_thermal`；
-**若已有 config.conf 则保留不动**，仅在缺失时写入 `config.default.conf`。因此重复刷入不会丢配置。
-
-### 2026-10-05早期原地升级快照
-本机是**原地升级**而来，不是通过刷 zip：v1.0 已装在
-`/data/adb/modules/xiaomi17_charge_thermal`，2026-10-05 11:35 直接替换文件并热切换守护。
-KernelSU 已正确识别（`ksud module list` 中 `id=xiaomi17_charge_thermal` / `versionCode=2000`）。
-v1.0 完整备份在 `/data/local/tmp/thermal_work/v2/backup_v1`。
-
-### 回滚
-```sh
-# 方式一：恢复 v1.0（停守护后覆盖回备份）
-sh /data/adb/modules/xiaomi17_charge_thermal/ctl.sh restart   # 或先 kill engine.pid
-cp -a /data/local/tmp/thermal_work/v2/backup_v1/. /data/adb/modules/xiaomi17_charge_thermal/
-
-# 方式二：在 KernelSU 管理器里卸载模块（uninstall.sh 会自动撤销曲线并恢复原厂保护）
-
-# 方式三：临时关掉，不卸载
-sh /data/adb/modules/xiaomi17_charge_thermal/ctl.sh enable 0
-```
-任意情况下，`cpu_nolimit_temp` 与 `wired_thermal_remove` 都会在重启后归零回到原厂行为。

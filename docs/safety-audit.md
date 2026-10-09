@@ -2,15 +2,8 @@
 
 ## 当前结论速览
 
-核对日期：**2026-10-08（UTC+08:00）**。v2.0.13 发布与安装身份见[data/releases/v2.0.13](../data/releases/v2.0.13/README.md)（发布后补）。此前 11:55手机原地部署正式v2.0.12/2012（tag→`17e858b`，CI 37730601109，Release资产SHA-256 `3630a5325947cf8b1ebcd2e8939666b3eb8a955ce376308940bf05352013a61b`），223个运行文件逐字节一致，守护ARMED，配置层active/nogpu，dynamic_tj与降频点105000，用户配置`2775cd10…`未变；issue #1后续复审（R1–R4至R7）整改与验收见下方各节及[data/releases/v2.0.12](../data/releases/v2.0.12/README.md)。此前：10-07 22:24手机原地部署正式v2.0.11/2011（Release资产SHA-256 `99948891254361fc1e9a2e150048baf7d012f42c2e7acc0b59d80efb5528b8c6`），223个运行文件逐字节一致，守护ARMED，配置层active/nogpu，dynamic_tj与降频点105000，用户配置`4990bb43…`未变；issue #1整改与验收见下节及[data/releases/v2.0.11](../data/releases/v2.0.11/README.md)。v2.0.10时期核验见[data/knowledge-closeout/20261007-v2.0.10](../data/knowledge-closeout/20261007-v2.0.10/README.md)。v2.0.9/v2.0.10的真机验收见下方“v2.0.9 发布验收”与data/tj-layer-acceptance/20261007/。
+核对日期：**2026-10-08（UTC+08:00）**。v2.0.13 发布与安装身份见[data/releases/v2.0.13](../data/releases/v2.0.13/README.md)（重启后验收待补）；v2.0.12/v2.0.11 见[data/releases/v2.0.12](../data/releases/v2.0.12/README.md)、[data/releases/v2.0.11](../data/releases/v2.0.11/README.md)，v2.0.10 见[data/knowledge-closeout/20261007-v2.0.10](../data/knowledge-closeout/20261007-v2.0.10/README.md)；各轮整改与验收见下方各节。
 
-以下为v2.0.8时期的安装候选身份（历史），其验收结论仍由下方矩阵引用。
-
-- 候选：`xiaomi17_charge_thermal_v2.0.7_audit-test_10bec37e.zip`，12文件、32199字节。
-- SHA-256：`10bec37eb03cf7d18f452c3b0935c5b1c338a486cf2af2ebc7825f8ef12c4a93`。
-- 版本标记：v2.0.7 / versionCode 2007；身份核验使用ZIP哈希与文件内容，而非版本字符串。
-- 逐文件核验见`data/knowledge-closeout/20261005/deployment.json`。包内12文件均与源码一致；安装目录中11个对应文件一致，customize.sh为安装阶段文件，其安装后缺失单列记录。
-- 默认保险丝为电池48°C、CP die85°C；本次用户配置快照为55°C/110°C。现场配置属于用户实验选择，不当作默认建议。
 - 正式Release与本地未集成状态见项目README；本页统一维护验收结论和开放项。
 
 ## v2.0.9 发布验收（2026-10-07）
@@ -158,7 +151,7 @@
 | 配置层四套载荷 | 部署后 layer active/nogpu-nochg，mi_thermald 当前场景 29 段，dynamic_ttj/专用 GPU/battery/thermal_fcc_override 段均为 0；`wired_ctrl_limit=0`、`wired_chg_curr=22000000` |
 | CHG_STOCK_OFF 效果 | 16:22 充电：机身 48.8°C、电池 47.0°C 时快充芯片工作中（19.0V/1.83A），电池 6.9A 约 31W；同日下午同温度系统规则在场时 0.3–0.9A 约 5.7W。新出现投票者 `mca_thermal_fail` 把各快充通路限在 3771mA（合计约 7.5A），来源未查 |
 | FUSE_CPU_KEEP=1 | 两次电池保险丝（15:28:03 485、16:05:45 487）均记 `charge only (cpu/gpu curve kept, FUSE_CPU_KEEP=1)`，CPU 冷却设备不动、RT_ALLOW 保持；载荷换回 nogpu，re-arm 后换回 nogpu-nochg |
-| TJ_CURVE | 真机按芯片温度写 cdev 3/11 并持有；满负载两轮对照无改善（见 module-v2.md 3b 节与 lmh-mechanism.md），功能保留默认空 |
+| TJ_CURVE | 真机按芯片温度写 cdev 3/11 并持有；满负载两轮对照无改善（见 module-v2.md 3c 节与 lmh-mechanism.md），功能保留默认空 |
 | WebUI snapshot/apply | `ctl.sh apply` 经 KernelSU 桥接与 /system/bin/sh -c 均写入成功；`conf_sha` 两边一致判定「已生效」；SukiSU 页面打开正常，逐项交互验收未做 |
 | system.prop 刷新率阈值 | 发布后安装重启验证（见 data/releases/v2.0.13） |
 
@@ -205,6 +198,16 @@
 - GPU 曲线使用单值解析器，零值档明确映射 state 0，不再跳过；不等于交还原厂，交还仍使用 GPU_WITHDRAW。
 - GPU 编辑器 Hz -> MHz 除以 1000000，修复普通档和自定义当前值的标签。
 - 构建包加入 gpu_freq_table.conf；配置重载时同时重置 GPU 默认值，避免删键后沿用旧值。
+
+## v2.0.8 安装候选身份（历史）
+
+验收结论由上方“验收矩阵”引用。
+
+- 候选：`xiaomi17_charge_thermal_v2.0.7_audit-test_10bec37e.zip`，12文件、32199字节。
+- SHA-256：`10bec37eb03cf7d18f452c3b0935c5b1c338a486cf2af2ebc7825f8ef12c4a93`。
+- 版本标记：v2.0.7 / versionCode 2007；身份核验使用ZIP哈希与文件内容，而非版本字符串。
+- 逐文件核验见`data/knowledge-closeout/20261005/deployment.json`。包内12文件均与源码一致；安装目录中11个对应文件一致，customize.sh为安装阶段文件，其安装后缺失单列记录。
+- 默认保险丝为电池48°C、CP die85°C；本次用户配置快照为55°C/110°C。现场配置属于用户实验选择，不当作默认建议。
 
 ## 首次隔离验证
 
