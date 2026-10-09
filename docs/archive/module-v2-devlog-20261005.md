@@ -59,7 +59,7 @@
 ## 8. 早期安装与升级过程（现行操作见发布流程）
 
 ### 安装包
-从 [GitHub Releases](../../releases/latest) 取（**构建产物不入库**）：
+从 [GitHub Releases](https://github.com/dzshzx/xiaomi17-thermal-research/releases/latest) 取（**构建产物不入库**）：
 `gh release download <tag>`，或用 `uv run --locked --script scripts/build_module_zip.py` 本地重新生成
 （自动读取 `module.prop` 的版本号命名，输出到已 gitignore 的 `module/release/`）。
 
