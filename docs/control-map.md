@@ -103,9 +103,9 @@ ARMED ──(保险丝触发)──> TRIPPED ──(re-arm 条件满足并保持
 | `FUSE_TEMP`（电池） | `/sys/class/power_supply/battery/temp` | **整机退让**：撤 CPU 曲线 + 撤 GPU 曲线 + 充电回原厂 |
 | `TDIE_FUSE`（充电泵） | `/sys/class/xm_power/cp_master/tdie` | **只撤充电**；CPU/GPU 曲线保留 |
 
-`tdie` 是**充电泵(CP)**的温度，由**充电**加热、与 CPU 温度无关。旧实现把它与电池保险丝
-一视同仁，跳闸时把 CPU 曲线也撤了 → CPU 落工厂表 1.3~1.7GHz，
-使"充电时跑高负载"不可能。已改为只撤充电（实测 19:16 起 `nolimit=51000` 得以保留）。
+`tdie` 是**充电泵(CP)**的温度，由**充电**加热、与 CPU 温度无关，所以 tdie 跳闸只撤充电、保留 CPU 曲线
+（实测 19:16 起 `nolimit=51000` 保留）；若连 CPU 曲线一起撤，CPU 会落工厂表 1.3~1.7GHz，
+充电时无法跑高负载。
 
 re-arm 也只等**触发它的那个条件**回落：`tdie` 触发等 `TDIE_REARM`，
 `batt` 触发才等 `REARM_TEMP`。旧实现要求两者同时满足，而充电时电池常驻 44~46°C，

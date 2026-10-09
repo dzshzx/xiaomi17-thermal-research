@@ -362,7 +362,7 @@ MIUI 刷新率策略（system_server，miui-services.jar `com.miui.server.mirim.
 
 ## 4. WebUI（KernelSU 内置，不开端口）
 `webroot/index.html` 通过 `window.ksu.exec()` 调用 `ctl.sh`，**不监听任何端口**，天然仅本机可用。
-v2.0.9 起为四页：总览、芯片、性能、充电。页面跟随 `prefers-color-scheme`，用 `--window-inset-*` 预留安全区；曲线编辑先存草稿，底部保存条统一提交。
+四页：总览、芯片、性能、充电。页面跟随 `prefers-color-scheme`，用 `--window-inset-*` 预留安全区；曲线编辑先存草稿，底部保存条统一提交。
 
 v2.0.13 起页面与 `ctl.sh` 之间只有四条命令，构成读写合同：
 
