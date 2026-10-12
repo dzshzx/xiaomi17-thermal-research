@@ -9,7 +9,7 @@ Xiaomi 17（pudding）的温控研究与KernelSU模块。先读README，再按do
 ## 环境与目录
 
 - Debian仓库：`/workspace/repos/xiaomi17-thermal-research`；Android运行目录：`/data/adb/modules/xiaomi17_charge_thermal`。
-- 配置：`/data/adb/xiaomi_charge_thermal/config.conf`；守护约2秒一轮。
+- 配置：`/data/adb/xiaomi_charge_thermal/config.conf`；主循环为两秒等待加工作耗时，mtime下一轮检测，不承诺两秒内完成；周期复核按循环次数计，准确口径见docs/daemon-overhead.md。
 - 先列`/workspace/mounts/`确认共享，再使用`/workspace/mounts/data/...`访问设备文件；Android不直接识别`/workspace`。
 - 当前KernelSU profile下Root看到的`/data/data`不是用户0真实应用目录；应用数据从`/data_mirror/data_ce/null/0/`只读复制。
 - 长脚本先用文件工具写入已确认的共享路径，再在对应环境执行。
@@ -52,7 +52,7 @@ node scripts/test_webui_units.js
 uv run --locked --script scripts/test_deploy_inplace.py
 ```
 
-改`scripts/deploy_inplace.sh`后另跑`uv run --locked --script scripts/test_deploy_inplace.py`（临时目录，不碰真实模块）。
+文档收尾先跑链接/规则检查，执行源码未改时可沿用对应发布回归凭证；要重新跑设备相关测试，仍按上述隔离边界处理。
 
 固件回放须匹配记录的镜像SHA-256，分别运行pdp_window_trace.py与pdp_plm_trace.py。
 候选验收、开放问题以docs/safety-audit.md为唯一清单；正式发布步骤见docs/release-flow.md。

@@ -1,0 +1,32 @@
+{
+  "check_sh": "PASS, 0 warnings",
+  "test_daemon_overhead": "59/59 PASS",
+  "git_diff_check": "PASS",
+  "other_release_tests": "reuse unchanged v2.0.14 CI38210434746 success; not rerun during docs-only closeout",
+  "ui": "snapshot validated; no new GUI save exercise",
+  "source_changes": [],
+  "raw_evidence_changed": 0,
+  "git_head": "e0c9267d400001352aad17d6eb1b773685bbd3f0",
+  "origin_main": "e0c9267d400001352aad17d6eb1b773685bbd3f0",
+  "commit_push": "authorized, executing before cleanup",
+  "cleanup": "authorized exact two targets; preflight passed; deletion not yet executed",
+  "modified_tracked_paths": [
+    "AGENTS.md",
+    "CLAUDE.md",
+    "MANIFEST.md",
+    "README.md",
+    "data/README.md",
+    "data/daemon-overhead/20261012/README.md",
+    "data/daemon-overhead/20261012/SHA256SUMS",
+    "data/daemon-overhead/20261012/continued/README.md",
+    "data/daemon-overhead/20261012/deployed/README.md",
+    "data/daemon-overhead/20261012/deployed/SHA256SUMS",
+    "docs/README.md",
+    "docs/daemon-overhead.md",
+    "docs/module-v2.md",
+    "docs/release-flow.md",
+    "docs/repo-checks.md"
+  ],
+  "preexisting_untracked": "data/charge-soc,26 files verified against release receipt",
+  "approval": "post-report approval.json"
+}

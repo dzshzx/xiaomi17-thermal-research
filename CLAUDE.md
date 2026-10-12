@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 项目与权威入口
 
-Xiaomi 17（pudding，SM8850/canoe，Android 16）的温控机制研究与 KernelSU 模块 `xiaomi17_charge_thermal`。交付状态先读 README，再按 docs/README.md 定位主题。
+Xiaomi 17（pudding，SM8850/canoe）的温控机制研究与 KernelSU 模块 `xiaomi17_charge_thermal`。系统与部署版本先读 README，再按 docs/README.md 定位主题。
 
 - 模块行为与验收：docs/module-v2.md、docs/safety-audit.md（候选验收与开放问题的唯一清单）。
 - LMH 研究：docs/lmh-mechanism.md。发布步骤：docs/release-flow.md。
@@ -29,14 +29,14 @@ uv run --locked --script scripts/test_deploy_inplace.py # 隔离部署与回滚
 - 构建：`uv run --locked --script scripts/build_module_zip.py [--suffix <标记>]`，产物在已忽略的 `module/release/`；候选用 `--suffix` 带改动哈希，与同版本号正式包区分。
 - 固件回放：`pdp_window_trace.py`（21 项）与 `pdp_plm_trace.py`（140 项）分别运行，输入镜像须匹配记录的 SHA-256，参数见 scripts/README.md。
 - WebUI 离线预览：`uv run --locked --script scripts/webui_mock_test.py <采集目录> <输出目录>`，`?sc=` 切换场景。
-- 改 `scripts/deploy_inplace.sh` 后另跑 `uv run --locked --script scripts/test_deploy_inplace.py`（临时目录运行真实脚本并注入复制故障，不碰真实模块）。
+- 文档收尾先跑链接/规则检查，执行源码未改时可沿用对应发布回归凭证；要重新跑设备相关测试，仍按上述隔离边界处理。
 - `scripts/test_module.sh` 是设备实验：会停真机守护并写 sysfs，需另行授权，不属于离线测试。
 
 ## 模块架构（module/v2/）
 
 `module/v2/` 是现役源码；`module/` 顶层是 v1.0 历史。
 
-- 启动链：`service.sh`（late_start）→ `run.sh` 守护，单实例由 run.sh 的 mkdir 原子锁保证。守护约 2 秒一轮，按配置文件 mtime 热重载。
+- 启动链：`service.sh`（late_start）→ `run.sh`，用mkdir锁防止通常的重复启动（锁接管竞态仍有开放项）。主循环为两秒等待加工作耗时，mtime下一轮检测，不承诺两秒内完成；周期复核按循环次数计，准确口径见docs/daemon-overhead.md。
 - `run.sh` 由 `# ============` 段（默认配置、节点发现、体感温度合成、曲线查表、动作、配置层、芯片温度阈值、启动）和主循环里的 `# ---- ①…⑤` 段组成：保险丝 → boost → 配置层/dynamic_tj → CPU 曲线 → GPU 曲线 → 充电曲线 → 写 state.txt → 状态机。
 - `test_safety.py` 与 `test_tj_layer.py` 按这些段标题注释和函数名从 run.sh 截取真实代码，在临时目录替身上执行。改段标题、函数名或段顺序时同步更新两个测试的截取锚点。
 - `ctl.sh` 是 WebUI、终端和 action.sh 共用的命令入口（status/get/set/fuse/freqs/version/restart 等），set 只改配置文件，守护热重载生效。

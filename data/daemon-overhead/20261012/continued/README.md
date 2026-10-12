@@ -1,6 +1,6 @@
 # 低开销完整候选与第二轮验证
 
-2026-10-12，用户在第一轮探索后要求继续。专题：[daemon-overhead.md](../../../../docs/daemon-overhead.md)。以下为构建阶段记录，当时只修改工作区和测试副本，未部署。随后经用户确认已原地部署，见[真机部署验收](../deployed/README.md)；仍未提交或发布。
+2026-10-12，用户在第一轮探索后要求继续。专题：[daemon-overhead.md](../../../../docs/daemon-overhead.md)。以下为构建阶段记录，当时只修改工作区和测试副本，未部署。随后经用户确认完成[候选部署](../deployed/README.md)，本轮代码和证据已提交并随[v2.0.14](../../../releases/v2.0.14/README.md)正式发布。下文是构建阶段实验记录。
 
 ## 候选身份
 
@@ -50,7 +50,7 @@
 
 ## 证据与复现
 
-原始目录：/data/local/tmp/eta/daemon-overhead-20261012-1218；Debian映射/workspace/mounts/data/local/tmp/eta/daemon-overhead-20261012-1218。完整副本/workspace/daemon-overhead-sandbox-20261012。模块主源码已合入工作区，未commit。第一轮目录保留。
+原始目录：/data/local/tmp/eta/daemon-overhead-20261012-1218；Debian映射/workspace/mounts/data/local/tmp/eta/daemon-overhead-20261012-1218。完整副本/workspace/daemon-overhead-sandbox-20261012。构建阶段的源码与证据后续已随发布提交5f5e7e4入库；现役发布身份见v2.0.14凭证。第一轮目录保留。
 
 本目录存摘要、计时、结果、脚本和哈希。大量完整夹具、生成脚本及失败原型保留设备；不自动清理。ZIP留module/release和设备目录，不入库。
 
@@ -70,4 +70,4 @@ O=/data/local/tmp/eta/daemon-overhead-20261012-1218
 /system/bin/sh "$O/layer-candidate.sh" "$O/layer-fixture"
 ```
 
-下一步：经用户确认后备份并原地部署候选，保持配置字节不变；验收正常/到期/恢复路径和CPU，再做匹配情境的电量A/B。实际省电幅度未验证。NekoBox仍排下一阶段，只读核实锁与设置后，在无播放/无MCP活动条件下做20–30分钟熄屏对照，并验证代理、推送和重连。
+后续状态：候选原地部署、正常跨周期观察、正式发布及线上资产原子替换已完成，分别见候选验收与v2.0.14凭证。真实故障恢复最大间隔和匹配情境电量A/B仍待验证，不能声称已确定实际省电幅度。NekoBox仍排下一阶段，只读核实锁与设置后，在无播放/无MCP活动条件下做20–30分钟熄屏对照，并验证代理、推送和重连。

@@ -143,7 +143,7 @@ RUNTIME_WITHDRAW=570
 传感器与公式同在**毫摄氏度(m°C)**域；对外统一换算为 0.1°C 以匹配配置阈值。
 
 > 单位陷阱：`thermal_zone*/temp` 是 m°C（`quiet_therm=36328` → 36.3°C），
-> 而 `battery/temp` 是 0.1°C（`338` → 33.8°C）。**两套单位混用是 v2.0 开发中唯一被实测抓到的真 bug**：
+> 而 `battery/temp` 是 0.1°C（`338` → 33.8°C）。早期v2.0开发曾实测发现单位混用：
 > 未换算时体感算出 35986（=3598.6°C）直接命中"撤回"档。
 
 7 个传感器全部按 `type` 名解析（编号跨重启不稳定），任一不可读时用 35000(35.0°C) 中性值兜底。
@@ -273,7 +273,7 @@ boost=0            -> p6 scaling_max = 4396800   （4.6G / 4.512G 被拦住）
 
 - 关闭后**不影响已设定的频率曲线**，曲线照常生效，只是 Prime 核的可选上限少两档。
 - 与保险丝**不联动**：关闭 boost 本身更保守（峰值功耗更低），没有理由在过热时把它打开。
-- 内核节点**重启归默认**，需要守护重写。守护在启动与每次循环（2 秒）检查，
+- 内核节点**重启归默认**，需要守护重写。守护在启动与每次循环检查（每轮固定等待2秒，再执行工作），
   被外部改动会自动写回（实测：手工改回 1 后 5 秒内被改回 0）。
 - 退出（`kill`/`trap`）、配置改为启用、模块目录消失、`ENABLE=0` 时**均还原为 1**，不留残留。
 - **`BOOST_ENABLE=1` 时也每轮校核**：读到非 1 即写回 1（有性能工具在 powersave 档写 `0` 且不恢复），
@@ -293,17 +293,17 @@ boost=0            -> p6 scaling_max = 4396800   （4.6G / 4.512G 被拦住）
   与 CPU 侧不同：没有 boost 档、没有隐藏档）。`ctl.sh gpfreqs` 输出给 WebUI 做下拉。
 - **必须每轮重写**：原厂 `MONITOR-GPU` 每 1 秒按体感与场景改写同一个 cdev，
   而场景切换会立即改写（`cgod` 等档位与温度无关），所以只写一次必被覆盖。
-- 退出与保险丝都会写回 0，不留残留。
+- 退出只对本模块仍持有的GPU冷却设备归零；CP过热或电池保险丝且FUSE_CPU_KEEP=1时保留GPU曲线。已经交还系统后不反复清零，具体判定以RT_ALLOW/GPU_ACTIVE为准。
 
 ## 2e. 温控配置层与芯片降频温度（v2.0.9）
 
 mi_thermald 只在 dynTj 目标变化或自身重启时把 dynamic_tj 下发到 17 个 trip（CPU 两个 hw trip、gpuss-0..10 与 nsphmx-0..3 的 trip2），而目标值来自各场景配置里 `device=dynamic_ttj` 的 monitor 段（段名各异）。删除这些段后 mi_thermald 不再改写 dynamic_tj，模块写入的值在场景切换、进出相机与 mi_thermald 重启后都保持。机制证据见 [lmh-mechanism.md](lmh-mechanism.md)。
 
 - **载荷**：`scripts/dyntj_strip_candidate.py` 离线解密 `/odm/etc` 原厂配置、删段、按原编码重新加密并校验往返；`--strip-gpu` 另删专用 GPU 段（复用 `gpu_profile_candidate.py` 的 `patch()` 规则），保留 BCL 等混合段。四套载荷（base/nogpu/nochg/nogpu-nochg）分别放进 ZIP 的 `thermal*/`，`manifest.txt` 记录每个文件的原厂与输出 SHA-256。
-- **放置**：`layer_sync` 先核对 `/odm/etc` 哈希与 manifest，一致才复制到 `/data/vendor/thermal/config`、恢复 SELinux 上下文并重启 mi_thermald；目录内存在不属于任一载荷的文件、或检测到其他温控模块时记 `skip:*`，不覆盖。合并清单存 `$DATA/layer.manifest`，撤下（tj-off、总开关关、模块禁用/卸载）只删除哈希属于本模块载荷的文件。期望状态变化、配置重载或每 300 秒复核一次。
+- **放置**：`layer_sync` 先核对 `/odm/etc` 哈希与 manifest，一致才复制到 `/data/vendor/thermal/config`、恢复 SELinux 上下文并重启 mi_thermald；目录内存在不属于任一载荷的文件、或检测到其他温控模块时记 `skip:*`，不覆盖。合并清单存 `$DATA/layer.manifest`，撤下（tj-off、总开关关、模块禁用/卸载）只删除哈希属于本模块载荷的文件。期望状态变化或配置重载触发复核；正常状态按LAYER_AGE每轮加2、到300复核，约每150轮，指定失败或待重启改为阈值30、约15轮。实际墙钟间隔还包含每轮工作耗时，不保证精确300/30秒。
 - **降频点核对**（v2.0.10 起）：持有期间逐个读回 cpu-hw-trip-* 的 trip_point_0_temp 与 gpuss-*/nsphmx-* 的 trip_point_2_temp；dynamic_tj 已是期望值而某个 trip 不同，持续 6 秒后由模块直写，直写失败按 6→60 秒退避。原因是固件偶发拒绝 mi_thermald 的下发（-13），见 [lmh-mechanism.md](lmh-mechanism.md)“配置层持有dynTj与-13来源”。state.txt 增加 `trip_bad`、`trip_fixes`。
-- **持有与保护**：`tj_step` 每轮评估。保护传感器为 cpu-0-*/cpu-1-*/cpullc-*/gpuss-*/nsphmx-* 最高值；计时基于 `/proc/uptime`，不受循环周期影响。CPU 固件拒绝高于 105000 的值（ret=-34），GPU/NPU trip 无此上限。
-- **状态键**：layer、layer_set、gpu_stock_off、tj_layer、tj_target、tj_state（armed/guard/fuse/off）、tj_max、tj_guard、dyntj、hwtrip、gpu_trip、nolimit_bind、ch_band。
+- **持有与保护**：`tj_step` 每轮评估。保护传感器为 cpu-0-*/cpu-1-*/cpullc-*/gpuss-*/nsphmx-* 最高值；持续时长基于`/proc/uptime`计算，但实际检测和动作仍需等到下一次循环评估；不能据此宣称响应不受阻塞影响。CPU 固件拒绝高于 105000 的值（ret=-34），GPU/NPU trip 无此上限。
+- **状态键**：layer、layer_set、gpu_stock_off、tj_layer、tj_target、tj_state（armed/guard/fuse/off/fault）、tj_max、tj_guard、dyntj、hwtrip、gpu_trip、nolimit_bind、ch_band。
 - **ROM 绑定**：载荷来自本机当前 ROM（OS4.0.0.32.XPCCNXM）并入库；ROM 升级后哈希不符即跳过，需要重新生成、替换 `module/v2/thermal*/` 后发新包。
 
 ## 2c. 重启后必须重新发现的三类编号
@@ -383,7 +383,7 @@ v2.0.13 起页面与 `ctl.sh` 之间只有四条命令，构成读写合同：
 
 - 版本号**不在页面里写死**：来自 `snapshot` 的 `meta.version`（读 `module.prop`）。
   `scripts/check.sh` 第 9 项会机械拦住"页面里出现 `vX.Y.Z` 字面量"的回退。
-- 配置改动由守护**每 2 秒检测 mtime 自动热重载**，无需重启。
+- 配置mtime在下一轮自动检测并热重载，无需重启；每轮为两秒等待加工作耗时，不承诺两秒内完成。
 
 注意：WebUI 依赖 KernelSU 注入的 `window.ksu`，**无法在普通浏览器端到端验证**；
 离线只能验 JS 语法与推导层（`scripts/test_webui_units.js`）；`scripts/webui_mock_test.py` 生成带模拟桥接、可切换场景的页面（含 `applyfail`、`lag`、`stale`、`dead` 等故障场景），用于离屏浏览器查看与操作。

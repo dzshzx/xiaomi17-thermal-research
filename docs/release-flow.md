@@ -18,11 +18,14 @@
 ```sh
 bash scripts/check.sh
 uv run --locked --script scripts/test_safety.py
+uv run --locked --script scripts/test_tj_layer.py
+uv run --locked --script scripts/test_daemon_overhead.py
 node scripts/test_webui_units.js
+uv run --locked --script scripts/test_deploy_inplace.py
 uv run --locked --script scripts/build_module_zip.py
 ```
 
-构建前另跑`uv run --locked --script scripts/test_tj_layer.py`。构建输出在已忽略的`module/release/`。打包清单由`scripts/build_module_zip.py`的FILES定义13文件（含CPU/GPU两张标定表、system.prop和WebUI），另默认打入`module/v2/thermal*/`四套配置层载荷，各105文件及manifest.txt，共437文件；构建前核对载荷哈希。载荷绑定ROM版本，ROM升级后先重新生成再发版。研究镜像回放用例单独运行，参数与证据见`scripts/README.md`。
+前六项为发布门禁，最后一项生成构建产物。构建输出在已忽略的`module/release/`。打包清单由`scripts/build_module_zip.py`的FILES定义13文件（含CPU/GPU两张标定表、system.prop和WebUI），另默认打入`module/v2/thermal*/`四套配置层载荷，各105文件及manifest.txt，共437文件；构建前核对载荷哈希。载荷绑定ROM版本，ROM升级后先重新生成再发版。研究镜像回放用例单独运行，参数与证据见`scripts/README.md`。
 
 安装钩子customize.sh只在配置不存在时复制默认文件；已有用户配置保留。研究/测试脚本不直接改安装目录；候选或正式包的原地部署按下节固定步骤执行。
 
@@ -34,7 +37,7 @@ uv run --locked --script scripts/build_module_zip.py
 - 推送`.github/workflows/`改动的token须带`workflow` scope，否则远端拒绝。
 - 推送v*标签或人工workflow_dispatch可启动CI。手动触发必须填写已存在的标签，CI按`refs/tags/<tag>`检出并断言HEAD等于标签提交，再校验module.prop版本与CHANGELOG。
 - 工作流运行check.sh、test_safety.py、test_tj_layer.py、test_daemon_overhead.py、test_webui_units.js与test_deploy_inplace.py，是否成功以该标签的CI结果为准。v2.0.9至v2.0.13均由`scripts/release.sh`发布。
-- Release已存在时，构建结果与远端资产哈希一致只更新说明；哈希不同默认失败，只有手动触发并勾选overwrite才替换资产。只有版本号最高的v*标签设为最新（`--latest`），其余显式`--latest=false`。标签输入经环境变量传入并校验字符集。
+- Release已存在时，构建结果与远端资产哈希一致只更新说明；哈希不同默认失败，只有手动触发并勾选overwrite才替换资产。CI只把版本号最高的正式vX.Y.Z标签设为最新（`--latest`），其余显式`--latest=false`；本地release.sh上传分支无最高版本判断，会直接使用`--latest`，补发旧版应使用CI分支。标签输入经环境变量传入并校验字符集。
 
 ## 本地发布脚本的实际合同
 

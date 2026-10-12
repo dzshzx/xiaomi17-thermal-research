@@ -1,0 +1,12 @@
+{
+  "status": "changed-and-verified",
+  "mechanism": "Eta memory_get/memory_write, developer explicitly enabled",
+  "revision": "cad0bf0d1078be767e01b152d98dfeb0c6c1518fa75113832d9f953a949a54c4",
+  "actions": [
+    "current v2.0.14 indexed to authoritative docs",
+    "v2.0.11-13 labelled historical",
+    "system attributes refreshed",
+    "latest receipt pointer and cleanup approval boundary added"
+  ],
+  "raw_memory_copied": false
+}

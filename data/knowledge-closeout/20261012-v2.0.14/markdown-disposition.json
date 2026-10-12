@@ -1,0 +1,487 @@
+[
+  {
+    "path": "AGENTS.md",
+    "status": "changed-and-verified",
+    "basis": "reviewed and changed against code/runtime"
+  },
+  {
+    "path": "CHANGELOG.md",
+    "status": "verified-current",
+    "basis": "current release evidence read back unchanged"
+  },
+  {
+    "path": "CLAUDE.md",
+    "status": "changed-and-verified",
+    "basis": "reviewed and changed against code/runtime"
+  },
+  {
+    "path": "MANIFEST.md",
+    "status": "changed-and-verified",
+    "basis": "reviewed and changed against code/runtime"
+  },
+  {
+    "path": "README.md",
+    "status": "changed-and-verified",
+    "basis": "reviewed and changed against code/runtime"
+  },
+  {
+    "path": "data/README.md",
+    "status": "changed-and-verified",
+    "basis": "reviewed and changed against code/runtime"
+  },
+  {
+    "path": "data/boot-verify/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/charge-acceptance/procedures/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/charge-compare/20261007/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/charge-gate/20261006/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/charge-gate/20261006/gate-decode.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/charge-gate/20261006/notes.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/charge-gate/20261006/step1-readonly-locate.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/charge-integration-matrix/20261006/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/charge-lifetime-audit/20261006/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/charge-permission-lease/20261006/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/charge-soc/20261010/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/charge-soc/20261010/tail-optimization.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/cloud-control/20261007/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/community-research/20261006/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/community-research/20261007-peer-module/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/daemon-overhead/20261012/README.md",
+    "status": "changed-and-verified",
+    "basis": "reviewed and changed against code/runtime"
+  },
+  {
+    "path": "data/daemon-overhead/20261012/continued/README.md",
+    "status": "changed-and-verified",
+    "basis": "reviewed and changed against code/runtime"
+  },
+  {
+    "path": "data/daemon-overhead/20261012/deployed/README.md",
+    "status": "changed-and-verified",
+    "basis": "reviewed and changed against code/runtime"
+  },
+  {
+    "path": "data/gpu-probe/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/knowledge-closeout/20261006/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/knowledge-closeout/20261007-v2.0.10/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/knowledge-closeout/20261007/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/lag-check/20261007/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/lmh/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/load-thermal/20261007-relax/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/load-thermal/20261007/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/module-runtime/20261006/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/module-runtime/20261006/control-paths/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/peer-module-live/20261007/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/releases/v2.0.11/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/releases/v2.0.12/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/releases/v2.0.13/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/releases/v2.0.14/README.md",
+    "status": "verified-current",
+    "basis": "current release evidence read back unchanged"
+  },
+  {
+    "path": "data/releases/v2.0.14/release-notes.md",
+    "status": "verified-current",
+    "basis": "current release evidence read back unchanged"
+  },
+  {
+    "path": "data/releases/v2.0.9/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/scene-probe/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/scene-probe/dynamic/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/strategy-engineering/20261006/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/thermal-config/scene-formula-check/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/tj-eacces/20261007/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/tj-layer-acceptance/20261007/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/trip-guard/20261007/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "data/webui-rewrite/20261008/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "docs/README.md",
+    "status": "changed-and-verified",
+    "basis": "reviewed and changed against code/runtime"
+  },
+  {
+    "path": "docs/archive/C1_recon_20261004.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "docs/archive/HANDOFF.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "docs/archive/PLAN.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "docs/archive/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "docs/archive/daily_thermal_recon.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "docs/archive/module-v2-devlog-20261005.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "docs/archive/mt_session.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "docs/charge-highload.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "docs/charge-integration-matrix.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "docs/charge-permission-lease.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "docs/charge-shadow-lifetime.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "docs/charging-thermal.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "docs/charging-voter.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "docs/cloud-control.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "docs/community-research.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "docs/control-map.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "docs/cp-thermal-limit.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "docs/daemon-overhead.md",
+    "status": "changed-and-verified",
+    "basis": "reviewed and changed against code/runtime"
+  },
+  {
+    "path": "docs/daily-thermal.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "docs/experiments.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "docs/gpu-thermal.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "docs/lmh-hardware-limit.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "docs/lmh-mechanism.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "docs/mca-events.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "docs/mithermald-analysis.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "docs/module-runtime-observation.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "docs/module-v2.md",
+    "status": "changed-and-verified",
+    "basis": "reviewed and changed against code/runtime"
+  },
+  {
+    "path": "docs/power-limit.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "docs/qos-consumer.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "docs/release-flow.md",
+    "status": "changed-and-verified",
+    "basis": "reviewed and changed against code/runtime"
+  },
+  {
+    "path": "docs/repo-checks.md",
+    "status": "changed-and-verified",
+    "basis": "reviewed and changed against code/runtime"
+  },
+  {
+    "path": "docs/safety-audit.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "docs/scenario-ids.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "docs/scenario-matrix.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "docs/scenario-switching.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "docs/scene-coexistence.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "docs/source-analysis.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "docs/strategy-engineering.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "docs/thermal-verify.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "experiments/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "experiments/expA/EXP_A_RESULT.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "experiments/expD/EXP_D_RESULT.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "experiments/expD/expD_plan.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "experiments/expE/EXP_E_RESULT.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "experiments/expE/expE_plan.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "module/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  },
+  {
+    "path": "scripts/README.md",
+    "status": "out-of-scope",
+    "basis": "mechanically enumerated; no affected contract requiring semantic rewrite"
+  }
+]

@@ -1,0 +1,102 @@
+{
+  "status": "changed-and-verified",
+  "platform": "Eta, explicit developer tool memory control; no inferred cross-platform limits",
+  "scope": "current project and directly related session residue only",
+  "parent_rules": "none found at probed ancestor/platform candidate paths",
+  "rule_source": "two independent complete files, matching constraints; no symlink requirement",
+  "release_gate_coverage": {
+    "AGENTS.md": {
+      "check.sh": true,
+      "test_safety.py": true,
+      "test_tj_layer.py": true,
+      "test_daemon_overhead.py": true,
+      "test_webui_units.js": true,
+      "test_deploy_inplace.py": true
+    },
+    "CLAUDE.md": {
+      "check.sh": true,
+      "test_safety.py": true,
+      "test_tj_layer.py": true,
+      "test_daemon_overhead.py": true,
+      "test_webui_units.js": true,
+      "test_deploy_inplace.py": true
+    },
+    "docs/release-flow.md": {
+      "check.sh": true,
+      "test_safety.py": true,
+      "test_tj_layer.py": true,
+      "test_daemon_overhead.py": true,
+      "test_webui_units.js": true,
+      "test_deploy_inplace.py": true
+    },
+    "scripts/release.sh": {
+      "check.sh": true,
+      "test_safety.py": true,
+      "test_tj_layer.py": true,
+      "test_daemon_overhead.py": true,
+      "test_webui_units.js": true,
+      "test_deploy_inplace.py": true
+    },
+    ".github/workflows/release.yml": {
+      "check.sh": true,
+      "test_safety.py": true,
+      "test_tj_layer.py": true,
+      "test_daemon_overhead.py": true,
+      "test_webui_units.js": true,
+      "test_deploy_inplace.py": true
+    },
+    "ci/release.yml": {
+      "check.sh": true,
+      "test_safety.py": true,
+      "test_tj_layer.py": true,
+      "test_daemon_overhead.py": true,
+      "test_webui_units.js": true,
+      "test_deploy_inplace.py": true
+    }
+  },
+  "ci_templates_identical": true,
+  "source_changes": [],
+  "checksum_updates": [
+    {
+      "manifest": "data/daemon-overhead/20261012/SHA256SUMS",
+      "file": "README.md",
+      "old_sha256": "3e4e6d73f514f55bfff5fc61a4bf7c1932fb11255688d79163dd7db76305fdb9",
+      "new_sha256": "10fb5f1c09d18f76ae9fba92816549644e53823e06e47229882154121a41bd44"
+    },
+    {
+      "manifest": "data/daemon-overhead/20261012/SHA256SUMS",
+      "file": "continued/README.md",
+      "old_sha256": "73db622f8ef93a0139dab1518ba8d0322a4b5e668c094ac2d709efbd79b9d310",
+      "new_sha256": "6126a87345dceb04154581b5378ef742c8ce362069bab45a634fa87eddfbcca4"
+    },
+    {
+      "manifest": "data/daemon-overhead/20261012/SHA256SUMS",
+      "file": "deployed/README.md",
+      "old_sha256": "ff2e0c8ed8a864ff8d6cb9dd5c613e5711d386c691fc058a7feb10fd0dfc688b",
+      "new_sha256": "7f00b545e2e49e737a142b19eff0094c566810880f92005981918261eed2e796"
+    },
+    {
+      "manifest": "data/daemon-overhead/20261012/deployed/SHA256SUMS",
+      "file": "README.md",
+      "old_sha256": "ff2e0c8ed8a864ff8d6cb9dd5c613e5711d386c691fc058a7feb10fd0dfc688b",
+      "new_sha256": "7f00b545e2e49e737a142b19eff0094c566810880f92005981918261eed2e796"
+    }
+  ],
+  "checksum_raw_evidence_changes": 0,
+  "budget": {
+    "AGENTS.md": {
+      "lines": 58,
+      "bytes": 5559
+    },
+    "CLAUDE.md": {
+      "lines": 84,
+      "bytes": 9836
+    },
+    "docs/daemon-overhead.md": {
+      "lines": 79,
+      "bytes": 7138
+    }
+  },
+  "rule_warning": "six-gate presence is checked here; checker cannot prove all semantic prose stays aligned",
+  "history_audit": "97 existing Markdown paths enumerated; focused semantic review, not every research claim re-proven"
+}

@@ -1,0 +1,621 @@
+{
+  "project": "/workspace/repos/xiaomi17-thermal-research",
+  "platform": "Eta Android with selected Debian; developer-provided memory_get/memory_write control plane",
+  "rule_chain_candidates": [
+    "/workspace/repos/xiaomi17-thermal-research/AGENTS.md",
+    "/workspace/repos/xiaomi17-thermal-research/CLAUDE.md"
+  ],
+  "project_rules": [
+    "AGENTS.md",
+    "CLAUDE.md"
+  ],
+  "rule_source_policy": "AGENTS.md and CLAUDE.md independently complete, same project constraints; no symlink/import promised",
+  "root_entries": [
+    ".git",
+    ".github",
+    ".gitignore",
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "CLAUDE.md",
+    "MANIFEST.md",
+    "README.md",
+    "ci",
+    "data",
+    "db",
+    "docs",
+    "experiments",
+    "module",
+    "references",
+    "scripts"
+  ],
+  "head": "e0c9267d400001352aad17d6eb1b773685bbd3f0",
+  "remote_main": "e0c9267d400001352aad17d6eb1b773685bbd3f0",
+  "status": "?? data/charge-soc/",
+  "worktrees": "worktree /workspace/repos/xiaomi17-thermal-research\nHEAD e0c9267d400001352aad17d6eb1b773685bbd3f0\nbranch refs/heads/main",
+  "markdown": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 5390,
+      "lines": 58,
+      "chars": 3006
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 43893,
+      "lines": 549,
+      "chars": 21996
+    },
+    {
+      "path": "CLAUDE.md",
+      "bytes": 9727,
+      "lines": 84,
+      "chars": 5629
+    },
+    {
+      "path": "MANIFEST.md",
+      "bytes": 8362,
+      "lines": 70,
+      "chars": 5828
+    },
+    {
+      "path": "README.md",
+      "bytes": 8426,
+      "lines": 82,
+      "chars": 4637
+    },
+    {
+      "path": "data/README.md",
+      "bytes": 7784,
+      "lines": 75,
+      "chars": 5004
+    },
+    {
+      "path": "data/boot-verify/README.md",
+      "bytes": 4446,
+      "lines": 103,
+      "chars": 2548
+    },
+    {
+      "path": "data/charge-acceptance/procedures/README.md",
+      "bytes": 649,
+      "lines": 11,
+      "chars": 313
+    },
+    {
+      "path": "data/charge-compare/20261007/README.md",
+      "bytes": 2115,
+      "lines": 32,
+      "chars": 1264
+    },
+    {
+      "path": "data/charge-gate/20261006/README.md",
+      "bytes": 3831,
+      "lines": 42,
+      "chars": 2411
+    },
+    {
+      "path": "data/charge-gate/20261006/gate-decode.md",
+      "bytes": 2594,
+      "lines": 29,
+      "chars": 1561
+    },
+    {
+      "path": "data/charge-gate/20261006/notes.md",
+      "bytes": 6067,
+      "lines": 59,
+      "chars": 4285
+    },
+    {
+      "path": "data/charge-gate/20261006/step1-readonly-locate.md",
+      "bytes": 1410,
+      "lines": 20,
+      "chars": 1155
+    },
+    {
+      "path": "data/charge-integration-matrix/20261006/README.md",
+      "bytes": 1091,
+      "lines": 11,
+      "chars": 667
+    },
+    {
+      "path": "data/charge-lifetime-audit/20261006/README.md",
+      "bytes": 1457,
+      "lines": 16,
+      "chars": 807
+    },
+    {
+      "path": "data/charge-permission-lease/20261006/README.md",
+      "bytes": 1355,
+      "lines": 17,
+      "chars": 737
+    },
+    {
+      "path": "data/charge-soc/20261010/README.md",
+      "bytes": 8263,
+      "lines": 91,
+      "chars": 4812
+    },
+    {
+      "path": "data/charge-soc/20261010/tail-optimization.md",
+      "bytes": 6066,
+      "lines": 64,
+      "chars": 3203
+    },
+    {
+      "path": "data/cloud-control/20261007/README.md",
+      "bytes": 1826,
+      "lines": 28,
+      "chars": 1162
+    },
+    {
+      "path": "data/community-research/20261006/README.md",
+      "bytes": 1040,
+      "lines": 11,
+      "chars": 529
+    },
+    {
+      "path": "data/community-research/20261007-peer-module/README.md",
+      "bytes": 1221,
+      "lines": 18,
+      "chars": 669
+    },
+    {
+      "path": "data/daemon-overhead/20261012/README.md",
+      "bytes": 4374,
+      "lines": 63,
+      "chars": 2694
+    },
+    {
+      "path": "data/daemon-overhead/20261012/continued/README.md",
+      "bytes": 6012,
+      "lines": 73,
+      "chars": 3236
+    },
+    {
+      "path": "data/daemon-overhead/20261012/deployed/README.md",
+      "bytes": 6276,
+      "lines": 65,
+      "chars": 3384
+    },
+    {
+      "path": "data/gpu-probe/README.md",
+      "bytes": 908,
+      "lines": 13,
+      "chars": 594
+    },
+    {
+      "path": "data/knowledge-closeout/20261006/README.md",
+      "bytes": 3601,
+      "lines": 38,
+      "chars": 1845
+    },
+    {
+      "path": "data/knowledge-closeout/20261007-v2.0.10/README.md",
+      "bytes": 3969,
+      "lines": 42,
+      "chars": 2472
+    },
+    {
+      "path": "data/knowledge-closeout/20261007/README.md",
+      "bytes": 2597,
+      "lines": 33,
+      "chars": 1499
+    },
+    {
+      "path": "data/lag-check/20261007/README.md",
+      "bytes": 1945,
+      "lines": 17,
+      "chars": 1116
+    },
+    {
+      "path": "data/lmh/README.md",
+      "bytes": 707,
+      "lines": 11,
+      "chars": 356
+    },
+    {
+      "path": "data/load-thermal/20261007-relax/README.md",
+      "bytes": 3495,
+      "lines": 40,
+      "chars": 2146
+    },
+    {
+      "path": "data/load-thermal/20261007/README.md",
+      "bytes": 3730,
+      "lines": 44,
+      "chars": 2093
+    },
+    {
+      "path": "data/module-runtime/20261006/README.md",
+      "bytes": 4811,
+      "lines": 52,
+      "chars": 2641
+    },
+    {
+      "path": "data/module-runtime/20261006/control-paths/README.md",
+      "bytes": 2171,
+      "lines": 17,
+      "chars": 1235
+    },
+    {
+      "path": "data/peer-module-live/20261007/README.md",
+      "bytes": 6993,
+      "lines": 82,
+      "chars": 4514
+    },
+    {
+      "path": "data/releases/v2.0.11/README.md",
+      "bytes": 2907,
+      "lines": 33,
+      "chars": 1639
+    },
+    {
+      "path": "data/releases/v2.0.12/README.md",
+      "bytes": 2897,
+      "lines": 29,
+      "chars": 1733
+    },
+    {
+      "path": "data/releases/v2.0.13/README.md",
+      "bytes": 1700,
+      "lines": 21,
+      "chars": 1165
+    },
+    {
+      "path": "data/releases/v2.0.14/README.md",
+      "bytes": 5224,
+      "lines": 53,
+      "chars": 2958
+    },
+    {
+      "path": "data/releases/v2.0.14/release-notes.md",
+      "bytes": 1970,
+      "lines": 24,
+      "chars": 850
+    },
+    {
+      "path": "data/releases/v2.0.9/README.md",
+      "bytes": 2522,
+      "lines": 30,
+      "chars": 1618
+    },
+    {
+      "path": "data/scene-probe/README.md",
+      "bytes": 1019,
+      "lines": 18,
+      "chars": 701
+    },
+    {
+      "path": "data/scene-probe/dynamic/README.md",
+      "bytes": 2553,
+      "lines": 41,
+      "chars": 1511
+    },
+    {
+      "path": "data/strategy-engineering/20261006/README.md",
+      "bytes": 1998,
+      "lines": 21,
+      "chars": 1176
+    },
+    {
+      "path": "data/thermal-config/scene-formula-check/README.md",
+      "bytes": 1249,
+      "lines": 23,
+      "chars": 873
+    },
+    {
+      "path": "data/tj-eacces/20261007/README.md",
+      "bytes": 3232,
+      "lines": 36,
+      "chars": 2111
+    },
+    {
+      "path": "data/tj-layer-acceptance/20261007/README.md",
+      "bytes": 3422,
+      "lines": 41,
+      "chars": 2263
+    },
+    {
+      "path": "data/trip-guard/20261007/README.md",
+      "bytes": 2856,
+      "lines": 38,
+      "chars": 1771
+    },
+    {
+      "path": "data/webui-rewrite/20261008/README.md",
+      "bytes": 2954,
+      "lines": 39,
+      "chars": 1959
+    },
+    {
+      "path": "docs/README.md",
+      "bytes": 6244,
+      "lines": 60,
+      "chars": 3885
+    },
+    {
+      "path": "docs/archive/C1_recon_20261004.md",
+      "bytes": 20927,
+      "lines": 206,
+      "chars": 13535
+    },
+    {
+      "path": "docs/archive/HANDOFF.md",
+      "bytes": 10982,
+      "lines": 125,
+      "chars": 6982
+    },
+    {
+      "path": "docs/archive/PLAN.md",
+      "bytes": 9571,
+      "lines": 230,
+      "chars": 5763
+    },
+    {
+      "path": "docs/archive/README.md",
+      "bytes": 1060,
+      "lines": 19,
+      "chars": 564
+    },
+    {
+      "path": "docs/archive/daily_thermal_recon.md",
+      "bytes": 4779,
+      "lines": 58,
+      "chars": 3083
+    },
+    {
+      "path": "docs/archive/module-v2-devlog-20261005.md",
+      "bytes": 7060,
+      "lines": 98,
+      "chars": 4206
+    },
+    {
+      "path": "docs/archive/mt_session.md",
+      "bytes": 2048,
+      "lines": 27,
+      "chars": 1716
+    },
+    {
+      "path": "docs/charge-highload.md",
+      "bytes": 5098,
+      "lines": 111,
+      "chars": 3019
+    },
+    {
+      "path": "docs/charge-integration-matrix.md",
+      "bytes": 6264,
+      "lines": 68,
+      "chars": 4143
+    },
+    {
+      "path": "docs/charge-permission-lease.md",
+      "bytes": 8833,
+      "lines": 81,
+      "chars": 4331
+    },
+    {
+      "path": "docs/charge-shadow-lifetime.md",
+      "bytes": 10384,
+      "lines": 104,
+      "chars": 5743
+    },
+    {
+      "path": "docs/charging-thermal.md",
+      "bytes": 10813,
+      "lines": 158,
+      "chars": 6856
+    },
+    {
+      "path": "docs/charging-voter.md",
+      "bytes": 6547,
+      "lines": 145,
+      "chars": 4695
+    },
+    {
+      "path": "docs/cloud-control.md",
+      "bytes": 23861,
+      "lines": 456,
+      "chars": 17546
+    },
+    {
+      "path": "docs/community-research.md",
+      "bytes": 17292,
+      "lines": 192,
+      "chars": 8944
+    },
+    {
+      "path": "docs/control-map.md",
+      "bytes": 8397,
+      "lines": 142,
+      "chars": 4996
+    },
+    {
+      "path": "docs/cp-thermal-limit.md",
+      "bytes": 4086,
+      "lines": 87,
+      "chars": 2674
+    },
+    {
+      "path": "docs/daemon-overhead.md",
+      "bytes": 12267,
+      "lines": 115,
+      "chars": 5717
+    },
+    {
+      "path": "docs/daily-thermal.md",
+      "bytes": 35748,
+      "lines": 643,
+      "chars": 23398
+    },
+    {
+      "path": "docs/experiments.md",
+      "bytes": 6116,
+      "lines": 93,
+      "chars": 3833
+    },
+    {
+      "path": "docs/gpu-thermal.md",
+      "bytes": 13546,
+      "lines": 215,
+      "chars": 8297
+    },
+    {
+      "path": "docs/lmh-hardware-limit.md",
+      "bytes": 19513,
+      "lines": 349,
+      "chars": 11806
+    },
+    {
+      "path": "docs/lmh-mechanism.md",
+      "bytes": 57329,
+      "lines": 712,
+      "chars": 29725
+    },
+    {
+      "path": "docs/mca-events.md",
+      "bytes": 4423,
+      "lines": 77,
+      "chars": 3261
+    },
+    {
+      "path": "docs/mithermald-analysis.md",
+      "bytes": 10418,
+      "lines": 209,
+      "chars": 7023
+    },
+    {
+      "path": "docs/module-runtime-observation.md",
+      "bytes": 27647,
+      "lines": 308,
+      "chars": 14753
+    },
+    {
+      "path": "docs/module-v2.md",
+      "bytes": 31294,
+      "lines": 399,
+      "chars": 18334
+    },
+    {
+      "path": "docs/power-limit.md",
+      "bytes": 4650,
+      "lines": 90,
+      "chars": 2740
+    },
+    {
+      "path": "docs/qos-consumer.md",
+      "bytes": 15863,
+      "lines": 366,
+      "chars": 11342
+    },
+    {
+      "path": "docs/release-flow.md",
+      "bytes": 7429,
+      "lines": 70,
+      "chars": 3735
+    },
+    {
+      "path": "docs/repo-checks.md",
+      "bytes": 4531,
+      "lines": 87,
+      "chars": 2559
+    },
+    {
+      "path": "docs/safety-audit.md",
+      "bytes": 36281,
+      "lines": 297,
+      "chars": 18965
+    },
+    {
+      "path": "docs/scenario-ids.md",
+      "bytes": 9667,
+      "lines": 213,
+      "chars": 6385
+    },
+    {
+      "path": "docs/scenario-matrix.md",
+      "bytes": 4328,
+      "lines": 110,
+      "chars": 3080
+    },
+    {
+      "path": "docs/scenario-switching.md",
+      "bytes": 8993,
+      "lines": 198,
+      "chars": 6652
+    },
+    {
+      "path": "docs/scene-coexistence.md",
+      "bytes": 25456,
+      "lines": 420,
+      "chars": 16180
+    },
+    {
+      "path": "docs/source-analysis.md",
+      "bytes": 9786,
+      "lines": 143,
+      "chars": 6128
+    },
+    {
+      "path": "docs/strategy-engineering.md",
+      "bytes": 10495,
+      "lines": 123,
+      "chars": 5400
+    },
+    {
+      "path": "docs/thermal-verify.md",
+      "bytes": 15738,
+      "lines": 331,
+      "chars": 10908
+    },
+    {
+      "path": "experiments/README.md",
+      "bytes": 1250,
+      "lines": 22,
+      "chars": 691
+    },
+    {
+      "path": "experiments/expA/EXP_A_RESULT.md",
+      "bytes": 2552,
+      "lines": 36,
+      "chars": 1534
+    },
+    {
+      "path": "experiments/expD/EXP_D_RESULT.md",
+      "bytes": 2500,
+      "lines": 34,
+      "chars": 1480
+    },
+    {
+      "path": "experiments/expD/expD_plan.md",
+      "bytes": 1353,
+      "lines": 21,
+      "chars": 758
+    },
+    {
+      "path": "experiments/expE/EXP_E_RESULT.md",
+      "bytes": 2677,
+      "lines": 45,
+      "chars": 1677
+    },
+    {
+      "path": "experiments/expE/expE_plan.md",
+      "bytes": 1810,
+      "lines": 39,
+      "chars": 1227
+    },
+    {
+      "path": "module/README.md",
+      "bytes": 4340,
+      "lines": 65,
+      "chars": 2385
+    },
+    {
+      "path": "scripts/README.md",
+      "bytes": 16465,
+      "lines": 158,
+      "chars": 9097
+    }
+  ],
+  "symlinks": [],
+  "file_count_excluding_deps_git": 4300
+}

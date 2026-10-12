@@ -4,7 +4,7 @@
 
 ## 复核入口
 
-发布与安装身份见`data/releases/<版本>/`，最近一次收尾凭证见`data/knowledge-closeout/20261007-v2.0.10/`；真机验收与LMH研究分别由`docs/safety-audit.md`和`docs/lmh-mechanism.md`维护。
+发布与安装身份见`data/releases/<版本>/`；本轮知识核对与清场预览见[data/knowledge-closeout/20261012-v2.0.14](data/knowledge-closeout/20261012-v2.0.14/README.md)，历史收尾保留其原日期。真机验收与LMH研究分别由`docs/safety-audit.md`和`docs/lmh-mechanism.md`维护。
 策略原型、有限许可和生命周期证据见`data/strategy-engineering/`、`data/charge-permission-lease/`及`data/charge-lifetime-audit/`；2026-10-07的负载/阈值实验与保持实测见`data/load-thermal/`、`data/trip-guard/`。研究主题由docs/README.md和data/README.md登记；固定公开源码与SHA见各主题sources.json。
 固件原始副本保留于设备`/data/local/tmp/thermal_work/lmh-mechanism/firmware/`，仓库保存清单和摘要；它是回放输入，当前不能当作重复构建垃圾删除。
 以下文件映射是原始归档来源，带日期的配置/日志均为快照。
@@ -60,7 +60,7 @@
 
 ## 环境记录
 
-- 设备：Xiaomi 17（pudding），Android 16 / build `pudding:16/OS4.0.0.32.XPCCN:user`，内核 `6.12.69-android16-6-4k`，KernelSU（LKM）。
+- 原始归档时设备：Xiaomi 17（pudding），Android 16 / build `pudding:16/OS4.0.0.32.XPCCN:user`，内核 `6.12.69-android16-6-4k`，KernelSU（LKM）。当前系统属性与部署身份以根README及最近知识收尾凭证为准。
 - 关键哈希（vendor 模块，供版本核对）：`mca_charger_thermal.ko 5db97c23…`、`mca_business_charger_comp.ko 83a2877f…`、`mca_strategy_buckchg.ko 7ce1fd7d…`、`charger_partition.ko 3e363ece…`。
 - 设备树源码：`MiCode/kernel_devicetree` @ `popsicle-w-oss` commit `667482462e15458b602a2688a94efd47a5010141`；`pudding-charger-common.dtsi` sha256 `baf1954363fa1ada…`。
 - 时间戳均为设备本地时间（Asia/Shanghai）。

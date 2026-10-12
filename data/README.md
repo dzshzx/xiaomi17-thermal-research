@@ -50,6 +50,7 @@
 | `releases/v2.0.11/` | v2.0.11（issue #1整改）发布前真机验收：原地部署身份、启动接管日志、WebUI过热保护原值保存与保存竞态 | docs/safety-audit.md |
 | `releases/v2.0.9/` | v2.0.9发布前真机验收：配置层/GPU场景限频切换、GPU冷却设备采样、芯片过热保护触发与恢复日志 | docs/safety-audit.md |
 | `peer-module-live/20261007/` | 定制温控v6.2安装后只读实测：danger配置内容、danger/Scene HP/Scene EP三轮短负载、“卓越性能”对dynTj与GPU/NPU trip的影响、真实负载APP 8.4分钟记录 | docs/community-research.md、docs/scene-coexistence.md |
+| `knowledge-closeout/20261012-v2.0.14/` | v2.0.14发布后六事实面核对、规则/记忆同步与清场预览；本轮文档待确认提交、未清场 | 根README、docs/daemon-overhead.md |
 | `knowledge-closeout/20261005/` | 2026-10-05历史知识收尾、确认与清场记录 | 根README |
 | `knowledge-closeout/20261006/` | 2026-10-06 Git/Release/部署复核、知识事实矩阵、规则/回归与授权清理记录 | 根README、docs/safety-audit.md |
 | `knowledge-closeout/20261007-v2.0.10/` | v2.0.10发布后的Git/Release/安装文件/现场状态复核、事实矩阵、回归与只读清理预览 | 根README、AGENTS.md |

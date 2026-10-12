@@ -1,0 +1,68 @@
+[
+  {
+    "topic": "released/runtime identity",
+    "authority": "tag + GitHub release digest + ZIP + live tree",
+    "code": "verified-current",
+    "runtime": "verified-current",
+    "docs": "verified-current",
+    "rules": "not-applicable",
+    "memory": "changed-and-verified",
+    "action": "retain one current v2.0.14 answer",
+    "verification": "live-verification.json"
+  },
+  {
+    "topic": "timing and optimization semantics",
+    "authority": "module/v2/run.sh sleep2 and layer_tick counters",
+    "code": "verified-current",
+    "runtime": "verified-current",
+    "docs": "changed-and-verified",
+    "rules": "changed-and-verified",
+    "memory": "changed-and-verified",
+    "action": "2s wait plus work; 150/15 iteration recheck; no hard response promise",
+    "verification": "source inspection, doc gates, overhead 59/59"
+  },
+  {
+    "topic": "publication history and completed plans",
+    "authority": "published commit 5f5e7e4 and release evidence",
+    "code": "verified-current",
+    "runtime": "verified-current",
+    "docs": "changed-and-verified",
+    "rules": "verified-current",
+    "memory": "changed-and-verified",
+    "action": "historical stage READMEs dated; current plans remove completed release work",
+    "verification": "focused stale phrase sweep + unchanged raw sample hashes"
+  },
+  {
+    "topic": "six release gates",
+    "authority": "release.sh + .github/workflows/release.yml + ci/release.yml",
+    "code": "verified-current",
+    "runtime": "not-applicable",
+    "docs": "changed-and-verified",
+    "rules": "verified-current",
+    "memory": "verified-current",
+    "action": "align displayed command sequence and distinguish CI latest versus local upload behavior",
+    "verification": "governance.json coverage"
+  },
+  {
+    "topic": "cleanup of directly related copies",
+    "authority": "Git ancestry/status + file SHA equality + dev/inode",
+    "code": "not-applicable",
+    "runtime": "verified-current",
+    "docs": "changed-and-verified",
+    "rules": "verified-current",
+    "memory": "changed-and-verified",
+    "action": "preview two duplicate roots; aliases counted once; retain original inputs/rollback/charge-soc",
+    "verification": "cleanup-preview.json and on-device leaf manifests; deletion not authorized"
+  },
+  {
+    "topic": "unmeasured energy and remaining device behavior",
+    "authority": "safety-audit.md open item9 and evidence limits",
+    "code": "verified-current",
+    "runtime": "pending",
+    "docs": "verified-current",
+    "rules": "verified-current",
+    "memory": "verified-current",
+    "action": "preserve matched-energy/natural-heat/fault-latency and NekoBox plan; no VPN or parameter changes",
+    "verification": "out of execution scope this turn"
+  }
+]

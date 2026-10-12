@@ -1,0 +1,125 @@
+{
+  "scope": "Only current power/module release session, not workspace-wide cleanup",
+  "action": "preview-only; nothing deleted, moved, stopped or renamed",
+  "approval": "pending user approval after full report",
+  "candidates": [
+    {
+      "path": "/workspace/release-v2.0.14-20261012",
+      "classification": "candidate-after-explicit-post-report-approval",
+      "reason": "Clean clone at published commit; no unique commits/changes; build output duplicates retained official package.",
+      "files": 7297,
+      "logical_bytes": 27290301,
+      "allocated_bytes": 51387392,
+      "symlinks": [],
+      "root_dev": 65086,
+      "root_inode": 2943921
+    },
+    {
+      "path": "/workspace/daemon-overhead-sandbox-20261012",
+      "classification": "candidate-after-explicit-post-report-approval",
+      "reason": "616 files match current repo, retained copies or tracked baseline; remaining entries are generated Python caches.",
+      "files": 616,
+      "logical_bytes": 2631356,
+      "allocated_bytes": 3905536,
+      "symlinks": [],
+      "root_dev": 65086,
+      "root_inode": 2918965
+    }
+  ],
+  "aliases_not_double_counted": {
+    "/workspace/daemon-overhead-sandbox-20261012": "/workspace/mounts/data/local/tmp/eta/daemon-overhead-sandbox-20261012"
+  },
+  "candidate_allocated_bytes_total": 55292928,
+  "retain": [
+    {
+      "path": "/workspace/mounts/data/local/tmp/eta/daemon-overhead-20261012-1153",
+      "classification": "retain",
+      "reason": "First sensor snapshots, baseline/prototype inputs and traces",
+      "files": 815,
+      "logical_bytes": 3055503,
+      "allocated_bytes": 4924928,
+      "symlinks": [],
+      "root_dev": 65086,
+      "root_inode": 2922135
+    },
+    {
+      "path": "/workspace/mounts/data/local/tmp/eta/daemon-overhead-20261012-1218",
+      "classification": "retain",
+      "reason": "Generated cases include unique historical failures and full-input snapshots; conservative retention until separately archived/reproven",
+      "files": 16814,
+      "logical_bytes": 26732218,
+      "allocated_bytes": 111396864,
+      "symlinks": [],
+      "root_dev": 65086,
+      "root_inode": 2916738
+    },
+    {
+      "path": "/workspace/mounts/data/local/tmp/eta/daemon-overhead-deploy-20261012-1325",
+      "classification": "retain",
+      "reason": "Original deployment/configuration and CPU/state samples",
+      "files": 55,
+      "logical_bytes": 924238,
+      "allocated_bytes": 1093632,
+      "symlinks": [],
+      "root_dev": 65086,
+      "root_inode": 2948987
+    },
+    {
+      "path": "/workspace/mounts/data/local/tmp/eta/power-analysis-20261012-1123",
+      "classification": "retain",
+      "reason": "Private Scene database snapshots and original power data; no outward copies",
+      "files": 49,
+      "logical_bytes": 51309778,
+      "allocated_bytes": 51482624,
+      "symlinks": [],
+      "root_dev": 65086,
+      "root_inode": 2921012
+    },
+    {
+      "path": "/workspace/mounts/data/local/tmp/eta/release-v2014-20261012-1350",
+      "classification": "retain",
+      "reason": "Online provenance, full pre/post directory manifests and exchange scripts",
+      "files": 49,
+      "logical_bytes": 2366992,
+      "allocated_bytes": 2529280,
+      "symlinks": [],
+      "root_dev": 65086,
+      "root_inode": 2945702
+    },
+    {
+      "path": "/workspace/mounts/data/local/tmp/eta/module-backup-20261012-132859",
+      "classification": "retain",
+      "reason": "Rollback to previous official v2.0.13",
+      "files": 436,
+      "logical_bytes": 1873747,
+      "allocated_bytes": 2592256,
+      "symlinks": [],
+      "root_dev": 65086,
+      "root_inode": 2949971
+    },
+    {
+      "path": "/workspace/mounts/data/adb/xtc-previous-v2014-20261012-1400",
+      "classification": "retain",
+      "reason": "Immediate atomic rollback directory (old candidate)",
+      "files": 436,
+      "logical_bytes": 1877034,
+      "allocated_bytes": 2592256,
+      "symlinks": [],
+      "root_dev": 65086,
+      "root_inode": 2861055
+    },
+    {
+      "path": "/workspace/repos/xiaomi17-thermal-research/data/charge-soc",
+      "classification": "retain",
+      "reason": "26 untracked research files with unique unintegrated work",
+      "files": 26,
+      "logical_bytes": 295897,
+      "allocated_bytes": 372224,
+      "symlinks": [],
+      "root_dev": 65086,
+      "root_inode": 2872453
+    }
+  ],
+  "other_projects": "out-of-scope",
+  "original_firmware": "out-of-scope, retain"
+}

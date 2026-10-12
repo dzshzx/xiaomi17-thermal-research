@@ -1,0 +1,92 @@
+{
+  "time": "2026-10-12T14:50:33.043026+08:00",
+  "status": "all exact preconditions passed",
+  "candidates": [
+    {
+      "path": "/workspace/release-v2.0.14-20261012",
+      "dev": 65086,
+      "inode": 2943921,
+      "files": 7297,
+      "allocated_bytes": 51387392,
+      "files_digest": "bc7abd7ec4a61443b64ad1534f2c539a791a07c9c4f9d89833fff55a9ae8782b"
+    },
+    {
+      "path": "/workspace/daemon-overhead-sandbox-20261012",
+      "dev": 65086,
+      "inode": 2918965,
+      "files": 616,
+      "allocated_bytes": 3905536,
+      "files_digest": "aab05fefdc99b4f0baa7d5e6748fcf4253025bed6da9d0c40fb8998014493c4e"
+    }
+  ],
+  "alias": "/workspace/mounts/data/local/tmp/eta/daemon-overhead-sandbox-20261012",
+  "retain": [
+    {
+      "path": "/workspace/mounts/data/local/tmp/eta/daemon-overhead-20261012-1153",
+      "dev": 65086,
+      "inode": 2922135,
+      "files": 815,
+      "files_digest": "d536bd7bc4b2bed03d8f8c053d79c004d3355f0dabf06f03c24d102bf1afd8d8"
+    },
+    {
+      "path": "/workspace/mounts/data/local/tmp/eta/daemon-overhead-20261012-1218",
+      "dev": 65086,
+      "inode": 2916738,
+      "files": 16814,
+      "files_digest": "895541a4ce5386ba8d3752e0c84184cf8c58481dd3cf24e0b6c8b9cf7e3fa8e4"
+    },
+    {
+      "path": "/workspace/mounts/data/local/tmp/eta/daemon-overhead-deploy-20261012-1325",
+      "dev": 65086,
+      "inode": 2948987,
+      "files": 55,
+      "files_digest": "cce6cf8bcdd9ba6f1b9ae71d9939c0d9ee6cdc77178f0dfb4bca2d9f62f2b542"
+    },
+    {
+      "path": "/workspace/mounts/data/local/tmp/eta/power-analysis-20261012-1123",
+      "dev": 65086,
+      "inode": 2921012,
+      "files": 49,
+      "files_digest": "42249468eb864775d586c5a58d3625292e8b6581b94a0ce0693b44371e682502"
+    },
+    {
+      "path": "/workspace/mounts/data/local/tmp/eta/release-v2014-20261012-1350",
+      "dev": 65086,
+      "inode": 2945702,
+      "files": 49,
+      "files_digest": "5523fb260f194962f7bad8e60a3b4f7a80e31be8c0e4b52630116e3e931ab7a1"
+    },
+    {
+      "path": "/workspace/mounts/data/local/tmp/eta/module-backup-20261012-132859",
+      "dev": 65086,
+      "inode": 2949971,
+      "files": 436,
+      "files_digest": "a007821688e9854da3b20c9b3619ad61b6848016e29028cae9ecf47d52e38e30"
+    },
+    {
+      "path": "/workspace/mounts/data/adb/xtc-previous-v2014-20261012-1400",
+      "dev": 65086,
+      "inode": 2861055,
+      "files": 436,
+      "files_digest": "327ab3dbb6541272b2079c17b88a7cb2f6715cc089af5071bbbaabca7e62ed2c"
+    },
+    {
+      "path": "/workspace/repos/xiaomi17-thermal-research/data/charge-soc",
+      "dev": 65086,
+      "inode": 2872453,
+      "files": 26,
+      "files_digest": "5415bf91be2abf9d2e90f3ca7747c98cc9af265f62abd3fe036d8906a697cb18"
+    },
+    {
+      "path": "/workspace/mounts/data/adb/modules/xiaomi17_charge_thermal",
+      "dev": 65086,
+      "inode": 2956565,
+      "files": 436,
+      "files_digest": "c1bd2aaaf198dec883cc1af8b7221ef2456ffed3e7548b0fda96729f10d64c64"
+    }
+  ],
+  "config_sha256": "1a419f353db54fc8b6c226ec3bb38ff13bd9a86910f1a7200a49408cea004e7b",
+  "run_sha256": "f6562e70366a46d5b37ac7cdbf3e878df3cc7ba15df1100d92338a46fc34a494",
+  "head": "e0c9267d400001352aad17d6eb1b773685bbd3f0",
+  "remote_head": "e0c9267d400001352aad17d6eb1b773685bbd3f0"
+}

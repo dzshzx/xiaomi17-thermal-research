@@ -1,6 +1,6 @@
 # 文档索引
 
-核对日期：2026-10-07（UTC+08:00）。项目交付状态见根README；候选验收见[safety-audit.md](safety-audit.md)，LMH机制见[lmh-mechanism.md](lmh-mechanism.md)。
+本轮模块、发布和知识收尾入口核对日期：2026-10-12（UTC+08:00）；其他研究结论沿用各专题原记录日期。项目交付状态见根README；候选验收见[safety-audit.md](safety-audit.md)，LMH机制见[lmh-mechanism.md](lmh-mechanism.md)。
 
 ## 阅读规则
 
@@ -16,7 +16,7 @@
 | [safety-audit.md](safety-audit.md) | v2.0.14已发布，部分开放项 | 候选身份、验收矩阵和工程开放项的权威清单 |
 | [daemon-overhead.md](daemon-overhead.md) | v2.0.14正式发布并原子部署 | 读取/校验优化、真实守护CPU与跨周期观察；能量收益仍待对照，NekoBox随后 |
 | [control-map.md](control-map.md) | 当前判读 | 区分模块请求、最终策略、固件上报与测频 |
-| [module-runtime-observation.md](module-runtime-observation.md) | 连续观察与控制路径 | MSM/SCMI及UI提示、GPU共享节点、48°C门控回放、真机跨越与接管可行性 |
+| [module-runtime-observation.md](module-runtime-observation.md) | 日期化观察与控制路径 | MSM/SCMI及UI提示、GPU共享节点、48°C门控回放、真机跨越与接管可行性 |
 | [community-research.md](community-research.md) | 社区原始项目对照 | 充电自定义门控目标、温控表/Perf/帧感知调度及跨机型边界；S11为用户提供的第三方温控模块静态分析 |
 | [strategy-engineering.md](strategy-engineering.md) | 离线工程原型 | BAA有限许可边界、本机编解码、GPU/Perf最小配置候选与回归 |
 | [charge-permission-lease.md](charge-permission-lease.md) | 隔离合同与接口缺口 | 期限/传感器/代际/停机确认模型、真实指令回放与内核兼容性；未实现适配器 |
@@ -57,4 +57,4 @@
 
 ## 知识与清场
 
-v2.0.13发布与安装身份见[data/releases/v2.0.13](../data/releases/v2.0.13/README.md)；最近一次知识收尾凭证为[2026-10-07 v2.0.10收尾索引](../data/knowledge-closeout/20261007-v2.0.10/README.md)（覆盖到v2.0.10；上午的研究收尾见[20261007](../data/knowledge-closeout/20261007/README.md)），包括Git/正式Release/部署与现场状态核验、事实矩阵、回归和只读清理预览。2026-10-06与2026-10-05收尾作为历史保留。原始研究输入、运行监控和复核凭证继续保留。
+现役发布与原子部署身份见[v2.0.14凭证](../data/releases/v2.0.14/README.md)。本轮[2026-10-12知识收尾](../data/knowledge-closeout/20261012-v2.0.14/README.md)记录代码/运行/文档/规则/记忆/工作区状态，以及尚未执行的清场预览。旧版发布与收尾是历史证据，不代替现役状态；原始研究输入和复核现场保留，采样是否运行需实时查证。

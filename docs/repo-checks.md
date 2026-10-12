@@ -47,8 +47,7 @@ CI（`.github/workflows/release.yml` 与模板 `ci/release.yml`）在发布前�
 WebUI 页头曾经写死 `v2.0.5+boost`，而 `module.prop` 已经走到 `v2.0.7` —— **页面还在说自己是 v2.0.5**。
 这类失效不报错、不影响功能，只是持续给出错误信息；开发期版本迭代快时几乎必然发生。
 
-修法是让版本只有一个来源：`module.prop`。WebUI 在初始化时调 `ctl.sh version`（该命令读
-`module.prop` 并输出 `version=` / `versionCode=` 两行），运行时填进页头。检查项则机械拦住回退：
+版本只有一个来源：`module.prop`。现行WebUI从`ctl.sh snapshot`的`meta.version`读取版本；`ctl.sh version`仍提供独立命令行读回。两者都读同一module.prop。检查项机械拦住硬编码回退：
 `module/v2/webroot/*.html` 里出现 `vX.Y.Z` 形态的字面量即失败。
 
 ## 新增检查的判据
@@ -75,6 +74,9 @@ cp /tmp/u.bak module/v2/uninstall.sh
 
 - 文档检查使用scripts/check_docs.py，覆盖全部Markdown中的本地相对链接和表格分行；URL、托管平台Release链接与纯锚点分别处理。代码块中的示例不当作活链接。
 - scripts/test_safety.py：真实shell片段场景、ctl命令与打包断言，节点均为临时文件。
+- scripts/test_tj_layer.py：配置层、芯片保护、待恢复和卸载的临时文件回归。
+- scripts/test_daemon_overhead.py：常态批量校验调用数、篡改/空确认等失败回退、普通读取与cat的兼容性。
+- scripts/test_deploy_inplace.py：临时目录内的逐文件部署、复制/校验故障与回滚，不触碰安装目录。
 - scripts/test_webui_units.js：页面语法、换算、状态与保存链路离线检查；KernelSU页面保存需真机验收。
 - scripts/test_module.sh：设备实验，隔离的是配置目录，不是sysfs。会停真机守护并写节点，需另行授权。
 - pdp_window_trace.py / pdp_plm_trace.py：21/140项离线固件回放，输入固定镜像；锁、调度和末端执行使用替身。

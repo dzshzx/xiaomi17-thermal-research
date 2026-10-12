@@ -16,8 +16,7 @@ Xiaomi 17 的充电、CPU/GPU 温控机制研究，以及可配置、可回退�
 | 验收 | 配置层放置/撤下、GPU场景限频切换、芯片过热保护触发与恢复、ROM哈希不符退出、电池保险丝换载荷、降频点改正及v2.0.9四页WebUI已真机验收；v2.0.13页面已核对snapshot/apply与页面打开，逐项交互未验收；逐项版本与证据见验收台账 |
 | 尚待验收 | WebUI完整编辑场景、自然高温下的保险丝触发（已做人为触发）、台账运行中失效、强制限流中退出等 |
 
-部署身份、逐项验收与工程待办以 [safety-audit.md](docs/safety-audit.md) 为准。 当前v2.0.14线上构建与原子部署身份见[data/releases/v2.0.14](data/releases/v2.0.14/README.md)。v2.0.13发布与安装身份见[data/releases/v2.0.13](data/releases/v2.0.13/README.md)；最近一次知识收尾凭证为[data/knowledge-closeout/20261007-v2.0.10](data/knowledge-closeout/20261007-v2.0.10/README.md)（覆盖到v2.0.10）。
-发布阶段证据见`data/releases/v2.0.13/`、`data/releases/v2.0.12/`、`data/releases/v2.0.11/`、`data/releases/v2.0.9/`与`data/releases/v2.0.8/`；2026-10-07上午、10-06、10-05的历史收尾保留在`data/knowledge-closeout/`。
+部署与开放项以[safety-audit.md](docs/safety-audit.md)为准；正式资产身份见[data/releases/v2.0.14](data/releases/v2.0.14/README.md)。本轮知识核对与只读清场预览见[2026-10-12收尾](data/knowledge-closeout/20261012-v2.0.14/README.md)，其中本地文档修订待确认提交、删除候选待单独确认。历史发布与收尾分别保留在data/releases和data/knowledge-closeout下的日期化记录。
 
 ## 模块能力（v2.0.14）
 
@@ -33,7 +32,7 @@ Xiaomi 17 的充电、CPU/GPU 温控机制研究，以及可配置、可回退�
 | 降频点核对 | 持有期间读回17个降频点，固件拒绝下发（-13）导致停在旧值时6秒后直写改正 |
 | boost | 独立开关；关闭时Prime最高两档不可用，启用时进行外部改动校核 |
 | WebUI | 跟随系统深浅色；总览/芯片/性能/充电四页，阶梯图编辑曲线，草稿统一保存，白话文案 |
-| 热重载 | 每轮约2秒检查配置mtime；秒级mtime及并发写入限制仍待完善 |
+| 热重载 | 每轮两秒等待加工作耗时，下一轮检测配置mtime；秒级mtime、并发和异常阻塞仍有限制 |
 
 设定的是上限，最终策略还受其他QoS客户、固件及硬件约束。硬件原生最高档为CPU 3.6288/4.608GHz、GPU 1200MHz。源码默认值与用户现场配置分别记录，安装会保留现有配置。
 
@@ -42,7 +41,7 @@ Xiaomi 17 的充电、CPU/GPU 温控机制研究，以及可配置、可回退�
 - [守护开销探索](docs/daemon-overhead.md)：低开销优化已随v2.0.14正式发布并部署GitHub线上资产；同逻辑候选的CPU/跨周期观察、正式包运行验证与边界见专题，情境匹配电量和NekoBox唤醒继续研究。
 
 - [控制方关系图](docs/control-map.md)：如何区分模块请求、最终策略、固件上报与实测频率。
-- [模块运行观察](docs/module-runtime-observation.md)：MSM/SCMI、UI性能提示、GPU共享节点、48°C快充门控指令回放与真机跨越、接管可行性；持续只读采集。
+- [模块运行观察](docs/module-runtime-observation.md)：MSM/SCMI、UI性能提示、GPU共享节点、48°C快充门控指令回放与真机跨越、接管可行性的日期化证据；记录存在不代表采样任务仍在运行。
 - [模块实现](docs/module-v2.md)：配置、单位、冷却设备标定、桥接和状态机。
 - [日常温控](docs/daily-thermal.md)、[场景](docs/scenario-switching.md)、[充电投票](docs/charging-voter.md)：ROM策略及其数据依据。
 - [LMH机制](docs/lmh-mechanism.md)：PDP/SCMI、PLM上报与直接目标、DVFS窗口。固定镜像离线回放为140项PLM及21项窗口用例；2026-10-07真机确认Prime稳态温度随dynTj平移，约90°C后PMU实测时钟低于请求与LMH上报；dynTj由mi_thermald传播到17个trip，CPU阈值放宽到105°C单核可持续时钟约高10–12%，直写cpu-hw-trip加退避重写可保持。运行时赢家及LLM控制律继续研究。
