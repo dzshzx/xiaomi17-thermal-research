@@ -1,0 +1,10 @@
+2026-10-12T12:13:24+08:00
+alive pid=11990
+71128a65cd4f6bd4a8b126e38630346fe64cdbe5e2002dcd656f6024d55ddf23  /data/adb/modules/xiaomi17_charge_thermal/run.sh
+1a419f353db54fc8b6c226ec3bb38ff13bd9a86910f1a7200a49408cea004e7b  /data/adb/xiaomi_charge_thermal/config.conf
+mode=ARMED
+conf_sha=1a419f353db54fc8b6c226ec3bb38ff13bd9a86910f1a7200a49408cea004e7b
+layer=active
+layer_set=nogpu-nochg
+tj_state=armed
+trip_bad=0

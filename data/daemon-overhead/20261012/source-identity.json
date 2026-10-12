@@ -1,0 +1,5 @@
+{
+  "source": "module/v2/run.sh",
+  "sha256": "4a91e2f85cd12e38d00f30617cc276d95747fb1e8e9479c8ff3219fb9228219c",
+  "candidate_note": "Only two read-only functions changed; not integrated or deployed."
+}

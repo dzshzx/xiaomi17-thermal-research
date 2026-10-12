@@ -1,0 +1,6 @@
+1,baseline,layer,53702.48,53722.44,71,2833,active,nogpu-nochg
+1,candidate,layer,53722.46,53722.64,6,13,active,nogpu-nochg
+2,candidate,layer,53722.67,53722.84,7,13,active,nogpu-nochg
+2,baseline,layer,53722.87,53736.97,56,1990,active,nogpu-nochg
+3,baseline,layer,53736.99,53750.95,55,1998,active,nogpu-nochg
+3,candidate,layer,53750.97,53751.09,4,9,active,nogpu-nochg

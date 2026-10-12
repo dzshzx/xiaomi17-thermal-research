@@ -1,0 +1,6 @@
+2026-10-12T13:41:58+08:00
+alive pid=6746
+f6562e70366a46d5b37ac7cdbf3e878df3cc7ba15df1100d92338a46fc34a494  /data/adb/modules/xiaomi17_charge_thermal/run.sh
+1a419f353db54fc8b6c226ec3bb38ff13bd9a86910f1a7200a49408cea004e7b  /data/adb/xiaomi_charge_thermal/config.conf
+22afb967-8417-41a9-98c3-9e6a18424b01
+config_bytes_cmp_rc=0

@@ -1,0 +1,11 @@
+{
+  "samples": 444,
+  "duration_s": 898.3800000000047,
+  "updates": 289,
+  "max_state_timestamp_gap_s": 23,
+  "gaps_ge10_s": [
+    14,
+    23
+  ],
+  "note": "State-file timestamps only, not direct fuse evaluation instrumentation; this monitor ran alongside experiments."
+}

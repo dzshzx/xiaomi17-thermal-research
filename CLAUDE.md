@@ -14,13 +14,15 @@ Xiaomi 17（pudding，SM8850/canoe，Android 16）的温控机制研究与 Kerne
 
 ## 常用命令
 
-交付前四项离线检查（均不触碰 sysfs）；CI 与 release.sh 另跑 test_deploy_inplace.py，共五项：
+交付前六项离线检查（均不触碰真实 sysfs）；CI 与 release.sh 使用相同六项：
 
 ```sh
 bash scripts/check.sh            # 9 项仓库守卫，--quiet 只出结论
 uv run --locked --script scripts/test_safety.py   # 守护状态机：充电/GPU/保险丝/清理分支
 uv run --locked --script scripts/test_tj_layer.py # 配置层与芯片降频温度
+uv run --locked --script scripts/test_daemon_overhead.py # 常态批量校验与读取兼容性
 node scripts/test_webui_units.js # WebUI 语法与 pure 段换算
+uv run --locked --script scripts/test_deploy_inplace.py # 隔离部署与回滚
 ```
 
 - 测试脚本没有单用例选择器，整文件运行只需数秒。`TEST_SHELL=dash`（或 busybox sh）可换执行 shell；`EXPORT_SHELL=<文件> uv run --locked --script scripts/test_safety.py` 导出可在手机上跑的 Android shell 版用例。
@@ -76,6 +78,7 @@ node scripts/test_webui_units.js # WebUI 语法与 pure 段换算
 - 任务开始核对 Git 状态，按 diff 归属保留已有改动；清场须完整汇报后经用户明确确认。
 - LMH 研究用只读证据或离线回放；硬件参数写入、施加负载、固件日志与 trace 观测分别说明并取得授权。
 - 交付顺序：隔离验证 → 候选 ZIP（文件名带改动哈希）→ 用户刷入，或按用户要求原地部署（`scripts/deploy_inplace.sh`：校验哈希、备份模块目录、逐文件覆盖并 cmp、删除 customize.sh、`ctl.sh restart` 后读回 state 与日志，不重启手机）。
+- 用户要求线上构建或原子替换时，执行docs/release-flow.md的对应分支：CI成功及资产校验后部署；原子替换用已验证的整目录RENAME_EXCHANGE，不把逐文件覆盖称为原子操作。
 - 真实 WebUI 改动需用户在模块页面验收；页面显示正确不等于保存链路通过。
 - 升版本（`module/v2/module.prop`，versionCode 单调递增）、commit/push、打 tag、发 Release 都在用户确认后进行。`scripts/release.sh` 要求 CHANGELOG 有 `## [vX.Y.Z]` 章节、工作区干净、标签尚不存在；`--dry-run` 仍会 fetch 并写本地构建产物。
 - 修改当下状态摘要时同步 README、docs/README.md 专题索引和获准记忆（见上文 Eta 一节），避免同一状态多处独立维护。

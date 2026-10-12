@@ -22,6 +22,7 @@ Xiaomi 17（pudding）的温控研究与KernelSU模块。先读README，再按do
 ## 执行与发布边界
 
 - 先做隔离验证再生成候选ZIP（文件名带改动哈希）；用户刷入，或按用户要求由助手原地部署：校验ZIP哈希、备份模块目录、逐文件覆盖并cmp、删除customize.sh、`ctl.sh restart`后读回state与日志，不重启手机（`scripts/deploy_inplace.sh`）。以文件哈希区分候选和同版本号正式包。
+- 用户要求线上构建或原子替换时，执行docs/release-flow.md的对应分支：CI成功及资产校验后部署；原子替换用已验证的整目录RENAME_EXCHANGE，不把逐文件覆盖称为原子操作。
 - 真实WebUI改动需用户在模块页面验收；显示通过不自动等于保存链路通过。
 - 用户确认后才升版本、commit/push、打tag、发Release；知识整理只同步文档/规则/获准记忆。
 - 每次任务开始核对Git状态，按diff归属保留已有改动与复核现场；清场需完整汇报后的明确确认。
@@ -46,7 +47,9 @@ Xiaomi 17（pudding）的温控研究与KernelSU模块。先读README，再按do
 bash scripts/check.sh
 uv run --locked --script scripts/test_safety.py
 uv run --locked --script scripts/test_tj_layer.py
+uv run --locked --script scripts/test_daemon_overhead.py
 node scripts/test_webui_units.js
+uv run --locked --script scripts/test_deploy_inplace.py
 ```
 
 改`scripts/deploy_inplace.sh`后另跑`uv run --locked --script scripts/test_deploy_inplace.py`（临时目录，不碰真实模块）。

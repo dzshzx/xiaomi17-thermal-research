@@ -52,6 +52,7 @@ jobs:
           uv run --locked --script scripts/test_tj_layer.py
           node scripts/test_webui_units.js
           uv run --locked --script scripts/test_deploy_inplace.py
+          uv run --locked --script scripts/test_daemon_overhead.py
 
       - name: 确定版本并校验一致性
         id: ver

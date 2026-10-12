@@ -66,6 +66,7 @@ uv run --locked --script scripts/test_safety.py > /tmp/xtc_release_safety.log 2>
 uv run --locked --script scripts/test_tj_layer.py > /tmp/xtc_release_tj.log 2>&1 || { grep -A3 FAIL /tmp/xtc_release_tj.log | head -40; echo "ERR: test_tj_layer 未通过"; exit 1; }
 node scripts/test_webui_units.js > /tmp/xtc_release_webui.log 2>&1 || { tail -20 /tmp/xtc_release_webui.log; echo "ERR: test_webui_units 未通过"; exit 1; }
 uv run --locked --script scripts/test_deploy_inplace.py > /tmp/xtc_release_deploy.log 2>&1 || { tail -20 /tmp/xtc_release_deploy.log; echo "ERR: test_deploy_inplace 未通过"; exit 1; }
+uv run --locked --script scripts/test_daemon_overhead.py > /tmp/xtc_release_overhead.log 2>&1 || { tail -20 /tmp/xtc_release_overhead.log; echo "ERR: test_daemon_overhead 未通过"; exit 1; }
 echo "OK: 离线检查全部通过"
 
 # 7. 打包

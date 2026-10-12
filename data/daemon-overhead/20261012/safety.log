@@ -1,0 +1,363 @@
+总开关关闭后的第二轮: PASS
+  expected: WTR=0 mode=IDLE
+  actual:   WTR=0 mode=IDLE
+充电曲线关闭: PASS
+  expected: WTR=0 CH_MODE=original
+  actual:   WTR=0 CH_MODE=original
+退出清理: PASS
+  expected: WTR=0
+  actual:   WTR=0
+热端回原厂后REASSERT: PASS
+  expected: WTR=0 CH_MODE=original
+  actual:   WTR=0 CH_MODE=original
+tdie跳闸保留GPU: PASS
+  expected: GPU_ACTIVE=1 GPU_DESC=cap 578000000(s1)
+  actual:   GPU_ACTIVE=1 GPU_DESC=cap 578000000(s1)
+GPU零值档: PASS
+  expected: GPU_STATE=0
+  actual:   GPU_STATE=0
+投票台账缺失: PASS
+  expected: WTR=0 CH_MODE=original
+  actual:   WTR=0 CH_MODE=original
+对照：回原厂且未运行REASSERT: PASS
+  expected: WTR=0 CH_MODE=original
+  actual:   WTR=0 CH_MODE=original
+对照：ARMED时GPU保留: PASS
+  expected: GPU_ACTIVE=1 GPU_DESC=cap 578000000(s1)
+  actual:   GPU_ACTIVE=1 GPU_DESC=cap 578000000(s1)
+限流成功: PASS
+  expected: WTR=0 MODE=limit:5000 FORCE=5000 ACTIVE=1
+  actual:   WTR=0 MODE=limit:5000 FORCE=5000 ACTIVE=1
+限流写失败: PASS
+  expected: WTR=0 CH_MODE=original
+  actual:   WTR=0 CH_MODE=original
+  stderr: sh: 168: cannot create /tmp/xtc_audit_caaap3x5/vote/force_val: Is a directory
+电池读数缺失恢复原厂: PASS
+  expected: WTR=0 CH_MODE=original
+  actual:   WTR=0 CH_MODE=original
+启动武装不提前放行: PASS
+  expected: WTR=0 mode=ARMED
+  actual:   WTR=0 mode=ARMED
+台账晚挂载恢复限流: PASS
+  expected: WTR=0 CH_MODE=limit:5000
+  actual:   WTR=0 CH_MODE=limit:5000
+电池跳闸撤回GPU: PASS
+  expected: GPU_ACTIVE=0 GPU_DESC=off
+  actual:   GPU_ACTIVE=0 GPU_DESC=off
+充电绕过正向对照: PASS
+  expected: WTR=1 CH_MODE=bypass
+  actual:   WTR=1 CH_MODE=bypass
+GPU删键后重载默认值: PASS
+  expected: rc=0 GPU=0 CURVE= WITHDRAW=0
+  actual:   rc=0 GPU=0 CURVE= WITHDRAW=0
+充电回差：越过台阶后回落不立即放宽: PASS
+  expected: a=8000 b=15000 MODE=limit:15000
+  actual:   a=8000 b=15000 MODE=limit:15000
+充电回差：升温立即收紧: PASS
+  expected: F=8000
+  actual:   F=8000
+充电回差：低于首档减回差才放行: PASS
+  expected: limit:15000 bypass WTR=1
+  actual:   limit:15000 bypass WTR=1
+恢复失败不报原厂成功: PASS
+  expected: CH_MODE=error
+  actual:   CH_MODE=error
+  stderr: sh: 180: cannot create /tmp/xtc_audit_caaap3x5/wtr: Is a directory
+空值等同缺键回内置默认: PASS
+  expected: rc=0 400:8000 450:5000 480:0|850|480|570|420:3187200/4262400 460:2745600/3859200 500:2227200/3129600 540:1900800/2880000|10|105000
+  actual:   rc=0 400:8000 450:5000 480:0|850|480|570|420:3187200/4262400 460:2745600/3859200 500:2227200/3129600 540:1900800/2880000|10|105000
+缺键回内置默认: PASS
+  expected: rc=0 400:8000 450:5000 480:0|850|480|570|420:3187200/4262400 460:2745600/3859200 500:2227200/3129600 540:1900800/2880000|10|105000
+  actual:   rc=0 400:8000 450:5000 480:0|850|480|570|420:3187200/4262400 460:2745600/3859200 500:2227200/3129600 540:1900800/2880000|10|105000
+显式值保留（含不交还0）: PASS
+  expected: rc=0 400:18400 470:3000|1250|485|0|200:3628800/4608000|20|100000
+  actual:   rc=0 400:18400 470:3000|1250|485|0|200:3628800/4608000|20|100000
+首装默认配置：充电曲线与保护按合同生效: PASS
+  expected: - 已写入默认配置
+- Xiaomi 17 温控模块文件已就位
+curve=<400:8000 450:5000 480:0> tdie=850 mode=limit:5000 FORCE=5000
+  actual:   - 已写入默认配置
+- Xiaomi 17 温控模块文件已就位
+curve=<400:8000 450:5000 480:0> tdie=850 mode=limit:5000 FORCE=5000
+首装默认配置：40/45/48°C边界: PASS
+  expected: - 已写入默认配置
+- Xiaomi 17 温控模块文件已就位
+ 399:bypass 400:limit:8000 449:limit:8000 450:limit:5000 479:limit:5000 480:original
+  actual:   - 已写入默认配置
+- Xiaomi 17 温控模块文件已就位
+ 399:bypass 400:limit:8000 449:limit:8000 450:limit:5000 479:limit:5000 480:original
+升级保留已有配置字节: PASS
+  expected: - 检测到已有配置，保留不动
+- Xiaomi 17 温控模块文件已就位
+kept
+  actual:   - 检测到已有配置，保留不动
+- Xiaomi 17 温控模块文件已就位
+kept
+仅空白的曲线回内置默认: PASS
+  expected: curve=<400:8000 450:5000 480:0> tdie=850 mode=limit:5000
+  actual:   curve=<400:8000 450:5000 480:0> tdie=850 mode=limit:5000
+首尾空白去掉、内部保留: PASS
+  expected: <400:8000  450:5000>|485|0
+  actual:   <400:8000  450:5000>|485|0
+CRLF配置行: PASS
+  expected: 485|20
+  actual:   485|20
+交还原厂正常对照: PASS
+  expected: rt=0 desc=withdrawn nl=0
+  actual:   rt=0 desc=withdrawn nl=0
+交还写失败不记已交还: PASS
+  expected: rt=0 desc=release_error nl=
+  actual:   rt=0 desc=release_error nl=
+交还写失败恢复后重试成功: PASS
+  expected: rt=0 desc=withdrawn nl=0
+  actual:   rt=0 desc=withdrawn nl=0
+关闭运行曲线时写失败后重试: PASS
+  expected: release_error rt=0 desc=off nl=0
+  actual:   release_error rt=0 desc=off nl=0
+持续失败保持待重试: PASS
+  expected: desc=release_error
+  actual:   desc=release_error
+交还重试不清零原厂限频（过热交还）: PASS
+  expected: pending=1 desc=release_error c0=2 c1=2
+  actual:   pending=1 desc=release_error c0=2 c1=2
+交还重试不清零原厂限频（关闭CPU曲线）: PASS
+  expected: pending=1 desc=release_error c0=2 c1=2
+  actual:   pending=1 desc=release_error c0=2 c1=2
+交还重试不清零原厂限频（电池保险丝）: PASS
+  expected: pending=1 desc=release_error c0=2 c1=2
+  actual:   pending=1 desc=release_error c0=2 c1=2
+首次交还仍清零一次: PASS
+  expected: pending=1 desc=release_error c0=0 c1=0
+  actual:   pending=1 desc=release_error c0=0 c1=0
+交还重试恢复后重新接管可再写上限: PASS
+  expected: rt=1 pending=0 c0=2 nl=51000
+  actual:   rt=1 pending=0 c0=2 nl=51000
+零值末档保留回差: PASS
+  expected: 480:original 479:original 470:original 469:limit:5000
+  actual:   480:original 479:original 470:original 469:limit:5000
+非零末档回差对照: PASS
+  expected: 480:limit:3000 479:limit:3000 470:limit:3000 469:limit:5000
+  actual:   480:limit:3000 479:limit:3000 470:limit:3000 469:limit:5000
+关闭充电温控仍清档位: PASS
+  expected: limit:5000
+  actual:   limit:5000
+ctl fuse 无配置文件返回失败: PASS
+  expected: rc=1 conf=n ok=0
+  actual:   rc=1 conf=n ok=0
+ctl fuse 正常写入: PASS
+  expected: rc=0 FUSE_TEMP=500 TDIE_FUSE=900
+  actual:   rc=0 FUSE_TEMP=500 TDIE_FUSE=900
+ctl fuse 非数字拒绝: PASS
+  expected: rc=1 FUSE_TEMP=480
+  actual:   rc=1 FUSE_TEMP=480
+set_kv 临时文件失败返回 1: PASS
+  expected: rc=1 K=1 tmp=1
+  actual:   rc=1 K=1 tmp=1
+CPU上限正常对照: PASS
+  expected: rt=1 desc=p0:1000 p6:follow nl=51000 c0=2 c1=2
+  actual:   rt=1 desc=p0:1000 p6:follow nl=51000 c0=2 c1=2
+CPU上限单簇写失败撤豁免: PASS
+  expected: rt=0 desc=error nl=0
+  actual:   rt=0 desc=error nl=0
+CPU上限双簇写失败撤豁免: PASS
+  expected: rt=0 desc=error nl=0
+  actual:   rt=0 desc=error nl=0
+CPU上限节点缺失撤豁免: PASS
+  expected: rt=0 desc=error nl=0
+  actual:   rt=0 desc=error nl=0
+CPU上限读回不符撤豁免: PASS
+  expected: rt=0 desc=error nl=0
+  actual:   rt=0 desc=error nl=0
+CPU未过热放开写失败撤豁免: PASS
+  expected: rt=0 desc=error nl=0
+  actual:   rt=0 desc=error nl=0
+CPU上限故障恢复后重新接管: PASS
+  expected: 0/0 rt=1 desc=p0:1000 p6:follow nl=51000 c0=2 c1=2
+  actual:   0/0 rt=1 desc=p0:1000 p6:follow nl=51000 c0=2 c1=2
+电池跳闸不清零未持有的冷却设备: PASS
+  expected: c0=2 c1=2 g=2 desc=fuse gdesc=off nl=0
+  actual:   c0=2 c1=2 g=2 desc=fuse gdesc=off nl=0
+电池跳闸交还持有的曲线: PASS
+  expected: c0=0 c1=0 g=0 desc=fuse gdesc=off nl=0
+  actual:   c0=0 c1=0 g=0 desc=fuse gdesc=off nl=0
+电池跳闸时交还未确认只撤豁免: PASS
+  expected: c0=2 c1=2 g=2 desc=fuse gdesc=off nl=0
+  actual:   c0=2 c1=2 g=2 desc=fuse gdesc=off nl=0
+电池跳闸只交还充电（FUSE_CPU_KEEP=1）: PASS
+  expected: st=TRIPPED src=batt rt=1 2 2 g=2 gdesc=cap nl=51000 wtr=0
+  actual:   st=TRIPPED src=batt rt=1 2 2 g=2 gdesc=cap nl=51000 wtr=0
+电池跳闸后曲线继续允许（FUSE_CPU_KEEP=1）: PASS
+  expected: allow=1
+  actual:   allow=1
+电池跳闸后曲线不允许（FUSE_CPU_KEEP=0）: PASS
+  expected: allow=0
+  actual:   allow=0
+载荷集选择：正常 nogpu-nochg，保险丝期间换回充电段: PASS
+  expected: ARMED/=nogpu-nochg TRIPPED/batt=nogpu TRIPPED/tdie=nogpu keep0=base chg0=nogpu both0=base
+  actual:   ARMED/=nogpu-nochg TRIPPED/batt=nogpu TRIPPED/tdie=nogpu keep0=base chg0=nogpu both0=base
+退出清理不清零未持有的冷却设备: PASS
+  expected: c0=2 c1=2 g=2 desc= gdesc= nl=0
+  actual:   c0=2 c1=2 g=2 desc= gdesc= nl=0
+退出清理归零持有的冷却设备: PASS
+  expected: c0=0 c1=0 g=0 desc= gdesc= nl=0
+  actual:   c0=0 c1=0 g=0 desc= gdesc= nl=0
+强杀残留豁免：运行曲线关闭时撤销: PASS
+  expected: rt=0 pending=0 desc=off nl=0 c0=2
+  actual:   rt=0 pending=0 desc=off nl=0 c0=2
+强杀残留豁免：交还区内撤销: PASS
+  expected: rt=0 pending=0 desc=withdrawn nl=0 c0=2
+  actual:   rt=0 pending=0 desc=withdrawn nl=0 c0=2
+强杀残留豁免：总开关关闭时撤销: PASS
+  expected: rt=0 pending=0 desc=off nl=0 c0=2
+  actual:   rt=0 pending=0 desc=off nl=0 c0=2
+新实例正常接管曲线: PASS
+  expected: rt=1 pending=0 desc=p0:1000 p6:follow nl=51000 c0=2
+  actual:   rt=1 pending=0 desc=p0:1000 p6:follow nl=51000 c0=2
+电池上限低于恢复温度时不解除: PASS
+  expected: mode=TRIPPED
+  actual:   mode=TRIPPED
+电池低于上限后照常解除: PASS
+  expected: mode=ARMED
+  actual:   mode=ARMED
+充电芯片上限低于恢复温度时不解除: PASS
+  expected: mode=TRIPPED
+  actual:   mode=TRIPPED
+温度读数只接受可选负号加数字: PASS
+  expected: -: 1-2: -5:-5 450:450 4-:
+  actual:   -: 1-2: -5:-5 450:450 4-:
+配置最后一行无换行也生效: PASS
+  expected: 485|20
+  actual:   485|20
+数值前导零按十进制: PASS
+  expected: 8|485|100000|103000|9
+  actual:   8|485|100000|103000|9
+CPU写入错误在关闭曲线后不残留: PASS
+  expected: desc=off
+  actual:   desc=off
+ctl set 拒绝换行与非法键名: PASS
+  expected: rc=111 FUSE_TEMP=480
+  actual:   rc=111 FUSE_TEMP=480
+ctl set 保留无换行的最后一行: PASS
+  expected: rc=0 FUSE_TEMP=500 CHARGE_HYST=20
+  actual:   rc=0 FUSE_TEMP=500 CHARGE_HYST=20
+ctl set 与守护按同一键名规则（带空格的同名键）: PASS
+  expected: get=500 daemon=490 get2=490
+  actual:   get=500 daemon=490 get2=490
+ctl 无参数显示用法: PASS
+  expected: 用法: sh ctl.sh <命令>
+rc=0
+  actual:   用法: sh ctl.sh <命令>
+rc=0
+ctl restart 找不到守护脚本返回失败: PASS
+  expected: run.sh 不存在
+rc=1
+  actual:   run.sh 不存在
+rc=1
+强杀后撤销残留放宽: PASS
+  expected: nl=0 dtj=95000 wtr=0 fa=0 boost=1 c0=2
+  actual:   nl=0 dtj=95000 wtr=0 fa=0 boost=1 c0=2
+强杀后未接管时不动阈值: PASS
+  expected: dtj=1095095
+  actual:   dtj=1095095
+充电器投票启用时钳位: PASS
+  expected: mode=limit:6000 fa=1 fv=6000 wtr=0
+  actual:   mode=limit:6000 fa=1 fv=6000 wtr=0
+充电器投票高于曲线不改曲线值: PASS
+  expected: mode=limit:9000 fa=1 fv=9000 wtr=0
+  actual:   mode=limit:9000 fa=1 fv=9000 wtr=0
+充电器投票未启用不钳位: PASS
+  expected: mode=limit:9000 fa=1 fv=9000 wtr=0
+  actual:   mode=limit:9000 fa=1 fv=9000 wtr=0
+充电器投票为0交给系统: PASS
+  expected: mode=original fa=0 fv=0 wtr=0
+  actual:   mode=original fa=0 fv=0 wtr=0
+充电器投票缺失按曲线: PASS
+  expected: mode=limit:9000 fa=1 fv=9000 wtr=0
+  actual:   mode=limit:9000 fa=1 fv=9000 wtr=0
+充电器投票为0后恢复仍按回差: PASS
+  expected: mode=limit:5000 fa=1 fv=5000 wtr=0
+  actual:   mode=limit:5000 fa=1 fv=5000 wtr=0
+ctl set 拒绝反斜杠且不注入配置行: PASS
+  expected: rc=1 FUSE_TEMP=480 RUNTIME_CURVE=420:1
+  actual:   rc=1 FUSE_TEMP=480 RUNTIME_CURVE=420:1
+ctl set 原样保留含反斜杠的其余行: PASS
+  expected: rc=0 same=0 1
+  actual:   rc=0 same=0 1
+ctl get 跳过模板空键取覆盖值: PASS
+  expected: get=500 daemon=500
+  actual:   get=500 daemon=500
+ctl get 只有注释与空白的值视为空: PASS
+  expected: get=500 daemon=500
+  actual:   get=500 daemon=500
+ctl get 同名多处取最后一个非空值: PASS
+  expected: get=490 daemon=490
+  actual:   get=490 daemon=490
+ctl get 全部为空输出空: PASS
+  expected: <> <400:8000  450:5000> rc=0
+  actual:   <> <400:8000  450:5000> rc=0
+ctl apply 任一项非法整批不写: PASS
+  expected: rc=1 420:18400
+  actual:   rc=1 420:18400
+ctl apply 拒绝未知键与重复键: PASS
+  expected: rc=11 485
+  actual:   rc=11 485
+ctl apply 拒绝注入字符与空充电曲线: PASS
+  expected: rc=111
+  actual:   rc=111
+ctl apply 多键一次写入并读回；同名键全部改写、注释行保留: PASS
+  expected: rc=0 200:18400 430:18400|40|490|| 2 1
+  actual:   rc=0 200:18400 430:18400|40|490|| 2 1
+ctl apply 配置缺失或无参数失败: PASS
+  expected: rc=11
+  actual:   rc=11
+ctl defaults 与守护 load_conf 内置默认逐键一致: PASS
+  expected: n=31
+  actual:   n=31
+ctl snapshot 一次给出存活、哈希、状态、生效配置与频率表: PASS
+  expected: alive=0 st=3 cf=31 fq=4 fuse=485
+sha-match
+  actual:   alive=0 st=3 cf=31 fq=4 fuse=485
+sha-match
+芯片曲线：低温不封顶: PASS
+  expected: c0=0 c1=0 desc=p0:3628800 p6:4608000 th=0
+  actual:   c0=0 c1=0 desc=p0:3628800 p6:4608000 th=0
+芯片曲线：机身未到档只按芯片曲线: PASS
+  expected: c0=0 c1=1 desc=nolimit tj:3628800/3859200@100000
+  actual:   c0=0 c1=1 desc=nolimit tj:3628800/3859200@100000
+芯片曲线：100°C 第一档: PASS
+  expected: c0=0 c1=1 th=100000
+  actual:   c0=0 c1=1 th=100000
+芯片曲线：103°C 第二档（性能核触发）: PASS
+  expected: c0=1 c1=2 th=103000
+  actual:   c0=1 c1=2 th=103000
+芯片曲线：回差内不放宽、回差外放宽: PASS
+  expected: 2@103000 1@100000 0@0
+  actual:   2@103000 1@100000 0@0
+芯片曲线与机身曲线取较严: PASS
+  expected: c0=2 c1=1
+  actual:   c0=2 c1=1
+芯片曲线为空不影响原逻辑: PASS
+  expected: c0=0 c1=0 desc=p0:3628800 p6:4608000
+  actual:   c0=0 c1=0 desc=p0:3628800 p6:4608000
+芯片曲线传感器缺失不封顶: PASS
+  expected: c0=0 c1=0 th=0
+  actual:   c0=0 c1=0 th=0
+GPU table packaged: PASS
+陈旧锁PID为自己时接管: PASS acquired=1 pid_ok=y 
+restart 强杀后另一次重启已起守护：不撤销、不并存: PASS
+  expected: rc=0 alive=1 lock_ok=y nl=51000 dtj=105000 fa=1 restored=n started=y
+  actual:   rc=0 alive=1 lock_ok=y nl=51000 dtj=105000 fa=1 restored=n started=y
+  ctl: 存在未响应 TERM 的守护，已强制结束 / 另一次重启已启动守护，未撤销放宽、未另起实例 / restarted pid=5442
+对照：restart 强杀后撤销放宽并接管陈旧锁: PASS
+  expected: rc=0 alive=1 lock_ok=y nl=0 dtj=95000 fa=0 restored=y started=y
+  actual:   rc=0 alive=1 lock_ok=y nl=0 dtj=95000 fa=0 restored=y started=y
+  ctl: 存在未响应 TERM 的守护，已强制结束 / 已撤销被强制结束的守护可能留下的放宽 / restarted pid=5951
+restart 强杀后旧守护仍未结束：照样撤销放宽、不起新实例: PASS
+  expected: rc=1 alive=0 lock_ok=n nl=0 dtj=95000 fa=0 restored=y started=n
+  actual:   rc=1 alive=0 lock_ok=n nl=0 dtj=95000 fa=0 restored=y started=n
+  ctl: 存在未响应 TERM 的守护，已强制结束 / 已撤销被强制结束的守护可能留下的放宽 / 强制结束失败：守护 pid=6211 仍未结束；已撤销放宽，未启动新守护
+restart 强杀后只剩不持锁的同名进程：按无新守护撤销并启动: PASS
+  expected: rc=0 alive=1 lock_ok=y nl=0 dtj=95000 fa=0 restored=y started=y orphan_alive=y
+  actual:   rc=0 alive=1 lock_ok=y nl=0 dtj=95000 fa=0 restored=y started=y orphan_alive=y
+  ctl: 存在未响应 TERM 的守护，已强制结束 / 已撤销被强制结束的守护可能留下的放宽 / restarted pid=7665
+SUMMARY: 114 PASS, 0 FAIL

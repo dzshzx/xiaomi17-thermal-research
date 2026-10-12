@@ -1,0 +1,9 @@
+variant,section,n,start,end,self_ticks,child_ticks
+baseline,tjmax,5,50934.86,50934.88,0,0
+baseline,combined,5,50934.90,50937.88,5,358
+combined,tjmax,5,50937.92,50937.94,0,1
+combined,combined,5,50937.98,50938.51,13,33
+combined,tjmax,5,50938.55,50938.57,0,0
+combined,combined,5,50938.61,50939.25,15,41
+baseline,tjmax,5,50939.31,50939.32,0,0
+baseline,combined,5,50939.37,50942.77,6,396

@@ -1,0 +1,340 @@
+diff --git a/module/v2/run.sh b/module/v2/run.sh
+index db26390..fae5707 100644
+--- a/module/v2/run.sh
++++ b/module/v2/run.sh
+@@ -310,13 +310,39 @@ discover() {
+ 
+ read_temp() {
+   [ -n "$1" ] || return 1
+-  v=$(cat "$1" 2>/dev/null | tr -d ' \r\n')
+-  case "$v" in ''|-|*[!0-9-]*|?*-*) return 1 ;; esac   # 只接受「可选前导负号 + 数字」
++  v=""
++  {
++    while IFS= read -r _rt_line || [ -n "$_rt_line" ]; do
++      v="$v$_rt_line"
++    done < "$1"
++  } 2>/dev/null || return 1
++  # Normal numeric sysfs values need no subprocess. Keep the original cleanup
++  # semantics for exceptional whitespace/CR input, including multiline values.
++  case "$v" in *[!0-9-]*) v=$(printf '%s' "$v" | tr -d ' \r\n') ;; esac
++  case "$v" in ''|-|*[!0-9-]*|?*-*) return 1 ;; esac
+   [ "$v" -lt -40000 ] && return 1
+   [ "$v" -gt 200000 ] && return 1
+   echo "$v"
+ }
+ 
++# 单值节点的数字快路径；异常/多行/文本仍由cat保持原始字节语义。
++# 结果仍经命令替换去掉末尾换行，不改变调用方的失败判定或读回次数。
++read_value() {
++  [ -n "$1" ] || return 1
++  _rv_value=""; _rv_sep=""
++  {
++    while IFS= read -r _rv_line || [ -n "$_rv_line" ]; do
++      _rv_value="$_rv_value$_rv_sep$_rv_line"
++      _rv_sep='
++'
++    done < "$1"
++  } 2>/dev/null || return 1
++  case "$_rv_value" in
++    ''|*[!0-9-]*) cat "$1" 2>/dev/null ;;
++    *) echo "$_rv_value" ;;
++  esac
++}
++
+ # ============ 体感温度合成 ============
+ # 权重来自 normal 场景的 [VIRTUAL-SENSOR-FORMULA-*]，全设备唯一、与场景无关（已实测 scene 6/11/7 均无定义块）。
+ # 无效传感器用 35000(35.0°C) 中性值兜底，避免单项异常把结果拉飞。
+@@ -414,11 +440,11 @@ set_cpu_state() { # $1=p0 的 state $2=p6 的 state；两簇都写入且读回
+   _cs_rc=0
+   if [ -n "$CD_L0" ]; then
+     echo "$1" 2>/dev/null > "$CD_L0/cur_state" || _cs_rc=1
+-    [ "$(cat "$CD_L0/cur_state" 2>/dev/null)" = "$1" ] || _cs_rc=1
++    [ "$(read_value "$CD_L0/cur_state")" = "$1" ] || _cs_rc=1
+   else _cs_rc=1; fi
+   if [ -n "$CD_L1" ]; then
+     echo "$2" 2>/dev/null > "$CD_L1/cur_state" || _cs_rc=1
+-    [ "$(cat "$CD_L1/cur_state" 2>/dev/null)" = "$2" ] || _cs_rc=1
++    [ "$(read_value "$CD_L1/cur_state")" = "$2" ] || _cs_rc=1
+   else _cs_rc=1; fi
+   return $_cs_rc
+ }
+@@ -432,7 +458,7 @@ nolimit_on()  { echo "$RUNTIME_TRIGGER" > "$NLIMIT" 2>/dev/null; }
+ nolimit_off() { # 读回为 0 才算撤销；节点不存在视为无需撤销
+   [ -e "$NLIMIT" ] || return 0
+   echo 0 2>/dev/null > "$NLIMIT"
+-  [ "$(cat "$NLIMIT" 2>/dev/null)" = 0 ]
++  [ "$(read_value "$NLIMIT")" = 0 ]
+ }
+ 
+ runtime_release() { # 撤销运行曲线，交还原厂；以 cpu_nolimit_temp 读回 0 为准
+@@ -450,7 +476,7 @@ rt_release() { # $1 = 交还成功后的 RT_DESC
+     RT_ACTIVE=0; RT_DESC=$1; RT_REL=0; return 0
+   fi
+   RT_ACTIVE=0; RT_REL=1
+-  [ "$RT_DESC" != release_error ] && log "runtime: release not confirmed (nolimit=$(cat "$NLIMIT" 2>/dev/null)); will retry"
++  [ "$RT_DESC" != release_error ] && log "runtime: release not confirmed (nolimit=$(read_value "$NLIMIT")); will retry"
+   RT_DESC=release_error
+   return 1
+ }
+@@ -469,8 +495,8 @@ charge_limit() {    # $1=目标 mA；任何写失败都交还原厂，由调用
+   echo 0 > "$WTR" 2>/dev/null || return 1
+   echo "$1" > "$VOTE/force_val" 2>/dev/null || return 1
+   echo 1 > "$VOTE/force_active" 2>/dev/null || return 1
+-  [ "$(cat "$VOTE/force_active" 2>/dev/null)" = 1 ] || return 1
+-  [ "$(cat "$VOTE/force_val" 2>/dev/null)" = "$1" ] || return 1
++  [ "$(read_value "$VOTE/force_active")" = 1 ] || return 1
++  [ "$(read_value "$VOTE/force_val")" = "$1" ] || return 1
+   VOTE_WARNED=0
+   return 0
+ }
+@@ -547,13 +573,21 @@ layer_owned() { # 目标目录中哈希与任一清单的载荷哈希一致的
+ }
+ layer_record() { # 写数据目录清单：当前模块清单 + 目标目录中仍存在的旧条目
+   _ms=$(layer_mod_manifests)
++  _lr_old=""
++  if [ -f "$LAYER_MAN" ]; then
++    # 模块清单中的行无条件进入新记录，无需再按旧记录重复核对同一行。
++    # 只对模块清单不含的历史行核对现有目标；每次调用重新读取，不跨轮缓存。
++    _lr_old=$(awk 'FILENAME != ARGV[ARGC-1] {known[$0]=1; next} !($0 in known) {print}' $_ms "$LAYER_MAN" 2>/dev/null) || return 1
++  fi
+   {
+     [ -n "$_ms" ] && cat $_ms
+-    if [ -f "$LAYER_MAN" ]; then
++    if [ -n "$_lr_old" ]; then
+       while read -r _name _src _out; do
+         [ -n "$_name" ] || continue
+         [ -f "$LAYER_DST/$_name" ] && [ "$(sha_of "$LAYER_DST/$_name")" = "$_out" ] && echo "$_name $_src $_out"
+-      done < "$LAYER_MAN"
++      done <<EOF
++$_lr_old
++EOF
+     fi
+   } | sort -u 2>/dev/null > "$LAYER_MAN.tmp" || { rm -f "$LAYER_MAN.tmp" 2>/dev/null; return 1; }
+   # 目标被目录或其他非普通文件占住时 mv 会把临时文件移进去而“成功”：先拒绝，再核对落盘内容
+@@ -618,7 +652,7 @@ layer_pend_save() { # 有待恢复就落盘，全部确认后删除；内容不
+     return 0
+   fi
+   _pv="dtj=$LAYER_RS_DTJ td=$LAYER_RS_TD"
+-  [ "$(cat "$LAYER_PEND" 2>/dev/null)" = "$_pv" ] && return 0
++  [ "$(read_value "$LAYER_PEND")" = "$_pv" ] && return 0
+   echo "$_pv" > "$LAYER_PEND" 2>/dev/null || log "layer: cannot save pending restore to $LAYER_PEND"
+ }
+ layer_td_hold() { # 即将改动服务已加载或要加载的文件：先记为待重启并落盘；之前的待重启状态存在 _hold
+@@ -630,7 +664,7 @@ layer_td_unhold() { # $1=_hold：实际没有改动服务要加载的文件，
+ }
+ layer_pend_load() { # 启动时读回上一实例没确认的恢复：按待恢复处理，首轮同步时补做
+   [ -f "$LAYER_PEND" ] || return 0
+-  _pv=$(cat "$LAYER_PEND" 2>/dev/null)
++  _pv=$(read_value "$LAYER_PEND")
+   case "$_pv" in *dtj=1*) LAYER_RS_DTJ=1 ;; esac
+   case "$_pv" in *td=1*) LAYER_RS_TD=1 ;; esac
+   [ "$LAYER_RS_DTJ$LAYER_RS_TD" = 00 ] && { rm -f "$LAYER_PEND" 2>/dev/null; return 0; }
+@@ -683,6 +717,59 @@ layer_drop() { # 有本模块文件就撤下；撤不净返回 1（调用方报
+   [ "$(layer_owned_count)" -gt 0 ] || return 0
+   layer_revert
+ }
++# 已经接管且无需换载荷时，批量核对全部原厂、载荷和目标文件。
++# 每次重新读取清单并重新计算哈希；失败只回到原有逐文件诊断/恢复路径。
++# 不改节点、文件或状态；仅接受简单唯一文件名和完整SHA256，其余走原路径。
++layer_batch_current() {
++  _bc_src=""; _bc_out=""; _bc_ok=""; _bc_names=" "; _bc_n=0
++  while read -r _bc_name _bc_s _bc_o _bc_extra; do
++    [ -n "$_bc_name" ] || continue
++    [ -z "$_bc_extra" ] || return 1
++    case "$_bc_name" in .|..|-*|*[!a-zA-Z0-9._-]*) return 1 ;; esac
++    case "$_bc_s$_bc_o" in *[!a-f0-9]*) return 1 ;; esac
++    [ "${#_bc_s}" = 64 ] && [ "${#_bc_o}" = 64 ] || return 1
++    case "$_bc_names" in *" $_bc_name "*) return 1 ;; esac
++    _bc_names="$_bc_names$_bc_name "
++    if [ "$_bc_n" -gt 0 ]; then
++      _bc_src="$_bc_src
++"; _bc_out="$_bc_out
++"; _bc_ok="$_bc_ok
++"
++    fi
++    _bc_src="$_bc_src$_bc_s  $_bc_name"
++    _bc_out="$_bc_out$_bc_o  $_bc_name"
++    _bc_ok="${_bc_ok}${_bc_name}: OK"
++    _bc_n=$((_bc_n+1))
++  done < "$LAYER_SRC/manifest.txt"
++  # 非完整末行不走快路径，也不接受空清单。
++  [ -z "$_bc_name" ] && [ "$_bc_n" -gt 0 ] || return 1
++  _bc_count=0
++  for _bc_f in "$LAYER_DST"/*; do
++    [ -e "$_bc_f" ] || continue
++    [ -f "$_bc_f" ] || return 1
++    _bc_b=${_bc_f##*/}
++    case "$_bc_names" in *" $_bc_b "*) ;; *) return 1 ;; esac
++    _bc_count=$((_bc_count+1))
++  done
++  [ "$_bc_count" = "$_bc_n" ] || return 1
++  # 显式指定stdin，并核对每个文件的确认行；不能只看工具退出码。
++  _bc_actual=$(cd "$LAYER_ODM" && sha256sum -c - 2>/dev/null <<EOF
++$_bc_src
++EOF
++  ) || return 1
++  [ "$_bc_actual" = "$_bc_ok" ] || return 1
++  _bc_actual=$(cd "$LAYER_SRC" && sha256sum -c - 2>/dev/null <<EOF
++$_bc_out
++EOF
++  ) || return 1
++  [ "$_bc_actual" = "$_bc_ok" ] || return 1
++  _bc_actual=$(cd "$LAYER_DST" && sha256sum -c - 2>/dev/null <<EOF
++$_bc_out
++EOF
++  ) || return 1
++  [ "$_bc_actual" = "$_bc_ok" ] || return 1
++  return 0
++}
+ # $1=是否要求启用(0/1) $2=载荷 base|nogpu|nochg|nogpu-nochg；结果写入 LAYER：active | off | skip:<原因>
+ layer_sync() {
+   if [ "$1" != 1 ]; then
+@@ -698,8 +785,18 @@ layer_sync() {
+     layer_drop || { LAYER="error:revert"; return 0; }
+     layer_out "skip:conflict_eclipse"; return 0
+   fi
+-  _total=0; _bad=""; _pbad=""; _foreign=""
+   layer_tmp_clean
++  if [ "$LAYER" = active ] && [ "$LAYER_SET" = "$_set" ] && layer_batch_current; then
++    # 保留所有权落盘失败处理和待重启补做，不能把校验通过当成恢复已确认。
++    if ! layer_record; then
++      layer_drop || { LAYER="error:revert"; return 0; }
++      layer_out "skip:record_failed"; log "layer: cannot save ownership record $LAYER_MAN; not applying"
++      return 0
++    fi
++    LAYER_RS_DTJ=0; layer_td_try
++    LAYER=active; LAYER_SET=$_set; return 0
++  fi
++  _total=0; _bad=""; _pbad=""; _foreign=""
+   while read -r _name _src _out; do
+     [ -n "$_name" ] || continue
+     _total=$((_total+1))
+@@ -807,7 +904,7 @@ uptime_s() { _u=$(cut -d. -f1 /proc/uptime 2>/dev/null); case "$_u" in ''|*[!0-9
+ discover_tj() {
+   TJ_ZONES=""; HWTRIP0=""; GTRIP=""; TRIPS=""
+   for z in /sys/class/thermal/thermal_zone*; do
+-    t=$(cat "$z/type" 2>/dev/null)
++    t=$(read_value "$z/type")
+     case "$t" in
+       cpu-0-*|cpu-1-*|cpullc-*|gpuss-*|nsphmx-*) TJ_ZONES="$TJ_ZONES $z/temp" ;;
+     esac
+@@ -834,7 +931,8 @@ tj_cpu_max() { # 只取 CPU 核心传感器(cpu-0-*/cpu-1-*)的最高值(m°C)
+   _m=""
+   for _p in $TJ_ZONES; do
+     case "$_p" in */thermal_zone*) ;; *) continue ;; esac
+-    _ty=$(cat "${_p%/temp}/type" 2>/dev/null)
++    _ty=""
++    { IFS= read -r _ty < "${_p%/temp}/type"; } 2>/dev/null || [ -n "$_ty" ] || continue
+     case "$_ty" in cpu-0-*|cpu-1-*) ;; *) continue ;; esac
+     read -r _v 2>/dev/null < "$_p" || continue
+     case "$_v" in ''|*[!0-9]*) continue ;; esac
+@@ -861,7 +959,7 @@ tj_curve_eval() { # $1=CPU 芯片温度(m°C) -> CURVE_HIT/CURVE_V0/CURVE_V6（
+   [ "$_hit_th" -gt 0 ] || return 1
+   curve_lookup_rt "$_hit_th" "$TJ_CURVE"
+ }
+-dyntj_write() { echo "$1" > "$DTJF" 2>/dev/null; [ "$(cat "$DTJF" 2>/dev/null)" = "$1" ]; }
++dyntj_write() { echo "$1" > "$DTJF" 2>/dev/null; [ "$(read_value "$DTJF")" = "$1" ]; }
+ trip_check() { # $1 = 期望值；仅在 dynamic_tj 已等于期望值时调用
+   _want=$1; _bad=""; _n=0
+   for _p in $TRIPS; do
+@@ -876,7 +974,7 @@ trip_check() { # $1 = 期望值；仅在 dynamic_tj 已等于期望值时调用
+   _ok=0; _fail=0
+   for _p in $_bad; do
+     echo "$_want" > "$_p" 2>/dev/null
+-    if [ "$(cat "$_p" 2>/dev/null)" = "$_want" ]; then _ok=$((_ok+1)); else _fail=$((_fail+1)); fi
++    if [ "$(read_value "$_p")" = "$_want" ]; then _ok=$((_ok+1)); else _fail=$((_fail+1)); fi
+   done
+   TRIP_FIXES=$((TRIP_FIXES + _ok)); TRIP_BAD=$_fail
+   if [ $((_now - TRIP_FIX_LOGT)) -ge 60 ] || [ "$_fail" -gt 0 ]; then
+@@ -933,7 +1031,7 @@ tj_step() {
+     fi
+     if [ "$TJ_STATE" = guard ]; then TJ_WANT=$TJ_FACTORY; else TJ_WANT=$TJ_TARGET; fi
+   fi
+-  _cur=$(cat "$DTJF" 2>/dev/null)
++  _cur=$(read_value "$DTJF")
+   [ "$_cur" = "$TJ_WANT" ] && { DTJ_WARNED=""; trip_check "$TJ_WANT"; return 0; }
+   TRIP_BAD_T0=""; TRIP_FIX_GAP=6
+   if dyntj_write "$TJ_WANT"; then
+@@ -1275,37 +1373,37 @@ while :; do
+     echo "rt_active=$RT_ACTIVE"
+     echo "rt_desc=${RT_DESC:-off}"
+     echo "trip_src=${TRIP_SRC:-}"
+-    echo "nolimit=$(cat "$NLIMIT" 2>/dev/null)"
+-    echo "cdev0=$(cat "$CD_L0/cur_state" 2>/dev/null)"
+-    echo "cdev1=$(cat "$CD_L1/cur_state" 2>/dev/null)"
++    echo "nolimit=$(read_value "$NLIMIT")"
++    echo "cdev0=$(read_value "$CD_L0/cur_state")"
++    echo "cdev1=$(read_value "$CD_L1/cur_state")"
+     echo "gpu_enable=$GPU_ENABLE"
+     echo "gpu_active=$GPU_ACTIVE"
+     echo "gpu_desc=${GPU_DESC:-off}"
+-    echo "gpu_cdev=$(cat "$CD_GPU/cur_state" 2>/dev/null)"
+-    echo "gpu_max=$(cat /sys/class/kgsl/kgsl-3d0/max_gpuclk 2>/dev/null)"
+-    echo "p0_max=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq 2>/dev/null)"
+-    echo "p0_min=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq 2>/dev/null)"
+-    echo "p6_max=$(cat /sys/devices/system/cpu/cpufreq/policy6/scaling_max_freq 2>/dev/null)"
+-    echo "p6_min=$(cat /sys/devices/system/cpu/cpufreq/policy6/scaling_min_freq 2>/dev/null)"
++    echo "gpu_cdev=$(read_value "$CD_GPU/cur_state")"
++    echo "gpu_max=$(read_value /sys/class/kgsl/kgsl-3d0/max_gpuclk)"
++    echo "p0_max=$(read_value /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq)"
++    echo "p0_min=$(read_value /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq)"
++    echo "p6_max=$(read_value /sys/devices/system/cpu/cpufreq/policy6/scaling_max_freq)"
++    echo "p6_min=$(read_value /sys/devices/system/cpu/cpufreq/policy6/scaling_min_freq)"
+     echo "ch_enable=$CHARGE_ENABLE"
+     echo "ch_mode=$CH_MODE"
+     echo "ch_band=${CH_BAND:-}"
+     echo "batt=$T"
+     echo "tdie=$CP"
+-    echo "usb=$(cat /sys/class/power_supply/usb/online 2>/dev/null)"
++    echo "usb=$(read_value /sys/class/power_supply/usb/online)"
+     echo "ch_effective=$(sed -n 's/.*effective=\(.*\)/\1/p' "$VOTE/status" 2>/dev/null | head -1)"
+     # 充电测量：WebUI 并排显示模块动作、系统动作与测量值，不由页面推断因果
+-    echo "usb_uv=$(cat /sys/class/power_supply/usb/voltage_now 2>/dev/null)"
+-    echo "usb_ua=$(cat /sys/class/power_supply/usb/current_now 2>/dev/null)"
+-    echo "bat_ua=$(cat /sys/class/power_supply/battery/current_now 2>/dev/null)"
+-    echo "cp_vbus=$(cat "$CP_VBUS" 2>/dev/null)"
+-    echo "cp_ibus=$(cat "$CP_IBUS" 2>/dev/null)"
+-    echo "wtr=$(cat "$WTR" 2>/dev/null)"
+-    echo "wctrl=$(cat "$WCTRL" 2>/dev/null)"
++    echo "usb_uv=$(read_value /sys/class/power_supply/usb/voltage_now)"
++    echo "usb_ua=$(read_value /sys/class/power_supply/usb/current_now)"
++    echo "bat_ua=$(read_value /sys/class/power_supply/battery/current_now)"
++    echo "cp_vbus=$(read_value "$CP_VBUS")"
++    echo "cp_ibus=$(read_value "$CP_IBUS")"
++    echo "wtr=$(read_value "$WTR")"
++    echo "wctrl=$(read_value "$WCTRL")"
+     echo "conf_sha=$CONF_SHA"
+     echo "boost_enable=$BOOST_ENABLE"
+-    echo "boost=$(cat "$BOOSTF" 2>/dev/null)"
+-    echo "sconfig=$(cat "$SCONF" 2>/dev/null)"
++    echo "boost=$(read_value "$BOOSTF")"
++    echo "sconfig=$(read_value "$SCONF")"
+     echo "trip=$TRIP_REASON"
+     echo "layer=$LAYER"
+     echo "layer_set=$LAYER_SET"
+@@ -1321,9 +1419,9 @@ while :; do
+     echo "tj_sensor=$([ -n "$TJ_NOW" ] && echo ok || echo fault)"
+     echo "tj_max=$TJ_NOW"
+     echo "tj_guard=$TJ_GUARD"
+-    echo "dyntj=$(cat "$DTJF" 2>/dev/null)"
+-    echo "hwtrip=$(cat "$HWTRIP0" 2>/dev/null)"
+-    echo "gpu_trip=$(cat "$GTRIP" 2>/dev/null)"
++    echo "dyntj=$(read_value "$DTJF")"
++    echo "hwtrip=$(read_value "$HWTRIP0")"
++    echo "gpu_trip=$(read_value "$GTRIP")"
+     echo "nolimit_bind=$(grep -c 'thermal_message/cpu_nolimit_temp' /proc/mounts 2>/dev/null)"
+     echo "trip_bad=$TRIP_BAD"
+     echo "trip_fixes=$TRIP_FIXES"
+diff --git a/scripts/test_tj_layer.py b/scripts/test_tj_layer.py
+index 1da0328..09c9b96 100644
+--- a/scripts/test_tj_layer.py
++++ b/scripts/test_tj_layer.py
+@@ -29,7 +29,7 @@ def fn(name):
+ 
+ LAYER = '# ============ 配置层' + block('# ============ 配置层', '# ============ 芯片温度阈值')
+ TJ = '# ============ 芯片温度阈值' + block('# ============ 芯片温度阈值', '# ============ 启动')
+-FUNCS = LAYER + TJ + fn('dec_norm') + fn('tj_conf_check') + fn('cleanup')
++FUNCS = LAYER + TJ + fn('read_value') + fn('dec_norm') + fn('tj_conf_check') + fn('cleanup')
+ UNINSTALL = (ROOT / 'module/v2/uninstall.sh').read_text(encoding='utf-8')
+ 
+ 

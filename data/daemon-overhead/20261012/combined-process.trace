@@ -1,0 +1,43 @@
+4042  execve("/system/bin/sh", ["/system/bin/sh", "/data/local/tmp/eta/daemon-overh"..., "/data/local/tmp/eta/daemon-overh"..., "combined", "combined", "1"], 0x7fcf673878 /* 33 vars */) = 0
+4042  clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x7652e7a0e0) = 4049
+4042  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=4049, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+4042  clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x7652e7a0e0) = 4050
+4042  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=4050, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+4042  clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x7652e7a0e0) = 4053
+4042  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=4053, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+4042  clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x7652e7a0e0) = 4054
+4042  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=4054, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+4042  clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x7652e7a0e0) = 4056
+4042  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=4056, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+4042  clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x7652e7a0e0) = 4072
+4042  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=4072, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+4042  clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x7652e7a0e0) = 4073
+4042  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=4073, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+4042  clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x7652e7a0e0) = 4074
+4042  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=4074, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+4042  clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x7652e7a0e0) = 4075
+4042  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=4075, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+4042  clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x7652e7a0e0) = 4077
+4042  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=4077, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+4042  clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x7652e7a0e0) = 4078
+4042  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=4078, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+4042  clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x7652e7a0e0) = 4081
+4042  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=4081, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+4042  clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x7652e7a0e0) = 4082
+4042  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=4082, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+4042  clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x7652e7a0e0) = 4083
+4042  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=4083, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+4042  clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x7652e7a0e0) = 4084
+4042  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=4084, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+4042  clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x7652e7a0e0) = 4085
+4042  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=4085, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+4042  clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x7652e7a0e0) = 4086
+4042  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=4086, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+4042  clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x7652e7a0e0) = 4090
+4042  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=4090, si_uid=0, si_status=0, si_utime=0, si_stime=1} ---
+4042  clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x7652e7a0e0) = 4099
+4099  execve("/system/bin/printf", ["printf", "%s,%s,%s,%s,%s,%s,%s\\n", "combined", "combined", "1", "50818.01", "50818.25", "3", "6"], 0xb40000744160ac68 /* 33 vars */) = 0
+4042  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=4099, si_uid=0, si_status=0, si_utime=0, si_stime=2} ---
+4042  clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x7652e7a0e0) = 4100
+4100  execve("/system/bin/printf", ["printf", "%s|%s|%s|%s|%s|%s\\n", "334", "335", "329", "42600", "42600", "35343 35566 35054 34075 35479 33"...], 0xb40000744160ac68 /* 33 vars */) = 0
+4042  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=4100, si_uid=0, si_status=0, si_utime=0, si_stime=2} ---

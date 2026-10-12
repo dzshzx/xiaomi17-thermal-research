@@ -23,6 +23,7 @@
 
 | 目录 | 内容 | 权威说明 |
 |---|---|---|
+| `daemon-overhead/20261012/` | 第一轮读取热点、continued候选/隔离验证、deployed原地部署与真实CPU/跨周期观察 | docs/daemon-overhead.md |
 | `scene-probe/` | Scene配置、节点与关闭/重启取证 | docs/scene-coexistence.md |
 | `module-runtime/20261006/` | 正式部署核验、MSM/SCMI限频、48°C快充门控与持续观察阶段证据 | docs/module-runtime-observation.md |
 | `community-research/20261006/` | 10个原始社区项目、选读源文件哈希、充电持久化路径静态补查 | docs/community-research.md |
@@ -43,6 +44,7 @@
 | `charge-compare/20261007/` | 原厂兜底与模块接管两轮充电记录，按电池温度档与亮/熄屏的功率汇总 | 本目录README |
 | `lag-check/20261007/` | 日常操作掉帧排查：冷启动LMH短压与原厂GPU段周期压频 | 本目录README |
 | `releases/v2.0.12/` | v2.0.12（issue #1后续复审整改）发布与真机验收：部署身份、守护日志、WebUI页面验收、状态更新间隔一小时观察 | docs/safety-audit.md |
+| `releases/v2.0.14/` | 低开销维护版本、GitHub线上构建、资产身份与原子目录替换验收 | docs/daemon-overhead.md、docs/release-flow.md |
 | `releases/v2.0.13/` | v2.0.13 发布与安装：资产身份、重启后刷新率阈值属性与配置层验收（发布后补） | docs/safety-audit.md |
 | `webui-rewrite/20261008/` | WebUI 逻辑重写候选 v2.0.13：snapshot/apply/defaults 合同离线验证、手机双 shell 导出测试、离屏浏览器场景记录、现役守护快照采集 | docs/module-v2.md 第4节 |
 | `releases/v2.0.11/` | v2.0.11（issue #1整改）发布前真机验收：原地部署身份、启动接管日志、WebUI过热保护原值保存与保存竞态 | docs/safety-audit.md |

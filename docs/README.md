@@ -14,6 +14,7 @@
 |---|---|---|
 | [module-v2.md](module-v2.md) | 当前实现 | 配置单位、运行/充电/GPU、配置层与芯片降频温度及桥接合同；标定说明（开发记录见archive） |
 | [safety-audit.md](safety-audit.md) | v2.0.13已发布，部分开放项 | 候选身份、验收矩阵和工程开放项的权威清单 |
+| [daemon-overhead.md](daemon-overhead.md) | 低开销候选已原地部署 | 读取/校验优化、真实守护CPU与跨周期观察；能量收益仍待对照，NekoBox随后 |
 | [control-map.md](control-map.md) | 当前判读 | 区分模块请求、最终策略、固件上报与测频 |
 | [module-runtime-observation.md](module-runtime-observation.md) | 连续观察与控制路径 | MSM/SCMI及UI提示、GPU共享节点、48°C门控回放、真机跨越与接管可行性 |
 | [community-research.md](community-research.md) | 社区原始项目对照 | 充电自定义门控目标、温控表/Perf/帧感知调度及跨机型边界；S11为用户提供的第三方温控模块静态分析 |
