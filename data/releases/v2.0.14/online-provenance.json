@@ -1,0 +1,20 @@
+{
+  "tag": "v2.0.14",
+  "head_sha": "5f5e7e46a9b3757bd3d2e24a7c0cd385c8074072",
+  "ci_run_id": 38210434746,
+  "ci_conclusion": "success",
+  "asset_id": 632835113,
+  "asset_uploader": "github-actions[bot]",
+  "asset_created_at": "2026-10-12T06:00:39Z",
+  "download_sha256": "20bf52fabcdaf7d74e1d569e07f7b62cd237170c770eaa8e2b4404c77291c193",
+  "checksum_sha256": "20bf52fabcdaf7d74e1d569e07f7b62cd237170c770eaa8e2b4404c77291c193",
+  "github_asset_digest": "sha256:20bf52fabcdaf7d74e1d569e07f7b62cd237170c770eaa8e2b4404c77291c193",
+  "bytes": 1760277,
+  "files": 437,
+  "candidate_diff": [
+    "module.prop"
+  ],
+  "release_url": "https://github.com/dzshzx/xiaomi17-thermal-research/releases/tag/v2.0.14",
+  "ci_url": "https://github.com/dzshzx/xiaomi17-thermal-research/actions/runs/38210434746",
+  "published_at": "2026-10-12T06:00:39Z"
+}

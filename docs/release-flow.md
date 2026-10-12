@@ -2,7 +2,7 @@
 
 ## 当前结论速览
 
-v2.0.14/2014已获授权，采用GitHub线上构建及原子目录替换分支，阶段状态见[data/releases/v2.0.14](../data/releases/v2.0.14/README.md)。v2.0.13及历次版本身份见data/releases/v2.0.*/与data/knowledge-closeout/20261007-v2.0.10/。
+正式v2.0.14/2014已发布，GitHub线上构建及本机原子目录替换均通过；标签、CI、下载资产与运行验收见[data/releases/v2.0.14](../data/releases/v2.0.14/README.md)。v2.0.13及历次版本身份见data/releases/v2.0.*/与data/knowledge-closeout/20261007-v2.0.10/。
 
 ## 发布门槛
 

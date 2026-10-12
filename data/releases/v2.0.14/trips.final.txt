@@ -1,0 +1,21 @@
+2026-10-12T14:06:59+08:00
+nsphmx-0 105000
+nsphmx-1 105000
+nsphmx-2 105000
+nsphmx-3 105000
+gpuss-0 105000
+gpuss-1 105000
+gpuss-2 105000
+gpuss-3 105000
+gpuss-4 105000
+gpuss-5 105000
+gpuss-6 105000
+gpuss-7 105000
+gpuss-8 105000
+gpuss-9 105000
+gpuss-10 105000
+cpu-hw-trip-0 105000
+cpu-hw-trip-1 105000
+trip_count=17 trip_mismatch=0
+dynamic_tj=105000
+refresh_threshold=52

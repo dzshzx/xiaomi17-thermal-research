@@ -1,0 +1,13 @@
+{
+  "test": "RENAME_EXCHANGE nonempty directories on data filesystem; exchange then reverse",
+  "before_inodes": [
+    2945774,
+    2945775
+  ],
+  "swapped_inodes": [
+    2945775,
+    2945774
+  ],
+  "restored": true,
+  "production_untouched": true
+}

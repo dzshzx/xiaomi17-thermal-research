@@ -1,0 +1,19 @@
+{
+  "live": {
+    "dev": 65086,
+    "inode": 2861055,
+    "mode": 493,
+    "uid": 0,
+    "gid": 0,
+    "selinux": "u:object_r:system_file:s0"
+  },
+  "slot": {
+    "dev": 65086,
+    "inode": 2956565,
+    "mode": 493,
+    "uid": 0,
+    "gid": 0,
+    "selinux": "u:object_r:system_file:s0"
+  },
+  "time": 1791784988.3359342
+}
