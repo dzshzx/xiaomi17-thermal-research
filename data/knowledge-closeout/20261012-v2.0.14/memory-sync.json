@@ -1,12 +1,19 @@
 {
   "status": "changed-and-verified",
   "mechanism": "Eta memory_get/memory_write, developer explicitly enabled",
-  "revision": "cad0bf0d1078be767e01b152d98dfeb0c6c1518fa75113832d9f953a949a54c4",
   "actions": [
     "current v2.0.14 indexed to authoritative docs",
     "v2.0.11-13 labelled historical",
     "system attributes refreshed",
     "latest receipt pointer and cleanup approval boundary added"
   ],
-  "raw_memory_copied": false
+  "raw_memory_copied": false,
+  "initial_sync_revision": "cad0bf0d1078be767e01b152d98dfeb0c6c1518fa75113832d9f953a949a54c4",
+  "post_cleanup_revision": "1363c74f74969e8e2a644588603ddbaafbbf932b29a62453b9efd76db4a6c1a4",
+  "post_cleanup_actions": [
+    "knowledge commit 7938348 pushed",
+    "two approved duplicates deleted once",
+    "retained evidence/rollback/source unchanged",
+    "26 unrelated charge-soc files preserved"
+  ]
 }

@@ -16,7 +16,7 @@ Xiaomi 17 的充电、CPU/GPU 温控机制研究，以及可配置、可回退�
 | 验收 | 配置层放置/撤下、GPU场景限频切换、芯片过热保护触发与恢复、ROM哈希不符退出、电池保险丝换载荷、降频点改正及v2.0.9四页WebUI已真机验收；v2.0.13页面已核对snapshot/apply与页面打开，逐项交互未验收；逐项版本与证据见验收台账 |
 | 尚待验收 | WebUI完整编辑场景、自然高温下的保险丝触发（已做人为触发）、台账运行中失效、强制限流中退出等 |
 
-部署与开放项以[safety-audit.md](docs/safety-audit.md)为准；正式资产身份见[data/releases/v2.0.14](data/releases/v2.0.14/README.md)。本轮知识核对与只读清场预览见[2026-10-12收尾](data/knowledge-closeout/20261012-v2.0.14/README.md)，其中本地文档修订待确认提交、删除候选待单独确认。历史发布与收尾分别保留在data/releases和data/knowledge-closeout下的日期化记录。
+部署与开放项以[safety-audit.md](docs/safety-audit.md)为准；正式资产身份见[data/releases/v2.0.14](data/releases/v2.0.14/README.md)。本轮知识核对与获批清场结果见[2026-10-12收尾](data/knowledge-closeout/20261012-v2.0.14/README.md)：知识修订已提交推送，两处重复副本已清理，原始证据与回退目录保留。历史发布与收尾分别保留在data/releases和data/knowledge-closeout下的日期化记录。
 
 ## 模块能力（v2.0.14）
 

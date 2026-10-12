@@ -51,8 +51,8 @@
     "docs": "changed-and-verified",
     "rules": "verified-current",
     "memory": "changed-and-verified",
-    "action": "preview two duplicate roots; aliases counted once; retain original inputs/rollback/charge-soc",
-    "verification": "cleanup-preview.json and on-device leaf manifests; deletion not authorized"
+    "action": "after full report and explicit approval, exact two roots deleted; nine retained trees verified unchanged; alias removed once",
+    "verification": "approval.json + cleanup-preflight.json + cleanup-result.json + post-cleanup-runtime.txt"
   },
   {
     "topic": "unmeasured energy and remaining device behavior",

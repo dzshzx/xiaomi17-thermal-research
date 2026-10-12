@@ -9,7 +9,7 @@
 - 仅两处读取变更的原型：6aeb8d2d7ec7d1975c70b5bb5d96730a5ba5da259d4108f1dc0431ba32edc349；补丁read-path-prototype.patch。
 - Android完整原始目录：/data/local/tmp/eta/daemon-overhead-20261012-1153。
 - Linux同一目录挂载：/workspace/mounts/data/local/tmp/eta/daemon-overhead-20261012-1153。
-- 完整离线回归副本：/workspace/daemon-overhead-sandbox-20261012。
+- 当时的完整离线回归副本：/workspace/daemon-overhead-sandbox-20261012；2026-10-12 14:52经用户确认清理。原始生成工具、样本和被测代码副本仍在原始目录，重新运行须先按对应基线重建隔离环境。
 - 先前的功耗观察：设备/data/local/tmp/eta/power-analysis-20261012-1123，包含124秒守护自身+回收子进程单核41.65%的现场样本；不是原型效果。
 
 ## 文件与范围

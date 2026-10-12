@@ -1,0 +1,81 @@
+{
+  "started_at": "2026-10-12T14:52:28.181161+08:00",
+  "authorization": "approval.json",
+  "knowledge_commit": "793834810a61d993bef9411280811706ece4b3eb",
+  "targets": [
+    {
+      "path": "/workspace/release-v2.0.14-20261012",
+      "dev": 65086,
+      "inode": 2943921,
+      "files": 7297,
+      "allocated_bytes": 51387392,
+      "files_digest": "bc7abd7ec4a61443b64ad1534f2c539a791a07c9c4f9d89833fff55a9ae8782b",
+      "deleted": true,
+      "completed_at": "2026-10-12T14:52:28.380850+08:00"
+    },
+    {
+      "path": "/workspace/daemon-overhead-sandbox-20261012",
+      "dev": 65086,
+      "inode": 2918965,
+      "files": 616,
+      "allocated_bytes": 3905536,
+      "files_digest": "aab05fefdc99b4f0baa7d5e6748fcf4253025bed6da9d0c40fb8998014493c4e",
+      "deleted": true,
+      "completed_at": "2026-10-12T14:52:28.392611+08:00"
+    }
+  ],
+  "status": "completed",
+  "alias_absent": "/workspace/mounts/data/local/tmp/eta/daemon-overhead-sandbox-20261012",
+  "finished_at": "2026-10-12T14:52:29.506001+08:00",
+  "retained_verified": [
+    {
+      "path": "/workspace/mounts/data/local/tmp/eta/daemon-overhead-20261012-1153",
+      "files": 815,
+      "unchanged": true
+    },
+    {
+      "path": "/workspace/mounts/data/local/tmp/eta/daemon-overhead-20261012-1218",
+      "files": 16814,
+      "unchanged": true
+    },
+    {
+      "path": "/workspace/mounts/data/local/tmp/eta/daemon-overhead-deploy-20261012-1325",
+      "files": 55,
+      "unchanged": true
+    },
+    {
+      "path": "/workspace/mounts/data/local/tmp/eta/power-analysis-20261012-1123",
+      "files": 49,
+      "unchanged": true
+    },
+    {
+      "path": "/workspace/mounts/data/local/tmp/eta/release-v2014-20261012-1350",
+      "files": 49,
+      "unchanged": true
+    },
+    {
+      "path": "/workspace/mounts/data/local/tmp/eta/module-backup-20261012-132859",
+      "files": 436,
+      "unchanged": true
+    },
+    {
+      "path": "/workspace/mounts/data/adb/xtc-previous-v2014-20261012-1400",
+      "files": 436,
+      "unchanged": true
+    },
+    {
+      "path": "/workspace/repos/xiaomi17-thermal-research/data/charge-soc",
+      "files": 26,
+      "unchanged": true
+    },
+    {
+      "path": "/workspace/mounts/data/adb/modules/xiaomi17_charge_thermal",
+      "files": 436,
+      "unchanged": true
+    }
+  ],
+  "config_sha256": "1a419f353db54fc8b6c226ec3bb38ff13bd9a86910f1a7200a49408cea004e7b",
+  "allocated_bytes_of_removed_trees": 55292928,
+  "space_note": "Allocation sum before deletion; actual filesystem free-space gain not isolated from concurrent device writes.",
+  "service_actions": 0
+}

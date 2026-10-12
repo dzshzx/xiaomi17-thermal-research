@@ -50,7 +50,7 @@
 
 ## 证据与复现
 
-原始目录：/data/local/tmp/eta/daemon-overhead-20261012-1218；Debian映射/workspace/mounts/data/local/tmp/eta/daemon-overhead-20261012-1218。完整副本/workspace/daemon-overhead-sandbox-20261012。构建阶段的源码与证据后续已随发布提交5f5e7e4入库；现役发布身份见v2.0.14凭证。第一轮目录保留。
+原始目录：/data/local/tmp/eta/daemon-overhead-20261012-1218；Debian映射/workspace/mounts/data/local/tmp/eta/daemon-overhead-20261012-1218。当时完整副本/workspace/daemon-overhead-sandbox-20261012已于2026-10-12 14:52获批清理，重新回放需按保留生成工具与被测源码重建；原始输入/失败现场未删。构建阶段的源码与证据后续已随发布提交5f5e7e4入库；现役发布身份见v2.0.14凭证。第一轮目录保留。
 
 本目录存摘要、计时、结果、脚本和哈希。大量完整夹具、生成脚本及失败原型保留设备；不自动清理。ZIP留module/release和设备目录，不入库。
 

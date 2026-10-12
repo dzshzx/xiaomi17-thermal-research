@@ -4,7 +4,7 @@
 
 ## 复核入口
 
-发布与安装身份见`data/releases/<版本>/`；本轮知识核对与清场预览见[data/knowledge-closeout/20261012-v2.0.14](data/knowledge-closeout/20261012-v2.0.14/README.md)，历史收尾保留其原日期。真机验收与LMH研究分别由`docs/safety-audit.md`和`docs/lmh-mechanism.md`维护。
+发布与安装身份见`data/releases/<版本>/`；本轮知识核对与获批清场结果见[data/knowledge-closeout/20261012-v2.0.14](data/knowledge-closeout/20261012-v2.0.14/README.md)，历史收尾保留其原日期。真机验收与LMH研究分别由`docs/safety-audit.md`和`docs/lmh-mechanism.md`维护。
 策略原型、有限许可和生命周期证据见`data/strategy-engineering/`、`data/charge-permission-lease/`及`data/charge-lifetime-audit/`；2026-10-07的负载/阈值实验与保持实测见`data/load-thermal/`、`data/trip-guard/`。研究主题由docs/README.md和data/README.md登记；固定公开源码与SHA见各主题sources.json。
 固件原始副本保留于设备`/data/local/tmp/thermal_work/lmh-mechanism/firmware/`，仓库保存清单和摘要；它是回放输入，当前不能当作重复构建垃圾删除。
 以下文件映射是原始归档来源，带日期的配置/日志均为快照。

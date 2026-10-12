@@ -8,8 +8,8 @@
   "raw_evidence_changed": 0,
   "git_head": "e0c9267d400001352aad17d6eb1b773685bbd3f0",
   "origin_main": "e0c9267d400001352aad17d6eb1b773685bbd3f0",
-  "commit_push": "authorized, executing before cleanup",
-  "cleanup": "authorized exact two targets; preflight passed; deletion not yet executed",
+  "commit_push": "knowledge commit 793834810a61d993bef9411280811706ece4b3eb verified on origin/main before deletion",
+  "cleanup": "completed, exact two roots, 7913 files; nine retained roots/19116 files unchanged",
   "modified_tracked_paths": [
     "AGENTS.md",
     "CLAUDE.md",
@@ -28,5 +28,7 @@
     "docs/repo-checks.md"
   ],
   "preexisting_untracked": "data/charge-soc,26 files verified against release receipt",
-  "approval": "post-report approval.json"
+  "approval": "post-report approval.json",
+  "post_cleanup_runtime": "v2.0.14/2014 PID28612 stable; run/config/boot_id unchanged; no service control",
+  "result_receipt": "cleanup-result.json"
 }
