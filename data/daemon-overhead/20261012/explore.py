@@ -1,4 +1,8 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --locked --quiet --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+# ///
 """Isolated read-path experiment. Never sources run.sh or calls its startup/control loop."""
 from pathlib import Path
 import re,hashlib,json,argparse,shlex

@@ -1,4 +1,8 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --locked --quiet --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+# ///
 """One-device audited directory exchange. Run in selected Linux via granted data mount.
 prepare writes only slot+evidence; exchange publishes a verified complete tree;
 rollback checks inode identities before reversing. Never starts/stops a process.

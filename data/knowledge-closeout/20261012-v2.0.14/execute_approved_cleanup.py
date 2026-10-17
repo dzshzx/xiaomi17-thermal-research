@@ -1,4 +1,8 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --locked --quiet --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+# ///
 """Guarded cleanup of the two exact directories approved after the closeout report.
 No service control, no repository cleanup, no wildcard deletion.
 """
