@@ -75,7 +75,7 @@ uv run --locked --script scripts/test_deploy_inplace.py # 隔离部署与回滚
 
 ## 执行与发布边界
 
-- 任务开始核对 Git 状态，按 diff 归属保留已有改动；清场须完整汇报后经用户明确确认。
+- 清场须完整汇报后经用户明确确认。
 - LMH 研究用只读证据或离线回放；硬件参数写入、施加负载、固件日志与 trace 观测分别说明并取得授权。
 - 交付顺序：隔离验证 → 候选 ZIP（文件名带改动哈希）→ 用户刷入，或按用户要求原地部署（`scripts/deploy_inplace.sh`：校验哈希、备份模块目录、逐文件覆盖并 cmp、删除 customize.sh、`ctl.sh restart` 后读回 state 与日志，不重启手机）。
 - 用户要求线上构建或原子替换时，执行docs/release-flow.md的对应分支：CI成功及资产校验后部署；原子替换用已验证的整目录RENAME_EXCHANGE，不把逐文件覆盖称为原子操作。
