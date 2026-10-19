@@ -1,7 +1,5 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
 ## 项目与权威入口
 
 Xiaomi 17（pudding，SM8850/canoe）的温控机制研究与 KernelSU 模块 `xiaomi17_charge_thermal`。系统与部署版本先读 README，再按 docs/README.md 定位主题。
@@ -27,24 +25,12 @@ uv run --locked --script scripts/test_deploy_inplace.py # 隔离部署与回滚
 
 - 测试脚本没有单用例选择器，整文件运行只需数秒。`TEST_SHELL=dash`（或 busybox sh）可换执行 shell；`EXPORT_SHELL=<文件> uv run --locked --script scripts/test_safety.py` 导出可在手机上跑的 Android shell 版用例。
 - 构建：`uv run --locked --script scripts/build_module_zip.py [--suffix <标记>]`，产物在已忽略的 `module/release/`；候选用 `--suffix` 带改动哈希，与同版本号正式包区分。
-- 固件回放：`pdp_window_trace.py`（21 项）与 `pdp_plm_trace.py`（140 项）分别运行，输入镜像须匹配记录的 SHA-256，参数见 scripts/README.md。
-- WebUI 离线预览：`uv run --locked --script scripts/webui_mock_test.py <采集目录> <输出目录>`，`?sc=` 切换场景。
 - 文档收尾先跑链接/规则检查，执行源码未改时可沿用对应发布回归凭证；要重新跑设备相关测试，仍按上述隔离边界处理。
 - `scripts/test_module.sh` 是设备实验：会停真机守护并写 sysfs，需另行授权，不属于离线测试。
 
-## 模块架构（module/v2/）
+## 模块源码
 
-`module/v2/` 是现役源码；`module/` 顶层是 v1.0 历史。
-
-- 启动链：`service.sh`（late_start）→ `run.sh`，用mkdir锁防止通常的重复启动（锁接管竞态仍有开放项）。主循环为两秒等待加工作耗时，mtime下一轮检测，不承诺两秒内完成；周期复核按循环次数计，准确口径见docs/daemon-overhead.md。
-- `run.sh` 由 `# ============` 段（默认配置、节点发现、体感温度合成、曲线查表、动作、配置层、芯片温度阈值、启动）和主循环里的 `# ---- ①…⑤` 段组成：保险丝 → boost → 配置层/dynamic_tj → CPU 曲线 → GPU 曲线 → 充电曲线 → 写 state.txt → 状态机。
-- `test_safety.py` 与 `test_tj_layer.py` 按这些段标题注释和函数名从 run.sh 截取真实代码，在临时目录替身上执行。改段标题、函数名或段顺序时同步更新两个测试的截取锚点。
-- `ctl.sh` 是 WebUI、终端和 action.sh 共用的命令入口（status/get/set/fuse/freqs/version/restart 等），set 只改配置文件，守护热重载生效。
-- WebUI 唯一源是 `webroot/index.html`：经 `ksu.exec` 回调调用 ctl.sh，读 state.txt 渲染；版本号运行时取自 `ctl.sh version`（module.prop）。数据换算集中在 `// ==== pure:begin/end ====` 段供离线测试；界面文字用白话，测试会扫描内部术语。
-- `state.txt` 一行一个 `key=value`，WebUI 按行解析。格式变化同步检查写入、校验、解析和 WebUI 四处。
-- 配置层：`thermal/`、`thermal-nogpu/`、`thermal-nochg/`、`thermal-nogpu-nochg/` 四套载荷是删去 dynamic_ttj 段后的 mi_thermald 加密配置载荷（nogpu 另删 GPU 专用限频段，保留 BCL 等混合段；nochg 另删 MONITOR-BAT/SIC-BAT 充电段），供守护放到 `/data/vendor/thermal/config` 后由守护持有 dynamic_tj。载荷绑定当前 ROM 的 `/odm/etc` 哈希，运行时不符就跳过；ROM 升级后用 `scripts/dyntj_strip_candidate.py <mi_thermald ELF> <odm/etc 副本> <新目录> [--strip-gpu] [--strip-charge]` 重新生成四个目录再发版。
-- 打包：`build_module_zip.py` 的 `FILES`（13 个文件）加默认打入的四套 `thermal*/` 载荷（逐文件核对 manifest.json 的 output_sha256，打包时转成 manifest.txt）。新增运行文件须加进 `FILES`。
-- `customize.sh` 只在用户配置不存在时复制 `config.default.conf`；安装保留现场配置，源码默认值与现场配置分开记录。
+`module/v2/` 是现役源码，`module/` 顶层是 v1.0 历史。启动链、run.sh 分段与测试截取锚点、配置层载荷重生成、打包清单见 module/v2/CLAUDE.md。
 
 ## 不变量
 
@@ -54,7 +40,6 @@ uv run --locked --script scripts/test_deploy_inplace.py # 隔离部署与回滚
 - 观察限流须读 force_active/force_val/effective，日志只是旁证。记录采样时间窗，区分请求值、最终策略和实测值。
 - `scaling_min/max_freq` 读回的是全部 QoS 客户的聚合值：临时写入的恢复目标在整组写入前捕获；实验中止检查频率不低于采样频率。
 - 测试调用 ctl.sh/run.sh 时显式设置 `XTC_DATA`；调用 ctl.sh 还要设置 `XTC_MODDIR` 指向测试副本：手机端 Eta 的 Debian 环境与手机共用 /proc，默认路径下 restart/alive 会找到并结束真实守护（Debian 里看不到模块目录，只杀不起）。
-- `.github/workflows/release.yml` 与 `ci/release.yml` 保持逐字节一致（check.sh 第 8 项）。
 - 文档、脚本、提交信息用文字表达，项目内不使用 emoji（check.sh 第 6 项）。`docs/` 新文档须登记进 docs/README.md（第 5 项）。
 
 ## 两端开发：手机上的 Eta 与本机
@@ -64,7 +49,7 @@ uv run --locked --script scripts/test_deploy_inplace.py # 隔离部署与回滚
 - **手机端 Eta**（Android 系统级 Agent，github.com/Mangi-11/Eta）：有 Android root shell，另有 proot 里的 Debian 环境，工作目录 `/workspace`，本仓库克隆在 `/workspace/repos/xiaomi17-thermal-research`。用户在 Eta 里配置的共享文件夹出现在 `/workspace/mounts/<名称>`（每个子目录对应一个 Android 目录）；Android 侧不识别 `/workspace`。设备采集、原地部署、`test_module.sh` 与硬件实验都在 Eta 那一端执行。
 - **本机（WSL，Claude Code）**：没有共享挂载和 adb，碰不到手机。这里做离线开发、测试、构建候选包和文档；需要上手机的步骤写成仓库脚本或候选 ZIP，并写明命令、副作用和读回项，交给用户或 Eta 执行。
 - Eta 直接提交并推送 main，提交身份可能是 `eta <eta@local>`。开工前先 `git fetch` 核对 origin/main；与本地有分歧时先汇报，保留 Eta 一侧的提交。
-- Eta 不会自动加载仓库里的说明文件，它使用的项目规则写在 AGENTS.md。改项目规则或不变量时，CLAUDE.md 与 AGENTS.md 同步更新，两份各自完整。
+- Eta 不会自动加载仓库里的说明文件，它使用的项目规则写在 AGENTS.md。改项目规则或不变量时，CLAUDE.md 与 AGENTS.md 同步更新，两份各自完整；commit/push 是否先经用户确认一条两份有意不同（AGENTS.md 给不加载用户级授权的 Eta 用），不在同步之列。
 - 文档里的「获准记忆」指 Eta 在手机上的长期记忆（MEMORY.md），本机写不到。需要同步记忆时，在汇报里列出具体条目，由用户在 Eta 里更新。
 
 ## 设备事实
@@ -77,8 +62,8 @@ uv run --locked --script scripts/test_deploy_inplace.py # 隔离部署与回滚
 
 - 清场须完整汇报后经用户明确确认。
 - LMH 研究用只读证据或离线回放；硬件参数写入、施加负载、固件日志与 trace 观测分别说明并取得授权。
-- 交付顺序：隔离验证 → 候选 ZIP（文件名带改动哈希）→ 用户刷入，或按用户要求原地部署（`scripts/deploy_inplace.sh`：校验哈希、备份模块目录、逐文件覆盖并 cmp、删除 customize.sh、`ctl.sh restart` 后读回 state 与日志，不重启手机）。
+- 交付顺序：隔离验证 → 候选 ZIP（文件名带改动哈希）→ 用户刷入，或按用户要求原地部署（`scripts/deploy_inplace.sh`，不重启手机；步骤与失败回滚见 docs/release-flow.md「安装与回退」）。
 - 用户要求线上构建或原子替换时，执行docs/release-flow.md的对应分支：CI成功及资产校验后部署；原子替换用已验证的整目录RENAME_EXCHANGE，不把逐文件覆盖称为原子操作。
 - 真实 WebUI 改动需用户在模块页面验收；页面显示正确不等于保存链路通过。
-- 升版本（`module/v2/module.prop`，versionCode 单调递增）、打 tag、发 Release 都在用户确认后进行。`scripts/release.sh` 要求 CHANGELOG 有 `## [vX.Y.Z]` 章节、工作区干净、标签尚不存在；`--dry-run` 仍会 fetch 并写本地构建产物。
+- 升版本（`module/v2/module.prop`，versionCode 单调递增）、打 tag、发 Release 都在用户确认后进行。`scripts/release.sh` 的前置条件见 docs/release-flow.md「本地发布脚本的实际合同」；`--dry-run` 仍会 fetch 并写本地构建产物。
 - 修改当下状态摘要时同步 README、docs/README.md 专题索引和获准记忆（见上文 Eta 一节），避免同一状态多处独立维护。
