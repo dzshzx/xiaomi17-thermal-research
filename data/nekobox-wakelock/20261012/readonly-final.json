@@ -1,0 +1,20 @@
+{
+  "checked_at": "2026-10-12T15:20:32.393062+08:00",
+  "apk_source_equals_copy": true,
+  "apk_sha256": "a08d7c692794d036167c5aeb7ca802b86d8364f6289247814fb4b3414c65029b",
+  "settings_values_unchanged": true,
+  "settings_db_sha256_unchanged": true,
+  "db_sha256": "fd4c1bd28ff3761be133d062ba26fa015716df8c11987885600f373a1029f656",
+  "subscription_or_profile_db_opened": false,
+  "vpn_process_ids": [
+    10944,
+    10985
+  ],
+  "wake_setting": true,
+  "observed_lock_remains": true,
+  "module_run_sha256": "f6562e70366a46d5b37ac7cdbf3e878df3cc7ba15df1100d92338a46fc34a494",
+  "module_config_sha256": "1a419f353db54fc8b6c226ec3bb38ff13bd9a86910f1a7200a49408cea004e7b",
+  "boot_id": "22afb967-8417-41a9-98c3-9e6a18424b01",
+  "suspend_clock_difference_seconds": 388.76432499899965,
+  "app_writes_or_service_control_actions": 0
+}

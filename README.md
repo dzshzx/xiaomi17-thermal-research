@@ -1,7 +1,7 @@
 # Xiaomi 17（pudding）温控研究
 
 Xiaomi 17 的充电、CPU/GPU 温控机制研究，以及可配置、可回退的 KernelSU 模块。
-设备：SM8850/canoe，内核 6.12.69；系统属性于2026-10-12报告Android 17/SDK37。现役部署核对日期为 **2026-10-12（UTC+08:00）**，各历史验收沿用其原记录日期。
+设备：SM8850/canoe，内核 6.12.69；2026-10-20系统为Android 17/SDK37、OS4.0.4.0.XPCCNXM。现役部署核对日期为 **2026-10-12**，最近一次现场复核为 **2026-10-20**（UTC+08:00）；各历史验收沿用其原记录日期。
 
 ## 当前交付状态
 
@@ -11,12 +11,12 @@ Xiaomi 17 的充电、CPU/GPU 温控机制研究，以及可配置、可回退�
 |---|---|
 | GitHub 正式分发 | v2.0.14 / 2014（降低守护读取与正常周期校验开销），标签提交5f5e7e4，CI38210434746成功；线上资产SHA256 20bf52fa…；正式包包含四套配置层载荷 |
 | Git与工程归档 | 标签v2.0.8→`1538b60`、v2.0.9→`846e63d`、v2.0.10→`b2133fb`、v2.0.11→`cc3c08f`、v2.0.12→`17e858b`、v2.0.13→见 data/releases/v2.0.13、v2.0.14→5f5e7e4；提交身份以Git记录为准 |
-| 手机安装 | 2026-10-12 14:03以RENAME_EXCHANGE原子切换至v2.0.14线上构建资产，436运行文件一致；仅重启守护，PID28612；原候选完整目录保留，见data/releases/v2.0.14 |
-| 运行态 | 守护ARMED、active/nogpu-nochg、芯片降频温度105°C；用户配置SHA256为1a419f35…，部署及同值重载前后字节不变（TJ_GUARD=110000、FUSE_TEMP=485、CHARGE_HYST=20） |
+| 手机安装 | 2026-10-12 14:03以RENAME_EXCHANGE原子切换至v2.0.14线上构建资产，436运行文件一致；仅重启守护，PID28612；原候选完整目录保留，见data/releases/v2.0.14。2026-10-17手机重启后守护为PID5159，2026-10-20运行文件与仓库一致 |
+| 运行态 | 2026-10-20：守护ARMED、active/nogpu-nochg、芯片降频温度105°C，17个降频点一致；用户配置SHA256为51151da6…（2026-10-19修改，TJ_GUARD=110000、FUSE_TEMP=485、CHARGE_HYST=20）。v2.0.14部署时为1a419f35… |
 | 验收 | 配置层放置/撤下、GPU场景限频切换、芯片过热保护触发与恢复、ROM哈希不符退出、电池保险丝换载荷、降频点改正及v2.0.9四页WebUI已真机验收；v2.0.13页面已核对snapshot/apply与页面打开，逐项交互未验收；逐项版本与证据见验收台账 |
-| 尚待验收 | WebUI完整编辑场景、自然高温下的保险丝触发（已做人为触发）、台账运行中失效、强制限流中退出等 |
+| 尚待验收 | WebUI完整编辑场景、台账运行中失效、强制限流中退出等；电池保险丝已有两次自然高温触发与恢复记录。2026-10-20现场复核的新工程项（充电台账依赖外部debugfs挂载、守护子进程开销、保险丝轮次阻塞、生成工具与新mi_thermald不匹配）见safety-audit第10项 |
 
-部署与开放项以[safety-audit.md](docs/safety-audit.md)为准；正式资产身份见[data/releases/v2.0.14](data/releases/v2.0.14/README.md)。本轮知识核对与获批清场结果见[2026-10-12收尾](data/knowledge-closeout/20261012-v2.0.14/README.md)：知识修订已提交推送，两处重复副本已清理，原始证据与回退目录保留。历史发布与收尾分别保留在data/releases和data/knowledge-closeout下的日期化记录。
+部署与开放项以[safety-audit.md](docs/safety-audit.md)为准；正式资产身份见[data/releases/v2.0.14](data/releases/v2.0.14/README.md)。最近一次知识收尾见[2026-10-20收尾](data/knowledge-closeout/20261020/README.md)；v2.0.14发布后的收尾与获批清场见[2026-10-12收尾](data/knowledge-closeout/20261012-v2.0.14/README.md)。历史发布与收尾分别保留在data/releases和data/knowledge-closeout下的日期化记录。
 
 ## 模块能力（v2.0.14）
 
@@ -38,8 +38,9 @@ Xiaomi 17 的充电、CPU/GPU 温控机制研究，以及可配置、可回退�
 
 ## 研究入口
 
-- [守护开销探索](docs/daemon-overhead.md)：低开销优化已随v2.0.14正式发布并部署GitHub线上资产；同逻辑候选的CPU/跨周期观察、正式包运行验证与边界见专题，情境匹配电量和NekoBox唤醒继续研究。
-
+- [守护开销探索](docs/daemon-overhead.md)：低开销优化已随v2.0.14正式发布并部署GitHub线上资产；2026-10-20复核剩余开销主要来自子进程创建，电量A/B须先解决系统无法挂起。
+- [2026-10-20现场复核](data/field-review/20261020/README.md)：整机挂起失败、守护开销构成、充电台账可用性、保险丝轮次间隔与生成工具身份。
+- [NekoBox唤醒诊断](docs/nekobox-wakelock.md)：2026-10-12定位持续持锁来自开启的“获取唤醒锁”；2026-10-20该选项已关闭、锁已消失，连接可靠性与待机收益未测。
 - [控制方关系图](docs/control-map.md)：如何区分模块请求、最终策略、固件上报与实测频率。
 - [模块运行观察](docs/module-runtime-observation.md)：MSM/SCMI、UI性能提示、GPU共享节点、48°C快充门控指令回放与真机跨越、接管可行性的日期化证据；记录存在不代表采样任务仍在运行。
 - [模块实现](docs/module-v2.md)：配置、单位、冷却设备标定、桥接和状态机。

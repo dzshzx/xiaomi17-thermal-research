@@ -1,0 +1,19 @@
+all forks in capture: 794; in daemon tree: 749 (direct children 717)
+execs by daemon tree:
+     25 /system/bin/date
+     24 /system/bin/tr
+     14 /system/bin/cut
+     13 /system/bin/cat
+     13 /system/bin/mv
+     12 /system/bin/stat
+     12 /system/bin/wc
+     12 /system/bin/sed
+     12 /system/bin/head
+     12 /system/bin/grep
+     12 /system/bin/sleep
+      5 /system/bin/sha256sum
+      1 /system/bin/rm
+      1 /system/bin/awk
+      1 /system/bin/sort
+rounds observed: 11; work wall time per round: min 0.164s median 0.425s max 0.644s
+sleep execs 12 -> forks per round ~ 62.4, execs per round ~ 14.1

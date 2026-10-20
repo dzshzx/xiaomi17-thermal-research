@@ -1,0 +1,34 @@
+{
+  "db": "configuration.db",
+  "schema": "KeyValuePair(key TEXT PRIMARY KEY,valueType INTEGER,value BLOB)",
+  "whitelist": [
+    [
+      "acquireWakeLock",
+      1,
+      "01",
+      1
+    ],
+    [
+      "networkChangeResetConnections",
+      1,
+      "01",
+      1
+    ],
+    [
+      "serviceMode",
+      5,
+      "76706E",
+      3
+    ],
+    [
+      "wakeResetConnections",
+      1,
+      "00",
+      1
+    ]
+  ],
+  "db_hash_before": "fd4c1bd28ff3761be133d062ba26fa015716df8c11987885600f373a1029f656",
+  "db_hash_after": "fd4c1bd28ff3761be133d062ba26fa015716df8c11987885600f373a1029f656",
+  "read_only": true,
+  "profile_db_opened": false
+}

@@ -1,0 +1,18 @@
+== totals on battery (history window) ==
+off   18.07h    3819mAh  avg    211mA
+on    21.77h   18617mAh  avg    855mA
+aod    1.03h     539mAh  avg    522mA
+
+== by day ==
+10-17 aod   0.24h   112mAh   475mA
+10-17 off   4.15h   849mAh   205mA
+10-17 on    8.06h  6715mAh   833mA
+10-18 aod   0.27h   123mAh   462mA
+10-18 off   6.61h  1253mAh   189mA
+10-18 on    5.51h  4417mAh   802mA
+10-19 aod   0.37h   196mAh   531mA
+10-19 off   6.32h  1396mAh   221mA
+10-19 on    5.35h  4633mAh   867mA
+10-20 aod   0.16h   108mAh   672mA
+10-20 off   0.99h   321mAh   326mA
+10-20 on    2.86h  2852mAh   998mA

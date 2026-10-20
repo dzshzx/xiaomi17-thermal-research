@@ -1,0 +1,16 @@
+d68c0e89956e7ce4573c6366387bff4427a3ac59
+d68c0e89956e7ce4573c6366387bff4427a3ac59
+ M AGENTS.md
+ M MANIFEST.md
+ M README.md
+ M data/README.md
+ M docs/README.md
+ M docs/daemon-overhead.md
+ M docs/module-v2.md
+ M docs/safety-audit.md
+ M module/v2/CLAUDE.md
+?? data/charge-soc/
+?? data/field-review/
+?? data/knowledge-closeout/20261020/
+?? data/nekobox-wakelock/
+?? docs/nekobox-wakelock.md

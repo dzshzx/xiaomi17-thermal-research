@@ -24,6 +24,9 @@
 | 目录 | 内容 | 权威说明 |
 |---|---|---|
 | `daemon-overhead/20261012/` | 第一轮读取热点、continued候选/隔离验证、deployed原地部署与真实CPU/跨周期观察 | docs/daemon-overhead.md |
+| `nekobox-wakelock/20261012/` | 本机1.4.2-mod-8 APK身份、选定唤醒设置键、锁/CPU观察及只读核验；未切换或重载 | docs/nekobox-wakelock.md |
+| `field-review/20261020/` | 整机挂起失败与放电分摊、守护fork/exec开销构成、充电台账可用性、两次自然高温保险丝间隔、生成工具身份 | 本目录README、docs/safety-audit.md第10项 |
+| `charge-soc/20261010/` | 高电量充电收流：83–91%实测、快充末段电压闭环与FFC退出、BAA只读解码与现场电压互证；未改充电参数 | 本目录README、tail-optimization.md |
 | `scene-probe/` | Scene配置、节点与关闭/重启取证 | docs/scene-coexistence.md |
 | `module-runtime/20261006/` | 正式部署核验、MSM/SCMI限频、48°C快充门控与持续观察阶段证据 | docs/module-runtime-observation.md |
 | `community-research/20261006/` | 10个原始社区项目、选读源文件哈希、充电持久化路径静态补查 | docs/community-research.md |
@@ -50,6 +53,7 @@
 | `releases/v2.0.11/` | v2.0.11（issue #1整改）发布前真机验收：原地部署身份、启动接管日志、WebUI过热保护原值保存与保存竞态 | docs/safety-audit.md |
 | `releases/v2.0.9/` | v2.0.9发布前真机验收：配置层/GPU场景限频切换、GPU冷却设备采样、芯片过热保护触发与恢复日志 | docs/safety-audit.md |
 | `peer-module-live/20261007/` | 定制温控v6.2安装后只读实测：danger配置内容、danger/Scene HP/Scene EP三轮短负载、“卓越性能”对dynTj与GPU/NPU trip的影响、真实负载APP 8.4分钟记录 | docs/community-research.md、docs/scene-coexistence.md |
+| `knowledge-closeout/20261020/` | 2026-10-20 Git快进与知识同步、事实面核对、工作区只读清场预览 | 根README |
 | `knowledge-closeout/20261012-v2.0.14/` | v2.0.14发布后六事实面核对、知识修订推送、获批清理两处重复副本及保留对象核验 | 根README、docs/daemon-overhead.md |
 | `knowledge-closeout/20261005/` | 2026-10-05历史知识收尾、确认与清场记录 | 根README |
 | `knowledge-closeout/20261006/` | 2026-10-06 Git/Release/部署复核、知识事实矩阵、规则/回归与授权清理记录 | 根README、docs/safety-audit.md |

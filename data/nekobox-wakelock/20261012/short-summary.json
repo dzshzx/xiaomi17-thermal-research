@@ -1,0 +1,20 @@
+{
+  "duration_s": 60.11999999999534,
+  "processes": [
+    {
+      "pid": 10944,
+      "self_cpu_s": 0.2,
+      "child_cpu_s": 0.0,
+      "percent_one_core": 0.3326679973386818
+    },
+    {
+      "pid": 10985,
+      "self_cpu_s": 0.0,
+      "child_cpu_s": 0.0,
+      "percent_one_core": 0.0
+    }
+  ],
+  "power_before": "  mWakefulness=Awake\n  mLastWakeTime=55437903 (6297606 ms ago)\n  mLastSleepTime=55436830 (6298679 ms ago)\n  PARTIAL_WAKE_LOCK                 'sagernet:vpn' ACQ=-15h45m0s511ms LONG (uid=10510 isFrozen=false isAttributedUidCached=false pid=10944 pkg=com.nb4a powerGroupId=0)\n  PARTIAL_WAKE_LOCK                 'bin.mt.plus:Mcp' ACQ=-3h48m37s937ms LONG (uid=10366 isFrozen=false isAttributedUidCached=false pid=7960 pkg=bin.mt.plus powerGroupId=0)\n",
+  "power_after": "  mWakefulness=Awake\n  mLastWakeTime=55437903 (6357731 ms ago)\n  mLastSleepTime=55436830 (6358804 ms ago)\n  PARTIAL_WAKE_LOCK                 'sagernet:vpn' ACQ=-15h46m0s636ms LONG (uid=10510 isFrozen=false isAttributedUidCached=false pid=10944 pkg=com.nb4a powerGroupId=0)\n  PARTIAL_WAKE_LOCK                 'bin.mt.plus:Mcp' ACQ=-3h49m38s62ms LONG (uid=10366 isFrozen=false isAttributedUidCached=false pid=7960 pkg=bin.mt.plus powerGroupId=0)\n",
+  "scope": "Short foreground/uncontrolled observation, not deep-idle A/B or per-app watts"
+}

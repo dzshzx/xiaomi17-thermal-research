@@ -1,0 +1,34 @@
+{
+  "primary_authority": {
+    "type": "installed_apk_and_readonly_device_state",
+    "package": "com.nb4a",
+    "version_name": "1.4.2-mod-8",
+    "version_code": 230,
+    "apk_sha256": "a08d7c692794d036167c5aeb7ca802b86d8364f6289247814fb4b3414c65029b",
+    "identity_source": "PackageManager inspection; copied installed APK matched SHA256",
+    "local_root": "/data/local/tmp/eta/nekobox-wakelock-20261012-1500",
+    "private_scope": "configuration.db schema and four allowlisted settings; sager_net.db never opened"
+  },
+  "public_reference_only": [
+    {
+      "title": "MatsuriDayo/NekoBoxForAndroid BaseService.kt",
+      "url": "https://raw.githubusercontent.com/MatsuriDayo/NekoBoxForAndroid/main/app/src/main/java/io/nekohasekai/sagernet/bg/BaseService.kt",
+      "retrieved_at": "2026-10-12T07:04:17.580891Z",
+      "result": "HTTP 200, complete text",
+      "observed_main_commit": "5768494d8ae3c74a057bb6d46c0f8dc071b0d821",
+      "commit_query": "GitHub API commits/main; read-only",
+      "limitation": "reference source; installed mod build was independently inspected, not asserted identical to this source commit"
+    },
+    {
+      "title": "Use wake locks | Android Developers",
+      "url": "https://developer.android.com/develop/background-work/background-tasks/awake/wakelock",
+      "retrieved_at": "2026-10-12T07:04:19.839496Z",
+      "result": "HTTP 200, complete extracted text",
+      "purpose": "platform wake/sleep semantics only"
+    }
+  ],
+  "retrieval_limitations": [
+    "Hosted search yielded no usable source entries; absence of entries is not evidence of no matching project.",
+    "One raw upstream VpnService.kt fetch timed out; installed bytecode served as the target authority instead."
+  ]
+}

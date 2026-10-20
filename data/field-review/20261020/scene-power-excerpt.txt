@@ -1,0 +1,15 @@
+== period split at v2.0.14 deploy 10-12 14:03 ==
+('after', 0) 0.04h avg 2.77W
+('after', 1) 26.86h avg 2.82W
+('before', 0) 0.22h avg 1.69W
+('before', 1) 129.96h avg 3.01W
+
+== screen-on avg W by battery temp bin (3C) since cutoff ==
+  27C    2.25h   1.81W
+  30C    5.16h   2.42W
+  33C    9.75h   2.65W
+  36C    6.16h   3.13W
+  39C    2.60h   3.51W
+  42C    0.51h   4.56W
+  45C    0.22h   6.30W
+  48C    0.18h   6.84W

@@ -1,0 +1,101 @@
+{
+  "apk_sha256": "a08d7c692794d036167c5aeb7ca802b86d8364f6289247814fb4b3414c65029b",
+  "version_name": "1.4.2-mod-8",
+  "version_code": 230,
+  "checks": [
+    {
+      "name": "VPN named lock acquire without timeout",
+      "pass": true
+    },
+    {
+      "name": "lateInit checks persisted preference",
+      "pass": true
+    },
+    {
+      "name": "normal cleanup releases reference",
+      "pass": true
+    },
+    {
+      "name": "Boolean type1 byte decoder",
+      "pass": true
+    },
+    {
+      "name": "default helper returns false",
+      "pass": true
+    },
+    {
+      "name": "synthetic default route maps to false",
+      "pass": true
+    },
+    {
+      "name": "UI exposed switch key",
+      "pass": true
+    },
+    {
+      "name": "setting requires reload listener",
+      "pass": true
+    },
+    {
+      "name": "reload prompt has apply action",
+      "pass": true
+    },
+    {
+      "name": "reload includes selector branch and regular restart",
+      "pass": true
+    },
+    {
+      "name": "stored wake option is true",
+      "pass": true
+    },
+    {
+      "name": "stored vpn service mode",
+      "pass": true
+    }
+  ],
+  "method_evidence": [
+    {
+      "file": "smali/io/nekohasekai/sagernet/bg/VpnService.smali",
+      "method": "acquireWakeLock",
+      "method_sha256": "fbe8bf046858459aad50c7f7cefe02e7d2f9f2afa5ae611ae89a7c8210c69a23"
+    },
+    {
+      "file": "smali/io/nekohasekai/sagernet/bg/BaseService$Interface$DefaultImpls.smali",
+      "method": "lateInit",
+      "method_sha256": "f48f3ffd4eef77212f479b4c2c534daee60d08ada0df0fedd9b2bb4e700d3be4"
+    },
+    {
+      "file": "smali/io/nekohasekai/sagernet/bg/BaseService$Interface$DefaultImpls.smali",
+      "method": "killProcesses",
+      "method_sha256": "9644e296b93b051aef97b16170b27bed938e67fd13c3d019ea73bec5bd94b280"
+    },
+    {
+      "file": "smali/io/nekohasekai/sagernet/bg/BaseService$Interface$DefaultImpls.smali",
+      "method": "reload",
+      "method_sha256": "7f710ca41457f09d405ab6b48f4ff4d265b72ccd1d83e01298f8f7724c814780"
+    },
+    {
+      "file": "smali/io/nekohasekai/sagernet/database/preference/KeyValuePair.smali",
+      "method": "getBoolean",
+      "method_sha256": "cb08164d994f052ab1245a789cd8c0696a656e37f597140228abf64604471831"
+    },
+    {
+      "file": "smali-extra/io/nekohasekai/sagernet/ktx/PreferencesKt.smali",
+      "method": "boolean$default",
+      "method_sha256": "2b092305ed76364af4aa4860c32c60eaa6d35f82ed1b2a86ebc50f1afeeb209a"
+    },
+    {
+      "file": "smali-extra/io/nekohasekai/sagernet/ktx/PreferencesKt.smali",
+      "method": "boolean$lambda$1",
+      "method_sha256": "3a2db4c6e26b49db8772a978fb4729ce9281c89dd8d11d7c5504deb9e172ec2e"
+    }
+  ],
+  "ui": {
+    "general_settings": "软件设置",
+    "acquire_wake_lock": "获取唤醒锁",
+    "acquire_wake_lock_summary": "保持 CPU 开启",
+    "need_reload": "重载代理服务以应用修改",
+    "wake_reset_connections": "当设备从睡眠状态唤醒时重置出站连接",
+    "network_change_reset_connections": "当网络发生变化时重置出站连接"
+  },
+  "claim_scope": "Static installed-bytecode + stored whitelist settings + system wakelock readback; no dynamic toggle or connection restart performed."
+}
