@@ -16,7 +16,7 @@ const a = js.indexOf('// ==== pure:begin ===='), b = js.indexOf('// ==== pure:en
 assert(a >= 0 && b > a, 'pure block markers missing');
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(js.slice(a, b) + '\nthis.api = { parseSnapshot, parseDefaults, setDefaults: d => { CONF_DEFAULT = d; }, cv, tjEff, draftOf, draftKv, fuseVals, parseCurveRt, serRt, parseCurve2, ser2, normRows, activeStep, pending, stateStale, liveBlock, layerInfo, tripLabel, chargeView, firstStepLine, heroState, chipCard, cpuCard, gpuCard, saveText, parseEvents, cpuMHz, gpuMHz, chA, CONF_KEYS, STATE_STALE_S };', ctx);
+vm.runInContext(js.slice(a, b) + '\nthis.api = { parseSnapshot, parseDefaults, setDefaults: d => { CONF_DEFAULT = d; }, cv, tjEff, draftOf, draftKv, fuseVals, parseCurveRt, serRt, parseCurve2, ser2, normRows, activeStep, pending, stateStale, liveBlock, layerInfo, tripLabel, chargeView, firstStepLine, heroState, chipCard, cpuCard, gpuCard, saveText, parseEvents, cpuMHz, gpuMHz, chA, CONF_KEYS, STATE_STALE_S, PRESETS, CH_MA };', ctx);
 const P = ctx.api;
 
 // ---- 默认值：页面运行时从 ctl.sh defaults 取；离线用同一命令取，并与 run.sh load_conf 逐键核对 ----
@@ -189,6 +189,43 @@ const ev = P.parseEvents(['2026-10-08 11:55:17 [run] tj: dynamic_tj 95000 -> 105
 assert.strictEqual(ev[0].text, '设置已生效'); assert.strictEqual(ev[1].text, '充电封顶 18.4 A'); assert.strictEqual(ev[1].extra, '电池 42.0°C'); assert.strictEqual(ev[2].text, '芯片降频温度 105.0°C');
 assert.strictEqual(ev.length, 3);
 console.log('PASS events');
+
+// ---- 预设：数值取自标定表、温度升序、交还温度高于末档；「激进」在任何温度都不比同组其他封顶预设更紧 ----
+const tab = (f, k) => fs.readFileSync(path.join(ROOT, 'module/v2', f), 'utf8').split('\n').find(l => l.startsWith(k + '=')).slice(k.length + 1).trim().split(/\s+/).map(Number);
+const F0 = tab('freq_table.conf', 'F0'), F6 = tab('freq_table.conf', 'F6'), G0 = tab('gpu_freq_table.conf', 'G0');
+const PR = JSON.parse(JSON.stringify(P.PRESETS)), CHMA = Array.from(P.CH_MA);
+for (const w of ['rt', 'gpu', 'ch']) for (const p of PR[w]) {
+  const ts = p.rows.map(r => r[0]);
+  assert(ts.every((t, i) => i === 0 || t > ts[i - 1]), w + ' ' + p.name + ' 温度须升序');
+  for (const r of p.rows) {
+    if (w === 'rt') assert(F0.includes(r[1]) && F6.includes(r[2]), 'rt ' + p.name + ' 频率不在标定表 ' + r);
+    if (w === 'gpu') assert(G0.includes(r[1]), 'gpu ' + p.name + ' 频率不在标定表 ' + r);
+    if (w === 'ch') assert(r[1] === 0 || CHMA.includes(r[1]), 'ch ' + p.name + ' 电流不在可选项 ' + r);
+  }
+  if (w !== 'ch') assert(p.wd === 0 || p.wd > ts[ts.length - 1], w + ' ' + p.name + ' 交还温度须高于末档');
+  if (w === 'ch') {
+    assert.strictEqual(p.rows[p.rows.length - 1][1], 0, 'ch ' + p.name + ' 末档须交给系统');
+    assert(ts[ts.length - 1] <= 480, 'ch ' + p.name + ' 须在 48°C 前交给系统');
+  }
+  assert(!/限流/.test(p.desc), p.name + ' 说明用词');
+}
+// 某温度下的上限：未到首档为不限（Infinity）；到达交还温度或零值档为交给系统（-1，按最紧计）
+const capAt = (w, p, t) => {
+  const k = w === 'rt' ? 2 : 1;   // CPU 两簇，GPU 与充电各一个值
+  if (w !== 'ch' && p.wd > 0 && t >= p.wd) return Array(k).fill(-1);
+  let c = null; for (const r of p.rows) if (t >= r[0]) c = r.slice(1);
+  if (!c) return Array(k).fill(Infinity);
+  return c.map(v => (w === 'ch' && v === 0) ? -1 : v);
+};
+const byName = (w, n) => { const p = PR[w].find(x => x.name === n); assert(p, w + ' 缺少预设 ' + n); return p; };
+for (const [w, others] of [['rt', ['温和', '保守']], ['gpu', ['温和', '平衡']], ['ch', ['标准', '保守']]]) {
+  const hot = byName(w, '激进');
+  for (const n of others) for (let t = 300; t <= 700; t++) {
+    const x = capAt(w, hot, t), y = capAt(w, byName(w, n), t);
+    x.forEach((v, i) => assert(v >= y[i], w + ' 激进在 ' + t / 10 + '°C 比' + n + '更紧'));
+  }
+}
+console.log('PASS presets');
 
 // ---- 字面规则：动作词与禁用词 ----
 const text = js;
