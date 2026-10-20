@@ -71,7 +71,7 @@ fork/exec来自临时tracefs实例（`trace_replay.sh`，结束即删除实例�
 
 用户要求“提交、推送、部署”。按`scripts/deploy_inplace.sh`（SHA256 ecfe07a0…，即仓库版本）原地部署，不重启手机：
 
-- 校验包哈希后备份模块目录到`/data/local/tmp/eta/module-backup-20261020-225601`（v2.0.14，run.sh `f6562e70…`），逐文件覆盖并核对，436个文件一致、无多余文件、customize.sh已删；守护重启为PID 11543。
+- 校验包哈希后备份模块目录到`/data/local/tmp/eta/module-backup-20261020-225601`（v2.0.14，run.sh `f6562e70…`；23:30已按用户确认删除，见下节），逐文件覆盖并核对，436个文件一致、无多余文件、customize.sh已删；守护重启为PID 11543。
 - 读回：ARMED、active/nogpu-nochg、芯片降频温度105°C、trip_bad=0，用户配置`099cd69b…`未变。启动时1个降频点被拒，6秒后补写成功，与以往重启后的表现相同。
 - 新的参考文件`daemon.lock/conf.ref`的修改时间与配置文件一致（19:45）。
 
@@ -97,5 +97,26 @@ fork/exec来自临时tracefs实例（`trace_replay.sh`，结束即删除实例�
 | `mutate.sh`、`mutate.log` | 变异对照 |
 | `bench2.sh`、`bench2-output.txt` | 外部命令与内建的单次开销 |
 | `measure.sh`、`measure-*.txt` | 部署前后真实守护CPU与状态间隔 |
+| `module-backup-20261020-225601.sha256` | 已删部署前备份的逐文件SHA256 |
+| `overhead2-20261020-deleted.tsv` | 已删原始工作目录的顶层条目、文件数、字节数与汇总哈希 |
 
-原始trace（含全机进程名）、完整回放副本和夹具留在设备`/data/local/tmp/eta/overhead2-20261020/`，不入库。
+原始trace（含全机进程名）、完整回放副本和夹具曾在设备`/data/local/tmp/eta/overhead2-20261020/`，未入库，已于23:30删除（见下节）。上表中的`prepare_*.py`、`hot_variant.sh`、`trace_replay.sh`仍写着该目录路径；要重跑须先用本目录脚本和对应提交的源码重建。
+
+## 预设真实页面应用与清理（2026-10-20 23:26–23:30）
+
+用户报告已在真实KernelSU模块页面对CPU、GPU、充电三张卡片选用新的“激进”预设并保存。读回：
+
+- 守护日志23:26:16、23:26:26、23:26:35各记录一次配置重载；配置文件mtime 23:26:34，SHA256 `4dcf7afa2db89a7caa515cad0cf7f232e9ae6d2d…`，与`state.txt`的`conf_sha`一致（页面判定“已生效”的依据）。
+- `RUNTIME_CURVE=500:3628800/4339200 530:3302400/3974400 560:2745600/3398400 590:2227200/2880000`、`RUNTIME_WITHDRAW=620`；`GPU_CURVE=480:1100000000 510:1000000000 540:826000000 570:646000000`、`GPU_WITHDRAW=620`；`CHARGE_CURVE=430:12000 460:9000 480:0`，与64a2a97的预设逐字一致。充电第一档由用户先前自定的18.4A变为预设的12A。
+- 保险丝、芯片保护、充电回差、boost等其余键与19:45的`099cd69b…`记录相同。守护ARMED、active、芯片降频温度105°C、trip_bad=0。
+
+这满足64a2a97 WebUI改动的真实页面门槛中“预设选用并保存”这一项；完整编辑与异常输入仍按safety-audit开放项1。
+
+用户确认后删除（删除前均核对过不是现役目录，没有进程以其为工作目录，也没有挂载）：
+
+| 目录 | 文件 | 说明 |
+|---|---:|---|
+| `/data/local/tmp/eta/module-backup-20261020-225601` | 436个，约2.5MB | 与`data/releases/v2.0.14/directory-files.sha256`逐文件相同，即v2.0.14发布目录，可从GitHub Release v2.0.14恢复；与现役只差run.sh、index.html |
+| `/data/local/tmp/eta/overhead2-20261020`（Debian别名`/workspace/overhead2-20261020`，同一目录只删一次） | 8162个，内容约23MiB、占用约60MB | 64个顶层条目的汇总哈希见`overhead2-20261020-deleted.tsv`；含全机进程名的trace只留汇总哈希 |
+
+删除后本地不再有现役模块的备份；回退到v2.0.14须从GitHub Release下载。
