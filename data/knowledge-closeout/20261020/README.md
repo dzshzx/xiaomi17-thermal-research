@@ -5,18 +5,18 @@
 ## 当前状态
 
 - 进入时本地main落后origin/main 4个提交（电脑端2026-10-17至10-19的规则瘦身、`module/v2/CLAUDE.md`与归档脚本锁定），无本地提交，与本地未提交改动无文件重叠。已`git merge --ff-only`快进到`d68c0e89956e7ce4573c6366387bff4427a3ac59`，保留对方提交，未改写历史。
-- 15:09用户在完整汇报后确认：提交推送；删除工作区一、二、三级，以及模块备份、正式包和候选包。原话与范围映射见`approval.json`。清场在推送之后执行，结果另记入`cleanup-result.json`。
+- 15:09用户在完整汇报后确认：提交推送；删除工作区一、二、三级，以及模块备份、正式包和候选包。原话与范围映射见`approval.json`。两组提交`fc15d2a`（charge-soc）与`43ba5cc`（其余）已推送；清场在推送之后执行，结果见`cleanup-result.json`和下文“清场结果”。
 
 ## 事实面矩阵
 
 | 事实面 | 状态 | 结果与边界 |
 |---|---|---|
 | 代码 | verified-current | 设备11个运行文件与仓库`module/v2`哈希一致，run.sh `f6562e70…`；本轮未改执行源码 |
-| 运行态 | verified-current | v2.0.14/2014，PID5159（10-17开机后），ARMED、active/nogpu-nochg、dynamic_tj与17个降频点105000、trip_bad0；配置SHA `51151da6…`（10-19修改）。系统OS4.0.4.0，`/odm/etc`温控文件未变 |
+| 运行态 | verified-current | v2.0.14/2014，PID5159（10-17开机后），ARMED、active/nogpu-nochg、dynamic_tj与17个降频点105000、trip_bad0；配置SHA 12:56读回为`51151da6…`（10-19修改）；14:14配置又经两次保存重载，现为`d932f66a…`（RUNTIME_CURVE改为440/480/520三档均3628800/4608000，RUNTIME_WITHDRAW=0即不交还原厂），本轮未写配置。系统OS4.0.4.0，`/odm/etc`温控文件未变 |
 | 文档 | changed-and-verified | README运行态/ROM/待验收、safety-audit速览与第10项、daemon-overhead复核节、module-v2的台账与ROM绑定、NekoBox现状、三处索引与MANIFEST |
 | 规则 | changed-and-verified | AGENTS.md与module/v2/CLAUDE.md同步补一句：生成工具固定mi_thermald ELF哈希，OTA后须先重新审查编解码，不能只改固定值；根CLAUDE.md无此行，未改 |
 | 记忆 | changed-and-verified | Eta长期记忆更新现役ROM、配置、收尾入口，并更正“debugfs由scene-daemon挂载”为挂载方未确认 |
-| 工作区 | pending | 顶层143项只读分级预览，见`cleanup-preview.json`；未删除任何文件 |
+| 工作区 | changed-and-verified | 按用户确认删除111个目标（1889个文件，约114.5MiB），保留目录的哈希清单复核无意外缺失，见`cleanup-result.json` |
 
 ## 本轮修订
 
@@ -31,7 +31,7 @@
 
 `bash scripts/check.sh` 9项全部通过，输出见`check.log`。执行源码未改，沿用v2.0.14发布回归凭证，未重跑会接触设备节点的测试。
 
-## 工作区清场预览（未执行）
+## 工作区清场预览
 
 `cleanup-preview.json`由`residue_preview.py`（逐文件SHA与仓库HEAD已跟踪文件比对）和`classify_preview.py`（按理由分级，并核对仓库中是否有设备路径引用）生成：
 
@@ -44,8 +44,27 @@
 
 `/workspace/mounts`、`/workspace/repos`和本凭证工作目录不在预览内。`/data/local/tmp/thermal_work`、`/sdcard/Download`与固件副本属于原始证据，不在本次清场范围。
 
+## 清场结果
+
+15:16执行（`execute_cleanup.py`，先预检、后删除）。预检逐项核对预览时的文件数与最新修改时间，并确认一级里“与仓库相同”的7个脚本仍与已跟踪文件逐字节一致（两个charge-soc脚本在`fc15d2a`推送后才删）。
+
+| 类别 | 目标 | 文件 | 分配空间 |
+|---|---:|---:|---:|
+| 一级 | 15 | 16 | 35.6MiB |
+| 二级 | 42 | 55 | 28.2MiB |
+| 三级 | 43 | 43 | 30.0MiB |
+| 模块备份（6个module-backup目录） | 6 | 1763 | 10.5MiB |
+| 候选包（`cand/`4个ZIP、daemon-overhead-20261012-1218内的overhead-f6562e70候选ZIP） | 2 | 5 | 6.9MiB |
+| 正式包（`release/`、release-v2014-20261012-1350的`online/`、knowledge-closeout-20261006-174034的`release-download/`） | 3 | 7 | 3.4MiB |
+
+- 删除前用`gh release view`核对：v2.0.8、v2.0.11、v2.0.12、v2.0.13、v2.0.14的ZIP与.sha256仍在GitHub Release，大小与本地副本一致。候选ZIP没有远端副本。
+- 三个保留的证据目录只移除了其中的包文件，其余证据不动；各自新增`CLEANUP-20261020.txt`说明移除项及其SHA256，所以它们的SHA256SUMS会对这几项报缺失。
+- 删后用`verify_kept.py`对全部保留目录的哈希清单复核：新增缺失只有上述包文件，无内容不一致。另有几个目录在清场前就有缺失项（清单写的是Android绝对路径或引用其他目录），与本次无关。
+- 已删的三级观察脚本中，`charge_gate_observe.sh`在`data/charge-gate/20261006/`的README和notes里有设备路径引用；该脚本的SHA256记录在`cleanup-result.json`。
+- 工作区顶层由146项变为38项（含mounts、repos和本收尾工作目录）。模块运行态复查：v2.0.14、PID5159、run.sh `f6562e70…`、layer active、dyntj 105000、trip_bad 0。
+
 ## Pending / Out-of-scope / Warning
 
-- **pending**：工作区清场（已确认，推送后执行）；safety-audit第10项全部工程项；熄屏挂起对照。
-- **out-of-scope**：模块代码修改与候选构建、Termius等应用设置、`thermal_work`与Download的整理、深层LMH/充电研究复审。
+- **pending**：`/data/adb/xtc-previous-v2014-20261012-1400`（原子部署回退树，2.5MiB）不在本次预览中，未删，待用户决定；safety-audit第10项全部工程项；熄屏挂起对照。
+- **out-of-scope**：模块代码修改与候选构建、Termius等应用设置、`thermal_work`与Download的整理（Download里还有v2.0.7–v2.0.14模块ZIP及候选ZIP）、深层LMH/充电研究复审。
 - **warning**：debugfs挂载方未确认，只能确认台账在本次开机前50.5小时缺失；fork统计来自单个30秒窗口；电量计分摊与Scene积分口径不同，不能互相直接相减。
