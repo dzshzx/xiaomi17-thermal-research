@@ -1,7 +1,5 @@
 # 模块架构（module/v2/）
 
-`module/v2/` 是现役源码；`module/` 顶层是 v1.0 历史。仓库级规则、不变量与发布边界见根目录 CLAUDE.md。
-
 - 启动链：`service.sh`（late_start）→ `run.sh`，用mkdir锁防止通常的重复启动（锁接管竞态仍有开放项）。主循环为两秒等待加工作耗时，mtime下一轮检测，不承诺两秒内完成；周期复核按循环次数计，准确口径见docs/daemon-overhead.md。
 - `test_safety.py` 与 `test_tj_layer.py` 按 run.sh 的段标题注释（`# ============` 段与主循环里的 `# ---- ①…⑤` 段）和函数名截取真实代码，在临时目录替身上执行。改段标题、函数名或段顺序时同步更新两个测试的截取锚点。
 - `ctl.sh` 是 WebUI、终端和 action.sh 共用的命令入口，set 只改配置文件，守护热重载生效。

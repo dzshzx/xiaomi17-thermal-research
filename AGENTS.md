@@ -26,7 +26,7 @@ Xiaomi 17（pudding）的温控研究与KernelSU模块。先读README，再按do
 - 真实WebUI改动需用户在模块页面验收；显示通过不自动等于保存链路通过。
 - 用户确认后才升版本、commit/push、打tag、发Release；知识整理只同步文档/规则/获准记忆。
 - 每次任务开始核对Git状态，按diff归属保留已有改动与复核现场；清场需完整汇报后的明确确认。
-- 电脑端（WSL上的Claude Code）也会提交并推送main：开工前先`git fetch`核对origin/main，有分歧先汇报，保留对方提交。项目规则写在本文件与CLAUDE.md两处，改规则或不变量时两处同步更新；commit/push 先经用户确认一条只在本文件，CLAUDE.md 有意不写。
+- 电脑端（WSL上的Claude Code）也会提交并推送main：开工前先`git fetch`核对origin/main，有分歧先汇报，保留对方提交。项目规则写在本文件与CLAUDE.md两处，改规则或不变量时两处同步更新；本文件另带替代用户级规则与授权的条目（如 commit/push 先经用户确认、开工核对Git状态），Eta 照本文件执行；CLAUDE.md 有意不写，这类条目不在同步之列。
 - 研究LMH使用只读证据或离线回放；硬件参数、负载、固件日志与trace观测分别说明和授权。
 - 项目文档、脚本、提交信息使用文字，不使用emoji。
 
