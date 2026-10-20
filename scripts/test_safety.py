@@ -237,7 +237,7 @@ cases += [
 TJC=('RT_ALLOW=1; ENABLE=1; RUNTIME_ENABLE=1; RUNTIME_WITHDRAW=0; RUNTIME_CURVE="200:3628800/4608000"; CDEV_F0="3628800 3302400 2745600"; CDEV_F6="4608000 3859200 3513600 2745600"; '
      'TJ_CURVE="100000:3628800/3859200 103000:3302400/3513600"; TJ_CURVE_HYST=3000; TJC_TH=0; RT_ACTIVE=0; RT_REL=0; RT_DESC=off; RT_LAST=off; BODY=400; '
      'mkdir -p "$WTR.z/a" "$WTR.z/b"; echo cpu-1-1-1 > "$WTR.z/a/type"; echo cpu-0-0-0 > "$WTR.z/b/type"; TJ_ZONES="$WTR.z/a/temp $WTR.z/b/temp"; '
-     'tj_cpu_max() { _m=""; for _p in $TJ_ZONES; do read -r _v < "$_p" || continue; if [ -z "$_m" ] || [ "$_v" -gt "$_m" ]; then _m=$_v; fi; done; echo "$_m"; }; '
+     'tj_cpu_max_v() { TJCM=""; for _p in $TJ_ZONES; do read -r _v < "$_p" || continue; if [ -z "$TJCM" ] || [ "$_v" -gt "$TJCM" ]; then TJCM=$_v; fi; done; }; '
      'tz() { echo "$1" > "$WTR.z/a/temp"; echo "$2" > "$WTR.z/b/temp"; }\n')
 cases += [
 ("芯片曲线：低温不封顶", TJC+'tz 95000 90000\n'+runtime+'echo "c0=$(cat "$CD_L0/cur_state") c1=$(cat "$CD_L1/cur_state") desc=$RT_DESC th=$TJC_TH"', "c0=0 c1=0 desc=p0:3628800 p6:4608000 th=0"),

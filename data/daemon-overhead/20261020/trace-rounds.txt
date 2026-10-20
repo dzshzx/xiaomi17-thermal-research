@@ -1,0 +1,2 @@
+baseline: per-round forks=69.00 execs=15.00 :: sed=3.00 tr=2.00 grep=2.00 date=2.00 head=1.00 cat=1.00 stat=1.00 cut=1.00 wc=1.00 mv=1.00
+candidate: per-round forks=2.12 execs=2.12 :: date=1.00 mv=1.00 grep=0.07 wc=0.03 tr=0.03

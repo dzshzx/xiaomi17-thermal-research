@@ -57,14 +57,23 @@
 | 候选包（`cand/`4个ZIP、daemon-overhead-20261012-1218内的overhead-f6562e70候选ZIP） | 2 | 5 | 6.9MiB |
 | 正式包（`release/`、release-v2014-20261012-1350的`online/`、knowledge-closeout-20261006-174034的`release-download/`） | 3 | 7 | 3.4MiB |
 
-- 删除前用`gh release view`核对：v2.0.8、v2.0.11、v2.0.12、v2.0.13、v2.0.14的ZIP与.sha256仍在GitHub Release，大小与本地副本一致。候选ZIP没有远端副本。
+- 删除前用`gh release view`核对：v2.0.8、v2.0.11、v2.0.12、v2.0.13、v2.0.14的ZIP与.sha256仍在GitHub Release，大小与本地副本一致。候选ZIP在GitHub上没有副本（Download里另有overhead-f6562e70与v2.0.7 audit-test候选ZIP，不在本次范围，未动）。
 - 三个保留的证据目录只移除了其中的包文件，其余证据不动；各自新增`CLEANUP-20261020.txt`说明移除项及其SHA256，所以它们的SHA256SUMS会对这几项报缺失。
 - 删后用`verify_kept.py`对全部保留目录的哈希清单复核：新增缺失只有上述包文件，无内容不一致。另有几个目录在清场前就有缺失项（清单写的是Android绝对路径或引用其他目录），与本次无关。
 - 已删的三级观察脚本中，`charge_gate_observe.sh`在`data/charge-gate/20261006/`的README和notes里有设备路径引用；该脚本的SHA256记录在`cleanup-result.json`。
 - 工作区顶层由146项变为38项（含mounts、repos和本收尾工作目录）。模块运行态复查：v2.0.14、PID5159、run.sh `f6562e70…`、layer active、dyntj 105000、trip_bad 0。
 
+## 补充清场（2026-10-20晚）
+
+用户重发授权原话（“推送，工作区1 2 3级删除 模块备份、正式包、候选包也删除”）并要求优化模块消耗。据此补删上次预览遗漏的两处，删除前记录了哈希：
+
+- `/data/adb/xtc-previous-v2014-20261012-1400`：原子部署回退树，436个文件、2.5MiB。核对时其run.sh与现役同为`f6562e70…`，与现役只差module.prop（标为v2.0.13）。按“模块备份”删除，逐文件SHA256见`xtc-previous-manifest.sha256`。
+- 仓库`module/release/`（已忽略的构建输出）中32个旧ZIP与.sha256，约19MiB：v2.0.8–v2.0.13正式包及各轮候选包。正式包v2.0.8–v2.0.14在GitHub Release均有资产；候选包没有远端副本。清单见`release-dir-deleted.sha256`。
+
+第一次清场后的汇报说“本地已没有模块备份或包副本”，当时并不成立（遗漏了以上两处），以本节为准。现在本地回退只能从GitHub Release下载；`module/release/`只剩第二轮开销候选`overhead2-633cb7cf`。
+
 ## Pending / Out-of-scope / Warning
 
-- **pending**：`/data/adb/xtc-previous-v2014-20261012-1400`（原子部署回退树，2.5MiB）不在本次预览中，未删，待用户决定；safety-audit第10项全部工程项；熄屏挂起对照。
+- **pending**：safety-audit第10项其余工程项；熄屏挂起对照。
 - **out-of-scope**：模块代码修改与候选构建、Termius等应用设置、`thermal_work`与Download的整理（Download里还有v2.0.7–v2.0.14模块ZIP及候选ZIP）、深层LMH/充电研究复审。
 - **warning**：debugfs挂载方未确认，只能确认台账在本次开机前50.5小时缺失；fork统计来自单个30秒窗口；电量计分摊与Scene积分口径不同，不能互相直接相减。

@@ -29,7 +29,7 @@ def fn(name):
 
 LAYER = '# ============ 配置层' + block('# ============ 配置层', '# ============ 芯片温度阈值')
 TJ = '# ============ 芯片温度阈值' + block('# ============ 芯片温度阈值', '# ============ 启动')
-FUNCS = LAYER + TJ + fn('read_value') + fn('dec_norm') + fn('tj_conf_check') + fn('cleanup')
+FUNCS = LAYER + TJ + fn('read_value') + fn('rval') + fn('dec_norm') + fn('tj_conf_check') + fn('cleanup')
 UNINSTALL = (ROOT / 'module/v2/uninstall.sh').read_text(encoding='utf-8')
 
 
@@ -93,7 +93,7 @@ def tail(d):
     return f'''
 TJ_ZONES="$D/z/cpu/temp $D/z/gpu/temp"
 CLOCK=1000; STEP=2
-uptime_s() {{ echo $CLOCK; }}
+uptime_v() {{ UPS=$CLOCK; }}
 step() {{ CLOCK=$((CLOCK+STEP)); tj_step; }}
 '''
 

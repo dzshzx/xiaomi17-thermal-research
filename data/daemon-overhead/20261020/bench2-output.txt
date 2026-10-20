@@ -1,0 +1,14 @@
+2026-10-20 约19:57，/system/bin/sh bench2.sh 300，连续两次（毫秒/次，CPU 时间含已回收子进程，CLK_TCK=100，未固定频率）
+项目            第一次  第二次
+subst_fn        0.40    0.80
+builtin_noop    0.00    0.00
+exec_sleep0     5.60    7.60
+exec_date       5.43    6.30
+exec_stat       3.20    6.60
+test_nt_ot      0.00    0.00
+exec_mv         6.73    6.37
+grep_mounts     5.20    5.57
+read_mounts     6.30    5.23
+read_uptime     0.00    0.33
+cut_uptime      5.40    7.90
+/proc/mounts：214行、30577字节

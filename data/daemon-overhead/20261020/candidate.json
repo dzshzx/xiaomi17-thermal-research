@@ -1,0 +1,12 @@
+{
+  "base_commit": "c6330d3e3e71e3e826430ca499b235424a2de638",
+  "zip": "xiaomi17_charge_thermal_v2.0.14_overhead2-633cb7cf.zip",
+  "zip_bytes": 1761738,
+  "zip_entries": 437,
+  "zip_sha256": "e41b274df24057c7681a29cdadd33fad81fc93eb440e74e8099ebd64b23f7c5e",
+  "run_sh_sha256": "633cb7cfb53d6b0e13858d5732097ea222351afd715fe3f0213b1350585d939b",
+  "baseline_run_sh_sha256": "f6562e70366a46d5b37ac7cdbf3e878df3cc7ba15df1100d92338a46fc34a494",
+  "module_prop_version": "v2.0.14/2014 (not bumped; distinguish by hash)",
+  "vs_installed_module": "436 installed files compared: identical except run.sh; customize.sh exists only in the ZIP",
+  "deployed": false
+}

@@ -14,7 +14,7 @@
 |---|---|---|
 | [module-v2.md](module-v2.md) | 当前实现 | 配置单位、运行/充电/GPU、配置层与芯片降频温度及桥接合同；标定说明（开发记录见archive） |
 | [safety-audit.md](safety-audit.md) | v2.0.14已发布，部分开放项 | 候选身份、验收矩阵和工程开放项的权威清单；2026-10-20现场复核新增第10项 |
-| [daemon-overhead.md](daemon-overhead.md) | v2.0.14正式发布并原子部署 | 读取/校验优化、真实守护CPU与跨周期观察；2026-10-20复核剩余开销来自子进程，能量收益仍待对照 |
+| [daemon-overhead.md](daemon-overhead.md) | v2.0.14正式发布并原子部署 | 读取/校验优化、真实守护CPU与跨周期观察；2026-10-20复核剩余开销来自子进程，已构建去掉每轮子进程的候选（未部署），能量收益仍待对照 |
 | [nekobox-wakelock.md](nekobox-wakelock.md) | 2026-10-20复查选项已关闭 | 安装包/选定设置键/系统锁互证、重载条件和待机对照边界；连接可靠性未测 |
 | [control-map.md](control-map.md) | 当前判读 | 区分模块请求、最终策略、固件上报与测频 |
 | [module-runtime-observation.md](module-runtime-observation.md) | 日期化观察与控制路径 | MSM/SCMI及UI提示、GPU共享节点、48°C门控回放、真机跨越与接管可行性 |

@@ -157,7 +157,9 @@ REASSERT=1
 EOF
 fi
 
-log() { echo "$(date '+%Y-%m-%d %H:%M:%S') [run] $*" >> "$LOG" 2>/dev/null; }
+# 日志只由本守护追加：LOG_DIRTY=1 表示写过日志，主循环才检查大小，平时不为此启动 wc/tr
+LOG_DIRTY=1
+log() { echo "$(date '+%Y-%m-%d %H:%M:%S') [run] $*" >> "$LOG" 2>/dev/null; LOG_DIRTY=1; }
 
 load_conf() {
   ENABLE=1; RUNTIME_ENABLE=1; RUNTIME_TRIGGER=51000
@@ -308,21 +310,9 @@ discover() {
   return $RV
 }
 
-read_temp() {
-  [ -n "$1" ] || return 1
-  v=""
-  {
-    while IFS= read -r _rt_line || [ -n "$_rt_line" ]; do
-      v="$v$_rt_line"
-    done < "$1"
-  } 2>/dev/null || return 1
-  # Normal numeric sysfs values need no subprocess. Keep the original cleanup
-  # semantics for exceptional whitespace/CR input, including multiline values.
-  case "$v" in *[!0-9-]*) v=$(printf '%s' "$v" | tr -d ' \r\n') ;; esac
-  case "$v" in ''|-|*[!0-9-]*|?*-*) return 1 ;; esac
-  [ "$v" -lt -40000 ] && return 1
-  [ "$v" -gt 200000 ] && return 1
-  echo "$v"
+read_temp() { # 输出版：测试和非周期路径使用；主循环用 rtemp 直接取变量，不经命令替换
+  rtemp "$1" || return 1
+  echo "$RTEMP"
 }
 
 # 单值节点的数字快路径；异常/多行/文本仍由cat保持原始字节语义。
@@ -343,17 +333,63 @@ read_value() {
   esac
 }
 
+# ============ 变量版读取（主循环热路径） ============
+# 结果写进全局变量，不经命令替换：正常数字读数不产生任何子进程。
+# 异常输入仍走原来的外部命令，保持与输出版相同的结果和返回码（由 test_daemon_overhead 逐例对照）。
+# rtemp：read_temp 的变量版。合法读数放进 RTEMP；无效或读不到时 RTEMP 为空并返回 1
+rtemp() {
+  RTEMP=""
+  [ -n "$1" ] || return 1
+  _rt_v=""
+  {
+    while IFS= read -r _rt_line || [ -n "$_rt_line" ]; do
+      _rt_v="$_rt_v$_rt_line"
+    done < "$1"
+  } 2>/dev/null || return 1
+  # 空白、CR、多行等异常输入沿用原清理语义（只在这种情况下启动 tr）
+  case "$_rt_v" in *[!0-9-]*) _rt_v=$(printf '%s' "$_rt_v" | tr -d ' \r\n') ;; esac
+  case "$_rt_v" in ''|-|*[!0-9-]*|?*-*) return 1 ;; esac
+  [ "$_rt_v" -lt -40000 ] && return 1
+  [ "$_rt_v" -gt 200000 ] && return 1
+  RTEMP=$_rt_v
+}
+# rval：read_value 的变量版。RVAL 等于 $(read_value 文件) 的结果，返回码相同；
+# 文本、多行、空值仍由 cat 取原始字节（命令替换去掉末尾换行）
+rval() {
+  RVAL=""
+  [ -n "$1" ] || return 1
+  _rv_value=""; _rv_sep=""
+  {
+    while IFS= read -r _rv_line || [ -n "$_rv_line" ]; do
+      _rv_value="$_rv_value$_rv_sep$_rv_line"
+      _rv_sep='
+'
+    done < "$1"
+  } 2>/dev/null || return 1
+  case "$_rv_value" in
+    ''|*[!0-9-]*) RVAL=$(cat "$1" 2>/dev/null) ;;
+    *) RVAL=$_rv_value ;;
+  esac
+}
+# rclean：等同 $(cat 文件 | tr -d ' \r\n')，结果放进 RVAL；只有含空白或非数字内容时才启动 tr
+rclean() {
+  rval "$1"
+  case "$RVAL" in *[!0-9-]*) RVAL=$(printf '%s' "$RVAL" | tr -d ' \r\n') ;; esac
+  return 0
+}
+
 # ============ 体感温度合成 ============
 # 权重来自 normal 场景的 [VIRTUAL-SENSOR-FORMULA-*]，全设备唯一、与场景无关（已实测 scene 6/11/7 均无定义块）。
 # 无效传感器用 35000(35.0°C) 中性值兜底，避免单项异常把结果拉飞。
+# 原始读数另存 S_*（无效为空），状态文件的 sensors 行直接复用本轮读数
 calc_body() {
-  p1=$(read_temp "$Z_PA1"); [ -n "$p1" ] || p1=35000
-  ct=$(read_temp "$Z_CT");  [ -n "$ct" ] || ct=35000
-  p2=$(read_temp "$Z_PA2"); [ -n "$p2" ] || p2=35000
-  qt=$(read_temp "$Z_QT");  [ -n "$qt" ] || qt=35000
-  wt=$(read_temp "$Z_WT");  [ -n "$wt" ] || wt=35000
-  bt=$(read_temp "$Z_BT");  [ -n "$bt" ] || bt=35000
-  cu=$(read_temp "$Z_CU");  [ -n "$cu" ] || cu=35000
+  rtemp "$Z_PA1"; S_PA1=$RTEMP; p1=${RTEMP:-35000}
+  rtemp "$Z_CT";  S_CT=$RTEMP;  ct=${RTEMP:-35000}
+  rtemp "$Z_PA2"; S_PA2=$RTEMP; p2=${RTEMP:-35000}
+  rtemp "$Z_QT";  S_QT=$RTEMP;  qt=${RTEMP:-35000}
+  rtemp "$Z_WT";  S_WT=$RTEMP;  wt=${RTEMP:-35000}
+  rtemp "$Z_BT";  S_BT=$RTEMP;  bt=${RTEMP:-35000}
+  rtemp "$Z_CU";  S_CU=$RTEMP;  cu=${RTEMP:-35000}
   f=$(( (-182*p1 -80*ct +80*p2 +1082*qt -360*wt +35*bt +340*cu)/1000 + 1704 ))
   b=$(( (-115*p1 -138*ct +124*p2 +775*qt -265*wt +209*bt +373*cu)/1000 + 212 ))
   l=$(( (-215*p1 -3*ct +516*p2 +866*qt -369*wt -30*bt +82*cu)/1000 + 3779 ))
@@ -424,15 +460,15 @@ band_value() { # $1=序号 $2=曲线 -> CURVE_VAL
   done
 }
 
-state_of_freq() { # $1=target $2=降序表
-  first=${2%% *}
-  [ "$1" -ge "$first" ] && { echo 0; return 0; }
-  i=0
-  for f in $2; do
-    [ "$f" -le "$1" ] && { echo $i; return 0; }
-    i=$((i+1))
+sof_v() { # $1=target $2=降序表 -> SOF（state 序号）；直接写变量，循环变量用私有名，不碰 calc_body 的 f
+  _sf_first=${2%% *}
+  [ "$1" -ge "$_sf_first" ] && { SOF=0; return 0; }
+  _sf_i=0
+  for _sf_f in $2; do
+    [ "$_sf_f" -le "$1" ] && { SOF=$_sf_i; return 0; }
+    _sf_i=$((_sf_i+1))
   done
-  echo $((i-1))
+  SOF=$((_sf_i-1))
 }
 
 # ============ 动作 ============
@@ -440,11 +476,11 @@ set_cpu_state() { # $1=p0 的 state $2=p6 的 state；两簇都写入且读回�
   _cs_rc=0
   if [ -n "$CD_L0" ]; then
     echo "$1" 2>/dev/null > "$CD_L0/cur_state" || _cs_rc=1
-    [ "$(read_value "$CD_L0/cur_state")" = "$1" ] || _cs_rc=1
+    rval "$CD_L0/cur_state"; [ "$RVAL" = "$1" ] || _cs_rc=1
   else _cs_rc=1; fi
   if [ -n "$CD_L1" ]; then
     echo "$2" 2>/dev/null > "$CD_L1/cur_state" || _cs_rc=1
-    [ "$(read_value "$CD_L1/cur_state")" = "$2" ] || _cs_rc=1
+    rval "$CD_L1/cur_state"; [ "$RVAL" = "$2" ] || _cs_rc=1
   else _cs_rc=1; fi
   return $_cs_rc
 }
@@ -458,7 +494,7 @@ nolimit_on()  { echo "$RUNTIME_TRIGGER" > "$NLIMIT" 2>/dev/null; }
 nolimit_off() { # 读回为 0 才算撤销；节点不存在视为无需撤销
   [ -e "$NLIMIT" ] || return 0
   echo 0 2>/dev/null > "$NLIMIT"
-  [ "$(read_value "$NLIMIT")" = 0 ]
+  rval "$NLIMIT"; [ "$RVAL" = 0 ]
 }
 
 runtime_release() { # 撤销运行曲线，交还原厂；以 cpu_nolimit_temp 读回 0 为准
@@ -495,8 +531,8 @@ charge_limit() {    # $1=目标 mA；任何写失败都交还原厂，由调用�
   echo 0 > "$WTR" 2>/dev/null || return 1
   echo "$1" > "$VOTE/force_val" 2>/dev/null || return 1
   echo 1 > "$VOTE/force_active" 2>/dev/null || return 1
-  [ "$(read_value "$VOTE/force_active")" = 1 ] || return 1
-  [ "$(read_value "$VOTE/force_val")" = "$1" ] || return 1
+  rval "$VOTE/force_active"; [ "$RVAL" = 1 ] || return 1
+  rval "$VOTE/force_val"; [ "$RVAL" = "$1" ] || return 1
   VOTE_WARNED=0
   return 0
 }
@@ -508,15 +544,32 @@ charge_original() { # 回原厂；两项均尝试，不能因前一项失败漏�
   echo 0 > "$WTR" 2>/dev/null || _restore_rc=1
   return "$_restore_rc"
 }
-# 充电器（adapter）投票：启用（en=1）时输出其上限 mA，可能为 0（充电器明确要求不给电流）；
-# 未启用、找不到或格式不对时输出空串，此时不钳位。旧实现不看 en，并把 v=0 当成"读不到"而不钳位
-adapter_vote() {
-  _al=$(grep -m1 '^curr_max: adapter:' "$VOTE/status" 2>/dev/null)
-  _ae=$(echo "$_al" | sed -n 's/.*en=\([0-9]*\).*/\1/p')
-  _av=$(echo "$_al" | sed -n 's/.*v=\([0-9]*\).*/\1/p')
+# 充电器（adapter）投票：启用（en=1）时把其上限 mA 放进 ADPV，可能为 0（充电器明确要求不给电流）；
+# 未启用、找不到或格式不对时 ADPV 为空，此时不钳位。旧实现不看 en，并把 v=0 当成"读不到"而不钳位。
+# 取 status 中第一行以 "curr_max: adapter:" 开头者；en=、v= 各取该行最后一次出现后紧跟的数字
+# （与原 grep -m1 加贪婪 sed 的结果一致），内建解析，不启动 grep/sed
+adapter_vote_v() {
+  ADPV=""; _al=""
+  {
+    while IFS= read -r _al_line || [ -n "$_al_line" ]; do
+      case "$_al_line" in 'curr_max: adapter:'*) _al=$_al_line; break ;; esac
+    done < "$VOTE/status"
+  } 2>/dev/null
+  case "$_al" in *en=*) _ae=${_al##*en=}; _ae=${_ae%%[!0-9]*} ;; *) _ae="" ;; esac
+  case "$_al" in *v=*) _av=${_al##*v=}; _av=${_av%%[!0-9]*} ;; *) _av="" ;; esac
   [ "$_ae" = 1 ] || return 0
   case "$_av" in ''|*[!0-9]*) return 0 ;; esac
-  echo "$_av"
+  ADPV=$_av
+}
+# 台账 status 里第一条含 effective= 的行，取最后一个 effective= 之后的内容放进 S_EFF（同原 sed+head）
+vote_effective() {
+  S_EFF=""
+  {
+    while IFS= read -r _se_line || [ -n "$_se_line" ]; do
+      case "$_se_line" in *effective=*) S_EFF=${_se_line##*effective=}; break ;; esac
+    done < "$VOTE/status"
+  } 2>/dev/null
+  return 0
 }
 
 # ============ 配置层（mi_thermald 覆盖目录） ============
@@ -900,7 +953,13 @@ TJ_ZONES=""; HWTRIP0=""; GTRIP=""; TRIPS=""
 TRIP_BAD=0; TRIP_BAD_T0=""; TRIP_FIX_GAP=6; TRIP_FIXES=0; TRIP_FIX_LOGT=0
 TJ_STATE=off; TJ_HOT=0; TJ_COOL=0; TJ_WANT=""; TJ_NOW=0; DTJ_WARNED=""
 TJ_HOT_T0=""; TJ_COOL_T0=""
-uptime_s() { _u=$(cut -d. -f1 /proc/uptime 2>/dev/null); case "$_u" in ''|*[!0-9]*) echo 0 ;; *) echo "$_u" ;; esac; }
+uptime_v() { # 开机整秒数放进 UPS（读不到为 0）；内建 read 取首字段整数部分，同原 cut -d. -f1
+  UPS=0; _up_s=""
+  { IFS=' ' read -r _up_s _up_rest < /proc/uptime; } 2>/dev/null
+  _up_s=${_up_s%%.*}
+  case "$_up_s" in ''|*[!0-9]*) ;; *) UPS=$_up_s ;; esac
+  return 0
+}
 discover_tj() {
   TJ_ZONES=""; HWTRIP0=""; GTRIP=""; TRIPS=""
   for z in /sys/class/thermal/thermal_zone*; do
@@ -918,17 +977,17 @@ discover_tj() {
     esac
   done
 }
-tj_max() { # m°C；没有任何有效读数时输出空串（故障），不能当作 0°C
-  _m=""
+tj_max_v() { # 芯片最高温(m°C)放进 TJM；没有任何有效读数时为空（故障），不能当作 0°C
+  TJM=""
   for _p in $TJ_ZONES; do
     read -r _v 2>/dev/null < "$_p" || continue
     case "$_v" in ''|*[!0-9]*) continue ;; esac
-    if [ -z "$_m" ] || [ "$_v" -gt "$_m" ]; then _m=$_v; fi
+    if [ -z "$TJM" ] || [ "$_v" -gt "$TJM" ]; then TJM=$_v; fi
   done
-  echo "$_m"
+  return 0
 }
-tj_cpu_max() { # 只取 CPU 核心传感器(cpu-0-*/cpu-1-*)的最高值(m°C)；无读数输出空串
-  _m=""
+tj_cpu_max_v() { # 只取 CPU 核心传感器(cpu-0-*/cpu-1-*)的最高值(m°C)放进 TJCM；无读数为空
+  TJCM=""
   for _p in $TJ_ZONES; do
     case "$_p" in */thermal_zone*) ;; *) continue ;; esac
     _ty=""
@@ -936,9 +995,9 @@ tj_cpu_max() { # 只取 CPU 核心传感器(cpu-0-*/cpu-1-*)的最高值(m°C)�
     case "$_ty" in cpu-0-*|cpu-1-*) ;; *) continue ;; esac
     read -r _v 2>/dev/null < "$_p" || continue
     case "$_v" in ''|*[!0-9]*) continue ;; esac
-    if [ -z "$_m" ] || [ "$_v" -gt "$_m" ]; then _m=$_v; fi
+    if [ -z "$TJCM" ] || [ "$_v" -gt "$TJCM" ]; then TJCM=$_v; fi
   done
-  echo "$_m"
+  return 0
 }
 # 芯片温度曲线：命中档阈值记在 TJC_TH；温度回落到 TJC_TH-回差 以上时仍按 TJC_TH 这档
 TJC_TH=0
@@ -959,7 +1018,7 @@ tj_curve_eval() { # $1=CPU 芯片温度(m°C) -> CURVE_HIT/CURVE_V0/CURVE_V6（�
   [ "$_hit_th" -gt 0 ] || return 1
   curve_lookup_rt "$_hit_th" "$TJ_CURVE"
 }
-dyntj_write() { echo "$1" > "$DTJF" 2>/dev/null; [ "$(read_value "$DTJF")" = "$1" ]; }
+dyntj_write() { echo "$1" > "$DTJF" 2>/dev/null; rval "$DTJF"; [ "$RVAL" = "$1" ]; }
 trip_check() { # $1 = 期望值；仅在 dynamic_tj 已等于期望值时调用
   _want=$1; _bad=""; _n=0
   for _p in $TRIPS; do
@@ -968,13 +1027,14 @@ trip_check() { # $1 = 期望值；仅在 dynamic_tj 已等于期望值时调用
   done
   TRIP_BAD=$_n
   if [ "$_n" = 0 ]; then TRIP_BAD_T0=""; TRIP_FIX_GAP=6; return 0; fi
-  _now=$(uptime_s)
+  uptime_v; _now=$UPS
   [ -n "$TRIP_BAD_T0" ] || { TRIP_BAD_T0=$_now; return 0; }
   [ $((_now - TRIP_BAD_T0)) -ge "$TRIP_FIX_GAP" ] || return 0
   _ok=0; _fail=0
   for _p in $_bad; do
     echo "$_want" > "$_p" 2>/dev/null
-    if [ "$(read_value "$_p")" = "$_want" ]; then _ok=$((_ok+1)); else _fail=$((_fail+1)); fi
+    rval "$_p"
+    if [ "$RVAL" = "$_want" ]; then _ok=$((_ok+1)); else _fail=$((_fail+1)); fi
   done
   TRIP_FIXES=$((TRIP_FIXES + _ok)); TRIP_BAD=$_fail
   if [ $((_now - TRIP_FIX_LOGT)) -ge 60 ] || [ "$_fail" -gt 0 ]; then
@@ -987,7 +1047,7 @@ trip_check() { # $1 = 期望值；仅在 dynamic_tj 已等于期望值时调用
   fi
 }
 tj_step() {
-  TJ_NOW=$(tj_max)
+  tj_max_v; TJ_NOW=$TJM
   if [ "$LAYER" != active ] || [ "$ENABLE" != 1 ] || [ "$TJ_LAYER" != 1 ]; then
     TJ_STATE=off; TJ_HOT=0; TJ_COOL=0; TJ_HOT_T0=""; TJ_COOL_T0=""; TJ_WANT=""; TRIP_BAD=0; TRIP_BAD_T0=""; return 0
   fi
@@ -1003,7 +1063,7 @@ tj_step() {
   else
     [ "$TJ_STATE" = fault ] && { TJ_STATE=armed; log "tj: chip temperature readings back (tj=$TJ_NOW)"; }
     if [ "$TJ_STATE" = guard ]; then
-      _now=$(uptime_s)
+      uptime_v; _now=$UPS
       if [ "$TJ_NOW" -le "$TJ_GUARD_REARM" ]; then
         [ -n "$TJ_COOL_T0" ] || TJ_COOL_T0=$_now
         TJ_COOL=$((_now - TJ_COOL_T0))
@@ -1015,7 +1075,7 @@ tj_step() {
         log "tj: guard re-armed (tj=$TJ_NOW <= $TJ_GUARD_REARM for ${TJ_GUARD_COOL}s)"
       fi
     else
-      _now=$(uptime_s)
+      uptime_v; _now=$UPS
       if [ "$TJ_NOW" -ge "$TJ_GUARD" ]; then
         [ -n "$TJ_HOT_T0" ] || TJ_HOT_T0=$_now
         TJ_HOT=$((_now - TJ_HOT_T0))
@@ -1031,7 +1091,7 @@ tj_step() {
     fi
     if [ "$TJ_STATE" = guard ]; then TJ_WANT=$TJ_FACTORY; else TJ_WANT=$TJ_TARGET; fi
   fi
-  _cur=$(read_value "$DTJF")
+  rval "$DTJF"; _cur=$RVAL
   [ "$_cur" = "$TJ_WANT" ] && { DTJ_WARNED=""; trip_check "$TJ_WANT"; return 0; }
   TRIP_BAD_T0=""; TRIP_FIX_GAP=6
   if dyntj_write "$TJ_WANT"; then
@@ -1043,8 +1103,24 @@ tj_step() {
 }
 
 # ============ 启动 ============
+# 配置变更检测：加载前用 touch -r 把锁目录里的参考文件对齐到配置文件 mtime。
+# 平时只用内建 -nt/-ot 比较两者（都为假即 mtime 未变），不为此启动 stat；有差异或参考文件
+# 不可用（建不出、被删、配置文件缺失）时才用 stat 复核，是否重载仍按原来的 stat 秒值比较决定。
+CONF_REF="$LOCK/conf.ref"
+conf_dirty() { # 0 = 需要用 stat 复核
+  [ -f "$CONF_REF" ] && [ -f "$CONF" ] || return 0
+  [ "$CONF" -nt "$CONF_REF" ] || [ "$CONF" -ot "$CONF_REF" ]
+}
+conf_mark() { # 先对齐参考文件再取 mtime：之后的保存一定与参考文件不同，下一轮必被发现
+  if [ -f "$CONF" ]; then
+    touch -r "$CONF" "$CONF_REF" 2>/dev/null || rm -f "$CONF_REF" 2>/dev/null
+  else
+    rm -f "$CONF_REF" 2>/dev/null
+  fi
+  CONF_MT=$(stat -c %Y "$CONF" 2>/dev/null || echo 0)
+}
 # 先取 mtime 再读配置：等待节点（最长约 180 秒）期间的保存会在首轮被发现并重载
-CONF_MT=$(stat -c %Y "$CONF" 2>/dev/null || echo 0)
+conf_mark
 load_conf
 # 已加载配置的哈希写进状态文件：WebUI 用它与文件当前哈希比较，区分「已保存」和「已生效」
 CONF_SHA=$(sha_of "$CONF")
@@ -1107,17 +1183,23 @@ hold=0; miss=0
 RT_REL=1
 RT_ACTIVE=0; RT_DESC="off"; CH_MODE=original; TRIP_REASON=""; TRIP_SRC=""; BOOST_ACTIVE=0; BOOST_WARN=""; VOTE_WARNED=0
 GPU_ACTIVE=0; GPU_DESC="off"; GPU_LAST=""
+BIND_AGE=0; NL_BIND=""
 
 while :; do
   sleep 2
 
-  nm=$(stat -c %Y "$CONF" 2>/dev/null || echo 0)
-  if [ "$nm" != "$CONF_MT" ]; then
-    CONF_MT=$nm; load_conf; CONF_SHA=$(sha_of "$CONF"); LAYER_WANT=""; log "config reloaded: RT=$RUNTIME_ENABLE CH=$CHARGE_ENABLE TJ=$TJ_LAYER/$TJ_TARGET"
+  if conf_dirty; then
+    _cm=$CONF_MT; conf_mark
+    if [ "$CONF_MT" != "$_cm" ]; then
+      load_conf; CONF_SHA=$(sha_of "$CONF"); LAYER_WANT=""; log "config reloaded: RT=$RUNTIME_ENABLE CH=$CHARGE_ENABLE TJ=$TJ_LAYER/$TJ_TARGET"
+    fi
   fi
 
-  sz=$(wc -c < "$LOG" 2>/dev/null | tr -d ' ')
-  [ -n "$sz" ] && [ "$sz" -gt 131072 ] && tail -n 400 "$LOG" > "$LOG.tmp" 2>/dev/null && mv "$LOG.tmp" "$LOG" 2>/dev/null
+  if [ "$LOG_DIRTY" = 1 ]; then
+    LOG_DIRTY=0
+    sz=$(wc -c < "$LOG" 2>/dev/null | tr -d ' ')
+    [ -n "$sz" ] && [ "$sz" -gt 131072 ] && tail -n 400 "$LOG" > "$LOG.tmp" 2>/dev/null && mv "$LOG.tmp" "$LOG" 2>/dev/null
+  fi
 
   if ! [ -f "$SELFDIR/module.prop" ]; then
     miss=$((miss+1))
@@ -1130,8 +1212,8 @@ while :; do
     miss=0
   fi
 
-  T=$(read_temp "$BATTT"); [ -n "$T" ] || T=""
-  CP=$(read_temp "$TDIEF"); [ -n "$CP" ] || CP=""
+  rtemp "$BATTT"; T=$RTEMP
+  rtemp "$TDIEF"; CP=$RTEMP
   calc_body
 
   # ---- ① 保险丝（最高优先级） ----
@@ -1179,7 +1261,7 @@ while :; do
   # ---- ①b boost 开关（独立项，不并入曲线；与保险丝无关——关闭 boost 本身更保守）----
   if [ "$ENABLE" = 1 ] && [ "$BOOST_ENABLE" = 0 ]; then
     # 节点不存在或读不到时不动作；写不进时每轮重试但只记一次日志
-    _bv=$(cat "$BOOSTF" 2>/dev/null | tr -d ' \r\n')
+    rclean "$BOOSTF"; _bv=$RVAL
     if [ -n "$_bv" ] && [ "$_bv" != 0 ]; then
       boost_apply
       [ "$BOOST_WARN" != disable ] && log "boost: disabled (Prime 上限降至 4396800)"
@@ -1194,7 +1276,7 @@ while :; do
     # BOOST_ENABLE=1 的语义是「保持系统默认（boost 启用）」，但默认值可能被外部工具改掉
     # 且没有任何一方还原（实测：某性能工具只在 powersave 档写 boost=0，无档位恢复它），
     # 所以必须主动校核，不能只信任系统默认。读到空值时不动作（避免读失败导致误写）。
-    BVAL=$(cat "$BOOSTF" 2>/dev/null | tr -d ' \r\n')
+    rclean "$BOOSTF"; BVAL=$RVAL
     if [ -n "$BVAL" ] && [ "$BVAL" != 1 ]; then
       boost_restore
       [ "$BOOST_WARN" != "$BVAL" ] && {
@@ -1236,19 +1318,19 @@ while :; do
       fi
     else
     # 芯片温度曲线（实验项）：与机身曲线各自算出档位，每簇取较严（state 更大）的那个
-    TJ_CPU=$(tj_cpu_max); tst=0; tst6=0; TJC_DESC=""
+    tj_cpu_max_v; TJ_CPU=$TJCM; tst=0; tst6=0; TJC_DESC=""
     if tj_curve_eval "$TJ_CPU"; then
-      if [ "$CURVE_V0" = 0 ]; then tst=0; else tst=$(state_of_freq "$CURVE_V0" "$CDEV_F0"); fi
+      if [ "$CURVE_V0" = 0 ]; then tst=0; else sof_v "$CURVE_V0" "$CDEV_F0"; tst=$SOF; fi
       if [ -z "$CURVE_V6" ]; then tst6=$tst
       elif [ "$CURVE_V6" = 0 ]; then tst6=0
-      else tst6=$(state_of_freq "$CURVE_V6" "$CDEV_F6"); fi
+      else sof_v "$CURVE_V6" "$CDEV_F6"; tst6=$SOF; fi
       TJC_DESC=" tj:${CURVE_V0}/${CURVE_V6:-follow}@$TJC_TH"
     fi
     if curve_lookup_rt "$BODY" "$RUNTIME_CURVE"; then
-      if [ "$CURVE_V0" = 0 ]; then st=0; else st=$(state_of_freq "$CURVE_V0" "$CDEV_F0"); fi
+      if [ "$CURVE_V0" = 0 ]; then st=0; else sof_v "$CURVE_V0" "$CDEV_F0"; st=$SOF; fi
       if [ -z "$CURVE_V6" ]; then st6=$st
       elif [ "$CURVE_V6" = 0 ]; then st6=0
-      else st6=$(state_of_freq "$CURVE_V6" "$CDEV_F6"); fi
+      else sof_v "$CURVE_V6" "$CDEV_F6"; st6=$SOF; fi
       [ "$tst" -gt "$st" ] && st=$tst
       [ "$tst6" -gt "$st6" ] && st6=$tst6
       # 先写上限并读回确认，再放宽原厂表；任一簇失败则撤豁免，下一轮重试
@@ -1296,7 +1378,7 @@ while :; do
       }
       GPU_ACTIVE=0
     elif curve_lookup "$BODY" "$GPU_CURVE"; then
-      if [ "$CURVE_VAL" = 0 ]; then gs=0; else gs=$(state_of_freq "$CURVE_VAL" "$CDEV_G0"); fi
+      if [ "$CURVE_VAL" = 0 ]; then gs=0; else sof_v "$CURVE_VAL" "$CDEV_G0"; gs=$SOF; fi
       echo "$gs" > "$CD_GPU/cur_state" 2>/dev/null
       GPU_ACTIVE=1; GPU_DESC="cap ${CURVE_VAL}(s$gs)"
     else
@@ -1336,7 +1418,7 @@ while :; do
       if [ "$cval" != 0 ]; then
         lim=$cval
         if [ "$CHARGE_CLAMP" = 1 ]; then
-          av=$(adapter_vote)
+          adapter_vote_v; av=$ADPV
           if [ -n "$av" ] && [ "$lim" -gt "$av" ]; then lim=$av; fi
         fi
         if [ "$lim" = 0 ]; then
@@ -1361,49 +1443,58 @@ while :; do
   CH_MODE=$CH_NEXT
 
   # ---- ④ 状态文件（供 WebUI 读取） ----
+  # 每轮只调用一次 date；节点读数用 rval 内建读取，机身七个传感器复用本轮 calc_body 的原始读数。
+  # 绑定挂载计数只用于显示，每 15 轮（约 30 秒）重查一次 /proc/mounts。
+  S_NOW=$(date '+%Y-%m-%d %H:%M:%S %s')
+  BIND_AGE=$((BIND_AGE+1))
+  if [ -z "$NL_BIND" ] || [ "$BIND_AGE" -ge 15 ]; then
+    NL_BIND=$(grep -c 'thermal_message/cpu_nolimit_temp' /proc/mounts 2>/dev/null); BIND_AGE=0
+  fi
+  vote_effective
+  if [ -n "$TJ_NOW" ]; then S_TJS=ok; else S_TJS=fault; fi
   {
-    echo "ts=$(date '+%Y-%m-%d %H:%M:%S')"
-    echo "ts_epoch=$(date +%s)"
+    echo "ts=${S_NOW% *}"
+    echo "ts_epoch=${S_NOW##* }"
     echo "mode=$state"
     echo "body=$BODY"
     echo "dirs=F:$DIR_F B:$DIR_B L:$DIR_L R:$DIR_R T:$DIR_T"
-    echo "sensors=pa1:$(read_temp "$Z_PA1") ct:$(read_temp "$Z_CT") pa2:$(read_temp "$Z_PA2") qt:$(read_temp "$Z_QT") wt:$(read_temp "$Z_WT") bt:$(read_temp "$Z_BT") cu:$(read_temp "$Z_CU")"
+    echo "sensors=pa1:$S_PA1 ct:$S_CT pa2:$S_PA2 qt:$S_QT wt:$S_WT bt:$S_BT cu:$S_CU"
     # 注意：每行只放一个 key=value —— WebUI 侧按行解析，同一行多个键值只会读到第一个
     echo "rt_enable=$RUNTIME_ENABLE"
     echo "rt_active=$RT_ACTIVE"
     echo "rt_desc=${RT_DESC:-off}"
     echo "trip_src=${TRIP_SRC:-}"
-    echo "nolimit=$(read_value "$NLIMIT")"
-    echo "cdev0=$(read_value "$CD_L0/cur_state")"
-    echo "cdev1=$(read_value "$CD_L1/cur_state")"
+    rval "$NLIMIT"; echo "nolimit=$RVAL"
+    rval "$CD_L0/cur_state"; echo "cdev0=$RVAL"
+    rval "$CD_L1/cur_state"; echo "cdev1=$RVAL"
     echo "gpu_enable=$GPU_ENABLE"
     echo "gpu_active=$GPU_ACTIVE"
     echo "gpu_desc=${GPU_DESC:-off}"
-    echo "gpu_cdev=$(read_value "$CD_GPU/cur_state")"
-    echo "gpu_max=$(read_value /sys/class/kgsl/kgsl-3d0/max_gpuclk)"
-    echo "p0_max=$(read_value /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq)"
-    echo "p0_min=$(read_value /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq)"
-    echo "p6_max=$(read_value /sys/devices/system/cpu/cpufreq/policy6/scaling_max_freq)"
-    echo "p6_min=$(read_value /sys/devices/system/cpu/cpufreq/policy6/scaling_min_freq)"
+    rval "$CD_GPU/cur_state"; echo "gpu_cdev=$RVAL"
+    rval /sys/class/kgsl/kgsl-3d0/max_gpuclk; echo "gpu_max=$RVAL"
+    rval /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq; echo "p0_max=$RVAL"
+    rval /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq; echo "p0_min=$RVAL"
+    rval /sys/devices/system/cpu/cpufreq/policy6/scaling_max_freq; echo "p6_max=$RVAL"
+    rval /sys/devices/system/cpu/cpufreq/policy6/scaling_min_freq; echo "p6_min=$RVAL"
     echo "ch_enable=$CHARGE_ENABLE"
     echo "ch_mode=$CH_MODE"
     echo "ch_band=${CH_BAND:-}"
     echo "batt=$T"
     echo "tdie=$CP"
-    echo "usb=$(read_value /sys/class/power_supply/usb/online)"
-    echo "ch_effective=$(sed -n 's/.*effective=\(.*\)/\1/p' "$VOTE/status" 2>/dev/null | head -1)"
+    rval /sys/class/power_supply/usb/online; echo "usb=$RVAL"
+    echo "ch_effective=$S_EFF"
     # 充电测量：WebUI 并排显示模块动作、系统动作与测量值，不由页面推断因果
-    echo "usb_uv=$(read_value /sys/class/power_supply/usb/voltage_now)"
-    echo "usb_ua=$(read_value /sys/class/power_supply/usb/current_now)"
-    echo "bat_ua=$(read_value /sys/class/power_supply/battery/current_now)"
-    echo "cp_vbus=$(read_value "$CP_VBUS")"
-    echo "cp_ibus=$(read_value "$CP_IBUS")"
-    echo "wtr=$(read_value "$WTR")"
-    echo "wctrl=$(read_value "$WCTRL")"
+    rval /sys/class/power_supply/usb/voltage_now; echo "usb_uv=$RVAL"
+    rval /sys/class/power_supply/usb/current_now; echo "usb_ua=$RVAL"
+    rval /sys/class/power_supply/battery/current_now; echo "bat_ua=$RVAL"
+    rval "$CP_VBUS"; echo "cp_vbus=$RVAL"
+    rval "$CP_IBUS"; echo "cp_ibus=$RVAL"
+    rval "$WTR"; echo "wtr=$RVAL"
+    rval "$WCTRL"; echo "wctrl=$RVAL"
     echo "conf_sha=$CONF_SHA"
     echo "boost_enable=$BOOST_ENABLE"
-    echo "boost=$(read_value "$BOOSTF")"
-    echo "sconfig=$(read_value "$SCONF")"
+    rval "$BOOSTF"; echo "boost=$RVAL"
+    rval "$SCONF"; echo "sconfig=$RVAL"
     echo "trip=$TRIP_REASON"
     echo "layer=$LAYER"
     echo "layer_set=$LAYER_SET"
@@ -1416,13 +1507,13 @@ while :; do
     echo "tj_layer=$TJ_LAYER"
     echo "tj_target=$TJ_TARGET"
     echo "tj_state=$TJ_STATE"
-    echo "tj_sensor=$([ -n "$TJ_NOW" ] && echo ok || echo fault)"
+    echo "tj_sensor=$S_TJS"
     echo "tj_max=$TJ_NOW"
     echo "tj_guard=$TJ_GUARD"
-    echo "dyntj=$(read_value "$DTJF")"
-    echo "hwtrip=$(read_value "$HWTRIP0")"
-    echo "gpu_trip=$(read_value "$GTRIP")"
-    echo "nolimit_bind=$(grep -c 'thermal_message/cpu_nolimit_temp' /proc/mounts 2>/dev/null)"
+    rval "$DTJF"; echo "dyntj=$RVAL"
+    rval "$HWTRIP0"; echo "hwtrip=$RVAL"
+    rval "$GTRIP"; echo "gpu_trip=$RVAL"
+    echo "nolimit_bind=$NL_BIND"
     echo "trip_bad=$TRIP_BAD"
     echo "trip_fixes=$TRIP_FIXES"
   } > "$STATEF.tmp" 2>/dev/null && mv "$STATEF.tmp" "$STATEF" 2>/dev/null

@@ -1,0 +1,15 @@
+KILLED rval_fast_drops_value :: FAIL ROM changed same invocation: 'error:restore 0'
+FAIL payload corrupt: 'error:restore 0'
+FAIL foreign replacement preserved: 'error:restore outsider'
+KILLED rtemp_no_range_check :: FAIL hot readers rval/rclean/rtemp equal original: rtemp /tmp/xtc_hot_96ohave3/values/37 <>:1 <200001>:0
+KILLED rclean_keeps_cr :: FAIL hot readers rval/rclean/rtemp equal original: rclean /tmp/xtc_hot_ng38z1kw/values/12 <12> <12
+KILLED adapter_first_occurrence :: FAIL vote parsers equal grep/sed/head: adapter /tmp/xtc_hot_7n3eqldg/status/8 <7> <6000>
+KILLED adapter_ignores_en :: FAIL vote parsers equal grep/sed/head: adapter /tmp/xtc_hot_r2y7keby/status/4 <> <3000>
+KILLED effective_last_line :: FAIL vote parsers equal grep/sed/head: effective /tmp/xtc_hot_4jwu6cee/status/17 <b> <c>
+KILLED sof_off_by_one :: FAIL sof_v equals state_of_freq and keeps globals: sof 0 <27> <28> [3628800 3513600 3398400 3302400 3187200 3033600 2899200 2745600 2611200 2496000 2361600 2227200 2112000 1996800 1900800 1785600 1670400 1555200 1440000 1324800 1228800 1113600 998400 883200 787200 691200 537600 384000]
+KILLED sof_uses_global_f :: FAIL sof_v equals state_of_freq and keeps globals: globals clobbered 200 keep
+KILLED conf_dirty_never :: FAIL config reload decisions equal per-round stat: seq0 old=.RRRRR..R.RRR...R.RRRRR.R.....R..RR.R.R.R.R...RRRR..RR...RRRR...R..RRR.RRR...RRR new=...RR.........R.....RR...R......R.............RRRR..R.....RR.R..R..RRR.RRR......
+KILLED conf_dirty_only_newer :: FAIL config reload decisions equal per-round stat: seq0 old=.RRRRR..R.RRR...R.RRRRR.R.....R..RR.R.R.R.R...RRRR..RR...RRRR...R..RRR.RRR...RRR new=.RRRR.........R.R...RRR.R.......RR.R..........RRRR..RR....RR.R..R..RRR.RRR......
+KILLED loop_new_subst :: FAIL main loop command substitutions limited to allowlist: bad=['T=$(read_temp "$BATTT")'] missing=[] found=['load_conf; CONF_SHA=$(sha_of "$CONF"); LAYER_WANT=""; log "config reloaded: RT=$RUNTIME_ENABLE CH=$CHARGE_ENABLE TJ=$TJ_LAYER/$TJ_TARGET"', 'sz=$(wc -c < "$LOG" 2>/dev/null | tr -d \' \')', 'T=$(read_temp "$BATTT")', 'VOTE=$(find_vote)', "S_NOW=$(date '+%Y-%m-%d %H:%M:%S %s')", "NL_BIND=$(grep -c 'thermal_message/cpu_nolimit_temp' /proc/mounts 2>/
+KILLED hot_fn_new_subst :: FAIL per-round functions free of command substitution (except abnormal-input fallbacks): ['tj_step: TJ_NOW=$(tj_max_v; echo "$TJM")']
+KILLED state_key_dropped :: FAIL state.txt keys and order unchanged: 60 ['ts', 'ts_epoch', 'mode', 'body', 'dirs', 'sensors', 'rt_enable', 'rt_active', 'rt_desc', 'trip_src', 'nolimit', 'cdev0', 'cdev1', 'gpu_enable', 'gpu_active', 'gpu_desc', 'gpu_cdev', 'gpu_max', 'p0_max', 'p0_min', 'p6_max', 'p6_min', 'ch_enable', 'ch_mode', 'ch_band', 'batt', 'tdie', 'usb', 'ch_effective', 'usb_uv', 'usb_ua', 'bat_ua', 'cp_vbus', 'cp_ibus', 'wtr', 'wctrl', 'conf_sha', 'boost_e

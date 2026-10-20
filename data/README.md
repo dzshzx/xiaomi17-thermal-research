@@ -24,6 +24,7 @@
 | 目录 | 内容 | 权威说明 |
 |---|---|---|
 | `daemon-overhead/20261012/` | 第一轮读取热点、continued候选/隔离验证、deployed原地部署与真实CPU/跨周期观察 | docs/daemon-overhead.md |
+| `daemon-overhead/20261020/` | 第二轮去掉每轮子进程的候选（未部署）、完整回放计时、fork/exec计数、双Shell原生用例、变异对照 | docs/daemon-overhead.md、docs/safety-audit.md第10项 |
 | `nekobox-wakelock/20261012/` | 本机1.4.2-mod-8 APK身份、选定唤醒设置键、锁/CPU观察及只读核验；未切换或重载 | docs/nekobox-wakelock.md |
 | `field-review/20261020/` | 整机挂起失败与放电分摊、守护fork/exec开销构成、充电台账可用性、两次自然高温保险丝间隔、生成工具身份 | 本目录README、docs/safety-audit.md第10项 |
 | `charge-soc/20261010/` | 高电量充电收流：83–91%实测、快充末段电压闭环与FFC退出、BAA只读解码与现场电压互证；未改充电参数 | 本目录README、tail-optimization.md |

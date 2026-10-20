@@ -4,7 +4,7 @@
 
 ## 检查与测试
 
-`test_daemon_overhead.py`：59项临时文件回归，覆盖正常配置层批量校验的哈希调用数、ROM/载荷篡改、外来文件、所有权落盘失败、历史条目、待重启、工具空/部分确认，以及read_value与cat的输出/返回值一致性。不读取或写入真实sysfs，不启动守护。用法：`uv run --locked --script scripts/test_daemon_overhead.py`；低开销候选验收时与现有检查一并运行。
+`test_daemon_overhead.py`：67项临时文件回归，覆盖正常配置层批量校验的哈希调用数、ROM/载荷篡改、外来文件、所有权落盘失败、历史条目、待重启、工具空/部分确认，read_value与cat的输出/返回值一致性；以及每轮变量版读取、投票解析、频率查档、开机秒数与原写法的逐例对照，配置重载判断与每轮stat比较的随机序列对照，主循环命令替换白名单和状态文件键名顺序。设置`XTC_EXPORT_DIR`与`XTC_EXPORT_AS`时另把对照用例导出为手机可直接运行的脚本。不读取或写入真实sysfs，不启动守护。用法：`uv run --locked --script scripts/test_daemon_overhead.py`；低开销候选验收时与现有检查一并运行。
 
 2026-10-12守护开销的一次性隔离工具登记于[data/daemon-overhead/20261012](../data/daemon-overhead/20261012/README.md)：提取读取函数、复制传感器/配置夹具、原生Shell回放与差分；只写实验目录，真实节点模式只读，不启动run.sh或操作现役守护。第二轮含完整主循环副本回放，仍不执行真实硬件写入。
 
