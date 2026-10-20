@@ -1,0 +1,9 @@
+2026-10-10T20:29:32,921281031+08:00
+Linux localhost 6.12.69-android16-6-g586bfab1b9c5-abogki536749445-4k #1 SMP PREEMPT Mon Jul 20 18:34:35 UTC 2026 aarch64 Toybox
+id=xiaomi17_charge_thermal
+name=Xiaomi 17 温控（运行 + 充电）
+version=v2.0.13
+versionCode=2013
+author=Eta
+description=按机身温度限制 CPU/GPU 最高频率，按电池温度限制充电电流；可把芯片降频温度从 95°C 放宽到最高 105°C，并取消系统对 GPU 的场景限频。电池、充电芯片、芯片三道过热保护，触发即交给系统。打开 WebUI 调整；停用或卸载即恢复系统默认。
+d1137378f6a3a25391be3349d6ac95754c724b044a5e4c3b4dffff18a3a29ba4  /data/adb/xiaomi_charge_thermal/config.conf

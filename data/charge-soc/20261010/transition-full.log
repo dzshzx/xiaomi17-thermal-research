@@ -1,0 +1,48 @@
+[184611.160224][T26940] [20:30:30:130-E][26940][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[9]: adp_volt: 18760/18512, ibat: 18400/2644/3318/15082, vbat: 4490/4489, ibus: 995/-100, time_diff: 5158/31749, final_vstep: 0
+[184611.492167][T20516] [20:30:30:461-E][20516][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[184611.615989][ T8682] [20:30:30:585-E][ 8682][mca_strategy_fg]fg_update_status:2519 UISOC:91 CURRENT:-3324000 RSOC:88 VOLTAGE:4487 TEMP:419 PVBAT:4521 PIBAT:794 PTBAT:46 HEALTH:1
+[184611.750469][ T4714] [20:30:30:720-E][ 4714][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[184611.891017][T26940] [20:30:30:860-E][26940][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[9]: adp_volt: 18760/18500, ibat: 18400/2644/3250/15150, vbat: 4490/4487, ibus: 971/-100, time_diff: 5892/32483, final_vstep: 0
+[184612.213278][T20615] [20:30:31:183-E][20615][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[184612.224871][T20616] [20:30:31:194-E][20616][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[184612.620424][T26940] [20:30:31:590-E][26940][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[9]: adp_volt: 18760/18468, ibat: 18400/2644/2592/15808, vbat: 4490/4458, ibus: 1205/-100, time_diff: 6623/33214, final_vstep: 20
+[184612.705757][ T8682] [20:30:31:675-E][ 8682][mca_strategy_fg]fg_update_status:2519 UISOC:91 CURRENT:-2592000 RSOC:88 VOLTAGE:4461 TEMP:419 PVBAT:4483 PIBAT:2647 PTBAT:46 HEALTH:1
+[184613.358763][ T4985] [20:30:32:328-E][ 4985][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[9]: adp_volt: 18780/18518, ibat: 18400/2644/3218/15182, vbat: 4490/4490, ibus: 1065/-100, time_diff: 737/33951, final_vstep: -200
+[184613.799843][T16856] [20:30:32:769-E][16856][mca_strategy_fg]fg_update_status:2519 UISOC:91 CURRENT:-2866000 RSOC:88 VOLTAGE:4457 TEMP:418 PVBAT:4487 PIBAT:1252 PTBAT:46 HEALTH:1
+[184614.096442][ T4985] [20:30:33:066-E][ 4985][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[9]: adp_volt: 18580/18331, ibat: 18400/2644/2515/15885, vbat: 4490/4468, ibus: 978/-100, time_diff: 1474/737, final_vstep: 0
+[184614.137198][T20814] [20:30:33:106-E][20814][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[184614.144877][T20818] [20:30:33:114-E][20818][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[184614.160535][T20824] [20:30:33:130-E][20824][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[184614.351765][T20850] [20:30:33:321-E][20850][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[184614.462928][ T4714] [20:30:33:432-E][ 4714][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[184614.649812][T21012] [20:30:33:619-E][21012][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[184614.656776][T21015] [20:30:33:626-E][21015][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[184614.846693][T26940] [20:30:33:816-E][26940][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[9]: adp_volt: 18580/18331, ibat: 18400/2644/2176/16224, vbat: 4490/4443, ibus: 933/-100, time_diff: 2222/1485, final_vstep: 20
+[184614.880503][T12077] [20:30:33:850-E][12077][mca_strategy_fg]fg_update_status:2519 UISOC:91 CURRENT:-2176000 RSOC:88 VOLTAGE:4443 TEMP:418 PVBAT:4473 PIBAT:1893 PTBAT:46 HEALTH:1
+[184615.617919][T26940] [20:30:34:587-E][26940][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[9]: adp_volt: 18600/18375, ibat: 18400/2644/2839/15561, vbat: 4490/4472, ibus: 864/-100, time_diff: 764/2249, final_vstep: 0
+[184615.971422][T12861] [20:30:34:941-E][12861][mca_strategy_fg]fg_update_status:2519 UISOC:91 CURRENT:-2839000 RSOC:88 VOLTAGE:4472 TEMP:418 PVBAT:4500 PIBAT:719 PTBAT:46 HEALTH:1
+[184616.354231][T26940] [20:30:35:324-E][26940][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[9]: adp_volt: 18600/18381, ibat: 18400/2644/2860/15540, vbat: 4490/4471, ibus: 866/-100, time_diff: 1500/2985, final_vstep: 0
+[184616.795340][T21081] [20:30:35:765-E][21081][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[184617.054218][ T4714] [20:30:36:024-E][ 4714][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[184617.060058][T24179] [20:30:36:029-E][24179][mca_strategy_fg]fg_update_status:2519 UISOC:91 CURRENT:-2815000 RSOC:88 VOLTAGE:4470 TEMP:419 PVBAT:4500 PIBAT:659 PTBAT:46 HEALTH:1
+[184617.197477][T26940] [20:30:36:167-E][26940][mca_quick_charge]mca_quick_charge_regulation:2701 cur_stage[3]: adp_volt: 18600/18375, ibat: 18400/339/2781/15619, vbat: 4430/4470, ibus: 881/-100, time_diff: 2341/3826, final_vstep: -200
+[184617.377018][T26940] [20:30:36:346-E][26940][mca_quick_charge]mca_quick_charge_stop_charging:574 stop charge
+[184617.618996][T21193] [20:30:36:588-E][21193][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[184617.646959][T21198] [20:30:36:616-E][21198][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[184617.714100][T26940] [20:30:36:683-E][26940][mca_strategy_buckchg]strategy_buckchg_input_suspend:274 0
+[184617.714126][T26940] [20:30:36:683-E][26940][mca_strategy_buckchg]strategy_buckchg_input_limit:324 set input current 1000
+[184618.155292][ T8682] [20:30:37:125-E][ 8682][mca_strategy_fg]fg_update_status:2519 UISOC:91 CURRENT:24000 RSOC:88 VOLTAGE:4369 TEMP:418 PVBAT:4374 PIBAT:-29 PTBAT:46 HEALTH:1
+[184619.360466][T21283] [20:30:38:330-E][21283][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[184619.369837][T21286] [20:30:38:339-E][21286][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[184619.395336][T21290] [20:30:38:365-E][21290][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[184619.930715][T21395] [20:30:38:900-E][21395][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[184620.240514][ T4714] [20:30:39:210-E][ 4714][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[184620.689449][T21497] [20:30:39:659-E][21497][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[184620.710217][T21498] [20:30:39:680-E][21498][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[184623.035413][T21524] [20:30:42:005-E][21524][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[184623.339752][T26940] [20:30:42:309-E][26940][mca_strategy_buckchg]strategy_buckchg_input_limit:324 set input current 1600
+[184623.350253][T26940] [20:30:42:320-E][26940][mca_strategy_buckchg]strategy_buckchg_update_charge_status:1909 pmic_sts: 3, chg_sts: 1, chg_en: [1][online], chg_type: 12, vbat: 4397, vbus: 8770000, ibus: 987000
+[184623.396185][T24179] [20:30:42:365-E][24179][mca_strategy_fg]fg_update_status:2519 UISOC:91 CURRENT:-1047000 RSOC:88 VOLTAGE:4397 TEMP:420 PVBAT:4416 PIBAT:-1148 PTBAT:46 HEALTH:1
+[184623.396716][ T4714] [20:30:42:366-E][ 4714][mca_thermal]mca_charger_thermal_sysfs_store:489 set wired thermal remove: 0
+[184623.909437][T21631] [20:30:42:879-E][21631][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0
+[184623.935029][T21633] [20:30:42:904-E][21633][cp_class]cp_sysfs_show:738 cp_sysfs_show dev_driverdata is 0

@@ -1,0 +1,87 @@
+2026-10-10T20:44:37,945351155+08:00
+device_name=BM6G
+cell_vendor=atl
+
+pack_vendor=3
+
+cyclecount=377
+
+soh=91
+
+aged_flag=0
+
+fast_charge=0
+
+start_ffc_soc=65535 95 
+DEVTYPE=power_supply
+OF_NAME=mca_business_battery
+OF_FULLNAME=/soc/mca_business_battery
+OF_COMPATIBLE_0=mca,business_battery
+OF_COMPATIBLE_N=1
+POWER_SUPPLY_NAME=battery
+POWER_SUPPLY_TYPE=Battery
+POWER_SUPPLY_STATUS=Charging
+POWER_SUPPLY_HEALTH=Good
+POWER_SUPPLY_PRESENT=1
+POWER_SUPPLY_INPUT_CURRENT_LIMIT=0
+POWER_SUPPLY_CHARGE_TYPE=Standard
+POWER_SUPPLY_CAPACITY=96
+POWER_SUPPLY_CAPACITY_LEVEL=High
+POWER_SUPPLY_CHARGE_CONTROL_LIMIT=0
+POWER_SUPPLY_CHARGE_CONTROL_LIMIT_MAX=16
+POWER_SUPPLY_VOLTAGE_NOW=4436000
+POWER_SUPPLY_VOLTAGE_MAX=8759000
+POWER_SUPPLY_CURRENT_NOW=-1043000
+POWER_SUPPLY_CONSTANT_CHARGE_CURRENT_MAX=0
+POWER_SUPPLY_CONSTANT_CHARGE_CURRENT=0
+POWER_SUPPLY_CHARGE_TERM_CURRENT=0
+POWER_SUPPLY_TEMP=396
+POWER_SUPPLY_TECHNOLOGY=Li-poly
+POWER_SUPPLY_CHARGE_COUNTER=6145000
+POWER_SUPPLY_CYCLE_COUNT=377
+POWER_SUPPLY_CHARGE_FULL=6562000
+POWER_SUPPLY_CHARGE_FULL_DESIGN=7000000
+POWER_SUPPLY_MODEL_NAME=P3_7000mah_100w
+POWER_SUPPLY_TIME_TO_FULL_NOW=0
+POWER_SUPPLY_TIME_TO_EMPTY_NOW=0
+POWER_SUPPLY_VOLTAGE_OCV=4436000
+curr_max: anti_disconn:			en=0 v=0
+curr_max: third-party:			en=0 v=0
+curr_max: non_mi_pps:			en=0 v=0
+curr_max: sw_ocp:			en=0 v=0
+curr_max: thermal:			en=1 v=18400
+curr_max: channel:			en=1 v=18400
+curr_max: adapter:			en=1 v=20000
+curr_max: jeita:			en=1 v=8136
+curr_max: effective=DEBUG_FORCE_CLIENT type=Min v=18400
+term_volt: batt_miss:			en=0 v=4400
+term_volt: jeita:			en=1 v=4460
+term_volt: cp_to_pmic:			en=0 v=4400
+term_volt: effective=jeita type=Min v=4460
+term_curr: calibration:			en=0 v=0
+term_curr: para_term:			en=0 v=0
+term_curr: jeita:			en=1 v=339
+term_curr: effective=jeita type=Max v=339
+smartchg_delta_fv: smart_chg:			en=1 v=20
+smartchg_delta_fv: effective=smart_chg type=Max v=20
+buck_charge_curr: batt_auth:			en=0 v=0
+buck_charge_curr: losslessRec:			en=0 v=0
+buck_charge_curr: soc_limit:			en=0 v=0
+buck_charge_curr: batt_miss:			en=0 v=100
+buck_charge_curr: volt_thermal_limit:			en=1 v=3000
+buck_charge_curr: jeita:			en=1 v=4000
+buck_charge_curr: sw_cv:			en=0 v=0
+buck_charge_curr: csd_pulse:			en=0 v=0
+buck_charge_curr: effective=volt_thermal_limit type=Min v=3000
+buck_input: volt_limit:			en=1 v=1600
+buck_input: input_suspend:			en=0 v=0
+buck_input: wire_qc:			en=0 v=0
+buck_input: cp_chg_done:			en=0 v=0
+buck_input: batt_miss:			en=0 v=0
+buck_input: usbicl:			en=0 v=0
+buck_input: sdpicl:			en=0 v=0
+buck_input: pd_auth:			en=0 v=0
+buck_input: non_compliant_qc:			en=0 v=0
+buck_input: sw_aicl:			en=0 v=0
+buck_input: wireless_revchg:			en=0 v=0
+buck_input: effective=volt_limit type=Min v=1600

@@ -1,0 +1,27 @@
+{
+  "scope": "Source-table arithmetic matches observed targets and lower currents; no live RAM read and no voltage changes",
+  "cycle_count": 377,
+  "cycle_range": [
+    301,
+    800
+  ],
+  "battery": "vendor3/BM6G/CN-battery",
+  "ffc_row": {
+    "mV": 4510,
+    "mA_h": 8136,
+    "mA_l": 2644
+  },
+  "normal_row": {
+    "mV": 4450,
+    "mA_h": 8136,
+    "mA_l": 339
+  },
+  "observed_smart_fv_mV": 20,
+  "predicted_ffc_target_mV": 4490,
+  "predicted_normal_target_mV": 4430,
+  "remaining_unknown": [
+    "actual writer and rationale of smart_fv=20",
+    "exact runtime trigger for FFC exit",
+    "measured benefit of any proposed optimization"
+  ]
+}

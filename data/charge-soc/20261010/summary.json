@@ -1,0 +1,325 @@
+{
+  "source_roots": [
+    "/workspace/mounts/data/local/tmp/thermal_work/charge-soc-20261010-2027",
+    "/workspace/mounts/data/local/tmp/thermal_work/charge-soc-20261010-2030"
+  ],
+  "note": "First capture timed out after 10s: two sysfs rows retained. Second bounded capture completed. Kernel ring logs are read-only retrospective snapshots; no 79-to-80 crossing captured. Sysfs fields are sequential, not atomic. Timestamp decimal commas normalized in exported CSV.",
+  "fg_count": 376,
+  "regulation_count": 534,
+  "sysfs_count": 27,
+  "soc_summary": [
+    {
+      "soc": 83,
+      "n": 30,
+      "time_start": "20:24:02.041",
+      "time_end": "20:24:33.593",
+      "median_current_A": 4.686,
+      "median_battery_net_W": 20.948867999999997,
+      "temp_C_range": [
+        41.1,
+        42.1
+      ],
+      "rsoc_range": [
+        81,
+        81
+      ]
+    },
+    {
+      "soc": 84,
+      "n": 37,
+      "time_start": "20:24:34.692",
+      "time_end": "20:25:13.846",
+      "median_current_A": 4.684,
+      "median_battery_net_W": 21.003056,
+      "temp_C_range": [
+        41.8,
+        42.1
+      ],
+      "rsoc_range": [
+        81,
+        82
+      ]
+    },
+    {
+      "soc": 85,
+      "n": 41,
+      "time_start": "20:25:14.941",
+      "time_end": "20:25:58.461",
+      "median_current_A": 4.325,
+      "median_battery_net_W": 19.35005,
+      "temp_C_range": [
+        41.8,
+        42.1
+      ],
+      "rsoc_range": [
+        82,
+        83
+      ]
+    },
+    {
+      "soc": 86,
+      "n": 42,
+      "time_start": "20:25:59.551",
+      "time_end": "20:26:44.190",
+      "median_current_A": 4.113,
+      "median_battery_net_W": 18.411865499999998,
+      "temp_C_range": [
+        41.7,
+        42.1
+      ],
+      "rsoc_range": [
+        83,
+        84
+      ]
+    },
+    {
+      "soc": 87,
+      "n": 47,
+      "time_start": "20:26:45.281",
+      "time_end": "20:27:35.348",
+      "median_current_A": 3.82,
+      "median_battery_net_W": 17.10214,
+      "temp_C_range": [
+        41.6,
+        42.5
+      ],
+      "rsoc_range": [
+        84,
+        85
+      ]
+    },
+    {
+      "soc": 88,
+      "n": 49,
+      "time_start": "20:27:36.456",
+      "time_end": "20:28:28.665",
+      "median_current_A": 3.622,
+      "median_battery_net_W": 16.201206,
+      "temp_C_range": [
+        42.1,
+        42.5
+      ],
+      "rsoc_range": [
+        85,
+        86
+      ]
+    },
+    {
+      "soc": 89,
+      "n": 51,
+      "time_start": "20:28:29.768",
+      "time_end": "20:29:24.166",
+      "median_current_A": 3.43,
+      "median_battery_net_W": 15.29437,
+      "temp_C_range": [
+        41.8,
+        42.1
+      ],
+      "rsoc_range": [
+        86,
+        87
+      ]
+    },
+    {
+      "soc": 90,
+      "n": 56,
+      "time_start": "20:29:25.258",
+      "time_end": "20:30:25.144",
+      "median_current_A": 3.276,
+      "median_battery_net_W": 14.6775015,
+      "temp_C_range": [
+        41.8,
+        42.3
+      ],
+      "rsoc_range": [
+        87,
+        88
+      ]
+    },
+    {
+      "soc": 91,
+      "n": 23,
+      "time_start": "20:30:26.245",
+      "time_end": "20:31:38.685",
+      "median_current_A": 1.676,
+      "median_battery_net_W": 7.406244,
+      "temp_C_range": [
+        41.8,
+        42.3
+      ],
+      "rsoc_range": [
+        88,
+        89
+      ]
+    }
+  ],
+  "dt": {
+    "max_vbat": [
+      4490
+    ],
+    "max_vbat_threshold": [
+      4580
+    ],
+    "qc_taper_soc_thr": [
+      100
+    ],
+    "drop_fv_cycle": [
+      300
+    ],
+    "drop_fv_value": [
+      20
+    ],
+    "batt_para_atl": [
+      [
+        "-65535",
+        "13",
+        "0",
+        "2",
+        "0",
+        "null",
+        "null",
+        "null",
+        "null"
+      ],
+      [
+        "13",
+        "18",
+        "0",
+        "2",
+        "4068",
+        "normal_para_13_18",
+        "null",
+        "null",
+        "null"
+      ],
+      [
+        "18",
+        "23",
+        "0",
+        "1",
+        "10170",
+        "normal_para_18_23",
+        "ffc_para_18_23",
+        "null",
+        "ffc_stage_18_23"
+      ],
+      [
+        "23",
+        "25",
+        "0",
+        "1",
+        "18400",
+        "normal_para_23_25",
+        "ffc_para_23_25",
+        "null",
+        "ffc_stage_23_25"
+      ],
+      [
+        "25",
+        "35",
+        "0",
+        "0",
+        "18400",
+        "normal_para_25_35",
+        "ffc_para_25_35",
+        "null",
+        "ffc_stage_25_35"
+      ],
+      [
+        "35",
+        "40",
+        "1",
+        "0",
+        "18400",
+        "normal_para_35_40",
+        "ffc_para_35_40",
+        "null",
+        "ffc_stage_35_40"
+      ],
+      [
+        "40",
+        "48",
+        "1",
+        "0",
+        "18400",
+        "normal_para_40_48",
+        "ffc_para_40_48",
+        "null",
+        "ffc_stage_40_48"
+      ],
+      [
+        "48",
+        "65535",
+        "2",
+        "0",
+        "0",
+        "null",
+        "null",
+        "null",
+        "null"
+      ]
+    ],
+    "ffc_para_40_48": [
+      [
+        "4285",
+        "18400",
+        "12400"
+      ],
+      [
+        "4345",
+        "12400",
+        "12204"
+      ],
+      [
+        "4395",
+        "12204",
+        "10170"
+      ],
+      [
+        "4495",
+        "10170",
+        "8136"
+      ],
+      [
+        "4555",
+        "8136",
+        "2644"
+      ]
+    ],
+    "normal_para_40_48": [
+      [
+        "4285",
+        "18400",
+        "8136"
+      ],
+      [
+        "4485",
+        "8136",
+        "800"
+      ]
+    ],
+    "drop_fcc_para": [
+      [
+        "300",
+        "0"
+      ],
+      [
+        "800",
+        "500"
+      ],
+      [
+        "65535",
+        "1000"
+      ]
+    ]
+  },
+  "voltage_targets": [
+    4430,
+    4490
+  ],
+  "stages": [
+    3,
+    9
+  ],
+  "module_config_unchanged": true
+}

@@ -1,0 +1,18 @@
+{
+  "library_sha256": "91726ff1d31b844d575831bf437f4edd3d475dd870b4f0216373fa9300d531f9",
+  "scope": "offline source decode, no live RAM extraction and no deployment",
+  "files": [
+    {
+      "name": "BAA_config_common.json",
+      "source_sha256": "a6b12803a795e17ca1509991ba3e9a837d5906d1b25b259ea110edd46da2b349",
+      "plain_sha256": "40414ab4e33153c131095bdee75c7d2d709b3172ab3900946e1d1f7794a26973",
+      "exact_cipher_roundtrip": true
+    },
+    {
+      "name": "BAA_config_pudding.json",
+      "source_sha256": "8dc564f8e826da97d49de1d3bb68894ba12458765e17fadc16bfe4119edd5039",
+      "plain_sha256": "fcf343fa8f44d2c9141fc2276e2b2e56c625dd05bd3c9784d2ff9090a944d533",
+      "exact_cipher_roundtrip": true
+    }
+  ]
+}

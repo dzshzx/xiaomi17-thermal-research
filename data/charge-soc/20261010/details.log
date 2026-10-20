@@ -1,0 +1,820 @@
+=== 2026-10-10T20:29:34,174709520+08:00 sample=0
+ts=2026-10-10 20:29:33
+ts_epoch=1791635373
+mode=ARMED
+body=439
+dirs=F:424 B:439 L:416 R:416 T:411
+sensors=pa1:50828 ct:55691 pa2:49772 qt:45312 wt:51586 bt:45000 cu:54268
+rt_enable=0
+rt_active=0
+rt_desc=off
+trip_src=
+nolimit=0
+cdev0=0
+cdev1=0
+gpu_enable=0
+gpu_active=0
+gpu_desc=off
+gpu_cdev=0
+gpu_max=1200000000
+p0_max=2496000
+p0_min=384000
+p6_max=2880000
+p6_min=768000
+ch_enable=1
+ch_mode=limit:18400
+ch_band=1
+batt=420
+tdie=575
+usb=1
+ch_effective=DEBUG_FORCE_CLIENT type=Min v=18400
+usb_uv=18341000
+usb_ua=0
+bat_ua=-2391000
+cp_vbus=18387
+cp_ibus=1102
+wtr=0
+wctrl=0
+conf_sha=d1137378f6a3a25391be3349d6ac95754c724b044a5e4c3b4dffff18a3a29ba4
+boost_enable=0
+boost=0
+sconfig=0
+trip=re-armed
+layer=active
+layer_set=nogpu-nochg
+layer_reload=0
+gpu_stock_off=1
+chg_stock_off=1
+fuse_cpu_keep=1
+tj_cpu=62900
+tjc_th=0
+tj_layer=1
+tj_target=105000
+tj_state=armed
+tj_sensor=ok
+tj_max=75700
+tj_guard=110000
+dyntj=105000
+hwtrip=105000
+gpu_trip=105000
+nolimit_bind=1
+trip_bad=0
+trip_fixes=0
+== curr_max
+curr_max: anti_disconn:			en=0 v=0
+curr_max: third-party:			en=0 v=0
+curr_max: non_mi_pps:			en=0 v=0
+curr_max: sw_ocp:			en=0 v=0
+curr_max: thermal:			en=1 v=18400
+curr_max: channel:			en=1 v=18400
+curr_max: adapter:			en=1 v=20000
+curr_max: jeita:			en=1 v=8136
+curr_max: effective=DEBUG_FORCE_CLIENT type=Min v=18400
+== term_volt
+term_volt: batt_miss:			en=0 v=4400
+term_volt: jeita:			en=1 v=4510
+term_volt: cp_to_pmic:			en=0 v=4400
+term_volt: effective=jeita type=Min v=4510
+== term_curr
+term_curr: calibration:			en=0 v=0
+term_curr: para_term:			en=0 v=0
+term_curr: jeita:			en=1 v=2644
+term_curr: effective=jeita type=Max v=2644
+== smartchg_delta_fv
+smartchg_delta_fv: smart_chg:			en=1 v=20
+smartchg_delta_fv: effective=smart_chg type=Max v=20
+== smartchg_delta_ichg
+smartchg_delta_ichg: batt_health:			en=1 v=0
+smartchg_delta_ichg: smart_chg:			en=0 v=0
+smartchg_delta_ichg: effective=batt_health type=Max v=0
+== smartchg_set_fcc
+smartchg_set_fcc: effective=none type=Min v=0
+== soc_limit
+soc_limit: endurance:			en=0 v=0
+soc_limit: navigation:			en=0 v=0
+soc_limit: effective=none type=Min v=101
+== quick_chg_disable
+quick_chg_disable: batt_auth:			en=0 v=0
+quick_chg_disable: soc_limit:			en=1 v=0
+quick_chg_disable: batt_miss:			en=0 v=0
+quick_chg_disable: wireless_revchg:			en=1 v=0
+quick_chg_disable: effective=wireless_revchg type=Set_Or v=0
+== chg_enable
+chg_enable: cp_chg_done:			en=0 v=0
+chg_enable: term_recharge:			en=0 v=0
+chg_enable: soc_limit:			en=0 v=1
+chg_enable: debug_soc_limit:			en=0 v=0
+chg_enable: jeita-hot:			en=1 v=1
+chg_enable: jeita:			en=1 v=1
+chg_enable: online:			en=1 v=1
+chg_enable: wls_qc_done:			en=0 v=0
+chg_enable: vbat_ovp:			en=0 v=1
+chg_enable: csd_pulse:			en=0 v=0
+chg_enable: effective=online type=Set_And v=1
+== input_suspend
+input_suspend: wire_qc:			en=1 v=1
+input_suspend: micharge:			en=0 v=0
+input_suspend: effective=wire_qc type=Set_Or v=1
+== buck_charge_curr
+buck_charge_curr: batt_auth:			en=0 v=0
+buck_charge_curr: losslessRec:			en=0 v=0
+buck_charge_curr: soc_limit:			en=0 v=0
+buck_charge_curr: batt_miss:			en=0 v=100
+buck_charge_curr: volt_thermal_limit:			en=1 v=3000
+buck_charge_curr: jeita:			en=1 v=4000
+buck_charge_curr: sw_cv:			en=0 v=0
+buck_charge_curr: csd_pulse:			en=0 v=0
+buck_charge_curr: effective=volt_thermal_limit type=Min v=3000
+== buck_input
+buck_input: volt_limit:			en=1 v=1000
+buck_input: input_suspend:			en=1 v=0
+buck_input: wire_qc:			en=0 v=0
+buck_input: cp_chg_done:			en=0 v=0
+buck_input: batt_miss:			en=0 v=0
+buck_input: usbicl:			en=0 v=0
+buck_input: sdpicl:			en=0 v=0
+buck_input: pd_auth:			en=0 v=0
+buck_input: non_compliant_qc:			en=0 v=0
+buck_input: sw_aicl:			en=0 v=0
+buck_input: wireless_revchg:			en=0 v=0
+buck_input: effective=input_suspend type=Min v=0
+== div4_single
+div4_single: mca_thermal:			en=1 v=18400
+div4_single: mca_thermal_fail:			en=0 v=0
+div4_single: effective=mca_thermal type=Min v=18400
+== div4_multi
+div4_multi: mca_thermal:			en=1 v=18400
+div4_multi: mca_thermal_fail:			en=0 v=0
+div4_multi: effective=mca_thermal type=Min v=18400
+soc_limit=0
+
+smart_fv=20
+
+smart_ichg=0
+
+smart_chg=64
+
+smart_night=0
+
+smart_batt=0
+
+batt_safe_lvl=0
+
+batt_safe_vlim=0
+
+=== 2026-10-10T20:30:06,549092737+08:00 sample=6
+ts=2026-10-10 20:30:03
+ts_epoch=1791635403
+mode=ARMED
+body=433
+dirs=F:419 B:433 L:412 R:414 T:409
+sensors=pa1:48976 ct:51627 pa2:48157 qt:45173 wt:50562 bt:45100 cu:50429
+rt_enable=0
+rt_active=0
+rt_desc=off
+trip_src=
+nolimit=0
+cdev0=0
+cdev1=0
+gpu_enable=0
+gpu_active=0
+gpu_desc=off
+gpu_cdev=0
+gpu_max=1200000000
+p0_max=2496000
+p0_min=384000
+p6_max=2880000
+p6_min=768000
+ch_enable=1
+ch_mode=limit:18400
+ch_band=1
+batt=422
+tdie=520
+usb=1
+ch_effective=DEBUG_FORCE_CLIENT type=Min v=18400
+usb_uv=18331000
+usb_ua=0
+bat_ua=-2946000
+cp_vbus=18393
+cp_ibus=873
+wtr=0
+wctrl=0
+conf_sha=d1137378f6a3a25391be3349d6ac95754c724b044a5e4c3b4dffff18a3a29ba4
+boost_enable=0
+boost=0
+sconfig=0
+trip=re-armed
+layer=active
+layer_set=nogpu-nochg
+layer_reload=0
+gpu_stock_off=1
+chg_stock_off=1
+fuse_cpu_keep=1
+tj_cpu=62900
+tjc_th=0
+tj_layer=1
+tj_target=105000
+tj_state=armed
+tj_sensor=ok
+tj_max=55800
+tj_guard=110000
+dyntj=105000
+hwtrip=105000
+gpu_trip=105000
+nolimit_bind=1
+trip_bad=0
+trip_fixes=0
+== curr_max
+curr_max: anti_disconn:			en=0 v=0
+curr_max: third-party:			en=0 v=0
+curr_max: non_mi_pps:			en=0 v=0
+curr_max: sw_ocp:			en=0 v=0
+curr_max: thermal:			en=1 v=18400
+curr_max: channel:			en=1 v=18400
+curr_max: adapter:			en=1 v=20000
+curr_max: jeita:			en=1 v=8136
+curr_max: effective=DEBUG_FORCE_CLIENT type=Min v=18400
+== term_volt
+term_volt: batt_miss:			en=0 v=4400
+term_volt: jeita:			en=1 v=4510
+term_volt: cp_to_pmic:			en=0 v=4400
+term_volt: effective=jeita type=Min v=4510
+== term_curr
+term_curr: calibration:			en=0 v=0
+term_curr: para_term:			en=0 v=0
+term_curr: jeita:			en=1 v=2644
+term_curr: effective=jeita type=Max v=2644
+== smartchg_delta_fv
+smartchg_delta_fv: smart_chg:			en=1 v=20
+smartchg_delta_fv: effective=smart_chg type=Max v=20
+== smartchg_delta_ichg
+smartchg_delta_ichg: batt_health:			en=1 v=0
+smartchg_delta_ichg: smart_chg:			en=0 v=0
+smartchg_delta_ichg: effective=batt_health type=Max v=0
+== smartchg_set_fcc
+smartchg_set_fcc: effective=none type=Min v=0
+== soc_limit
+soc_limit: endurance:			en=0 v=0
+soc_limit: navigation:			en=0 v=0
+soc_limit: effective=none type=Min v=101
+== quick_chg_disable
+quick_chg_disable: batt_auth:			en=0 v=0
+quick_chg_disable: soc_limit:			en=1 v=0
+quick_chg_disable: batt_miss:			en=0 v=0
+quick_chg_disable: wireless_revchg:			en=1 v=0
+quick_chg_disable: effective=wireless_revchg type=Set_Or v=0
+== chg_enable
+chg_enable: cp_chg_done:			en=0 v=0
+chg_enable: term_recharge:			en=0 v=0
+chg_enable: soc_limit:			en=0 v=1
+chg_enable: debug_soc_limit:			en=0 v=0
+chg_enable: jeita-hot:			en=1 v=1
+chg_enable: jeita:			en=1 v=1
+chg_enable: online:			en=1 v=1
+chg_enable: wls_qc_done:			en=0 v=0
+chg_enable: vbat_ovp:			en=0 v=1
+chg_enable: csd_pulse:			en=0 v=0
+chg_enable: effective=online type=Set_And v=1
+== input_suspend
+input_suspend: wire_qc:			en=1 v=1
+input_suspend: micharge:			en=0 v=0
+input_suspend: effective=wire_qc type=Set_Or v=1
+== buck_charge_curr
+buck_charge_curr: batt_auth:			en=0 v=0
+buck_charge_curr: losslessRec:			en=0 v=0
+buck_charge_curr: soc_limit:			en=0 v=0
+buck_charge_curr: batt_miss:			en=0 v=100
+buck_charge_curr: volt_thermal_limit:			en=1 v=3000
+buck_charge_curr: jeita:			en=1 v=4000
+buck_charge_curr: sw_cv:			en=0 v=0
+buck_charge_curr: csd_pulse:			en=0 v=0
+buck_charge_curr: effective=volt_thermal_limit type=Min v=3000
+== buck_input
+buck_input: volt_limit:			en=1 v=1000
+buck_input: input_suspend:			en=1 v=0
+buck_input: wire_qc:			en=0 v=0
+buck_input: cp_chg_done:			en=0 v=0
+buck_input: batt_miss:			en=0 v=0
+buck_input: usbicl:			en=0 v=0
+buck_input: sdpicl:			en=0 v=0
+buck_input: pd_auth:			en=0 v=0
+buck_input: non_compliant_qc:			en=0 v=0
+buck_input: sw_aicl:			en=0 v=0
+buck_input: wireless_revchg:			en=0 v=0
+buck_input: effective=input_suspend type=Min v=0
+== div4_single
+div4_single: mca_thermal:			en=1 v=18400
+div4_single: mca_thermal_fail:			en=0 v=0
+div4_single: effective=mca_thermal type=Min v=18400
+== div4_multi
+div4_multi: mca_thermal:			en=1 v=18400
+div4_multi: mca_thermal_fail:			en=0 v=0
+div4_multi: effective=mca_thermal type=Min v=18400
+soc_limit=0
+
+smart_fv=20
+
+smart_ichg=0
+
+smart_chg=64
+
+smart_night=0
+
+smart_batt=0
+
+batt_safe_lvl=0
+
+batt_safe_vlim=0
+
+=== 2026-10-10T20:30:38,448858350+08:00 sample=12
+ts=2026-10-10 20:30:36
+ts_epoch=1791635436
+mode=ARMED
+body=432
+dirs=F:420 B:432 L:410 R:415 T:409
+sensors=pa1:48324 ct:52321 pa2:47433 qt:45230 wt:50528 bt:44700 cu:50744
+rt_enable=0
+rt_active=0
+rt_desc=off
+trip_src=
+nolimit=0
+cdev0=0
+cdev1=0
+gpu_enable=0
+gpu_active=0
+gpu_desc=off
+gpu_cdev=0
+gpu_max=1200000000
+p0_max=2496000
+p0_min=384000
+p6_max=2880000
+p6_min=768000
+ch_enable=1
+ch_mode=limit:18400
+ch_band=1
+batt=418
+tdie=535
+usb=1
+ch_effective=DEBUG_FORCE_CLIENT type=Min v=18400
+usb_uv=17647000
+usb_ua=0
+bat_ua=-612000
+cp_vbus=12687
+cp_ibus=5
+wtr=0
+wctrl=0
+conf_sha=d1137378f6a3a25391be3349d6ac95754c724b044a5e4c3b4dffff18a3a29ba4
+boost_enable=0
+boost=0
+sconfig=0
+trip=re-armed
+layer=active
+layer_set=nogpu-nochg
+layer_reload=0
+gpu_stock_off=1
+chg_stock_off=1
+fuse_cpu_keep=1
+tj_cpu=62900
+tjc_th=0
+tj_layer=1
+tj_target=105000
+tj_state=armed
+tj_sensor=ok
+tj_max=58500
+tj_guard=110000
+dyntj=105000
+hwtrip=105000
+gpu_trip=105000
+nolimit_bind=1
+trip_bad=0
+trip_fixes=0
+== curr_max
+curr_max: anti_disconn:			en=0 v=0
+curr_max: third-party:			en=0 v=0
+curr_max: non_mi_pps:			en=0 v=0
+curr_max: sw_ocp:			en=0 v=0
+curr_max: thermal:			en=1 v=18400
+curr_max: channel:			en=1 v=18400
+curr_max: adapter:			en=1 v=20000
+curr_max: jeita:			en=1 v=8136
+curr_max: effective=DEBUG_FORCE_CLIENT type=Min v=18400
+== term_volt
+term_volt: batt_miss:			en=0 v=4400
+term_volt: jeita:			en=1 v=4510
+term_volt: cp_to_pmic:			en=0 v=4400
+term_volt: effective=jeita type=Min v=4510
+== term_curr
+term_curr: calibration:			en=0 v=0
+term_curr: para_term:			en=0 v=0
+term_curr: jeita:			en=1 v=2644
+term_curr: effective=jeita type=Max v=2644
+== smartchg_delta_fv
+smartchg_delta_fv: smart_chg:			en=1 v=20
+smartchg_delta_fv: effective=smart_chg type=Max v=20
+== smartchg_delta_ichg
+smartchg_delta_ichg: batt_health:			en=1 v=0
+smartchg_delta_ichg: smart_chg:			en=0 v=0
+smartchg_delta_ichg: effective=batt_health type=Max v=0
+== smartchg_set_fcc
+smartchg_set_fcc: effective=none type=Min v=0
+== soc_limit
+soc_limit: endurance:			en=0 v=0
+soc_limit: navigation:			en=0 v=0
+soc_limit: effective=none type=Min v=101
+== quick_chg_disable
+quick_chg_disable: batt_auth:			en=0 v=0
+quick_chg_disable: soc_limit:			en=1 v=0
+quick_chg_disable: batt_miss:			en=0 v=0
+quick_chg_disable: wireless_revchg:			en=1 v=0
+quick_chg_disable: effective=wireless_revchg type=Set_Or v=0
+== chg_enable
+chg_enable: cp_chg_done:			en=0 v=0
+chg_enable: term_recharge:			en=0 v=0
+chg_enable: soc_limit:			en=0 v=1
+chg_enable: debug_soc_limit:			en=0 v=0
+chg_enable: jeita-hot:			en=1 v=1
+chg_enable: jeita:			en=1 v=1
+chg_enable: online:			en=1 v=1
+chg_enable: wls_qc_done:			en=0 v=0
+chg_enable: vbat_ovp:			en=0 v=1
+chg_enable: csd_pulse:			en=0 v=0
+chg_enable: effective=online type=Set_And v=1
+== input_suspend
+input_suspend: wire_qc:			en=0 v=0
+input_suspend: micharge:			en=0 v=0
+input_suspend: effective=none type=Set_Or v=0
+== buck_charge_curr
+buck_charge_curr: batt_auth:			en=0 v=0
+buck_charge_curr: losslessRec:			en=0 v=0
+buck_charge_curr: soc_limit:			en=0 v=0
+buck_charge_curr: batt_miss:			en=0 v=100
+buck_charge_curr: volt_thermal_limit:			en=1 v=3000
+buck_charge_curr: jeita:			en=1 v=4000
+buck_charge_curr: sw_cv:			en=0 v=0
+buck_charge_curr: csd_pulse:			en=0 v=0
+buck_charge_curr: effective=volt_thermal_limit type=Min v=3000
+== buck_input
+buck_input: volt_limit:			en=1 v=1000
+buck_input: input_suspend:			en=0 v=0
+buck_input: wire_qc:			en=0 v=0
+buck_input: cp_chg_done:			en=0 v=0
+buck_input: batt_miss:			en=0 v=0
+buck_input: usbicl:			en=0 v=0
+buck_input: sdpicl:			en=0 v=0
+buck_input: pd_auth:			en=0 v=0
+buck_input: non_compliant_qc:			en=0 v=0
+buck_input: sw_aicl:			en=0 v=0
+buck_input: wireless_revchg:			en=0 v=0
+buck_input: effective=volt_limit type=Min v=1000
+== div4_single
+div4_single: mca_thermal:			en=1 v=18400
+div4_single: mca_thermal_fail:			en=0 v=0
+div4_single: effective=mca_thermal type=Min v=18400
+== div4_multi
+div4_multi: mca_thermal:			en=1 v=18400
+div4_multi: mca_thermal_fail:			en=0 v=0
+div4_multi: effective=mca_thermal type=Min v=18400
+soc_limit=0
+
+smart_fv=20
+
+smart_ichg=0
+
+smart_chg=64
+
+smart_night=0
+
+smart_batt=0
+
+batt_safe_lvl=0
+
+batt_safe_vlim=0
+
+=== 2026-10-10T20:31:10,686845265+08:00 sample=18
+ts=2026-10-10 20:31:07
+ts_epoch=1791635467
+mode=ARMED
+body=429
+dirs=F:416 B:429 L:407 R:412 T:405
+sensors=pa1:48167 ct:48370 pa2:47279 qt:44554 wt:49442 bt:43500 cu:49542
+rt_enable=0
+rt_active=0
+rt_desc=off
+trip_src=
+nolimit=0
+cdev0=0
+cdev1=0
+gpu_enable=0
+gpu_active=0
+gpu_desc=off
+gpu_cdev=0
+gpu_max=1200000000
+p0_max=2496000
+p0_min=384000
+p6_max=2880000
+p6_min=768000
+ch_enable=1
+ch_mode=limit:18400
+ch_band=1
+batt=422
+tdie=465
+usb=1
+ch_effective=DEBUG_FORCE_CLIENT type=Min v=18400
+usb_uv=8709000
+usb_ua=1131000
+bat_ua=-1670000
+cp_vbus=8737
+cp_ibus=3
+wtr=0
+wctrl=0
+conf_sha=d1137378f6a3a25391be3349d6ac95754c724b044a5e4c3b4dffff18a3a29ba4
+boost_enable=0
+boost=0
+sconfig=0
+trip=re-armed
+layer=active
+layer_set=nogpu-nochg
+layer_reload=0
+gpu_stock_off=1
+chg_stock_off=1
+fuse_cpu_keep=1
+tj_cpu=62900
+tjc_th=0
+tj_layer=1
+tj_target=105000
+tj_state=armed
+tj_sensor=ok
+tj_max=52700
+tj_guard=110000
+dyntj=105000
+hwtrip=105000
+gpu_trip=105000
+nolimit_bind=1
+trip_bad=0
+trip_fixes=0
+== curr_max
+curr_max: anti_disconn:			en=0 v=0
+curr_max: third-party:			en=0 v=0
+curr_max: non_mi_pps:			en=0 v=0
+curr_max: sw_ocp:			en=0 v=0
+curr_max: thermal:			en=1 v=18400
+curr_max: channel:			en=1 v=18400
+curr_max: adapter:			en=1 v=20000
+curr_max: jeita:			en=1 v=8136
+curr_max: effective=DEBUG_FORCE_CLIENT type=Min v=18400
+== term_volt
+term_volt: batt_miss:			en=0 v=4400
+term_volt: jeita:			en=1 v=4450
+term_volt: cp_to_pmic:			en=0 v=4400
+term_volt: effective=jeita type=Min v=4450
+== term_curr
+term_curr: calibration:			en=0 v=0
+term_curr: para_term:			en=0 v=0
+term_curr: jeita:			en=1 v=339
+term_curr: effective=jeita type=Max v=339
+== smartchg_delta_fv
+smartchg_delta_fv: smart_chg:			en=1 v=20
+smartchg_delta_fv: effective=smart_chg type=Max v=20
+== smartchg_delta_ichg
+smartchg_delta_ichg: batt_health:			en=1 v=0
+smartchg_delta_ichg: smart_chg:			en=0 v=0
+smartchg_delta_ichg: effective=batt_health type=Max v=0
+== smartchg_set_fcc
+smartchg_set_fcc: effective=none type=Min v=0
+== soc_limit
+soc_limit: endurance:			en=0 v=0
+soc_limit: navigation:			en=0 v=0
+soc_limit: effective=none type=Min v=101
+== quick_chg_disable
+quick_chg_disable: batt_auth:			en=0 v=0
+quick_chg_disable: soc_limit:			en=1 v=0
+quick_chg_disable: batt_miss:			en=0 v=0
+quick_chg_disable: wireless_revchg:			en=1 v=0
+quick_chg_disable: effective=wireless_revchg type=Set_Or v=0
+== chg_enable
+chg_enable: cp_chg_done:			en=0 v=0
+chg_enable: term_recharge:			en=0 v=0
+chg_enable: soc_limit:			en=0 v=1
+chg_enable: debug_soc_limit:			en=0 v=0
+chg_enable: jeita-hot:			en=1 v=1
+chg_enable: jeita:			en=1 v=1
+chg_enable: online:			en=1 v=1
+chg_enable: wls_qc_done:			en=0 v=0
+chg_enable: vbat_ovp:			en=0 v=1
+chg_enable: csd_pulse:			en=0 v=0
+chg_enable: effective=online type=Set_And v=1
+== input_suspend
+input_suspend: wire_qc:			en=0 v=0
+input_suspend: micharge:			en=0 v=0
+input_suspend: effective=none type=Set_Or v=0
+== buck_charge_curr
+buck_charge_curr: batt_auth:			en=0 v=0
+buck_charge_curr: losslessRec:			en=0 v=0
+buck_charge_curr: soc_limit:			en=0 v=0
+buck_charge_curr: batt_miss:			en=0 v=100
+buck_charge_curr: volt_thermal_limit:			en=1 v=3000
+buck_charge_curr: jeita:			en=1 v=4000
+buck_charge_curr: sw_cv:			en=0 v=0
+buck_charge_curr: csd_pulse:			en=0 v=0
+buck_charge_curr: effective=volt_thermal_limit type=Min v=3000
+== buck_input
+buck_input: volt_limit:			en=1 v=1600
+buck_input: input_suspend:			en=0 v=0
+buck_input: wire_qc:			en=0 v=0
+buck_input: cp_chg_done:			en=0 v=0
+buck_input: batt_miss:			en=0 v=0
+buck_input: usbicl:			en=0 v=0
+buck_input: sdpicl:			en=0 v=0
+buck_input: pd_auth:			en=0 v=0
+buck_input: non_compliant_qc:			en=0 v=0
+buck_input: sw_aicl:			en=0 v=0
+buck_input: wireless_revchg:			en=0 v=0
+buck_input: effective=volt_limit type=Min v=1600
+== div4_single
+div4_single: mca_thermal:			en=1 v=18400
+div4_single: mca_thermal_fail:			en=0 v=0
+div4_single: effective=mca_thermal type=Min v=18400
+== div4_multi
+div4_multi: mca_thermal:			en=1 v=18400
+div4_multi: mca_thermal_fail:			en=0 v=0
+div4_multi: effective=mca_thermal type=Min v=18400
+soc_limit=0
+
+smart_fv=20
+
+smart_ichg=0
+
+smart_chg=64
+
+smart_night=0
+
+smart_batt=0
+
+batt_safe_lvl=0
+
+batt_safe_vlim=0
+
+=== 2026-10-10T20:31:42,715466398+08:00 sample=24
+ts=2026-10-10 20:31:39
+ts_epoch=1791635499
+mode=ARMED
+body=426
+dirs=F:414 B:426 L:405 R:410 T:403
+sensors=pa1:47760 ct:48316 pa2:46895 qt:44150 wt:48757 bt:43200 cu:49505
+rt_enable=0
+rt_active=0
+rt_desc=off
+trip_src=
+nolimit=0
+cdev0=0
+cdev1=0
+gpu_enable=0
+gpu_active=0
+gpu_desc=off
+gpu_cdev=0
+gpu_max=1200000000
+p0_max=2496000
+p0_min=384000
+p6_max=2880000
+p6_min=768000
+ch_enable=1
+ch_mode=limit:18400
+ch_band=1
+batt=418
+tdie=470
+usb=1
+ch_effective=DEBUG_FORCE_CLIENT type=Min v=18400
+usb_uv=8702000
+usb_ua=1406000
+bat_ua=-1678000
+cp_vbus=8737
+cp_ibus=5
+wtr=0
+wctrl=0
+conf_sha=d1137378f6a3a25391be3349d6ac95754c724b044a5e4c3b4dffff18a3a29ba4
+boost_enable=0
+boost=0
+sconfig=0
+trip=re-armed
+layer=active
+layer_set=nogpu-nochg
+layer_reload=0
+gpu_stock_off=1
+chg_stock_off=1
+fuse_cpu_keep=1
+tj_cpu=62900
+tjc_th=0
+tj_layer=1
+tj_target=105000
+tj_state=armed
+tj_sensor=ok
+tj_max=53900
+tj_guard=110000
+dyntj=105000
+hwtrip=105000
+gpu_trip=105000
+nolimit_bind=1
+trip_bad=0
+trip_fixes=0
+== curr_max
+curr_max: anti_disconn:			en=0 v=0
+curr_max: third-party:			en=0 v=0
+curr_max: non_mi_pps:			en=0 v=0
+curr_max: sw_ocp:			en=0 v=0
+curr_max: thermal:			en=1 v=18400
+curr_max: channel:			en=1 v=18400
+curr_max: adapter:			en=1 v=20000
+curr_max: jeita:			en=1 v=8136
+curr_max: effective=DEBUG_FORCE_CLIENT type=Min v=18400
+== term_volt
+term_volt: batt_miss:			en=0 v=4400
+term_volt: jeita:			en=1 v=4450
+term_volt: cp_to_pmic:			en=0 v=4400
+term_volt: effective=jeita type=Min v=4450
+== term_curr
+term_curr: calibration:			en=0 v=0
+term_curr: para_term:			en=0 v=0
+term_curr: jeita:			en=1 v=339
+term_curr: effective=jeita type=Max v=339
+== smartchg_delta_fv
+smartchg_delta_fv: smart_chg:			en=1 v=20
+smartchg_delta_fv: effective=smart_chg type=Max v=20
+== smartchg_delta_ichg
+smartchg_delta_ichg: batt_health:			en=1 v=0
+smartchg_delta_ichg: smart_chg:			en=0 v=0
+smartchg_delta_ichg: effective=batt_health type=Max v=0
+== smartchg_set_fcc
+smartchg_set_fcc: effective=none type=Min v=0
+== soc_limit
+soc_limit: endurance:			en=0 v=0
+soc_limit: navigation:			en=0 v=0
+soc_limit: effective=none type=Min v=101
+== quick_chg_disable
+quick_chg_disable: batt_auth:			en=0 v=0
+quick_chg_disable: soc_limit:			en=1 v=0
+quick_chg_disable: batt_miss:			en=0 v=0
+quick_chg_disable: wireless_revchg:			en=1 v=0
+quick_chg_disable: effective=wireless_revchg type=Set_Or v=0
+== chg_enable
+chg_enable: cp_chg_done:			en=0 v=0
+chg_enable: term_recharge:			en=0 v=0
+chg_enable: soc_limit:			en=0 v=1
+chg_enable: debug_soc_limit:			en=0 v=0
+chg_enable: jeita-hot:			en=1 v=1
+chg_enable: jeita:			en=1 v=1
+chg_enable: online:			en=1 v=1
+chg_enable: wls_qc_done:			en=0 v=0
+chg_enable: vbat_ovp:			en=0 v=1
+chg_enable: csd_pulse:			en=0 v=0
+chg_enable: effective=online type=Set_And v=1
+== input_suspend
+input_suspend: wire_qc:			en=0 v=0
+input_suspend: micharge:			en=0 v=0
+input_suspend: effective=none type=Set_Or v=0
+== buck_charge_curr
+buck_charge_curr: batt_auth:			en=0 v=0
+buck_charge_curr: losslessRec:			en=0 v=0
+buck_charge_curr: soc_limit:			en=0 v=0
+buck_charge_curr: batt_miss:			en=0 v=100
+buck_charge_curr: volt_thermal_limit:			en=1 v=3000
+buck_charge_curr: jeita:			en=1 v=4000
+buck_charge_curr: sw_cv:			en=0 v=0
+buck_charge_curr: csd_pulse:			en=0 v=0
+buck_charge_curr: effective=volt_thermal_limit type=Min v=3000
+== buck_input
+buck_input: volt_limit:			en=1 v=1600
+buck_input: input_suspend:			en=0 v=0
+buck_input: wire_qc:			en=0 v=0
+buck_input: cp_chg_done:			en=0 v=0
+buck_input: batt_miss:			en=0 v=0
+buck_input: usbicl:			en=0 v=0
+buck_input: sdpicl:			en=0 v=0
+buck_input: pd_auth:			en=0 v=0
+buck_input: non_compliant_qc:			en=0 v=0
+buck_input: sw_aicl:			en=0 v=0
+buck_input: wireless_revchg:			en=0 v=0
+buck_input: effective=volt_limit type=Min v=1600
+== div4_single
+div4_single: mca_thermal:			en=1 v=18400
+div4_single: mca_thermal_fail:			en=0 v=0
+div4_single: effective=mca_thermal type=Min v=18400
+== div4_multi
+div4_multi: mca_thermal:			en=1 v=18400
+div4_multi: mca_thermal_fail:			en=0 v=0
+div4_multi: effective=mca_thermal type=Min v=18400
+soc_limit=0
+
+smart_fv=20
+
+smart_ichg=0
+
+smart_chg=64
+
+smart_night=0
+
+smart_batt=0
+
+batt_safe_lvl=0
+
+batt_safe_vlim=0
+
