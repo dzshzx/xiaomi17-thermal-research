@@ -1,18 +1,19 @@
-# 第二轮守护开销优化：去掉每轮子进程（候选，未部署）
+# 第二轮守护开销优化：去掉每轮子进程（已原地部署）
 
-2026-10-20，用户要求“优化模块的消耗”。依据是[现场复核](../../field-review/20261020/README.md)：v2.0.14守护开机以来单核18.8%，每轮约62次fork、14次exec，CPU的87%花在子进程上，读sysfs本身几乎不花时间。本轮只改`module/v2/run.sh`和对应测试，构建了候选包并在手机上做隔离验证；**没有部署，现役仍是v2.0.14（run.sh `f6562e70…`）**。专题见[daemon-overhead.md](../../../docs/daemon-overhead.md)，开放项见safety-audit第10项。
+2026-10-20，用户要求“优化模块的消耗”。依据是[现场复核](../../field-review/20261020/README.md)：v2.0.14守护开机以来单核18.8%，每轮约62次fork、14次exec，CPU的87%花在子进程上，读sysfs本身几乎不花时间。本轮只改`module/v2/run.sh`和对应测试，先在手机上做隔离验证，随后按用户要求与WebUI预设调整一起提交（a275af4、64a2a97）、推送并原地部署，见文末“部署”。专题见[daemon-overhead.md](../../../docs/daemon-overhead.md)，开放项见safety-audit第10项。
 
 ## 候选身份
 
 | 项目 | 值 |
 |---|---|
 | 基线提交 | c6330d3e3e71e3e826430ca499b235424a2de638 |
-| 候选包 | `xiaomi17_charge_thermal_v2.0.14_overhead2-633cb7cf.zip`，1761738字节，437个条目 |
-| 候选包SHA256 | e41b274df24057c7681a29cdadd33fad81fc93eb440e74e8099ebd64b23f7c5e |
+| 部署的包 | `xiaomi17_charge_thermal_v2.0.14_overhead2-64a2a97.zip`，由提交64a2a97构建，1761764字节，437个条目 |
+| 包SHA256 | 4e6123a7c1d402758b306a72ba4b9ea638ca261ef9931ee2bcd386de47650010 |
 | run.sh SHA256 | 633cb7cfb53d6b0e13858d5732097ea222351afd715fe3f0213b1350585d939b |
-| 与已装模块对比 | 436个文件除run.sh外逐字节一致；customize.sh只在包内 |
+| webroot/index.html SHA256 | 46f535956bb9ded9…（含同日调整的预设） |
+| 与v2.0.14相比 | 只有run.sh与index.html不同 |
 
-module.prop仍是v2.0.14/2014，没有升版本，必须按文件名后缀和哈希区分。候选包在已忽略的`module/release/`，见`candidate.json`。
+module.prop仍是v2.0.14/2014，没有升版本，必须按文件名后缀和哈希区分。隔离验证时先构建过只含run.sh改动的`overhead2-633cb7cf`包（SHA256 e41b274d…），run.sh相同，已被64a2a97包取代并删除。包在已忽略的`module/release/`，见`candidate.json`。
 
 ## 改了什么
 
@@ -62,9 +63,27 @@ fork/exec来自临时tracefs实例（`trace_replay.sh`，结束即删除实例�
 
 ## 不能据此说明的
 
-- 回放的每轮CPU约降到原来的十分之一，但这是隔离副本，不是真实守护；真实单核占用要部署后用同一方法实测。
+- 回放的每轮CPU约降到原来的十分之一；真实守护部署前后的对比见下文，两者情境不同，不互相替代。
 - 不是整机省电数字。系统本次开机一直无法挂起（suspend成功0次），做电量A/B前要先解决。
 - 未接电时每轮写WTR、读cp_master三节点并引发内核报错的问题没有改，需要插拔实测等价；保险丝轮次、曲线回差、充电台账等第10项其余问题也未动。
+
+## 部署（2026-10-20 22:56）
+
+用户要求“提交、推送、部署”。按`scripts/deploy_inplace.sh`（SHA256 ecfe07a0…，即仓库版本）原地部署，不重启手机：
+
+- 校验包哈希后备份模块目录到`/data/local/tmp/eta/module-backup-20261020-225601`（v2.0.14，run.sh `f6562e70…`），逐文件覆盖并核对，436个文件一致、无多余文件、customize.sh已删；守护重启为PID 11543。
+- 读回：ARMED、active/nogpu-nochg、芯片降频温度105°C、trip_bad=0，用户配置`099cd69b…`未变。启动时1个降频点被拒，6秒后补写成功，与以往重启后的表现相同。
+- 新的参考文件`daemon.lock/conf.ref`的修改时间与配置文件一致（19:45）。
+
+真实守护CPU（自身+已回收子进程，`measure.sh`，每秒用内建read读状态时间戳）：
+
+| 窗口 | 版本 | 时长 | 单核占用 | 状态最大间隔 |
+|---|---|---:|---:|---:|
+| 22:53 部署前 | v2.0.14 | 121.6秒 | 12.37% | 3秒 |
+| 22:57 部署后 | 候选 | 122.1秒 | 2.88% | 3秒 |
+| 22:59–23:06 部署后 | 候选 | 427.5秒（含一次定期配置复核） | 2.98% | 3秒 |
+
+两段都是亮屏、未充电、机身约38–41°C，但前台活动没有固定，频率也未固定；只说明真实守护占用明显下降，不是严格同条件对比，更不是整机省电数字。10-20白天现场复核时v2.0.14为单核17.2–18.8%。
 
 ## 文件
 
@@ -77,5 +96,6 @@ fork/exec来自临时tracefs实例（`trace_replay.sh`，结束即删除实例�
 | `prepare_native.py`、`native-*.log` | 手机两种Shell的导出用例与结果 |
 | `mutate.sh`、`mutate.log` | 变异对照 |
 | `bench2.sh`、`bench2-output.txt` | 外部命令与内建的单次开销 |
+| `measure.sh`、`measure-*.txt` | 部署前后真实守护CPU与状态间隔 |
 
 原始trace（含全机进程名）、完整回放副本和夹具留在设备`/data/local/tmp/eta/overhead2-20261020/`，不入库。

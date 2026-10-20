@@ -1,0 +1,2 @@
+pid=5159 ticks=5284249->5285754 d=1505 uptime=286558.03->286679.65 updates=54 maxgap=3s
+cpu_single_core_pct=12.37
