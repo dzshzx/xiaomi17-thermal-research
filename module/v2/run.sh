@@ -28,7 +28,7 @@ WCTRL=/sys/class/xm_power/charger/charger_thermal/wired_ctrl_limit   # 系统充
 BOOSTF=/sys/devices/system/cpu/cpufreq/boost
 # votable 根目录：debugfs 挂载在 /dev 下，**两段目录名每次开机随机化**
 # （实测 ksm_wnuw/ngn_fsjb → kziymrmw/nujxhwkc），因此必须动态发现，不能写死。
-# 由 find_vote() 在启动时填充，指向 .../business-votable/curr_max
+# 由 find_vote_v 在启动时填充，指向 .../business-votable/curr_max
 VOTE=""
 
 # —— 冷却设备标定表从 freq_table.conf 读取（单一来源，WebUI 也用它生成下拉选项）——
@@ -284,11 +284,13 @@ find_cdev() {
 # 用 shell glob 而非 find —— 目录名含随机串，glob 更省事也足够。
 # 注意 /dev 下可能同时存在多个 business-votable（不同内核模块各有一套），
 # 用 curr_max 子目录且可读 status 者判定为有效。
-find_vote() {
-  for d in /dev/*/*/business-votable/curr_max; do
-    [ -d "$d" ] || continue
-    [ -r "$d/status" ] || continue
-    echo "$d"; return 0
+# 结果直接放进 VOTE（找不到为空并返回 1），主循环重试时不经命令替换。
+find_vote_v() {
+  VOTE=""
+  for _fv_d in /dev/*/*/business-votable/curr_max; do
+    [ -d "$_fv_d" ] || continue
+    [ -r "$_fv_d/status" ] || continue
+    VOTE=$_fv_d; return 0
   done
   return 1
 }
@@ -299,7 +301,7 @@ discover() {
   CD_L0=$(find_cdev cpu-cluster0); CD_L1=$(find_cdev cpu-cluster1)
   # GPU：优先 type=gpu（内核 qti_devfreq_cdev），退化到 type=kgsl（专有，语义等价）
   CD_GPU=$(find_cdev gpu); [ -n "$CD_GPU" ] || CD_GPU=$(find_cdev kgsl)
-  VOTE=$(find_vote)
+  find_vote_v
   RV=0
   for x in "$Z_PA1" "$Z_CT" "$Z_PA2" "$Z_QT" "$Z_WT" "$Z_BT" "$Z_CU"; do
     [ -n "$x" ] || RV=1
@@ -315,22 +317,9 @@ read_temp() { # 输出版：测试和非周期路径使用；主循环用 rtemp 
   echo "$RTEMP"
 }
 
-# 单值节点的数字快路径；异常/多行/文本仍由cat保持原始字节语义。
-# 结果仍经命令替换去掉末尾换行，不改变调用方的失败判定或读回次数。
-read_value() {
-  [ -n "$1" ] || return 1
-  _rv_value=""; _rv_sep=""
-  {
-    while IFS= read -r _rv_line || [ -n "$_rv_line" ]; do
-      _rv_value="$_rv_value$_rv_sep$_rv_line"
-      _rv_sep='
-'
-    done < "$1"
-  } 2>/dev/null || return 1
-  case "$_rv_value" in
-    ''|*[!0-9-]*) cat "$1" 2>/dev/null ;;
-    *) echo "$_rv_value" ;;
-  esac
+read_value() { # rval 的输出版，只在命令替换里用（末尾换行由命令替换去掉）；热路径用 rval 直接取变量
+  rval "$1" || return 1
+  printf '%s\n' "$RVAL"   # 不用 echo：文本值可能是 -n 或含反斜杠
 }
 
 # ============ 变量版读取（主循环热路径） ============
@@ -353,8 +342,8 @@ rtemp() {
   [ "$_rt_v" -gt 200000 ] && return 1
   RTEMP=$_rt_v
 }
-# rval：read_value 的变量版。RVAL 等于 $(read_value 文件) 的结果，返回码相同；
-# 文本、多行、空值仍由 cat 取原始字节（命令替换去掉末尾换行）
+# rval：单值节点读进 RVAL，结果与返回码等于 $(cat 文件)（read_value 是它的输出版）；
+# 数字走内建快路径，文本、多行、空值仍由 cat 取原始字节（命令替换去掉末尾换行）
 rval() {
   RVAL=""
   [ -n "$1" ] || return 1
@@ -946,7 +935,7 @@ layer_tick() { # $1=是否要求启用 $2=载荷
 # 让固件按 95°C 闭环；降到 TJ_GUARD_REARM 以下持续 TJ_GUARD_COOL 秒后恢复目标值。
 TJ_FACTORY=95000
 DTJF=$TM/dynamic_tj
-TJ_ZONES=""; HWTRIP0=""; GTRIP=""; TRIPS=""
+TJ_ZONES=""; TJ_CPU_ZONES=""; HWTRIP0=""; GTRIP=""; TRIPS=""
 # 降频点校正：mi_thermald 把 dynamic_tj 下发到 17 个 trip 时，固件偶发以 SCMI 拒绝（-13）返回，
 # 而 mi_thermald 只在目标变化或自身重启时下发，被拒的那个 trip 会一直停在旧值。
 # 持有期间逐个读回，不一致持续 TRIP_FIX_GAP 秒后由本模块直写；直写失败按 6->60 秒退避。
@@ -961,11 +950,14 @@ uptime_v() { # 开机整秒数放进 UPS（读不到为 0）；内建 read 取�
   return 0
 }
 discover_tj() {
-  TJ_ZONES=""; HWTRIP0=""; GTRIP=""; TRIPS=""
+  TJ_ZONES=""; TJ_CPU_ZONES=""; HWTRIP0=""; GTRIP=""; TRIPS=""
   for z in /sys/class/thermal/thermal_zone*; do
     t=$(read_value "$z/type")
     case "$t" in
       cpu-0-*|cpu-1-*|cpullc-*|gpuss-*|nsphmx-*) TJ_ZONES="$TJ_ZONES $z/temp" ;;
+    esac
+    case "$t" in
+      cpu-0-*|cpu-1-*) TJ_CPU_ZONES="$TJ_CPU_ZONES $z/temp" ;;
     esac
     case "$t" in
       cpu-hw-trip-*) [ -e "$z/trip_point_0_temp" ] && TRIPS="$TRIPS $z/trip_point_0_temp" ;;
@@ -988,11 +980,7 @@ tj_max_v() { # 芯片最高温(m°C)放进 TJM；没有任何有效读数时为�
 }
 tj_cpu_max_v() { # 只取 CPU 核心传感器(cpu-0-*/cpu-1-*)的最高值(m°C)放进 TJCM；无读数为空
   TJCM=""
-  for _p in $TJ_ZONES; do
-    case "$_p" in */thermal_zone*) ;; *) continue ;; esac
-    _ty=""
-    { IFS= read -r _ty < "${_p%/temp}/type"; } 2>/dev/null || [ -n "$_ty" ] || continue
-    case "$_ty" in cpu-0-*|cpu-1-*) ;; *) continue ;; esac
+  for _p in $TJ_CPU_ZONES; do   # discover_tj 按 type 筛好的 CPU 核心分区
     read -r _v 2>/dev/null < "$_p" || continue
     case "$_v" in ''|*[!0-9]*) continue ;; esac
     if [ -z "$TJCM" ] || [ "$_v" -gt "$TJCM" ]; then TJCM=$_v; fi
@@ -1398,7 +1386,7 @@ while :; do
   # ---- ③ 充电侧曲线 ----
   # 台账可能晚挂载或失效；未就绪不允许保持强制限流/放行状态。
   if [ -z "$VOTE" ] || [ ! -r "$VOTE/status" ] || [ ! -e "$VOTE/force_active" ]; then
-    VOTE=$(find_vote)
+    find_vote_v
   fi
   CH_NEXT=original; CH_KEEP=0
   if [ "$ENABLE" = 1 ] && [ "$CHARGE_ENABLE" = 1 ] && [ "$state" = ARMED ] && [ -n "$T" ]; then

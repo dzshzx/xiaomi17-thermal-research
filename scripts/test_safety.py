@@ -9,10 +9,7 @@ import subprocess,tempfile
 import re, os, runpy, contextlib, io, zipfile, shutil, time
 src=Path(__file__).resolve().parents[1].joinpath("module/v2/run.sh").read_text()
 def between(a,b): return src.split(a,1)[1].split(b,1)[0]+"\n"
-def function(name):
-    m=re.search(r"^"+name+r"\(\).*?^}\n", src, re.M|re.S)
-    assert m, name
-    return m.group(0)
+function=runpy.run_path(str(Path(__file__).with_name("test_tj_layer.py")))["fn"]
 funcs=between("read_temp()", "# ============ 启动")
 funcs="read_temp()"+funcs+function("cleanup")+function("load_conf")+function("dec_norm")+function("tj_conf_check")
 charge=between("# ---- ③ 充电侧曲线 ----", "# ---- ④ 状态文件")
@@ -44,7 +41,7 @@ cases += [
 ("限流写失败", 'ENABLE=1; CHARGE_ENABLE=1; state=ARMED; CH_MODE=bypass; T=460; CHARGE_CURVE="450:5000"; CHARGE_CLAMP=0; VOTE_WARNED=0; rm "$VOTE/force_val"; mkdir "$VOTE/force_val"; echo 1 > "$WTR"\n'+charge+'rmdir "$VOTE/force_val"; echo "WTR=$(cat "$WTR") CH_MODE=$CH_MODE"', "WTR=0 CH_MODE=original", "Is a directory"),
 ("电池读数缺失恢复原厂", 'ENABLE=1; CHARGE_ENABLE=1; state=ARMED; CH_MODE=bypass; T=""; echo 1 > "$WTR"\n'+charge+'echo "WTR=$(cat "$WTR") CH_MODE=$CH_MODE"', "WTR=0 CH_MODE=original"),
 ("启动武装不提前放行", 'ENABLE=1; CHARGE_ENABLE=0; state=IDLE; CH_MODE=original\n'+state+'echo "WTR=$(cat "$WTR") mode=$state"', "WTR=0 mode=ARMED"),
-("台账晚挂载恢复限流", 'ENABLE=1; CHARGE_ENABLE=1; state=ARMED; CH_MODE=bypass; T=460; CHARGE_CURVE="450:5000"; CHARGE_CLAMP=0; VOTE_WARNED=0; NEXT_VOTE=$VOTE; VOTE=""; find_vote() { echo "$NEXT_VOTE"; }\n'+charge+'echo "WTR=$(cat "$WTR") CH_MODE=$CH_MODE"', "WTR=0 CH_MODE=limit:5000"),
+("台账晚挂载恢复限流", 'ENABLE=1; CHARGE_ENABLE=1; state=ARMED; CH_MODE=bypass; T=460; CHARGE_CURVE="450:5000"; CHARGE_CLAMP=0; VOTE_WARNED=0; NEXT_VOTE=$VOTE; VOTE=""; find_vote_v() { VOTE=$NEXT_VOTE; }\n'+charge+'echo "WTR=$(cat "$WTR") CH_MODE=$CH_MODE"', "WTR=0 CH_MODE=limit:5000"),
 ("电池跳闸撤回GPU", 'ENABLE=1; GPU_ENABLE=1; RT_ALLOW=0; state=TRIPPED; TRIP_SRC=batt; GPU_ACTIVE=1; GPU_DESC=cap; GPU_LAST=cap\n'+gpu+'echo "GPU_ACTIVE=$GPU_ACTIVE GPU_DESC=$GPU_DESC"', "GPU_ACTIVE=0 GPU_DESC=off"),
 ("充电绕过正向对照", 'ENABLE=1; CHARGE_ENABLE=1; state=ARMED; CH_MODE=original; T=350; CHARGE_CURVE="450:5000"\n'+charge+'echo "WTR=$(cat "$WTR") CH_MODE=$CH_MODE"', "WTR=1 CH_MODE=bypass"),
 ]
@@ -233,11 +230,10 @@ cases += [
 ("ctl defaults 与守护 load_conf 内置默认逐键一致", CTL+'CONF="$XTC_DATA/nonexist.conf"; load_conf; sh "$MODSRC/ctl.sh" defaults | while IFS= read -r l; do k=${l%%=*}; v=${l#*=}; eval "d=\\$$k"; [ "$d" = "$v" ] || echo "DIFF $k ctl=<$v> daemon=<$d>"; done; echo "n=$(sh "$MODSRC/ctl.sh" defaults | wc -l | tr -d \' \')"', "n=31"),
 ("ctl snapshot 一次给出存活、哈希、状态、生效配置与频率表", APPLY+'printf "ts=1\\nmode=ARMED\\nconf_sha=x\\n" > "$XTC_DATA/state.txt"; o=$(sh "$MODSRC/ctl.sh" snapshot); echo "alive=$(echo "$o" | sed -n s/^meta.alive=//p) st=$(echo "$o" | grep -c ^st\\.) cf=$(echo "$o" | grep -c ^cf\\.) fq=$(echo "$o" | grep -c ^fq\\.) fuse=$(echo "$o" | sed -n s/^cf.FUSE_TEMP=//p)"; echo "$o" | sed -n s/^meta.conf_sha=//p | cut -c1-8 > "$WTR.sha"; sha256sum "$XTC_DATA/config.conf" | cut -c1-8 | cmp -s - "$WTR.sha" && echo sha-match', "alive=0 st=3 cf=31 fq=4 fuse=485\nsha-match"),
 ]
-# TJ_CURVE（芯片温度曲线，实验项）：与机身曲线取较严；回差；无命中不封顶；CPU 传感器取自 TJ_ZONES 里 cpu-* 类型
+# TJ_CURVE（芯片温度曲线，实验项）：与机身曲线取较严；回差；无命中不封顶；CPU 传感器取自 discover_tj 建好的 TJ_CPU_ZONES（真实 tj_cpu_max_v）
 TJC=('RT_ALLOW=1; ENABLE=1; RUNTIME_ENABLE=1; RUNTIME_WITHDRAW=0; RUNTIME_CURVE="200:3628800/4608000"; CDEV_F0="3628800 3302400 2745600"; CDEV_F6="4608000 3859200 3513600 2745600"; '
      'TJ_CURVE="100000:3628800/3859200 103000:3302400/3513600"; TJ_CURVE_HYST=3000; TJC_TH=0; RT_ACTIVE=0; RT_REL=0; RT_DESC=off; RT_LAST=off; BODY=400; '
-     'mkdir -p "$WTR.z/a" "$WTR.z/b"; echo cpu-1-1-1 > "$WTR.z/a/type"; echo cpu-0-0-0 > "$WTR.z/b/type"; TJ_ZONES="$WTR.z/a/temp $WTR.z/b/temp"; '
-     'tj_cpu_max_v() { TJCM=""; for _p in $TJ_ZONES; do read -r _v < "$_p" || continue; if [ -z "$TJCM" ] || [ "$_v" -gt "$TJCM" ]; then TJCM=$_v; fi; done; }; '
+     'mkdir -p "$WTR.z/a" "$WTR.z/b"; TJ_CPU_ZONES="$WTR.z/a/temp $WTR.z/b/temp"; '
      'tz() { echo "$1" > "$WTR.z/a/temp"; echo "$2" > "$WTR.z/b/temp"; }\n')
 cases += [
 ("芯片曲线：低温不封顶", TJC+'tz 95000 90000\n'+runtime+'echo "c0=$(cat "$CD_L0/cur_state") c1=$(cat "$CD_L1/cur_state") desc=$RT_DESC th=$TJC_TH"', "c0=0 c1=0 desc=p0:3628800 p6:4608000 th=0"),
@@ -247,7 +243,8 @@ cases += [
 ("芯片曲线：回差内不放宽、回差外放宽", TJC+'tz 103200 0\n'+runtime+'tz 100500 0\n'+runtime+'a="$(cat "$CD_L1/cur_state")@$TJC_TH"; tz 99900 0\n'+runtime+'b="$(cat "$CD_L1/cur_state")@$TJC_TH"; tz 96900 0\n'+runtime+'echo "$a $b $(cat "$CD_L1/cur_state")@$TJC_TH"', "2@103000 1@100000 0@0"),
 ("芯片曲线与机身曲线取较严", TJC+'RUNTIME_CURVE="200:2745600/4608000"; tz 100500 0\n'+runtime+'echo "c0=$(cat "$CD_L0/cur_state") c1=$(cat "$CD_L1/cur_state")"', "c0=2 c1=1"),
 ("芯片曲线为空不影响原逻辑", TJC+'TJ_CURVE=""; tz 108000 0\n'+runtime+'echo "c0=$(cat "$CD_L0/cur_state") c1=$(cat "$CD_L1/cur_state") desc=$RT_DESC"', "c0=0 c1=0 desc=p0:3628800 p6:4608000"),
-("芯片曲线传感器缺失不封顶", TJC+'TJ_ZONES=""; '+runtime+'echo "c0=$(cat "$CD_L0/cur_state") c1=$(cat "$CD_L1/cur_state") th=$TJC_TH"', "c0=0 c1=0 th=0"),
+("芯片曲线传感器缺失不封顶", TJC+'TJ_CPU_ZONES=""; '+runtime+'echo "c0=$(cat "$CD_L0/cur_state") c1=$(cat "$CD_L1/cur_state") th=$TJC_TH"', "c0=0 c1=0 th=0"),
+("discover_tj 只把 cpu-0/cpu-1 核心分区放进 TJ_CPU_ZONES", 'for n in 0:cpu-0-0-0 1:cpu-1-2-0 2:cpullc-0 3:gpuss-0 4:cpu-hw-trip-0; do mkdir -p "$WTR.tz/thermal_zone${n%%:*}"; echo "${n#*:}" > "$WTR.tz/thermal_zone${n%%:*}/type"; done\n'+function("discover_tj").replace("/sys/class/thermal/thermal_zone*", '"$WTR.tz"/thermal_zone*')+'discover_tj; echo "cpu=$TJ_CPU_ZONES all=$TJ_ZONES" | sed "s#$WTR.tz/##g"', "cpu= thermal_zone0/temp thermal_zone1/temp all= thermal_zone0/temp thermal_zone1/temp thermal_zone2/temp thermal_zone3/temp"),
 ]
 export=[]
 failures=0
@@ -265,7 +262,7 @@ with tempfile.TemporaryDirectory(prefix="xtc_audit_") as d:
   for f in ("customize.sh","config.default.conf","ctl.sh"): shutil.copy(MOD/f, root/"mod"/f)
   for sub in ("vote","cpu0","cpu1","gpu"): (root/sub).mkdir(exist_ok=True)
   for f in ("wtr","nl","boost","vote/force_active","vote/force_val","vote/status","cpu0/cur_state","cpu1/cur_state","gpu/cur_state"): (root/f).write_text("0\n")
-  setup=f'MODSRC="{d}/mod"; WTR="{d}/wtr"; NLIMIT="{d}/nl"; BOOSTF="{d}/boost"; VOTE="{d}/vote"; CD_L0="{d}/cpu0"; CD_L1="{d}/cpu1"; CD_GPU="{d}/gpu"; RT_ALLOW=1; RUNTIME_TRIGGER=51000; find_vote() {{ [ -n "$VOTE" ] && [ -r "$VOTE/status" ] && printf "%s\\n" "$VOTE"; }}; log() {{ :; }}\n'
+  setup=f'MODSRC="{d}/mod"; WTR="{d}/wtr"; NLIMIT="{d}/nl"; BOOSTF="{d}/boost"; VOTE="{d}/vote"; CD_L0="{d}/cpu0"; CD_L1="{d}/cpu1"; CD_GPU="{d}/gpu"; RT_ALLOW=1; RUNTIME_TRIGGER=51000; find_vote_v() {{ [ -n "$VOTE" ] && [ -r "$VOTE/status" ] || VOTE=""; }}; log() {{ :; }}\n'
   if os.environ.get("EXPORT_SHELL"):
    import shlex
    portable=(funcs+setup+body).replace(d, "${D}")

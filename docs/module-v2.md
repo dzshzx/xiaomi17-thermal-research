@@ -304,7 +304,7 @@ mi_thermald 只在 dynTj 目标变化或自身重启时把 dynamic_tj 下发到 
 - **降频点核对**（v2.0.10 起）：持有期间逐个读回 cpu-hw-trip-* 的 trip_point_0_temp 与 gpuss-*/nsphmx-* 的 trip_point_2_temp；dynamic_tj 已是期望值而某个 trip 不同，持续 6 秒后由模块直写，直写失败按 6→60 秒退避。原因是固件偶发拒绝 mi_thermald 的下发（-13），见 [lmh-mechanism.md](lmh-mechanism.md)“配置层持有dynTj与-13来源”。state.txt 增加 `trip_bad`、`trip_fixes`。
 - **持有与保护**：`tj_step` 每轮评估。保护传感器为 cpu-0-*/cpu-1-*/cpullc-*/gpuss-*/nsphmx-* 最高值；持续时长基于`/proc/uptime`计算，但实际检测和动作仍需等到下一次循环评估；不能据此宣称响应不受阻塞影响。CPU 固件拒绝高于 105000 的值（ret=-34），GPU/NPU trip 无此上限。
 - **状态键**：layer、layer_set、gpu_stock_off、tj_layer、tj_target、tj_state（armed/guard/fuse/off/fault）、tj_max、tj_guard、dyntj、hwtrip、gpu_trip、nolimit_bind、ch_band。
-- **ROM 绑定**：载荷由 OS4.0.0.32.XPCCNXM 的 `/odm/etc` 生成并入库，运行时只比对 `/odm/etc` 哈希。2026-10-20 系统已升级到 OS4.0.4.0，`/odm/etc` 105 个文件未变，载荷仍被接受；`/odm/etc` 变化后会跳过，需要重新生成、替换 `module/v2/thermal*/` 后发新包。生成工具另固定 mi_thermald ELF 的 SHA-256（`scripts/xiaomi_thermal_codec.py`），OS4.0.4.0 的 ELF 已不同，工具会拒绝运行；须先对新 ELF 重新审查编解码再更新固定值，见 safety-audit 第 10 项。
+- **ROM 绑定**：载荷由 OS4.0.0.32.XPCCNXM 的 `/odm/etc` 生成并入库，运行时只比对 `/odm/etc` 哈希。2026-10-20 系统已升级到 OS4.0.4.0，`/odm/etc` 105 个文件未变，载荷仍被接受；`/odm/etc` 变化后会跳过，需要重新生成、替换 `module/v2/thermal*/` 后发新包。生成工具固定 mi_thermald ELF 的 SHA-256，OS4.0.4.0 的 ELF 已不同、工具会拒绝运行，处理规则见 `scripts/xiaomi_thermal_codec.py` 固定值处注释与 safety-audit 第 10 项。
 
 ## 2c. 重启后必须重新发现的三类编号
 

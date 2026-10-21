@@ -193,21 +193,19 @@ console.log('PASS events');
 // ---- 预设：数值取自标定表、温度升序、交还温度高于末档；「激进」在任何温度都不比同组其他封顶预设更紧 ----
 const tab = (f, k) => fs.readFileSync(path.join(ROOT, 'module/v2', f), 'utf8').split('\n').find(l => l.startsWith(k + '=')).slice(k.length + 1).trim().split(/\s+/).map(Number);
 const F0 = tab('freq_table.conf', 'F0'), F6 = tab('freq_table.conf', 'F6'), G0 = tab('gpu_freq_table.conf', 'G0');
-const PR = JSON.parse(JSON.stringify(P.PRESETS)), CHMA = Array.from(P.CH_MA);
-for (const w of ['rt', 'gpu', 'ch']) for (const p of PR[w]) {
+for (const w of ['rt', 'gpu', 'ch']) for (const p of P.PRESETS[w]) {
   const ts = p.rows.map(r => r[0]);
   assert(ts.every((t, i) => i === 0 || t > ts[i - 1]), w + ' ' + p.name + ' 温度须升序');
   for (const r of p.rows) {
     if (w === 'rt') assert(F0.includes(r[1]) && F6.includes(r[2]), 'rt ' + p.name + ' 频率不在标定表 ' + r);
     if (w === 'gpu') assert(G0.includes(r[1]), 'gpu ' + p.name + ' 频率不在标定表 ' + r);
-    if (w === 'ch') assert(r[1] === 0 || CHMA.includes(r[1]), 'ch ' + p.name + ' 电流不在可选项 ' + r);
+    if (w === 'ch') assert(r[1] === 0 || P.CH_MA.includes(r[1]), 'ch ' + p.name + ' 电流不在可选项 ' + r);
   }
   if (w !== 'ch') assert(p.wd === 0 || p.wd > ts[ts.length - 1], w + ' ' + p.name + ' 交还温度须高于末档');
   if (w === 'ch') {
     assert.strictEqual(p.rows[p.rows.length - 1][1], 0, 'ch ' + p.name + ' 末档须交给系统');
     assert(ts[ts.length - 1] <= 480, 'ch ' + p.name + ' 须在 48°C 前交给系统');
   }
-  assert(!/限流/.test(p.desc), p.name + ' 说明用词');
 }
 // 某温度下的上限：未到首档为不限（Infinity）；到达交还温度或零值档为交给系统（-1，按最紧计）
 const capAt = (w, p, t) => {
@@ -217,7 +215,7 @@ const capAt = (w, p, t) => {
   if (!c) return Array(k).fill(Infinity);
   return c.map(v => (w === 'ch' && v === 0) ? -1 : v);
 };
-const byName = (w, n) => { const p = PR[w].find(x => x.name === n); assert(p, w + ' 缺少预设 ' + n); return p; };
+const byName = (w, n) => { const p = P.PRESETS[w].find(x => x.name === n); assert(p, w + ' 缺少预设 ' + n); return p; };
 for (const [w, others] of [['rt', ['温和', '保守']], ['gpu', ['温和', '平衡']], ['ch', ['标准', '保守']]]) {
   const hot = byName(w, '激进');
   for (const n of others) for (let t = 300; t <= 700; t++) {

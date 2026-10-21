@@ -22,6 +22,11 @@ def block(start, end):
 
 
 def fn(name):
+    # 单行函数（`name() { ...; }` 写在一行）只取该行，否则取到行首的 `}`
+    m = re.search(r'^' + name + r'\(\)[^\n]*\n', SRC, re.M)
+    assert m, name
+    if m.group(0).rstrip().endswith('}'):
+        return m.group(0)
     m = re.search(r'^' + name + r'\(\).*?^}\n', SRC, re.M | re.S)
     assert m, name
     return m.group(0)

@@ -12,7 +12,7 @@
 | 事实面 | 状态 | 结果与边界 |
 |---|---|---|
 | 代码 | verified-current | 设备11个运行文件与仓库`module/v2`哈希一致，run.sh `f6562e70…`；本轮未改执行源码 |
-| 运行态 | verified-current | v2.0.14/2014，PID5159（10-17开机后），ARMED、active/nogpu-nochg、dynamic_tj与17个降频点105000、trip_bad0；配置SHA 12:56读回为`51151da6…`（10-19修改）；14:14配置又经两次保存重载，现为`d932f66a…`（RUNTIME_CURVE改为440/480/520三档均3628800/4608000，RUNTIME_WITHDRAW=0即不交还原厂），本轮未写配置。系统OS4.0.4.0，`/odm/etc`温控文件未变 |
+| 运行态 | verified-current | v2.0.14/2014，PID5159（10-17开机后），ARMED、active/nogpu-nochg、dynamic_tj与17个降频点105000、trip_bad0；配置SHA 12:56读回为`51151da6…`（10-19修改）；14:14配置又经两次保存重载，现为`d932f66a…`（RUNTIME_CURVE改为440/480/520三档均3628800/4608000，RUNTIME_WITHDRAW=0即不交还原厂；同一版另有TJ_GUARD=110000、FUSE_TEMP=485、CHARGE_HYST=20，2026-10-21从根README运行态移入），本轮未写配置。系统OS4.0.4.0，`/odm/etc`温控文件未变 |
 | 文档 | changed-and-verified | README运行态/ROM/待验收、safety-audit速览与第10项、daemon-overhead复核节、module-v2的台账与ROM绑定、NekoBox现状、三处索引与MANIFEST |
 | 规则 | changed-and-verified | AGENTS.md与module/v2/CLAUDE.md同步补一句：生成工具固定mi_thermald ELF哈希，OTA后须先重新审查编解码，不能只改固定值；根CLAUDE.md无此行，未改 |
 | 记忆 | changed-and-verified | Eta长期记忆更新现役ROM、配置、收尾入口，并更正“debugfs由scene-daemon挂载”为挂载方未确认 |

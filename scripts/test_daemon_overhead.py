@@ -11,7 +11,7 @@ is device-specific and belongs in the recorded native replay. TEST_SHELL selects
 a Linux-compatible shell; Android exports are separately executed in phone paths.
 """
 from pathlib import Path
-import runpy,subprocess,tempfile,os,json,sys
+import runpy,subprocess,tempfile,os,json,sys,re,shlex,random,shutil
 ROOT=Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).resolve().parents[1];t=runpy.run_path(str(ROOT/'scripts/test_tj_layer.py'))
 CASES=[]
 def case(name,body,expect):CASES.append((name,body,expect))
@@ -39,53 +39,31 @@ case('missing record reconstructed',INIT+'rm "$D/data/layer.manifest"; layer_syn
 case('owned temporary file removed',INIT+'touch "$D/dst/.xtc.test.tmp"; layer_sync 1 nogpu-nochg; echo "$LAYER $([ -e "$D/dst/.xtc.test.tmp" ] && echo bad || echo clean)"','active clean')
 case('zero exit without output falls back and detects corruption',INIT+'sha256sum() { [ "$1" = -c ] && return 0; command sha256sum "$@"; }; echo changed > "$D/odm/thermal-normal.conf"; layer_sync 1 nogpu-nochg; echo "$LAYER"','skip:odm_mismatch')
 case('partial OK output cannot pass',INIT+'sha256sum() { if [ "$1" = -c ]; then echo "thermal-normal.conf: OK"; return 0; fi; command sha256sum "$@"; }; echo changed > "$D/odm/thermal-camera.conf"; layer_sync 1 nogpu-nochg; echo "$LAYER"','skip:odm_mismatch')
-results=[];exports=[]
+results=[]
+SH=os.getenv('TEST_SHELL','sh')
+fnsrc=t['fn']; SRC=t['SRC']
+def record(name,ok,detail=''):
+    results.append({'name':name,'ok':ok,'detail':detail[:800]})
+    print(('PASS ' if ok else 'FAIL ')+name+('' if ok else ': '+detail[:400]))
 for name,body,expect in CASES:
  with tempfile.TemporaryDirectory(prefix='xtc_batch_') as d:
   t['fixture'](d);script=t['prelude'](d)+t['FUNCS']+t['tail'](d)+body+'\n'
-  r=subprocess.run([os.getenv('TEST_SHELL','sh')],input=script,text=True,capture_output=True,timeout=25)
-  actual=r.stdout.strip().splitlines()[-1] if r.stdout.strip() else '';ok=r.returncode==0 and actual==expect
-  results.append({'name':name,'ok':ok,'actual':actual,'expected':expect,'stderr':r.stderr[:500]})
-  print(('PASS ' if ok else 'FAIL ')+name+': '+repr(actual))
+  r=subprocess.run([SH],input=script,text=True,capture_output=True,timeout=25)
+  actual=r.stdout.strip().splitlines()[-1] if r.stdout.strip() else ''
+  record(name,r.returncode==0 and actual==expect,f'actual={actual!r} expected={expect!r} stderr={r.stderr[:300]}')
 # Use these strict gates to catch skipping all hashes or never reaching the batch path.
-# Compare the actual read_value function with cat on fixed regular-file inputs.
+# read_value / rval 与 cat 的逐文件对照见下面第 1 组（TEMPS 含这里的全部输入）。
 values=[b'0', b'1', b'-1', b'35000\n', b'-40000', b'200000', b'', b' ', b'\t123',
         b'a\nb\n', b'123\n456', b'\n123\n\n', b'12\r\n', b'-n', b'-e', b'-E',
         b'--', b'12\\34', b'a\\c', b'000001', b'-0', b'+123', b'name=value',
         b'name=value\nnext=value', b'\r\n', b'18446744073709551616', b'\n',
         b'a\x00b', b'-40000\n', b' 123 \r\n', b'123\n\n456\n', b'0123', b'a\tb',
         '汉字'.encode()]
-with tempfile.TemporaryDirectory(prefix='xtc_values_') as temp:
- d=Path(temp); (d/'directory').mkdir()
- import shlex
- for i,v in enumerate(values): (d/str(i)).write_bytes(v)
- for i,name in enumerate([str(x) for x in range(len(values))]+['missing','directory','']):
-  p=str(d/name) if name else ''
-  script=t['fn']('read_value')+'\nf='+shlex.quote(p)+'''
-
-a=$(cat "$f" 2>/dev/null); ar=$?
-b=$(read_value "$f" 2>/dev/null); br=$?
-[ "$a:$ar" = "$b:$br" ]
-'''
-  r=subprocess.run([os.getenv('TEST_SHELL','sh')],input=script,text=True,capture_output=True,timeout=5)
-  ok=r.returncode==0; results.append({'name':'read_value '+str(i),'ok':ok,'stderr':r.stderr[:500]})
-  print(('PASS ' if ok else 'FAIL ')+'read_value '+str(i))
 # ---- 2026-10-20：热路径变量版读取（不经命令替换）与原写法逐例对照 ----
 # 旧写法作为参照原样内嵌（它们已从 run.sh 移除）；新函数从 run.sh 截取。全部只用临时文件。
 # XTC_EXPORT_DIR/XTC_EXPORT_AS：另把这些对照导出为手机可直接执行的脚本（路径按 AS 改写）。
-import re, shlex, random, shutil
-SRC=(ROOT/'module/v2/run.sh').read_text(encoding='utf-8')
-SH=os.getenv('TEST_SHELL','sh')
 EXPORT_DIR=os.getenv('XTC_EXPORT_DIR'); EXPORT_AS=os.getenv('XTC_EXPORT_AS')
 exported=[]
-def fnsrc(name):
-    m=re.search(r'^'+name+r'\(\)[^\n]*\n',SRC,re.M); assert m,name
-    if m.group(0).rstrip().endswith('}'): return m.group(0)
-    m=re.search(r'^'+name+r'\(\).*?^}\n',SRC,re.M|re.S); assert m,name
-    return m.group(0)
-def record(name,ok,detail=''):
-    results.append({'name':name,'ok':ok,'detail':detail[:800]})
-    print(('PASS ' if ok else 'FAIL ')+name+('' if ok else ': '+detail[:400]))
 def run_shell(name,script,d,timeout=60):
     r=subprocess.run([SH],input=script,text=True,capture_output=True,timeout=timeout)
     ok=r.returncode==0 and r.stdout.strip().endswith('OK')
@@ -131,17 +109,19 @@ OLD_SOF=r'''old_state_of_freq() {
 work=tempfile.TemporaryDirectory(prefix='xtc_hot_'); W=Path(work.name)
 if EXPORT_DIR:
     W=Path(EXPORT_DIR)/'fixtures'; shutil.rmtree(W,ignore_errors=True); W.mkdir(parents=True)
-# 1. rval / rclean / rtemp / read_temp 与原写法逐个文件对照
+# 1. rval / read_value / rclean / rtemp / read_temp 与原写法逐个文件对照
 TEMPS=values+[b'-40001',b'-40000',b'200000',b'200001',b'1-2',b'-',b'4-',b'-5',b' 450 \r\n',b'45\n0\n',b'450',b'00450',
               b'\t-5\t',b'2147483648',b'99999999999',b'-99999999999',b'35000',b'51623\n']
 V=W/'values'; V.mkdir(); (V/'directory').mkdir()
 for i,v in enumerate(TEMPS): (V/str(i)).write_bytes(v)
 names=' '.join(shlex.quote(str(V/str(i))) for i in range(len(TEMPS)))+' '+shlex.quote(str(V/'missing'))+' '+shlex.quote(str(V/'directory'))+" ''"
-script=fnsrc('rtemp')+fnsrc('read_temp')+fnsrc('rval')+fnsrc('rclean')+OLD_READ_TEMP+'n=0\nfor f in '+names+'''; do
+script=fnsrc('rtemp')+fnsrc('read_temp')+fnsrc('rval')+fnsrc('read_value')+fnsrc('rclean')+OLD_READ_TEMP+'n=0\nfor f in '+names+'''; do
  n=$((n+1))
  a=$(cat "$f" 2>/dev/null); ar=$?
  rval "$f" 2>/dev/null; br=$?; b=$RVAL
  [ "$a:$ar" = "$b:$br" ] || { echo "rval $f <$a>:$ar <$b>:$br"; exit 1; }
+ c=$(read_value "$f" 2>/dev/null); cr=$?
+ [ "$a:$ar" = "$c:$cr" ] || { echo "read_value $f <$a>:$ar <$c>:$cr"; exit 1; }
  a=$(cat "$f" 2>/dev/null | tr -d ' \\r\\n')
  rclean "$f" 2>/dev/null; b=$RVAL
  [ "$a" = "$b" ] || { echo "rclean $f <$a> <$b>"; exit 1; }
@@ -153,7 +133,7 @@ script=fnsrc('rtemp')+fnsrc('read_temp')+fnsrc('rval')+fnsrc('rclean')+OLD_READ_
 done
 echo "files=$n OK"
 '''
-run_shell('hot readers rval/rclean/rtemp equal original',script,W)
+run_shell('hot readers rval/read_value/rclean/rtemp equal original',script,W)
 # 2. 充电器投票与 effective 解析：内建解析与原 grep/sed/head 对照（含本机实测 status）
 REAL=(b'curr_max: anti_disconn:\t\t\ten=0 v=0\ncurr_max: third-party:\t\t\ten=0 v=0\ncurr_max: non_mi_pps:\t\t\ten=0 v=0\n'
       b'curr_max: thermal:\t\t\ten=0 v=0\ncurr_max: channel:\t\t\ten=1 v=18400\ncurr_max: adapter:\t\t\ten=1 v=13000\n'
@@ -235,13 +215,13 @@ run_shell('config reload decisions equal per-round stat',body,W)
 # 6. 热路径静态门槛：主循环与每轮调用的函数里不得新增命令替换
 loop=SRC.split('\nwhile :; do\n',1)[1].rsplit('\ndone',1)[0]
 found=[ln.strip() for ln in loop.splitlines() if re.search(r'\$\((?!\()',ln) and not ln.strip().startswith('#')]
-ALLOWED=['load_conf; CONF_SHA=$(sha_of "$CONF")','sz=$(wc -c < "$LOG"','VOTE=$(find_vote)','S_NOW=$(date ',"NL_BIND=$(grep -c "]
+ALLOWED=['load_conf; CONF_SHA=$(sha_of "$CONF")','sz=$(wc -c < "$LOG"','S_NOW=$(date ',"NL_BIND=$(grep -c "]
 bad=[ln for ln in found if not any(a in ln for a in ALLOWED)]
 missing=[a for a in ALLOWED if sum(a in ln for ln in found)!=1]
 record('main loop command substitutions limited to allowlist',not bad and not missing and len(found)==len(ALLOWED),f'bad={bad} missing={missing} found={found}')
 HOT=['calc_body','rtemp','rval','rclean','sof_v','set_cpu_state','nolimit_on','nolimit_off','charge_limit','charge_bypass',
      'charge_original','adapter_vote_v','vote_effective','curve_lookup','curve_lookup_rt','curve_band','band_value','layer_tick',
-     'tj_step','tj_max_v','tj_cpu_max_v','trip_check','uptime_v','dyntj_write','tj_curve_eval','conf_dirty','boost_apply','boost_restore']
+     'tj_step','tj_max_v','tj_cpu_max_v','find_vote_v','trip_check','uptime_v','dyntj_write','tj_curve_eval','conf_dirty','boost_apply','boost_restore']
 FALLBACK={'rtemp':"_rt_v=$(printf '%s' \"$_rt_v\" | tr -d",'rval':'RVAL=$(cat "$1"','rclean':"RVAL=$(printf '%s' \"$RVAL\" | tr -d"}
 hot_bad=[]
 for name in HOT:

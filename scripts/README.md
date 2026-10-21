@@ -4,7 +4,7 @@
 
 ## 检查与测试
 
-`test_daemon_overhead.py`：67项临时文件回归，覆盖正常配置层批量校验的哈希调用数、ROM/载荷篡改、外来文件、所有权落盘失败、历史条目、待重启、工具空/部分确认，read_value与cat的输出/返回值一致性；以及每轮变量版读取、投票解析、频率查档、开机秒数与原写法的逐例对照，配置重载判断与每轮stat比较的随机序列对照，主循环命令替换白名单和状态文件键名顺序。设置`XTC_EXPORT_DIR`与`XTC_EXPORT_AS`时另把对照用例导出为手机可直接运行的脚本。不读取或写入真实sysfs，不启动守护。用法：`uv run --locked --script scripts/test_daemon_overhead.py`；低开销候选验收时与现有检查一并运行。
+`test_daemon_overhead.py`：30项临时文件回归，覆盖正常配置层批量校验的哈希调用数、ROM/载荷篡改、外来文件、所有权落盘失败、历史条目、待重启、工具空/部分确认；以及每轮变量版读取（含read_value、rval与cat的输出/返回值逐文件一致）、投票解析、频率查档、开机秒数与原写法的逐例对照，配置重载判断与每轮stat比较的随机序列对照，主循环命令替换白名单和状态文件键名顺序。设置`XTC_EXPORT_DIR`与`XTC_EXPORT_AS`时另把对照用例导出为手机可直接运行的脚本。不读取或写入真实sysfs，不启动守护。用法：`uv run --locked --script scripts/test_daemon_overhead.py`；低开销候选验收时与现有检查一并运行。
 
 2026-10-12守护开销的一次性隔离工具登记于[data/daemon-overhead/20261012](../data/daemon-overhead/20261012/README.md)：提取读取函数、复制传感器/配置夹具、原生Shell回放与差分；只写实验目录，真实节点模式只读，不启动run.sh或操作现役守护。第二轮含完整主循环副本回放，仍不执行真实硬件写入。
 
@@ -91,7 +91,7 @@
 
 `charge_band_summary.py`：把上述 samples.csv 按电池温度1°C档与亮/熄屏汇总电池端功率中位数，输出JSON。用法 `uv run --locked --script scripts/charge_band_summary.py samples.csv ...`。
 
-`dyntj_strip_candidate.py`：离线生成配置层载荷。读固定SHA-256的mi_thermald ELF与`/odm/etc`原厂配置，删除每个文件中`device=dynamic_ttj`的monitor段（各场景段名不同），其余字节保留，按原codec重新加密并校验往返；输出新目录与manifest.json。不安装、不重启mi_thermald。用法 `uv run --locked --script scripts/dyntj_strip_candidate.py ELF ODM_ETC 新输出目录`；正式载荷存于`module/v2/thermal/`，`--strip-gpu`输出存`thermal-nogpu/`，`--strip-charge`输出存`thermal-nochg/`，两项同时启用的输出存`thermal-nogpu-nochg/`。`build_module_zip.py`默认打入四套载荷并逐文件核对manifest哈希；`--thermal-payload*`可指定其他目录做候选。ROM升级导致`/odm/etc`哈希变化时需重新生成并替换四个目录。
+`dyntj_strip_candidate.py`：离线生成配置层载荷。读固定SHA-256的mi_thermald ELF与`/odm/etc`原厂配置（ELF变了会拒绝运行，须先按safety-audit第10项对新ELF重新审查编解码），删除每个文件中`device=dynamic_ttj`的monitor段（各场景段名不同），其余字节保留，按原codec重新加密并校验往返；输出新目录与manifest.json。不安装、不重启mi_thermald。用法 `uv run --locked --script scripts/dyntj_strip_candidate.py ELF ODM_ETC 新输出目录`；正式载荷存于`module/v2/thermal/`，`--strip-gpu`输出存`thermal-nogpu/`，`--strip-charge`输出存`thermal-nochg/`，两项同时启用的输出存`thermal-nogpu-nochg/`。`build_module_zip.py`默认打入四套载荷并逐文件核对manifest哈希；`--thermal-payload*`可指定其他目录做候选。ROM升级导致`/odm/etc`哈希变化时需重新生成并替换四个目录。
 
 `test_tj_layer.py`：离线测试run.sh配置层与芯片温度阈值逻辑（应用、幂等、原厂哈希不符、他人文件、Eclipse冲突、撤下只删本模块文件、模块目录消失、Tj保险触发与恢复、电池保险丝、外部改写纠正、配置回落）、芯片温度失读、撤下失败报错与重试、载荷输出哈希变化后的所有权迁移）及uninstall.sh撤下，全部在临时目录中运行。
 

@@ -10,12 +10,15 @@ Never executes the vendor ELF, changes encrypt props, loads plaintext flags or
 writes a device node. Derived material is not printed or written to a file.
 """
 import argparse, hashlib, json, pathlib, struct, subprocess, re
+# The table offsets below were checked against this ELF only. When the ELF changes,
+# re-audit the codec and offsets on the new ELF before updating PIN; never bump PIN alone
+# (docs/safety-audit.md item 10).
 PIN='adb34daeffe08d621173460796281420fa31c2d8489360294f21a3322b1e88a9'
 class CodecError(ValueError):pass
 class ThermalCodec:
     def __init__(self,elf):
         self.blob=pathlib.Path(elf).read_bytes();self.elf_sha256=hashlib.sha256(self.blob).hexdigest()
-        if self.elf_sha256!=PIN:raise CodecError('mi_thermald identity mismatch')
+        if self.elf_sha256!=PIN:raise CodecError('mi_thermald identity mismatch: table offsets are only verified for the pinned ELF; re-audit the codec on the new ELF before updating PIN (docs/safety-audit.md item 10)')
         b=self.blob
         # Exact constants from instructions at ELF virtual address 0xc4c98 and inverse-row helper.
         self.permutation=struct.unpack_from('<16I',b,0x9bc00)
