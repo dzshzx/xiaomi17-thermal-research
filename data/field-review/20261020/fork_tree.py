@@ -1,4 +1,8 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --locked --quiet --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+# ///
 """Attribute fork/exec events in an ftrace capture to the thermal daemon's process tree."""
 import re, sys, collections
 path, root = sys.argv[1], int(sys.argv[2])

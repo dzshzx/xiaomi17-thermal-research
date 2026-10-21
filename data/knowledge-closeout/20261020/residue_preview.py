@@ -1,4 +1,8 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --locked --quiet --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+# ///
 """Read-only cleanup preview for the Eta workspace (/workspace == /data/local/tmp/eta).
 
 For every top-level entry except mounts/ and repos/, record size, file count, newest

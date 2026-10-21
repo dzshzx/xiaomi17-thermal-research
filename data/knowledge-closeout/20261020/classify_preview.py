@@ -1,4 +1,8 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --locked --quiet --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+# ///
 """Turn residue-preview.json into a tiered cleanup preview. Read-only; deletes nothing.
 
 Tier 1: byte-identical to a tracked file (or to evidence being committed) with no device-path

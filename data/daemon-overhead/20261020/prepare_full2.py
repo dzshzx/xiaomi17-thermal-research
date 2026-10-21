@@ -1,4 +1,8 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --locked --quiet --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+# ///
 """Generate isolated full-loop replays for HEAD (v2.0.14) and the working-tree candidate.
 Adapted from daemon-overhead-20261012-1218/prepare_full.py: all hardware/config paths are
 redirected to regular-file copies under this directory; service/process control is stubbed."""

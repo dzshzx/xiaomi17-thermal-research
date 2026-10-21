@@ -1,4 +1,8 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --locked --quiet --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+# ///
 """Verify every retained top-level workspace directory that carries SHA256SUMS or *.sha256 lists.
 usage: verify_kept.py PREVIEW OUT.json"""
 import hashlib, json, os, sys

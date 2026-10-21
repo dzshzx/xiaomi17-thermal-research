@@ -1,4 +1,8 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --locked --quiet --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+# ///
 """Export the repository's TJ/layer cases and the new hot-path cases for native phone shells.
 Fixtures are written under this directory (Debian view) and paths are rewritten to the Android view."""
 from pathlib import Path

@@ -1,4 +1,8 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --locked --quiet --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+# ///
 """Read-only analysis of a copied Scene power8 database.
 
 Integrates discharge power (|I|*V) over consecutive samples within one session

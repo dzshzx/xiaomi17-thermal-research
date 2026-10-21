@@ -1,4 +1,8 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --locked --quiet --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+# ///
 """Attribute coulomb-counter (charge=) drops in batterystats history to device states.
 
 State while on battery: screen on / AOD(doze) / screen off. Each charge delta

@@ -1,4 +1,8 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --locked --quiet --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+# ///
 """Offline decode of the pinned device's BAA config; no active control writes.
 Only original built-in config material is used. It is not printed or saved.
 This script intentionally has no configuration-edit or deployment mode.

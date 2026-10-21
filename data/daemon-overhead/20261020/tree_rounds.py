@@ -1,4 +1,8 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --locked --quiet --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+# ///
 """Per-round fork/exec of the isolated full-loop replay: (N=40 capture) minus (N=0 capture).
 Each capture covers one replay process tree started inside a temporary tracefs instance
 (trace_replay.sh). Subtracting N=0 removes the one-off setup (load_conf/discover/discover_tj)."""

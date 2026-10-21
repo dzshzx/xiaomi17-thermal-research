@@ -1,4 +1,8 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --locked --quiet --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+# ///
 """Execute the 2026-10-20 cleanup approved in data/knowledge-closeout/20261020/approval.json.
 
 usage: execute_cleanup.py PREVIEW REPO OUT.json [--apply]
