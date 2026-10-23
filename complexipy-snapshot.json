@@ -210,16 +210,6 @@
     ]
   },
   {
-    "path": "scripts/replay_quickcharge_gate.py",
-    "file_name": "replay_quickcharge_gate.py",
-    "functions": [
-      {
-        "name": "Gate::run",
-        "complexity": 68
-      }
-    ]
-  },
-  {
     "path": "scripts/test_charge_shadow_lifetime.py",
     "file_name": "test_charge_shadow_lifetime.py",
     "functions": [
