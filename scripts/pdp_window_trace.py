@@ -40,6 +40,23 @@ RANGES = {
 }
 
 
+CONDITIONS = ('eq','ne','cs','cc','hi','ls','gt','le','ge','lt')
+# Mnemonics whose IT-body form carries a condition suffix (e.g. moveq, ldrne).
+PREDICATED = ('mov','mvn','add','sub','mla','ldr','ldrb','str','strb','and','orr','bic','lsl','lsr')
+# Mnemonic -> Replay.op_<handler>; anything absent is unsupported and stops the replay.
+OPS = {
+    'b': 'branch', 'cbz': 'compare_branch', 'cbnz': 'compare_branch', 'bl': 'call', 'bx': 'branch_register',
+    **dict.fromkeys(('push', 'stmdb', 'pop', 'ldmia'), 'stack'),
+    **dict.fromkeys(('ldr','ldrb','str','strb','ldrd','strd'), 'memory'),
+    'mrs': 'mrs', 'msr': 'msr',
+    'cmp': 'compare', 'cmn': 'compare',
+    **dict.fromkeys(('mov','movs','movw','uxth','uxtb'), 'move'),
+    **dict.fromkeys(('add','adds','sub','subs','mul','muls','udiv','and','ands','adc','rsb','rsbs','lsl','lsls','lsr','lsrs'), 'alu'),
+    **dict.fromkeys(('rbit', 'clz', 'negs', 'mvn', 'mvns'), 'unary'),
+    'mla': 'mla', 'ubfx': 'ubfx',
+}
+
+
 def parse_disassembly(text):
     out = {}
     for line in text.splitlines():
@@ -150,125 +167,185 @@ class Replay:
             if pc == END:
                 return self.r['r0']
             self.visited.append(pc)
-            size, m, operands = self.ins[pc]
-            nxt = pc+size
-            m = m.removesuffix('.w').removesuffix('.n')
-            if m.startswith('it') or m in ('dmb', 'dsb', 'isb', 'nop'):
-                pc = nxt
-                continue
-            conditions = ('eq','ne','cs','cc','hi','ls','gt','le','ge','lt')
-            # objdump spells predicates for every Thumb IT-body instruction.
-            if m[-2:] in conditions and m[:-2] in ('mov','mvn','add','sub','mla','ldr','ldrb','str','strb','and','orr','bic','lsl','lsr'):
-                if not self.cond(m[-2:]):
-                    pc = nxt
-                    continue
-                m = m[:-2]
-            if m.startswith('b') and m[1:] in conditions:
-                if self.cond(m[1:]): nxt = int(operands, 0)
-            elif m == 'b':
-                nxt = int(operands, 0)
-            elif m in ('cbz', 'cbnz'):
-                reg, dest = operands.split(',')
-                if (self.val(reg) == 0) == (m == 'cbz'): nxt = int(dest, 0)
-            elif m == 'bl':
-                target = int(operands, 0)
-                self.set('lr', nxt)
-                if not self.stub(target):
-                    assert target in self.ins, hex(target)
-                    nxt = target
-            elif m == 'bx':
-                nxt = self.val(operands)
-            elif m in ('push', 'stmdb', 'pop', 'ldmia'):
-                regs = re.search(r'\{(.*)\}', operands)[1].split(', ')
-                regs = [self.reg(x) for x in regs]
-                push = m in ('push', 'stmdb')
-                sp = self.r['r13'] - 4*len(regs) if push else self.r['r13']
-                for i, reg in enumerate(regs):
-                    if push: self.put(sp+4*i, self.r[reg])
-                    else:
-                        value = self.get(sp+4*i)
-                        if reg == 'r15': nxt = value
-                        else: self.r[reg] = value
-                self.r['r13'] = sp if push else sp+4*len(regs)
-            elif m in ('ldr','ldrb','str','strb','ldrd','strd'):
-                regs, expr = operands.split('[', 1)
-                regs = [x.strip() for x in regs.rstrip(', ').split(',')]
-                match = re.fullmatch(r'([^\]]+)\](!)?(?:,\s*(.+))?', expr)
-                assert match, expr
-                addr = self.addr('['+match[1]+']', pc)
-                base_reg = match[1].split(',')[0].strip()
-                updated = addr if match[2] else None
-                if match[3]: updated = self.val(base_reg)+self.val(match[3])
-                n = 1 if m.endswith('b') else 4
-                for i, reg in enumerate(regs):
-                    if m.startswith('ldr'): self.set(reg, self.get(addr+4*i, n))
-                    else: self.put(addr+4*i, self.val(reg), n)
-                if updated is not None: self.set(base_reg, updated)
-            elif m == 'mrs':
-                reg, special = operands.split(', ')
-                assert special == 'BASEPRI'
-                self.set(reg, getattr(self, 'basepri', 0))
-            elif m == 'msr':
-                special, reg = operands.split(', ')
-                assert special in ('BASEPRI', 'BASEPRI_MAX')
-                self.basepri = self.val(reg)
-            else:
-                parts = [x.strip() for x in operands.split(',')]
-                if m in ('cmp','cmn'):
-                    b = self.val(parts[1]); self.compare(self.val(parts[0]), b if m == 'cmp' else (-b & MASK))
-                elif m in ('mov','movs','movw','uxth','uxtb'):
-                    value = self.val(parts[1])
-                    if m == 'uxth': value &= 65535
-                    if m == 'uxtb': value &= 255
-                    self.set(parts[0], value)
-                    if m == 'movs': self.z, self.n = value == 0, bool(value >> 31)
-                elif m in ('add','adds','sub','subs','mul','muls','udiv','and','ands','adc','rsb','rsbs','lsl','lsls','lsr','lsrs'):
-                    dst = parts[0]
-                    if len(parts) == 2: a, b = self.val(dst), self.val(parts[1])
-                    else: a, b = self.val(parts[1]), self.val(parts[2])
-                    if len(parts) == 4:
-                        shift, amt = parts[3].split()
-                        assert shift in ('lsr', 'lsl')
-                        b = b >> self.val(amt) if shift == 'lsr' else (b << self.val(amt)) & MASK
-                    if m.startswith('rsb'):
-                        value = b-a
-                        if m == 'rsbs': self.compare(b,a)
-                    elif m.startswith('lsl'):
-                        value = (a << b) if b < 32 else 0
-                        if m == 'lsls' and b: self.c = bool(a & (1 << (32-b))) if b <= 32 else False
-                    elif m.startswith('lsr'):
-                        value = a >> b if b < 32 else 0
-                        if m == 'lsrs' and b: self.c = bool(a & (1 << (b-1))) if b <= 32 else False
-                    elif m.startswith('sub'):
-                        value = a-b
-                        if m == 'subs': self.compare(a,b)
-                    elif m.startswith('add'):
-                        value = a+b
-                        if m == 'adds':
-                            self.c = value > MASK
-                            self.v = bool((~(a ^ b) & (a ^ (value & MASK))) & 0x80000000)
-                    elif m == 'adc': value = a+b+int(self.c)
-                    elif m.startswith('mul'): value = a*b
-                    elif m == 'udiv': value = a//b
-                    else: value = a & b
-                    self.set(dst,value)
-                    if m.endswith('s') and m != 'subs': self.z, self.n = (value & MASK)==0, bool((value & MASK)>>31)
-                elif m in ('rbit', 'clz', 'negs', 'mvn', 'mvns'):
-                    a = self.val(parts[1])
-                    if m == 'rbit': value = int(f'{a:032b}'[::-1], 2)
-                    elif m == 'clz': value = 32-a.bit_length()
-                    elif m == 'negs': value = -a; self.compare(0,a)
-                    else: value = ~a
-                    self.set(parts[0], value)
-                    if m == 'mvns': self.z, self.n = (value & MASK)==0, bool((value & MASK)>>31)
-                elif m == 'mla':
-                    self.set(parts[0], self.val(parts[1])*self.val(parts[2])+self.val(parts[3]))
-                elif m == 'ubfx':
-                    self.set(parts[0], (self.val(parts[1]) >> self.val(parts[2])) & ((1 << self.val(parts[3]))-1))
-                else:
-                    raise AssertionError(f'unsupported {pc:#x}: {m} {operands}')
-            pc = nxt
+            pc = self.step(pc)
         raise AssertionError('instruction budget exceeded')
+
+    def step(self, pc):
+        """Execute the instruction at pc and return the next pc."""
+        size, m, operands = self.ins[pc]
+        nxt = pc+size
+        m = m.removesuffix('.w').removesuffix('.n')
+        if m.startswith('it') or m in ('dmb', 'dsb', 'isb', 'nop'):
+            return nxt
+        # objdump spells predicates for every Thumb IT-body instruction.
+        if m[-2:] in CONDITIONS and m[:-2] in PREDICATED:
+            if not self.cond(m[-2:]):
+                return nxt
+            m = m[:-2]
+        if m.startswith('b') and m[1:] in CONDITIONS:
+            return int(operands, 0) if self.cond(m[1:]) else nxt
+        handler = getattr(self, 'op_' + OPS.get(m, 'unsupported'))
+        return handler(m, operands, pc, nxt)
+
+    def op_branch(self, m, operands, pc, nxt):
+        return int(operands, 0)
+
+    def op_compare_branch(self, m, operands, pc, nxt):
+        reg, dest = operands.split(',')
+        return int(dest, 0) if (self.val(reg) == 0) == (m == 'cbz') else nxt
+
+    def op_call(self, m, operands, pc, nxt):
+        target = int(operands, 0)
+        self.set('lr', nxt)
+        if self.stub(target):
+            return nxt
+        assert target in self.ins, hex(target)
+        return target
+
+    def op_branch_register(self, m, operands, pc, nxt):
+        return self.val(operands)
+
+    def op_stack(self, m, operands, pc, nxt):
+        regs = re.search(r'\{(.*)\}', operands)[1].split(', ')
+        regs = [self.reg(x) for x in regs]
+        push = m in ('push', 'stmdb')
+        sp = self.r['r13'] - 4*len(regs) if push else self.r['r13']
+        for i, reg in enumerate(regs):
+            if push:
+                self.put(sp+4*i, self.r[reg])
+                continue
+            value = self.get(sp+4*i)
+            if reg == 'r15': nxt = value
+            else: self.r[reg] = value
+        self.r['r13'] = sp if push else sp+4*len(regs)
+        return nxt
+
+    def op_memory(self, m, operands, pc, nxt):
+        regs, expr = operands.split('[', 1)
+        regs = [x.strip() for x in regs.rstrip(', ').split(',')]
+        match = re.fullmatch(r'([^\]]+)\](!)?(?:,\s*(.+))?', expr)
+        assert match, expr
+        addr = self.addr('['+match[1]+']', pc)
+        base_reg = match[1].split(',')[0].strip()
+        updated = addr if match[2] else None
+        if match[3]: updated = self.val(base_reg)+self.val(match[3])
+        n = 1 if m.endswith('b') else 4
+        for i, reg in enumerate(regs):
+            if m.startswith('ldr'): self.set(reg, self.get(addr+4*i, n))
+            else: self.put(addr+4*i, self.val(reg), n)
+        if updated is not None: self.set(base_reg, updated)
+        return nxt
+
+    def op_mrs(self, m, operands, pc, nxt):
+        reg, special = operands.split(', ')
+        assert special == 'BASEPRI'
+        self.set(reg, getattr(self, 'basepri', 0))
+        return nxt
+
+    def op_msr(self, m, operands, pc, nxt):
+        special, reg = operands.split(', ')
+        assert special in ('BASEPRI', 'BASEPRI_MAX')
+        self.basepri = self.val(reg)
+        return nxt
+
+    @staticmethod
+    def parts(operands):
+        return [x.strip() for x in operands.split(',')]
+
+    def set_nz(self, value):
+        self.z, self.n = (value & MASK)==0, bool((value & MASK)>>31)
+
+    def op_compare(self, m, operands, pc, nxt):
+        parts = self.parts(operands)
+        b = self.val(parts[1]); self.compare(self.val(parts[0]), b if m == 'cmp' else (-b & MASK))
+        return nxt
+
+    def op_move(self, m, operands, pc, nxt):
+        parts = self.parts(operands)
+        value = self.val(parts[1])
+        if m == 'uxth': value &= 65535
+        if m == 'uxtb': value &= 255
+        self.set(parts[0], value)
+        if m == 'movs': self.z, self.n = value == 0, bool(value >> 31)
+        return nxt
+
+    def alu_operands(self, parts):
+        if len(parts) == 2: a, b = self.val(parts[0]), self.val(parts[1])
+        else: a, b = self.val(parts[1]), self.val(parts[2])
+        if len(parts) == 4:
+            shift, amt = parts[3].split()
+            assert shift in ('lsr', 'lsl')
+            b = b >> self.val(amt) if shift == 'lsr' else (b << self.val(amt)) & MASK
+        return a, b
+
+    def alu_rsb(self, m, a, b):
+        if m == 'rsbs': self.compare(b,a)
+        return b-a
+
+    def alu_lsl(self, m, a, b):
+        if m == 'lsls' and b: self.c = bool(a & (1 << (32-b))) if b <= 32 else False
+        return (a << b) if b < 32 else 0
+
+    def alu_lsr(self, m, a, b):
+        if m == 'lsrs' and b: self.c = bool(a & (1 << (b-1))) if b <= 32 else False
+        return a >> b if b < 32 else 0
+
+    def alu_sub(self, m, a, b):
+        if m == 'subs': self.compare(a,b)
+        return a-b
+
+    def alu_add(self, m, a, b):
+        value = a+b
+        if m == 'adds':
+            self.c = value > MASK
+            self.v = bool((~(a ^ b) & (a ^ (value & MASK))) & 0x80000000)
+        return value
+
+    def alu_adc(self, m, a, b):
+        return a+b+int(self.c)
+
+    def alu_mul(self, m, a, b):
+        return a*b
+
+    def alu_udi(self, m, a, b):
+        return a//b
+
+    def alu_and(self, m, a, b):
+        return a & b
+
+    def op_alu(self, m, operands, pc, nxt):
+        parts = self.parts(operands)
+        a, b = self.alu_operands(parts)
+        # The first three letters select the family: add/adds, sub/subs, rsb/rsbs, lsl/lsls,
+        # lsr/lsrs, mul/muls, adc, udiv ('udi') and and/ands.
+        value = getattr(self, 'alu_' + m[:3])(m, a, b)
+        self.set(parts[0], value)
+        if m.endswith('s') and m != 'subs': self.set_nz(value)
+        return nxt
+
+    def op_unary(self, m, operands, pc, nxt):
+        parts = self.parts(operands)
+        a = self.val(parts[1])
+        if m == 'rbit': value = int(f'{a:032b}'[::-1], 2)
+        elif m == 'clz': value = 32-a.bit_length()
+        elif m == 'negs': value = -a; self.compare(0,a)
+        else: value = ~a
+        self.set(parts[0], value)
+        if m == 'mvns': self.set_nz(value)
+        return nxt
+
+    def op_mla(self, m, operands, pc, nxt):
+        parts = self.parts(operands)
+        self.set(parts[0], self.val(parts[1])*self.val(parts[2])+self.val(parts[3]))
+        return nxt
+
+    def op_ubfx(self, m, operands, pc, nxt):
+        parts = self.parts(operands)
+        self.set(parts[0], (self.val(parts[1]) >> self.val(parts[2])) & ((1 << self.val(parts[3]))-1))
+        return nxt
+
+    def op_unsupported(self, m, operands, pc, nxt):
+        raise AssertionError(f'unsupported {pc:#x}: {m} {operands}')
 
 
 def main():

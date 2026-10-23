@@ -137,6 +137,81 @@ def window_stats(d, m, rows, cyc, ins, ev, cpu, a, b):
             'tj_median_c': round(st.median(tj) / 1000, 1) if tj else None}
 
 
+def lmh_drop_and_tail(s, rows, tail, t0):
+    for key, tj in (('lmh6', 'tj1_max'), ('lmh0', 'tj0_max')):
+        first = next((r for r in rows if r['uptime'] >= t0 and r[key] < BASE[key]), None)
+        s[key + '_first_drop'] = None if first is None else {
+            'dt_s': round(first['uptime'] - t0, 3), 'limit': first[key], 'tj_c': first[tj] / 1000}
+        if tail:
+            s[key + '_tail_median'] = st.median(r[key] for r in tail)
+            s[tj + '_tail_median_c'] = round(st.median(r[tj] for r in tail) / 1000, 1)
+            s[tj + '_tail_p90_c'] = round(sorted(r[tj] for r in tail)[int(0.9 * len(tail))] / 1000, 1)
+
+
+def load_peak(s, sensors, load, t0):
+    pk = max(load, key=lambda r: max(r[h] for h in sensors))
+    ph = max(sensors, key=lambda h: pk[h])
+    s['load_peak_sensor'] = [ph, pk[ph] / 1000, round(pk['uptime'] - t0, 2)]
+    s['load_samples_ge_105c'] = sum(1 for r in load if max(r[h] for h in sensors) >= 105000)
+
+
+def tail_leaders(s, sensors, tail):
+    med = {h: st.median(r[h] for r in tail) / 1000 for h in sensors}
+    lead = {}
+    for r in tail:
+        for grp in ('cpu-1-', 'cpu-0-'):
+            cand = [h for h in sensors if h.startswith(grp) or h.startswith('cpullc-' + grp[4])]
+            best = max(cand, key=lambda h: r[h])
+            lead[best] = lead.get(best, 0) + 1
+    s['sensor_tail_median_top'] = sorted(((h, round(v, 1)) for h, v in med.items()), key=lambda x: -x[1])[:6]
+    s['sensor_tail_leader_counts'] = sorted(lead.items(), key=lambda x: -x[1])[:6]
+
+
+def sensor_leaders(s, hdr, load, tail, t0):
+    """Per-sensor leaders in the tail window (v2 layout only)."""
+    sensors = [h for h in hdr if h.startswith(('cpu-', 'cpullc-'))]
+    if sensors and load:
+        load_peak(s, sensors, load, t0)
+    if sensors and tail:
+        tail_leaders(s, sensors, tail)
+
+
+def dyntj_readback(s, hdr, m, load):
+    if 'dyntj' not in hdr or not load:
+        return
+    s['dyntj_readback_frac_target'] = None
+    if m.get('dyntj') not in (None, 'none'):
+        tgt = float(m['dyntj'])
+        s['dyntj_readback_frac_target'] = round(sum(r['dyntj'] == tgt for r in load) / len(load), 3)
+
+
+def p6_tail_median(s, hdr, tail):
+    if 'p6_max' in hdr and tail:
+        s['p6_max_tail_median'] = st.median(r['p6_max'] for r in tail)
+
+
+def cpu_windows(d, m, rows, cyc, ins, ev, cpus, t0, t1):
+    return {str(c): [window_stats(d, m, rows, cyc, ins, ev, c, a, b) for a, b in
+                     ((t0 + 0.2, t0 + 1.2), (t0 + 1.2, t0 + 4.0), (t1 - 8, t1))]
+            for c in cpus if c in (0, 6, 7)}
+
+
+def hold_rewrites(s, d):
+    hl = os.path.join(d, 'hold.log')
+    if os.path.exists(hl):
+        lines = open(hl).read().splitlines()
+        s['hold_rewrites_dyntj'] = sum('set dyntj' in l for l in lines)
+        s['hold_rewrites_policy6'] = sum('set policy6' in l for l in lines)
+        s['hold_rewrites_hwtrip'] = sum('set hwtrip' in l for l in lines)
+
+
+def release_times(s, rows, t1):
+    rel = [r for r in rows if r['uptime'] >= t1]
+    for key in ('lmh6', 'lmh0'):
+        r = next((r for r in rel if r[key] >= BASE[key]), None)
+        s[key + '_release_dt_s'] = None if r is None else round(r['uptime'] - t1, 3)
+
+
 def summarize(d):
     m = meta(d); hdr, rows = fast(d)
     # loads stop via `timeout load_s`; the recorded load_end can be later
@@ -150,53 +225,13 @@ def summarize(d):
     s = {k: m.get(k) for k in ('label', 'cpus', 'kind', 'fixf', 'dyntj', 'hwtrip', 'abort_tj', 'usb', 'batt_temp', 'aborted', 'abort')}
     s['samples'] = len(rows)
     s['load_s'] = round(t1 - t0, 2)
-    for key, tj in (('lmh6', 'tj1_max'), ('lmh0', 'tj0_max')):
-        first = next((r for r in rows if r['uptime'] >= t0 and r[key] < BASE[key]), None)
-        s[key + '_first_drop'] = None if first is None else {
-            'dt_s': round(first['uptime'] - t0, 3), 'limit': first[key], 'tj_c': first[tj] / 1000}
-        if tail:
-            s[key + '_tail_median'] = st.median(r[key] for r in tail)
-            s[tj + '_tail_median_c'] = round(st.median(r[tj] for r in tail) / 1000, 1)
-            s[tj + '_tail_p90_c'] = round(sorted(r[tj] for r in tail)[int(0.9 * len(tail))] / 1000, 1)
-    # per-sensor leaders in the tail window (v2 layout only)
-    sensors = [h for h in hdr if h.startswith(('cpu-', 'cpullc-'))]
-    if sensors and load:
-        pk = max(load, key=lambda r: max(r[h] for h in sensors))
-        ph = max(sensors, key=lambda h: pk[h])
-        s['load_peak_sensor'] = [ph, pk[ph] / 1000, round(pk['uptime'] - t0, 2)]
-        s['load_samples_ge_105c'] = sum(1 for r in load if max(r[h] for h in sensors) >= 105000)
-    if sensors and tail:
-        med = {h: st.median(r[h] for r in tail) / 1000 for h in sensors}
-        lead = {}
-        for r in tail:
-            for grp in ('cpu-1-', 'cpu-0-'):
-                cand = [h for h in sensors if h.startswith(grp) or h.startswith('cpullc-' + grp[4])]
-                best = max(cand, key=lambda h: r[h])
-                lead[best] = lead.get(best, 0) + 1
-        s['sensor_tail_median_top'] = sorted(((h, round(v, 1)) for h, v in med.items()), key=lambda x: -x[1])[:6]
-        s['sensor_tail_leader_counts'] = sorted(lead.items(), key=lambda x: -x[1])[:6]
-    if 'dyntj' in hdr and load:
-        s['dyntj_readback_frac_target'] = None
-        if m.get('dyntj') not in (None, 'none'):
-            tgt = float(m['dyntj'])
-            s['dyntj_readback_frac_target'] = round(sum(r['dyntj'] == tgt for r in load) / len(load), 3)
-    if 'p6_max' in hdr and tail:
-        s['p6_max_tail_median'] = st.median(r['p6_max'] for r in tail)
-    hl = os.path.join(d, 'hold.log')
-    if os.path.exists(hl):
-        lines = open(hl).read().splitlines()
-        s['hold_rewrites_dyntj'] = sum('set dyntj' in l for l in lines)
-        s['hold_rewrites_policy6'] = sum('set policy6' in l for l in lines)
-        s['hold_rewrites_hwtrip'] = sum('set hwtrip' in l for l in lines)
-    s['windows'] = {}
-    for c in cpus:
-        if c in (0, 6, 7):
-            s['windows'][str(c)] = [window_stats(d, m, rows, cyc, ins, ev, c, a, b) for a, b in
-                                    ((t0 + 0.2, t0 + 1.2), (t0 + 1.2, t0 + 4.0), (t1 - 8, t1))]
-    rel = [r for r in rows if r['uptime'] >= t1]
-    for key in ('lmh6', 'lmh0'):
-        r = next((r for r in rel if r[key] >= BASE[key]), None)
-        s[key + '_release_dt_s'] = None if r is None else round(r['uptime'] - t1, 3)
+    lmh_drop_and_tail(s, rows, tail, t0)
+    sensor_leaders(s, hdr, load, tail, t0)
+    dyntj_readback(s, hdr, m, load)
+    p6_tail_median(s, hdr, tail)
+    hold_rewrites(s, d)
+    s['windows'] = cpu_windows(d, m, rows, cyc, ins, ev, cpus, t0, t1)
+    release_times(s, rows, t1)
     return s
 
 

@@ -81,7 +81,7 @@ def x0_intact_until(ins,addr):
         if op in ('ldp',) and len(args)>1 and re.fullmatch('[xw]0',args[1]):return False
     return False
 
-def build(driver,smart,out):
+def disassemble_pinned(driver,smart,out):
     dp=Path(driver);sp=Path(smart);db=dp.read_bytes();sb=sp.read_bytes()
     if hashlib.sha256(db).hexdigest()!=PIN:raise ValueError('quickchg identity mismatch')
     if hashlib.sha256(sb).hexdigest()!=SMART_PIN:raise ValueError('smart identity mismatch')
@@ -89,7 +89,10 @@ def build(driver,smart,out):
     da=subprocess.check_output(['aarch64-linux-gnu-objdump','-dr',str(dp)],text=True)
     sa=subprocess.check_output(['aarch64-linux-gnu-objdump','-dr',str(sp)],text=True)
     items,by=parse_asm(da,elf_sections(db));sitems,sby=parse_asm(sa,elf_sections(sb))
-    # 1. exhaustive alias-slot instruction enumeration over the whole text section
+    return dp,sp,items,by,sitems,sby
+
+def check_alias_enumeration(items):
+    """Exhaustive alias-slot instruction enumeration over the whole text section."""
     found=[]
     for i in items:
         m=re.search(r'\[(x\d+), #(\d+)\]',i['arg'])
@@ -98,21 +101,32 @@ def build(driver,smart,out):
     expected_keys=[(f,a,o,g) for f,a,o,g,_,_ in EXPECTED]
     if sorted(found)!=sorted(expected_keys):
         raise ValueError(('alias slot access drift',sorted(set(found)^set(expected_keys))))
+
+def base_anchor_table(by):
     base_anchors={}
     for fn,(reg,addr,op,arg) in BASE_ANCHORS.items():
         base_anchors[fn]={'driver_register':reg,'prologue_anchor':anchor(by,fn,addr,op,arg) if addr else None}
+    return base_anchors
+
+def base_is_driver_pointer(role,base,reg,ins,addr):
+    if role=='not_alias_D+3064':return False
+    if base==reg:return True
+    if base=='x0':return x0_intact_until(ins,addr)
+    return False
+
+def access_rows(by):
     rows=[]
     for fn,addr,op,arg,role,note in EXPECTED:
         an=anchor(by,fn,addr,op,arg);slot=int(re.search(r'#(\d+)\]',arg)[1]);base=re.search(r'\[(x\d+)',arg)[1]
         reg=BASE_ANCHORS[fn][0]
-        if role=='not_alias_D+3064':base_is_driver=False
-        elif base==reg:base_is_driver=True
-        elif base=='x0':base_is_driver=x0_intact_until(by[fn],addr)
-        else:base_is_driver=False
+        base_is_driver=base_is_driver_pointer(role,base,reg,by[fn],addr)
         if not base_is_driver and role!='not_alias_D+3064':raise ValueError(('base register interpretation failed',fn,hex(addr)))
         rows.append({**an,'slot':slot,'slot_name':ALIAS_SLOTS[slot],'base_register':base,'base_is_driver_pointer':base_is_driver,
                      'role':role,'note':note})
-    # 2. work items (same anchors as the audit) and vendor remove behaviour
+    return rows
+
+def work_items(by):
+    """Work items (same anchors as the audit)."""
     work=[]
     for base,store,fnaddress,fn in WORK:
         an=anchor(by,'mca_quick_charge_probe',store,'str',f'x8, [x19, #{base+24}]')
@@ -120,32 +134,49 @@ def build(driver,smart,out):
         if not any(r['target']=='.text+'+hex(fnaddress) for i in prev for r in i['relocations']):
             raise ValueError('callback relocation mismatch')
         work.append({'driver_offset':base,'callback':fn,'store':an})
-    stop_cancel=anchor(by,'mca_quick_charge_stop_charging',0x4edc,'add','x0, x19, #0xf8')
+    return work
+
+def remove_behaviour(by):
+    """Vendor remove(): direct call targets and whether any cancels/flushes work."""
     remove_calls=[]
     for i in by['mca_quick_charge_remove']:
         if i['op']=='bl':
             rel=[r['target'] for r in i['relocations'] if r['type']=='R_AARCH64_CALL26']
             remove_calls.append(rel[0] if rel else i['arg'])
     remove_cancels_work=any(c.startswith(('cancel_','flush_','destroy_workqueue')) for c in remove_calls)
-    kfree=[{'function':i['function'],'address':hex(i['address'])} for i in items
-           if i['op']=='bl' and any(r['target']=='kfree' for r in i['relocations'])]
-    # 3. BAA writer reachability: .data relocation slot in ops table -> smart_charge indirect callers
-    qsym=symbols(dp);ssym=symbols(sp)
+    return remove_calls,remove_cancels_work
+
+def baa_ops_slot(dp):
+    qsym=symbols(dp)
     if qsym[BAA_FN]['address']!=BAA_ADDR:raise ValueError('BAA address drift')
     ops=qsym[OPS_SYMBOL];slots=[(off-ops['address'],t) for off,ty,t in data_relocs(dp)
                                if ops['address']<=off<ops['address']+ops['size'] and ty=='R_AARCH64_ABS64']
     baa_slot=[s for s,t in slots if t.startswith('.text+') and int(t[6:],16)==BAA_ADDR]
     if len(baa_slot)!=1:raise ValueError(('BAA ops slot',slots))
-    baa_slot=baa_slot[0]
-    direct_bl=[i for i in items if i['op']=='bl' and (BAA_FN in i['arg'] or any(BAA_FN in r['target'] for r in i['relocations']))]
+    return baa_slot[0]
+
+def baa_slot_caller(fn,ins,k,baa_slot):
+    """ldr of the BAA ops slot at ins[k]; dispatch when a blr of the loaded register follows within 16 instructions."""
+    i=ins[k]
+    m=re.fullmatch(r'(x\d+), \[(x\d+), #%d\]'%baa_slot,i['arg'])
+    if not (i['op']=='ldr' and m):return None
+    dest=m[1];blr=next((j for j in ins[k+1:k+16] if j['op']=='blr' and j['arg']==dest),None)
+    return {'function':fn,'load':hex(i['address']),'blr':hex(blr['address']) if blr else None,
+            'kind':'dispatch' if blr else 'null_check_load'}
+
+def baa_indirect_callers(sby,baa_slot):
     callers=[]
     for fn,ins in sby.items():
-        for k,i in enumerate(ins):
-            m=re.fullmatch(r'(x\d+), \[(x\d+), #%d\]'%baa_slot,i['arg'])
-            if i['op']=='ldr' and m:
-                dest=m[1];blr=next((j for j in ins[k+1:k+16] if j['op']=='blr' and j['arg']==dest),None)
-                callers.append({'function':fn,'load':hex(i['address']),'blr':hex(blr['address']) if blr else None,
-                                'kind':'dispatch' if blr else 'null_check_load'})
+        for k in range(len(ins)):
+            caller=baa_slot_caller(fn,ins,k,baa_slot)
+            if caller:callers.append(caller)
+    return callers
+
+def baa_reachability(dp,items,by,sby):
+    """BAA writer reachability: .data relocation slot in ops table -> smart_charge indirect callers."""
+    baa_slot=baa_ops_slot(dp)
+    direct_bl=[i for i in items if i['op']=='bl' and (BAA_FN in i['arg'] or any(BAA_FN in r['target'] for r in i['relocations']))]
+    callers=baa_indirect_callers(sby,baa_slot)
     dispatch=[c for c in callers if c['kind']=='dispatch']
     if len(dispatch)!=3 or {c['function'] for c in dispatch}!={'smart_charge_file_close'}:
         raise ValueError(('BAA caller shape drift',callers))
@@ -154,9 +185,10 @@ def build(driver,smart,out):
          'writes':[anchor(by,BAA_FN,0xaffc,'str','x9, [x28, #16]'),anchor(by,BAA_FN,0xb004,'str','w8, [x28]')],
          'old_array_kfree':anchor(by,BAA_FN,0xb03c,'bl','0 <kfree>'),
          'caller_context':'smart_charge_file_close is a file-release callback; it reaches the writer only through the ops slot and is not synchronized with quickchg readers by any mutex call enumerated in audit.json'}
-    # 4. matrix rows: each access family -> protocol obligation -> model API -> adapter status
-    def fam(role,slot=None,fn=None):
-        return [r for r in rows if r['role']==role and (slot is None or r['slot']==slot) and (fn is None or r['function']==fn)]
+    return baa,dispatch
+
+def obligation_matrix(fam,work,baa,remove_calls,remove_cancels_work):
+    """Matrix rows: each access family -> protocol obligation -> model API -> adapter status."""
     matrix=[
      {'row':'admission_gate','access':fam('alias_store',3064),'obligation':'admission() checked before gate selection; alias D+3064 enrolled via alias_attach on the active epoch only','model_api':['admission','alias_attach'],'adapter_status':'not_implemented'},
      {'row':'parallel_selector','access':fam('alias_store',3080),'obligation':'both parallel slots enrolled as separate aliases D+3080/D+3088; rebind each to stock after confirmed stop','model_api':['alias_attach','alias_rebind_stock'],'adapter_status':'not_implemented'},
@@ -169,6 +201,26 @@ def build(driver,smart,out):
      {'row':'driver_remove','access':{'remove_calls':remove_calls,'remove_cancels_work':remove_cancels_work},'obligation':'vendor remove() does not cancel or flush work items; adapter must not rely on remove for worker drain; collect() blocked while workers remain','model_api':['worker_exit','collect'],'adapter_status':'not_implemented'},
      {'row':'slot_offset_collision','access':fam('not_alias_D+3064'),'obligation':'vfc_work 27a0 reads work pointer+3064 = D+3312, outside the alias set; excluded from reader obligations','model_api':[],'adapter_status':'not_applicable'},
     ]
+    return matrix
+
+def build(driver,smart,out):
+    dp,sp,items,by,sitems,sby=disassemble_pinned(driver,smart,out)
+    # 1. exhaustive alias-slot instruction enumeration over the whole text section
+    check_alias_enumeration(items)
+    base_anchors=base_anchor_table(by)
+    rows=access_rows(by)
+    # 2. work items (same anchors as the audit) and vendor remove behaviour
+    work=work_items(by)
+    stop_cancel=anchor(by,'mca_quick_charge_stop_charging',0x4edc,'add','x0, x19, #0xf8')
+    remove_calls,remove_cancels_work=remove_behaviour(by)
+    kfree=[{'function':i['function'],'address':hex(i['address'])} for i in items
+           if i['op']=='bl' and any(r['target']=='kfree' for r in i['relocations'])]
+    # 3. BAA writer reachability: .data relocation slot in ops table -> smart_charge indirect callers
+    baa,dispatch=baa_reachability(dp,items,by,sby)
+    # 4. matrix rows: each access family -> protocol obligation -> model API -> adapter status
+    def fam(role,slot=None,fn=None):
+        return [r for r in rows if r['role']==role and (slot is None or r['slot']==slot) and (fn is None or r['function']==fn)]
+    matrix=obligation_matrix(fam,work,baa,remove_calls,remove_cancels_work)
     report={'scope':'Exhaustive #3064/#3080/#3088 instruction enumeration over pinned quickchg .text, verified byte-for-byte; work-item relocations; BAA reachability via .data relocation slot and smart_charge indirect blr. Linear base-register interpretation uses explicit prologue anchors; no CFG proof, no runtime observation, no adapter implemented.',
             'quickchg_sha256':PIN,'smart_sha256':SMART_PIN,'instruction_counts':{'quickchg':len(items),'smart':len(sitems)},
             'alias_slots':{str(k):v for k,v in ALIAS_SLOTS.items()},'base_anchors':base_anchors,'access_points':rows,

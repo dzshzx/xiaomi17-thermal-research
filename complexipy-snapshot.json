@@ -16,10 +16,6 @@
       {
         "name": "audit",
         "complexity": 33
-      },
-      {
-        "name": "track",
-        "complexity": 76
       }
     ]
   },
@@ -30,16 +26,6 @@
       {
         "name": "main",
         "complexity": 25
-      }
-    ]
-  },
-  {
-    "path": "scripts/charge_integration_matrix.py",
-    "file_name": "charge_integration_matrix.py",
-    "functions": [
-      {
-        "name": "build",
-        "complexity": 86
       }
     ]
   },
@@ -74,16 +60,6 @@
     ]
   },
   {
-    "path": "scripts/dyntj_strip_candidate.py",
-    "file_name": "dyntj_strip_candidate.py",
-    "functions": [
-      {
-        "name": "main",
-        "complexity": 70
-      }
-    ]
-  },
-  {
     "path": "scripts/gpu_profile_candidate.py",
     "file_name": "gpu_profile_candidate.py",
     "functions": [
@@ -110,10 +86,6 @@
         "complexity": 20
       },
       {
-        "name": "summarize",
-        "complexity": 72
-      },
-      {
         "name": "window_stats",
         "complexity": 18
       }
@@ -130,16 +102,6 @@
       {
         "name": "model",
         "complexity": 31
-      }
-    ]
-  },
-  {
-    "path": "scripts/pdp_window_trace.py",
-    "file_name": "pdp_window_trace.py",
-    "functions": [
-      {
-        "name": "Replay::run",
-        "complexity": 198
       }
     ]
   },
@@ -199,10 +161,6 @@
     "path": "scripts/replay_quickcharge_baa.py",
     "file_name": "replay_quickcharge_baa.py",
     "functions": [
-      {
-        "name": "Update::run",
-        "complexity": 128
-      },
       {
         "name": "main",
         "complexity": 20

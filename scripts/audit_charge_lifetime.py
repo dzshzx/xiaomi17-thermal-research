@@ -63,52 +63,69 @@ def parse_asm(text,sections):
 
 def offset(reg,regs):return regs.get(reg) if reg.startswith('x') else None
 
+def call_target(i):
+    rel=[r['target'] for r in i['relocations'] if r['type']=='R_AARCH64_CALL26']
+    if rel:return rel[0]
+    if i['op']=='bl':
+        m=re.search(r'<([^>]+)>',i['arg']);return m[1] if m else i['arg']
+    return 'indirect:'+i['arg']
+
+def track_call(i,regs,calls):
+    calls.append({'address':hex(i['address']),'target':call_target(i),
+                  'x0_driver_offset':regs.get('x0'),'x2_driver_offset':regs.get('x2')})
+    # AAPCS caller-saved destruction; no assumptions about callee return.
+    for j in range(19):regs.pop('x'+str(j),None)
+
+def track_mov(args,regs):
+    value=offset(args[1],regs)
+    if value is not None:regs[args[0]]=value
+    else:regs.pop(args[0],None)
+
+def track_add_sub(op,args,regs):
+    base=offset(args[1],regs)
+    if base is not None and re.fullmatch(r'#[0-9a-fx]+',args[2]):
+        delta=int(args[2][1:],0);regs[args[0]]=base+(delta if op=='add' else -delta)
+    else:regs.pop(args[0],None)
+
+def track_memory_operand(i,op,mem,regs,events):
+    m=re.fullmatch(r'\[(x\d+)(?:, #(0x[0-9a-f]+|\d+))?\](!?)',mem)
+    if not (m and m[1] in regs):return
+    addr=regs[m[1]]+int(m[2] or '0',0)
+    events.append({'address':hex(i['address']),'driver_offset':addr,
+                   'kind':'read' if op.startswith(('ld','ldu')) else 'write',
+                   'instruction':i['line']})
+    if m[3]:regs[m[1]]=addr
+
+def track_memory(i,op,args,regs,events):
+    mem=next((a for a in args if a.startswith('[')),None)
+    if mem:track_memory_operand(i,op,mem,regs,events)
+    if op.startswith(('ldr','ldur','ldp')):
+        for dest in args[:2 if op=='ldp' else 1]:
+            if re.fullmatch('[xw]\\d+',dest):regs.pop('x'+dest[1:],None)
+
+def is_branch(op):
+    return op=='b' or op.startswith('b.') or op in ('cbz','cbnz','tbz','tbnz')
+
+def track_step(i,regs,events,calls):
+    op,arg=i['op'],i['arg'];args=re.split(r',\s*(?![^\[]*\])',arg)
+    if op in ('bl','blr'):
+        track_call(i,regs,calls)
+    elif op=='mov' and len(args)==2 and args[0].startswith('x'):
+        track_mov(args,regs)
+    elif op in ('add','sub') and len(args)==3 and args[0].startswith('x'):
+        track_add_sub(op,args,regs)
+    elif op.startswith(('ldr','str','ldur','stur','ldp','stp')):
+        track_memory(i,op,args,regs,events)
+    # Once a branch creates multiple paths, discard facts: linear scan is only
+    # a hint extractor. New mov/add from still valid registers may rebuild facts.
+    elif is_branch(op):
+        regs.clear()
+    elif args and re.fullmatch('[xw]\\d+',args[0]) and op not in ('cmp','cmn','tst','nop'):
+        regs.pop('x'+args[0][1:],None)
+
 def track(items,seed):
     regs=dict(seed);events=[];calls=[]
-    for i in items:
-        op,arg=i['op'],i['arg'];args=re.split(r',\s*(?![^\[]*\])',arg)
-        if op in ('bl','blr'):
-            rel=[r['target'] for r in i['relocations'] if r['type']=='R_AARCH64_CALL26']
-            if rel:target=rel[0]
-            elif op=='bl':
-                m=re.search(r'<([^>]+)>',arg);target=m[1] if m else arg
-            else:target='indirect:'+arg
-            calls.append({'address':hex(i['address']),'target':target,
-                          'x0_driver_offset':regs.get('x0'),'x2_driver_offset':regs.get('x2')})
-            # AAPCS caller-saved destruction; no assumptions about callee return.
-            for j in range(19):regs.pop('x'+str(j),None)
-            continue
-        if op=='mov' and len(args)==2 and args[0].startswith('x'):
-            value=offset(args[1],regs)
-            if value is not None:regs[args[0]]=value
-            else:regs.pop(args[0],None)
-            continue
-        if op in ('add','sub') and len(args)==3 and args[0].startswith('x'):
-            base=offset(args[1],regs)
-            if base is not None and re.fullmatch(r'#[0-9a-fx]+',args[2]):
-                delta=int(args[2][1:],0);regs[args[0]]=base+(delta if op=='add' else -delta)
-            else:regs.pop(args[0],None)
-            continue
-        if op.startswith(('ldr','str','ldur','stur','ldp','stp')):
-            mem=next((a for a in args if a.startswith('[')),None)
-            if mem:
-                m=re.fullmatch(r'\[(x\d+)(?:, #(0x[0-9a-f]+|\d+))?\](!?)',mem)
-                if m and m[1] in regs:
-                    addr=regs[m[1]]+int(m[2] or '0',0)
-                    events.append({'address':hex(i['address']),'driver_offset':addr,
-                                   'kind':'read' if op.startswith(('ld','ldu')) else 'write',
-                                   'instruction':i['line']})
-                    if m[3]:regs[m[1]]=addr
-            if op.startswith(('ldr','ldur','ldp')):
-                for dest in args[:2 if op=='ldp' else 1]:
-                    if re.fullmatch('[xw]\\d+',dest):regs.pop('x'+dest[1:],None)
-            continue
-        # Once a branch creates multiple paths, discard facts: linear scan is only
-        # a hint extractor. New mov/add from still valid registers may rebuild facts.
-        if op=='b' or op.startswith('b.') or op in ('cbz','cbnz','tbz','tbnz'):
-            regs={};continue
-        if args and re.fullmatch('[xw]\\d+',args[0]) and op not in ('cmp','cmn','tst','nop'):
-            regs.pop('x'+args[0][1:],None)
+    for i in items:track_step(i,regs,events,calls)
     return calls,events
 
 def anchor(by,fn,address,op,arg):

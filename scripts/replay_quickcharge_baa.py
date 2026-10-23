@@ -12,6 +12,15 @@ import argparse, hashlib, json, pathlib, re, subprocess
 from replay_quickcharge_gate import Gate, PIN, section, operands, signed
 SMART_PIN='e3d1084fac9bb906b9463bf5769cde4b0aa23d8256232c48a2584eb734705f64'
 
+# Updater opcode -> Update.update_<handler>; b.<cond> is decoded separately, anything else is unsupported.
+UPDATE_OPS={'bl':'call','mrs':'mrs','adrp':'adrp','mov':'mov',
+            **dict.fromkeys(('add','sub','subs'),'arith'),**dict.fromkeys(('ldr','ldrb','ldrsw','ldur'),'load'),
+            **dict.fromkeys(('str','strb','stur'),'store'),**dict.fromkeys(('ldp','stp'),'pair'),'cmp':'cmp',
+            **dict.fromkeys(('cset','csel'),'select'),**dict.fromkeys(('lsr','asr','lsl'),'shift'),'umulh':'umulh',
+            **dict.fromkeys(('umaddl','smaddl'),'multiply_add'),'and':'and',
+            **dict.fromkeys(('cbz','cbnz'),'compare_branch'),**dict.fromkeys(('tbz','tbnz'),'test_branch'),
+            'b':'branch','nop':'nop'}
+
 def load_code(path, function):
     blob=pathlib.Path(path).read_bytes()
     if hashlib.sha256(blob).hexdigest()!=PIN: raise ValueError('driver identity mismatch')
@@ -46,69 +55,91 @@ class Update(Gate):
         while steps<4000:
             if pc==0xb0dc: return {'return':0,'steps':steps,'writes':self.writes,'frees':self.frees}
             if pc in (0xb118,0xb11c):raise ValueError('driver guard rejected synthetic payload')
-            self.path.append(pc);op,arg=self.code[pc];a=operands(arg.split('//')[0].strip());nxt=pc+4;steps+=1
-            if op=='bl':
-                name=re.search(r'<([^>]+)>',arg)[1]
-                if name in ('__mca_log_info','__mca_log_err','__mca_log_debug'):self.set('w0',0)
-                elif name=='memcpy':
-                    dst,src,n=(self.get(x) for x in ('x0','x1','x2'))
-                    if n>96:raise ValueError('copy budget')
-                    b=[self.load(src+i,1) for i in range(n)]
-                    for i,v in enumerate(b):self.put(dst+i,v,1)
-                    self.set('x0',dst)
-                elif name=='__kmalloc_noprof':
-                    n=self.get('x0')
-                    if not 1<=n<=96:raise ValueError('allocation fixture out of scope')
-                    self.allocations+=1
-                    if self.allocations==self.allocation_fail_at:
-                        self.set('x0',0)
-                    else:
-                        addr=self.next_alloc;self.next_alloc+=256
-                        for i in range(n):self.put(addr+i,0,1)
-                        self.set('x0',addr)
-                elif name=='kfree':self.frees.append(self.get('x0'));self.set('x0',0)
-                else:raise ValueError('unsubstituted call '+name)
-            elif op=='mrs':self.set(a[0],0x700000)
-            elif op=='adrp':self.set(a[0],0)
-            elif op=='mov':self.set(a[0],self.get(a[1]))
-            elif op in ('add','sub','subs'):
-                v=self.get(a[2]);v=self.shift(v,a[3]) if len(a)>3 else v
-                left=self.get(a[1]);self.set(a[0],left+v if op=='add' else left-v)
-                if op=='subs':self.cmp=(left,v,64 if a[0].startswith('x') else 32)
-            elif op in ('ldr','ldrb','ldrsw','ldur'):
-                n=1 if op=='ldrb' else 4 if op=='ldrsw' or a[0].startswith('w') else 8
-                v=self.load(self.address(a[1]),n);self.set(a[0],signed(v,32) if op=='ldrsw' else v)
-            elif op in ('str','strb','stur'):
-                n=1 if op=='strb' else 4 if a[0].startswith('w') else 8
-                self.put(self.address(a[1]),self.get(a[0]),n)
-            elif op in ('ldp','stp'):
-                n=4 if a[0].startswith('w') else 8;addr=self.address(a[2])
-                for i,k in enumerate(a[:2]):
-                    if op=='ldp':self.set(k,self.load(addr+i*n,n))
-                    else:self.put(addr+i*n,self.get(k),n)
-            elif op=='cmp':self.cmp=(self.get(a[0]),self.get(a[1]),32 if a[0].startswith('w') else 64)
-            elif op in ('cset','csel'):
-                if op=='cset':self.set(a[0],int(self.condition(a[1])))
-                else:self.set(a[0],self.get(a[1]) if self.condition(a[3]) else self.get(a[2]))
-            elif op in ('lsr','asr','lsl'):self.set(a[0],self.shift(self.get(a[1]),op+' '+a[2]))
-            elif op=='umulh':self.set(a[0],((self.get(a[1])*self.get(a[2]))>>64))
-            elif op in ('umaddl','smaddl'):
-                u,v=self.get(a[1])&0xffffffff,self.get(a[2])&0xffffffff
-                if op=='smaddl':u,v=signed(u,32),signed(v,32)
-                self.set(a[0],u*v+self.get(a[3]))
-            elif op=='and':self.set(a[0],self.get(a[1])&self.get(a[2]))
-            elif op in ('cbz','cbnz'):
-                if (self.get(a[0])==0)==(op=='cbz'):nxt=int(a[1].split()[0],16)
-            elif op in ('tbz','tbnz'):
-                on=bool(self.get(a[0])&(1<<int(a[1][1:],0)))
-                if on==(op=='tbnz'):nxt=int(a[2].split()[0],16)
-            elif op=='b':nxt=int(arg.split()[0],16)
-            elif op.startswith('b.'):
-                if self.condition(op[2:]):nxt=int(arg.split()[0],16)
-            elif op=='nop':pass
-            else:raise ValueError(('unsupported updater opcode',hex(pc),op,arg))
-            pc=nxt
+            self.path.append(pc);steps+=1
+            pc=self.update_step(pc)
         raise ValueError('updater instruction budget exhausted')
+    def update_step(self,pc):
+        """Execute the updater instruction at pc and return the next pc."""
+        op,arg=self.code[pc];a=operands(arg.split('//')[0].strip());nxt=pc+4
+        if op.startswith('b.'):
+            return int(arg.split()[0],16) if self.condition(op[2:]) else nxt
+        handler=UPDATE_OPS.get(op)
+        if handler is None:raise ValueError(('unsupported updater opcode',hex(pc),op,arg))
+        return getattr(self,'update_'+handler)(op,a,arg,nxt)
+    def update_call(self,op,a,arg,nxt):
+        name=re.search(r'<([^>]+)>',arg)[1]
+        if name in ('__mca_log_info','__mca_log_err','__mca_log_debug'):self.set('w0',0)
+        elif name=='memcpy':self.substitute_memcpy()
+        elif name=='__kmalloc_noprof':self.substitute_kmalloc()
+        elif name=='kfree':self.frees.append(self.get('x0'));self.set('x0',0)
+        else:raise ValueError('unsubstituted call '+name)
+        return nxt
+    def substitute_memcpy(self):
+        dst,src,n=(self.get(x) for x in ('x0','x1','x2'))
+        if n>96:raise ValueError('copy budget')
+        b=[self.load(src+i,1) for i in range(n)]
+        for i,v in enumerate(b):self.put(dst+i,v,1)
+        self.set('x0',dst)
+    def substitute_kmalloc(self):
+        n=self.get('x0')
+        if not 1<=n<=96:raise ValueError('allocation fixture out of scope')
+        self.allocations+=1
+        if self.allocations==self.allocation_fail_at:
+            self.set('x0',0);return
+        addr=self.next_alloc;self.next_alloc+=256
+        for i in range(n):self.put(addr+i,0,1)
+        self.set('x0',addr)
+    def update_mrs(self,op,a,arg,nxt):
+        self.set(a[0],0x700000);return nxt
+    def update_adrp(self,op,a,arg,nxt):
+        self.set(a[0],0);return nxt
+    def update_mov(self,op,a,arg,nxt):
+        self.set(a[0],self.get(a[1]));return nxt
+    def update_arith(self,op,a,arg,nxt):
+        v=self.get(a[2]);v=self.shift(v,a[3]) if len(a)>3 else v
+        left=self.get(a[1]);self.set(a[0],left+v if op=='add' else left-v)
+        if op=='subs':self.cmp=(left,v,64 if a[0].startswith('x') else 32)
+        return nxt
+    def update_load(self,op,a,arg,nxt):
+        n=1 if op=='ldrb' else 4 if op=='ldrsw' or a[0].startswith('w') else 8
+        v=self.load(self.address(a[1]),n);self.set(a[0],signed(v,32) if op=='ldrsw' else v)
+        return nxt
+    def update_store(self,op,a,arg,nxt):
+        n=1 if op=='strb' else 4 if a[0].startswith('w') else 8
+        self.put(self.address(a[1]),self.get(a[0]),n)
+        return nxt
+    def update_pair(self,op,a,arg,nxt):
+        n=4 if a[0].startswith('w') else 8;addr=self.address(a[2])
+        for i,k in enumerate(a[:2]):
+            if op=='ldp':self.set(k,self.load(addr+i*n,n))
+            else:self.put(addr+i*n,self.get(k),n)
+        return nxt
+    def update_cmp(self,op,a,arg,nxt):
+        self.cmp=(self.get(a[0]),self.get(a[1]),32 if a[0].startswith('w') else 64);return nxt
+    def update_select(self,op,a,arg,nxt):
+        if op=='cset':self.set(a[0],int(self.condition(a[1])))
+        else:self.set(a[0],self.get(a[1]) if self.condition(a[3]) else self.get(a[2]))
+        return nxt
+    def update_shift(self,op,a,arg,nxt):
+        self.set(a[0],self.shift(self.get(a[1]),op+' '+a[2]));return nxt
+    def update_umulh(self,op,a,arg,nxt):
+        self.set(a[0],((self.get(a[1])*self.get(a[2]))>>64));return nxt
+    def update_multiply_add(self,op,a,arg,nxt):
+        u,v=self.get(a[1])&0xffffffff,self.get(a[2])&0xffffffff
+        if op=='smaddl':u,v=signed(u,32),signed(v,32)
+        self.set(a[0],u*v+self.get(a[3]))
+        return nxt
+    def update_and(self,op,a,arg,nxt):
+        self.set(a[0],self.get(a[1])&self.get(a[2]));return nxt
+    def update_compare_branch(self,op,a,arg,nxt):
+        return int(a[1].split()[0],16) if (self.get(a[0])==0)==(op=='cbz') else nxt
+    def update_test_branch(self,op,a,arg,nxt):
+        on=bool(self.get(a[0])&(1<<int(a[1][1:],0)))
+        return int(a[2].split()[0],16) if on==(op=='tbnz') else nxt
+    def update_branch(self,op,a,arg,nxt):
+        return int(arg.split()[0],16)
+    def update_nop(self,op,a,arg,nxt):
+        return nxt
     def shift(self,v,s):
         if s=='sxtw':return signed(v,32)
         return super().shift(v,s)

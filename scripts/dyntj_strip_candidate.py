@@ -63,66 +63,77 @@ def strip(plain):
     return bytes(out), removed
 
 
-def main():
-    p = argparse.ArgumentParser(); p.add_argument('elf'); p.add_argument('source_directory'); p.add_argument('new_output_directory')
-    p.add_argument('--strip-gpu', action='store_true')
-    p.add_argument('--strip-charge', action='store_true')
-    a = p.parse_args()
-    codec = ThermalCodec(a.elf)
-    src = pathlib.Path(a.source_directory).resolve(); dst = pathlib.Path(a.new_output_directory).resolve()
-    if dst.exists() or dst == src or src in dst.parents:
-        raise CodecError('new output must be a separate, non-existing directory')
-    files = []
-    for path in sorted(src.glob('thermal*.conf')):
-        if path.is_symlink():
-            raise CodecError('symlink source refused')
-        b = path.read_bytes(); rec = {'name': path.name, 'source_sha256': hashlib.sha256(b).hexdigest()}
-        if CONTROL.fullmatch(path.name):
-            out = b; rec.update(codec='control-passthrough', removed=[])
-        else:
-            plain, kind = codec.decode(b)
-            new_plain, removed = strip(plain)
-            rec.update(codec=kind, removed=removed)
-            if a.strip_gpu:
-                try:
-                    new_plain, grec = gpu_profile_candidate.patch(new_plain)
-                except gpu_profile_candidate.ProfileError as e:
-                    raise CodecError('gpu strip failed in %s: %s' % (path.name, e))
-                rec['removed_gpu'] = [g['section'] for g in grec['removed']]
-                rec['retained_mixed_gpu'] = [g['section'] for g in grec['retained_mixed_gpu_sections']]
-                removed = removed + [{'section': x, 'device': 'gpu'} for x in rec['removed_gpu']]
-            if a.strip_charge:
-                try:
-                    new_plain, crec = charge_profile_candidate.patch(new_plain)
-                except charge_profile_candidate.ProfileError as e:
-                    raise CodecError('charge strip failed in %s: %s' % (path.name, e))
-                rec['removed_charge'] = [c['section'] for c in crec['removed']]
-                rec['retained_other_charge'] = crec['retained_other_charge_sections']
-                removed = removed + [{'section': c['section'], 'device': c['device']} for c in crec['removed']]
-            if not removed:
-                out = b
-            else:
-                if DEVICE.encode() in new_plain:
-                    raise CodecError('dynamic_ttj still present after strip: ' + path.name)
-                if a.strip_gpu and any(gpu_profile_candidate.devices(b) == ['gpu'] for b in gpu_profile_candidate.blocks(new_plain)):
-                    raise CodecError('dedicated gpu monitor still present: ' + path.name)
-                if a.strip_charge and any(d in ('battery', 'thermal_fcc_override') for b in gpu_profile_candidate.blocks(new_plain) for d in gpu_profile_candidate.devices(b)):
-                    raise CodecError('charge throttle still present: ' + path.name)
-                out = codec.encrypt(new_plain, kind)
-                back, kind2 = codec.decode(out)
-                if back != new_plain or kind2 != kind:
-                    raise CodecError('re-encode round-trip failed: ' + path.name)
-                rec['plain_removed_bytes'] = len(plain) - len(new_plain)
-        rec['output_sha256'] = hashlib.sha256(out).hexdigest()
-        rec['changed'] = out != b
-        files.append((path.name, out, rec))
-    if not files:
-        raise CodecError('no source config files')
-    dst.mkdir(parents=True)
-    for name, out, _ in files:
-        (dst / name).write_bytes(out)
-    recs = [r for _, _, r in files]
-    manifest = {
+def strip_gpu(new_plain, name, rec, removed):
+    try:
+        new_plain, grec = gpu_profile_candidate.patch(new_plain)
+    except gpu_profile_candidate.ProfileError as e:
+        raise CodecError('gpu strip failed in %s: %s' % (name, e))
+    rec['removed_gpu'] = [g['section'] for g in grec['removed']]
+    rec['retained_mixed_gpu'] = [g['section'] for g in grec['retained_mixed_gpu_sections']]
+    removed = removed + [{'section': x, 'device': 'gpu'} for x in rec['removed_gpu']]
+    return new_plain, removed
+
+
+def strip_charge(new_plain, name, rec, removed):
+    try:
+        new_plain, crec = charge_profile_candidate.patch(new_plain)
+    except charge_profile_candidate.ProfileError as e:
+        raise CodecError('charge strip failed in %s: %s' % (name, e))
+    rec['removed_charge'] = [c['section'] for c in crec['removed']]
+    rec['retained_other_charge'] = crec['retained_other_charge_sections']
+    removed = removed + [{'section': c['section'], 'device': c['device']} for c in crec['removed']]
+    return new_plain, removed
+
+
+def check_stripped(new_plain, name, a):
+    if DEVICE.encode() in new_plain:
+        raise CodecError('dynamic_ttj still present after strip: ' + name)
+    if a.strip_gpu and any(gpu_profile_candidate.devices(b) == ['gpu'] for b in gpu_profile_candidate.blocks(new_plain)):
+        raise CodecError('dedicated gpu monitor still present: ' + name)
+    if a.strip_charge and any(d in ('battery', 'thermal_fcc_override') for b in gpu_profile_candidate.blocks(new_plain) for d in gpu_profile_candidate.devices(b)):
+        raise CodecError('charge throttle still present: ' + name)
+
+
+def reencode(codec, new_plain, kind, name):
+    out = codec.encrypt(new_plain, kind)
+    back, kind2 = codec.decode(out)
+    if back != new_plain or kind2 != kind:
+        raise CodecError('re-encode round-trip failed: ' + name)
+    return out
+
+
+def patch_profile(codec, b, name, rec, a):
+    """Decode one scene profile, strip the selected sections and re-encode when anything was removed."""
+    plain, kind = codec.decode(b)
+    new_plain, removed = strip(plain)
+    rec.update(codec=kind, removed=removed)
+    if a.strip_gpu:
+        new_plain, removed = strip_gpu(new_plain, name, rec, removed)
+    if a.strip_charge:
+        new_plain, removed = strip_charge(new_plain, name, rec, removed)
+    if not removed:
+        return b
+    check_stripped(new_plain, name, a)
+    out = reencode(codec, new_plain, kind, name)
+    rec['plain_removed_bytes'] = len(plain) - len(new_plain)
+    return out
+
+
+def process_file(codec, path, a):
+    if path.is_symlink():
+        raise CodecError('symlink source refused')
+    b = path.read_bytes(); rec = {'name': path.name, 'source_sha256': hashlib.sha256(b).hexdigest()}
+    if CONTROL.fullmatch(path.name):
+        out = b; rec.update(codec='control-passthrough', removed=[])
+    else:
+        out = patch_profile(codec, b, path.name, rec, a)
+    rec['output_sha256'] = hashlib.sha256(out).hexdigest()
+    rec['changed'] = out != b
+    return path.name, out, rec
+
+
+def build_manifest(codec, a, recs):
+    return {
         'scope': 'Offline candidate: remove MONITOR-DYNAMIC-TTJ only; all other bytes kept; not installed',
         'elf_sha256': codec.elf_sha256,
         'file_count': len(recs),
@@ -136,6 +147,24 @@ def main():
         'retained_other_charge_sections': sum(len(r.get('retained_other_charge', [])) for r in recs),
         'files': recs,
     }
+
+
+def main():
+    p = argparse.ArgumentParser(); p.add_argument('elf'); p.add_argument('source_directory'); p.add_argument('new_output_directory')
+    p.add_argument('--strip-gpu', action='store_true')
+    p.add_argument('--strip-charge', action='store_true')
+    a = p.parse_args()
+    codec = ThermalCodec(a.elf)
+    src = pathlib.Path(a.source_directory).resolve(); dst = pathlib.Path(a.new_output_directory).resolve()
+    if dst.exists() or dst == src or src in dst.parents:
+        raise CodecError('new output must be a separate, non-existing directory')
+    files = [process_file(codec, path, a) for path in sorted(src.glob('thermal*.conf'))]
+    if not files:
+        raise CodecError('no source config files')
+    dst.mkdir(parents=True)
+    for name, out, _ in files:
+        (dst / name).write_bytes(out)
+    manifest = build_manifest(codec, a, [r for _, _, r in files])
     (dst / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + '\n')
     print('DYNTJ_STRIP_PASS:', manifest['file_count'], 'files,', manifest['changed_count'], 'changed, targets', manifest['removed_targets'],
           '| gpu removed', manifest['removed_gpu_sections'], 'mixed kept', manifest['retained_mixed_gpu_sections'],
