@@ -1,0 +1,252 @@
+[
+  {
+    "path": "data/knowledge-closeout/20261012-v2.0.14/execute_approved_cleanup.py",
+    "file_name": "execute_approved_cleanup.py",
+    "functions": [
+      {
+        "name": "inventory",
+        "complexity": 17
+      }
+    ]
+  },
+  {
+    "path": "scripts/audit_charge_lifetime.py",
+    "file_name": "audit_charge_lifetime.py",
+    "functions": [
+      {
+        "name": "audit",
+        "complexity": 33
+      },
+      {
+        "name": "track",
+        "complexity": 76
+      }
+    ]
+  },
+  {
+    "path": "scripts/build_module_zip.py",
+    "file_name": "build_module_zip.py",
+    "functions": [
+      {
+        "name": "main",
+        "complexity": 25
+      }
+    ]
+  },
+  {
+    "path": "scripts/charge_integration_matrix.py",
+    "file_name": "charge_integration_matrix.py",
+    "functions": [
+      {
+        "name": "build",
+        "complexity": 86
+      }
+    ]
+  },
+  {
+    "path": "scripts/charge_permission_lease.py",
+    "file_name": "charge_permission_lease.py",
+    "functions": [
+      {
+        "name": "PermissionLease::evaluate",
+        "complexity": 24
+      }
+    ]
+  },
+  {
+    "path": "scripts/charge_profile_candidate.py",
+    "file_name": "charge_profile_candidate.py",
+    "functions": [
+      {
+        "name": "patch",
+        "complexity": 19
+      }
+    ]
+  },
+  {
+    "path": "scripts/check_docs.py",
+    "file_name": "check_docs.py",
+    "functions": [
+      {
+        "name": "audit",
+        "complexity": 40
+      }
+    ]
+  },
+  {
+    "path": "scripts/dyntj_strip_candidate.py",
+    "file_name": "dyntj_strip_candidate.py",
+    "functions": [
+      {
+        "name": "main",
+        "complexity": 70
+      }
+    ]
+  },
+  {
+    "path": "scripts/gpu_profile_candidate.py",
+    "file_name": "gpu_profile_candidate.py",
+    "functions": [
+      {
+        "name": "blocks",
+        "complexity": 18
+      },
+      {
+        "name": "main",
+        "complexity": 43
+      },
+      {
+        "name": "validate_gpu",
+        "complexity": 17
+      }
+    ]
+  },
+  {
+    "path": "scripts/load_thermal_analyze.py",
+    "file_name": "load_thermal_analyze.py",
+    "functions": [
+      {
+        "name": "meta",
+        "complexity": 20
+      },
+      {
+        "name": "summarize",
+        "complexity": 72
+      },
+      {
+        "name": "window_stats",
+        "complexity": 18
+      }
+    ]
+  },
+  {
+    "path": "scripts/pdp_plm_trace.py",
+    "file_name": "pdp_plm_trace.py",
+    "functions": [
+      {
+        "name": "main",
+        "complexity": 44
+      },
+      {
+        "name": "model",
+        "complexity": 31
+      }
+    ]
+  },
+  {
+    "path": "scripts/pdp_window_trace.py",
+    "file_name": "pdp_window_trace.py",
+    "functions": [
+      {
+        "name": "Replay::run",
+        "complexity": 198
+      }
+    ]
+  },
+  {
+    "path": "scripts/perf_config_audit.py",
+    "file_name": "perf_config_audit.py",
+    "functions": [
+      {
+        "name": "main",
+        "complexity": 50
+      },
+      {
+        "name": "parse_resources",
+        "complexity": 19
+      },
+      {
+        "name": "resource_map",
+        "complexity": 16
+      }
+    ]
+  },
+  {
+    "path": "scripts/perf_ui_cap_candidate.py",
+    "file_name": "perf_ui_cap_candidate.py",
+    "functions": [
+      {
+        "name": "edit_tree",
+        "complexity": 34
+      }
+    ]
+  },
+  {
+    "path": "scripts/replay_charge_permission_lease.py",
+    "file_name": "replay_charge_permission_lease.py",
+    "functions": [
+      {
+        "name": "main",
+        "complexity": 42
+      }
+    ]
+  },
+  {
+    "path": "scripts/replay_charge_retained_alias.py",
+    "file_name": "replay_charge_retained_alias.py",
+    "functions": [
+      {
+        "name": "main",
+        "complexity": 18
+      },
+      {
+        "name": "status_reader",
+        "complexity": 34
+      }
+    ]
+  },
+  {
+    "path": "scripts/replay_quickcharge_baa.py",
+    "file_name": "replay_quickcharge_baa.py",
+    "functions": [
+      {
+        "name": "Update::run",
+        "complexity": 128
+      },
+      {
+        "name": "main",
+        "complexity": 20
+      }
+    ]
+  },
+  {
+    "path": "scripts/replay_quickcharge_gate.py",
+    "file_name": "replay_quickcharge_gate.py",
+    "functions": [
+      {
+        "name": "Gate::run",
+        "complexity": 68
+      }
+    ]
+  },
+  {
+    "path": "scripts/test_charge_shadow_lifetime.py",
+    "file_name": "test_charge_shadow_lifetime.py",
+    "functions": [
+      {
+        "name": "Lifetimes::test_all_release_orderings",
+        "complexity": 38
+      }
+    ]
+  },
+  {
+    "path": "scripts/test_deploy_inplace.py",
+    "file_name": "test_deploy_inplace.py",
+    "functions": [
+      {
+        "name": "run",
+        "complexity": 19
+      }
+    ]
+  },
+  {
+    "path": "scripts/test_safety.py",
+    "file_name": "test_safety.py",
+    "functions": [
+      {
+        "name": "restart_race",
+        "complexity": 24
+      }
+    ]
+  }
+]

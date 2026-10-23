@@ -1,0 +1,103 @@
+{
+  "oversize": {
+    "CHANGELOG.md": {
+      "bytes": 43893,
+      "reason": "存量，待整改"
+    },
+    "docs/daily-thermal.md": {
+      "bytes": 35748,
+      "reason": "存量，待整改"
+    },
+    "docs/lmh-mechanism.md": {
+      "bytes": 57329,
+      "reason": "存量，待整改"
+    },
+    "docs/module-v2.md": {
+      "bytes": 33177,
+      "reason": "存量，待整改"
+    },
+    "docs/safety-audit.md": {
+      "bytes": 38781,
+      "reason": "存量，待整改"
+    },
+    "module/v2/run.sh": {
+      "bytes": 72737,
+      "reason": "存量，待整改"
+    },
+    "module/v2/webroot/index.html": {
+      "bytes": 98110,
+      "reason": "存量，待整改"
+    },
+    "scripts/test_safety.py": {
+      "bytes": 43495,
+      "reason": "存量，待整改"
+    },
+    "scripts/test_tj_layer.py": {
+      "bytes": 34706,
+      "reason": "存量，待整改"
+    }
+  },
+  "exclude": [
+    {
+      "pattern": "references/lmh-mechanism/*.[ch]",
+      "reason": "第三方代码：Android common kernel 与 MiCode/Qualcomm 内核开源副本，出处见同目录 sources.json 与 docs/lmh-mechanism.md"
+    },
+    {
+      "pattern": "references/kernel-source/",
+      "reason": "第三方代码：MiCode/kernel_devicetree 设备树源码副本（MANIFEST.md 环境记录）"
+    },
+    {
+      "pattern": "references/disassembly/",
+      "reason": "反编译结果：vendor 内核模块与 mi_thermald 的分析副本、符号表与解出的调试 ELF"
+    },
+    {
+      "pattern": "data/cloud-control/po_helper.sh",
+      "reason": "第三方代码：从设备取回的厂商云控派生脚本副本（init.rc 调用），非本项目编写"
+    },
+    {
+      "pattern": "db/",
+      "reason": "实验数据：从设备取回的 PowerKeeper 等 sqlite 原始副本"
+    },
+    {
+      "pattern": "data/cloud-control/db/",
+      "reason": "实验数据：从设备取回的云控 sqlite 原始副本"
+    },
+    {
+      "pattern": "experiments/expA/votable_*/",
+      "reason": "实验数据：实验 A 采集的 votable/sysfs 节点原始快照（含无扩展名的节点值文件）"
+    }
+  ],
+  "complexity": {
+    "data/knowledge-closeout/20261012-v2.0.14/execute_approved_cleanup.py::inventory": "存量，待整改",
+    "scripts/audit_charge_lifetime.py::audit": "存量，待整改",
+    "scripts/audit_charge_lifetime.py::track": "存量，待整改",
+    "scripts/build_module_zip.py::main": "存量，待整改",
+    "scripts/charge_integration_matrix.py::build": "存量，待整改",
+    "scripts/charge_permission_lease.py::PermissionLease::evaluate": "存量，待整改",
+    "scripts/charge_profile_candidate.py::patch": "存量，待整改",
+    "scripts/check_docs.py::audit": "存量，待整改",
+    "scripts/dyntj_strip_candidate.py::main": "存量，待整改",
+    "scripts/gpu_profile_candidate.py::blocks": "存量，待整改",
+    "scripts/gpu_profile_candidate.py::main": "存量，待整改",
+    "scripts/gpu_profile_candidate.py::validate_gpu": "存量，待整改",
+    "scripts/load_thermal_analyze.py::meta": "存量，待整改",
+    "scripts/load_thermal_analyze.py::summarize": "存量，待整改",
+    "scripts/load_thermal_analyze.py::window_stats": "存量，待整改",
+    "scripts/pdp_plm_trace.py::main": "存量，待整改",
+    "scripts/pdp_plm_trace.py::model": "存量，待整改",
+    "scripts/pdp_window_trace.py::Replay::run": "存量，待整改",
+    "scripts/perf_config_audit.py::main": "存量，待整改",
+    "scripts/perf_config_audit.py::parse_resources": "存量，待整改",
+    "scripts/perf_config_audit.py::resource_map": "存量，待整改",
+    "scripts/perf_ui_cap_candidate.py::edit_tree": "存量，待整改",
+    "scripts/replay_charge_permission_lease.py::main": "存量，待整改",
+    "scripts/replay_charge_retained_alias.py::main": "存量，待整改",
+    "scripts/replay_charge_retained_alias.py::status_reader": "存量，待整改",
+    "scripts/replay_quickcharge_baa.py::Update::run": "存量，待整改",
+    "scripts/replay_quickcharge_baa.py::main": "存量，待整改",
+    "scripts/replay_quickcharge_gate.py::Gate::run": "存量，待整改",
+    "scripts/test_charge_shadow_lifetime.py::Lifetimes::test_all_release_orderings": "存量，待整改",
+    "scripts/test_deploy_inplace.py::run": "存量，待整改",
+    "scripts/test_safety.py::restart_race": "存量，待整改"
+  }
+}
