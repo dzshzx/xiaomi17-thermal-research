@@ -49,7 +49,7 @@ uv run --locked --script scripts/test_deploy_inplace.py # 隔离部署与回滚
 - **手机端 Eta**（Android 系统级 Agent，github.com/Mangi-11/Eta）：有 Android root shell，另有 proot 里的 Debian 环境，工作目录 `/workspace`，本仓库克隆在 `/workspace/repos/xiaomi17-thermal-research`。用户在 Eta 里配置的共享文件夹出现在 `/workspace/mounts/<名称>`（每个子目录对应一个 Android 目录）；Android 侧不识别 `/workspace`。设备采集、原地部署、`test_module.sh` 与硬件实验都在 Eta 那一端执行。
 - **本机（WSL，Claude Code）**：没有共享挂载和 adb，碰不到手机。这里做离线开发、测试、构建候选包和文档；需要上手机的步骤写成仓库脚本或候选 ZIP，并写明命令、副作用和读回项，交给用户或 Eta 执行。
 - Eta 直接提交并推送 main，提交身份可能是 `eta <eta@local>`。开工前先 `git fetch` 核对 origin/main；与本地有分歧时先汇报，保留 Eta 一侧的提交。
-- Eta 不会自动加载仓库里的说明文件，它使用的项目规则写在 AGENTS.md。改项目规则或不变量时，CLAUDE.md 与 AGENTS.md 同步更新，两份各自完整；AGENTS.md 另带替代用户级规则与授权的条目（Eta 读不到用户级配置；如 commit/push 先经用户确认、开工核对 Git 状态），这类条目不在同步之列。
+- Eta 不会自动加载仓库里的说明文件，它使用的项目规则写在 AGENTS.md。改项目规则或不变量时，AGENTS.md 与本机入口（本文件及 `module/v2/CLAUDE.md`）同步更新；AGENTS.md 另带替代用户级规则与授权的条目（Eta 读不到用户级配置；如 commit/push 先经用户确认、开工核对 Git 状态），这类条目不在同步之列。
 - 文档里的「获准记忆」指 Eta 在手机上的长期记忆（MEMORY.md），本机写不到。需要同步记忆时，在汇报里列出具体条目，由用户在 Eta 里更新。
 
 ## 设备事实
