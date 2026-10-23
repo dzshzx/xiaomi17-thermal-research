@@ -395,7 +395,7 @@ v2.0.13 起页面与 `ctl.sh` 之间只有四条命令，构成读写合同：
 - `module/v2/run.sh` — 守护进程（运行曲线 + GPU 曲线 + 充电曲线 + 保险丝 + 热重载 + trap 还原）
 - `module/v2/gpu_freq_table.conf` — GPU 档位标定表（`state` -> 频率 的单一来源）
 - `module/v2/ctl.sh` — 调参/查询（status / list / set / rt-curve / ch-curve / fuse / restart …）
-- `module/v2/webroot/index.html` — KernelSU WebUI 面板
+- `module/v2/webroot/` — KernelSU WebUI 面板
 - `module/v2/thermal/`、`thermal-nogpu/`、`thermal-nochg/`、`thermal-nogpu-nochg/` — 四套配置层载荷与 manifest.json（由 `dyntj_strip_candidate.py` 生成，绑定当前 ROM 的 `/odm/etc`；打包时转为 ZIP 内 `manifest.txt`）
 - `data/calibration/cdev_map.txt` — 冷却设备 state↔频率 权威标定原始输出
 - `data/calibration/calib_forceval.log` — `force_val` 标定原始记录

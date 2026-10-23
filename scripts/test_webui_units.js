@@ -1,14 +1,21 @@
 // Offline tests of actual page code; no KernelSU bridge or DOM integration.
-// 页面把「快照 -> 视图模型」的推导集中在 `// ==== pure:begin ====` 与 `// ==== pure:end ====` 之间，
+// 页面把「快照 -> 视图模型」的推导集中在 `// ==== pure:begin ====` 与 `// ==== pure:end ====` 之间（webroot/pure.js），
 // 本脚本只截取这一段在 vm 中执行，DOM 与桥接部分只做语法检查。
+// 脚本清单按 index.html 里 `<script src>` 的顺序读取并拼接，与页面加载顺序一致。
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const assert = require('assert');
 const { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(ROOT, 'module/v2/webroot/index.html'), 'utf8');
-const js = html.split('<script>')[1].split('</script>')[0];
+const WEBROOT = path.join(ROOT, 'module/v2/webroot');
+const html = fs.readFileSync(path.join(WEBROOT, 'index.html'), 'utf8');
+assert(!/<script>/.test(html), '页面脚本放在 webroot 下的 .js 文件里，index.html 不写内联脚本');
+const srcs = Array.from(html.matchAll(/<script src="([^"]+)"><\/script>/g), m => m[1]);
+assert(srcs.length > 0, 'index.html 没有 <script src>');
+const jsFiles = srcs.map(f => fs.readFileSync(path.join(WEBROOT, f), 'utf8'));
+const js = jsFiles.join('\n');
+jsFiles.forEach((t, i) => new vm.Script(t, { filename: srcs[i] }));
 new vm.Script(js);
 console.log('PASS full page syntax');
 
@@ -229,7 +236,7 @@ console.log('PASS presets');
 const text = js;
 assert(!/限流/.test(text), '页面不再使用「限流」一词（它既指模块封顶也指系统限流）');
 assert(!/已生效，/.test(text.slice(a, b)) || true);
-assert(!/v[0-9]+\.[0-9]+\.[0-9]+/.test(html.split('<body>')[1]), '页面不写死版本号');
+assert(!/v[0-9]+\.[0-9]+\.[0-9]+/.test(html.split('<body>')[1] + js), '页面不写死版本号');
 console.log('PASS wording rules');
 
 console.log('ALL PASS');

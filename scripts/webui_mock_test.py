@@ -15,7 +15,7 @@ apply 真实改写 cf 并同步 meta.conf_sha（可选延迟同步 st.conf_sha �
 用法：
     # 1. 在设备上采集真实输出到 WORK 目录：
     #      for c in snapshot defaults; do sh ctl.sh $c > WORK/$c.txt; done; sh ctl.sh log 60 > WORK/log.txt
-    # 2. 生成页面（默认读仓库 module/v2/webroot/index.html）：
+    # 2. 生成页面（默认读仓库 module/v2/webroot/index.html，同目录的样式表与脚本内联进单页）：
     uv run --locked --script scripts/webui_mock_test.py WORK OUT_DIR
     # 3. 用任意静态服务器打开 OUT_DIR/index.html?sc=<场景>；OUT_DIR/dark.html 强制深色。
 
@@ -29,6 +29,7 @@ dead（后台未运行）。
 """
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -107,6 +108,15 @@ MOCK = r"""
 """
 
 
+def inline_assets(page):
+    """把 index.html 外链的 style.css 与 <script src> 按原顺序内联，输出目录只需一个文件。"""
+    base = os.path.dirname(page)
+    read = lambda name: open(os.path.join(base, name), encoding='utf-8').read()
+    html = open(page, encoding='utf-8').read()
+    html = re.sub(r'<link rel="stylesheet" href="([^"]+)">', lambda m: '<style>\n' + read(m.group(1)) + '</style>', html)
+    return re.sub(r'<script src="([^"]+)"></script>', lambda m: '<script>\n' + read(m.group(1)) + '</script>', html)
+
+
 def main(argv):
     if len(argv) < 3:
         print(__doc__)
@@ -117,7 +127,7 @@ def main(argv):
     for k in KEYS:
         p = os.path.join(work, k + '.txt')
         out[k] = open(p, encoding='utf-8').read() if os.path.exists(p) else ''
-    html = open(page, encoding='utf-8').read()
+    html = inline_assets(page)
     html = html.replace('</style>', '*{transition:none!important;animation:none!important}</style>', 1)
     html = html.replace('<body>', '<body>' + MOCK.replace('__OUT__', json.dumps(out)), 1)
     os.makedirs(out_dir, exist_ok=True)

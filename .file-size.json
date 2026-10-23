@@ -24,10 +24,6 @@
       "bytes": 72737,
       "reason": "存量，待整改"
     },
-    "module/v2/webroot/index.html": {
-      "bytes": 98110,
-      "reason": "存量，待整改"
-    },
     "scripts/test_safety.py": {
       "bytes": 43495,
       "reason": "存量，待整改"

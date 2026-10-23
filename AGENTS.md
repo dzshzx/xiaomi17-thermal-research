@@ -15,7 +15,7 @@ Xiaomi 17（pudding）的温控研究与KernelSU模块。先读README，再按do
 - 长脚本先用文件工具写入已确认的共享路径，再在对应环境执行。
 - `module/v2/`是当前源码；`module/`顶层是v1.0历史；构建ZIP留在已忽略的`module/release/`。
 - `module/v2/thermal/`、`thermal-nogpu/`、`thermal-nochg/`、`thermal-nogpu-nochg/`是四套配置层载荷（nogpu另删GPU专用段，nochg另删MONITOR-BAT/SIC-BAT充电段），绑定当前ROM的`/odm/etc`哈希；ROM升级后用`scripts/dyntj_strip_candidate.py`（`--strip-gpu`、`--strip-charge`）重新生成四个目录再发版；该工具固定mi_thermald ELF的SHA-256，ELF随OTA变化时会拒绝运行，须先对新ELF重新审查编解码再更新固定值，不能只改固定值。
-- WebUI唯一源是`module/v2/webroot/index.html`；数据换算集中在`pure:begin/end`段供离线测试，界面文字用白话（测试扫描内部术语）。
+- WebUI源在`module/v2/webroot/`：`index.html`按顺序加载`style.css`、`pure.js`、`app.js`、`ui.js`（不要改加载顺序）；数据换算集中在`pure.js`的`pure:begin/end`段供离线测试，界面文字用白话（测试扫描内部术语）。
 - scripts/README.md登记工具及其副作用；data/README.md登记证据主题。原始固件副本留设备工作区，仓库存摘要、哈希与复现工具。
 - 持续采集先查既有任务与新样本，避免重复启动；知识收尾保持监控运行，原始输入和未集成产物保留到汇报后明确确认。
 

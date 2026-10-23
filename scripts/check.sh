@@ -106,7 +106,7 @@ def is_emoji(ch):
     if 0x2B00 <= cp <= 0x2BFF: return True
     if cp in (0x2705, 0x274C, 0x2757, 0x2B50, 0x203C, 0x2049): return True
     return False
-exts = (".md", ".sh", ".py", ".yml", ".yaml", ".conf", ".prop", ".html", ".txt", ".json", ".awk")
+exts = (".md", ".sh", ".py", ".yml", ".yaml", ".conf", ".prop", ".html", ".js", ".css", ".txt", ".json", ".awk")
 skip = {".git"}
 bad = []
 for root, dirs, files in os.walk("."):
@@ -160,7 +160,7 @@ fi
 # ---------------------------------------------------------------- 9
 # WebUI 不得写死版本号：页面里的版本只能运行时从 module.prop 取。
 section "9. WebUI 无写死版本号"
-HW=$(grep -nE 'v[0-9]+\.[0-9]+\.[0-9]+' module/v2/webroot/*.html 2>/dev/null || true)
+HW=$(grep -nE 'v[0-9]+\.[0-9]+\.[0-9]+' module/v2/webroot/*.html module/v2/webroot/*.js module/v2/webroot/*.css 2>/dev/null || true)
 if [ -n "$HW" ]; then
   fail "WebUI 写死了版本号（应运行时从 module.prop 取）"
   printf '%s\n' "$HW" | sed 's/^/       /'

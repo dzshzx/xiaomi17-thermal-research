@@ -48,7 +48,7 @@ WebUI 页头曾经写死 `v2.0.5+boost`，而 `module.prop` 已经走到 `v2.0.7
 这类失效不报错、不影响功能，只是持续给出错误信息；开发期版本迭代快时几乎必然发生。
 
 版本只有一个来源：`module.prop`。现行WebUI从`ctl.sh snapshot`的`meta.version`读取版本；`ctl.sh version`仍提供独立命令行读回。两者都读同一module.prop。检查项机械拦住硬编码回退：
-`module/v2/webroot/*.html` 里出现 `vX.Y.Z` 形态的字面量即失败。
+`module/v2/webroot/` 下的 `*.html`、`*.js`、`*.css` 里出现 `vX.Y.Z` 形态的字面量即失败。
 
 ## 新增检查的判据
 
