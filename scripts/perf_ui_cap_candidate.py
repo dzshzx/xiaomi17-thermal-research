@@ -11,22 +11,30 @@ resource arbitration, reload and rollback still need separate validation.
 import argparse, hashlib, json, pathlib, xml.etree.ElementTree as ET
 from perf_config_audit import parse_resources, number, AuditError
 TYPES={1,2,10,11}
+def is_ui_hint(e):
+    """Exact canoe UI hint 0x11a0 of one of TYPES."""
+    return e.get('Target')=='canoe' and number(e.get('Id','0'))==0x11a0 and number(e.get('Type','0')) in TYPES
+def semantic(r):return {k:v for k,v in r.items() if k not in ('token_start','token_end')}
+def without_tokens(original,remove):
+    """Resource string with the comma tokens spanned by the removed rows dropped."""
+    tokens=[x.strip() for x in original.split(',') if x.strip()];indexes=set()
+    for r in remove:indexes.update(range(r['token_start'],r['token_end']))
+    return ', '.join(v for i,v in enumerate(tokens) if i not in indexes)
+def strip_ui_max(e):
+    """Drop the two CPU MAX scalars (2,1) on clusters 0 and 2 from one UI hint."""
+    original=e.get('Resources','');rows=parse_resources(original)
+    remove=[r for r in rows if r['kind']=='scalar' and (r['major'],r['minor'])==(2,1)]
+    if len(remove)!=2 or {r['cluster'] for r in remove}!={0,2}:raise AuditError('UI MAX shape mismatch; candidate refused')
+    new=without_tokens(original,remove)
+    kept=[r for r in rows if r not in remove];actual=parse_resources(new)
+    if [semantic(r) for r in actual]!=[semantic(r) for r in kept]:raise AuditError('retained resource changed')
+    e.set('Resources',new)
+    return {'id':e.get('Id'),'type':e.get('Type'),'target':e.get('Target'),'removed':remove,'resources_before':original,'resources_after':new}
 def edit_tree(blob):
     if b'<!DOCTYPE' in blob.upper():raise AuditError('unsupported XML declaration')
     parser=ET.XMLParser(target=ET.TreeBuilder(insert_comments=True))
-    root=ET.fromstring(blob,parser=parser);changes=[]
-    for e in root.iter('Config'):
-        if e.get('Target')!='canoe' or number(e.get('Id','0'))!=0x11a0 or number(e.get('Type','0')) not in TYPES:continue
-        original=e.get('Resources','');rows=parse_resources(original)
-        remove=[r for r in rows if r['kind']=='scalar' and (r['major'],r['minor'])==(2,1)]
-        if len(remove)!=2 or {r['cluster'] for r in remove}!={0,2}:raise AuditError('UI MAX shape mismatch; candidate refused')
-        tokens=[x.strip() for x in original.split(',') if x.strip()];indexes=set()
-        for r in remove:indexes.update(range(r['token_start'],r['token_end']))
-        new=', '.join(v for i,v in enumerate(tokens) if i not in indexes)
-        kept=[r for r in rows if r not in remove];actual=parse_resources(new)
-        def semantic(r):return {k:v for k,v in r.items() if k not in ('token_start','token_end')}
-        if [semantic(r) for r in actual]!=[semantic(r) for r in kept]:raise AuditError('retained resource changed')
-        e.set('Resources',new);changes.append({'id':e.get('Id'),'type':e.get('Type'),'target':e.get('Target'),'removed':remove,'resources_before':original,'resources_after':new})
+    root=ET.fromstring(blob,parser=parser)
+    changes=[strip_ui_max(e) for e in root.iter('Config') if is_ui_hint(e)]
     if {number(c['type']) for c in changes}!=TYPES or len(changes)!=4:raise AuditError('four exact canoe UI profiles required')
     return ET.tostring(root,encoding='utf-8',xml_declaration=True),changes
 
@@ -42,7 +50,7 @@ def main():
     for u,v in zip(aa,bb):
         if u.tag!=v.tag:raise AuditError('XML shape changed')
         expected=dict(u.attrib)
-        if u.tag=='Config' and u.get('Target')=='canoe' and number(u.get('Id','0'))==0x11a0 and number(u.get('Type','0')) in TYPES:expected['Resources']=v.get('Resources')
+        if u.tag=='Config' and is_ui_hint(u):expected['Resources']=v.get('Resources')
         if expected!=v.attrib:raise AuditError('unrelated XML attribute changed')
     dst.mkdir(parents=True)
     (dst/src.name).write_bytes(result)

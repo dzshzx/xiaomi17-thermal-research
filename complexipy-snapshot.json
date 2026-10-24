@@ -102,16 +102,6 @@
     ]
   },
   {
-    "path": "scripts/perf_ui_cap_candidate.py",
-    "file_name": "perf_ui_cap_candidate.py",
-    "functions": [
-      {
-        "name": "edit_tree",
-        "complexity": 34
-      }
-    ]
-  },
-  {
     "path": "scripts/replay_charge_retained_alias.py",
     "file_name": "replay_charge_retained_alias.py",
     "functions": [
