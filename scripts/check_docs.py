@@ -19,36 +19,60 @@ HOSTED = {'../../releases', '../../releases/latest'}
 SKIP = {'.git', 'node_modules', '.venv', '__pycache__'}
 
 
+def fence_step(stripped, fence):
+    """(is_fence_line, fence) after a line: a ``` or ~~~ run opens a block and
+    only the same character closes it."""
+    m = re.match(r'(`{3,}|~{3,})', stripped)
+    if not m: return False, fence
+    if fence is None: return True, m[1][0]
+    if m[1][0] == fence: return True, None
+    return True, fence
+
+
+def collapsed_table(stripped):
+    return (stripped.startswith('|') and re.search(r'\|\s*:?-{3,}:?\s*\|', stripped)
+            and re.search(r'[^|:\-\s]', stripped))
+
+
+def local_targets(line):
+    # Ignore inline code so example link syntax is not treated as a link.
+    visible = re.sub(r'(`+).*?\1', '', line)
+    for match in re.finditer(r'!?\[[^\]]*\]\((<[^>]*>|[^\s)]+)', visible):
+        target = match[1].strip('<>')
+        parsed = urlsplit(target)
+        if not parsed.path or parsed.scheme or target.startswith(('/', '//')):
+            continue
+        target_path = unquote(parsed.path)
+        if target_path in HOSTED: continue
+        yield target_path
+
+
+def audit_file(root, path):
+    issues = []
+    checked = 0
+    fence = None
+    for number, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
+        stripped = line.lstrip()
+        is_fence_line, fence = fence_step(stripped, fence)
+        if is_fence_line or fence: continue
+        if collapsed_table(stripped):
+            issues.append(f'{path.relative_to(root)}:{number}: table header/separator/data share one line')
+        for target_path in local_targets(line):
+            checked += 1
+            if not (path.parent/target_path).exists():
+                issues.append(f'{path.relative_to(root)}:{number}: missing local target {target_path}')
+    return checked, issues
+
+
 def audit(root):
     issues = []
     files = [p for p in sorted(root.rglob('*.md'))
              if not any(part in SKIP for part in p.relative_to(root).parts)]
     checked = 0
     for path in files:
-        fence = None
-        for number, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
-            stripped = line.lstrip()
-            m = re.match(r'(`{3,}|~{3,})', stripped)
-            if m:
-                if fence is None: fence = m[1][0]
-                elif m[1][0] == fence: fence = None
-                continue
-            if fence: continue
-            if stripped.startswith('|') and re.search(r'\|\s*:?-{3,}:?\s*\|', stripped):
-                if re.search(r'[^|:\-\s]', stripped):
-                    issues.append(f'{path.relative_to(root)}:{number}: table header/separator/data share one line')
-            # Ignore inline code so example link syntax is not treated as a link.
-            visible = re.sub(r'(`+).*?\1', '', line)
-            for match in re.finditer(r'!?\[[^\]]*\]\((<[^>]*>|[^\s)]+)', visible):
-                target = match[1].strip('<>')
-                parsed = urlsplit(target)
-                if not parsed.path or parsed.scheme or target.startswith(('/', '//')):
-                    continue
-                target_path = unquote(parsed.path)
-                if target_path in HOSTED: continue
-                checked += 1
-                if not (path.parent/target_path).exists():
-                    issues.append(f'{path.relative_to(root)}:{number}: missing local target {target_path}')
+        file_checked, file_issues = audit_file(root, path)
+        checked += file_checked
+        issues += file_issues
     return files, checked, issues
 
 

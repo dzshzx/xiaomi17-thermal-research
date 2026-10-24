@@ -50,16 +50,6 @@
     ]
   },
   {
-    "path": "scripts/check_docs.py",
-    "file_name": "check_docs.py",
-    "functions": [
-      {
-        "name": "audit",
-        "complexity": 40
-      }
-    ]
-  },
-  {
     "path": "scripts/gpu_profile_candidate.py",
     "file_name": "gpu_profile_candidate.py",
     "functions": [
