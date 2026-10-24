@@ -88,16 +88,6 @@
     ]
   },
   {
-    "path": "scripts/pdp_plm_trace.py",
-    "file_name": "pdp_plm_trace.py",
-    "functions": [
-      {
-        "name": "model",
-        "complexity": 31
-      }
-    ]
-  },
-  {
     "path": "scripts/perf_config_audit.py",
     "file_name": "perf_config_audit.py",
     "functions": [

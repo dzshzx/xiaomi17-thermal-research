@@ -108,7 +108,8 @@ class PLMReplay(Replay):
         return self.run(GATE, PLM)
 
 
-def model(requests, masks, cores, requested):
+def _bucket_requests(requests):
+    """Split (source, sub, index) requests into the three PLM request tables."""
     dual = [[0,0] for _ in range(11)]
     single = [0]*14
     per = [[0]*6 for _ in range(3)]
@@ -117,21 +118,43 @@ def model(requests, masks, cores, requested):
         elif 11 <= source <= 24: single[source-11] = index
         elif 29 <= source <= 31: per[source-29][sub] = index
         else: raise ValueError(source)
+    return dual, single, per
+
+
+def _base_limit(dual, masks):
+    """Highest unmasked dual-slot request; winner 255 when none is above zero."""
     base, bw = 0, 255
     for s in range(11):
-        if not masks[s]:
-            for v in dual[s]:
-                if v > base: base,bw = v,s
+        if masks[s]: continue
+        for v in dual[s]:
+            if v > base: base,bw = v,s
+    return base, bw
+
+
+def _report_limit(base, bw, single):
     report, rw = base,bw
     for i,v in enumerate(single):
         if v > report: report,rw = v,11+i
+    return report, rw
+
+
+def _per_core_limits(per, cores):
+    """Per-core maximum over sources 29..31; disabled cores keep limit 0, winner 0."""
     pc = [0]*6
     pw = [0]*6
     for c in range(6):
-        if cores & (1<<c):
-            pw[c] = 255
-            for s in range(3):
-                if per[s][c] > pc[c]: pc[c],pw[c] = per[s][c],29+s
+        if not cores & (1<<c): continue
+        pw[c] = 255
+        for s in range(3):
+            if per[s][c] > pc[c]: pc[c],pw[c] = per[s][c],29+s
+    return pc, pw
+
+
+def model(requests, masks, cores, requested):
+    dual, single, per = _bucket_requests(requests)
+    base, bw = _base_limit(dual, masks)
+    report, rw = _report_limit(base, bw, single)
+    pc, pw = _per_core_limits(per, cores)
     target = max([requested,base]+[pc[c] for c in range(6) if cores & (1<<c)])
     return {'base_limit':base, 'base_winner':bw, 'report_limit':report,
             'report_winner':rw, 'target':target, 'per_core_limit':pc,
