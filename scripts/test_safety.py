@@ -80,64 +80,77 @@ with tempfile.TemporaryDirectory(prefix="xtc_lock_") as d:
 # 改用替身：测试副本把 ctl.sh 的 daemon_pids 改名为 _dp_real，新的 daemon_pids 在其输出上
 # 补报 stuck 文件里的 PID（即已被 kill -9 的旧守护；它是测试进程的子进程，未回收前是空命令行的僵尸），
 # 其余代码与真实 ctl.sh 相同。
+def _restart_ctl(mode, b):
+  """测试副本的 ctl.sh：stuck 时换上补报僵尸 PID 的 daemon_pids，并把 sleep 转到替身。"""
+  ctl=(MOD/"ctl.sh").read_text()
+  if mode=="stuck":
+    assert ctl.count("\ndaemon_pids() {")==1
+    ctl=ctl.replace("\ndaemon_pids() {", "\ndaemon_pids() {\n  _o=$(_dp_real); [ -n \"$_o\" ] && echo \"$_o\"\n  [ -f \"$XTC_TEST_STUCK\" ] && { _sp=$(cat \"$XTC_TEST_STUCK\"); case \" $(echo $_o) \" in *\" $_sp \"*) ;; *) echo \"$_sp\" ;; esac; }\n  return 0\n}\n_dp_real() {")
+  # busybox ash 的 sleep 是内建，不查 PATH：测试副本里用函数（优先于内建）转到下面的替身
+  _first, _rest = ctl.split("\n", 1)
+  return _first + f'\nsleep() {{ "{b}/sleep" "$@"; }}\n' + _rest
+def _write_restart_fixture(mode, t, m, data, b):
+  """写 ctl.sh/run.sh 副本、替身 sleep 与 XTC_SYSROOT 下的节点；返回 (sysroot, thermal_message 目录, vote 目录)。"""
+  m.joinpath("ctl.sh").write_text(_restart_ctl(mode, b))
+  m.joinpath("run.sh").write_text(f'DATA="{data}"; SELFDIR="{m}"; LOCK="$DATA/daemon.lock"; PIDF="$DATA/engine.pid"\n'+LOCKSEG
+    +f'if [ -f "{t}/ignore_term" ]; then trap "" TERM; else trap \'rm -rf "$LOCK"; exit 0\' TERM; fi\nwhile :; do /bin/sleep 0.1; done\n')
+  # 替身 sleep：一律短睡；ctl 强杀后的 "sleep 2" 期间按需模拟另一次 restart 已起的新守护（等它拿到锁）
+  t.joinpath("orphan.sh").write_text(f'echo $$ > "{t}/orphan.pid"\nwhile :; do /bin/sleep 0.1; done\n')
+  b.joinpath("sleep").write_text(f'#!/bin/sh\nif [ "$1" = 2 ] && [ -f "{t}/ohook" ]; then rm -f "{t}/ohook"\n'
+    f'  setsid sh "{t}/orphan.sh" "{m}/run.sh" >/dev/null 2>&1 </dev/null &\n'
+    f'  i=0; while [ $i -lt 100 ] && [ ! -s "{t}/orphan.pid" ]; do /bin/sleep 0.05; i=$((i+1)); done\nfi\n'
+    f'if [ "$1" = 2 ] && [ -f "{t}/hook" ]; then rm -f "{t}/hook" "{t}/ignore_term"\n'
+    f'  setsid sh "{m}/run.sh" >/dev/null 2>&1 </dev/null &\n'
+    f'  i=0; while [ $i -lt 100 ] && [ "$(cat "{data}/engine.pid" 2>/dev/null)" = "$(cat "{t}/d0")" ]; do /bin/sleep 0.05; i=$((i+1)); done\nfi\nexec /bin/sleep 0.05\n')
+  b.joinpath("sleep").chmod(0o755)
+  sr=t/"sr"; tmsg=sr/"sys/class/thermal/thermal_message"; tmsg.mkdir(parents=True)
+  vote=sr/"dev/a/b/business-votable/curr_max"; vote.mkdir(parents=True)
+  (tmsg/"cpu_nolimit_temp").write_text("51000\n"); (tmsg/"dynamic_tj").write_text("105000\n"); (vote/"force_active").write_text("1\n")
+  (data/"state.txt").write_text("layer=active\n")
+  (t/"ignore_term").write_text("")
+  if mode=="concurrent": (t/"hook").write_text("")
+  if mode=="orphan": (t/"ohook").write_text("")
+  return sr, tmsg, vote
+def _restart_alive(m):
+  """/proc 中命令行含本次临时目录 run.sh 的 PID。"""
+  out=[]
+  for q in Path("/proc").iterdir():
+    if q.name.isdigit():
+      try: c=(q/"cmdline").read_bytes().replace(b"\0", b" ").decode()
+      except OSError: continue
+      if f"{m}/run.sh" in c: out.append(int(q.name))
+  return out
+def _restart_orphan(t):
+  p=t/"orphan.pid"
+  return int(p.read_text()) if p.exists() and p.read_text().strip() else None
+def _start_old_daemon(m, data):
+  """起被强杀的旧守护，等它写入 engine.pid。"""
+  d0=subprocess.Popen(["sh", str(m/"run.sh")], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+  for _ in range(100):
+    if (data/"engine.pid").exists() and (data/"engine.pid").read_text().strip()==str(d0.pid): break
+    time.sleep(0.05)
+  return d0
+def _restart_summary(mode, r, t, m, data, tmsg, vote):
+  pids=[q for q in _restart_alive(m) if q!=_restart_orphan(t)]; lp=(data/"daemon.lock/pid").read_text().strip() if (data/"daemon.lock/pid").exists() else ""
+  return (f"rc={r.returncode} alive={len(pids)} lock_ok={'y' if pids and lp==str(pids[0]) else 'n'} "
+          f"nl={(tmsg/'cpu_nolimit_temp').read_text().strip()} dtj={(tmsg/'dynamic_tj').read_text().strip()} fa={(vote/'force_active').read_text().strip()} "
+          f"restored={'y' if '已撤销' in r.stdout else 'n'} started={'y' if 'restarted' in r.stdout else 'n'}"
+          +(f" orphan_alive={'y' if _restart_orphan(t) in _restart_alive(m) else 'n'}" if mode=="orphan" else ""))
 def restart_race(mode):
-  concurrent = mode=="concurrent"
   with tempfile.TemporaryDirectory(prefix="xtc_restart_") as d:
     t=Path(d); m=t/"mod"; m.mkdir(); data=t/"data"; data.mkdir(); b=t/"bin"; b.mkdir()
-    ctl=(MOD/"ctl.sh").read_text()
-    if mode=="stuck":
-      assert ctl.count("\ndaemon_pids() {")==1
-      ctl=ctl.replace("\ndaemon_pids() {", "\ndaemon_pids() {\n  _o=$(_dp_real); [ -n \"$_o\" ] && echo \"$_o\"\n  [ -f \"$XTC_TEST_STUCK\" ] && { _sp=$(cat \"$XTC_TEST_STUCK\"); case \" $(echo $_o) \" in *\" $_sp \"*) ;; *) echo \"$_sp\" ;; esac; }\n  return 0\n}\n_dp_real() {")
-    # busybox ash 的 sleep 是内建，不查 PATH：测试副本里用函数（优先于内建）转到下面的替身
-    _first, _rest = ctl.split("\n", 1)
-    ctl = _first + f'\nsleep() {{ "{b}/sleep" "$@"; }}\n' + _rest
-    m.joinpath("ctl.sh").write_text(ctl)
-    m.joinpath("run.sh").write_text(f'DATA="{data}"; SELFDIR="{m}"; LOCK="$DATA/daemon.lock"; PIDF="$DATA/engine.pid"\n'+LOCKSEG
-      +f'if [ -f "{t}/ignore_term" ]; then trap "" TERM; else trap \'rm -rf "$LOCK"; exit 0\' TERM; fi\nwhile :; do /bin/sleep 0.1; done\n')
-    # 替身 sleep：一律短睡；ctl 强杀后的 "sleep 2" 期间按需模拟另一次 restart 已起的新守护（等它拿到锁）
-    t.joinpath("orphan.sh").write_text(f'echo $$ > "{t}/orphan.pid"\nwhile :; do /bin/sleep 0.1; done\n')
-    b.joinpath("sleep").write_text(f'#!/bin/sh\nif [ "$1" = 2 ] && [ -f "{t}/ohook" ]; then rm -f "{t}/ohook"\n'
-      f'  setsid sh "{t}/orphan.sh" "{m}/run.sh" >/dev/null 2>&1 </dev/null &\n'
-      f'  i=0; while [ $i -lt 100 ] && [ ! -s "{t}/orphan.pid" ]; do /bin/sleep 0.05; i=$((i+1)); done\nfi\n'
-      f'if [ "$1" = 2 ] && [ -f "{t}/hook" ]; then rm -f "{t}/hook" "{t}/ignore_term"\n'
-      f'  setsid sh "{m}/run.sh" >/dev/null 2>&1 </dev/null &\n'
-      f'  i=0; while [ $i -lt 100 ] && [ "$(cat "{data}/engine.pid" 2>/dev/null)" = "$(cat "{t}/d0")" ]; do /bin/sleep 0.05; i=$((i+1)); done\nfi\nexec /bin/sleep 0.05\n')
-    b.joinpath("sleep").chmod(0o755)
-    sr=t/"sr"; tmsg=sr/"sys/class/thermal/thermal_message"; tmsg.mkdir(parents=True)
-    vote=sr/"dev/a/b/business-votable/curr_max"; vote.mkdir(parents=True)
-    (tmsg/"cpu_nolimit_temp").write_text("51000\n"); (tmsg/"dynamic_tj").write_text("105000\n"); (vote/"force_active").write_text("1\n")
-    (data/"state.txt").write_text("layer=active\n")
-    (t/"ignore_term").write_text("")
-    if concurrent: (t/"hook").write_text("")
-    if mode=="orphan": (t/"ohook").write_text("")
-    def alive():
-      out=[]
-      for q in Path("/proc").iterdir():
-        if q.name.isdigit():
-          try: c=(q/"cmdline").read_bytes().replace(b"\0", b" ").decode()
-          except OSError: continue
-          if f"{m}/run.sh" in c: out.append(int(q.name))
-      return out
-    d0=subprocess.Popen(["sh", str(m/"run.sh")], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-    for _ in range(100):
-      if (data/"engine.pid").exists() and (data/"engine.pid").read_text().strip()==str(d0.pid): break
-      time.sleep(0.05)
+    sr, tmsg, vote = _write_restart_fixture(mode, t, m, data, b)
+    d0=_start_old_daemon(m, data)
     (t/"d0").write_text(f"{d0.pid}\n")
     env=dict(os.environ, PATH=f"{b}:{os.environ['PATH']}", XTC_DATA=str(data), XTC_MODDIR=str(m), XTC_SYSROOT=str(sr))
     if mode=="stuck": (t/"stuck").write_text(f"{d0.pid}\n"); env["XTC_TEST_STUCK"]=str(t/"stuck")
-    orphan=lambda: int((t/"orphan.pid").read_text()) if (t/"orphan.pid").exists() and (t/"orphan.pid").read_text().strip() else None
     try:
       r=subprocess.run([os.environ.get("TEST_SHELL","sh"), str(m/"ctl.sh"), "restart"], env=env, text=True, capture_output=True, timeout=170)   # 手机上 4 个场景各约 45–105 秒
       d0.wait(timeout=5)
       time.sleep(0.5)
-      pids=[q for q in alive() if q!=orphan()]; lp=(data/"daemon.lock/pid").read_text().strip() if (data/"daemon.lock/pid").exists() else ""
-      res=(f"rc={r.returncode} alive={len(pids)} lock_ok={'y' if pids and lp==str(pids[0]) else 'n'} "
-           f"nl={(tmsg/'cpu_nolimit_temp').read_text().strip()} dtj={(tmsg/'dynamic_tj').read_text().strip()} fa={(vote/'force_active').read_text().strip()} "
-           f"restored={'y' if '已撤销' in r.stdout else 'n'} started={'y' if 'restarted' in r.stdout else 'n'}"
-           +(f" orphan_alive={'y' if orphan() in alive() else 'n'}" if mode=="orphan" else ""))
-      return res, r.stdout.strip().replace("\n", " / ")
+      return _restart_summary(mode, r, t, m, data, tmsg, vote), r.stdout.strip().replace("\n", " / ")
     finally:
-      for q in alive(): os.kill(q, 9)
+      for q in _restart_alive(m): os.kill(q, 9)
 for name, conc, exp in (("restart 强杀后另一次重启已起守护：不撤销、不并存", "concurrent", "rc=0 alive=1 lock_ok=y nl=51000 dtj=105000 fa=1 restored=n started=y"),
                         ("对照：restart 强杀后撤销放宽并接管陈旧锁", "plain", "rc=0 alive=1 lock_ok=y nl=0 dtj=95000 fa=0 restored=y started=y"),
                         ("restart 强杀后旧守护仍未结束：照样撤销放宽、不起新实例", "stuck", "rc=1 alive=0 lock_ok=n nl=0 dtj=95000 fa=0 restored=y started=n"),

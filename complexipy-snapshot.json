@@ -164,15 +164,5 @@
         "complexity": 19
       }
     ]
-  },
-  {
-    "path": "scripts/test_safety.py",
-    "file_name": "test_safety.py",
-    "functions": [
-      {
-        "name": "restart_race",
-        "complexity": 24
-      }
-    ]
   }
 ]

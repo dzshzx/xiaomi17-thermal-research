@@ -66,7 +66,6 @@
     "scripts/replay_charge_retained_alias.py::status_reader": "存量，待整改",
     "scripts/replay_quickcharge_baa.py::main": "存量，待整改",
     "scripts/test_charge_shadow_lifetime.py::Lifetimes::test_all_release_orderings": "存量，待整改",
-    "scripts/test_deploy_inplace.py::run": "存量，待整改",
-    "scripts/test_safety.py::restart_race": "存量，待整改"
+    "scripts/test_deploy_inplace.py::run": "存量，待整改"
   }
 }
