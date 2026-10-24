@@ -39,11 +39,11 @@
 | `charge-gate/20261006/` | 48°C门控三次真机退出、同会话回差与重插清零、在用ATL表核对、运行时改表与dtbo两条路线的只读可行性 | docs/module-runtime-observation.md |
 | `charge-acceptance/` | 候选真机验收：限流、开关、GPU、退出及用户负载 | docs/safety-audit.md |
 | `lmh-mechanism/` | 源码/固件静态、回放、传感器映射与20秒trace基线 | docs/lmh-mechanism.md |
-| `trip-guard/20261007/` | cpu-hw-trip统一105000的保持实测：覆写触发事件、退避重写、读写kprobe | docs/lmh-mechanism.md |
+| `trip-guard/20261007/` | cpu-hw-trip统一105000的保持实测：覆写触发事件、退避重写、读写kprobe | docs/lmh-device-trials.md |
 | `cloud-control/20261007/` | 温控云模块复核与Joyose明文云配置中的CPU上下限命令提取 | docs/cloud-control.md |
-| `load-thermal/20261007-relax/` | dynTj 97–105与cpu-hw-trip直写对照、dynTj到17个trip的kprobe传播链 | docs/lmh-mechanism.md |
-| `load-thermal/20261007/` | Prime负载阶梯、固定频率与dynTj 95/90/85对照：稳态温度、主导传感器、请求/LMH上报/PMU时钟 | docs/lmh-mechanism.md |
-| `tj-eacces/20261007/` | cpu-hw-trip写入-13的来源：qti_dynamic_hw_trip反汇编、SCMI错误码映射、kprobe中的-13事件 | docs/lmh-mechanism.md |
+| `load-thermal/20261007-relax/` | dynTj 97–105与cpu-hw-trip直写对照、dynTj到17个trip的kprobe传播链 | docs/lmh-device-trials.md |
+| `load-thermal/20261007/` | Prime负载阶梯、固定频率与dynTj 95/90/85对照：稳态温度、主导传感器、请求/LMH上报/PMU时钟 | docs/lmh-device-trials.md |
+| `tj-eacces/20261007/` | cpu-hw-trip写入-13的来源：qti_dynamic_hw_trip反汇编、SCMI错误码映射、kprobe中的-13事件 | docs/lmh-device-trials.md |
 | `tj-layer-acceptance/20261007/` | 配置层补充验收：降频点注入改正、ROM哈希不符模拟退出与恢复、保险丝换载荷观察脚本 | docs/safety-audit.md |
 | `charge-compare/20261007/` | 原厂兜底与模块接管两轮充电记录，按电池温度档与亮/熄屏的功率汇总 | 本目录README |
 | `lag-check/20261007/` | 日常操作掉帧排查：冷启动LMH短压与原厂GPU段周期压频 | 本目录README |

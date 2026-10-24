@@ -1,6 +1,6 @@
 # 2026-10-07 cpu-hw-trip保持方案实测
 
-时间为Asia/Shanghai（UTC+08:00），采集于02:12–02:29。结论见[LMH机制复核](../../../docs/lmh-mechanism.md)“cpu-hw-trip保持方案实测”一节。
+时间为Asia/Shanghai（UTC+08:00），采集于02:12–02:29。结论见[LMH真机对照](../../../docs/lmh-device-trials.md)“cpu-hw-trip保持方案实测”一节。
 
 ## 条件
 

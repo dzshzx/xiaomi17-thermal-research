@@ -25,7 +25,10 @@
 | [charge-integration-matrix.md](charge-integration-matrix.md) | 接入覆盖矩阵 | 20个别名访问点、5工作项、BAA可达路径与remove行为逐行绑定模型义务；适配未实现 |
 | [release-flow.md](release-flow.md) | 当前流程 | 先验收和用户确认，再发布；本地脚本与CI的真实边界 |
 | [repo-checks.md](repo-checks.md) | 检查说明 | 9项守卫、离线回归与真机测试范围 |
-| [lmh-mechanism.md](lmh-mechanism.md) | 研究进行中 | PLM两路汇总、DVFS窗口及LEVEL_GET已分析；真机确认稳态温度随dynTj平移、上报之外的实际时钟降低、dynTj经mi_thermald传播、95–105°C放松收益、cpu-hw-trip保持方式、删段持有dynTj与-13来源；LLM硬件控制律待解 |
+| [lmh-mechanism.md](lmh-mechanism.md) | 研究进行中（速览与分篇索引） | PLM两路汇总、DVFS窗口及LEVEL_GET已分析；真机确认稳态温度随dynTj平移、上报之外的实际时钟降低、dynTj经mi_thermald传播、95–105°C放松收益、cpu-hw-trip保持方式、删段持有dynTj与-13来源；LLM硬件控制律待解 |
+| [lmh-firmware-static.md](lmh-firmware-static.md) | LMH分篇：固件静态 | PDP/CPUCP侦察、dynTj到OL阈值路径、配置库、LLM -> PLM -> SCMI通知、TSENS映射与CL5时序、来源3分发表、LIMITS_SET运行时基线 |
+| [lmh-plm-window.md](lmh-plm-window.md) | LMH分篇：PLM与窗口 | DVFS档位窗口与来源6状态机、上报限值R与直接执行目标T、LEVEL_GET读回及离线回放 |
+| [lmh-device-trials.md](lmh-device-trials.md) | LMH分篇：2026-10-07真机 | 负载阶梯与固定频率、热阈值放松与dynTj传播、cpu-hw-trip保持、配置层持有dynTj与-13来源 |
 | [lmh-hardware-limit.md](lmh-hardware-limit.md) | 历史分析 | 早期限频归因的证据与演进；现役机制见lmh-mechanism |
 | [gpu-thermal.md](gpu-thermal.md) | 机制与样本 | 两类cdev、18档标定；模块含可选GPU曲线（默认关闭） |
 | [charge-highload.md](charge-highload.md) | 历史问题与来源解耦 | tdie按来源解耦；详细真机验收见safety-audit |

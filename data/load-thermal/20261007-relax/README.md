@@ -1,6 +1,6 @@
 # 2026-10-07 CPU热阈值放松对照：dynTj与cpu-hw-trip直写
 
-时间为Asia/Shanghai（UTC+08:00），采集于01:12–01:48。结论与解释见[LMH机制复核](../../../docs/lmh-mechanism.md)“热阈值放松与dynTj传播链”一节。前一组95/90/85对照见[20261007](../20261007/README.md)。
+时间为Asia/Shanghai（UTC+08:00），采集于01:12–01:48。结论与解释见[LMH真机对照](../../../docs/lmh-device-trials.md)“热阈值放松与dynTj传播链”一节。前一组95/90/85对照见[20261007](../20261007/README.md)。
 
 ## 条件
 

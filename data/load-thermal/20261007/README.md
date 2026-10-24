@@ -1,6 +1,6 @@
 # 2026-10-07 CPU负载阶梯、固定频率与dynTj对照
 
-时间为Asia/Shanghai（UTC+08:00），主数据采集于00:49–00:57（uptime 87250–87766）。结论与解释见[LMH机制复核](../../../docs/lmh-mechanism.md)“负载阶梯、固定频率与dynTj真机对照”一节。
+时间为Asia/Shanghai（UTC+08:00），主数据采集于00:49–00:57（uptime 87250–87766）。结论与解释见[LMH真机对照](../../../docs/lmh-device-trials.md)“负载阶梯、固定频率与dynTj真机对照”一节。
 
 ## 条件
 
