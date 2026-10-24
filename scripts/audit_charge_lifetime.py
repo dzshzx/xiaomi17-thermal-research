@@ -134,7 +134,8 @@ def anchor(by,fn,address,op,arg):
         raise ValueError(('anchor mismatch',fn,hex(address),op,arg,hits))
     return {'function':fn,'address':hex(address),'op':op,'arg':arg,'machine_word':hits[0]['bytes']}
 
-def audit(driver,smart,out):
+def load_pinned(driver,smart,out):
+    """Pinned identities checked before objdump; returns (path, instructions, by function) per ELF."""
     dp=Path(driver);sp=Path(smart);db=dp.read_bytes();sb=sp.read_bytes()
     if hashlib.sha256(db).hexdigest()!=PIN:raise ValueError('quickchg identity mismatch')
     if hashlib.sha256(sb).hexdigest()!=SMART_PIN:raise ValueError('smart identity mismatch')
@@ -142,6 +143,9 @@ def audit(driver,smart,out):
     da=subprocess.check_output(['aarch64-linux-gnu-objdump','-dr',str(dp)],text=True)
     sa=subprocess.check_output(['aarch64-linux-gnu-objdump','-dr',str(sp)],text=True)
     items,by=parse_asm(da,elf_sections(db));sitems,sby=parse_asm(sa,elf_sections(sb))
+    return (dp,items,by),(sp,sitems,sby)
+
+def fixed_anchors(by):
     anchors=[]
     for fn,a,op,arg in [
       ('mca_quick_charge_monitor_work',0x18bc,'sub','x20, x0, #0x28'),
@@ -161,6 +165,9 @@ def audit(driver,smart,out):
       ('mca_quick_get_parallel_volt_para',0x8800,'str','x8, [x9, #3080]'),
       ('mca_quick_get_parallel_volt_para',0x8844,'str','x8, [x9, #3080]'),
     ]:anchors.append(anchor(by,fn,a,op,arg))
+    return anchors
+
+def work_mappings(by):
     work=[]
     for base,store,fnaddress,fn in [(40,0x1270,0x189c,'mca_quick_charge_monitor_work'),
        (144,0x12a4,0x2658,'mca_quick_charge_pps_ptf_work'),
@@ -173,6 +180,9 @@ def audit(driver,smart,out):
             raise ValueError('callback relocation mismatch')
         work.append({'driver_offset':base,'callback':fn,'callback_section_address':hex(fnaddress),
                      'function_pointer_offset':base+24,'store':an})
+    return work
+
+def selected_functions(by):
     results={}
     for name in FUNCTIONS:
         if name not in by:continue
@@ -180,6 +190,9 @@ def audit(driver,smart,out):
         results[name]={'linear_hint_seed':SEEDS[name],
             'calls':calls,'driver_access_hints':[e for e in events if e['driver_offset'] in WATCH_FIELDS],
             'direct_mutex_call_count':sum(c['target'] in ('mutex_lock','mutex_unlock') for c in calls)}
+    return results
+
+def direct_calls(by):
     allcalls=[];allmutex=[]
     for fn,ins in by.items():
         calls,_=track(ins,SEEDS.get(fn,{}))
@@ -187,16 +200,9 @@ def audit(driver,smart,out):
             if c['target'].split('+')[0] in FUNCTIONS:
                 allcalls.append({'source':fn,**c})
             if c['target'] in ('mutex_lock','mutex_unlock'):allmutex.append({'source':fn,**c})
-    # Direct caller graph and fixed anchors supplement conservative hints, not replace CFG.
-    report={'scope':'Pinned full quickchg/smart ELF text verified against objdump bytes; explicit anchors and callback relocations. Linear D-offset hints discard state at branches. No complete alias/CFG/concurrency proof.',
-      'quickchg_sha256':PIN,'smart_sha256':SMART_PIN,'instruction_counts':{'quickchg':len(items),'smart':len(sitems)},
-      'work_items':work,'stop_cancelled_work_driver_offset':248,
-      'monitor_work_driver_offset':40,'stop_self_cancel_for_existing_monitor':False,
-      'gate_retained_alias_driver_offset':3064,'parallel_retained_alias_driver_offsets':[3080,3088],
-      'root_pointer_swap_alone_is_lifetime_solution':False,
-      'direct_calls_into_selected_functions':allcalls,'quickchg_direct_mutex_calls':allmutex,
-      'selected_functions':results,'anchors':anchors,
-      'limits':['D-offset seeds are explicit ABI interpretations, not runtime structure reads.','No mutex calls in selected reader/updater does not prove callers or other synchronization are absent.','Every indirect call and untracked data-flow remains outside completeness claims.','No live race/UAF/deadlock observed or injected.']}
+    return allcalls,allmutex
+
+def write_evidence(out,report,dp,by,sp,sby):
     output=Path(out);output.mkdir(parents=True)
     (output/'audit.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
     for fn in FUNCTIONS:
@@ -207,6 +213,22 @@ def audit(driver,smart,out):
         if fn in sby:
             asm=subprocess.check_output(['aarch64-linux-gnu-objdump','-dr','--disassemble='+fn,str(sp)],text=True)
             (output/(fn+'.asm.txt')).write_text(asm)
+
+def audit(driver,smart,out):
+    (dp,items,by),(sp,sitems,sby)=load_pinned(driver,smart,out)
+    anchors=fixed_anchors(by);work=work_mappings(by)
+    results=selected_functions(by);allcalls,allmutex=direct_calls(by)
+    # Direct caller graph and fixed anchors supplement conservative hints, not replace CFG.
+    report={'scope':'Pinned full quickchg/smart ELF text verified against objdump bytes; explicit anchors and callback relocations. Linear D-offset hints discard state at branches. No complete alias/CFG/concurrency proof.',
+      'quickchg_sha256':PIN,'smart_sha256':SMART_PIN,'instruction_counts':{'quickchg':len(items),'smart':len(sitems)},
+      'work_items':work,'stop_cancelled_work_driver_offset':248,
+      'monitor_work_driver_offset':40,'stop_self_cancel_for_existing_monitor':False,
+      'gate_retained_alias_driver_offset':3064,'parallel_retained_alias_driver_offsets':[3080,3088],
+      'root_pointer_swap_alone_is_lifetime_solution':False,
+      'direct_calls_into_selected_functions':allcalls,'quickchg_direct_mutex_calls':allmutex,
+      'selected_functions':results,'anchors':anchors,
+      'limits':['D-offset seeds are explicit ABI interpretations, not runtime structure reads.','No mutex calls in selected reader/updater does not prove callers or other synchronization are absent.','Every indirect call and untracked data-flow remains outside completeness claims.','No live race/UAF/deadlock observed or injected.']}
+    write_evidence(out,report,dp,by,sp,sby)
     print('ACCESS_AUDIT:',len(anchors),'anchors;',len(work),'work mappings; verified',len(items)+len(sitems),'instructions')
     return report
 

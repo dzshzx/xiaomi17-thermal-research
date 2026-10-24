@@ -10,16 +10,6 @@
     ]
   },
   {
-    "path": "scripts/audit_charge_lifetime.py",
-    "file_name": "audit_charge_lifetime.py",
-    "functions": [
-      {
-        "name": "audit",
-        "complexity": 33
-      }
-    ]
-  },
-  {
     "path": "scripts/charge_profile_candidate.py",
     "file_name": "charge_profile_candidate.py",
     "functions": [
