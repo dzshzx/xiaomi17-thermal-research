@@ -1,16 +1,14 @@
 {
   "oversize": {
     "docs/daily-thermal.md": {
-      "bytes": 35748,
-      "reason": "存量，待整改"
+      "bytes": 35748
     },
     "docs/module-v2.md": {
       "bytes": 33372,
       "reason": "存量，待整改；#4 拆分 run.sh 后，默认曲线实现源改指 run_core.sh 的 load_conf，§7 文件表补 run.sh 载入 run_core.sh / run_layer.sh 的说明，+198 字节（main 上实测 33167）；#10 拆分 lmh-mechanism 后 :304 链接改指 lmh-device-trials.md，+8 字节（实测 33372）；按后续批次拆分"
     },
     "docs/safety-audit.md": {
-      "bytes": 38781,
-      "reason": "存量，待整改"
+      "bytes": 38781
     },
     "scripts/test_tj_layer.py": {
       "bytes": 35143,
@@ -47,17 +45,5 @@
       "reason": "实验数据：实验 A 采集的 votable/sysfs 节点原始快照（含无扩展名的节点值文件）"
     }
   ],
-  "complexity": {
-    "data/knowledge-closeout/20261012-v2.0.14/execute_approved_cleanup.py::inventory": "存量，待整改",
-    "scripts/charge_profile_candidate.py::patch": "存量，待整改",
-    "scripts/gpu_profile_candidate.py::blocks": "存量，待整改",
-    "scripts/gpu_profile_candidate.py::validate_gpu": "存量，待整改",
-    "scripts/load_thermal_analyze.py::meta": "存量，待整改",
-    "scripts/load_thermal_analyze.py::window_stats": "存量，待整改",
-    "scripts/perf_config_audit.py::parse_resources": "存量，待整改",
-    "scripts/perf_config_audit.py::resource_map": "存量，待整改",
-    "scripts/replay_charge_retained_alias.py::main": "存量，待整改",
-    "scripts/replay_quickcharge_baa.py::main": "存量，待整改",
-    "scripts/test_deploy_inplace.py::run": "存量，待整改"
-  }
+  "complexity": {}
 }
