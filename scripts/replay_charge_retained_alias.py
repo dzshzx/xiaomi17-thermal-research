@@ -15,32 +15,54 @@ from replay_charge_permission_lease import prepare,TABLE_PINS
 from charge_shadow_lifetime import Lifetime
 
 
+def _register(reg):
+    # wN is the low half of xN; both names share one 64-bit slot.
+    return 'x'+reg[1:] if reg.startswith('w') else reg
+
+
+def _sign32(value):return value-(1<<32) if value&(1<<31) else value
+
+
+class _StatusCore:
+    """Register file and read log for the pinned status-reader window."""
+    def __init__(self,memory,driver):
+        self.memory=memory;self.registers={'x2':driver};self.reads=[]
+
+    def get(self,reg):
+        if reg.startswith('#'):return int(reg[1:],0)
+        return self.registers.get(_register(reg),0)
+
+    def put(self,reg,value):self.registers[_register(reg)]=value&((1<<32)-1 if reg.startswith('w') else (1<<64)-1)
+
+    def ldr(self,pc,args):
+        m=args[1].strip('[]').split(', ');address=self.get(m[0])+int(m[1][1:],0) if len(m)>1 else self.get(m[0])
+        size=4 if args[0].startswith('w') else 8
+        missing=[a for a in range(address,address+size) if a not in self.memory]
+        if missing:raise ValueError('unmapped synthetic status read')
+        self.reads.append({'instruction':hex(pc),'address':hex(address),'bytes':size})
+        self.put(args[0],int.from_bytes(bytes(self.memory[address+i] for i in range(size)),'little'))
+
+    def arith(self,op,args):
+        """Register-only ops; returns False for an unhandled mnemonic."""
+        if op=='sub':self.put(args[0],self.get(args[1])-self.get(args[2]))
+        elif op=='mov':self.put(args[0],self.get(args[1]))
+        elif op=='smaddl':
+            self.put(args[0],_sign32(self.get(args[1])&0xffffffff)*_sign32(self.get(args[2])&0xffffffff)+self.get(args[3]))
+        else:return False
+        return True
+
+
 def status_reader(code,memory,driver):
     # Actual pinned 3a4c..3a6c status-value reader path, not the full dispatch.
-    registers={'x2':driver};reads=[];pc=0x3a4c
+    core=_StatusCore(memory,driver);pc=0x3a4c
     while pc<=0x3a68:
         op,arg=code[pc];args=operands(arg.split('//')[0].strip())
-        def get(reg):
-            if reg.startswith('#'):return int(reg[1:],0)
-            return registers.get('x'+reg[1:] if reg.startswith('w') else reg,0)
-        def put(reg,value):registers['x'+reg[1:] if reg.startswith('w') else reg]=value&((1<<32)-1 if reg.startswith('w') else (1<<64)-1)
-        if op=='ldr':
-            m=args[1].strip('[]').split(', ');address=get(m[0])+int(m[1][1:],0) if len(m)>1 else get(m[0])
-            size=4 if args[0].startswith('w') else 8
-            missing=[a for a in range(address,address+size) if a not in memory]
-            if missing:raise ValueError('unmapped synthetic status read')
-            reads.append({'instruction':hex(pc),'address':hex(address),'bytes':size})
-            put(args[0],int.from_bytes(bytes(memory[address+i] for i in range(size)),'little'))
+        if op=='ldr':core.ldr(pc,args)
         elif op=='cbz':
-            if get(args[0])==0:return {'path':'count-zero fallback (not executed here)','reads':reads}
-        elif op=='sub':put(args[0],get(args[1])-get(args[2]))
-        elif op=='mov':put(args[0],get(args[1]))
-        elif op=='smaddl':
-            def sign32(value):return value-(1<<32) if value&(1<<31) else value
-            put(args[0],sign32(get(args[1])&0xffffffff)*sign32(get(args[2])&0xffffffff)+get(args[3]))
-        else:raise ValueError(('unhandled status instruction',hex(pc),op,arg))
+            if core.get(args[0])==0:return {'path':'count-zero fallback (not executed here)','reads':core.reads}
+        elif not core.arith(op,args):raise ValueError(('unhandled status instruction',hex(pc),op,arg))
         pc+=4
-    return {'path':'real nonzero-count instruction core','raw_row_value':get('w8'),'reads':reads}
+    return {'path':'real nonzero-count instruction core','raw_row_value':core.get('w8'),'reads':core.reads}
 
 
 def main():
