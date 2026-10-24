@@ -20,16 +20,6 @@
     ]
   },
   {
-    "path": "scripts/charge_permission_lease.py",
-    "file_name": "charge_permission_lease.py",
-    "functions": [
-      {
-        "name": "PermissionLease::evaluate",
-        "complexity": 24
-      }
-    ]
-  },
-  {
     "path": "scripts/charge_profile_candidate.py",
     "file_name": "charge_profile_candidate.py",
     "functions": [

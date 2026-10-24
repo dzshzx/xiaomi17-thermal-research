@@ -167,37 +167,51 @@ class PermissionLease:
         # Explicit adapter/operator recovery is needed after any failure.
         self.reason='stock' if not self.fault else self.fault
 
+    def _gate_reason(self, identity, enabled, charge_enabled, withdraw, current_cap_verified):
+        """First stock-forcing gate in priority order; None leaves it to the samples."""
+        if identity != self.source_identity:
+            self.fault='source identity changed'
+            return self.fault
+        if self.fault:
+            return self.fault
+        if enabled is not True or charge_enabled is not True or withdraw is not False:
+            return 'disabled/withdraw'
+        if current_cap_verified is not True:
+            return 'current cap unverified'
+        if self.stop_pending:
+            return 'stop pending'
+        if self.lease is None:
+            return self.reason
+        return None
+
+    def _threshold_reason(self, name, sample, p, reason):
+        """Cutoff/hysteresis for one fresh sample; keeps an earlier reason otherwise."""
+        if sample.value_deci_c >= getattr(p, name+'_cutoff_deci_c'):
+            self.tripped.add(name)
+            return name+' cutoff'
+        if name in self.tripped:
+            if sample.value_deci_c < getattr(p, name+'_rearm_deci_c'):
+                self.tripped.remove(name)
+            elif reason is None:
+                return name+' hysteresis'
+        return reason
+
+    def _sample_reason(self, now_ms, battery, cp):
+        p=self.lease.policy
+        reason=None
+        for name, sample in [('battery', battery), ('cp', cp)]:
+            if not isinstance(sample, Sample) or not sample.fresh(now_ms, p.max_sample_age_ms):
+                return name+' sample invalid'
+            reason=self._threshold_reason(name, sample, p, reason)
+        return reason
+
     def evaluate(self, now_ms, battery, cp, identity, *, enabled=True,
                  charge_enabled=True, withdraw=False, current_cap_verified=True):
         self.kernel_tick(now_ms)
-        reason=None
-        if identity != self.source_identity:
-            self.fault='source identity changed'
-            reason=self.fault
-        elif self.fault:
-            reason=self.fault
-        elif enabled is not True or charge_enabled is not True or withdraw is not False:
-            reason='disabled/withdraw'
-        elif current_cap_verified is not True:
-            reason='current cap unverified'
-        elif self.stop_pending:
-            reason='stop pending'
-        elif self.lease is None:
-            reason=self.reason
-        else:
-            p=self.lease.policy
-            for name, sample in [('battery', battery), ('cp', cp)]:
-                if not isinstance(sample, Sample) or not sample.fresh(now_ms, p.max_sample_age_ms):
-                    reason=name+' sample invalid'
-                    break
-                if sample.value_deci_c >= getattr(p, name+'_cutoff_deci_c'):
-                    self.tripped.add(name)
-                    reason=name+' cutoff'
-                elif name in self.tripped:
-                    if sample.value_deci_c < getattr(p, name+'_rearm_deci_c'):
-                        self.tripped.remove(name)
-                    elif reason is None:
-                        reason=name+' hysteresis'
+        reason=self._gate_reason(identity, enabled, charge_enabled, withdraw,
+                                 current_cap_verified)
+        if reason is None:
+            reason=self._sample_reason(now_ms, battery, cp)
         if reason is not None:
             self._revoke(reason)
             return Decision(False, reason, None, self.stop_pending)

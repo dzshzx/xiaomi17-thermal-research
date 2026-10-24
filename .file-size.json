@@ -50,7 +50,6 @@
   "complexity": {
     "data/knowledge-closeout/20261012-v2.0.14/execute_approved_cleanup.py::inventory": "存量，待整改",
     "scripts/audit_charge_lifetime.py::audit": "存量，待整改",
-    "scripts/charge_permission_lease.py::PermissionLease::evaluate": "存量，待整改",
     "scripts/charge_profile_candidate.py::patch": "存量，待整改",
     "scripts/gpu_profile_candidate.py::blocks": "存量，待整改",
     "scripts/gpu_profile_candidate.py::validate_gpu": "存量，待整改",
