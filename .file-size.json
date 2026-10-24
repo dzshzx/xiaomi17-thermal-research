@@ -1,9 +1,5 @@
 {
   "oversize": {
-    "CHANGELOG.md": {
-      "bytes": 43893,
-      "reason": "存量，待整改"
-    },
     "docs/daily-thermal.md": {
       "bytes": 35748,
       "reason": "存量，待整改"

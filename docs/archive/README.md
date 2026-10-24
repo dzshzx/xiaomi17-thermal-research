@@ -11,6 +11,7 @@
 | `daily_thermal_recon.md` | 日常降频第一轮侦察记录 |
 | `mt_session.md` | MT 管理器持久工作区的操作会话记录（反汇编通道） |
 | `module-v2-devlog-20261005.md` | module-v2 开发期验证、修复、问题记录与早期安装回滚 |
+| `changelog-v1.0.0-v2.0.6.md` | v1.0.0–v2.0.6 的更新日志，自根目录 `CHANGELOG.md` 原样迁出；新版本仍记在根目录 |
 
 > **这些文档的结论可能已被后续研究推翻**。例如 `HANDOFF.md` 把"wired_thermal 取哪一列"
 > 列为未解（后已解决：10 列 = 10 个 votable），`daily_thermal_recon.md` 中关于「2112 持有者」的
