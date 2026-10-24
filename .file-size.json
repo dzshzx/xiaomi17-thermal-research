@@ -16,10 +16,6 @@
       "bytes": 38781,
       "reason": "存量，待整改"
     },
-    "scripts/test_safety.py": {
-      "bytes": 43871,
-      "reason": "存量，待整改；#4 拆分 run.sh 后，守护源码改取 test_tj_layer 展开载入行后的 SRC，新增一项核对 ZIP 含 run.sh 载入的全部库（SUMMARY 计数 6→7），+376 字节；按后续批次拆分"
-    },
     "scripts/test_tj_layer.py": {
       "bytes": 35143,
       "reason": "存量，待整改；#4 拆分 run.sh 后，新增 SOURCE_RE 与 daemon_source() 把 run.sh 的库载入行原地展开再截取，docstring 同步说明，+437 字节；按后续批次拆分"
