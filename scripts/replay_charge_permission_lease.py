@@ -111,14 +111,15 @@ def audit(driver,smart,out):
     return findings
 
 
-def main():
+def parse_args():
     ap=argparse.ArgumentParser()
     ap.add_argument('driver');ap.add_argument('table');ap.add_argument('output_dir')
     ap.add_argument('--smart-driver');ap.add_argument('--require-baa-contract',action='store_true')
-    a=ap.parse_args()
-    out=Path(a.output_dir)
-    if out.exists(): raise ValueError('output must be new')
-    blob=Path(a.table).read_bytes();digest=hashlib.sha256(blob).hexdigest()
+    return ap.parse_args()
+
+
+def load_table(path):
+    blob=Path(path).read_bytes();digest=hashlib.sha256(blob).hexdigest()
     table_name=next((k for k,v in TABLE_PINS.items() if v==digest),None)
     if table_name is None: raise ValueError('table identity mismatch')
     vals=blob.decode().rstrip('\0').split('\0')
@@ -126,8 +127,11 @@ def main():
     table=[vals[i:i+9] for i in range(0,len(vals),9)]
     hot=len(table)-1
     if int(table[hot][0])!=48 or int(table[hot][4])!=0: raise ValueError('unexpected hot tail')
-    ucode=load_code(a.driver,'strategy_quickchg_smartchg_update_baa_para')
-    gcode=load_code(a.driver,'mca_quick_charge_can_tbat_do_charge')
+    return table,digest,table_name
+
+
+def baa_violations(ucode,gcode,table):
+    hot=len(table)-1
     combined,valid,_,_=prepare(ucode,table)
     if not valid: raise AssertionError('fixture preparation')
     violations=[]
@@ -137,69 +141,109 @@ def main():
             violations.append({'contract':label,'temp_deci_c':temp,'synthetic_time_ms':now,
                                'required_return':-1,'actual_return':r['return'],
                                'note':'Existing gate has no lease clock argument; no updater runs after simulated controller death.'})
+    return violations
+
+
+class Cases:
+    def __init__(self,ucode,gcode,table,identity):
+        self.ucode=ucode;self.gcode=gcode;self.table=table;self.identity=identity
+        self.hot=len(table)-1;self.rows=[]
+
+    def check(self,name,ok,details):
+        if not ok: raise AssertionError((name,details))
+        self.rows.append({'name':name,'passed':True,'details':details})
+
+    def dispatch(self,*policy):
+        return Dispatch(self.ucode,self.gcode,self.table,self.identity,*policy)
+
+    def cutoffs(self):
+        for cutoff in [491,503,517]:
+            policy=dataclasses.replace(P,battery_cutoff_deci_c=cutoff,battery_rearm_deci_c=cutoff-20)
+            d=self.dispatch(policy)
+            r=d.step(1,cutoff-1)
+            self.check('below fixture cutoff '+str(cutoff),r['source']=='shadow' and r['gate_return']==0,r)
+            r=d.step(2,cutoff)
+            self.check('exact fixture cutoff '+str(cutoff),r['source']=='stock' and r['gate_return']==-1 and r['status']['stop_pending'],r)
+
+    def band_and_deadline(self):
+        for temp in [550,800]:
+            d=self.dispatch();r=d.step(1,temp)
+            self.check('out of fixture band '+str(temp),r['gate_return']==-1 and r['source']=='stock',r)
+        for time in [999,1000,100000]:
+            d=self.dispatch();r=d.step(time,490)
+            self.check('deadline '+str(time),(r['gate_return']==0)==(time<1000),r)
+
+    def expiry_and_withdrawal(self):
+        d=self.dispatch();d.step(1,490)
+        d.guard.kernel_tick(1000)
+        self.check('expiry callback independent of user process',d.guard.lease is None and d.guard.stop_pending,d.guard.status())
+        r=d.step(1001,450)
+        self.check('pending CP stop cannot restart stock',r['gate_return']==-1,r)
+        d.guard.stop_ack(d.token,True);r=d.step(1002,450)
+        self.check('verified stop allows stock evaluation',r['source']=='stock' and r['gate_return']==0,r)
+        self.check('stock bytes preserved after withdrawal',snapshot(d.stock)==d.stock_snapshot,{'stock_sha256':hashlib.sha256(d.stock_snapshot).hexdigest()})
+
+    def faults(self):
+        for flags in [{'enabled':False},{'charge_enabled':False},{'withdraw':True},{'current_cap_verified':False}]:
+            d=self.dispatch();d.step(1,490);r=d.step(2,490,**flags)
+            self.check('fault '+str(flags),r['source']=='stock' and r['gate_return']==-1 and r['status']['stop_pending'],r)
+        for temp,cp in [(None,400),(490,None),(490,850)]:
+            d=self.dispatch();d.step(1,490);r=d.step(2,temp,cp)
+            self.check('sensor/CP fault '+str((temp,cp)),r['gate_return']==-1 and r['status']['stop_pending'],r)
+
+    def stock_differential(self):
+        # Differential stock behavior below original hot entry, including stock hot hysteresis.
+        hot=self.hot;total=0
+        for previous,hys in [(hot-1,0),(hot,1)]:
+            for temp in range(130,480):
+                d=self.dispatch();d.previous=previous;d.hys=hys
+                r=d.step(1,temp)
+                reference=gate_from(d.stock,self.gcode,temp,previous,hys,True)
+                if r['gate_return']!=reference['return'] or r['source']!='stock':
+                    raise AssertionError(('stock differential',temp,previous,hys,r,reference))
+                total+=1
+        self.check('stock differential',total==700,{'comparisons':total,'previous_states':[hot-1,hot],'temp_deci_c_inclusive':[130,479]})
+        return total
+
+    def allocation_failures(self):
+        # Actual updater failure handling: successful return does not mean both buffers changed.
+        hot=self.hot
+        for fail_normal,fail_ffc in [(True,False),(False,True),(True,True)]:
+            partial,good,nr,fr=prepare(self.ucode,self.table,fail_normal=fail_normal,fail_ffc=fail_ffc)
+            r=gate_from(partial,self.gcode,490,hot-1,0,True)
+            self.check('allocation failure '+str((fail_normal,fail_ffc)),not good and nr['return']==0 and fr['return']==0 and r['return']==-1,
+                  {'normal_return':nr['return'],'ffc_return':fr['return'],'complete_shadow':good,
+                   'gate_return':r['return'],'changed_permission_current':partial.load(partial.T+hot*72+16,4)})
+
+    def old_buffer_freed(self):
+        # Show why saving original pointer bytes is not an exact rollback strategy.
+        row=self.hot-1;u=Update(self.ucode,self.table,row,False,[(4000,1000,100)])
+        original_ptr=0x680000;u.put(u.T+row*72+24,1,4);u.put(u.T+row*72+40,original_ptr,8)
+        for j,v in enumerate([4100,2000,100]): u.put(original_ptr+j*4,v,4)
+        u.run()
+        self.check('old buffer freed by updater',original_ptr in u.frees and u.load(u.T+row*72+40,8)!=original_ptr,
+              {'freed_original_pointer':hex(original_ptr),'kfree_arguments':[hex(x) for x in u.frees],
+               'note':'kfree is an explicit substitute; observed call arguments, not actual use-after-free execution.'})
+
+
+def main():
+    a=parse_args()
+    out=Path(a.output_dir)
+    if out.exists(): raise ValueError('output must be new')
+    table,digest,table_name=load_table(a.table)
+    ucode=load_code(a.driver,'strategy_quickchg_smartchg_update_baa_para')
+    gcode=load_code(a.driver,'mca_quick_charge_can_tbat_do_charge')
+    violations=baa_violations(ucode,gcode,table)
     out.mkdir(parents=True)
     if a.require_baa_contract:
         (out/'baa-contract.json').write_text(json.dumps({'violations':violations,'scope':'Actual pinned updater/gate on synthetic memory; injected contract time is not read by the real gate.'},indent=2)+'\n')
         print('BAA_CONTRACT:',len(violations),'VIOLATIONS')
         return 1 if violations else 0
-    cases=[]
-    def check(name,ok,details):
-        if not ok: raise AssertionError((name,details))
-        cases.append({'name':name,'passed':True,'details':details})
-    identity=PIN+':'+digest
-    for cutoff in [491,503,517]:
-        policy=dataclasses.replace(P,battery_cutoff_deci_c=cutoff,battery_rearm_deci_c=cutoff-20)
-        d=Dispatch(ucode,gcode,table,identity,policy)
-        r=d.step(1,cutoff-1)
-        check('below fixture cutoff '+str(cutoff),r['source']=='shadow' and r['gate_return']==0,r)
-        r=d.step(2,cutoff)
-        check('exact fixture cutoff '+str(cutoff),r['source']=='stock' and r['gate_return']==-1 and r['status']['stop_pending'],r)
-    for temp in [550,800]:
-        d=Dispatch(ucode,gcode,table,identity);r=d.step(1,temp)
-        check('out of fixture band '+str(temp),r['gate_return']==-1 and r['source']=='stock',r)
-    for time in [999,1000,100000]:
-        d=Dispatch(ucode,gcode,table,identity);r=d.step(time,490)
-        check('deadline '+str(time),(r['gate_return']==0)==(time<1000),r)
-    d=Dispatch(ucode,gcode,table,identity);d.step(1,490)
-    d.guard.kernel_tick(1000)
-    check('expiry callback independent of user process',d.guard.lease is None and d.guard.stop_pending,d.guard.status())
-    r=d.step(1001,450)
-    check('pending CP stop cannot restart stock',r['gate_return']==-1,r)
-    d.guard.stop_ack(d.token,True);r=d.step(1002,450)
-    check('verified stop allows stock evaluation',r['source']=='stock' and r['gate_return']==0,r)
-    check('stock bytes preserved after withdrawal',snapshot(d.stock)==d.stock_snapshot,{'stock_sha256':hashlib.sha256(d.stock_snapshot).hexdigest()})
-    for flags in [{'enabled':False},{'charge_enabled':False},{'withdraw':True},{'current_cap_verified':False}]:
-        d=Dispatch(ucode,gcode,table,identity);d.step(1,490);r=d.step(2,490,**flags)
-        check('fault '+str(flags),r['source']=='stock' and r['gate_return']==-1 and r['status']['stop_pending'],r)
-    for temp,cp in [(None,400),(490,None),(490,850)]:
-        d=Dispatch(ucode,gcode,table,identity);d.step(1,490);r=d.step(2,temp,cp)
-        check('sensor/CP fault '+str((temp,cp)),r['gate_return']==-1 and r['status']['stop_pending'],r)
-    # Differential stock behavior below original hot entry, including stock hot hysteresis.
-    total=0
-    for previous,hys in [(hot-1,0),(hot,1)]:
-        for temp in range(130,480):
-            d=Dispatch(ucode,gcode,table,identity);d.previous=previous;d.hys=hys
-            r=d.step(1,temp)
-            reference=gate_from(d.stock,gcode,temp,previous,hys,True)
-            if r['gate_return']!=reference['return'] or r['source']!='stock':
-                raise AssertionError(('stock differential',temp,previous,hys,r,reference))
-            total+=1
-    check('stock differential',total==700,{'comparisons':total,'previous_states':[hot-1,hot],'temp_deci_c_inclusive':[130,479]})
-    # Actual updater failure handling: successful return does not mean both buffers changed.
-    for fail_normal,fail_ffc in [(True,False),(False,True),(True,True)]:
-        partial,good,nr,fr=prepare(ucode,table,fail_normal=fail_normal,fail_ffc=fail_ffc)
-        r=gate_from(partial,gcode,490,hot-1,0,True)
-        check('allocation failure '+str((fail_normal,fail_ffc)),not good and nr['return']==0 and fr['return']==0 and r['return']==-1,
-              {'normal_return':nr['return'],'ffc_return':fr['return'],'complete_shadow':good,
-               'gate_return':r['return'],'changed_permission_current':partial.load(partial.T+hot*72+16,4)})
-    # Show why saving original pointer bytes is not an exact rollback strategy.
-    row=hot-1;u=Update(ucode,table,row,False,[(4000,1000,100)])
-    original_ptr=0x680000;u.put(u.T+row*72+24,1,4);u.put(u.T+row*72+40,original_ptr,8)
-    for j,v in enumerate([4100,2000,100]): u.put(original_ptr+j*4,v,4)
-    u.run()
-    check('old buffer freed by updater',original_ptr in u.frees and u.load(u.T+row*72+40,8)!=original_ptr,
-          {'freed_original_pointer':hex(original_ptr),'kfree_arguments':[hex(x) for x in u.frees],
-           'note':'kfree is an explicit substitute; observed call arguments, not actual use-after-free execution.'})
+    c=Cases(ucode,gcode,table,PIN+':'+digest)
+    c.cutoffs();c.band_and_deadline();c.expiry_and_withdrawal();c.faults()
+    total=c.stock_differential()
+    c.allocation_failures();c.old_buffer_freed()
+    cases=c.rows
     report={'scope':'Pinned real updater/gate instructions on synthetic memory. Lease dispatcher/timer/stop acknowledgements are a new offline specification, NOT existing kernel capabilities or hardware confirmation.',
             'driver_sha256':PIN,'table_sha256':digest,'table':table_name,
             'fixture_policy':dataclasses.asdict(P),'fixture_policy_not_approved_for_deployment':True,

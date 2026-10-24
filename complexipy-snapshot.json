@@ -126,16 +126,6 @@
     ]
   },
   {
-    "path": "scripts/replay_charge_permission_lease.py",
-    "file_name": "replay_charge_permission_lease.py",
-    "functions": [
-      {
-        "name": "main",
-        "complexity": 42
-      }
-    ]
-  },
-  {
     "path": "scripts/replay_charge_retained_alias.py",
     "file_name": "replay_charge_retained_alias.py",
     "functions": [
