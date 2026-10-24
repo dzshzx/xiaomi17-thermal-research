@@ -364,7 +364,7 @@ mi_thermald 只在 dynTj 目标变化或自身重启时把 dynamic_tj 下发到 
 MIUI 刷新率策略（system_server，miui-services.jar `com.miui.server.mirim.policy.RefreshRatePolicy`）由 libmiui_service.so 读 `board_sensor_temp` 经 JNI 通知，机身温度 > `persist.sys.smartpower.display_thermal_temp_threshold`（默认 46）即拦截所有交互触发的 120Hz 升频（日志 `[Intercept] reason=thermalWarning`），基础渲染率由内容检测决定（空闲 60、交互 90）。它不经 mi_thermald，配置层与冷却设备无效。模块 `system.prop` 设该属性为 52，KernelSU 开机 resetprop 加载，重启后生效；`uninstall.sh` 删除该属性。证据：手机 thermal_work/refresh-rate-20261008（反编译摘录）。
 
 ## 4. WebUI（KernelSU 内置，不开端口）
-`webroot/index.html` 通过 `window.ksu.exec()` 调用 `ctl.sh`，**不监听任何端口**，天然仅本机可用。
+`webroot/` 下的页面脚本通过 `window.ksu.exec()` 调用 `ctl.sh`，**不监听任何端口**，仅限本机。
 四页：总览、芯片、性能、充电。页面跟随 `prefers-color-scheme`，用 `--window-inset-*` 预留安全区；曲线编辑先存草稿，底部保存条统一提交。
 
 v2.0.13 起页面与 `ctl.sh` 之间只有四条命令，构成读写合同：
