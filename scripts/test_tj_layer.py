@@ -5,7 +5,8 @@
 # ///
 """Offline tests for the run.sh configuration layer and chip-threshold guard.
 
-Extracts the real layer_* / tj_* / tj_conf_check functions from module/v2/run.sh and
+Extracts the real layer_* / tj_* / tj_conf_check functions from module/v2/run.sh (with the
+libraries it sources, run_core.sh and run_layer.sh, inlined in place) and
 runs them in sh against temporary directories that stand in for /odm/etc,
 /data/vendor/thermal/config, thermal_message/dynamic_tj and thermal zones.
 setprop / pidof / chattr / restorecon are stubbed. Never touches sysfs.
@@ -14,7 +15,17 @@ from pathlib import Path
 import hashlib, os, re, subprocess, tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = (ROOT / 'module/v2/run.sh').read_text(encoding='utf-8')
+MOD = ROOT / 'module/v2'
+# run.sh 用 `. "$SELFDIR/<库>"` 载入函数库：截取前把这些行原地换成库文件内容，得到与单文件等价的源码
+SOURCE_RE = re.compile(r'^\. "\$SELFDIR/([\w.-]+\.sh)"\n', re.M)
+
+
+def daemon_source():
+    text = (MOD / 'run.sh').read_text(encoding='utf-8')
+    return SOURCE_RE.sub(lambda m: (MOD / m.group(1)).read_text(encoding='utf-8'), text)
+
+
+SRC = daemon_source()
 
 
 def block(start, end):

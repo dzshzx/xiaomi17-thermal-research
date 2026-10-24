@@ -30,7 +30,7 @@ const P = ctx.api;
 const ctlOut = execFileSync('sh', [path.join(ROOT, 'module/v2/ctl.sh'), 'defaults'], { env: { XTC_DATA: '/nonexistent', XTC_MODDIR: '/nonexistent', PATH: process.env.PATH } }).toString();
 const DEF = P.parseDefaults(ctlOut);
 P.setDefaults(DEF);
-const runSh = fs.readFileSync(path.join(ROOT, 'module/v2/run.sh'), 'utf8');
+const runSh = fs.readFileSync(path.join(ROOT, 'module/v2/run_core.sh'), 'utf8'); // load_conf 随默认配置段在 run.sh 载入的 run_core.sh 里
 const lc = runSh.split('\nload_conf() {\n')[1].split('  [ -f "$CONF" ]')[0];
 const runDef = {};
 for (const m of lc.matchAll(/([A-Z_]+)=("[^"]*"|[^;\s]*)/g)) runDef[m[1]] = m[2].replace(/^"|"$/g, '');

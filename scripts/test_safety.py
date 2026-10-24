@@ -7,9 +7,10 @@
 from pathlib import Path
 import subprocess,tempfile
 import re, os, runpy, contextlib, io, zipfile, shutil, time
-src=Path(__file__).resolve().parents[1].joinpath("module/v2/run.sh").read_text()
+TJL=runpy.run_path(str(Path(__file__).with_name("test_tj_layer.py")))
+src=TJL["SRC"]   # run.sh 已把 `. "$SELFDIR/<库>"` 原地展开
 def between(a,b): return src.split(a,1)[1].split(b,1)[0]+"\n"
-function=runpy.run_path(str(Path(__file__).with_name("test_tj_layer.py")))["fn"]
+function=TJL["fn"]
 funcs=between("read_temp()", "# ============ 启动")
 funcs="read_temp()"+funcs+function("cleanup")+function("load_conf")+function("dec_norm")+function("tj_conf_check")
 charge=between("# ---- ③ 充电侧曲线 ----", "# ---- ④ 状态文件")
@@ -291,6 +292,12 @@ with tempfile.TemporaryDirectory(prefix="xtc_package_") as d:
   present="gpu_freq_table.conf" in z.namelist()
   failures += int(not present)
   print("GPU table packaged:", "PASS" if present else "FAIL")
+  # run.sh 载入的函数库缺一个，守护在非交互 sh 里 `.` 失败即退出：库须全部打进 ZIP
+  libs=TJL["SOURCE_RE"].findall(MOD.joinpath("run.sh").read_text())
+  missing=[f for f in libs if f not in z.namelist()]
+  ok=bool(libs) and not missing
+  failures += int(not ok)
+  print("run.sh libraries packaged:", "PASS" if ok else "FAIL", libs, "missing:", missing)
 # M-1：陈旧锁里的 PID 恰好分给了新守护自己时，按陈旧锁接管而不是自认另一实例退出
 LOCKSEG=between('LOCK="$DATA/daemon.lock"\n', '# ============ 默认配置')
 with tempfile.TemporaryDirectory(prefix="xtc_lock_") as d:
@@ -375,5 +382,5 @@ for name, conc, exp in (("restart 强杀后另一次重启已起守护：不撤�
   ok = res==exp
   failures += int(not ok)
   print(f"{name}: {'PASS' if ok else 'FAIL'}\n  expected: {exp}\n  actual:   {res}\n  ctl: {out}")
-print(f"SUMMARY: {len(cases)+6-failures} PASS, {failures} FAIL")
+print(f"SUMMARY: {len(cases)+7-failures} PASS, {failures} FAIL")
 raise SystemExit(1 if failures else 0)

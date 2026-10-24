@@ -37,7 +37,7 @@
 | GPU场景限频 | GPU_STOCK_OFF=1用去专用GPU段载荷；电池保险丝且FUSE_CPU_KEEP=0时换回保留GPU段载荷 |
 | 充电回差 | CHARGE_HYST（0.1°C，默认10，上限50）：升温立即进档，降温低于档阈值减回差才放松 |
 
-完整默认曲线以run.sh/load_conf为实现源；示例：
+完整默认曲线以守护的load_conf（`module/v2/run_core.sh`）为实现源；示例：
 
 ```text
 RUNTIME_CURVE=420:3187200/4262400 460:2745600/3859200 500:2227200/3129600 540:1900800/2880000
@@ -392,7 +392,7 @@ v2.0.13 起页面与 `ctl.sh` 之间只有四条命令，构成读写合同：
 **凡动 WebUI 的改动，必须由用户在真实模块页面验收通过才允许发版。**
 
 ## 7. 文件
-- `module/v2/run.sh` — 守护进程（运行曲线 + GPU 曲线 + 充电曲线 + 保险丝 + 热重载 + trap 还原）
+- `module/v2/run.sh` — 守护进程（运行曲线 + GPU 曲线 + 充电曲线 + 保险丝 + 热重载 + trap 还原）；启动时载入同目录的函数库 `run_core.sh`（默认配置、节点发现、读取、曲线、动作）与 `run_layer.sh`（配置层与芯片温度阈值）
 - `module/v2/gpu_freq_table.conf` — GPU 档位标定表（`state` -> 频率 的单一来源）
 - `module/v2/ctl.sh` — 调参/查询（status / list / set / rt-curve / ch-curve / fuse / restart …）
 - `module/v2/webroot/` — KernelSU WebUI 面板

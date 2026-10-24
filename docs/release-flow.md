@@ -25,7 +25,7 @@ uv run --locked --script scripts/test_deploy_inplace.py
 uv run --locked --script scripts/build_module_zip.py
 ```
 
-前六项为发布门禁，最后一项生成构建产物。构建输出在已忽略的`module/release/`。打包清单由`scripts/build_module_zip.py`的FILES定义13文件（含CPU/GPU两张标定表、system.prop和WebUI），另默认打入`module/v2/thermal*/`四套配置层载荷，各105文件及manifest.txt，共437文件；构建前核对载荷哈希。载荷绑定ROM版本，ROM升级后先重新生成再发版。研究镜像回放用例单独运行，参数与证据见`scripts/README.md`。
+前六项为发布门禁，最后一项生成构建产物。构建输出在已忽略的`module/release/`。打包清单由`scripts/build_module_zip.py`的FILES定义19文件（含run.sh载入的两个函数库、CPU/GPU两张标定表、system.prop和WebUI），另默认打入`module/v2/thermal*/`四套配置层载荷，各105文件及manifest.txt，共443文件；构建前核对载荷哈希。载荷绑定ROM版本，ROM升级后先重新生成再发版。研究镜像回放用例单独运行，参数与证据见`scripts/README.md`。
 
 安装钩子customize.sh只在配置不存在时复制默认文件；已有用户配置保留。研究/测试脚本不直接改安装目录；候选或正式包的原地部署按下节固定步骤执行。
 

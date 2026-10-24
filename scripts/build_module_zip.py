@@ -19,7 +19,7 @@ OUTDIR = os.path.join(REPO, "module", "release")
 
 FILES = [
     "module.prop", "service.sh", "action.sh", "uninstall.sh",
-    "run.sh", "ctl.sh", "clean.sh", "customize.sh", "config.default.conf",
+    "run.sh", "run_core.sh", "run_layer.sh", "ctl.sh", "clean.sh", "customize.sh", "config.default.conf",
     "freq_table.conf", "gpu_freq_table.conf", "system.prop",
     "webroot/index.html", "webroot/style.css", "webroot/pure.js", "webroot/app.js", "webroot/ui.js",
 ]
