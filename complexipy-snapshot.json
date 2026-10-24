@@ -68,10 +68,6 @@
         "complexity": 18
       },
       {
-        "name": "main",
-        "complexity": 43
-      },
-      {
         "name": "validate_gpu",
         "complexity": 17
       }

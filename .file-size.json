@@ -55,7 +55,6 @@
     "scripts/charge_profile_candidate.py::patch": "存量，待整改",
     "scripts/check_docs.py::audit": "存量，待整改",
     "scripts/gpu_profile_candidate.py::blocks": "存量，待整改",
-    "scripts/gpu_profile_candidate.py::main": "存量，待整改",
     "scripts/gpu_profile_candidate.py::validate_gpu": "存量，待整改",
     "scripts/load_thermal_analyze.py::meta": "存量，待整改",
     "scripts/load_thermal_analyze.py::window_stats": "存量，待整改",

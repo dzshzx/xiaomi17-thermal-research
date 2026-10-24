@@ -71,41 +71,61 @@ def patch(blob):
     if any(devices(b)==['gpu'] for b in after):raise ProfileError('dedicated GPU writer still present')
     return out,{'removed':[{'section':b.name,'sha256':hashlib.sha256(b.raw).hexdigest(),'targets':b.fields['target']} for b in remove],'retained_mixed_gpu_sections':[{'section':b.name,'devices':devices(b)} for b in mixed],'non_gpu_sections_byte_identical':True,'remaining_section_count':len(after)}
 
-def main():
-    p=argparse.ArgumentParser();p.add_argument('input_directory');p.add_argument('new_output_directory');p.add_argument('--encoded-sources');p.add_argument('--codec-elf');a=p.parse_args()
+CONTROL_FILE=r"thermal-(?:map(?:-[a-z]+)?|region-map)\.conf"
+
+def parse_args():
+    p=argparse.ArgumentParser();p.add_argument('input_directory');p.add_argument('new_output_directory');p.add_argument('--encoded-sources');p.add_argument('--codec-elf');return p.parse_args()
+
+def check_paths(a):
     src=pathlib.Path(a.input_directory).resolve();dst=pathlib.Path(a.new_output_directory).resolve()
     if dst==src or src in dst.parents:raise ProfileError('output must be separate from source tree')
     if dst.exists():raise ProfileError('output must not exist')
     if bool(a.encoded_sources)!=bool(a.codec_elf):raise ProfileError('encoded source and codec must be provided together')
-    codec=None
-    if a.codec_elf:
-        from xiaomi_thermal_codec import ThermalCodec
-        codec=ThermalCodec(a.codec_elf);encoded=pathlib.Path(a.encoded_sources).resolve()
-        if dst==encoded or encoded in dst.parents:raise ProfileError('encoded output must be separate from source')
+    return src,dst
+
+def load_codec(a,dst):
+    if not a.codec_elf:return None,None
+    from xiaomi_thermal_codec import ThermalCodec
+    codec=ThermalCodec(a.codec_elf);encoded=pathlib.Path(a.encoded_sources).resolve()
+    if dst==encoded or encoded in dst.parents:raise ProfileError('encoded output must be separate from source')
+    return codec,encoded
+
+def plaintext_candidate(f,b):
+    if re.fullmatch(CONTROL_FILE,f.name):
+        out=b;record={'removed':[],'retained_mixed_gpu_sections':[],'non_gpu_sections_byte_identical':True,'control_file_byte_identical':True}
+    else:out,record=patch(b)
+    record.update({'file':f.name,'plaintext_source_sha256':hashlib.sha256(b).hexdigest(),'plaintext_candidate_sha256':hashlib.sha256(out).hexdigest()})
+    return out,record
+
+def encode_candidate(codec,original,b,out,record):
+    if record.get('control_file_byte_identical'):
+        if original!=b:raise ProfileError('control source mismatch')
+        return original,'control-passthrough'
+    checked,kind=codec.decode(original)
+    if checked!=b:raise ProfileError('decoded source differs from captured encoded input')
+    publish=original if out==b else codec.encrypt(out,kind)
+    verified,verified_kind=codec.decode(publish)
+    if verified!=out or verified_kind!=kind:raise ProfileError('candidate encode/decode mismatch')
+    return publish,kind
+
+def prepare_profile(f,codec,encoded):
+    if f.is_symlink():raise ProfileError('symlink source refused')
+    b=f.read_bytes()
+    out,record=plaintext_candidate(f,b)
+    if codec is None:return f.name,out,record
+    original=(encoded/f.name).read_bytes()
+    publish,kind=encode_candidate(codec,original,b,out,record)
+    record.update({'codec':kind,'source_sha256':hashlib.sha256(original).hexdigest(),'candidate_sha256':hashlib.sha256(publish).hexdigest(),'candidate_roundtrip_verified':True})
+    return f.name,publish,record
+
+def main():
+    a=parse_args()
+    src,dst=check_paths(a)
+    codec,encoded=load_codec(a,dst)
     # Prepare every result before publication, so a schema failure creates no candidate.
-    files=sorted(src.glob('*.conf'));prepared=[]
+    files=sorted(src.glob('*.conf'))
     if not files:raise ProfileError('no input profiles')
-    for f in files:
-        if f.is_symlink():raise ProfileError('symlink source refused')
-        b=f.read_bytes()
-        if re.fullmatch(r"thermal-(?:map(?:-[a-z]+)?|region-map)\.conf",f.name):
-            out=b;record={'removed':[],'retained_mixed_gpu_sections':[],'non_gpu_sections_byte_identical':True,'control_file_byte_identical':True}
-        else:out,record=patch(b)
-        record.update({'file':f.name,'plaintext_source_sha256':hashlib.sha256(b).hexdigest(),'plaintext_candidate_sha256':hashlib.sha256(out).hexdigest()})
-        if codec is not None:
-            original=(encoded/f.name).read_bytes()
-            if record.get('control_file_byte_identical'):
-                if original!=b:raise ProfileError('control source mismatch')
-                publish=original;kind='control-passthrough'
-            else:
-                checked,kind=codec.decode(original)
-                if checked!=b:raise ProfileError('decoded source differs from captured encoded input')
-                publish=original if out==b else codec.encrypt(out,kind)
-                verified,verified_kind=codec.decode(publish)
-                if verified!=out or verified_kind!=kind:raise ProfileError('candidate encode/decode mismatch')
-            record.update({'codec':kind,'source_sha256':hashlib.sha256(original).hexdigest(),'candidate_sha256':hashlib.sha256(publish).hexdigest(),'candidate_roundtrip_verified':True})
-        else:publish=out
-        prepared.append((f.name,publish,record))
+    prepared=[prepare_profile(f,codec,encoded) for f in files]
     dst.mkdir(parents=True)
     for name,out,_ in prepared:(dst/name).write_bytes(out)
     report={'scope':'OFFLINE configuration candidate only; no installer, runtime ownership switching or reload/rollback integration. Dedicated composite GPU monitor removed; mixed safety GPU writers retained.', 'encoded':codec is not None,'input_profiles':len(prepared),'removed_dedicated_sections':sum(len(x[2]['removed']) for x in prepared),'retained_mixed_gpu_sections':sum(len(x[2]['retained_mixed_gpu_sections']) for x in prepared),'profiles':[x[2] for x in prepared]}
