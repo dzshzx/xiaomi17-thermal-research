@@ -122,16 +122,6 @@
     ]
   },
   {
-    "path": "scripts/test_charge_shadow_lifetime.py",
-    "file_name": "test_charge_shadow_lifetime.py",
-    "functions": [
-      {
-        "name": "Lifetimes::test_all_release_orderings",
-        "complexity": 38
-      }
-    ]
-  },
-  {
     "path": "scripts/test_deploy_inplace.py",
     "file_name": "test_deploy_inplace.py",
     "functions": [

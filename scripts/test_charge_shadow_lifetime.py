@@ -8,6 +8,37 @@ import copy,itertools,unittest
 from charge_shadow_lifetime import Lifetime,stop_dispatch_context
 from audit_charge_lifetime import parse_asm,track,anchor
 
+# One release operation per pin taken by pinned_epoch(); insertion order is the
+# permutation alphabet of Lifetimes.test_all_release_orderings.
+RELEASES={
+    'reader':lambda c,e,h:c.reader_exit(h),
+    'alias':lambda c,e,h:c.alias_rebind_stock(e,'D+3064'),
+    'worker':lambda c,e,h:c.worker_exit(e,'monitor'),
+    'writer':lambda c,e,h:c.writer_exit(e,'BAA'),
+    'stop':lambda c,e,h:c.stop_ack(e,True,True),
+    'grace':lambda c,e,h:c.grace_ack(e),
+}
+
+def pinned_epoch():
+    """Published, revoked epoch still held by one alias, reader, worker and writer."""
+    c=Lifetime();e=c.prepare(True,True);c.publish(e,'fixture')
+    c.alias_attach(e,'D+3064');h=c.reader_enter(e,'D+3064')
+    c.worker_enter(e,'monitor');c.writer_enter(e,'BAA');c.revoke(e)
+    return c,e,h
+
+def retirement_ready(o):
+    return (o.stop_confirmed and o.grace_confirmed and not o.readers and not o.aliases and not o.workers and not o.writers)
+
+def finish_outstanding(c,e,h):
+    """Release whatever pinned_epoch() pins remain, in a valid order."""
+    o=c.objects[e]
+    if not o.stop_confirmed:c.stop_ack(e,True,True)
+    if 'D+3064' in o.aliases:c.alias_rebind_stock(e,'D+3064')
+    if h in o.readers:c.reader_exit(h)
+    if 'monitor' in o.workers:c.worker_exit(e,'monitor')
+    if 'BAA' in o.writers:c.writer_exit(e,'BAA')
+    if not o.grace_confirmed:c.grace_ack(e)
+
 class Lifetimes(unittest.TestCase):
     def setUp(self):
         self.c=Lifetime();self.e=self.c.prepare(True,True);self.c.publish(self.e,'fixture-owner')
@@ -93,33 +124,17 @@ class Lifetimes(unittest.TestCase):
     def test_all_release_orderings(self):
         # Six completion operations: all 720 schedules keep memory live while
         # any enrolled reader/alias/work/writer/stop/grace condition is pending.
-        for order in itertools.permutations(['reader','alias','worker','writer','stop','grace']):
-            c=Lifetime();e=c.prepare(True,True);c.publish(e,'fixture')
-            c.alias_attach(e,'D+3064');h=c.reader_enter(e,'D+3064')
-            c.worker_enter(e,'monitor');c.writer_enter(e,'BAA');c.revoke(e)
+        for order in itertools.permutations(RELEASES):
+            c,e,h=pinned_epoch()
             for event in order:
-                try:
-                    if event=='reader':c.reader_exit(h)
-                    elif event=='alias':c.alias_rebind_stock(e,'D+3064')
-                    elif event=='worker':c.worker_exit(e,'monitor')
-                    elif event=='writer':c.writer_exit(e,'BAA')
-                    elif event=='stop':c.stop_ack(e,True,True)
-                    else:c.grace_ack(e)
+                try:RELEASES[event](c,e,h)
                 except ValueError:pass # Failed early operation must be retried.
-                o=c.objects[e]
-                ready=(o.stop_confirmed and o.grace_confirmed and not o.readers and not o.aliases and not o.workers and not o.writers)
-                if ready:
+                if retirement_ready(c.objects[e]):
                     self.assertTrue(c.collect(e));break
                 with self.assertRaises(ValueError):c.collect(e)
             # Complete prerequisites still outstanding in a valid order.
             if c.objects[e].state!='freed':
-                o=c.objects[e]
-                if not o.stop_confirmed:c.stop_ack(e,True,True)
-                if 'D+3064' in o.aliases:c.alias_rebind_stock(e,'D+3064')
-                if h in o.readers:c.reader_exit(h)
-                if 'monitor' in o.workers:c.worker_exit(e,'monitor')
-                if 'BAA' in o.writers:c.writer_exit(e,'BAA')
-                if not o.grace_confirmed:c.grace_ack(e)
+                finish_outstanding(c,e,h)
                 self.assertTrue(c.collect(e))
 
 class Contexts(unittest.TestCase):
