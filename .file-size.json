@@ -60,7 +60,6 @@
     "scripts/load_thermal_analyze.py::window_stats": "存量，待整改",
     "scripts/pdp_plm_trace.py::main": "存量，待整改",
     "scripts/pdp_plm_trace.py::model": "存量，待整改",
-    "scripts/perf_config_audit.py::main": "存量，待整改",
     "scripts/perf_config_audit.py::parse_resources": "存量，待整改",
     "scripts/perf_config_audit.py::resource_map": "存量，待整改",
     "scripts/perf_ui_cap_candidate.py::edit_tree": "存量，待整改",

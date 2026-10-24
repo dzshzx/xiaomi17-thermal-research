@@ -106,10 +106,6 @@
     "file_name": "perf_config_audit.py",
     "functions": [
       {
-        "name": "main",
-        "complexity": 50
-      },
-      {
         "name": "parse_resources",
         "complexity": 19
       },

@@ -84,34 +84,55 @@ def legacy_prediction(value,table):
     requested=value*1000;i=bisect.bisect_left(table,requested)
     return {'input_unit':'legacy MHz','requested_khz':requested,'predicted_khz':table[min(i,len(table)-1)],'rule':'first available >= request, capped to last ordinary frequency','over_ordinary_table':i==len(table),'scope':'ordinary captured list; boost/cache/sentinel handling not a live proof'}
 
-def main():
-    p=argparse.ArgumentParser();p.add_argument('snapshots');p.add_argument('--platform',default='canoe');p.add_argument('--logical-clusters',default='',help='Explicit logical:physical bindings, e.g. 0:0,2:1; captured-device prediction only');p.add_argument('--freq0',required=True);p.add_argument('--freq6',required=True);p.add_argument('--output',required=True);a=p.parse_args()
-    d=pathlib.Path(a.snapshots);paths=[d/x for x in ['targetconfig.xml','commonresourceconfigs.xml','targetresourceconfigs.xml','perfboostsconfig.xml','perfboostselection.xml']]
-    mapping=resource_map(paths[1],paths[2],a.platform);info=target_info(paths[0],a.platform);tables={0:frequencies(a.freq0),1:frequencies(a.freq6)}
+LEGACY_CPU_FREQ=((2,0),(2,1))
+
+def parse_args():
+    p=argparse.ArgumentParser();p.add_argument('snapshots');p.add_argument('--platform',default='canoe');p.add_argument('--logical-clusters',default='',help='Explicit logical:physical bindings, e.g. 0:0,2:1; captured-device prediction only');p.add_argument('--freq0',required=True);p.add_argument('--freq6',required=True);p.add_argument('--output',required=True);return p.parse_args()
+
+def parse_bindings(text,tables):
     bindings={}
-    for token in a.logical_clusters.split(','):
+    for token in text.split(','):
         if not token:continue
         k,v=(number(x) for x in token.split(':'))
         if k in bindings or v not in tables:raise AuditError('invalid explicit cluster binding')
         bindings[k]=v
+    return bindings
+
+def selected(e,platform):
+    targets=[x.strip() for x in e.get('Target','').split(',') if x.strip()]
+    if targets and platform not in targets:return False
+    return 'Resources' in e.attrib
+
+def predict_legacy_cpu(r,bindings,info,tables,counts):
+    logical=r['cluster']
+    if logical not in bindings:
+        r['resolution_scope']='logical cluster lacks explicit captured-device binding; prediction withheld'
+        return
+    physical=bindings[logical]
+    c=next(x for x in info['clusters'] if x['id']==physical)
+    r['physical_cluster']=physical;r['cpus']=c['cpus'];r['frequency_prediction']=legacy_prediction(r['value'],tables[physical]);counts['legacy_cpu_records']+=1
+
+def annotate(r,mapping,bindings,info,tables,counts):
+    counts[r['kind']]+=1;cfg=mapping.get((r['major'],r['minor']))
+    r['mapping']=cfg or {};r['supported']=bool(cfg) and cfg.get('Supported','yes')!='no'
+    if r['kind']=='scalar' and (r['major'],r['minor']) in LEGACY_CPU_FREQ and r['supported']:
+        predict_legacy_cpu(r,bindings,info,tables,counts)
+
+def collect(sources,platform,mapping,bindings,info,tables):
     records=[];counts={'selected_configs':0,'scalar':0,'vector':0,'legacy_cpu_records':0}
-    for source in paths[3:]:
+    for source in sources:
         for e in read_xml(source).iter('Config'):
-            targets=[x.strip() for x in e.get('Target','').split(',') if x.strip()]
-            if targets and a.platform not in targets:continue
-            if 'Resources' not in e.attrib:continue
+            if not selected(e,platform):continue
             rs=parse_resources(e.get('Resources'));rec={'source_file':source.name,'metadata':{k:v for k,v in e.attrib.items() if k!='Resources'},'resources':rs};records.append(rec);counts['selected_configs']+=1
-            for r in rs:
-                counts[r['kind']]+=1;cfg=mapping.get((r['major'],r['minor']))
-                r['mapping']=cfg or {};r['supported']=bool(cfg) and cfg.get('Supported','yes')!='no'
-                if r['kind']=='scalar' and (r['major'],r['minor']) in ((2,0),(2,1)) and r['supported']:
-                    logical=r['cluster']
-                    if logical not in bindings:
-                        r['resolution_scope']='logical cluster lacks explicit captured-device binding; prediction withheld'
-                        continue
-                    physical=bindings[logical]
-                    c=next(x for x in info['clusters'] if x['id']==physical)
-                    r['physical_cluster']=physical;r['cpus']=c['cpus'];r['frequency_prediction']=legacy_prediction(r['value'],tables[physical]);counts['legacy_cpu_records']+=1
+            for r in rs:annotate(r,mapping,bindings,info,tables,counts)
+    return records,counts
+
+def main():
+    a=parse_args()
+    d=pathlib.Path(a.snapshots);paths=[d/x for x in ['targetconfig.xml','commonresourceconfigs.xml','targetresourceconfigs.xml','perfboostsconfig.xml','perfboostselection.xml']]
+    mapping=resource_map(paths[1],paths[2],a.platform);info=target_info(paths[0],a.platform);tables={0:frequencies(a.freq0),1:frequencies(a.freq6)}
+    bindings=parse_bindings(a.logical_clusters,tables)
+    records,counts=collect(paths[3:],a.platform,mapping,bindings,info,tables)
     output={'scope':'Offline XML grammar and captured-frequency predictions, no node actions; vector payloads deliberately kept opaque until resource semantics verified','platform':info,'logical_to_physical_binding':bindings,'binding_scope':'Explicit analyst input for captured target; not a live Perf cache or native mapper readback','input_sha256':{path.name:hashlib.sha256(path.read_bytes()).hexdigest() for path in paths},'frequency_table_sha256':{str(k):hashlib.sha256(pathlib.Path(v).read_bytes()).hexdigest() for k,v in [(0,a.freq0),(1,a.freq6)]},'counts':counts,'configs':records}
     target=pathlib.Path(a.output)
     with target.open('x') as f:json.dump(output,f,ensure_ascii=False,indent=2);f.write('\n')
