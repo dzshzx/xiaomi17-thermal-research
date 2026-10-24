@@ -92,10 +92,6 @@
     "file_name": "pdp_plm_trace.py",
     "functions": [
       {
-        "name": "main",
-        "complexity": 44
-      },
-      {
         "name": "model",
         "complexity": 31
       }

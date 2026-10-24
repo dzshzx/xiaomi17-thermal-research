@@ -153,40 +153,69 @@ def load(image, output):
     return ins
 
 
-def main():
-    p = argparse.ArgumentParser()
-    p.add_argument('firmware',type=Path)
-    p.add_argument('output',type=Path)
-    a = p.parse_args()
-    image = a.firmware.read_bytes()
-    if hashlib.sha256(image).hexdigest() != IMAGE_SHA:
-        raise SystemExit('Image identity mismatch: use the inspected PDP image')
-    a.output.mkdir(parents=True,exist_ok=True)
-    ins = load(image,a.output)
-    rows = []
-    cases = [
-        ('all requests clear',[],0,0x3f,[]),
-        ('source3 direct limit',[(3,0,8)],0,0x3f,[]),
-        ('source6 direct limit',[(6,0,24)],0,0x3f,[]),
-        ('source20 report limit',[(20,0,12)],0,0x3f,[]),
-        ('source20 with requested target',[(20,0,12)],4,0x3f,[]),
-        ('source3 and source20 different outputs',[(3,0,5),(20,0,12)],0,0x3f,[]),
-        ('source6 stricter than source20',[(6,0,24),(20,0,21)],0,0x3f,[]),
-        ('source6 release stage with source20',[(6,0,5),(20,0,9)],0,0x3f,[]),
-        ('source3 subslot1',[(3,1,8)],0,0x3f,[]),
-        ('dual group tie prefers earlier source',[(3,0,9),(6,0,9)],0,0x3f,[]),
-        ('cross group tie preserves dual source',[(3,0,9),(20,0,9)],0,0x3f,[]),
-        ('single group tie prefers earlier source',[(11,0,9),(20,0,9)],0,0x3f,[]),
-        ('masked source3 excluded',[(3,0,9),(6,0,5),(20,0,7)],0,0x3f,[3]),
-        ('active per core source direct only',[(29,0,10),(20,0,7)],0,1,[]),
-        ('inactive core request excluded',[(29,1,10),(20,0,7)],0,1,[]),
-        ('two active cores',[(29,0,4),(30,1,11),(20,0,7)],0,3,[]),
-        ('per core tie earlier source',[(29,0,10),(30,0,10)],0,1,[]),
-        ('later core highest bit',[(31,5,28)],0,32,[]),
-        ('source20 cleared',[(20,0,12),(20,0,0)],0,0x3f,[]),
-    ]
-    def check(name,requests,requested,cores,masked):
-        vm=PLMReplay(image,ins,requested,cores)
+CASES = [
+    ('all requests clear',[],0,0x3f,[]),
+    ('source3 direct limit',[(3,0,8)],0,0x3f,[]),
+    ('source6 direct limit',[(6,0,24)],0,0x3f,[]),
+    ('source20 report limit',[(20,0,12)],0,0x3f,[]),
+    ('source20 with requested target',[(20,0,12)],4,0x3f,[]),
+    ('source3 and source20 different outputs',[(3,0,5),(20,0,12)],0,0x3f,[]),
+    ('source6 stricter than source20',[(6,0,24),(20,0,21)],0,0x3f,[]),
+    ('source6 release stage with source20',[(6,0,5),(20,0,9)],0,0x3f,[]),
+    ('source3 subslot1',[(3,1,8)],0,0x3f,[]),
+    ('dual group tie prefers earlier source',[(3,0,9),(6,0,9)],0,0x3f,[]),
+    ('cross group tie preserves dual source',[(3,0,9),(20,0,9)],0,0x3f,[]),
+    ('single group tie prefers earlier source',[(11,0,9),(20,0,9)],0,0x3f,[]),
+    ('masked source3 excluded',[(3,0,9),(6,0,5),(20,0,7)],0,0x3f,[3]),
+    ('active per core source direct only',[(29,0,10),(20,0,7)],0,1,[]),
+    ('inactive core request excluded',[(29,1,10),(20,0,7)],0,1,[]),
+    ('two active cores',[(29,0,4),(30,1,11),(20,0,7)],0,3,[]),
+    ('per core tie earlier source',[(29,0,10),(30,0,10)],0,1,[]),
+    ('later core highest bit',[(31,5,28)],0,32,[]),
+    ('source20 cleared',[(20,0,12),(20,0,0)],0,0x3f,[]),
+]
+SEED = 0x504c4d
+REJECTED = [
+    ('reserved source rejected',26,0,4,2),
+    ('pstate out of range rejected',3,0,29,2),
+    ('dual subslot out of range rejected',3,2,4,2),
+    ('core id out of range rejected',29,6,4,2),
+    ('inactive PLM rejects request',3,0,4,0)]
+# Standard LEVEL_GET reads two firmware-maintained values and clamps.
+LEVEL_GET = [
+    ('level_get clamps shared target to report cap',28,16,16),
+    ('level_get retains lower target',10,16,10),
+    ('level_get zero report cap',28,0,0),
+    ('level_get bounds high report cap',28,255,28)]
+
+
+def seeded_requests(rng):
+    requests=[]
+    for _ in range(25):
+        src=rng.choice(list(range(25))+[29,30,31])
+        sub=rng.randrange(2) if src<=10 else rng.randrange(6) if src>=29 else 0
+        requests.append((src,sub,rng.randrange(29)))
+    return requests
+
+
+def gate_calls(vm):
+    return [x for x in vm.calls if x['kind'] in ('notify','execute')]
+
+
+def aggregate_gate(vm):
+    got=vm.aggregate();vm.calls.clear();vm.apply_gate(got['target'])
+    return got
+
+
+class Trace:
+    def __init__(self,image,ins):
+        self.image=image;self.ins=ins;self.rows=[]
+
+    def vm(self,*args):
+        return PLMReplay(self.image,self.ins,*args)
+
+    def check(self,name,requests,requested,cores,masked):
+        vm=self.vm(requested,cores)
         for src,sub,index in requests:
             assert vm.request(src,index,sub)==0,(src,sub,index)
         masks=[int(s in masked) for s in range(11)]
@@ -199,127 +228,151 @@ def main():
              'path_sha256':hashlib.sha256(','.join(hex(x) for x in vm.visited).encode()).hexdigest()}
         if not name.startswith('seeded selection'):
             row['executed_addresses']=[hex(x) for x in vm.visited]
-        rows.append(row)
+        self.rows.append(row)
         print('PASS',name,'report',got['report_limit'],'target',got['target'])
         return vm,got
-    for args in cases: check(*args)
-    rng=random.Random(0x504c4d)
-    for i in range(100):
-        requests=[]
-        for _ in range(25):
-            src=rng.choice(list(range(25))+[29,30,31])
-            sub=rng.randrange(2) if src<=10 else rng.randrange(6) if src>=29 else 0
-            requests.append((src,sub,rng.randrange(29)))
-        masked=[s for s in range(11) if rng.randrange(8)==0]
-        check('seeded selection %03d'%i,requests,rng.randrange(29),rng.randrange(64),masked)
-    # Exercise notification gate against a source20-only report change.
-    vm,got=check('notification gate source20',[(20,0,12)],0,0x3f,[])
-    vm.calls.clear();vm.apply_gate(got['target'])
-    assert [x for x in vm.calls if x['kind'] in ('notify','execute')]==[
-        {'kind':'notify','index':12,'source':20}]
-    rows[-1]['gate_calls']=vm.calls.copy()
-    # Same upper bound, different winning source: identity remains local.
-    vm.request(20,0);vm.request(3,12)
-    got=vm.aggregate();vm.calls.clear();vm.apply_gate(got['target'])
-    assert [x for x in vm.calls if x['kind'] in ('notify','execute')]==[
-        {'kind':'execute','index':12}]
-    rows.append({'case':'equal report source handoff','observed':got,'gate_calls':vm.calls.copy()})
-    # Source6 changes report and direct target together.
-    vm,got=check('notification gate source6',[(6,0,24)],0,0x3f,[])
-    vm.calls.clear();vm.apply_gate(got['target'])
-    assert [x for x in vm.calls if x['kind'] in ('notify','execute')]==[
-        {'kind':'notify','index':24,'source':6},{'kind':'execute','index':24}]
-    rows[-1]['gate_calls']=vm.calls.copy()
-    # Same synthetic PLM state: real LLM worker -> request store -> aggregate.
-    vm=PLMReplay(image,ins)
-    vm.status(47)  # floor(47*23/90)=12
-    vm.run(0x20003008)
-    got=vm.aggregate();vm.calls.clear();vm.apply_gate(got['target'])
-    assert got['report_limit']==12 and got['target']==0 and got['report_winner']==20
-    rows.append({'case':'integrated LLM worker report','observed':got,'gate_calls':vm.calls.copy()})
-    # A host target response is an explicit input, not generated by the emulator.
-    assert vm.run(0x20007810,12)==0
-    got=vm.aggregate();vm.calls.clear();vm.apply_gate(got['target'])
-    assert got['target']==12 and got['report_limit']==12
-    assert vm.calls==[{'kind':'execute','index':12}]
-    rows.append({'case':'explicit host target after report','observed':got,'gate_calls':vm.calls.copy()})
-    # Source20 relaxation changes the report before the host target changes.
-    vm.status(0);vm.run(0x20003008)
-    got=vm.aggregate();vm.calls.clear();vm.apply_gate(got['target'])
-    assert got['target']==12 and got['report_limit']==0
-    assert vm.calls==[{'kind':'notify','index':0,'source':255}]
-    rows.append({'case':'hardware status released host target retained','observed':got,'gate_calls':vm.calls.copy()})
-    assert vm.run(0x20007810,0)==0
-    got=vm.aggregate();vm.calls.clear();vm.apply_gate(got['target'])
-    assert got['target']==0 and got['report_limit']==0
-    assert vm.calls==[{'kind':'execute','index':0}]
-    rows.append({'case':'explicit host target recovery','observed':got,'gate_calls':vm.calls.copy()})
-    # Integrate source6 and source20 with the real request entrypoint.
-    vm=PLMReplay(image,ins)
-    vm.status(83);vm.run(0x20003008);vm.run(0x200031a4)
-    got=vm.aggregate()
-    assert got['report_limit']==24 and got['target']==24 and got['report_winner']==6
-    rows.append({'case':'integrated window transition first stage','observed':got})
-    vm.run(0x20008560,24);vm.run(0x200031a4);vm.status(16);vm.run(0x20003008)
-    got=vm.aggregate()
-    assert vm.get(WINDOW+4,1)==5 and got['report_limit']==9 and got['target']==5
-    rows.append({'case':'integrated shifted window split outputs','observed':got})
-    for name,src,sub,index,active in [
-        ('reserved source rejected',26,0,4,2),
-        ('pstate out of range rejected',3,0,29,2),
-        ('dual subslot out of range rejected',3,2,4,2),
-        ('core id out of range rejected',29,6,4,2),
-        ('inactive PLM rejects request',3,0,4,0)]:
-        vm=PLMReplay(image,ins);vm.put(PLM+105,active,1)
-        before=bytes(vm.get(PLM+i,1) for i in range(106))
-        rc=vm.request(src,index,sub)
-        assert rc==0xffffffea and before==bytes(vm.get(PLM+i,1) for i in range(106))
-        rows.append({'case':name,'return_code':-22,'request_table_unchanged':True})
-        print('PASS',name)
-    # Standard LEVEL_GET reads two firmware-maintained values and clamps.
-    for name,stored,cap,want in [
-        ('level_get clamps shared target to report cap',28,16,16),
-        ('level_get retains lower target',10,16,10),
-        ('level_get zero report cap',28,0,0),
-        ('level_get bounds high report cap',28,255,28)]:
-        vm=PLMReplay(image,ins)
-        vm.put(0x17630120,stored);vm.put(0x17630130,cap)
-        got=vm.run(0x20006654,0)
-        assert got==want,(name,got,want)
-        rows.append({'case':name,'stored_level':stored,'cap_level':cap,'returned_level':got})
-        print('PASS',name)
-    vm=PLMReplay(image,ins)
-    # Callback converts requested internal index 12 to ascending level 16.
-    vm.run(0x20006684,12)
-    assert vm.get(0x17630120)==16
-    rows.append({'case':'target callback publishes converted index','published_level':16})
-    vm.put(0x17630130,9)
-    msg=0x20040000
-    vm.put(msg+28,0);vm.put(msg+20,4)
-    assert vm.run(0x2000beb2,msg)==0
-    assert vm.get(msg+28)==0 and vm.get(msg+32)==9 and vm.get(msg+20)==12
-    rows.append({'case':'LEVEL_GET response uses clamped shared values','returned_level':9})
-    vm=PLMReplay(image,ins)
-    vm.put(0x2001e1d8+20+5,29,1)
-    vm.put(0x17630128,24);vm.put(0x17630138,17)
-    assert vm.run(0x20006654,1)==17
-    rows.append({'case':'LEVEL_GET selects second domain slots','returned_level':17})
-    # Static cross-checks connect tested helpers to the protocol dispatch.
-    assert 0x2000c146+2*image[0xd146+2] == 0x2000c15c
-    assert 0x2000c28e+2*image[0xd28e+8] == 0x2000c2f4
-    assert ins[0x2000c2f8][1:] == ('b.w','0x2000beb2')
-    assert int.from_bytes(image[0x72b8:0x72bc],'little') == 0x20006685
-    # Confirm representative incorrect interpretation is detected by the model.
-    bad_ins=ins.copy()
-    size,m,ops=bad_ins[0x20007abe]
-    assert ops=='r0, [r0, #4]'
-    bad_ins[0x20007abe]=(size,m,'r0, [r0, #2]')
-    bad=PLMReplay(image,bad_ins);bad.request(20,12)
-    assert bad.aggregate()['target']==12
-    expected=model([(20,0,12)],[0]*11,63,0)
-    assert bad.aggregate()!=expected
-    mutation={'site':'0x20007abe','changed_operand':'read report field instead of base field',
-              'reference_model_detected':True}
+
+    def selection(self):
+        for args in CASES: self.check(*args)
+        rng=random.Random(SEED)
+        for i in range(100):
+            requests=seeded_requests(rng)
+            masked=[s for s in range(11) if rng.randrange(8)==0]
+            self.check('seeded selection %03d'%i,requests,rng.randrange(29),rng.randrange(64),masked)
+
+    def notification_gate(self):
+        rows=self.rows
+        # Exercise notification gate against a source20-only report change.
+        vm,got=self.check('notification gate source20',[(20,0,12)],0,0x3f,[])
+        vm.calls.clear();vm.apply_gate(got['target'])
+        assert gate_calls(vm)==[
+            {'kind':'notify','index':12,'source':20}]
+        rows[-1]['gate_calls']=vm.calls.copy()
+        # Same upper bound, different winning source: identity remains local.
+        vm.request(20,0);vm.request(3,12)
+        got=aggregate_gate(vm)
+        assert gate_calls(vm)==[
+            {'kind':'execute','index':12}]
+        rows.append({'case':'equal report source handoff','observed':got,'gate_calls':vm.calls.copy()})
+        # Source6 changes report and direct target together.
+        vm,got=self.check('notification gate source6',[(6,0,24)],0,0x3f,[])
+        vm.calls.clear();vm.apply_gate(got['target'])
+        assert gate_calls(vm)==[
+            {'kind':'notify','index':24,'source':6},{'kind':'execute','index':24}]
+        rows[-1]['gate_calls']=vm.calls.copy()
+
+    def llm_worker(self):
+        rows=self.rows
+        # Same synthetic PLM state: real LLM worker -> request store -> aggregate.
+        vm=self.vm()
+        vm.status(47)  # floor(47*23/90)=12
+        vm.run(0x20003008)
+        got=aggregate_gate(vm)
+        assert got['report_limit']==12 and got['target']==0 and got['report_winner']==20
+        rows.append({'case':'integrated LLM worker report','observed':got,'gate_calls':vm.calls.copy()})
+        # A host target response is an explicit input, not generated by the emulator.
+        assert vm.run(0x20007810,12)==0
+        got=aggregate_gate(vm)
+        assert got['target']==12 and got['report_limit']==12
+        assert vm.calls==[{'kind':'execute','index':12}]
+        rows.append({'case':'explicit host target after report','observed':got,'gate_calls':vm.calls.copy()})
+        # Source20 relaxation changes the report before the host target changes.
+        vm.status(0);vm.run(0x20003008)
+        got=aggregate_gate(vm)
+        assert got['target']==12 and got['report_limit']==0
+        assert vm.calls==[{'kind':'notify','index':0,'source':255}]
+        rows.append({'case':'hardware status released host target retained','observed':got,'gate_calls':vm.calls.copy()})
+        assert vm.run(0x20007810,0)==0
+        got=aggregate_gate(vm)
+        assert got['target']==0 and got['report_limit']==0
+        assert vm.calls==[{'kind':'execute','index':0}]
+        rows.append({'case':'explicit host target recovery','observed':got,'gate_calls':vm.calls.copy()})
+
+    def window(self):
+        # Integrate source6 and source20 with the real request entrypoint.
+        vm=self.vm()
+        vm.status(83);vm.run(0x20003008);vm.run(0x200031a4)
+        got=vm.aggregate()
+        assert got['report_limit']==24 and got['target']==24 and got['report_winner']==6
+        self.rows.append({'case':'integrated window transition first stage','observed':got})
+        vm.run(0x20008560,24);vm.run(0x200031a4);vm.status(16);vm.run(0x20003008)
+        got=vm.aggregate()
+        assert vm.get(WINDOW+4,1)==5 and got['report_limit']==9 and got['target']==5
+        self.rows.append({'case':'integrated shifted window split outputs','observed':got})
+
+    def rejections(self):
+        for name,src,sub,index,active in REJECTED:
+            vm=self.vm();vm.put(PLM+105,active,1)
+            before=bytes(vm.get(PLM+i,1) for i in range(106))
+            rc=vm.request(src,index,sub)
+            assert rc==0xffffffea and before==bytes(vm.get(PLM+i,1) for i in range(106))
+            self.rows.append({'case':name,'return_code':-22,'request_table_unchanged':True})
+            print('PASS',name)
+
+    def level_get(self):
+        rows=self.rows
+        for name,stored,cap,want in LEVEL_GET:
+            vm=self.vm()
+            vm.put(0x17630120,stored);vm.put(0x17630130,cap)
+            got=vm.run(0x20006654,0)
+            assert got==want,(name,got,want)
+            rows.append({'case':name,'stored_level':stored,'cap_level':cap,'returned_level':got})
+            print('PASS',name)
+        vm=self.vm()
+        # Callback converts requested internal index 12 to ascending level 16.
+        vm.run(0x20006684,12)
+        assert vm.get(0x17630120)==16
+        rows.append({'case':'target callback publishes converted index','published_level':16})
+        vm.put(0x17630130,9)
+        msg=0x20040000
+        vm.put(msg+28,0);vm.put(msg+20,4)
+        assert vm.run(0x2000beb2,msg)==0
+        assert vm.get(msg+28)==0 and vm.get(msg+32)==9 and vm.get(msg+20)==12
+        rows.append({'case':'LEVEL_GET response uses clamped shared values','returned_level':9})
+        vm=self.vm()
+        vm.put(0x2001e1d8+20+5,29,1)
+        vm.put(0x17630128,24);vm.put(0x17630138,17)
+        assert vm.run(0x20006654,1)==17
+        rows.append({'case':'LEVEL_GET selects second domain slots','returned_level':17})
+
+    def static_and_mutation(self):
+        image,ins=self.image,self.ins
+        # Static cross-checks connect tested helpers to the protocol dispatch.
+        assert 0x2000c146+2*image[0xd146+2] == 0x2000c15c
+        assert 0x2000c28e+2*image[0xd28e+8] == 0x2000c2f4
+        assert ins[0x2000c2f8][1:] == ('b.w','0x2000beb2')
+        assert int.from_bytes(image[0x72b8:0x72bc],'little') == 0x20006685
+        # Confirm representative incorrect interpretation is detected by the model.
+        bad_ins=ins.copy()
+        size,m,ops=bad_ins[0x20007abe]
+        assert ops=='r0, [r0, #4]'
+        bad_ins[0x20007abe]=(size,m,'r0, [r0, #2]')
+        bad=PLMReplay(image,bad_ins);bad.request(20,12)
+        assert bad.aggregate()['target']==12
+        expected=model([(20,0,12)],[0]*11,63,0)
+        assert bad.aggregate()!=expected
+        return {'site':'0x20007abe','changed_operand':'read report field instead of base field',
+                'reference_model_detected':True}
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument('firmware',type=Path)
+    p.add_argument('output',type=Path)
+    a = p.parse_args()
+    image = a.firmware.read_bytes()
+    if hashlib.sha256(image).hexdigest() != IMAGE_SHA:
+        raise SystemExit('Image identity mismatch: use the inspected PDP image')
+    a.output.mkdir(parents=True,exist_ok=True)
+    t = Trace(image,load(image,a.output))
+    t.selection()
+    t.notification_gate()
+    t.llm_worker()
+    t.window()
+    t.rejections()
+    t.level_get()
+    mutation = t.static_and_mutation()
+    rows = t.rows
     (a.output/'verification.json').write_text(json.dumps({
         'protocol_perf_level_get_dispatch':True,
         'target_callback_registration_pointer':True,
@@ -327,7 +380,7 @@ def main():
     report={'image_sha256':IMAGE_SHA,'script_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),'interpreter_sha256':hashlib.sha256(
         Path(__file__).with_name('pdp_window_trace.py').read_bytes()).hexdigest(),
         'scope':'Synthetic RAM; decoded request, aggregate, target and gate; captured external calls',
-        'seed':0x504c4d,'passed':len(rows),'rows':rows}
+        'seed':SEED,'passed':len(rows),'rows':rows}
     (a.output/'replay.json').write_text(json.dumps(report,indent=2)+'\n')
     print('PASS_COUNT',len(rows))
 
