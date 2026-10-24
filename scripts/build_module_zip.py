@@ -40,63 +40,83 @@ def payload_entries(d, prefix="thermal"):
     return out, "".join(lines).encode()
 
 
-def main(argv=None):
+# 可选载荷变体：(参数属性, zip 内目录)。每个变体都要求同时提供完整载荷 --thermal-payload。
+VARIANTS = (
+    ("thermal_payload_nogpu", "thermal-nogpu"),
+    ("thermal_payload_nochg", "thermal-nochg"),
+    ("thermal_payload_nogpu_nochg", "thermal-nogpu-nochg"),
+)
+ZIP_DATE = (2026, 10, 5, 12, 0, 0)
+
+
+def existing_dir(name):
+    d = os.path.join(SRC, name)
+    return d if os.path.isdir(d) else None
+
+
+def parse_args(argv):
     ap = argparse.ArgumentParser()
-    d_full, d_nogpu = os.path.join(SRC, "thermal"), os.path.join(SRC, "thermal-nogpu")
-    d_nochg, d_both = os.path.join(SRC, "thermal-nochg"), os.path.join(SRC, "thermal-nogpu-nochg")
-    ap.add_argument("--thermal-payload", default=d_full if os.path.isdir(d_full) else None)
-    ap.add_argument("--thermal-payload-nogpu", default=d_nogpu if os.path.isdir(d_nogpu) else None)
-    ap.add_argument("--thermal-payload-nochg", default=d_nochg if os.path.isdir(d_nochg) else None)
-    ap.add_argument("--thermal-payload-nogpu-nochg", default=d_both if os.path.isdir(d_both) else None)
+    ap.add_argument("--thermal-payload", default=existing_dir("thermal"))
+    for attr, name in VARIANTS:
+        ap.add_argument("--" + attr.replace("_", "-"), default=existing_dir(name))
     ap.add_argument("--suffix", default="")
-    a = ap.parse_args(argv if argv is not None else [])
-    ver = "0.0.0"
+    return ap.parse_args(argv if argv is not None else [])
+
+
+def module_version():
     with open(os.path.join(SRC, "module.prop"), encoding="utf-8") as f:
         for line in f:
             m = re.match(r"^version=(.+)$", line.strip())
             if m:
-                ver = m.group(1).lstrip("v")
-                break
-    os.makedirs(OUTDIR, exist_ok=True)
-    suffix = ("_" + a.suffix) if a.suffix else ""
-    if suffix and not re.fullmatch(r"_[A-Za-z0-9.-]+", suffix):
-        raise SystemExit("suffix 只允许字母数字点和短横线")
-    out = os.path.join(OUTDIR, "xiaomi17_charge_thermal_v%s%s.zip" % (ver, suffix))
+                return m.group(1).lstrip("v")
+    return "0.0.0"
+
+
+def collect_payloads(a):
     extra, manifests = [], {}
     if a.thermal_payload:
         e, m = payload_entries(a.thermal_payload, "thermal"); extra += e; manifests["thermal"] = m
-    if a.thermal_payload_nogpu:
-        if not a.thermal_payload:
-            raise SystemExit("--thermal-payload-nogpu 需要同时提供 --thermal-payload")
-        e, m = payload_entries(a.thermal_payload_nogpu, "thermal-nogpu"); extra += e; manifests["thermal-nogpu"] = m
-    for attr, name in (("thermal_payload_nochg", "thermal-nochg"), ("thermal_payload_nogpu_nochg", "thermal-nogpu-nochg")):
+    for attr, name in VARIANTS:
         d = getattr(a, attr)
         if d:
             if not a.thermal_payload:
                 raise SystemExit("--" + attr.replace("_", "-") + " 需要同时提供 --thermal-payload")
             e, m = payload_entries(d, name); extra += e; manifests[name] = m
+    return extra, manifests
+
+
+def zip_entry(name, perm):
+    zi = zipfile.ZipInfo(name, date_time=ZIP_DATE)
+    zi.compress_type = zipfile.ZIP_DEFLATED
+    zi.external_attr = (perm << 16) | 0o100000
+    return zi
+
+
+def write_zip(out, extra, manifests):
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for name in FILES:
             path = os.path.join(SRC, name)
             if not os.path.isfile(path):
                 raise SystemExit("缺少文件: " + name)
-            zi = zipfile.ZipInfo(name, date_time=(2026, 10, 5, 12, 0, 0))
-            zi.compress_type = zipfile.ZIP_DEFLATED
-            perm = 0o755 if name.endswith(".sh") else 0o644
-            zi.external_attr = (perm << 16) | 0o100000
             with open(path, "rb") as f:
-                z.writestr(zi, f.read())
+                z.writestr(zip_entry(name, 0o755 if name.endswith(".sh") else 0o644), f.read())
         for name, path in extra:
-            zi = zipfile.ZipInfo(name, date_time=(2026, 10, 5, 12, 0, 0))
-            zi.compress_type = zipfile.ZIP_DEFLATED
-            zi.external_attr = (0o644 << 16) | 0o100000
             with open(path, "rb") as f:
-                z.writestr(zi, f.read())
+                z.writestr(zip_entry(name, 0o644), f.read())
         for prefix, manifest in manifests.items():
-            zi = zipfile.ZipInfo(prefix + "/manifest.txt", date_time=(2026, 10, 5, 12, 0, 0))
-            zi.compress_type = zipfile.ZIP_DEFLATED
-            zi.external_attr = (0o644 << 16) | 0o100000
-            z.writestr(zi, manifest)
+            z.writestr(zip_entry(prefix + "/manifest.txt", 0o644), manifest)
+
+
+def main(argv=None):
+    a = parse_args(argv)
+    ver = module_version()
+    os.makedirs(OUTDIR, exist_ok=True)
+    suffix = ("_" + a.suffix) if a.suffix else ""
+    if suffix and not re.fullmatch(r"_[A-Za-z0-9.-]+", suffix):
+        raise SystemExit("suffix 只允许字母数字点和短横线")
+    out = os.path.join(OUTDIR, "xiaomi17_charge_thermal_v%s%s.zip" % (ver, suffix))
+    extra, manifests = collect_payloads(a)
+    write_zip(out, extra, manifests)
     size = os.path.getsize(out)
     n = len(FILES) + len(extra) + len(manifests)
     print("built: %s (%d bytes, %d files)" % (out, size, n))

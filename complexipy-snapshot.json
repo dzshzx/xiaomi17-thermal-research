@@ -20,16 +20,6 @@
     ]
   },
   {
-    "path": "scripts/build_module_zip.py",
-    "file_name": "build_module_zip.py",
-    "functions": [
-      {
-        "name": "main",
-        "complexity": 25
-      }
-    ]
-  },
-  {
     "path": "scripts/charge_permission_lease.py",
     "file_name": "charge_permission_lease.py",
     "functions": [
