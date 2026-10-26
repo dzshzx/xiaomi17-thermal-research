@@ -1,6 +1,6 @@
 # WebUI 逻辑重写 + 充电段配置层候选 v2.0.13（2026-10-08）
 
-候选 `xiaomi17_charge_thermal_v2.0.13_cand-chg-ed64066.zip`，基于 ed64066 工作区，SHA256 `810bc02529823e91f0bd3254c1c3cc2c1c90ea09b17b9ca7fa0028c931daf8c0`，436 文件（四套载荷各 105+manifest）。未部署、未提交。设计与合同见 docs/module-v2.md 第 3b、4 节，变更清单见 CHANGELOG v2.0.13。
+候选 `xiaomi17_charge_thermal_v2.0.13_cand-chg-ed64066.zip`，基于 ed64066 工作区，SHA256 `810bc02529823e91f0bd3254c1c3cc2c1c90ea09b17b9ca7fa0028c931daf8c0`，436 文件（四套载荷各 105+manifest）。未部署、未提交。设计与合同见 docs/module-v2.md 第 3b 节与 docs/module-v2-webui.md，变更清单见 CHANGELOG v2.0.13。
 
 同日较早的纯 WebUI 候选 `cand-webui-ed64066`（c1347209…）已被本候选取代并删除。
 

@@ -364,38 +364,14 @@ mi_thermald 只在 dynTj 目标变化或自身重启时把 dynamic_tj 下发到 
 MIUI 刷新率策略（system_server，miui-services.jar `com.miui.server.mirim.policy.RefreshRatePolicy`）由 libmiui_service.so 读 `board_sensor_temp` 经 JNI 通知，机身温度 > `persist.sys.smartpower.display_thermal_temp_threshold`（默认 46）即拦截所有交互触发的 120Hz 升频（日志 `[Intercept] reason=thermalWarning`），基础渲染率由内容检测决定（空闲 60、交互 90）。它不经 mi_thermald，配置层与冷却设备无效。模块 `system.prop` 设该属性为 52，KernelSU 开机 resetprop 加载，重启后生效；`uninstall.sh` 删除该属性。证据：手机 thermal_work/refresh-rate-20261008（反编译摘录）。
 
 ## 4. WebUI（KernelSU 内置，不开端口）
-`webroot/` 下的页面脚本通过 `window.ksu.exec()` 调用 `ctl.sh`，**不监听任何端口**，仅限本机。
-四页：总览、芯片、性能、充电。页面跟随 `prefers-color-scheme`，用 `--window-inset-*` 预留安全区；曲线编辑先存草稿，底部保存条统一提交。
 
-v2.0.13 起页面与 `ctl.sh` 之间只有四条命令，构成读写合同：
-
-| 命令 | 作用 | 说明 |
-|---|---|---|
-| `snapshot` | 一次返回全部：`meta.*`（存活、PID、版本、当前时间、配置文件哈希）、`st.*`（state.txt 全部键）、`cf.*`（31 个配置键的生效值，规则同 `get`）、`fq.*`（四张频率表） | 状态、配置与两个哈希来自同一时刻 |
-| `apply 'KEY=VALUE' ...` | 多键原子写入：全部校验通过后一次改写文件、读回确认；任一项非法整批不写，并打印 `ctl.sh` 的拒绝原因 | 校验规则（`conf_check`）与各单项命令一致；键必须在 `CONF_KEYS` 内 |
-| `defaults` | 打印内置默认（`conf_default`，与 `run.sh load_conf` 逐键一致，`test_safety.py` 与 `test_webui_units.js` 各核对一次） | 页面启动时读取，作为页面唯一的默认值来源 |
-| `log N` | 日志尾部 | — |
-
-守护把已加载配置的哈希写进 `state.txt`（`conf_sha`）。页面比较 `meta.conf_sha` 与 `st.conf_sha`：相同为「已生效」，不同为「已保存，等待守护读取」；旧守护没有该键时不提示。保存结果只有三种文案：`已生效`、`已保存，等待守护读取`、`保存失败：<ctl.sh 原话>`。
-
-`state.txt` 同时增加充电测量：`usb_uv`、`usb_ua`、`bat_ua`、`cp_vbus`、`cp_ibus`、`wtr`、`wctrl`（系统充电温控档位）。充电卡片按「模块 / 系统 / 测量」三行并排显示，不由页面推断因果；快充芯片未工作时只写「原因页面现有信息不能判断」。
-
-页面结构分四层：桥接（`run`、`apply`，同一时刻只有一个 `apply`）、状态（最近快照 `S`、曲线草稿 `D`）、推导（`// ==== pure:begin ====` 到 `// ==== pure:end ====`，纯函数，输入快照输出视图模型，`test_webui_units.js` 只执行这一段）、渲染（`render()` 填 DOM，不做判断）。文案分四类不混用：模块动作（"模块已…"）、系统动作（"系统…"）、测量值、未知；全页只用五个动作词：放行、封顶、交给系统、接管、保护，不使用「限流」（它既指模块封顶也指系统限流）。
-
-- 曲线卡片的「预设」只把模板填进草稿，保存后才写配置，不会改动已保存的现场配置。三组预设（CPU、GPU、充电）的数值必须取自标定表或电流可选项，温度升序，交还温度高于末档，充电末档在 48°C 前交给系统；「激进」在任何温度下都不比同组其他会交还的预设更紧（`test_webui_units.js` 逐 0.1°C 检查）。2026-10-20 调整：CPU 激进改为 50°C 起只削 Prime 最高几档、62°C 交给系统；GPU 激进由 40°C（日常待机温度，会反复封顶）改为 48°C 起；充电激进改为 43°C 12A、46°C 9A；CPU 仅保护改为 50°C 以下不管，与 GPU 仅保护一致。
-- 版本号**不在页面里写死**：来自 `snapshot` 的 `meta.version`（读 `module.prop`）。
-  `scripts/check.sh` 第 9 项会机械拦住"页面里出现 `vX.Y.Z` 字面量"的回退。
-- 配置mtime在下一轮自动检测并热重载，无需重启；每轮为两秒等待加工作耗时，不承诺两秒内完成。
-
-注意：WebUI 依赖 KernelSU 注入的 `window.ksu`，**无法在普通浏览器端到端验证**；
-离线只能验 JS 语法与推导层（`scripts/test_webui_units.js`）；`scripts/webui_mock_test.py` 生成带模拟桥接、可切换场景的页面（含 `applyfail`、`lag`、`stale`、`dead` 等故障场景），用于离屏浏览器查看与操作。
-**凡动 WebUI 的改动，必须由用户在真实模块页面验收通过才允许发版。**
+本节全文移至[WebUI 读写合同与页面结构](module-v2-webui.md)：四条 ctl.sh 命令（snapshot/apply/defaults/log）、生效判定、页面分层与预设规则、离线验证边界。
 
 ## 7. 文件
 - `module/v2/run.sh` — 守护进程（运行曲线 + GPU 曲线 + 充电曲线 + 保险丝 + 热重载 + trap 还原）；启动时载入同目录的函数库 `run_core.sh`（默认配置、节点发现、读取、曲线、动作）与 `run_layer.sh`（配置层与芯片温度阈值）
 - `module/v2/gpu_freq_table.conf` — GPU 档位标定表（`state` -> 频率 的单一来源）
 - `module/v2/ctl.sh` — 调参/查询（status / list / set / rt-curve / ch-curve / fuse / restart …）
-- `module/v2/webroot/` — KernelSU WebUI 面板
+- `module/v2/webroot/` — KernelSU WebUI 面板（读写合同见 [module-v2-webui.md](module-v2-webui.md)）
 - `module/v2/thermal/`、`thermal-nogpu/`、`thermal-nochg/`、`thermal-nogpu-nochg/` — 四套配置层载荷与 manifest.json（由 `dyntj_strip_candidate.py` 生成，绑定当前 ROM 的 `/odm/etc`；打包时转为 ZIP 内 `manifest.txt`）
 - `data/calibration/cdev_map.txt` — 冷却设备 state↔频率 权威标定原始输出
 - `data/calibration/calib_forceval.log` — `force_val` 标定原始记录

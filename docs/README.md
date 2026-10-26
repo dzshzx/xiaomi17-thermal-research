@@ -13,7 +13,9 @@
 | 文档 | 状态 | 内容 |
 |---|---|---|
 | [module-v2.md](module-v2.md) | 当前实现 | 配置单位、运行/充电/GPU、配置层与芯片降频温度及桥接合同；标定说明（开发记录见archive） |
+| [module-v2-webui.md](module-v2-webui.md) | 当前实现（module-v2分篇） | WebUI与ctl.sh的snapshot/apply/defaults读写合同、生效判定、页面分层与预设规则 |
 | [safety-audit.md](safety-audit.md) | v2.0.14已发布，部分开放项 | 候选身份、验收矩阵和工程开放项的权威清单；2026-10-20现场复核新增第10项 |
+| [safety-audit-issue1.md](safety-audit-issue1.md) | 历史整改记录（safety-audit分篇） | issue #1七轮复审（v2.0.11–v2.0.12）的逐项修复与回归；矩阵与开放项仍在safety-audit |
 | [daemon-overhead.md](daemon-overhead.md) | v2.0.14正式发布并原子部署 | 读取/校验优化、真实守护CPU与跨周期观察；2026-10-20复核剩余开销来自子进程，第二轮去掉每轮子进程并原地部署（守护CPU占用明显下降），能量收益仍待对照 |
 | [nekobox-wakelock.md](nekobox-wakelock.md) | 2026-10-20复查选项已关闭 | 安装包/选定设置键/系统锁互证、重载条件和待机对照边界；连接可靠性未测 |
 | [control-map.md](control-map.md) | 当前判读 | 区分模块请求、最终策略、固件上报与测频 |
@@ -35,6 +37,7 @@
 | [power-limit.md](power-limit.md) | 负载样本 | 功耗/内部热点/限值共同变化；原因判定按证据层级 |
 | [cp-thermal-limit.md](cp-thermal-limit.md) | 策略参数证据 | 策略die_temp_max=125°C；与芯片物理边界及用户阈值分开 |
 | [daily-thermal.md](daily-thermal.md) | ROM策略验证 | 体感公式、SS查表与多QoS客户；固件部分另见LMH专题 |
+| [daily-thermal-scenes.md](daily-thermal-scenes.md) | ROM策略验证（daily-thermal分篇） | 场景索引与映射表、sconfig手动切换场景、126个索引的实测天花板 |
 | [source-analysis.md](source-analysis.md) | 源码证据 | 公开vendor/ACK源码与专有组件范围 |
 | [mithermald-analysis.md](mithermald-analysis.md) | 二进制分析 | 趋势、预测、QoS等级及使用条件 |
 | [qos-consumer.md](qos-consumer.md) | 样本结论 | 4个消费者；本机记录中phase1依赖缺失，QoS等级为0 |
