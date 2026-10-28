@@ -23,6 +23,7 @@ for name,old,new in mutations:
   run=subprocess.run(['python3','-B',str(p/'test_charge_permission_lease.py')],capture_output=True,text=True)
   if run.returncode==0: raise AssertionError(('undetected mutation',name))
   signals=[s for s in run.stderr.splitlines() if s.startswith(('FAIL:','ERROR:','FAILED ('))]
+  if not signals: raise AssertionError(('not a test-level failure',name,run.stderr))
   results.append({'name':name,'detected':True,'exit_code':run.returncode,'signals':signals})
 import argparse
 ap=argparse.ArgumentParser();ap.add_argument('output');args=ap.parse_args()
