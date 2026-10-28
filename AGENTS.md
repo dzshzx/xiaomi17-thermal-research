@@ -43,7 +43,7 @@ Xiaomi 17（pudding）的温控研究与KernelSU模块。先读README，再按do
 
 ## 交付前检查
 
-六项一次跑完：`bash scripts/verify.sh`（`--quiet` 只出结论），清单只在该脚本维护；CI、release.sh与合入前门禁（`.merge-gate.toml`）都调用它。各项单独运行：
+仓库守卫、五项模块测试与六项研究原型回归一次跑完：`bash scripts/verify.sh`（`--quiet` 只出结论），清单只在该脚本维护；CI、release.sh与合入前门禁（`.merge-gate.toml`）都调用它。各项单独运行：
 
 ```sh
 bash scripts/check.sh
@@ -53,6 +53,8 @@ uv run --locked --script scripts/test_daemon_overhead.py
 node scripts/test_webui_units.js
 uv run --locked --script scripts/test_deploy_inplace.py
 ```
+
+研究原型回归六项的单独运行命令见 `docs/charge-permission-lease.md`、`docs/charge-shadow-lifetime.md`、`docs/charge-integration-matrix.md`、`docs/strategy-engineering.md`。
 
 文档收尾先跑链接/规则检查，执行源码未改时可沿用对应发布回归凭证；要重新跑设备相关测试，仍按上述隔离边界处理。
 

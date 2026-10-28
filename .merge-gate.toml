@@ -1,4 +1,4 @@
 # 合入前门禁：wt merge 时由用户级 Worktrunk pre-merge 经 merge-gate 从目标分支读取本文件运行，
 # 或复用 6 小时内同一棵树的回执；手动跑门禁也用 merge-gate（fleet-state ADR 0073，dotfiles#235）。
-# 只含不触碰真实 sysfs 的六项离线检查；真机部署与设备实验仍手动。
+# 只含不触碰真实 sysfs 的离线检查（清单在 scripts/verify.sh）；真机部署与设备实验仍手动。
 command = "bash scripts/verify.sh"

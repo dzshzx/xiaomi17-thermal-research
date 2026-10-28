@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 交付前六项离线检查（均不触碰真实 sysfs）的唯一清单：release.sh、两份 release.yml 与合入前门禁（.merge-gate.toml）都调用它。
+# 交付前离线检查（均不触碰真实 sysfs）的唯一清单：仓库守卫、五项模块测试与六项研究原型回归；release.sh、两份 release.yml 与合入前门禁（.merge-gate.toml）都调用它。
 #
 # 用法:  bash scripts/verify.sh          # 在仓库根运行，输出各项完整日志
 #        bash scripts/verify.sh --quiet  # check.sh 只出结论，其余各项通过时不输出、失败时打印日志末尾
@@ -38,4 +38,12 @@ run test_tj_layer uv run --locked --script scripts/test_tj_layer.py
 run test_webui_units node scripts/test_webui_units.js
 run test_deploy_inplace uv run --locked --script scripts/test_deploy_inplace.py
 run test_daemon_overhead uv run --locked --script scripts/test_daemon_overhead.py
+# 研究原型回归：充电许可与生命周期模型、集成矩阵、温控策略工程，以及两项测试强度变异；不随模块发布，不碰设备。
+# 变异项要求证据输出路径事先不存在，写进本次的临时日志目录。
+run test_charge_integration_matrix uv run --locked --script scripts/test_charge_integration_matrix.py
+run test_charge_permission_lease uv run --locked --script scripts/test_charge_permission_lease.py
+run test_charge_lease_mutations uv run --locked --script scripts/test_charge_lease_mutations.py "$LOGDIR/charge_lease_mutations.json"
+run test_charge_shadow_lifetime uv run --locked --script scripts/test_charge_shadow_lifetime.py
+run test_charge_lifetime_mutations uv run --locked --script scripts/test_charge_lifetime_mutations.py "$LOGDIR/charge_lifetime_mutations.json"
+run test_strategy_engineering uv run --locked --script scripts/test_strategy_engineering.py
 echo "OK: 离线检查全部通过"

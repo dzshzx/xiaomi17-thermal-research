@@ -12,7 +12,7 @@ Xiaomi 17（pudding，SM8850/canoe）的温控机制研究与 KernelSU 模块 `x
 
 ## 常用命令
 
-交付前六项离线检查（均不触碰真实 sysfs）一次跑完：`bash scripts/verify.sh`（`--quiet` 只出结论），清单只在该脚本维护；CI、release.sh 与合入前门禁（`.merge-gate.toml`）都调用它，各项也可单独运行：
+交付前离线检查（仓库守卫、五项模块测试与六项研究原型回归，均不触碰真实 sysfs）一次跑完：`bash scripts/verify.sh`（`--quiet` 只出结论），清单只在该脚本维护；CI、release.sh 与合入前门禁（`.merge-gate.toml`）都调用它，各项也可单独运行：
 
 ```sh
 bash scripts/check.sh            # 9 项仓库守卫，--quiet 只出结论
@@ -22,6 +22,8 @@ uv run --locked --script scripts/test_daemon_overhead.py # 常态批量校验与
 node scripts/test_webui_units.js # WebUI 语法与 pure 段换算
 uv run --locked --script scripts/test_deploy_inplace.py # 隔离部署与回滚
 ```
+
+研究原型回归六项（充电许可与生命周期模型、集成矩阵、温控策略工程及两项变异）的单独运行命令见 `docs/charge-permission-lease.md`、`docs/charge-shadow-lifetime.md`、`docs/charge-integration-matrix.md`、`docs/strategy-engineering.md`。
 
 - 测试脚本没有单用例选择器，整文件运行只需数秒。`TEST_SHELL=dash`（或 busybox sh）可换执行 shell；`EXPORT_SHELL=<文件> uv run --locked --script scripts/test_safety.py` 导出可在手机上跑的 Android shell 版用例。
 - 构建：`uv run --locked --script scripts/build_module_zip.py [--suffix <标记>]`，产物在已忽略的 `module/release/`；候选用 `--suffix` 带改动哈希，与同版本号正式包区分。

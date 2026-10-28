@@ -25,7 +25,7 @@ uv run --locked --script scripts/test_deploy_inplace.py
 uv run --locked --script scripts/build_module_zip.py
 ```
 
-前六项为发布门禁，由`bash scripts/verify.sh`一次跑完（清单只在该脚本维护，也是合入前门禁`.merge-gate.toml`），最后一项生成构建产物。构建输出在已忽略的`module/release/`。打包清单由`scripts/build_module_zip.py`的FILES定义19文件（含run.sh载入的两个函数库、CPU/GPU两张标定表、system.prop和WebUI），另默认打入`module/v2/thermal*/`四套配置层载荷，各105文件及manifest.txt，共443文件；构建前核对载荷哈希。载荷绑定ROM版本，ROM升级后先重新生成再发版。研究镜像回放用例单独运行，参数与证据见`scripts/README.md`。
+前六项与六项研究原型回归为发布门禁，由`bash scripts/verify.sh`一次跑完（清单只在该脚本维护，也是合入前门禁`.merge-gate.toml`），最后一项生成构建产物。构建输出在已忽略的`module/release/`。打包清单由`scripts/build_module_zip.py`的FILES定义19文件（含run.sh载入的两个函数库、CPU/GPU两张标定表、system.prop和WebUI），另默认打入`module/v2/thermal*/`四套配置层载荷，各105文件及manifest.txt，共443文件；构建前核对载荷哈希。载荷绑定ROM版本，ROM升级后先重新生成再发版。研究镜像回放用例单独运行，参数与证据见`scripts/README.md`。
 
 安装钩子customize.sh只在配置不存在时复制默认文件；已有用户配置保留。研究/测试脚本不直接改安装目录；候选或正式包的原地部署按下节固定步骤执行。
 
@@ -36,12 +36,12 @@ uv run --locked --script scripts/build_module_zip.py
 - `.github/workflows/release.yml`与`ci/release.yml`内容保持一致。
 - 推送`.github/workflows/`改动的token须带`workflow` scope，否则远端拒绝。
 - 推送v*标签或人工workflow_dispatch可启动CI。手动触发必须填写已存在的标签，CI按`refs/tags/<tag>`检出并断言HEAD等于标签提交，再校验module.prop版本与CHANGELOG。
-- 工作流经`scripts/verify.sh`运行check.sh、test_safety.py、test_tj_layer.py、test_daemon_overhead.py、test_webui_units.js与test_deploy_inplace.py，是否成功以该标签的CI结果为准。v2.0.9至v2.0.13均由`scripts/release.sh`发布。
+- 工作流经`scripts/verify.sh`运行check.sh、test_safety.py、test_tj_layer.py、test_daemon_overhead.py、test_webui_units.js、test_deploy_inplace.py与六项研究原型回归，是否成功以该标签的CI结果为准。v2.0.9至v2.0.13均由`scripts/release.sh`发布。
 - Release已存在时，构建结果与远端资产哈希一致只更新说明；哈希不同默认失败，只有手动触发并勾选overwrite才替换资产。CI只把版本号最高的正式vX.Y.Z标签设为最新（`--latest`），其余显式`--latest=false`；本地release.sh上传分支无最高版本判断，会直接使用`--latest`，补发旧版应使用CI分支。标签输入经环境变量传入并校验字符集。
 
 ## 本地发布脚本的实际合同
 
-`scripts/release.sh`要求CHANGELOG章节存在、工作区干净、当前分支为main、目标标签在本地与远端都不存在；fetch后允许本地领先且可快进。随后经`scripts/verify.sh --quiet`跑六项离线检查（check.sh、test_safety、test_tj_layer、test_daemon_overhead、test_webui_units、test_deploy_inplace），任一失败即停止；再构建、校验未污染工作区、创建标签、依次推送main和tag，再创建Release；若CI已先建好Release，只更新说明，资产保持CI按标签构建的版本。
+`scripts/release.sh`要求CHANGELOG章节存在、工作区干净、当前分支为main、目标标签在本地与远端都不存在；fetch后允许本地领先且可快进。随后经`scripts/verify.sh --quiet`跑离线检查（check.sh、test_safety、test_tj_layer、test_daemon_overhead、test_webui_units、test_deploy_inplace与六项研究原型回归），任一失败即停止；再构建、校验未污染工作区、创建标签、依次推送main和tag，再创建Release；若CI已先建好Release，只更新说明，资产保持CI按标签构建的版本。
 
 脚本不自动提交工作区变更，且完整流程不是幂等重跑：标签已存在会在前置检查停止。若推送或上传中途失败，应先核对本地标签、远端main/tag、CI与Release资产，再决定恢复步骤；不要承诺失败时远端一定未改变。
 
@@ -58,7 +58,7 @@ uv run --locked --script scripts/build_module_zip.py
 
 ## 仅使用GitHub线上构建的分支
 
-用户指定线上构建时，完成上述六项检查、版本更新和任务范围提交后，在干净的发布工作副本执行`release.sh --dry-run`。主工作区中无关的未跟踪研究资料保留原位，发布副本只包含该提交，不用清场或全量暂存来绕过检查。
+用户指定线上构建时，完成上述离线检查、版本更新和任务范围提交后，在干净的发布工作副本执行`release.sh --dry-run`。主工作区中无关的未跟踪研究资料保留原位，发布副本只包含该提交，不用清场或全量暂存来绕过检查。
 
 随后从同一提交创建版本标签，依次推送main和标签，让GitHub Release工作流完成构建、校验和与资产上传；此分支不运行本地Release上传步骤。确认该标签的CI成功、headSha等于标签提交，读取发布步骤及资产上传者，再下载Release ZIP和.sha256。核对下载哈希、本地同提交构建、ZIP文件表和与已验收候选的差异。正式包有未验收的运行逻辑差异时停止部署。
 

@@ -46,7 +46,7 @@ jobs:
         uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
 
       - name: 仓库守卫检查
-        # 六项离线检查，清单在 scripts/verify.sh（release.sh 与合入前门禁共用）
+        # 离线检查，清单在 scripts/verify.sh（release.sh 与合入前门禁共用）
         run: bash scripts/verify.sh
 
       - name: 确定版本并校验一致性
