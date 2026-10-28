@@ -43,6 +43,8 @@ Xiaomi 17（pudding）的温控研究与KernelSU模块。先读README，再按do
 
 ## 交付前检查
 
+六项一次跑完：`bash scripts/verify.sh`（`--quiet` 只出结论），清单只在该脚本维护；CI、release.sh与合入前门禁（`.merge-gate.toml`）都调用它。各项单独运行：
+
 ```sh
 bash scripts/check.sh
 uv run --locked --script scripts/test_safety.py

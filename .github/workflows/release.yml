@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: 检出代码
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           # 手动触发按标签检出；推送标签时 github.ref 本身就是该标签
@@ -38,7 +38,7 @@ jobs:
           persist-credentials: false
 
       - name: 安装 Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
 
@@ -46,13 +46,8 @@ jobs:
         uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
 
       - name: 仓库守卫检查
-        run: |
-          scripts/check.sh
-          uv run --locked --script scripts/test_safety.py
-          uv run --locked --script scripts/test_tj_layer.py
-          node scripts/test_webui_units.js
-          uv run --locked --script scripts/test_deploy_inplace.py
-          uv run --locked --script scripts/test_daemon_overhead.py
+        # 六项离线检查，清单在 scripts/verify.sh（release.sh 与合入前门禁共用）
+        run: bash scripts/verify.sh
 
       - name: 确定版本并校验一致性
         id: ver

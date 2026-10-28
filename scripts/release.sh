@@ -61,13 +61,7 @@ echo "OK: 可快进推送（本地领先 $AHEAD 个提交）"
 
 # 6. 离线检查：任何一项失败都不打标签、不推送（CI 的检查在推送之后才跑，失败也撤不回）
 echo "== 离线检查"
-bash scripts/check.sh --quiet
-uv run --locked --script scripts/test_safety.py > /tmp/xtc_release_safety.log 2>&1 || { tail -20 /tmp/xtc_release_safety.log; echo "ERR: test_safety 未通过"; exit 1; }
-uv run --locked --script scripts/test_tj_layer.py > /tmp/xtc_release_tj.log 2>&1 || { grep -A3 FAIL /tmp/xtc_release_tj.log | head -40; echo "ERR: test_tj_layer 未通过"; exit 1; }
-node scripts/test_webui_units.js > /tmp/xtc_release_webui.log 2>&1 || { tail -20 /tmp/xtc_release_webui.log; echo "ERR: test_webui_units 未通过"; exit 1; }
-uv run --locked --script scripts/test_deploy_inplace.py > /tmp/xtc_release_deploy.log 2>&1 || { tail -20 /tmp/xtc_release_deploy.log; echo "ERR: test_deploy_inplace 未通过"; exit 1; }
-uv run --locked --script scripts/test_daemon_overhead.py > /tmp/xtc_release_overhead.log 2>&1 || { tail -20 /tmp/xtc_release_overhead.log; echo "ERR: test_daemon_overhead 未通过"; exit 1; }
-echo "OK: 离线检查全部通过"
+bash scripts/verify.sh --quiet
 
 # 7. 打包
 uv run --locked --script scripts/build_module_zip.py

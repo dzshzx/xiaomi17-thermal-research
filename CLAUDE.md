@@ -12,7 +12,7 @@ Xiaomi 17（pudding，SM8850/canoe）的温控机制研究与 KernelSU 模块 `x
 
 ## 常用命令
 
-交付前六项离线检查（均不触碰真实 sysfs）；CI 与 release.sh 使用相同六项：
+交付前六项离线检查（均不触碰真实 sysfs）一次跑完：`bash scripts/verify.sh`（`--quiet` 只出结论），清单只在该脚本维护；CI、release.sh 与合入前门禁（`.merge-gate.toml`）都调用它，各项也可单独运行：
 
 ```sh
 bash scripts/check.sh            # 9 项仓库守卫，--quiet 只出结论
