@@ -257,6 +257,9 @@ def run_scenario(name, sc, go_bin, keep, shell_only):
         d = base / side
         d.mkdir()
         mod = build_tree(d, conf, layer_ok=sc.get('layer_ok', True), go_side=(side == 'go'))
+        # 第 1 轮的输入在两侧进程启动前写好：启动段（节点发现、首轮接管）不经步进门，
+        # 启动后再写会与启动段竞速（Go 启动比 sh 快，可能一侧看到改动一侧没看到）
+        apply_inputs(d, sc['inputs'].get(1, {}), 1)
         env = dict(os.environ, XTC_FAKE=str(d), XTC_DATA=str(d / 'xtc-data'), XTC_MODDIR=str(mod), XTC_STEP=str(d / 'step'),
                    XTC_TICKS=str(sc['ticks']), XTC_LAYER_DST=str(d / 'data/vendor/thermal/config'), XTC_LAYER_ODM=str(d / 'odm/etc'),
                    XTC_LAYER_PEER=str(d / 'data/adb/modules/Eclipse'), PATH=f'{d / "bin"}:{os.environ["PATH"]}')
@@ -272,7 +275,7 @@ def run_scenario(name, sc, go_bin, keep, shell_only):
     problems = []
     try:
         for k in range(1, sc['ticks'] + 1):
-            inputs = sc['inputs'].get(k, {})
+            inputs = sc['inputs'].get(k, {}) if k > 1 else {}
             for s in sides.values():
                 apply_inputs(s.d, inputs, k)
                 s.step(k)
