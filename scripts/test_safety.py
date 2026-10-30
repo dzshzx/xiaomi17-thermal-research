@@ -51,7 +51,7 @@ if os.environ.get("EXPORT_SHELL"):
 build=runpy.run_path(str(Path(__file__).with_name("build_module_zip.py")))
 with tempfile.TemporaryDirectory(prefix="xtc_package_") as d:
  build["main"].__globals__["OUTDIR"]=d
- with contextlib.redirect_stdout(io.StringIO()): build["main"]()
+ with contextlib.redirect_stdout(io.StringIO()): build["main"](["--module-dir", "module/v2"])   # 本测试针对冻结的 shell 回退版
  with zipfile.ZipFile(next(Path(d).glob("*.zip"))) as z:
   present="gpu_freq_table.conf" in z.namelist()
   failures += int(not present)

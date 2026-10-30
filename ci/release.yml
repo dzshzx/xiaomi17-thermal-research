@@ -45,6 +45,13 @@ jobs:
       - name: 安装 uv
         uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
 
+      - name: 安装 Go
+        # 版本只认仓根 .go-version（mise.toml 与 scripts/build_daemon.sh 同读，后者断言 go env GOVERSION 相等）
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: .go-version
+          cache: false
+
       - name: 仓库守卫检查
         # 离线检查，清单在 scripts/verify.sh（release.sh 与合入前门禁共用）
         run: bash scripts/verify.sh
@@ -69,7 +76,7 @@ jobs:
             echo "ERR: 检出的提交 $HEAD_C 不是标签 $TAG 指向的 $TAG_C"; exit 1
           fi
 
-          PROP_V="$(sed -n 's/^version=//p' module/v2/module.prop | head -1)"
+          PROP_V="$(sed -n 's/^version=//p' module/v3/module.prop | head -1)"
           PROP_V="${PROP_V#v}"
           V="${TAG#v}"
 
@@ -77,14 +84,14 @@ jobs:
 
           # 一致性校验：标签版本必须与 module.prop 一致，避免打出错配的包
           if [ "$V" != "$PROP_V" ]; then
-            echo "ERR: 标签版本 ($V) 与 module/v2/module.prop ($PROP_V) 不一致"
+            echo "ERR: 标签版本 ($V) 与 module/v3/module.prop ($PROP_V) 不一致"
             echo "     请先改 module.prop 的 version 再打标签"
             exit 1
           fi
 
           echo "version=$V" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG"   >> "$GITHUB_OUTPUT"
-          echo "OK: $TAG (versionCode=$(sed -n 's/^versionCode=//p' module/v2/module.prop | head -1))"
+          echo "OK: $TAG (versionCode=$(sed -n 's/^versionCode=//p' module/v3/module.prop | head -1))"
 
       - name: 校验 CHANGELOG 有对应章节
         run: |
@@ -93,6 +100,19 @@ jobs:
           grep -q "^## \[$TAG\]" CHANGELOG.md || {
             echo "ERR: CHANGELOG.md 缺少 '## [$TAG]' 章节"; exit 1; }
           echo "OK: CHANGELOG 有 $TAG 章节"
+
+      - name: 构建守护二进制
+        # 纯 Go 静态 arm64，可重现；脚本读回 go version -m 核对目标平台、CGO 关闭与无第三方依赖
+        run: bash scripts/build_daemon.sh
+
+      - name: 核对二进制出自本标签提交
+        run: |
+          set -euo pipefail
+          REV="$(go version -m module/v3/xtcd | sed -n 's/^\tbuild\tvcs.revision=//p')"
+          MOD="$(go version -m module/v3/xtcd | sed -n 's/^\tbuild\tvcs.modified=//p')"
+          echo "vcs.revision=$REV vcs.modified=$MOD HEAD=$(git rev-parse HEAD)"
+          [ "$REV" = "$(git rev-parse HEAD)" ] || { echo "ERR: 二进制的 vcs.revision 不是本次检出的提交"; exit 1; }
+          [ "$MOD" = false ] || { echo "ERR: 二进制在脏工作区构建"; exit 1; }
 
       - name: 打包模块
         run: uv run --locked --script scripts/build_module_zip.py

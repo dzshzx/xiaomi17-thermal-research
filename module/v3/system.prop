@@ -1,0 +1,6 @@
+# KernelSU 开机（post-fs-data，system_server 启动前）经 resetprop 加载。
+# MIUI 刷新率策略（miui-services.jar RefreshRatePolicy）在 system_server 启动时读一次：
+#   机身温度 > 该阈值(°C) 即拦截所有交互触发的 120Hz 升频请求（默认 46）。
+# 本机 2026-10-08 实测：机身 47°C 时滑动只有 90Hz，CPU 并未被限。设为 52，与充电温界一致。
+# persist. 属性会落盘；uninstall.sh 会 resetprop --delete 清除。重启后生效。
+persist.sys.smartpower.display_thermal_temp_threshold=52

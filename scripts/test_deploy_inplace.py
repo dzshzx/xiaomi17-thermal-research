@@ -18,9 +18,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / 'scripts/deploy_inplace.sh'
 REAL_CP = shutil.which('cp')
 
-OLD = {'module.prop': 'version=old\n', 'run.sh': 'echo old-run\n', 'ctl.sh': 'echo "$1" >> "$XTC_TEST_LOG"\n',
+OLD = {'module.prop': 'version=old\n', 'xtcd': 'echo old-run\n', 'run.sh': 'echo v2-run\n', 'ctl.sh': 'echo "$1" >> "$XTC_TEST_LOG"\n',
        'thermal/a.conf': 'old-a\n', 'thermal/stale.conf': 'stale\n', 'thermal/manifest.txt': 'a.conf x y\nstale.conf x z\n'}
-NEW = {'module.prop': 'id=xiaomi17_charge_thermal\nversion=new\n', 'run.sh': 'echo new-run\n', 'ctl.sh': 'echo "$1" >> "$XTC_TEST_LOG"\n[ -z "$XTC_RESTART_FAIL" ]\n',
+NEW = {'module.prop': 'id=xiaomi17_charge_thermal\nversion=new\n', 'xtcd': 'echo new-run\n', 'ctl.sh': 'echo "$1" >> "$XTC_TEST_LOG"\n[ -z "$XTC_RESTART_FAIL" ]\n',
        'thermal/a.conf': 'new-a\n', 'thermal/manifest.txt': 'a.conf x w\n', 'newfile.txt': 'added\n',
        'customize.sh': 'echo install-only\n', 'META-INF/com/google/android/updater-script': '#MAGISK\n'}
 
@@ -30,10 +30,15 @@ shift; z=""; d=""
 while [ $# -gt 0 ]; do case "$1" in -d) d=$2; shift 2;; -*) shift;; *) z=$1; shift;; esac; done
 exec python3 -c 'import sys,zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])' "$z" "$d"
 '''
-# 只对写入模块目录的复制注入故障：corrupt = 复制后改写目标字节；fail = 不复制并返回 1。
+# 只对写入模块目录的复制注入故障：corrupt = 复制后改写目标字节；fail = 不复制并返回 1；
+# etxtbsy = 直接写模块目录下的 xtcd 一律失败（内核拒绝覆盖正在运行的程序），经临时名 mv 不受影响。
 # once = 只注入一次（回滚时的复制正常）；always = 每次都注入（模拟回滚也失败）
 CPWRAP = '''#!/bin/sh
 eval "dst=\\${$#}"
+if [ "$XTC_FAULT" = etxtbsy ]; then
+  case "$dst" in "$XTC_MOD"/xtcd) echo "cp: $dst: Text file busy" >&2; exit 1;; esac
+  exec "$REAL_CP" "$@"
+fi
 case "$dst" in "$XTC_MOD"/*"$XTC_FAULT_FILE")
   if [ "$XTC_FAULT_WHEN" = always ] || [ ! -e "$XTC_FLAG" ]; then
     : > "$XTC_FLAG"
@@ -75,14 +80,14 @@ def setup(t):
     return mod, work, bin_, z
 
 
-def run(name, fault=None, fault_file='run.sh', when='once', sha=None, chmod_fail='', restart_fail='', nested=False, rm_backup='', other_id=False):
+def run(name, fault=None, fault_file='ctl.sh', when='once', sha=None, chmod_fail='', restart_fail='', nested=False, rm_backup='', other_id=False):
     with tempfile.TemporaryDirectory(prefix='xtc_deploy_') as t:
         mod, work, bin_, z = setup(t)
         if nested:   # 打包时多套了一层目录
             with zipfile.ZipFile(z, 'w') as zf:
                 for k, v in NEW.items():
                     zf.writestr('xiaomi17_charge_thermal/' + k, v)
-        if other_id:   # 根目录有 run.sh，但 module.prop 属于其他模块：只靠 id 判断拦截
+        if other_id:   # 根目录有 xtcd，但 module.prop 属于其他模块：只靠 id 判断拦截
             with zipfile.ZipFile(z, 'w') as zf:
                 for k, v in NEW.items():
                     zf.writestr(k, 'id=other\nversion=new\n' if k == 'module.prop' else v)
@@ -114,11 +119,12 @@ CASES = [
     ('复制失败：回滚且不重启', dict(fault='fail'), dict(rc=1, restarted=0, same_as_before=True, backups=1, backup_ok=True)),
     ('载荷文件复制后不符：回滚', dict(fault='corrupt', fault_file='thermal/a.conf'), dict(rc=1, restarted=0, same_as_before=True)),
     ('回滚也失败：报告失败、保留备份、不重启', dict(fault='corrupt', when='always'), dict(rc=2, restarted=0, backups=1, backup_ok=True)),
-    ('权限设置失败：回滚且不重启', dict(chmod_fail='run.sh'), dict(rc=1, restarted=0, same_as_before=True, backups=1)),
+    ('权限设置失败：回滚且不重启', dict(chmod_fail='xtcd'), dict(rc=1, restarted=0, same_as_before=True, backups=1)),
     ('文件已更新但守护重启失败：单独退出码', dict(restart_fail='1'), dict(rc=3, restarted=1, same_as_new=True, backups=1)),
     ('ZIP 多套一层目录：不部署不重启', dict(nested=True), dict(rc=1, restarted=0, same_as_before=True, backups=0, leftovers=0)),
     ('ZIP 根目录是其他模块（id=other）：不部署不重启', dict(other_id=True), dict(rc=1, restarted=0, same_as_before=True, backups=0, leftovers=0)),
     ('回滚时备份已不在：不删光模块目录', dict(fault='fail', rm_backup='1'), dict(rc=2, restarted=0, wiped=False)),
+    ('正在运行的 xtcd 不能原地覆盖：经临时名替换后部署成功', dict(fault='etxtbsy', when='always'), dict(rc=0, restarted=1, same_as_new=True, backups=1, leftovers=0)),
 ]
 
 MUST_SAY = {'复制后字节不符：回滚且不重启': '已回滚', '复制失败：回滚且不重启': '已回滚',

@@ -15,7 +15,7 @@ apply 真实改写 cf 并同步 meta.conf_sha（可选延迟同步 st.conf_sha �
 用法：
     # 1. 在设备上采集真实输出到 WORK 目录：
     #      for c in snapshot defaults; do sh ctl.sh $c > WORK/$c.txt; done; sh ctl.sh log 60 > WORK/log.txt
-    # 2. 生成页面（默认读仓库 module/v2/webroot/index.html，同目录的样式表与脚本内联进单页）：
+    # 2. 生成页面（默认读仓库 module/v3/webroot/index.html，同目录的样式表与脚本内联进单页）：
     uv run --locked --script scripts/webui_mock_test.py WORK OUT_DIR
     # 3. 用任意静态服务器打开 OUT_DIR/index.html?sc=<场景>；OUT_DIR/dark.html 强制深色。
 
@@ -33,7 +33,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PAGE = os.path.join(ROOT, 'module', 'v2', 'webroot', 'index.html')
+PAGE = os.path.join(ROOT, 'module', 'v3', 'webroot', 'index.html')
 KEYS = ['snapshot', 'defaults', 'log']
 
 MOCK = r"""

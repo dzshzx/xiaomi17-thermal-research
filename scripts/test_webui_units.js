@@ -8,7 +8,8 @@ const vm = require('vm');
 const assert = require('assert');
 const { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
-const WEBROOT = path.join(ROOT, 'module/v2/webroot');
+const MODDIR = path.join(ROOT, 'module/v3');
+const WEBROOT = path.join(MODDIR, 'webroot');
 const html = fs.readFileSync(path.join(WEBROOT, 'index.html'), 'utf8');
 assert(!/<script>/.test(html), '页面脚本放在 webroot 下的 .js 文件里，index.html 不写内联脚本');
 const srcs = Array.from(html.matchAll(/<script src="([^"]+)"><\/script>/g), m => m[1]);
@@ -26,19 +27,23 @@ vm.createContext(ctx);
 vm.runInContext(js.slice(a, b) + '\nthis.api = { parseSnapshot, parseDefaults, setDefaults: d => { CONF_DEFAULT = d; }, cv, tjEff, draftOf, draftKv, fuseVals, parseCurveRt, serRt, parseCurve2, ser2, normRows, activeStep, pending, stateStale, liveBlock, layerInfo, tripLabel, chargeView, firstStepLine, heroState, chipCard, cpuCard, gpuCard, saveText, parseEvents, cpuMHz, gpuMHz, chA, CONF_KEYS, STATE_STALE_S, PRESETS, CH_MA };', ctx);
 const P = ctx.api;
 
-// ---- 默认值：页面运行时从 ctl.sh defaults 取；离线用同一命令取，并与 run.sh load_conf 逐键核对 ----
-const ctlOut = execFileSync('sh', [path.join(ROOT, 'module/v2/ctl.sh'), 'defaults'], { env: { XTC_DATA: '/nonexistent', XTC_MODDIR: '/nonexistent', PATH: process.env.PATH } }).toString();
-const DEF = P.parseDefaults(ctlOut);
+// ---- 默认值：页面运行时从 ctl defaults 取（v3 由守护二进制 xtcd 给出）；离线构建本机架构的 xtcd 取同一份 ----
+const os = require('os');
+const xtcd = path.join(os.tmpdir(), 'xtcd-webui-test-' + process.pid);
+let defOut;
+try {
+  execFileSync('go', ['build', '-o', xtcd, './cmd/xtcd'], { cwd: path.join(MODDIR, 'daemon'), stdio: ['ignore', 'inherit', 'inherit'] });
+  // XTC_DATA、XTC_MODDIR 指向不存在的目录：只取内置默认，不碰任何真实配置
+  defOut = execFileSync(xtcd, ['defaults'], { env: { XTC_DATA: '/nonexistent', XTC_MODDIR: '/nonexistent', PATH: process.env.PATH } }).toString();
+} finally { try { fs.unlinkSync(xtcd); } catch (e) { /* 构建失败时没有文件 */ } }
+const DEF = P.parseDefaults(defOut);
 P.setDefaults(DEF);
-const runSh = fs.readFileSync(path.join(ROOT, 'module/v2/run_core.sh'), 'utf8'); // load_conf 随默认配置段在 run.sh 载入的 run_core.sh 里
-const lc = runSh.split('\nload_conf() {\n')[1].split('  [ -f "$CONF" ]')[0];
-const runDef = {};
-for (const m of lc.matchAll(/([A-Z_]+)=("[^"]*"|[^;\s]*)/g)) runDef[m[1]] = m[2].replace(/^"|"$/g, '');
-assert(Object.keys(runDef).length >= 25, 'load_conf defaults not parsed');
 const J = o => JSON.stringify(Array.isArray(o) ? Array.from(o) : Object.fromEntries(Object.keys(o).sort().map(k => [k, o[k]])));
-assert.strictEqual(J(DEF), J(runDef), 'ctl.sh defaults must match run.sh load_conf');
-assert.strictEqual(JSON.stringify(Array.from(P.CONF_KEYS).sort()), JSON.stringify(Object.keys(runDef).sort()), 'page CONF_KEYS must match run.sh keys');
-console.log('PASS ctl.sh defaults match run.sh and page key list');
+const defKeys = defOut.split('\n').filter(Boolean).map(l => l.slice(0, l.indexOf('=')));
+assert.strictEqual(defKeys.length, 33, 'xtcd defaults 应给出 33 个键');
+assert.strictEqual(JSON.stringify(Array.from(P.CONF_KEYS)), JSON.stringify(defKeys), 'page CONF_KEYS must match xtcd defaults (same keys, same order)');
+assert.strictEqual(DEF.RUNTIME_HYST, '20'); assert.strictEqual(DEF.GPU_HYST, '20');
+console.log('PASS xtcd defaults match page key list');
 
 // ---- snapshot 解析 ----
 const snapTxt = ['meta.alive=1', 'meta.pid=3112', 'meta.version=v2.0.13', 'meta.now=1791436306', 'meta.conf_sha=aaa',
@@ -172,11 +177,63 @@ assert.strictEqual(P.cv({ RUNTIME_WITHDRAW: 'x' }, 'RUNTIME_WITHDRAW'), '0');
 assert.strictEqual(J(P.tjEff({ TJ_TARGET: '200000', TJ_GUARD: '100' })), J({ TJ_TARGET: 105000, TJ_GUARD: 107000, TJ_GUARD_HOLD: 4, TJ_GUARD_REARM: 95000, TJ_GUARD_COOL: 60 }));
 const dch = P.draftOf('ch', { CHARGE_CURVE: '' });
 assert.strictEqual(P.ser2(dch.rows), '400:8000 450:5000 480:0'); assert.strictEqual(dch.hyst, 10);
-assert.strictEqual(P.serRt(P.draftOf('rt', {}).rows), runDef.RUNTIME_CURVE);
+assert.strictEqual(P.serRt(P.draftOf('rt', {}).rows), DEF.RUNTIME_CURVE);
 assert.strictEqual(J(P.draftKv('ch', { rows: [[200, 18400], [430, 18400]], hyst: 40 })), J({ CHARGE_CURVE: '200:18400 430:18400', CHARGE_HYST: '40' }));
-assert.strictEqual(J(P.draftKv('rt', { rows: [[200, 3628800, 4608000]], wd: 0 })), J({ RUNTIME_CURVE: '200:3628800/4608000', RUNTIME_WITHDRAW: '0' }));
-assert.strictEqual(J(P.draftKv('gpu', { rows: [], wd: 580 })), J({ GPU_CURVE: '', GPU_WITHDRAW: '580' }));
+assert.strictEqual(J(P.draftKv('rt', { rows: [[200, 3628800, 4608000]], wd: 0, hyst: 20 })), J({ RUNTIME_CURVE: '200:3628800/4608000', RUNTIME_WITHDRAW: '0', RUNTIME_HYST: '20' }));
+assert.strictEqual(J(P.draftKv('gpu', { rows: [], wd: 580, hyst: 0 })), J({ GPU_CURVE: '', GPU_WITHDRAW: '580', GPU_HYST: '0' }));
 console.log('PASS effective values and draft serialization');
+
+// ---- CPU / GPU 曲线的降温缓冲：生效值规则同 CHARGE_HYST（数字封顶 50，否则回默认） ----
+for (const k of ['RUNTIME_HYST', 'GPU_HYST']) {
+  assert.strictEqual(P.cv({}, k), '20', k + ' 缺省取默认');
+  assert.strictEqual(P.cv({ [k]: '' }, k), '20', k + ' 空值取默认');
+  assert.strictEqual(P.cv({ [k]: '0' }, k), '0', k + ' 0 本身有效');
+  assert.strictEqual(P.cv({ [k]: '35' }, k), '35');
+  assert.strictEqual(P.cv({ [k]: '007' }, k), '7');
+  assert.strictEqual(P.cv({ [k]: '50' }, k), '50');
+  assert.strictEqual(P.cv({ [k]: '99' }, k), '50', k + ' 封顶 50');
+  assert.strictEqual(P.cv({ [k]: 'x' }, k), '20', k + ' 非数字回默认');
+  assert.strictEqual(P.cv({ [k]: '-5' }, k), '20', k + ' 负数回默认');
+}
+// 草稿往返：配置 -> 草稿 -> apply 参数，两键原样带回
+const confH = { RUNTIME_CURVE: '420:3187200/4262400 500:2227200', RUNTIME_WITHDRAW: '570', RUNTIME_HYST: '35', GPU_CURVE: '480:578000000', GPU_WITHDRAW: '0', GPU_HYST: '5' };
+const drt = P.draftOf('rt', confH), dgp = P.draftOf('gpu', confH);
+assert.strictEqual(drt.hyst, 35); assert.strictEqual(dgp.hyst, 5);
+assert.strictEqual(J(P.draftKv('rt', drt)), J({ RUNTIME_CURVE: '420:3187200/4262400 500:2227200', RUNTIME_WITHDRAW: '570', RUNTIME_HYST: '35' }));
+assert.strictEqual(J(P.draftKv('gpu', dgp)), J({ GPU_CURVE: '480:578000000', GPU_WITHDRAW: '0', GPU_HYST: '5' }));
+assert.strictEqual(P.draftOf('rt', {}).hyst, 20); assert.strictEqual(P.draftOf('gpu', { GPU_HYST: '80' }).hyst, 50);
+assert.strictEqual(P.draftKv('rt', P.draftOf('rt', {})).RUNTIME_HYST, '20');
+console.log('PASS runtime / gpu cooling buffer values and draft round trip');
+
+let saveDone;
+// ---- 保存链路：截取 app.js 里真实的 save()，三条草稿合成一次 apply，CPU/GPU 的降温缓冲随草稿写入 ----
+{
+  const sa = js.indexOf('async function save(){'), sb = js.indexOf('\nfunction discard(', sa);
+  assert(sa >= 0 && sb > sa, 'save() 截取锚点缺失');
+  const sctx = { calls: [], toasts: [] };
+  vm.createContext(sctx);
+  vm.runInContext(js.slice(a, b) + js.slice(sa, sb) + `
+    CONF_DEFAULT = ${JSON.stringify(DEF)};
+    const S = { cf: {} };
+    const D = { rt: null, gpu: null, ch: null };
+    const baseDraft = w => draftOf(w, S.cf);
+    async function apply(kv){ calls.push(kv); return false; }
+    function toast(t){ toasts.push(t); }
+    function render(){}
+    this.D = D; this.save = save;`, sctx);
+  sctx.D.rt = Object.assign(P.draftOf('rt', {}), { hyst: 35 });
+  sctx.D.gpu = Object.assign(P.draftOf('gpu', {}), { rows: [[480, 578000000]], hyst: 0 });
+  saveDone = sctx.save().then(() => {
+    assert.strictEqual(sctx.calls.length, 1, '一次保存只发一次 apply');
+    const kv = sctx.calls[0];
+    assert.strictEqual(kv.RUNTIME_HYST, '35'); assert.strictEqual(kv.GPU_HYST, '0');
+    assert.strictEqual(kv.GPU_CURVE, '480:578000000'); assert.strictEqual(kv.RUNTIME_CURVE, DEF.RUNTIME_CURVE);
+    assert.strictEqual(kv.CHARGE_HYST, undefined, '未改的充电草稿不写');
+    assert.strictEqual(sctx.D.rt, null); assert.strictEqual(sctx.D.gpu, null);
+    assert.strictEqual(sctx.toasts[0], '已生效');
+    console.log('PASS save sends RUNTIME_HYST / GPU_HYST with the curve drafts');
+  });
+}
 
 // ---- 曲线解析 ----
 const rows = P.parseCurveRt('480:3628800/4608000 200:3628800 500:3628800/0 520:0');
@@ -198,7 +255,7 @@ assert.strictEqual(ev.length, 3);
 console.log('PASS events');
 
 // ---- 预设：数值取自标定表、温度升序、交还温度高于末档；「激进」在任何温度都不比同组其他封顶预设更紧 ----
-const tab = (f, k) => fs.readFileSync(path.join(ROOT, 'module/v2', f), 'utf8').split('\n').find(l => l.startsWith(k + '=')).slice(k.length + 1).trim().split(/\s+/).map(Number);
+const tab = (f, k) => fs.readFileSync(path.join(MODDIR, f), 'utf8').split('\n').find(l => l.startsWith(k + '=')).slice(k.length + 1).trim().split(/\s+/).map(Number);
 const F0 = tab('freq_table.conf', 'F0'), F6 = tab('freq_table.conf', 'F6'), G0 = tab('gpu_freq_table.conf', 'G0');
 for (const w of ['rt', 'gpu', 'ch']) for (const p of P.PRESETS[w]) {
   const ts = p.rows.map(r => r[0]);
@@ -235,8 +292,10 @@ console.log('PASS presets');
 // ---- 字面规则：动作词与禁用词 ----
 const text = js;
 assert(!/限流/.test(text), '页面不再使用「限流」一词（它既指模块封顶也指系统限流）');
+assert(!/回差|迟滞|滞回/.test(text + html), '页面用「降温缓冲」，不出现内部术语');
 assert(!/已生效，/.test(text.slice(a, b)) || true);
 assert(!/v[0-9]+\.[0-9]+\.[0-9]+/.test(html.split('<body>')[1] + js), '页面不写死版本号');
 console.log('PASS wording rules');
 
-console.log('ALL PASS');
+// 保存链路用例是异步的：它通过后才算全部通过
+saveDone.then(() => console.log('ALL PASS'), e => { console.error(e); process.exitCode = 1; });

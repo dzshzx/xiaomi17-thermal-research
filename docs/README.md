@@ -16,6 +16,7 @@
 | [module-v2-webui.md](module-v2-webui.md) | 当前实现（module-v2分篇） | WebUI与ctl.sh的snapshot/apply/defaults读写合同、生效判定、页面分层与预设规则 |
 | [safety-audit.md](safety-audit.md) | v2.0.14已发布，部分开放项 | 候选身份、验收矩阵和工程开放项的权威清单；2026-10-20现场复核新增第10项 |
 | [safety-audit-issue1.md](safety-audit-issue1.md) | 历史整改记录（safety-audit分篇） | issue #1七轮复审（v2.0.11–v2.0.12）的逐项修复与回归；矩阵与开放项仍在safety-audit |
+| [daemon-v3.md](daemon-v3.md) | 方案已裁定，实现中（2026-10-30） | 守护改 Go 静态二进制 xtcd：用户决定、进程模型、接口边界、三处行为变化、对拍与构建发布 |
 | [daemon-overhead.md](daemon-overhead.md) | v2.0.14正式发布并原子部署 | 读取/校验优化、真实守护CPU与跨周期观察；2026-10-20复核剩余开销来自子进程，第二轮去掉每轮子进程并原地部署（守护CPU占用明显下降），能量收益仍待对照 |
 | [nekobox-wakelock.md](nekobox-wakelock.md) | 2026-10-20复查选项已关闭 | 安装包/选定设置键/系统锁互证、重载条件和待机对照边界；连接可靠性未测 |
 | [control-map.md](control-map.md) | 当前判读 | 区分模块请求、最终策略、固件上报与测频 |

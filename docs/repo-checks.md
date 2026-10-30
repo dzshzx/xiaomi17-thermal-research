@@ -12,9 +12,9 @@ CI（`.github/workflows/release.yml` 与模板 `ci/release.yml`）在发布前�
 
 | # | 检查 | 保护的不变量 |
 |---|---|---|
-| 1 | 禁止字面量设备节点路径 | 编号与路径每次重启都可能变化，写死会**静默失效** |
+| 1 | 禁止字面量设备节点路径（module/v2、module/v3 的 .sh 与 v3 的 Go 源） | 编号与路径每次重启都可能变化，写死会**静默失效** |
 | 2 | 全部 `.sh` 通过 `sh -n` | 语法错误不必等真机运行才暴露 |
-| 3 | `state.txt` 生成语句单键 | WebUI 按行解析，一行多键会让字段恒空 |
+| 3 | `state.txt` 生成语句单键（v2 的 echo 行与 v3 `internal/engine/state.go` 的 `stateKeys` 清单） | WebUI 按行解析，一行多键会让字段恒空 |
 | 4 | 全仓Markdown本地链接与表格分行 | 文档断链或折叠表格会误导接手者 |
 | 5 | `docs/` 无孤儿文档 | 无人引用的文档等于不存在 |
 | 6 | 无 emoji | 统一用文字表达，不依赖字体支持 |
@@ -48,7 +48,7 @@ WebUI 页头曾经写死 `v2.0.5+boost`，而 `module.prop` 已经走到 `v2.0.7
 这类失效不报错、不影响功能，只是持续给出错误信息；开发期版本迭代快时几乎必然发生。
 
 版本只有一个来源：`module.prop`。现行WebUI从`ctl.sh snapshot`的`meta.version`读取版本；`ctl.sh version`仍提供独立命令行读回。两者都读同一module.prop。检查项机械拦住硬编码回退：
-`module/v2/webroot/` 下的 `*.html`、`*.js`、`*.css` 里出现 `vX.Y.Z` 形态的字面量即失败。
+`module/v2/webroot/` 与 `module/v3/webroot/` 下的 `*.html`、`*.js`、`*.css` 里出现 `vX.Y.Z` 形态的字面量即失败。
 
 ## 新增检查的判据
 
@@ -77,7 +77,9 @@ cp /tmp/u.bak module/v2/uninstall.sh
 - scripts/test_tj_layer.py：配置层、芯片保护、待恢复和卸载的临时文件回归。
 - scripts/test_daemon_overhead.py：常态批量校验调用数、篡改/空确认等失败回退、普通读取与cat的兼容性。
 - scripts/test_deploy_inplace.py：临时目录内的逐文件部署、复制/校验故障与回滚，不触碰安装目录。
-- scripts/test_webui_units.js：页面语法、换算、状态与保存链路离线检查；KernelSU页面保存需真机验收。
+- scripts/test_webui_units.js：页面语法、换算、状态与保存链路离线检查（默认值取自本机构建的 xtcd）；KernelSU页面保存需真机验收。
+- module/v3/daemon 的 `go vet ./...` 与 `go test ./...`：Go 守护各包的表驱动单测，假 sysroot 临时目录。
+- scripts/test_daemon_parity.py：v2 shell 守护完整副本与 v3 xtcd（v2 兼容开关）在同一假目录树上逐轮对拍，比较状态文件、日志与全部节点写入。
 - scripts/test_module.sh：设备实验，隔离的是配置目录，不是sysfs。会停真机守护并写节点，需另行授权。
 - pdp_window_trace.py / pdp_plm_trace.py：21/140项离线固件回放，输入固定镜像；锁、调度和末端执行使用替身。
 

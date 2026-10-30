@@ -2,13 +2,15 @@
 # 原地部署模块 ZIP（设备端，需 root；用户要求时使用，不重启手机）
 # usage: deploy_inplace.sh <zip> <sha256>
 # 校验 ZIP 的 SHA-256 -> 解包到临时目录 -> cp -a 备份模块目录到 <工作目录>/module-backup-<时间> 并逐文件核对
-# -> 逐文件覆盖（.sh 755，其余 644）并 cmp -> 删除载荷目录中 ZIP 未含的旧文件与 customize.sh -> ctl.sh restart。
+# -> 逐文件覆盖（.sh 与 xtcd 755，其余 644）并 cmp -> 删除载荷目录中 ZIP 未含的旧文件与 customize.sh -> ctl.sh restart。
 # 任何复制或 cmp 失败：不重启守护，按备份把模块目录逐文件恢复并核对。
 #   退出码 0 = 部署并已重启；1 = 未部署（校验\解包\备份失败，或失败后已回滚并核对一致）；
 #   2 = 回滚未确认，模块目录可能是新旧混合，不要重启守护或手机，按输出的备份目录手动恢复；
 #   3 = 文件已全部更新并核对，但守护重启未确认（新版本已在磁盘上，不是“未部署”）。
-# 覆盖期间旧守护仍在运行：脚本本身已在内存中，但它每轮会读取配置层载荷与清单，替换中途可能被判为
+# 覆盖期间旧守护仍在运行：守护已在内存中，但它每轮会读取配置层载荷与清单，替换中途可能被判为
 # 载荷不符而暂时撤下配置层（阈值回 95°C），重启或下一次复核后恢复。回滚成功后无需重启。
+# 覆盖正在运行的 xtcd 二进制：cp -f 会先截断再写入，内核对运行中的程序文件返回 ETXTBSY；
+# 为此 xtcd 先复制到同目录临时名再 mv 覆盖（新 inode，旧进程继续用旧 inode）。
 # 不改用户配置；部署后由调用者读回 state.txt 与 engine.log。
 # XTC_DEPLOY_MOD / XTC_DEPLOY_WORK 仅供离线测试（scripts/test_deploy_inplace.py）指向临时目录。
 Z="$1"; S="$2"
@@ -24,8 +26,8 @@ B=$W/module-backup-$TS
 mkdir -p "$T" || { echo "无法创建临时目录 $T"; exit 1; }
 busybox unzip -q -o "$Z" -d "$T" || { rm -rf "$T"; echo "解包失败，模块未改动"; exit 1; }
 # ZIP 根目录必须就是本模块（嵌套一层目录的 ZIP 会把文件写进子目录、module.prop 不变却照样重启）
-if [ ! -f "$T/run.sh" ] || ! grep -qx 'id=xiaomi17_charge_thermal' "$T/module.prop" 2>/dev/null; then
-  rm -rf "$T"; echo "ZIP 结构不对：根目录没有本模块的 module.prop/run.sh，模块未改动"; exit 1
+if [ ! -f "$T/xtcd" ] || ! grep -qx 'id=xiaomi17_charge_thermal' "$T/module.prop" 2>/dev/null; then
+  rm -rf "$T"; echo "ZIP 结构不对：根目录没有本模块的 module.prop/xtcd，模块未改动"; exit 1
 fi
 
 files_of() { ( cd "$1" && find . -type f ) | sed 's#^\./##'; }
@@ -64,8 +66,12 @@ n=0; bad=0
 for f in $(files_of "$T"); do
   case "$f" in META-INF/*|customize.sh) continue;; esac
   mkdir -p "$M/$(dirname "$f")" || fail "无法创建目录 $(dirname "$f")"
-  cp -f "$T/$f" "$M/$f" || fail "复制 $f 失败"
-  case "$f" in *.sh) _mode=755;; *) _mode=644;; esac
+  if [ "$f" = xtcd ]; then
+    cp -f "$T/$f" "$M/.xtcd.new" && mv -f "$M/.xtcd.new" "$M/$f" || fail "复制 $f 失败"
+  else
+    cp -f "$T/$f" "$M/$f" || fail "复制 $f 失败"
+  fi
+  case "$f" in *.sh|xtcd) _mode=755;; *) _mode=644;; esac
   chmod "$_mode" "$M/$f" || fail "设置 $f 权限失败"
   cmp -s "$T/$f" "$M/$f" || { echo "CMP FAIL $f"; bad=$((bad+1)); }
   n=$((n+1))
@@ -73,6 +79,10 @@ done
 echo "copied=$n bad=$bad"
 [ "$bad" = 0 ] || fail "$bad 个文件复制后与 ZIP 不一致"
 rm -f "$M/customize.sh"
+# v2 的 shell 守护文件不在 v3 包里：原地升级时一并删除（与 clean.sh 的废弃清单一致）
+for f in run.sh run_core.sh run_layer.sh; do
+  [ -f "$M/$f" ] && [ ! -f "$T/$f" ] && { echo "stale $f"; rm -f "$M/$f" || fail "删除旧文件 $f 失败"; }
+done
 # 删除模块目录中 zip 未含的旧载荷文件（仅 thermal*/ 子目录）
 for d in thermal thermal-nogpu thermal-nochg thermal-nogpu-nochg; do
   [ -d "$M/$d" ] || continue

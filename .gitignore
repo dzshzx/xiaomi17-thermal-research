@@ -10,3 +10,7 @@ module/release/
 
 # Python缓存
 __pycache__/
+
+# v3 守护二进制：由 scripts/build_daemon.sh 构建，正式分发见 GitHub Releases
+module/v3/xtcd
+module/v3/xtcd-host

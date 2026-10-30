@@ -15,6 +15,8 @@ v2.0.13 起页面与 `ctl.sh` 之间只有四条命令，构成读写合同：
 | `defaults` | 打印内置默认（`conf_default`，与 `run.sh load_conf` 逐键一致，`test_safety.py` 与 `test_webui_units.js` 各核对一次） | 页面启动时读取，作为页面唯一的默认值来源 |
 | `log N` | 日志尾部 | — |
 
+v3（守护改 Go，见 [daemon-v3.md](daemon-v3.md)）起 `ctl.sh` 只转发给 `xtcd ctl`，四条命令与文案不变；配置键增至 33 个（新增 `RUNTIME_HYST`、`GPU_HYST`，CPU 与 GPU 曲线的降温缓冲），`defaults` 与 `snapshot` 的 `cf.*` 同步 33 键，性能页的 CPU 卡片与 GPU 卡片各多一个「降温缓冲」入口，`scripts/test_webui_units.js` 的默认值改从本机构建的 `xtcd defaults` 取。
+
 守护把已加载配置的哈希写进 `state.txt`（`conf_sha`）。页面比较 `meta.conf_sha` 与 `st.conf_sha`：相同为「已生效」，不同为「已保存，等待守护读取」；旧守护没有该键时不提示。保存结果只有三种文案：`已生效`、`已保存，等待守护读取`、`保存失败：<ctl.sh 原话>`。
 
 `state.txt` 同时增加充电测量：`usb_uv`、`usb_ua`、`bat_ua`、`cp_vbus`、`cp_ibus`、`wtr`、`wctrl`（系统充电温控档位）。充电卡片按「模块 / 系统 / 测量」三行并排显示，不由页面推断因果；快充芯片未工作时只写「原因页面现有信息不能判断」。

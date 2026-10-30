@@ -10,7 +10,8 @@
 
 | 脚本 | 用途 |
 |---|---|
-| `verify.sh` | **交付前离线检查**：check.sh、五项模块离线测试与六项研究原型回归，任一失败即停；release.sh、CI 与合入前门禁（`.merge-gate.toml`）都调用它，`--quiet` 只出结论 |
+| `verify.sh` | **交付前离线检查**：check.sh、五项模块离线测试、v3 Go 守护的 gofmt/go vet/go test 与六项研究原型回归，任一失败即停；release.sh、CI 与合入前门禁（`.merge-gate.toml`）都调用它，`--quiet` 只出结论 |
+| `test_daemon_parity.py`（场景表 `parity_scenarios.py`） | **v2 与 v3 守护逐轮对拍**：把 module/v2 的 run.sh 完整副本与本机构建的 xtcd 放在两棵相同的假目录树上，按步进协议逐轮前进并比较状态文件、日志与全部节点写入；只用临时目录。`--scenario 名` 选场景，`--keep` 保留目录，`--shell-only` 只跑 shell 侧 |
 | `check.sh` | **仓库守卫**：拦写死节点路径 / shell 语法 / state.txt 单键 / 断链 / 版本漂移 / 产物入库 / CI 同步。CI 也跑 |
 | `test_module.sh` | **设备实验**：隔离配置目录，仍会停止真机守护并写sysfs；执行前重新审查并取得授权 |
 | `webui_mock_test.py` | WebUI 离线模拟页：注入模拟 KernelSU 桥接与真实命令输出，生成可操作页面与强制深色版；`?sc=` 切换充电/保护触发/配置层关闭等场景，写命令与提示记录在页面底部。用法 `uv run --locked --script scripts/webui_mock_test.py 采集目录 输出目录` |
@@ -22,7 +23,8 @@
 | 脚本 | 用途 |
 |---|---|
 | `release.sh` | 发布流程入口；标签须不存在，失败按阶段核对。`--dry-run`仍fetch/构建，见docs/release-flow.md |
-| `build_module_zip.py` | 打包模块 zip，读 `module.prop` 定版本命名 |
+| `build_daemon.sh` | 构建 v3 守护二进制 `module/v3/xtcd`（arm64 静态、可重现；断言 Go 等于 `.go-version`，读回 `go version -m`）；`--host <路径>` 出本机架构版供离线测试。产物已忽略不入库 |
+| `build_module_zip.py` | 打包模块 zip，默认 module/v3（先构建 xtcd，打包前核对它是 arm64 静态 ELF 并打印 SHA-256），`--module-dir module/v2` 打包冻结的 shell 回退版；读 `module.prop` 定版本命名 |
 | `release_notes.py` | 从 CHANGELOG 抽取版本章节生成发布说明 |
 
 ## 采集（设备端）
@@ -68,7 +70,7 @@
 
 `test_deploy_inplace.py`：在临时目录运行真实`deploy_inplace.sh`（`XTC_DEPLOY_MOD`/`XTC_DEPLOY_WORK`指向临时目录，unzip 用 Python 替身，cp 包装只注入故障），覆盖正常部署、哈希不符、复制后不一致、复制失败、权限设置失败、回滚也失败、重启失败（退出码 3）；改部署脚本后运行。不碰真实模块目录。
 
-`test_webui_units.js`：使用 Node 内置模块执行页面 JS 语法、换算与状态标签断言，核对页面默认值与 run.sh 一致，并截取真实的草稿/保存函数配合可控桥接 Promise 测保存竞态；DOM 只用最小替身，不替代真实页面验收。
+`test_webui_units.js`：使用 Node 内置模块执行页面 JS 语法、换算与状态标签断言，核对页面键清单与本机构建的 `xtcd defaults` 一致，并截取真实的草稿/保存函数配合可控桥接 Promise 测保存竞态；DOM 只用最小替身，不替代真实页面验收。
 
 `lmh_monitor.sh`：Android 只读 LMH 采集，按 type 区分两簇热点/GPU/阈值，LMH 前后采样与分项功耗。用法 `sh lmh_monitor.sh 输出目录 样本数 间隔秒`，不生成负载。
 

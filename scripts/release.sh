@@ -2,10 +2,10 @@
 # 发布流程：校验版本一致性 -> 打包 zip -> 推送标签 -> 创建 GitHub Release（附 zip 与校验和）
 #
 # 用法:
-#   scripts/release.sh              # 用 module/v2/module.prop 里的当前版本发布
+#   scripts/release.sh              # 用 module/v3/module.prop 里的当前版本发布
 #   scripts/release.sh --dry-run    # 只做校验与打包，不改动远端
 #
-# 前置: module/v2/module.prop 的 version 已 bump；CHANGELOG.md 已有对应章节；工作区干净。
+# 前置: module/v3/module.prop 的 version 已 bump；CHANGELOG.md 已有对应章节；工作区干净；本机 Go 工具链等于 .go-version。
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -14,7 +14,7 @@ cd "$REPO_DIR"
 DRY_RUN=0
 [ "${1:-}" = "--dry-run" ] && DRY_RUN=1
 
-MODPROP=module/v2/module.prop
+MODPROP=module/v3/module.prop
 get() { sed -n "s/^$1=//p" "$MODPROP" | head -1; }
 RAWVER="$(get version)"; VCODE="$(get versionCode)"
 [ -n "$RAWVER" ] || { echo "ERR: 读不到 version"; exit 1; }
@@ -63,7 +63,8 @@ echo "OK: 可快进推送（本地领先 $AHEAD 个提交）"
 echo "== 离线检查"
 bash scripts/verify.sh --quiet
 
-# 7. 打包
+# 7. 构建守护二进制并打包（二进制须出自本提交且工作区干净，CI 对标签构建再核对一次）
+bash scripts/build_daemon.sh
 uv run --locked --script scripts/build_module_zip.py
 ZIP="module/release/xiaomi17_charge_thermal_v${VER}.zip"
 [ -f "$ZIP" ] || { echo "ERR: 未生成 $ZIP"; exit 1; }

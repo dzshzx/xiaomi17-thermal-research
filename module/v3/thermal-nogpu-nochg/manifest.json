@@ -1,0 +1,3642 @@
+{
+ "scope": "Offline candidate: remove MONITOR-DYNAMIC-TTJ only; all other bytes kept; not installed",
+ "elf_sha256": "adb34daeffe08d621173460796281420fa31c2d8489360294f21a3322b1e88a9",
+ "file_count": 105,
+ "changed_count": 102,
+ "removed_targets": [
+  "105000",
+  "95000"
+ ],
+ "strip_gpu": true,
+ "removed_gpu_sections": 102,
+ "retained_mixed_gpu_sections": 32,
+ "strip_charge": true,
+ "removed_charge_sections": 148,
+ "retained_other_charge_sections": 102,
+ "files": [
+  {
+   "name": "thermal-4k.conf",
+   "source_sha256": "e0d60bc7c2f618febc5a92b45e8f6496a8ab861b2a07d06bba9da2191df873b2",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "4K-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "105000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "4K-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "4K-MONITOR-BAT"
+   ],
+   "retained_other_charge": [
+    "4K-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 526,
+   "output_sha256": "dbbe619430b7c382ba0015e7e8eb8fa80355a02844e7e2f0e925532e86992bbb",
+   "changed": true
+  },
+  {
+   "name": "thermal-arvr.conf",
+   "source_sha256": "4bba91ba7b9bec648fc0762fbd50cee7c39def4d45c5af8b603967ff4a17281c",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "ARVR-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "ARVR-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "ARVR-MONITOR-BAT",
+    "ARVR-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "ARVR-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1167,
+   "output_sha256": "2bbb592841db41673834bfafb871fd7eb0d470b0d6fa2aa2a24946e6f4c5892b",
+   "changed": true
+  },
+  {
+   "name": "thermal-backup.conf",
+   "source_sha256": "fa3e7d744707df8eaf8fb14c468f475f2be87b2945638866fdaecc87415439e5",
+   "codec": "legacy-aes-cbc",
+   "removed": [
+    {
+     "section": "BACKUP-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "BACKUP-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "BACKUP-MONITOR-BAT",
+    "BACKUP-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "BACKUP-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1109,
+   "output_sha256": "3ba25cbd91482debc30ecc668c73c868ecd8933676eccc8727a48a050a8d71e9",
+   "changed": true
+  },
+  {
+   "name": "thermal-camera.conf",
+   "source_sha256": "3a4156070ac6fcbe11f3931e3b0220f7eaf7fdc22b84e75f626573c265dc0114",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "CAMERA-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "95000"
+     ],
+     "clr": [
+      "98000"
+     ],
+     "target": [
+      "105000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "CAMERA-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "CAMERA-MONITOR-BAT"
+   ],
+   "retained_other_charge": [
+    "CAMERA-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 549,
+   "output_sha256": "85f8d92e605366afc85890021ebb8e7b8256e49cd89625d270fc0bff207ae1e4",
+   "changed": true
+  },
+  {
+   "name": "thermal-cclassvideo.conf",
+   "source_sha256": "d179512b11cb64ab403d150c9b0eba41aadc278fd71ae8a2d9fecbf18aa7d0c7",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "CCLASSVIDEO-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "CCLASSVIDEO-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "CCLASSVIDEO-MONITOR-BAT",
+    "CCLASSVIDEO-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "CCLASSVIDEO-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1150,
+   "output_sha256": "d97588a1549bf0300f709c94a32ec2c5bc34f2415d504026627c9ecef3a86645",
+   "changed": true
+  },
+  {
+   "name": "thermal-cgame.conf",
+   "source_sha256": "92fca81406cc5ed2d0d3b6f8baf4cc8c9a6df79899c3f3cf23859087a6c9c232",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "CGAME-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "CGAME-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [
+    "CGAME-MONITOR-BCL",
+    "CGAME-MONITOR-BCL-AWARE"
+   ],
+   "removed_charge": [
+    "CGAME-MONITOR-BAT",
+    "CGAME-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "CGAME-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1010,
+   "output_sha256": "6bbe46eb0dfa4fa2f46dbf822dccf063706deb2eb5ca561cb75305c987a6ab81",
+   "changed": true
+  },
+  {
+   "name": "thermal-charge.conf",
+   "source_sha256": "604528f3ea57b648e9d3d200acf6916b0e800b37b5ee79ba4d9e50e4f2c223e2",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "CHARGE-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "CHARGE-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "CHARGE-MONITOR-BAT",
+    "CHARGE-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "CHARGE-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1107,
+   "output_sha256": "d6c6a234b0e995e733c8896fc104a50b5bb39148a67c1573d84b45463e2b42dc",
+   "changed": true
+  },
+  {
+   "name": "thermal-cheji.conf",
+   "source_sha256": "d2179854a32c544930bbd2f7ba815e155338379f3cd2a2e5c8787f48361f5cad",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "CHEJI-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "CHEJI-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "CHEJI-MONITOR-BAT"
+   ],
+   "retained_other_charge": [
+    "CHEJI-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 453,
+   "output_sha256": "d7556f3669172c71ab0d9179c6bb10467296ee230d91ea58d03119c744878937",
+   "changed": true
+  },
+  {
+   "name": "thermal-chg-only.conf",
+   "source_sha256": "ee9b3288e46cb357f81ce6aef53fc2333fc92d3ddbe368f29632a792ab3cfa94",
+   "codec": "plaintext",
+   "removed": [],
+   "removed_gpu": [
+    "CHG-ONLY-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "CHG-ONLY-MONITOR-BAT",
+    "CHG-ONLY-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "CHG-ONLY-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 962,
+   "output_sha256": "09b51f4ef25407f8d0c34dd22b1733032e00f388164c71a60b8103a218d8186a",
+   "changed": true
+  },
+  {
+   "name": "thermal-class0.conf",
+   "source_sha256": "07ff86c8721f1288029c3ae3e911c158c04a2d7d9cad3093eb56ceaa726d2c65",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "CLASS0-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "CLASS0-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "CLASS0-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "CLASS0-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 832,
+   "output_sha256": "c06c588fd657f5eb4cd0c4cf6f9d319ba84cc7b3cb917700f1a47e898849efba",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-4k.conf",
+   "source_sha256": "c254fe90a8ba62d53a35bd6ba638b0b13a78a44746df59b2c76fbbcb6912ec7a",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "4K-DEMO-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "105000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "4K-DEMO-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "4K-DEMO-MONITOR-BAT"
+   ],
+   "retained_other_charge": [
+    "4K-DEMO-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 457,
+   "output_sha256": "3527ba92d04610da7f47710e3f983ad2e80c74bb332c9b6e5df5437f6fc8a9ae",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-arvr.conf",
+   "source_sha256": "6dfdfa08a91d1574a6847e50eb5a1fba65d717551b5049043b76e9030082e64f",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "ARVR-DEMO-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "ARVR-DEMO-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "ARVR-DEMO-MONITOR-BAT",
+    "ARVR-DEMO-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "ARVR-DEMO-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1170,
+   "output_sha256": "eab72971f28f871d020dcc289f5ae486bf9196b3174e7e5bc193c92271a35ca2",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-backup.conf",
+   "source_sha256": "148ef9b3427e4110eaad3a5f4d009fb12365b9511ba16ba6524f4955aa2dc3f3",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "BACKUP-DEMO-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "BACKUP-DEMO-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "BACKUP-DEMO-MONITOR-BAT"
+   ],
+   "retained_other_charge": [
+    "BACKUP-DEMO-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 456,
+   "output_sha256": "6a490ebab1e59586f7dab537f73d9066b667c5b9b6c63a8be4adc23de747c873",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-camera.conf",
+   "source_sha256": "4f9b2fc46622fea146a2ed2f122b1929e7f2b380177cd0488475536c15121211",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "CAMERA-DEMO-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "95000"
+     ],
+     "clr": [
+      "98000"
+     ],
+     "target": [
+      "105000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "CAMERA-DEMO-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "CAMERA-DEMO-MONITOR-BAT"
+   ],
+   "retained_other_charge": [
+    "CAMERA-DEMO-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 480,
+   "output_sha256": "d39268975fef213231a8aaa4a8c90043495c88f39192a55d39d27f88eeb7bd6a",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-cclassvideo.conf",
+   "source_sha256": "35186e293b8f2fe9ebe16e0376c5112150945fd16d0218286f3710fb7ff016e9",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "CCLASSVIDEO-DEMO--MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "CCLASSVIDEO-DEMO--MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "CCLASSVIDEO-DEMO--MONITOR-BAT",
+    "CCLASSVIDEO-DEMO--SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "CCLASSVIDEO-DEMO--MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1040,
+   "output_sha256": "ca78eddffec456e64481513b3ee2d6de0492ddc2d7de1c2c8da3c69c2c1fd494",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-cgame.conf",
+   "source_sha256": "ec419f3177fef7e9476cda14ccdb5bde80c4c42c192abc41e1da14217b4acd05",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "CGAME-DEMO-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "CGAME-DEMO-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [
+    "CGAME-DEMO-MONITOR-BCL",
+    "CGAME-DEMO-MONITOR-BCL-AWARE"
+   ],
+   "removed_charge": [
+    "CGAME-DEMO-MONITOR-BAT",
+    "CGAME-DEMO-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "CGAME-DEMO-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 945,
+   "output_sha256": "f9cce65ff56b394b1e8966782afb8cda0f75ec1a937a01e113a554987fa2bf34",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-charge.conf",
+   "source_sha256": "03f8555d16d8654bdd937236b2b0770d2e2917f58d92b8ab47ebf7c3872547af",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "CHARGE-DEMO-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "CHARGE-DEMO-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "CHARGE-DEMO-MONITOR-BAT",
+    "CHARGE-DEMO-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "CHARGE-DEMO-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1127,
+   "output_sha256": "f37db48496450e12587434d09e2226e5f943162d8188a5150c47a1ff36c7e44c",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-chg-only.conf",
+   "source_sha256": "29497b2e1835064777e411a9bd8e70599fc6c63df7ec5cadd29d2414c3e4ee2b",
+   "codec": "plaintext",
+   "removed": [],
+   "removed_gpu": [
+    "CHG-ONLY-DEMO-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "CHG-ONLY-DEMO-MONITOR-BAT",
+    "CHG-ONLY-DEMO-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "CHG-ONLY-DEMO-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 977,
+   "output_sha256": "66689f02de5e22c4fc77cf9589159a0adf3dfd9853ea2d1054ca30858e61b2b8",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-class0.conf",
+   "source_sha256": "7c1121261a84a047a2cec2eab6c3cc63233160c44fc996f1db08ee273f4bee84",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "CLASS0-DEMO-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "CLASS0-DEMO-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "CLASS0-DEMO-BAT"
+   ],
+   "retained_other_charge": [
+    "CLASS0-DEMO-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 446,
+   "output_sha256": "aab8ae1bf9c6d9cfe38f59aa6b9061ddea6b65b6a1dc3500f47f4d6ccee6257d",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-hp-mgame.conf",
+   "source_sha256": "eb910f457ab82f9a95e46c27f0e6e700b1ab8fe3cfc6f8d57c962499f1dc0d26",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "HP-MGAME-DEMO-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "HP-MGAME-DEMO-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [
+    "HP-MGAME-DEMO-MONITOR-BCL",
+    "HP-MGAME-DEMO-MONITOR-BCL-AWARE"
+   ],
+   "removed_charge": [
+    "HP-MGAME-DEMO-MONITOR-BAT",
+    "HP-MGAME-DEMO-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "HP-MGAME-DEMO-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1040,
+   "output_sha256": "4cb111761c695ce3d46340ee3c417711a04dc54a07c969e27cda1f91b40480c8",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-hp-normal.conf",
+   "source_sha256": "eaad466c35732c6be1c0ea49d0b1041732b658677c34eb25019eafe49ce0a19d",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "HP-NORMAL-DEMO-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "HP-NORMAL-DEMO-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "HP-NORMAL-DEMO-MONITOR-BAT",
+    "HP-NORMAL-DEMO-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "HP-NORMAL-DEMO-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1139,
+   "output_sha256": "345f2a5f285b888dea7f9d5597a18ed869dbd8cf535ea29097b64a3241536ccb",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-huanji.conf",
+   "source_sha256": "2f075a41ac4a92169349904d8b8c2fc55b9567d6d48757169f6b089b7b9a0f57",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "HUANJI-DEMO-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "HUANJI-DEMO-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "HUANJI-DEMO-MONITOR-BAT"
+   ],
+   "retained_other_charge": [
+    "HUANJI-DEMO-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 421,
+   "output_sha256": "9d4830b3357e4c1f99a2c6735870b046ac58ffab75551dd4f501950bf68993a0",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-mgame.conf",
+   "source_sha256": "3776018fc0876704e2ddff3d399aa4fcc7b888114d48b6b47b73c550d5586288",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "MGAME-DEMO-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "MGAME-DEMO-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [
+    "MGAME-DEMO-MONITOR-BCL",
+    "MGAME-DEMO-MONITOR-BCL-AWARE"
+   ],
+   "removed_charge": [
+    "MGAME-DEMO-BAT"
+   ],
+   "retained_other_charge": [
+    "MGAME-DEMO-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 443,
+   "output_sha256": "784f5260edf2af4f94029e8f746fac4b53d7a8032691c5cd681ad56048817886",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-navigation.conf",
+   "source_sha256": "ed663e09195e4d126eb2e522b84b2db990919dff7429cf13431a3971b4f78eaa",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "NAVIGATION-DEMO-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "NAVIGATION-DEMO-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "NAVIGATION-DEMO-MONITOR-BAT"
+   ],
+   "retained_other_charge": [
+    "NAVIGATION-DEMO-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 466,
+   "output_sha256": "421a8ad4d2cf4b126d6f9c0cb2680d57da16d4dda08f83c5ef25544f213a8c5d",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-nolimits.conf",
+   "source_sha256": "d67ec3f424946e82abaa9f2d1fdf689c418ff5c09018b9b54384b5fcca6ed277",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "NOLIMITS-DEMO-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "95000"
+     ],
+     "clr": [
+      "98000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "NOLIMITS-DEMO-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "NOLIMITS-DEMO-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "NOLIMITS-DEMO-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 861,
+   "output_sha256": "0cf8846fd0983722337e1d185eefb346dcb6bcc4fb85e240c8e552f5d4489e31",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-normal.conf",
+   "source_sha256": "831171e103c04f2a0856d880b14d0d715ec87ddd7599ac636f1a5ccfcaada6b8",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "DEMO-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "DEMO-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "DEMO-MONITOR-BAT"
+   ],
+   "retained_other_charge": [
+    "DEMO-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 434,
+   "output_sha256": "1f3a32bf57cc9e378ff4b15a48c1b62d0d53437c8e88503fa57682958328c9ec",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-per-class0.conf",
+   "source_sha256": "1b632bc29eba983ad7ab6a428b4ff8cd34cd7a7647f25144ea212c715accb031",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "PER-CLASS0-DEMO-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "PER-CLASS0-DEMO-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "PER-CLASS0-DEMO-BAT"
+   ],
+   "retained_other_charge": [
+    "PER-CLASS0-DEMO-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 450,
+   "output_sha256": "d3d543069af127105db212dd70ce7e449ab2da3c2f5aa68281460c10fe1506dd",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-per-normal.conf",
+   "source_sha256": "a69128743bfd22452bbe197a124bffe0d042341548305823fd8e254dbd898160",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "PER-NORMAL-DEMO-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "PER-NORMAL-DEMO-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "PER-NORMAL-DEMO-MONITOR-BAT"
+   ],
+   "retained_other_charge": [
+    "PER-NORMAL-DEMO-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 460,
+   "output_sha256": "e75a985b41b419ae9c7120df53d3eb20903cdef8bc1c67d677a9919d10c430a7",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-per-video.conf",
+   "source_sha256": "6e7fdbcd72d605a59ba4dcbeb136eefa7284be2a916e2d6aaed7311cbe215784",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "PER-VIDEO-DEMO-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "PER-VIDEO-DEMO-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "PER-VIDEO-DEMO-BAT"
+   ],
+   "retained_other_charge": [
+    "PER-VIDEO-DEMO-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 447,
+   "output_sha256": "43c8044c9e66009fecdd1d19abe4ff7391aa8e33a8be29911b5584950ae28da7",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-phone.conf",
+   "source_sha256": "6c0617c0a1fc0913674d7cbd344511820f17ec2abb294a4faf36e23c08eb1232",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "PHONE-DEMO-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "PHONE-DEMO-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "PHONE-DEMO-MONITOR-BAT"
+   ],
+   "retained_other_charge": [
+    "PHONE-DEMO-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 443,
+   "output_sha256": "0fcc216665c7da1593cae626a7efb5d1d9d9582eced5f4f0024ec16e15f5ccc8",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-recharge.conf",
+   "source_sha256": "4cf29167887b430c43ff0edcd9f1688a419cbda211ae4a98411c0f4564b7d412",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "RECHARGE-DEMO-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "RECHARGE-DEMO-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "RECHARGE-DEMO-MONITOR-BAT"
+   ],
+   "retained_other_charge": [
+    "RECHARGE-DEMO-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 569,
+   "output_sha256": "ac80a74b92e1f0e14aa0e3694d15112627f2a7e54f1d3e05f77fddcc6d572441",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-tgame.conf",
+   "source_sha256": "551a3ba9a2bdd1c9f0391c0a82fe4ee0c959f8ef2227054152bb7d3766d6e1fa",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "TGAME-DEMO-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "TGAME-DEMO-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [
+    "TGAME-DEMO-MONITOR-BCL",
+    "TGAME-DEMO-MONITOR-BCL-AWARE"
+   ],
+   "removed_charge": [
+    "TGAME-DEMO-BAT"
+   ],
+   "retained_other_charge": [
+    "TGAME-DEMO-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 435,
+   "output_sha256": "5e5684a41596690cee6222989842b118bc38d040f1e509d1e0dd452e22301f18",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-video.conf",
+   "source_sha256": "ed610afc363142d1e53a586b758b288c14376e250580cac14e64355287a5c45f",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "VIDEO-DEMO-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "VIDEO-DEMO-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "VIDEO-DEMO-BAT"
+   ],
+   "retained_other_charge": [
+    "VIDEO-DEMO-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 435,
+   "output_sha256": "b8ffc88c14e44fbbbc0954aadf231df930996c9fc25f420d31785519c16bffdc",
+   "changed": true
+  },
+  {
+   "name": "thermal-demo-ind-videochat.conf",
+   "source_sha256": "903aeb5babc56d97e040c15353ade53ea6c104f14a7ed08e0ede8ccc9effcf9c",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "VIDEOCHAT-DEMO-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "VIDEOCHAT-DEMO-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "VIDEOCHAT-DEMO-MONITOR-BAT"
+   ],
+   "retained_other_charge": [
+    "VIDEOCHAT-DEMO-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 455,
+   "output_sha256": "220c52a47f6d7372c01854c7baf3c26a29d7a697635a349bf9736e04a7dc64f8",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-4k.conf",
+   "source_sha256": "3e6c1054e9e364f92aef7e31a1ef6bf85a9b35538e6b0c8b977399f55640737c",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-4K-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "105000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "GL-4K-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "GL-4K-MONITOR-BAT"
+   ],
+   "retained_other_charge": [
+    "GL-4K-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 535,
+   "output_sha256": "be614d121e56e566152b156d43fbfe8adf4c63d6864b2e68578ce70c5d67c084",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-arvr.conf",
+   "source_sha256": "942c3e39a283d1578695fb8d1872de3f0db256520af0f6d2f5bbc6753ab9d34b",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-ARVR-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "GL-ARVR-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "GL-ARVR-MONITOR-BAT",
+    "GL-ARVR-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "GL-ARVR-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1179,
+   "output_sha256": "f50c497a61b3e11d51f645d7a9b1579d0e6bdf4647227c2d82c8f7a789c33fd5",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-backup.conf",
+   "source_sha256": "2409b52f4b5eba9fd9ee8848f341e7213b5ffaa38ec8561ca0bfab8bee99992e",
+   "codec": "legacy-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-BACKUP-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "GL-BACKUP-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "GL-BACKUP-MONITOR-BAT",
+    "GL-BACKUP-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "GL-BACKUP-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1121,
+   "output_sha256": "fbaa03ea476ce84fcb990cfdc8a19e21d96359c4a38ed567569a47d30c983356",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-camera.conf",
+   "source_sha256": "133da2a477829ce4bcbd2ad3f843dde76d193c1f091d321dd545973b40b2f11a",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-CAMERA-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "95000"
+     ],
+     "clr": [
+      "98000"
+     ],
+     "target": [
+      "105000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "GL-CAMERA-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "GL-CAMERA-MONITOR-BAT"
+   ],
+   "retained_other_charge": [
+    "GL-CAMERA-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 558,
+   "output_sha256": "090b32b481c6089f2daa29d62fc95fa685e3d7865b8a569b4435450225deefff",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-cclassvideo.conf",
+   "source_sha256": "28a08e1debd712fc5a4d98e3f150a8bda8b965d996ded27da974cb10c749ff53",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-CCLASSVIDEO-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "GL-CCLASSVIDEO-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "GL-CCLASSVIDEO-MONITOR-BAT",
+    "GL-CCLASSVIDEO-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "GL-CCLASSVIDEO-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1162,
+   "output_sha256": "d77fd700fdceaf24c06ad8ae1f4213b05f77cb02a01d189fafaa80986571d3ef",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-cgame.conf",
+   "source_sha256": "6044c6c571c98a8d837e8cbabbed1fac17219a4e388fde814f29d70e9f98a997",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-CGAME-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "GL-CGAME-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [
+    "GL-CGAME-MONITOR-BCL",
+    "GL-CGAME-MONITOR-BCL-AWARE"
+   ],
+   "removed_charge": [
+    "GL-CGAME-MONITOR-BAT",
+    "GL-CGAME-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "GL-CGAME-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1022,
+   "output_sha256": "5ee2a3682e850791f90675d4e1c6d3b42703bf6723696eeb311efc30a94fc608",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-charge.conf",
+   "source_sha256": "74853186d7c3cc073ae4494b2a872b4e5ece00be1c08b963ea5117ffc5bc1d7a",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-CHARGE-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "GL-CHARGE-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "GL-CHARGE-MONITOR-BAT",
+    "GL-CHARGE-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "GL-CHARGE-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1119,
+   "output_sha256": "c2d8e9ade199af8c5ed008617e3cf1c37b7ec1ec559823c9ed75b40eebfafd71",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-cheji.conf",
+   "source_sha256": "b5c4322e91e837681d522a92318a5a8279e0685cc81452e3b21be893ba7bf6df",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-CHEJI-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "GL-CHEJI-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "GL-CHEJI-MONITOR-BAT"
+   ],
+   "retained_other_charge": [
+    "GL-CHEJI-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 462,
+   "output_sha256": "22c9ec5c58a7d6ab52017020d701cf6947ec813fb7321ee071ac9d517ba36061",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-chg-only.conf",
+   "source_sha256": "d3337a517905576daa30d421b9cbc06e0e180c90781c83ef2e22616862ec8693",
+   "codec": "wrapped-aes-cbc",
+   "removed": [],
+   "removed_gpu": [
+    "GL-CHG-ONLY-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "GL-CHG-ONLY-MONITOR-BAT",
+    "GL-CHG-ONLY-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "GL-CHG-ONLY-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 971,
+   "output_sha256": "1ccb69c13c8fe3fd9fa9cd4813dcc62695e2c5e1d6868e2ac730a84b5391d478",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-class0.conf",
+   "source_sha256": "0e1fe18f823b6d2fdfc0de73efbce8125bf6ac8b1b3c15055cecb505c9eef755",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-CLASS0-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "GL-CLASS0-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "GL-CLASS0-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "GL-CLASS0-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 821,
+   "output_sha256": "51777a3cc49b3b466340744cc6534fe0b96fc0e480df36a43b47942557f08015",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-hp-mgame.conf",
+   "source_sha256": "d4fe4f3c1dd4b5ff6d0c684fb9daf1d8af9efe24b1af2fdbc8f91d3b49546c07",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-HP-MGAME-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "GL-HP-MGAME-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [
+    "GL-HP-MGAME-MONITOR-BCL",
+    "GL-HP-MGAME-MONITOR-BCL-AWARE"
+   ],
+   "removed_charge": [
+    "GL-HP-MGAME-MONITOR-BAT",
+    "GL-HP-MGAME-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "GL-HP-MGAME-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1032,
+   "output_sha256": "3779214b23c06802f0bbbbe35318dd6f2cafd9bf8484a20785c788efbcac2407",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-hp-normal.conf",
+   "source_sha256": "49315e8d404e9d6f1c6eceebabf9debe595a6f65f98de8cd157fc7f1ddc9f39e",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-HP-NORMAL-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "GL-HP-NORMAL-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "GL-HP-NORMAL-MONITOR-BAT",
+    "GL-HP-NORMAL-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "GL-HP-NORMAL-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1131,
+   "output_sha256": "93db2e8544623c01e97264a8d2be8dca5960c7f3990d2c06dff8a661bf2b7e88",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-huanji.conf",
+   "source_sha256": "313728c0c02d70bf6d29bc6792c8558b6ea3e91716e5a1ab2d877ba22fc2d2cc",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-HUANJI-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "GL-HUANJI-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "GL-HUANJI-MONITOR-BAT"
+   ],
+   "retained_other_charge": [
+    "GL-HUANJI-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 432,
+   "output_sha256": "4949596a8416fe26d7b86d71d5f56bc596f0c19a321d7ddeff52a136b4f06076",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-mgame.conf",
+   "source_sha256": "f0018b6d89eaafdd73e41d87b118b9cd8942b560b3155544931b45183c26f1dd",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-MGAME-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "GL-MGAME-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [
+    "GL-MGAME-MONITOR-BCL",
+    "GL-MGAME-MONITOR-BCL-AWARE"
+   ],
+   "removed_charge": [
+    "GL-MGAME-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "GL-MGAME-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 770,
+   "output_sha256": "eb432c71d1d7939588d9facfd33a0b743390124a44f8c604766b5af525f10d64",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-navigation.conf",
+   "source_sha256": "2e23954db1905663a4e15b84e7930702d6ceee712dcd606fc8e286e709d31258",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-NAVIGATION-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "GL-NAVIGATION-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "GL-NAVIGATION-MONITOR-BAT"
+   ],
+   "retained_other_charge": [
+    "GL-NAVIGATION-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 476,
+   "output_sha256": "9d7caf8a2dab51951f570f2811c0f27a95fd42f6cd7da80f768a94a64f28e0e0",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-nolimits.conf",
+   "source_sha256": "b6ccba879518fbb7038151acd6e4c7f9011eb45256f33f86ddb1d7ee06fcf28f",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-NOLIMITS-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "95000"
+     ],
+     "clr": [
+      "98000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "GL-NOLIMITS-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "GL-NOLIMITS-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "GL-NOLIMITS-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 855,
+   "output_sha256": "e1404bbfc6fe82aa8d66a79dc5fbef27615dbfc376ab0cabd3d04de5b7496a20",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-normal.conf",
+   "source_sha256": "5f4bf7cf1b1a9f9b13fd72b4739ad91ffe623fe3dfb3bec9af73bb0c13e6ed5b",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-NORMAL-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "GL-NORMAL-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "GL-NORMAL-MONITOR-BAT",
+    "GL-NORMAL-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "GL-NORMAL-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1120,
+   "output_sha256": "419017d0ea719df7bf64450dcb81f3b64dc8ebb0955d2c1a513229d7177091e8",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-per-class0.conf",
+   "source_sha256": "97cfa84633da21559ba45ae330f0240f12ea315590173c34869eb5f74a0e1935",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-PER-CLASS0-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "GL-PER-CLASS0-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "GL-PER-CLASS0-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "GL-PER-CLASS0-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 845,
+   "output_sha256": "732fa409275e0c580730015586f95b5bc0e71ea8ba86b6e5756094a1c2af6f9d",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-per-normal.conf",
+   "source_sha256": "ec8d0e84046482548449d5b24ea5b57ac8273053c51997742c0b9e84714356f5",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-PER-NORMAL-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "GL-PER-NORMAL-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "GL-PER-NORMAL-MONITOR-BAT",
+    "GL-PER-NORMAL-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "GL-PER-NORMAL-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1129,
+   "output_sha256": "ac2bf93353f0c086db099ef7cb938a3c55cd2a1e6caa66fef2d0d7033a041670",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-per-video.conf",
+   "source_sha256": "d0d259fb288021c490ba1475964f35707e7f5a967607be2852adfb482f3566fd",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-PER-VIDEO-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "GL-PER-VIDEO-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "GL-PER-VIDEO-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "GL-PER-VIDEO-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 837,
+   "output_sha256": "43de5de6dcc6057b27fed9cbe3e4997a2bb140c52c065a4bcdf3d8366d3bcdfa",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-phone.conf",
+   "source_sha256": "67243108323d0d4470b7a5174c864b80650610c076e4ed9353f624f2db5fc460",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-PHONE-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "GL-PHONE-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "GL-PHONE-MONITOR-BAT",
+    "GL-PHONE-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "GL-PHONE-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1012,
+   "output_sha256": "180ab9710d94fd8db0e353758ebbc8943ac3ab19945cecf3b231d1cf8ebe190f",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-recharge.conf",
+   "source_sha256": "d512268d5d67a55189dd58590070a12920e44e37cb37933f589ce773b7ff4da0",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-RECHARGE-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "GL-RECHARGE-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "GL-RECHARGE-MONITOR-BAT",
+    "GL-RECHARGE-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "GL-RECHARGE-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1082,
+   "output_sha256": "5a6f5951aa5bbfb05032364997731430475fc5c03e7c96600eafa9dd5b88df1b",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-speedometer.conf",
+   "source_sha256": "03a36869d5cb39f759e835a811e00c368ec3b475465a734423c1091ad809b84a",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-SPEEDOMETER-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "GL-SPEEDOMETER-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "GL-SPEEDOMETER-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "GL-SPEEDOMETER-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 836,
+   "output_sha256": "283af59fec7affa853c378e57bdbd854e160af2ec9b5114143e67725bec51135",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-tgame.conf",
+   "source_sha256": "b10ff308643a83f05b4ad5e4ab7f1ffb63dcc7764365f6dcbd40a03b9a31637d",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-TGAME-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "GL-TGAME-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [
+    "GL-TGAME-MONITOR-BCL",
+    "GL-TGAME-MONITOR-BCL-AWARE"
+   ],
+   "removed_charge": [
+    "GL-TGAME-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "GL-TGAME-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 762,
+   "output_sha256": "6b6d44268a7f2d3816167cb766c5940e08d384898958beefbbae6ce8559761c1",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-video.conf",
+   "source_sha256": "1194f2e534e15da032bb907e4cc3b5420471f71e9665796a7badd6bb95ed17d4",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-VIDEO-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "GL-VIDEO-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "GL-VIDEO-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "GL-VIDEO-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 825,
+   "output_sha256": "5bb7f6ac2c3b8048afd59d7d7fb707726b6fe728c4f0e7f10cfd066e6eb84eec",
+   "changed": true
+  },
+  {
+   "name": "thermal-gl-videochat.conf",
+   "source_sha256": "11bb29f1134285f6c621999b12f38a3c0659e221834855905f5d2528c342b5eb",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "GL-VIDEOCHAT-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "GL-VIDEOCHAT-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "GL-VIDEOCHAT-MONITOR-BAT",
+    "GL-VIDEOCHAT-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "GL-VIDEOCHAT-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 861,
+   "output_sha256": "1fe687742e2230ff0bbb67349736cb8ab0f5012dca6cf564fd6e3e80e6c9526d",
+   "changed": true
+  },
+  {
+   "name": "thermal-hp-mgame.conf",
+   "source_sha256": "bb366f72ced77f402dbaf6dfb1abe5f54551ff281c62bde6cf0c42dab0700944",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "HP-MGAME-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "HP-MGAME-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [
+    "HP-MGAME-MONITOR-BCL",
+    "HP-MGAME-MONITOR-BCL-AWARE"
+   ],
+   "removed_charge": [
+    "HP-MGAME-MONITOR-BAT",
+    "HP-MGAME-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "HP-MGAME-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1020,
+   "output_sha256": "a7af13aa3d45623af2d667dfdc96a4e2d3aee91e46153a9f7df2839ce643ba2a",
+   "changed": true
+  },
+  {
+   "name": "thermal-hp-normal.conf",
+   "source_sha256": "1ff3cf8b5db0e03f4043acf9d667bc23162ddd369a31dc22e4c78fee39bb10c8",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "HP-NORMAL-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "HP-NORMAL-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "HP-NORMAL-MONITOR-BAT",
+    "HP-NORMAL-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "HP-NORMAL-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1119,
+   "output_sha256": "c124627db859ec5794425c399b2305955a18bcb036d89ccdf3a2b966e773b85f",
+   "changed": true
+  },
+  {
+   "name": "thermal-huanji.conf",
+   "source_sha256": "48eb20376032e88a8f0bc4a899287c79c798f3a9bc67ad55966c582b1b4f6921",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "HUANJI-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "HUANJI-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "HUANJI-MONITOR-BAT"
+   ],
+   "retained_other_charge": [
+    "HUANJI-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 423,
+   "output_sha256": "096cb7af30d6f0990f8bca87a0ee10ddee35eed393166989ce46422a85bb099f",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-4k.conf",
+   "source_sha256": "756b91c093b63e9bfd6ba94966e15b907f00e9c3ec1a0579ae658d2b0962ebde",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-4K-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "105000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "IND-4K-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "IND-4K-MONITOR-BAT"
+   ],
+   "retained_other_charge": [
+    "IND-4K-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 538,
+   "output_sha256": "02e37ce15aec74520ece5f90b1b146bd56078df031e87028c881f5b8f57120e0",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-arvr.conf",
+   "source_sha256": "e3b03cc0f46f43dbaa0b460d36a52ce104da4dbb02b17695f06fc803cb888cc3",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-ARVR-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "IND-ARVR-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "IND-ARVR-MONITOR-BAT",
+    "IND-ARVR-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "IND-ARVR-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1183,
+   "output_sha256": "017e41f954aba6ec64e8cc0ef0822b42168e0a4b404904997032eae5a172ef55",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-backup.conf",
+   "source_sha256": "d82f7dfa45a4e9fc934c5bb1851ccd0bd6e9df8e9786841830545de5c085706b",
+   "codec": "legacy-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-BACKUP-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "IND-BACKUP-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "IND-BACKUP-MONITOR-BAT",
+    "IND-BACKUP-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "IND-BACKUP-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1125,
+   "output_sha256": "a4b7f896bdb6cba5ac48a82efa9bfe135bee899cfc7174dd25c7f3306abd8e91",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-camera.conf",
+   "source_sha256": "9dd271692ce535ec4cd140a9ae0e93e86e97341abb56817f7537b2d3d9a3b44a",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-CAMERA-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "95000"
+     ],
+     "clr": [
+      "98000"
+     ],
+     "target": [
+      "105000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "IND-CAMERA-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "IND-CAMERA-MONITOR-BAT"
+   ],
+   "retained_other_charge": [
+    "IND-CAMERA-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 561,
+   "output_sha256": "b60bac5d3548ffbdad2af27ac21b09a333a394b2d5542e1019da5e7a66691a38",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-cclassvideo.conf",
+   "source_sha256": "388d8c2c5ed42d36e627004acb6677ba4812bf389cdadaf563f4ce3ace70ec53",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-CCLASSVIDEO-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "IND-CCLASSVIDEO-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "IND-CCLASSVIDEO-MONITOR-BAT",
+    "IND-CCLASSVIDEO-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "IND-CCLASSVIDEO-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1166,
+   "output_sha256": "5506345fd2ecab3ef35e900e4ceb263844387ca9b89b89d6fa6116c3bac0bd49",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-cgame.conf",
+   "source_sha256": "6425e1131101bdcfbed056e98bd9397dd8c66cc20b10a9deef6641a9fcffdf3b",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-CGAME-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "IND-CGAME-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [
+    "IND-CGAME-MONITOR-BCL",
+    "IND-CGAME-MONITOR-BCL-AWARE"
+   ],
+   "removed_charge": [
+    "IND-CGAME-MONITOR-BAT",
+    "IND-CGAME-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "IND-CGAME-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1026,
+   "output_sha256": "e6219f07dc7634fbb77650adec7ebe69e9341770af216e3fa5dc22c975214ed9",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-charge.conf",
+   "source_sha256": "679d39777cf740d6437f6e54845871f901f25f95e852a09a12cf8176d0d7ac68",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-CHARGE-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "IND-CHARGE-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "IND-CHARGE-MONITOR-BAT",
+    "IND-CHARGE-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "IND-CHARGE-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1123,
+   "output_sha256": "31dd210c9e3bcd9678b117c5b453f33d53f1ca5a545370ccf8bd940a5a52a540",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-cheji.conf",
+   "source_sha256": "0db686039ba7ce320cbfd8069e775bdfe2ec7d02ccc5916e2b84597eecf73088",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-CHEJI-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "IND-CHEJI-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "IND-CHEJI-MONITOR-BAT"
+   ],
+   "retained_other_charge": [
+    "IND-CHEJI-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 465,
+   "output_sha256": "15043edceb0a01f35eebc7beffba8191a414644ccf7e33a2a1764fabb085b1fc",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-chg-only.conf",
+   "source_sha256": "7bed4659a40e2589cc7fcb3c653f868052554b74b21f2a1179c177436d12a48a",
+   "codec": "wrapped-aes-cbc",
+   "removed": [],
+   "removed_gpu": [
+    "IND-CHG-ONLY-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "IND-CHG-ONLY-MONITOR-BAT",
+    "IND-CHG-ONLY-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "IND-CHG-ONLY-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 974,
+   "output_sha256": "0c2d1d6c9a62d02be7fd4a484c2df47ec299453460fe1bb7e30ab967bb7b6380",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-class0.conf",
+   "source_sha256": "a0b34f6fc78d3fc64f3e91bbb04c98bab755c15b6e6c21d791895ed24cc6729e",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-CLASS0-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "IND-CLASS0-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "IND-CLASS0-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "IND-CLASS0-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 824,
+   "output_sha256": "0f6c64af42d7ea5e113cbc0fb8cc29a564c28d33899a1629cbd051ebe03282ea",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-hp-mgame.conf",
+   "source_sha256": "53fe6355d1346c80d10ccc9144204bb5f5575eef14604f40948eacdcdceef58f",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-HP-MGAME-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "IND-HP-MGAME-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [
+    "IND-HP-MGAME-MONITOR-BCL",
+    "IND-HP-MGAME-MONITOR-BCL-AWARE"
+   ],
+   "removed_charge": [
+    "IND-HP-MGAME-MONITOR-BAT",
+    "IND-HP-MGAME-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "IND-HP-MGAME-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1046,
+   "output_sha256": "a3177328a959d723ea5a567c7b126091aa4c5c3b10d49ece8fa9014a2ec71cbf",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-hp-normal.conf",
+   "source_sha256": "1fb057f308a947c2f4b574add4525961e773589f2edcccb70a8989385b674c32",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-HP-NORMAL-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "IND-HP-NORMAL-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "IND-HP-NORMAL-MONITOR-BAT",
+    "IND-HP-NORMAL-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "IND-HP-NORMAL-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1135,
+   "output_sha256": "0d32bd8cb63d8638b4627a280bd6533c5be7652054c665c76311132985a30d06",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-huanji.conf",
+   "source_sha256": "7bb1318d3194aa2e197a471afeb3753f6cd0eb7c6d5604109278e1dd1af3921e",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-HUANJI-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "IND-HUANJI-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "IND-HUANJI-MONITOR-BAT"
+   ],
+   "retained_other_charge": [
+    "IND-HUANJI-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 435,
+   "output_sha256": "b3101f9f695d257de7487aa957afd90de508189e2e1a805abb75bf6712d7ff56",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-mgame.conf",
+   "source_sha256": "7042eb2fb0fc685eda3a97d612aed8c0ca92b7f0880e200f5cf6f3e50f92dc27",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-MGAME-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "IND-MGAME-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [
+    "IND-MGAME-MONITOR-BCL",
+    "IND-MGAME-MONITOR-BCL-AWARE"
+   ],
+   "removed_charge": [
+    "IND-MGAME-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "IND-MGAME-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 773,
+   "output_sha256": "c3fda28b4740458c232d741e059762a09cde668a2c3d4244ce173b85ef2d9b94",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-navigation.conf",
+   "source_sha256": "dc897122e3c5f3028df94fe4cc6bfe5375b83d33459c4778853acf9da38f366d",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-NAVIGATION-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "IND-NAVIGATION-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "IND-NAVIGATION-MONITOR-BAT"
+   ],
+   "retained_other_charge": [
+    "IND-NAVIGATION-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 479,
+   "output_sha256": "266273eaf8c303cd64b159e21e4d04a282afb4720e29f110edad453948bf771e",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-nolimits.conf",
+   "source_sha256": "f12e6ea4ff78e520d58fa6c87eb8ea78c42a4631be6dde8682abbf3f15c2d3e4",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-NOLIMITS-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "95000"
+     ],
+     "clr": [
+      "98000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "IND-NOLIMITS-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "IND-NOLIMITS-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "IND-NOLIMITS-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 858,
+   "output_sha256": "5429b57cb7c592d55b54a612a4b59db54bc3be0d3322c6b94b7c200e0eaec01e",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-normal.conf",
+   "source_sha256": "26e1ef0a3fb7da63978876da90fd8c9d718fd4c5f6fbc3ffd5e49cb12ecb645a",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-NORMAL-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "IND-NORMAL-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "IND-NORMAL-MONITOR-BAT",
+    "IND-NORMAL-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "IND-NORMAL-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1124,
+   "output_sha256": "a76d8764d74a716a0e4a8c9c1e1e9b9f2f2b47da4ee36992239a3f8fe4888214",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-per-class0.conf",
+   "source_sha256": "4b1a85f0c7b707eb4675f736a1807a0b7fd7cc0747fe9f25f0c1ad470c49c893",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-PER-CLASS0-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "IND-PER-CLASS0-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "IND-PER-CLASS0-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "IND-PER-CLASS0-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 848,
+   "output_sha256": "e8fb64463644c34d10dc327fd033815cc7fcfdbbe0977bc09e838b7e39fe90e9",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-per-normal.conf",
+   "source_sha256": "0c8f6a3bff18b011a27e75ec2cdb8a774d8d2b656361d7b8dd6e6d89172f998a",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-PER-NORMAL-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "IND-PER-NORMAL-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "IND-PER-NORMAL-MONITOR-BAT",
+    "IND-PER-NORMAL-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "IND-PER-NORMAL-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1133,
+   "output_sha256": "9fbdb7f021c9766881fa0a30a5ccbebe535ce7e286390b3773c40a84c95bd7cf",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-per-video.conf",
+   "source_sha256": "5e117de02d2ae87c086c63a6d1bd3c73567f699af3d229e246b59e6a22e97fa4",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-PER-VIDEO-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "IND-PER-VIDEO-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "IND-PER-VIDEO-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "IND-PER-VIDEO-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 840,
+   "output_sha256": "8d36fe6df36bb418f2b8ec402e76e0c76dd22db823268ee87a77731dc16849ca",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-phone.conf",
+   "source_sha256": "c98aa5f737f57c2302a14f872b6894475792999c8495181593abeb8e8e54dc20",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-PHONE-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "IND-PHONE-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "IND-PHONE-MONITOR-BAT",
+    "IND-PHONE-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "IND-PHONE-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1016,
+   "output_sha256": "ccd882e9946e75cba528268fbdd555be90eec563368350925f4d854744921d67",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-recharge.conf",
+   "source_sha256": "b94e627344b83aa48a5599833929aca5ed13750782f0083e6e86974193677d92",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-RECHARGE-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "IND-RECHARGE-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "IND-RECHARGE-MONITOR-BAT",
+    "IND-RECHARGE-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "IND-RECHARGE-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1086,
+   "output_sha256": "7ef32cec3faf9514d1be3d1c055b8954d7c9e6305b21b9c08f724cf02eb8d375",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-speedometer.conf",
+   "source_sha256": "a861b32cdd5c93ced357f4c2fab6eca40c0fce90bc17632a9f3df414f5718bd2",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-SPEEDOMETER-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "IND-SPEEDOMETER-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "IND-SPEEDOMETER-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "IND-SPEEDOMETER-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 839,
+   "output_sha256": "a474b4dc275b0a08253a41e55321479288075b7bfd3b42e5d4c3f4b51bf1c61f",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-tgame.conf",
+   "source_sha256": "d4e7c4b935c311372bbca9b44da782fbbb5f6b29121c933b06b2c26b2f55a920",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-TGAME-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "IND-TGAME-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [
+    "IND-TGAME-MONITOR-BCL",
+    "IND-TGAME-MONITOR-BCL-AWARE"
+   ],
+   "removed_charge": [
+    "IND-TGAME-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "IND-TGAME-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 765,
+   "output_sha256": "abede8832d73ed552762ac8e63baa080548be83590ecab29066ebaf203a79857",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-video.conf",
+   "source_sha256": "a8042708d20892247184eba8c4dd57be09ee720586b05b17647cde05e7debebb",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-VIDEO-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "IND-VIDEO-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "IND-VIDEO-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "IND-VIDEO-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 828,
+   "output_sha256": "c1e21f257a7e16a379ade477c15e6efabcf03cfc5ce27ccbdc535b6003cac2c6",
+   "changed": true
+  },
+  {
+   "name": "thermal-ind-videochat.conf",
+   "source_sha256": "411eb7350852ad756d2037a8c9eb20823e5b19372a5e81aebb4f1427041e7f1a",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "IND-VIDEOCHAT-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "IND-VIDEOCHAT-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "IND-VIDEOCHAT-MONITOR-BAT",
+    "IND-VIDEOCHAT-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "IND-VIDEOCHAT-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 865,
+   "output_sha256": "7feb7558e5c37436c2bcf543f80f4b010dcc1d00464e36503335ef83cd078ac1",
+   "changed": true
+  },
+  {
+   "name": "thermal-map-gl.conf",
+   "source_sha256": "84bc47608ef57b96e26761276559c2a838e957f469c289c69d542873dca3fff1",
+   "codec": "control-passthrough",
+   "removed": [],
+   "output_sha256": "84bc47608ef57b96e26761276559c2a838e957f469c289c69d542873dca3fff1",
+   "changed": false
+  },
+  {
+   "name": "thermal-map-ind.conf",
+   "source_sha256": "f198c02e499732b67acac59b3b76d060a7ad031a7df63f69a36283d03cb2c9cd",
+   "codec": "control-passthrough",
+   "removed": [],
+   "output_sha256": "f198c02e499732b67acac59b3b76d060a7ad031a7df63f69a36283d03cb2c9cd",
+   "changed": false
+  },
+  {
+   "name": "thermal-mgame.conf",
+   "source_sha256": "f7feb5ec0e323d1c409d4212b8a7494eb6f2e5055bb0011e2403d6cc9d275473",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "MGAME-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "MGAME-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [
+    "MGAME-MONITOR-BCL",
+    "MGAME-MONITOR-BCL-AWARE"
+   ],
+   "removed_charge": [
+    "MGAME-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "MGAME-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 713,
+   "output_sha256": "63afa2931e56ec1b09b7f792b878d96f74b57a359023fe9d79c2fe47cc1f90da",
+   "changed": true
+  },
+  {
+   "name": "thermal-navigation.conf",
+   "source_sha256": "44cae24dd45c35b8d8788f4d372e45e532fb715c84f2007d306ae41c0f449f69",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "NAVIGATION-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "NAVIGATION-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "NAVIGATION-MONITOR-BAT"
+   ],
+   "retained_other_charge": [
+    "NAVIGATION-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 467,
+   "output_sha256": "699659603b983cf46e53143a0685acfecf8dc9c6ec462bf9e72519bab2674e0f",
+   "changed": true
+  },
+  {
+   "name": "thermal-nolimits.conf",
+   "source_sha256": "ced4f5b37b206cffe6d6fe38c9aee784556468cd1b86508d11ffeb164268c969",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "NOLIMITS-MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "95000"
+     ],
+     "clr": [
+      "98000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "NOLIMITS-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "NOLIMITS-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "NOLIMITS-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 845,
+   "output_sha256": "0d31834205dd462497d47895a6f3997ee84f5f316a7c08d4500b7d3f11814e17",
+   "changed": true
+  },
+  {
+   "name": "thermal-normal.conf",
+   "source_sha256": "9d67bc8b2e59e195c0ccad8ccd4fcef656228d05f56cd1af8f664efef38a2492",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "MONITOR-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "MONITOR-BAT",
+    "SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1153,
+   "output_sha256": "eabc9ef2729570c9fb9d3f8f4a51d096dd27c977b5b743c150ac7ba8406b64bf",
+   "changed": true
+  },
+  {
+   "name": "thermal-per-class0.conf",
+   "source_sha256": "20656d1f5251a9fc6ef9d03ec3ea6f33984beb05f431728171d7e4d0dfa699a1",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "PER-CLASS0-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "PER-CLASS0-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "PER-CLASS0-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "PER-CLASS0-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 836,
+   "output_sha256": "01b23bc7cd36c4e698999d525493a22aadd1efe7c348a797c9b9c8d19388a0e6",
+   "changed": true
+  },
+  {
+   "name": "thermal-per-normal.conf",
+   "source_sha256": "a19800dd4d8050ce450d36d7aa51d1a06ace881341aaa1811fa20a1818e63963",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "PER-NORMAL-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "PER-NORMAL-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "PER-NORMAL-MONITOR-BAT",
+    "PER-NORMAL-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "PER-NORMAL-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1190,
+   "output_sha256": "2af02ae245405882f0a97b34843b6bdba42890d9c5348de3546ad38e7084a938",
+   "changed": true
+  },
+  {
+   "name": "thermal-per-video.conf",
+   "source_sha256": "dd9d5ff6721e329d43bbb328aafb242e40aca4f7b72a58505d20a33d288fb538",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "PER-VIDEO-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "PER-VIDEO-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "PER-VIDEO-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "PER-VIDEO-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 901,
+   "output_sha256": "0af91facd91a73bbcfdc560256448027a279c484bbae8407f649f976a5c32880",
+   "changed": true
+  },
+  {
+   "name": "thermal-phone.conf",
+   "source_sha256": "72633de4b6a3147bb7519161be723e2591c79e6921da442cd34cdb7421b2eded",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "PHONE-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "PHONE-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "PHONE-MONITOR-BAT",
+    "PHONE-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "PHONE-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1000,
+   "output_sha256": "3fd50e4b9a4611b4d787a6cc8e25ff79a013443e47a58e27afff36a322880b6f",
+   "changed": true
+  },
+  {
+   "name": "thermal-recharge.conf",
+   "source_sha256": "afee1083f0c420a7bf57f5e7c503c84a95e6947df21b08a30d89deb8ec48b83d",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "RECHARGE-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "RECHARGE-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "RECHARGE-MONITOR-BAT",
+    "RECHARGE-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "RECHARGE-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 1106,
+   "output_sha256": "7dd13a44e3ebff8f6be491b30e5edd05db8f95e039d51899af8c7052f7d2ac61",
+   "changed": true
+  },
+  {
+   "name": "thermal-region-map.conf",
+   "source_sha256": "2c7ea898150f5116796117be136288f9a2e8817cc6b15550f69626a4dca939de",
+   "codec": "control-passthrough",
+   "removed": [],
+   "output_sha256": "2c7ea898150f5116796117be136288f9a2e8817cc6b15550f69626a4dca939de",
+   "changed": false
+  },
+  {
+   "name": "thermal-speedometer.conf",
+   "source_sha256": "a161424ceea7ccaaf81de4c8158fb83556ce866170549b1e6d0e8ab235a1d7f0",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "SPEEDOMETER-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "95000"
+     ],
+     "clr": [
+      "98000"
+     ],
+     "target": [
+      "105000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "SPEEDOMETER-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "SPEEDOMETER-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "SPEEDOMETER-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 762,
+   "output_sha256": "8ee80b1c9cf8b580be5102d5477975e586ee198eeadee52e02df62497e4bf366",
+   "changed": true
+  },
+  {
+   "name": "thermal-tgame.conf",
+   "source_sha256": "91c8202c44d8e9fa1d252c18ff095dd6fd5ebaf71c868391c375aceacc315b3f",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "TGAME-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "TGAME-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [
+    "TGAME-MONITOR-BCL",
+    "TGAME-MONITOR-BCL-AWARE"
+   ],
+   "removed_charge": [
+    "TGAME-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "TGAME-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 753,
+   "output_sha256": "8df35752b5ca352dadf01e470b9c9be5b42d201b43a09c71267687c0077bf0e4",
+   "changed": true
+  },
+  {
+   "name": "thermal-video.conf",
+   "source_sha256": "588f09340e963a198a9cd30260279d3c9cd227bee48eb52ec4779552011dddee",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "VIDEO-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "VIDEO-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "VIDEO-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "VIDEO-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 889,
+   "output_sha256": "368a01d042da1278e45d3211687ac054bde951ce9c875a4b2c73de974abddc4b",
+   "changed": true
+  },
+  {
+   "name": "thermal-videochat.conf",
+   "source_sha256": "f7fb6ea9308f62f7ffe1f49a7f696c91882549ee7d00172bd1dd3c48c9b45ddf",
+   "codec": "wrapped-aes-cbc",
+   "removed": [
+    {
+     "section": "VIDEOCHAT-DYNAMIC-TTJ",
+     "sensor": [
+      "VIRTUAL-SENSOR-FORMULA"
+     ],
+     "trig": [
+      "10000"
+     ],
+     "clr": [
+      "8000"
+     ],
+     "target": [
+      "95000"
+     ]
+    }
+   ],
+   "removed_gpu": [
+    "VIDEOCHAT-MONITOR-GPU"
+   ],
+   "retained_mixed_gpu": [],
+   "removed_charge": [
+    "VIDEOCHAT-MONITOR-BAT",
+    "VIDEOCHAT-SIC-BAT"
+   ],
+   "retained_other_charge": [
+    "VIDEOCHAT-MONITOR-WIRELESS"
+   ],
+   "plain_removed_bytes": 849,
+   "output_sha256": "3a3ad0d0d4201af31c8da38385c519ddea335d4a68c071ffef2917406975ee8e",
+   "changed": true
+  }
+ ]
+}

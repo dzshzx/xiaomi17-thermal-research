@@ -1,0 +1,285 @@
+package engine
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/dzshzx/xiaomi17-thermal-research/module/v3/daemon/internal/curve"
+	"github.com/dzshzx/xiaomi17-thermal-research/module/v3/daemon/internal/nodes"
+	"github.com/dzshzx/xiaomi17-thermal-research/module/v3/daemon/internal/paths"
+)
+
+// setCPUState 写两簇冷却设备 state；两簇都写入且读回一致才返回 true。
+func (e *Engine) setCPUState(s0, s6 int) bool {
+	ok := true
+	for _, p := range []struct {
+		dir string
+		v   int
+	}{{e.cdL0, s0}, {e.cdL1, s6}} {
+		if p.dir == "" {
+			ok = false
+			continue
+		}
+		v := strconv.Itoa(p.v)
+		if nodes.Write(p.dir+"/cur_state", v) != nil {
+			ok = false
+		}
+		if got, _ := nodes.ReadValue(p.dir + "/cur_state"); got != v {
+			ok = false
+		}
+	}
+	return ok
+}
+
+func (e *Engine) nolimitOn() {
+	nodes.Write(e.env.Sys(paths.NoLimit), strconv.FormatInt(e.cfg.RuntimeTrigger, 10))
+}
+
+// nolimitOff 读回为 0 才算撤销；节点不存在视为无需撤销。
+func (e *Engine) nolimitOff() bool {
+	nl := e.env.Sys(paths.NoLimit)
+	if !nodes.Exists(nl) {
+		return true
+	}
+	nodes.Write(nl, "0")
+	v, _ := nodes.ReadValue(nl)
+	return v == "0"
+}
+
+// runtimeRelease 撤销运行曲线，交还原厂；以 cpu_nolimit_temp 读回 0 为准。
+// 冷却设备尽力归零一次即可：交还后由原厂接管，不能为了读回一致反复重写。
+func (e *Engine) runtimeRelease() bool {
+	ok := e.nolimitOff()
+	e.setCPUState(0, 0)
+	return ok
+}
+
+// rtRelease：desc 为交还成功后的 RT_DESC。首次交还撤豁免并把两簇冷却设备归零一次；之后的重试只撤豁免——
+// 冷却设备此时归原厂所有，原厂在两轮之间重新写入的限频不能被清掉。
+func (e *Engine) rtRelease(desc string) bool {
+	var ok bool
+	if e.rtRel {
+		ok = e.nolimitOff()
+	} else {
+		ok = e.runtimeRelease()
+	}
+	if ok {
+		e.rtActive, e.rtDesc, e.rtRel = false, desc, false
+		return true
+	}
+	e.rtActive, e.rtRel = false, true
+	if e.rtDesc != "release_error" {
+		v, _ := nodes.ReadValue(e.env.Sys(paths.NoLimit))
+		e.Logf("runtime: release not confirmed (nolimit=%s); will retry", v)
+	}
+	e.rtDesc = "release_error"
+	return false
+}
+
+// tjCurveEval 等价于 tj_curve_eval：回差记忆（TJCTh）由 layer 持有。
+func (e *Engine) tjCurveEval(t *int64) (curve.RT, bool) { return e.l.TJCurveEval(t) }
+
+// hystEval 是 v3 的 CPU/GPU 曲线回差（docs/daemon-v3.md 第 3 项，规则同 tj_curve_eval）：
+// 返回本轮应按哪个温度查表与新的记忆阈值；hit 为 false 表示不命中任何档。曲线文本变化时记忆清零。
+// 回差为 0 时直接按原温度查表，与 v2 逐字节一致（非升序曲线含无效条目时，按阈值查表与按温度查表会不同）。
+func hystEval(t, hyst int64, mem *int64, memCurve *string, crv string) (int64, bool) {
+	if *memCurve != crv {
+		*mem, *memCurve = 0, crv
+	}
+	th := curve.HystThreshold(t, hyst, *mem, curve.Thresholds(crv))
+	*mem = th
+	if hyst == 0 {
+		return t, true
+	}
+	return th, th > 0
+}
+
+func (e *Engine) clearRTHyst()  { e.rtHystTh = 0 }
+func (e *Engine) clearGPUHyst() { e.gpuHystTh = 0 }
+
+// cpuStates 把一档运行曲线换成两簇 state：V0 为 0 时 0；V6 空则跟随性能核同档位，为 0 时 0。
+func (e *Engine) cpuStates(r curve.RT) (int, int) {
+	s0 := 0
+	if r.V0 != 0 {
+		s0 = curve.StateOfFreq(r.V0, e.tabF0)
+	}
+	s6 := s0
+	if r.V6Set {
+		s6 = 0
+		if r.V6 != 0 {
+			s6 = curve.StateOfFreq(r.V6, e.tabF6)
+		}
+	}
+	return s0, s6
+}
+
+func v6Text(r curve.RT) string {
+	if !r.V6Set {
+		return "follow"
+	}
+	return strconv.FormatInt(r.V6, 10)
+}
+
+// rtAllowed 是 RT_ALLOW：CPU 曲线只在功能关闭或电池保险丝且 FUSE_CPU_KEEP=0 时放手；
+// tdie 过热不影响 CPU 曲线（否则 CPU 被打回工厂表，实测 1.3–1.7GHz）。
+func (e *Engine) rtAllowed() bool {
+	if e.cfg.Enable != 1 {
+		return false
+	}
+	return !e.batteryFuseOff()
+}
+
+// batteryFuseOff：电池保险丝跳闸且选择整机退让。
+func (e *Engine) batteryFuseOff() bool {
+	return e.state == "TRIPPED" && e.tripSrc == "batt" && e.cfg.FuseCPUKeep != 1
+}
+
+// runtimeStep 是主循环 ② 运行侧曲线。
+func (e *Engine) runtimeStep() {
+	c := &e.cfg
+	body := e.body
+	if c.Enable == 1 && c.RuntimeEnable == 1 && e.rtAllowed() {
+		// 过热交还原厂优先：cpu_nolimit_temp 是全局节点，交还必然同时影响两簇
+		if c.RuntimeWithdraw > 0 && body >= c.RuntimeWithdraw {
+			e.clearRTHyst()
+			if e.rtActive || e.rtRel {
+				if e.rtRelease("withdrawn") {
+					e.Logf("runtime: withdrawn (body=%d >= %d)", body, c.RuntimeWithdraw)
+				}
+			} else if e.rtDesc == "error" {
+				e.rtDesc = "withdrawn"
+			}
+		} else {
+			e.runtimeCurve(body)
+		}
+		e.rtLast = e.rtDesc
+		return
+	}
+	e.clearRTHyst()
+	if e.rtActive || e.rtRel {
+		rd := "off"
+		if e.batteryFuseOff() {
+			rd = "fuse"
+		}
+		if e.rtRelease(rd) {
+			e.Logf("runtime: disabled (%s)", rd)
+		}
+		e.rtLast = e.rtDesc
+	} else if e.rtDesc == "error" {
+		e.rtDesc = "off"
+		e.rtLast = e.rtDesc
+	}
+}
+
+// runtimeCurve：芯片温度曲线（实验项）与机身曲线各自算出档位，每簇取较严（state 更大）的那个。
+func (e *Engine) runtimeCurve(body int64) {
+	tjcpu := e.cpuMax()
+	e.l.TJCPU = tjcpu
+	tst, tst6, tjcDesc := 0, 0, ""
+	if r, ok := e.tjCurveEval(tjcpu); ok {
+		tst, tst6 = e.cpuStates(r)
+		tjcDesc = fmt.Sprintf(" tj:%d/%s@%d", r.V0, v6Text(r), e.l.TJCTh)
+	}
+	tjTail := ""
+	if tjcDesc != "" {
+		tjTail = " tjcpu=" + optStr(tjcpu) + tjcDesc
+	}
+	evalT, hit := hystEval(body, e.cfg.RuntimeHyst, &e.rtHystTh, &e.rtHystCurve, e.cfg.RuntimeCurve)
+	var r curve.RT
+	if hit {
+		r, hit = curve.LookupRT(evalT, e.cfg.RuntimeCurve)
+	}
+	if hit {
+		st, st6 := e.cpuStates(r)
+		st, st6 = max(st, tst), max(st6, tst6)
+		// 先写上限并读回确认，再放宽原厂表；任一簇失败则撤豁免，下一轮重试
+		if e.setCPUState(st, st6) {
+			e.nolimitOn()
+			e.rtActive, e.rtRel = true, false
+			e.rtDesc = fmt.Sprintf("p0:%d p6:%s%s", r.V0, v6Text(r), tjcDesc)
+			if e.rtDesc != e.rtLast {
+				e.Logf("runtime: cap p0=%d(s%d) p6=%s(s%d) body=%d%s", r.V0, st, v6Text(r), st6, body, tjTail)
+			}
+		} else {
+			e.rtRelease("error")
+			if e.rtDesc == "error" && e.rtDesc != e.rtLast {
+				e.Logf("runtime: cap write s%d/s%d not confirmed (l0=%s l1=%s); stock limits kept", st, st6, or(e.cdL0, "MISSING"), or(e.cdL1, "MISSING"))
+			}
+		}
+		return
+	}
+	// 机身未过热：只按芯片曲线（无命中即 0/0 不设 cap）；同样要求两簇确认
+	if e.setCPUState(tst, tst6) {
+		e.nolimitOn()
+		e.rtActive, e.rtRel = true, false
+		e.rtDesc = "nolimit" + tjcDesc
+		if e.rtDesc != e.rtLast {
+			tail := ""
+			if tjcDesc != "" {
+				tail = fmt.Sprintf("%s s%d/s%d", tjTail, tst, tst6)
+			}
+			e.Logf("runtime: nolimit no-cap (body=%d)%s", body, tail)
+		}
+	} else {
+		e.rtRelease("error")
+		if e.rtDesc == "error" && e.rtDesc != e.rtLast {
+			e.Logf("runtime: cap reset not confirmed (l0=%s l1=%s); stock limits kept", or(e.cdL0, "MISSING"), or(e.cdL1, "MISSING"))
+		}
+	}
+}
+
+// gpuStep 是主循环 ②b GPU 上限曲线（独立项，默认关闭；与 CPU 曲线互不影响）。
+// GPU 上限 = 冷却设备 type=gpu 与 type=kgsl 取较严者，state 就是频率档位序号（0=满频）。
+// 原厂会按体感与场景反复改写，所以每轮都要重写。
+func (e *Engine) gpuStep() {
+	c := &e.cfg
+	body := e.body
+	cur := e.cdGPU + "/cur_state"
+	if c.Enable == 1 && c.GPUEnable == 1 && e.rtAllowed() && e.cdGPU != "" {
+		if c.GPUWithdraw > 0 && body >= c.GPUWithdraw {
+			e.clearGPUHyst()
+			if e.gpuDesc != "withdrawn" {
+				// 只在本模块持有时归零一次；之后 GPU 冷却设备归原厂
+				if e.gpuActive {
+					nodes.Write(cur, "0")
+				}
+				e.gpuDesc = "withdrawn"
+				e.Logf("gpu: withdrawn (body=%d >= %d)", body, c.GPUWithdraw)
+			}
+			e.gpuActive = false
+		} else {
+			evalT, hit := hystEval(body, c.GPUHyst, &e.gpuHystTh, &e.gpuHystCurve, c.GPUCurve)
+			var val int64
+			if hit {
+				val, hit = curve.Lookup(evalT, c.GPUCurve)
+			}
+			if hit {
+				gs := 0
+				if val != 0 {
+					gs = curve.StateOfFreq(val, e.tabG0)
+				}
+				nodes.Write(cur, strconv.Itoa(gs))
+				e.gpuActive = true
+				e.gpuDesc = fmt.Sprintf("cap %d(s%d)", val, gs)
+			} else {
+				nodes.Write(cur, "0")
+				e.gpuActive = true
+				e.gpuDesc = "nolimit"
+			}
+		}
+		if e.gpuDesc != e.gpuLast {
+			e.Logf("gpu: %s body=%d", e.gpuDesc, body)
+			e.gpuLast = e.gpuDesc
+		}
+		return
+	}
+	e.clearGPUHyst()
+	if e.gpuActive {
+		if e.cdGPU != "" {
+			nodes.Write(cur, "0")
+		}
+		e.gpuActive = false
+		e.gpuDesc, e.gpuLast = "off", "off"
+		e.log("gpu: disabled")
+	}
+}
