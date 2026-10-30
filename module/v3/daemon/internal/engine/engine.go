@@ -80,6 +80,8 @@ type Engine struct {
 	boostActive bool   // BOOST_ACTIVE
 	boostWarn   string // BOOST_WARN
 	voteWarned  bool   // VOTE_WARNED
+	limitWarned bool   // v3：本次连续限流失败已记过日志（成功或走其他分支后清除）
+	chgHeld     string // v3：配置层保留原厂充电段的原因（空 = 模块可以接管充电），只在变化时记日志
 	gpuActive   bool   // GPU_ACTIVE
 	gpuDesc     string // GPU_DESC
 	gpuLast     string // GPU_LAST

@@ -21,6 +21,39 @@ func (e *Engine) voteFile(name string) string {
 // findVote 等价于 find_vote_v：台账可能晚挂载或失效，结果直接放进 vote（找不到为空）。
 func (e *Engine) findVote() { e.vote = nodes.FindVote(e.env) }
 
+// refreshVote：台账未发现或已失效时重新发现（chargeStep 与 v3 的 layerStep 共用）。
+func (e *Engine) refreshVote() {
+	if e.vote == "" || !nodes.Readable(e.voteFile("status")) || !nodes.Exists(e.voteFile("force_active")) {
+		e.findVote()
+	}
+}
+
+// chargeHeldBack 是 v3 的载荷选择条件（docs/daemon-v3.md 第 4 项）：模块能接管充电时返回空，
+// 否则返回原因，配置层保留原厂按机身温度压充电的段（不选 nochg）。去掉原厂段的前提是模块自己在限流；
+// 实测开机后台账晚约 3 分钟出现，期间若去掉原厂段，充电只剩 JEITA 与电池保险丝（2026-10-30 电池到 48.1°C）。
+// 只在配置层启用且 CHG_STOCK_OFF=1、未跳闸时调用；原因变化时记一次日志。
+func (e *Engine) chargeHeldBack() string {
+	e.refreshVote()
+	why := ""
+	switch {
+	case e.cfg.ChargeEnable != 1:
+		why = "充电温控关闭"
+	case e.t == nil:
+		why = "电池温度读不到"
+	case e.vote == "" || !nodes.Readable(e.voteFile("status")) || !nodes.Exists(e.voteFile("force_active")) || !nodes.Exists(e.voteFile("force_val")):
+		why = "充电台账不可用"
+	}
+	if why != e.chgHeld {
+		if why != "" {
+			e.log("layer: 保留原厂充电段（" + why + "）")
+		} else {
+			e.log("layer: 模块可以接管充电，按 CHG_STOCK_OFF 移除原厂充电段")
+		}
+	}
+	e.chgHeld = why
+	return why
+}
+
 // writeUnlessEq 是 v3 未接电去重：dedup 为真且读回已等于目标值时不写；读不到时照写。
 func writeUnlessEq(path, v string, dedup bool) error {
 	if dedup {
@@ -53,7 +86,10 @@ func (e *Engine) chargeLimit(lim int64) bool {
 		return false
 	}
 	s := strconv.FormatInt(lim, 10)
-	if nodes.Write(e.env.Sys(paths.WTR), "0") != nil || nodes.Write(fv, s) != nil || nodes.Write(fa, "1") != nil {
+	// v3 未接电时三项也是读回不同才写：未接电写 WTR 内核每次报 charger is not online（docs/daemon-v3.md 第 6 项）；
+	// 读回校验照旧，接电时照常每轮写
+	dedup := e.unplug
+	if writeUnlessEq(e.env.Sys(paths.WTR), "0", dedup) != nil || writeUnlessEq(fv, s, dedup) != nil || writeUnlessEq(fa, "1", dedup) != nil {
 		return false
 	}
 	if v, _ := nodes.ReadValue(fa); v != "1" {
@@ -146,10 +182,8 @@ func lastDigits(s, key string) string {
 // chargeStep 是主循环 ③ 充电侧曲线。台账可能晚挂载或失效；未就绪不允许保持强制限流/放行状态。
 func (e *Engine) chargeStep() {
 	c := &e.cfg
-	if e.vote == "" || !nodes.Readable(e.voteFile("status")) || !nodes.Exists(e.voteFile("force_active")) {
-		e.findVote()
-	}
-	next, keep := "original", false
+	e.refreshVote()
+	next, keep, failed := "original", false, false
 	if c.Enable == 1 && c.ChargeEnable == 1 && e.state == "ARMED" && e.t != nil {
 		t := *e.t
 		// 回差：目标档比当前档更松（温度回落）时，按 T+CHARGE_HYST 再判一次，取两者中更紧的
@@ -185,7 +219,11 @@ func (e *Engine) chargeStep() {
 				} else if e.chargeLimit(lim) {
 					next = "limit:" + strconv.FormatInt(lim, 10)
 				} else {
-					e.log("charge: limit failed; restoring original")
+					// v3 连续失败只记第一次（台账晚挂载时 v2 每 2 秒一条）；V2Compat 照 v2 每轮记
+					failed = true
+					if e.o.V2Compat || !e.limitWarned {
+						e.log("charge: limit failed; restoring original")
+					}
 				}
 			}
 		} else if e.vote != "" && nodes.Readable(e.voteFile("status")) {
@@ -207,6 +245,7 @@ func (e *Engine) chargeStep() {
 		e.Logf("charge: %s (batt=%s)", next, optStr(e.t))
 	}
 	e.chMode = next
+	e.limitWarned = failed
 }
 
 func optStr(p *int64) string {

@@ -149,10 +149,18 @@ func (e *Engine) boostStep() {
 		bv := nodes.ReadClean(bf)
 		if bv != "" && bv != "0" {
 			e.boostApply()
-			if e.boostWarn != "disable" {
-				e.log("boost: disabled (Prime 上限降至 4396800)")
+			// v3 写后读回：节点被外部设为只读时如实记录，不把尝试当成功（V2Compat 照 v2 不读回）
+			if now := nodes.ReadClean(bf); !e.o.V2Compat && now != "0" {
+				if e.boostWarn != "disable-failed" {
+					e.log("boost: 关闭失败（读回 " + or(now, "?") + "，节点可能被设为只读）")
+				}
+				e.boostWarn = "disable-failed"
+			} else {
+				if e.boostWarn != "disable" {
+					e.log("boost: disabled (Prime 上限降至 4396800)")
+				}
+				e.boostWarn = "disable"
 			}
-			e.boostWarn = "disable"
 		} else if bv == "0" {
 			e.boostWarn = ""
 		}
@@ -167,7 +175,13 @@ func (e *Engine) boostStep() {
 		bv := nodes.ReadClean(bf)
 		if bv != "" && bv != "1" {
 			e.boostRestore()
-			if e.boostWarn != bv {
+			if now := nodes.ReadClean(bf); !e.o.V2Compat && now != "1" {
+				// v3 写后读回：写不进（如被设为只读）时如实记录，同一读数只记一次
+				if e.boostWarn != "fail:"+bv {
+					e.log("boost: 改回 1 失败（读回 " + or(now, "?") + "，节点可能被设为只读）")
+					e.boostWarn = "fail:" + bv
+				}
+			} else if e.boostWarn != bv {
 				e.log("boost: corrected " + bv + " -> 1 (外部改动且无人还原)")
 				e.boostWarn = bv
 			}
@@ -203,6 +217,9 @@ func (e *Engine) layerStep() {
 	// 任一保险丝触发时充电已交还系统，原厂按机身温度压充电的段也要在场
 	lg := c.GPUStockOff == 1 && !e.batteryFuseOff()
 	lc := c.CHGStockOff == 1 && e.state != "TRIPPED"
+	if !e.o.V2Compat && want && lc {
+		lc = e.chargeHeldBack() == ""
+	}
 	set := "nogpu-nochg"
 	switch {
 	case !lg && !lc:

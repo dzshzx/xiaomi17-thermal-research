@@ -133,6 +133,7 @@ func TestCaseFuseOwnership(t *testing.T) {
 func TestCaseLayerSetSelection(t *testing.T) {
 	f, e := seg(t)
 	f.setConf(e, map[string]int64{"TJ_LAYER": 1, "ENABLE": 1, "GPU_STOCK_OFF": 1, "CHG_STOCK_OFF": 1, "FUSE_CPU_KEEP": 1})
+	e.t = i64(350) // v3 去掉原厂充电段要求模块能接管充电（电池温度可读、台账在），见 TestChargeSegmentsNeedOwnership
 	o := ""
 	for _, st := range [][2]string{{"ARMED", ""}, {"TRIPPED", "batt"}, {"TRIPPED", "tdie"}} {
 		e.state, e.tripSrc = st[0], st[1]

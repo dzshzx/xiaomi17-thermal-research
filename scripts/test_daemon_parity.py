@@ -266,7 +266,7 @@ def run_scenario(name, sc, go_bin, keep, shell_only):
         if side == 'shell':
             cmd = [os.environ.get('TEST_SHELL', 'sh'), str(shell_replay(d, mod, sc['ticks']))]
         else:
-            env.update(XTC_SYSROOT=str(d), XTC_V2_COMPAT='1', XTC_TICK_MS='0', XTC_MAX_TICKS=str(sc['ticks']), XTC_NODE_WAIT_S='0',
+            env.update(XTC_SYSROOT=str(d), XTC_TOOLBIN=str(d / 'bin'), XTC_V2_COMPAT='1', XTC_TICK_MS='0', XTC_MAX_TICKS=str(sc['ticks']), XTC_NODE_WAIT_S='0',
                        XTC_STEP_DIR=str(d / 'step'))
             cmd = [str(go_bin)]
         logf = open(d / 'stdout.txt', 'w')

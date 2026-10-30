@@ -58,11 +58,15 @@ type Env struct {
 	LayerDst  string
 	LayerOdm  string
 	LayerPeer string
+	// ToolBin 是外部命令替身目录（XTC_TOOLBIN，只供离线测试与对拍）。设置了就只执行该目录下的同名
+	// 命令；没有对应替身时宁可不执行，也不落到宿主 PATH 上（Eta 的 Android 与 Debian 都能看到真实的
+	// /system/bin，2026-10-30 两次把真实 mi_thermald 重启）。
+	ToolBin string
 }
 
 // FromEnv 读环境变量；modDir 为空时用默认模块目录。
 func FromEnv(modDir string) Env {
-	e := Env{Sysroot: os.Getenv("XTC_SYSROOT")}
+	e := Env{Sysroot: os.Getenv("XTC_SYSROOT"), ToolBin: os.Getenv("XTC_TOOLBIN")}
 	e.Data = envOr("XTC_DATA", DefaultData)
 	if modDir == "" {
 		modDir = DefaultModDir

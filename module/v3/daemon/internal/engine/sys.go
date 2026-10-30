@@ -3,6 +3,7 @@ package engine
 import (
 	"os"
 	"os/exec"
+	"path/filepath"
 	"syscall"
 	"time"
 	"unsafe"
@@ -22,10 +23,18 @@ type realSys struct {
 func (s *realSys) ThermaldPIDs() []int { return procs.PIDsOf(s.env, "mi_thermald") }
 
 func (s *realSys) Setprop(key, val string) error {
-	return exec.Command(tool("setprop"), key, val).Run()
+	p, ok := s.tool("setprop")
+	if !ok {
+		return nil
+	}
+	return exec.Command(p, key, val).Run()
 }
 
-func (s *realSys) Restorecon(dir string) { exec.Command(tool("restorecon"), "-RF", dir).Run() }
+func (s *realSys) Restorecon(dir string) {
+	if p, ok := s.tool("restorecon"); ok {
+		exec.Command(p, "-RF", dir).Run()
+	}
+}
 
 func (s *realSys) SleepHalfSecond() { s.sleep(500 * time.Millisecond) }
 
@@ -59,10 +68,24 @@ func (s *realSys) Chattr(path string) {
 // Chown 等价于 chown root:system（system 组 GID 1000），失败忽略。
 func (s *realSys) Chown(path string) { os.Chown(path, 0, 1000) }
 
-// tool 优先用 /system/bin 下的系统命令（shell 版把它放在 PATH 里）；找不到时按 PATH 查。
-func tool(name string) string {
-	if p := "/system/bin/" + name; nodes.IsFile(p) {
-		return p
+// tool 决定外部命令的执行路径；ok=false 表示这次调用不执行任何命令。
+//
+// 设了 XTC_TOOLBIN（离线测试与对拍）时只执行该目录下的同名替身，没有替身就什么都不做：
+// 2026-10-30 在 Eta 的 Debian 里跑对拍、接着在 Android 上跑隔离实例，两次都因为命令落到宿主
+// 真实的 /system/bin 上，把手机的 mi_thermald 重启了（见 docs/daemon-v3.md 验收记录）。
+// 真机（没有 ToolBin、没有 Sysroot）沿用旧规则：优先 /system/bin，找不到再按 PATH 查。
+func (s *realSys) tool(name string) (string, bool) {
+	if s.env.ToolBin != "" {
+		if p := filepath.Join(s.env.ToolBin, name); nodes.IsFile(p) {
+			return p, true
+		}
+		return "", false
 	}
-	return name
+	if s.env.Sysroot == "" {
+		if p := "/system/bin/" + name; nodes.IsFile(p) {
+			return p, true
+		}
+		return name, true
+	}
+	return "", false
 }
