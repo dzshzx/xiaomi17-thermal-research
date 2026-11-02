@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # 仓库守卫检查 —— 机械拦住会导致静默失效的那几类违规。
 #
-# 用法:  scripts/check.sh          # 在仓库根运行
+# 用法:  scripts/check.sh          # 在仓库根运行，按改动集选节（改动集见 scripts/changeset.sh）
+#        scripts/check.sh --all    # 九节全跑
 #        scripts/check.sh --quiet  # 只输出结论
 #
 # 每条检查都保护一条**会静默失效的不变量**，由来见 docs/repo-checks.md。
@@ -10,7 +11,28 @@ set -uo pipefail
 
 cd "$(dirname "$0")/.." || exit 1
 QUIET=0
-[ "${1:-}" = "--quiet" ] && QUIET=1
+ALL=''
+for arg in "$@"; do
+  case "$arg" in
+    --quiet) QUIET=1 ;;
+    --all) ALL=--all ;;
+    *) echo "用法: scripts/check.sh [--all] [--quiet]" >&2; exit 2 ;;
+  esac
+done
+
+# 每节只在改到它检查的文件时跑；节号不变（文档按「第 N 项」引用），未选中的节不输出。
+. scripts/changeset.sh
+cs_init "$ALL" scripts/verify.sh scripts/check.sh scripts/changeset.sh
+cs_step 1-device-path 'module/*.sh' 'module/v3/daemon/*.go'
+cs_step 2-sh-syntax '*.sh'
+cs_step 3-state-keys module/v2/run.sh module/v3/daemon/internal/engine/state.go
+cs_step 4-md-links '*'
+cs_step 5-doc-index 'docs/*'
+cs_step 6-emoji '*.md' '*.sh' '*.py' '*.yml' '*.yaml' '*.conf' '*.prop' '*.html' '*.js' '*.css' '*.txt' '*.json' '*.awk' '*.go'
+cs_step 7-artifacts '*.zip' '*.apk'
+cs_step 8-ci-sync ci/release.yml .github/workflows/release.yml
+cs_step 9-webui-version 'module/*/webroot/*'
+cs_report 'check.sh'
 
 FAIL=0
 WARN=0
@@ -20,6 +42,7 @@ warn() { printf '  warn %s\n' "$1"; WARN=$((WARN+1)); }
 section() { [ "$QUIET" = 1 ] || printf '\n== %s ==\n' "$1"; }
 
 # ---------------------------------------------------------------- 1
+if cs_on 1-device-path; then
 # 设备节点路径必须动态解析：编号与路径每次重启都可能变化，写死会**静默失效**
 # （日志照常写成功，功能已经不在了）。经历见 docs/repo-checks.md。
 # 模式须覆盖下划线：实际混淆目录名形如 ksm_wnuw / ngn_fsjb / xcdqacew。
@@ -39,8 +62,10 @@ if [ -n "$HITS" ]; then
 else
   pass "无字面量设备路径"
 fi
+fi
 
 # ---------------------------------------------------------------- 2
+if cs_on 2-sh-syntax; then
 section "2. shell 语法"
 SHELL_BAD=0
 for f in module/v2/*.sh module/v3/*.sh scripts/*.sh; do
@@ -52,8 +77,10 @@ for f in module/v2/*.sh module/v3/*.sh scripts/*.sh; do
   fi
 done
 [ "$SHELL_BAD" = 0 ] && pass "全部 .sh 通过 sh -n"
+fi
 
 # ---------------------------------------------------------------- 3
+if cs_on 3-state-keys; then
 # state.txt 每行只放一个 key=value：WebUI 按行解析，一行多键会让字段恒空。
 # v2（shell）：主循环里生成语句每行一个 echo "key=..."；v3（Go）：键名清单 stateKeys 每项只能是一个键名。
 section "3. state.txt 生成语句单键"
@@ -71,8 +98,10 @@ elif [ -n "$MULTI" ] || [ -n "$BADKEY" ]; then
 else
   pass "生成语句均为单键（v2 echo 行与 v3 stateKeys 清单）"
 fi
+fi
 
 # ---------------------------------------------------------------- 4
+if cs_on 4-md-links; then
 section "4. Markdown 本地链接与表格分行"
 LINK_OUT=$(uv run --locked --script scripts/check_docs.py --self-test)
 if [ $? -ne 0 ]; then
@@ -81,8 +110,10 @@ if [ $? -ne 0 ]; then
 else
   pass "全仓 Markdown 本地链接与表格分行通过（含检查器正反例）"
 fi
+fi
 
 # ---------------------------------------------------------------- 5
+if cs_on 5-doc-index; then
 # docs/ 下的每篇都要在索引里登记：无人引用的文档等于不存在（接手者找不到）。
 # 判据是文件清单比对，机械可判。
 section "5. 文档索引无孤儿"
@@ -106,8 +137,10 @@ if [ $? -ne 0 ]; then
 else
   pass "docs/ 全部登记"
 fi
+fi
 
 # ---------------------------------------------------------------- 6
+if cs_on 6-emoji; then
 # 项目内不使用 emoji：文档与脚本统一用文字表达（表意更稳，且不依赖字体支持）。
 section "6. 无 emoji"
 EMOJI_OUT=$(python3 -c '
@@ -148,8 +181,10 @@ if [ $? -ne 0 ]; then
 else
   pass "无 emoji"
 fi
+fi
 
 # ---------------------------------------------------------------- 7
+if cs_on 7-artifacts; then
 section "7. 构建产物未入库"
 TRACKED=$(git ls-files 2>/dev/null | grep -E '\.(zip|apk)$' || true)
 if [ -n "$TRACKED" ]; then
@@ -158,8 +193,10 @@ if [ -n "$TRACKED" ]; then
 else
   pass "无构建产物入库"
 fi
+fi
 
 # ---------------------------------------------------------------- 8
+if cs_on 8-ci-sync; then
 section "8. CI 模板同步"
 if [ -f ci/release.yml ] && [ -f .github/workflows/release.yml ]; then
   if cmp -s ci/release.yml .github/workflows/release.yml; then
@@ -170,8 +207,10 @@ if [ -f ci/release.yml ] && [ -f .github/workflows/release.yml ]; then
 else
   fail "ci/release.yml 或 .github/workflows/release.yml 缺失（两份须同时存在且一致）"
 fi
+fi
 
 # ---------------------------------------------------------------- 9
+if cs_on 9-webui-version; then
 # WebUI 不得写死版本号：页面里的版本只能运行时从 module.prop 取。
 section "9. WebUI 无写死版本号"
 HW=$(grep -nE 'v[0-9]+\.[0-9]+\.[0-9]+' module/v2/webroot/*.html module/v2/webroot/*.js module/v2/webroot/*.css module/v3/webroot/*.html module/v3/webroot/*.js module/v3/webroot/*.css 2>/dev/null || true)
@@ -181,6 +220,7 @@ if [ -n "$HW" ]; then
 else
   pass "WebUI 未写死版本号"
 fi
+fi
 
 # ---------------------------------------------------------------- 汇总
 printf '\n'
@@ -188,5 +228,5 @@ if [ "$FAIL" -gt 0 ]; then
   printf '检查未通过：%d 项失败，%d 项警告\n' "$FAIL" "$WARN"
   exit 1
 fi
-printf '检查通过（%d 项警告）\n' "$WARN"
+printf '选中的检查通过（%d 项警告）\n' "$WARN"
 exit 0

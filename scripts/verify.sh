@@ -1,22 +1,61 @@
 #!/usr/bin/env bash
 # 交付前离线检查（均不触碰真实 sysfs）的唯一清单：仓库守卫、五项模块测试、v3 Go 守护的格式/静态检查/单元测试与六项研究原型回归；release.sh、两份 release.yml 与合入前门禁（.merge-gate.toml）都调用它。
 #
-# 用法:  bash scripts/verify.sh          # 在仓库根运行，输出各项完整日志
+# 用法:  bash scripts/verify.sh          # 在仓库根运行，按改动集选步骤，输出各项完整日志
+#        bash scripts/verify.sh --all    # 全跑（release.sh 用；CI 环境自动全跑）
 #        bash scripts/verify.sh --quiet  # check.sh 只出结论，其余各项通过时不输出、失败时打印日志末尾
 #
+# 改动集与全跑条件见 scripts/changeset.sh；每步的触发路径在下方 cs_step 声明，开头打印选中与跳过的步骤。
 # 任一项失败即停止并以非零退出。须保持 POSIX sh 可解析（check.sh 第 2 项对 scripts/*.sh 跑 sh -n）。
 set -u
 
 cd "$(dirname "$0")/.." || exit 1
 QUIET=0
-[ "${1:-}" = "--quiet" ] && QUIET=1
+ALL=''
+for arg in "$@"; do
+  case "$arg" in
+    --quiet) QUIET=1 ;;
+    --all) ALL=--all ;;
+    *) echo "用法: bash scripts/verify.sh [--all] [--quiet]" >&2; exit 2 ;;
+  esac
+done
 LOGDIR="$(mktemp -d)" || exit 1
 trap 'rm -rf "$LOGDIR"' EXIT
 
-# run <名称> <命令...>
+. scripts/changeset.sh
+cs_init "$ALL" scripts/verify.sh scripts/check.sh scripts/changeset.sh mise.toml mise.lock
+# 触发路径：各项读取或 import 的目录与文件（scripts/X.py* 含其脚本锁）；这些测试都不读 Markdown，按目录触发的步骤用 '!*.md' 排除文档。
+cs_step check.sh '*'
+cs_step test_safety 'module/v2/*' 'scripts/test_safety.py*' 'scripts/safety_cases/*' 'scripts/test_tj_layer.py' \
+  'scripts/build_module_zip.py*' 'scripts/dyntj_strip_candidate.py' '!*.md'
+cs_step test_tj_layer 'module/v2/*' 'scripts/test_tj_layer.py*' '!*.md'
+cs_step test_webui_units 'module/v3/*' 'scripts/test_webui_units.js' .go-version '!*.md'
+cs_step test_deploy_inplace 'scripts/deploy_inplace.sh' 'scripts/test_deploy_inplace.py*'
+cs_step test_daemon_overhead 'module/v2/*' 'scripts/test_daemon_overhead.py*' 'scripts/test_tj_layer.py' '!*.md'
+cs_step go_fmt '*.go'
+cs_step go_vet '*.go' '*go.mod' '*go.sum' .go-version
+cs_step go_test '*.go' '*go.mod' '*go.sum' .go-version
+cs_step test_daemon_parity 'module/v2/*' 'module/v3/daemon/*' 'scripts/test_daemon_parity.py*' 'scripts/parity_scenarios.py' \
+  'scripts/build_daemon.sh' .go-version '!*.md'
+cs_step test_charge_integration_matrix 'scripts/test_charge_integration_matrix.py*' 'scripts/charge_integration_matrix.py' \
+  'scripts/charge_shadow_lifetime.py' 'scripts/audit_charge_lifetime.py' 'data/charge-integration-matrix/*' '!*.md'
+cs_step test_charge_permission_lease 'scripts/charge_permission_lease.py' 'scripts/test_charge_permission_lease.py*'
+cs_step test_charge_lease_mutations 'scripts/charge_permission_lease.py' 'scripts/test_charge_permission_lease.py*' \
+  'scripts/test_charge_lease_mutations.py*'
+cs_step test_charge_shadow_lifetime 'scripts/charge_shadow_lifetime.py' 'scripts/audit_charge_lifetime.py' \
+  'scripts/test_charge_shadow_lifetime.py*'
+cs_step test_charge_lifetime_mutations 'scripts/charge_shadow_lifetime.py' 'scripts/audit_charge_lifetime.py' \
+  'scripts/test_charge_shadow_lifetime.py*' 'scripts/test_charge_lifetime_mutations.py*'
+cs_step test_strategy_engineering 'scripts/test_strategy_engineering.py*' 'scripts/gpu_profile_candidate.py' \
+  'scripts/perf_config_audit.py' 'scripts/xiaomi_thermal_codec.py' 'scripts/perf_ui_cap_candidate.py' \
+  'references/disassembly/*' 'references/scene-config/*' 'data/thermal-config/*' '!*.md'
+cs_report 'verify.sh'
+
+# run <名称> <命令...>：未选中的步骤直接跳过
 run() {
   name="$1"
   shift
+  cs_on "$name" || return 0
   if [ "$QUIET" = 1 ]; then
     "$@" >"$LOGDIR/$name.log" 2>&1 && return 0
     tail -n 40 "$LOGDIR/$name.log"
@@ -28,10 +67,12 @@ run() {
   exit 1
 }
 
+# check.sh 各节按同一改动集自选；全跑时把 --all 传下去
+[ "$CS_ALL" = 1 ] && ALL=--all
 if [ "$QUIET" = 1 ]; then
-  bash scripts/check.sh --quiet || { echo "ERR: check.sh 未通过"; exit 1; }
+  bash scripts/check.sh --quiet $ALL || { echo "ERR: check.sh 未通过"; exit 1; }
 else
-  run check.sh bash scripts/check.sh
+  run check.sh bash scripts/check.sh $ALL
 fi
 run test_safety uv run --locked --script scripts/test_safety.py
 run test_tj_layer uv run --locked --script scripts/test_tj_layer.py
@@ -52,4 +93,4 @@ run test_charge_lease_mutations uv run --locked --script scripts/test_charge_lea
 run test_charge_shadow_lifetime uv run --locked --script scripts/test_charge_shadow_lifetime.py
 run test_charge_lifetime_mutations uv run --locked --script scripts/test_charge_lifetime_mutations.py "$LOGDIR/charge_lifetime_mutations.json"
 run test_strategy_engineering uv run --locked --script scripts/test_strategy_engineering.py
-echo "OK: 离线检查全部通过"
+echo "OK: 选中的离线检查全部通过"

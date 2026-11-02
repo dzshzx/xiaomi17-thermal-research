@@ -44,7 +44,7 @@ uv run --locked --script scripts/build_module_zip.py
 
 ## 本地发布脚本的实际合同
 
-`scripts/release.sh`要求CHANGELOG章节存在、工作区干净、当前分支为main、目标标签在本地与远端都不存在；fetch后允许本地领先且可快进。随后经`scripts/verify.sh --quiet`跑离线检查（check.sh、test_safety、test_tj_layer、test_daemon_overhead、test_webui_units、test_deploy_inplace与六项研究原型回归），任一失败即停止；再构建、校验未污染工作区、创建标签、依次推送main和tag，再创建Release；若CI已先建好Release，只更新说明，资产保持CI按标签构建的版本。
+`scripts/release.sh`要求CHANGELOG章节存在、工作区干净、当前分支为main、目标标签在本地与远端都不存在；fetch后允许本地领先且可快进。随后经`scripts/verify.sh --all --quiet`跑离线检查（check.sh、test_safety、test_tj_layer、test_daemon_overhead、test_webui_units、test_deploy_inplace与六项研究原型回归），任一失败即停止；再构建、校验未污染工作区、创建标签、依次推送main和tag，再创建Release；若CI已先建好Release，只更新说明，资产保持CI按标签构建的版本。
 
 脚本不自动提交工作区变更，且完整流程不是幂等重跑：标签已存在会在前置检查停止。若推送或上传中途失败，应先核对本地标签、远端main/tag、CI与Release资产，再决定恢复步骤；不要承诺失败时远端一定未改变。
 

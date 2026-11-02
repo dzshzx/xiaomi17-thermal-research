@@ -12,7 +12,7 @@ Xiaomi 17（pudding，SM8850/canoe）的温控机制研究与 KernelSU 模块 `x
 
 ## 常用命令
 
-交付前离线检查：`bash scripts/verify.sh`（`--quiet` 只出结论）一次跑完，单项命令见 scripts/README.md。
+交付前离线检查：`bash scripts/verify.sh` 默认按改动选，`--all` 全跑（`--quiet` 只出结论），单项命令见 scripts/README.md。
 
 - 测试脚本没有单用例选择器，整文件运行只需数秒。`TEST_SHELL=dash`（或 busybox sh）可换执行 shell；`EXPORT_SHELL=<文件> uv run --locked --script scripts/test_safety.py` 导出可在手机上跑的 Android shell 版用例。
 - 构建：先 `bash scripts/build_daemon.sh`（断言 Go 工具链等于 `.go-version`，交叉构建 `module/v3/xtcd`，已忽略不入库），再 `uv run --locked --script scripts/build_module_zip.py [--suffix <标记>]`，产物在已忽略的 `module/release/`；候选用 `--suffix` 带改动哈希，与同版本号正式包区分。`--module-dir module/v2` 打包冻结的 shell 回退版。
