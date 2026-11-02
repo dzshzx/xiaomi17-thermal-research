@@ -2,6 +2,9 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "3 days"
 # ///
 """Isolated read-path experiment. Never sources run.sh or calls its startup/control loop."""
 from pathlib import Path

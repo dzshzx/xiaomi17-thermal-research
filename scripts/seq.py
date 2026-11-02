@@ -2,6 +2,9 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "3 days"
 # ///
 """按文件顺序提取某段落的 (时间, 温度, 输出) 序列。"""
 import re, sys

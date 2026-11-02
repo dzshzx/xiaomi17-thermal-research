@@ -2,6 +2,9 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "3 days"
 # ///
 """Deterministic offline failure injection. No device nodes or kernel calls."""
 import dataclasses

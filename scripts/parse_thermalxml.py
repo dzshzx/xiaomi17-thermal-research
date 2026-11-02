@@ -2,6 +2,9 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "3 days"
 # ///
 # 解析 powerkeeper 的 Thermal.xml（云控热控配置）
 import xml.etree.ElementTree as ET

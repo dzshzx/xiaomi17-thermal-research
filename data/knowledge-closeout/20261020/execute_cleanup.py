@@ -2,6 +2,9 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "3 days"
 # ///
 """Execute the 2026-10-20 cleanup approved in data/knowledge-closeout/20261020/approval.json.
 

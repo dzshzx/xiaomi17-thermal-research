@@ -2,6 +2,9 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "3 days"
 # ///
 """Verify every retained top-level workspace directory that carries SHA256SUMS or *.sha256 lists.
 usage: verify_kept.py PREVIEW OUT.json"""

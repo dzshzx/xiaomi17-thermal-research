@@ -2,6 +2,9 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "3 days"
 # ///
 """双模型对比：无状态查表 vs 带迟滞状态机，喂同一份 dump，逐段统计。"""
 import re, os, glob, collections

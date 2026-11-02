@@ -2,6 +2,9 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "3 days"
 # ///
 """给定 .ko 与一组地址，报告每个地址所属函数（用 objdump 自己的标签）。"""
 import subprocess, re, sys

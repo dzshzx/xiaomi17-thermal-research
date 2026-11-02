@@ -2,6 +2,9 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "3 days"
 # ///
 """Per-round fork/exec of the isolated full-loop replay: (N=40 capture) minus (N=0 capture).
 Each capture covers one replay process tree started inside a temporary tracefs instance

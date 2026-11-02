@@ -2,6 +2,9 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "3 days"
 # ///
 """Guarded cleanup of the two exact directories approved after the closeout report.
 No service control, no repository cleanup, no wildcard deletion.

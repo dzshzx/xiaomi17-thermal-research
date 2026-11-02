@@ -2,6 +2,9 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "3 days"
 # ///
 """Offline bounded execution of the real MCA BAA updater and temperature gate.
 Uses synthetic memory and explicit allocation/log/copy/free substitutes. Never opens

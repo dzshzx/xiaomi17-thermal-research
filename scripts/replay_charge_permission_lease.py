@@ -2,6 +2,9 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "3 days"
 # ///
 """Real pinned MCA instructions + explicitly hypothetical lease dispatcher.
 No device access. Outputs never imply a kernel implementation or CP hardware test.

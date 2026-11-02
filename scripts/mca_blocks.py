@@ -2,6 +2,9 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "3 days"
 # ///
 """枚举所有 mca_event_block_notify_register(block) 调用点：module -> block 集合。"""
 import subprocess, re, glob, os, collections

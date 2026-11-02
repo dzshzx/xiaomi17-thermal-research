@@ -2,6 +2,9 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "3 days"
 # ///
 """从 CHANGELOG.md 抽取指定版本的发布说明，并追加安装包信息。
 

@@ -2,6 +2,9 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "3 days"
 # ///
 """Export the repository's TJ/layer cases and the new hot-path cases for native phone shells.
 Fixtures are written under this directory (Debian view) and paths are rewritten to the Android view."""

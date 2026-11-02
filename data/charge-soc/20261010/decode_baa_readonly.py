@@ -2,6 +2,9 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "3 days"
 # ///
 """Offline decode of the pinned device's BAA config; no active control writes.
 Only original built-in config material is used. It is not printed or saved.

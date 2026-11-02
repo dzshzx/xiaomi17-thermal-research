@@ -2,6 +2,9 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "3 days"
 # ///
 """Reproduce bounded static evidence from the inspected PDP image; never write input."""
 import argparse, hashlib, json, struct, subprocess

@@ -2,6 +2,9 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "3 days"
 # ///
 """Decode the saved live FDT and map thermal sensor references. No live MMIO."""
 import argparse, struct, json

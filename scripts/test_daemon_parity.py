@@ -2,6 +2,9 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "3 days"
 # ///
 """v3 Go 守护与 v2 shell 守护的逐轮对拍（离线，只用临时目录，不碰真实 sysfs）。
 

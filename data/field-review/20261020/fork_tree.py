@@ -2,6 +2,9 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "3 days"
 # ///
 """Attribute fork/exec events in an ftrace capture to the thermal daemon's process tree."""
 import re, sys, collections

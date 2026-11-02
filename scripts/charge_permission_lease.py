@@ -2,6 +2,9 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "3 days"
 # ///
 """Offline specification model for a future kernel-owned charge permission lease.
 No device access, ioctl, threads, timers or hardware writes. kernel_tick() represents

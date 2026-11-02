@@ -2,6 +2,9 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "3 days"
 # ///
 """Read-value equivalence, hot-path no-subshell readers and steady-layer batching regression.
 Temporary files only.

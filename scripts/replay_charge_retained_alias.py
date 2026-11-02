@@ -2,6 +2,9 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "3 days"
 # ///
 """Pinned real gate + status-reader instruction windows; synthetic memory only.
 Shows why a root-only swap doesn't release a selected subtable alias. Never frees

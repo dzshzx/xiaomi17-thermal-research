@@ -2,6 +2,9 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "3 days"
 # ///
 """Generate isolated full-loop replays for HEAD (v2.0.14) and the working-tree candidate.
 Adapted from daemon-overhead-20261012-1218/prepare_full.py: all hardware/config paths are

@@ -2,6 +2,9 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "3 days"
 # ///
 """One-device audited directory exchange. Run in selected Linux via granted data mount.
 prepare writes only slot+evidence; exchange publishes a verified complete tree;

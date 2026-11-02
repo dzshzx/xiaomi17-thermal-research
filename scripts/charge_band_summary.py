@@ -2,6 +2,9 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "3 days"
 # ///
 """按电池温度档与亮/熄屏汇总充电观察 samples.csv 的电池端功率。
 

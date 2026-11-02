@@ -2,6 +2,9 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "3 days"
 # ///
 import struct
 d = open('/data/local/tmp/thermal_work/mi_thermald', 'rb').read()

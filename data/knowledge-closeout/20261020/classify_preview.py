@@ -2,6 +2,9 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "3 days"
 # ///
 """Turn residue-preview.json into a tiered cleanup preview. Read-only; deletes nothing.
 

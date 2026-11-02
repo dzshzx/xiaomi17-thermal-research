@@ -2,6 +2,9 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
+#
+# [tool.uv]
+# exclude-newer = "3 days"
 # ///
 """验证 SIC 型段：输出是否 = target[index]（带 trig/clr 迟滞）。"""
 import re, os, glob, collections
