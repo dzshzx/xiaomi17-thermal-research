@@ -28,7 +28,6 @@ Xiaomi 17（pudding）的温控研究与KernelSU模块。先读README，再按do
 - 每次任务开始核对Git状态，按diff归属保留已有改动与复核现场；清场需完整汇报后的明确确认。
 - 电脑端（WSL上的Claude Code）也会提交并推送main：开工前先`git fetch`核对origin/main，有分歧先汇报，保留对方提交。项目规则写在本文件与CLAUDE.md两处，改规则或不变量时两处同步更新；本文件另带替代用户级规则与授权的条目（如 commit/push 先经用户确认、开工核对Git状态），Eta 照本文件执行；CLAUDE.md 有意不写，这类条目不在同步之列。
 - 研究LMH使用只读证据或离线回放；硬件参数、负载、固件日志与trace观测分别说明和授权。
-- 项目文档、脚本、提交信息使用文字，不使用emoji。
 
 ## 实现与测试不变量
 
@@ -43,20 +42,7 @@ Xiaomi 17（pudding）的温控研究与KernelSU模块。先读README，再按do
 
 ## 交付前检查
 
-仓库守卫、五项模块测试与六项研究原型回归一次跑完：`bash scripts/verify.sh`（`--quiet` 只出结论），清单只在该脚本维护；CI、release.sh与合入前门禁（`.merge-gate.toml`）都调用它。各项单独运行：
-
-```sh
-bash scripts/check.sh
-uv run --locked --script scripts/test_safety.py
-uv run --locked --script scripts/test_tj_layer.py
-uv run --locked --script scripts/test_daemon_overhead.py
-node scripts/test_webui_units.js
-uv run --locked --script scripts/test_deploy_inplace.py
-(cd module/v3/daemon && go vet ./... && go test ./...)
-uv run --locked --script scripts/test_daemon_parity.py
-```
-
-研究原型回归六项的单独运行命令见 `docs/charge-permission-lease.md`、`docs/charge-shadow-lifetime.md`、`docs/charge-integration-matrix.md`、`docs/strategy-engineering.md`。
+`bash scripts/verify.sh`（`--quiet` 只出结论）一次跑完，单项命令见 scripts/README.md。
 
 文档收尾先跑链接/规则检查，执行源码未改时可沿用对应发布回归凭证；要重新跑设备相关测试，仍按上述隔离边界处理。
 

@@ -12,20 +12,7 @@ Xiaomi 17（pudding，SM8850/canoe）的温控机制研究与 KernelSU 模块 `x
 
 ## 常用命令
 
-交付前离线检查（仓库守卫、五项模块测试与六项研究原型回归，均不触碰真实 sysfs）一次跑完：`bash scripts/verify.sh`（`--quiet` 只出结论），清单只在该脚本维护；CI、release.sh 与合入前门禁（`.merge-gate.toml`）都调用它，各项也可单独运行：
-
-```sh
-bash scripts/check.sh            # 9 项仓库守卫，--quiet 只出结论
-uv run --locked --script scripts/test_safety.py   # 守护状态机：充电/GPU/保险丝/清理分支
-uv run --locked --script scripts/test_tj_layer.py # 配置层与芯片降频温度
-uv run --locked --script scripts/test_daemon_overhead.py # 常态批量校验与读取兼容性
-node scripts/test_webui_units.js # WebUI 语法与 pure 段换算
-uv run --locked --script scripts/test_deploy_inplace.py # 隔离部署与回滚
-(cd module/v3/daemon && go vet ./... && go test ./...)   # v3 Go 守护单元测试（本机架构）
-uv run --locked --script scripts/test_daemon_parity.py  # v2 shell 与 v3 Go 守护逐轮对拍（自动构建本机版 xtcd）
-```
-
-研究原型回归六项（充电许可与生命周期模型、集成矩阵、温控策略工程及两项变异）的单独运行命令见 `docs/charge-permission-lease.md`、`docs/charge-shadow-lifetime.md`、`docs/charge-integration-matrix.md`、`docs/strategy-engineering.md`。
+交付前离线检查：`bash scripts/verify.sh`（`--quiet` 只出结论）一次跑完，单项命令见 scripts/README.md。
 
 - 测试脚本没有单用例选择器，整文件运行只需数秒。`TEST_SHELL=dash`（或 busybox sh）可换执行 shell；`EXPORT_SHELL=<文件> uv run --locked --script scripts/test_safety.py` 导出可在手机上跑的 Android shell 版用例。
 - 构建：先 `bash scripts/build_daemon.sh`（断言 Go 工具链等于 `.go-version`，交叉构建 `module/v3/xtcd`，已忽略不入库），再 `uv run --locked --script scripts/build_module_zip.py [--suffix <标记>]`，产物在已忽略的 `module/release/`；候选用 `--suffix` 带改动哈希，与同版本号正式包区分。`--module-dir module/v2` 打包冻结的 shell 回退版。
@@ -44,7 +31,7 @@ uv run --locked --script scripts/test_daemon_parity.py  # v2 shell 与 v3 Go 守
 - 观察限流须读 force_active/force_val/effective，日志只是旁证。记录采样时间窗，区分请求值、最终策略和实测值。
 - `scaling_min/max_freq` 读回的是全部 QoS 客户的聚合值：临时写入的恢复目标在整组写入前捕获；实验中止检查频率不低于采样频率。
 - 测试调用 ctl.sh/xtcd（v2 为 run.sh）时显式设置 `XTC_DATA`；调用 ctl.sh 还要设置 `XTC_MODDIR` 指向测试副本：手机端 Eta 的 Debian 环境与手机共用 /proc，默认路径下 restart/alive 会找到并结束真实守护（Debian 里看不到模块目录，只杀不起）。
-- 文档、脚本、提交信息用文字表达，项目内不使用 emoji（check.sh 第 6 项）。`docs/` 新文档须登记进 docs/README.md（第 5 项）。
+- `docs/` 新文档须登记进 docs/README.md（check.sh 第 5 项）。
 
 ## 两端开发：手机上的 Eta 与本机
 
