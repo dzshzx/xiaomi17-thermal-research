@@ -98,7 +98,6 @@ PYTHONDONTWRITEBYTECODE=1 uv run --locked --script scripts/replay_charge_retaine
 # 预期退出1：根指针独立生命周期合同不满足。
 PYTHONDONTWRITEBYTECODE=1 uv run --locked --script scripts/replay_charge_retained_alias.py "$DRIVER" "$LOCAL" 新失败报告.json --require-root-only-contract
 PYTHONDONTWRITEBYTECODE=1 uv run --locked --script scripts/test_charge_shadow_lifetime.py
-PYTHONDONTWRITEBYTECODE=1 uv run --locked --script scripts/test_charge_lifetime_mutations.py 新变异报告.json
 ```
 
 先前有限许可工程已提交并推送为5f8efd7。本轮生命周期工程随表述审查及知识收尾按用户授权归档，提交身份以Git记录为准。现役模块/配置及驱动对象保持原身份，四项监控持续运行；实际内核适配仍按本页门槛推进。

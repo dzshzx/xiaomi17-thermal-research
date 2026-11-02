@@ -75,7 +75,6 @@ PYTHONDONTWRITEBYTECODE=1 uv run --locked --script scripts/test_charge_permissio
 PYTHONDONTWRITEBYTECODE=1 uv run --locked --script scripts/replay_charge_permission_lease.py "$DRIVER" "$LOCAL" 新的BAA失败目录 --require-baa-contract
 PYTHONDONTWRITEBYTECODE=1 uv run --locked --script scripts/replay_charge_permission_lease.py "$DRIVER" "$LOCAL" 新的local目录 --smart-driver "$SMART"
 PYTHONDONTWRITEBYTECODE=1 uv run --locked --script scripts/replay_charge_permission_lease.py "$DRIVER" "$GLOBAL" 新的global目录
-PYTHONDONTWRITEBYTECODE=1 uv run --locked --script scripts/test_charge_lease_mutations.py 新的变异结果.json
 ```
 
 本轮隔离工程已按用户授权提交并推送为5f8efd7；后续[影子表生命周期审查](charge-shadow-lifetime.md)补充了持久别名/status读链与工作项映射，该后续工程随本次知识收尾按用户授权归档，提交身份以Git记录为准。未改module实现、现场配置、DT/分区、驱动表或全局trace。四项持续只读监控的运行核验见对应证据摘要。实际内核适配与部署验收仍按本页接入门槛推进。

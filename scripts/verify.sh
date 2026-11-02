@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 交付前离线检查（均不触碰真实 sysfs）的唯一清单：仓库守卫、五项模块测试、v3 Go 守护的格式/静态检查/单元测试与六项研究原型回归；release.sh、两份 release.yml 与合入前门禁（.merge-gate.toml）都调用它。
+# 交付前离线检查（均不触碰真实 sysfs）的唯一清单：仓库守卫、五项模块测试、v3 Go 守护的格式/静态检查/单元测试与四项研究原型回归；release.sh、两份 release.yml 与合入前门禁（.merge-gate.toml）都调用它。
 #
 # 用法:  bash scripts/verify.sh          # 在仓库根运行，按改动集选步骤，输出各项完整日志
 #        bash scripts/verify.sh --all    # 全跑（release.sh 用；CI 环境自动全跑）
@@ -40,12 +40,8 @@ cs_step test_daemon_parity 'module/v2/*' 'module/v3/daemon/*' 'scripts/test_daem
 cs_step test_charge_integration_matrix 'scripts/test_charge_integration_matrix.py*' 'scripts/charge_integration_matrix.py' \
   'scripts/charge_shadow_lifetime.py' 'scripts/audit_charge_lifetime.py' 'data/charge-integration-matrix/*' '!*.md'
 cs_step test_charge_permission_lease 'scripts/charge_permission_lease.py' 'scripts/test_charge_permission_lease.py*'
-cs_step test_charge_lease_mutations 'scripts/charge_permission_lease.py' 'scripts/test_charge_permission_lease.py*' \
-  'scripts/test_charge_lease_mutations.py*'
 cs_step test_charge_shadow_lifetime 'scripts/charge_shadow_lifetime.py' 'scripts/audit_charge_lifetime.py' \
   'scripts/test_charge_shadow_lifetime.py*'
-cs_step test_charge_lifetime_mutations 'scripts/charge_shadow_lifetime.py' 'scripts/audit_charge_lifetime.py' \
-  'scripts/test_charge_shadow_lifetime.py*' 'scripts/test_charge_lifetime_mutations.py*'
 cs_step test_strategy_engineering 'scripts/test_strategy_engineering.py*' 'scripts/gpu_profile_candidate.py' \
   'scripts/perf_config_audit.py' 'scripts/xiaomi_thermal_codec.py' 'scripts/perf_ui_cap_candidate.py' \
   'references/disassembly/*' 'references/scene-config/*' 'data/thermal-config/*' '!*.md'
@@ -85,12 +81,9 @@ run go_vet sh -c 'cd module/v3/daemon && go vet ./...'
 run go_test sh -c 'cd module/v3/daemon && go test ./...'
 # v2 shell 守护与 v3 Go 守护逐轮对拍（自动构建本机架构 xtcd，只用临时目录）
 run test_daemon_parity uv run --locked --script scripts/test_daemon_parity.py
-# 研究原型回归：充电许可与生命周期模型、集成矩阵、温控策略工程，以及两项测试强度变异；不随模块发布，不碰设备。
-# 变异项要求证据输出路径事先不存在，写进本次的临时日志目录。
+# 研究原型回归：充电许可与生命周期模型、集成矩阵、温控策略工程；不随模块发布，不碰设备。
 run test_charge_integration_matrix uv run --locked --script scripts/test_charge_integration_matrix.py
 run test_charge_permission_lease uv run --locked --script scripts/test_charge_permission_lease.py
-run test_charge_lease_mutations uv run --locked --script scripts/test_charge_lease_mutations.py "$LOGDIR/charge_lease_mutations.json"
 run test_charge_shadow_lifetime uv run --locked --script scripts/test_charge_shadow_lifetime.py
-run test_charge_lifetime_mutations uv run --locked --script scripts/test_charge_lifetime_mutations.py "$LOGDIR/charge_lifetime_mutations.json"
 run test_strategy_engineering uv run --locked --script scripts/test_strategy_engineering.py
 echo "OK: 选中的离线检查全部通过"

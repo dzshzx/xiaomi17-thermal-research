@@ -4,7 +4,7 @@
 
 ## 检查与测试
 
-`verify.sh` 一次跑完的各项可单独运行（研究原型回归六项的命令见 `docs/charge-permission-lease.md`、`docs/charge-shadow-lifetime.md`、`docs/charge-integration-matrix.md`、`docs/strategy-engineering.md`）：
+`verify.sh` 一次跑完的各项可单独运行（研究原型回归四项的命令见 `docs/charge-permission-lease.md`、`docs/charge-shadow-lifetime.md`、`docs/charge-integration-matrix.md`、`docs/strategy-engineering.md`）：
 
 ```sh
 bash scripts/check.sh            # 仓库守卫，默认按改动选节，--all 全跑，--quiet 只出结论
@@ -23,7 +23,7 @@ uv run --locked --script scripts/test_daemon_parity.py  # v2 shell 与 v3 Go 守
 
 | 脚本 | 用途 |
 |---|---|
-| `verify.sh` | **交付前离线检查**：check.sh、五项模块离线测试、v3 Go 守护的 gofmt/go vet/go test 与六项研究原型回归，任一失败即停；默认按改动选，`--all` 全跑，各步触发路径在脚本内声明、开头打印选中与跳过的步骤（改动集见 `changeset.sh`）；release.sh（`--all`）、CI（自动全跑）与合入前门禁（`.merge-gate.toml`）都调用它，`--quiet` 只出结论 |
+| `verify.sh` | **交付前离线检查**：check.sh、五项模块离线测试、v3 Go 守护的 gofmt/go vet/go test 与四项研究原型回归，任一失败即停；默认按改动选，`--all` 全跑，各步触发路径在脚本内声明、开头打印选中与跳过的步骤（改动集见 `changeset.sh`）；release.sh（`--all`）、CI（自动全跑）与合入前门禁（`.merge-gate.toml`）都调用它，`--quiet` 只出结论 |
 | `test_daemon_parity.py`（场景表 `parity_scenarios.py`） | **v2 与 v3 守护逐轮对拍**：把 module/v2 的 run.sh 完整副本与本机构建的 xtcd 放在两棵相同的假目录树上，按步进协议逐轮前进并比较状态文件、日志与全部节点写入；只用临时目录。`--scenario 名` 选场景，`--keep` 保留目录，`--shell-only` 只跑 shell 侧 |
 | `check.sh` | **仓库守卫**：拦写死节点路径 / shell 语法 / state.txt 单键 / 断链 / 版本漂移 / 产物入库 / CI 同步。CI 也跑 |
 | `changeset.sh` | verify.sh 与 check.sh 共用的改动集选步：自 origin/HEAD 分叉点起含未提交的改动路径，`--all`、CI、改动集为空或含门禁脚本时全跑；`GATE_BASE=<ref>` 换基准 |
@@ -160,8 +160,6 @@ uv run --locked --script scripts/test_daemon_parity.py  # v2 shell 与 v3 Go 守
 
 `replay_charge_permission_lease.py`：固定KO/表身份，真实BAA/门控指令与假设影子调度组合，两表各27项及700项原厂比较；分配失败和旧缓冲kfree证据。`--require-baa-contract`预期退出1，表示现有BAA独立路径违反合同。输出必须新目录，不打开真实接口。
 
-`test_charge_lease_mutations.py`：临时副本植入五种故障，确保上述测试能失败；输出到新的JSON文件，不修改仓库实现。
-
 ## 充电影子表生命周期（离线）
 
 `audit_charge_lifetime.py`：固定quickchg/smart ELF，逐指令核对字节、16固定锚点与5工作项映射，枚举直接调用和保守D偏移提示；不是完整CFG/别名/锁序证明。只读KO副本，输出到新目录。
@@ -171,5 +169,3 @@ uv run --locked --script scripts/test_daemon_parity.py  # v2 shell 与 v3 Go 守
 `charge_shadow_lifetime.py`：协作回收线性化模型，覆盖别名/读者/工作/BAA写者、stop/grace代际与上下文预条件；不实现真实锁/RCU/工作队列或CP读回。
 
 `test_charge_shadow_lifetime.py`：37项，含720次序、静态解析/重定位优先级/错误字节拒绝；不为内核并发验收。
-
-`test_charge_lifetime_mutations.py`：临时模型副本四种故障检查，要求测试级失败，源文件保持不变，输出新JSON。说明见docs/charge-shadow-lifetime.md。
