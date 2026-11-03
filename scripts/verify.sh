@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 交付前离线检查（均不触碰真实 sysfs）的唯一清单：仓库守卫、五项模块测试、v3 Go 守护的格式/静态检查/单元测试与四项研究原型回归；release.sh 与两份 release.yml 都调用它。
+# 交付前离线检查（均不触碰真实 sysfs）的唯一清单：仓库守卫、五项模块测试、v3 Go 守护的格式/静态检查/单元测试与四项研究原型回归；release.sh、两份 release.yml 与推送 CI（ci.yml）都调用它。
 #
 # 用法:  bash scripts/verify.sh          # 在仓库根运行，按改动集选步骤，输出各项完整日志
 #        bash scripts/verify.sh --all    # 全跑（release.sh 用；CI 环境自动全跑）
