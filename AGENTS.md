@@ -42,7 +42,7 @@ Xiaomi 17（pudding）的温控研究与KernelSU模块。先读README，再按do
 
 ## 交付前检查
 
-`bash scripts/verify.sh` 默认按改动选，`--all` 全跑（`--quiet` 只出结论），单项命令见 scripts/README.md。
+`bash scripts/verify.sh` 每次全跑（`--quiet` 只出结论），单项命令见 scripts/README.md。
 
 文档收尾先跑链接/规则检查，执行源码未改时可沿用对应发布回归凭证；要重新跑设备相关测试，仍按上述隔离边界处理。
 

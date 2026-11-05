@@ -7,7 +7,7 @@
 `verify.sh` 一次跑完的各项可单独运行（研究原型回归四项的命令见 `docs/charge-permission-lease.md`、`docs/charge-shadow-lifetime.md`、`docs/charge-integration-matrix.md`、`docs/strategy-engineering.md`）：
 
 ```sh
-bash scripts/check.sh            # 仓库守卫，默认按改动选节，--all 全跑，--quiet 只出结论
+bash scripts/check.sh            # 仓库守卫，各节全跑，--quiet 只出结论
 uv run --locked --script scripts/test_safety.py   # 守护状态机：充电/GPU/保险丝/清理分支
 uv run --locked --script scripts/test_tj_layer.py # 配置层与芯片降频温度
 uv run --locked --script scripts/test_daemon_overhead.py # 常态批量校验与读取兼容性
@@ -23,10 +23,9 @@ uv run --locked --script scripts/test_daemon_parity.py  # v2 shell 与 v3 Go 守
 
 | 脚本 | 用途 |
 |---|---|
-| `verify.sh` | **交付前离线检查**：check.sh、五项模块离线测试、v3 Go 守护的 gofmt/go vet/go test 与四项研究原型回归，任一失败即停；默认按改动选，`--all` 全跑，各步触发路径在脚本内声明、开头打印选中与跳过的步骤（改动集见 `changeset.sh`）；release.sh（`--all`）、与 CI（自动全跑）都调用它，`--quiet` 只出结论 |
+| `verify.sh` | **交付前离线检查**：check.sh、五项模块离线测试、v3 Go 守护的 gofmt/go vet/go test 与四项研究原型回归，任一失败即停；每次全跑；release.sh 与 CI 都调用它，`--quiet` 只出结论 |
 | `test_daemon_parity.py`（场景表 `parity_scenarios.py`） | **v2 与 v3 守护逐轮对拍**：把 module/v2 的 run.sh 完整副本与本机构建的 xtcd 放在两棵相同的假目录树上，按步进协议逐轮前进并比较状态文件、日志与全部节点写入；只用临时目录。`--scenario 名` 选场景，`--keep` 保留目录，`--shell-only` 只跑 shell 侧 |
 | `check.sh` | **仓库守卫**：拦写死节点路径 / shell 语法 / state.txt 单键 / 断链 / 版本漂移 / 产物入库 / CI 同步。CI 也跑 |
-| `changeset.sh` | verify.sh 与 check.sh 共用的改动集选步：自 origin/HEAD 分叉点起含未提交的改动路径，`--all`、CI、改动集为空或含门禁脚本时全跑；`GATE_BASE=<ref>` 换基准 |
 | `test_module.sh` | **设备实验**：隔离配置目录，仍会停止真机守护并写sysfs；执行前重新审查并取得授权 |
 | `webui_mock_test.py` | WebUI 离线模拟页：注入模拟 KernelSU 桥接与真实命令输出，生成可操作页面与强制深色版；`?sc=` 切换充电/保护触发/配置层关闭等场景，写命令与提示记录在页面底部。用法 `uv run --locked --script scripts/webui_mock_test.py 采集目录 输出目录` |
 | `deploy_inplace.sh` | 设备端原地部署模块 ZIP：校验哈希、备份并核对、逐文件覆盖并 cmp、全部一致才重启守护；任一复制或 cmp 失败不重启，按备份逐文件回滚并核对（退出码 1），回滚未确认时退出码 2 并保留备份。改安装目录，仅在用户要求时使用。用法 `sh deploy_inplace.sh ZIP SHA256` |

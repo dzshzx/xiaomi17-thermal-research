@@ -2,8 +2,7 @@ name: CI
 
 # Every main push runs scripts/verify.sh (the offline delivery checks: the
 # scripts/check.sh sections plus the module, daemon and research tests, none of
-# which touch a device) once on the local runner; CI is set, so
-# scripts/changeset.sh selects every step. A weekly re-run on a GitHub-hosted
+# which touch a device) once on the local runner. A weekly re-run on a GitHub-hosted
 # runner proves it still passes from a clean machine (fleet-state
 # docs/runbooks/git/github-actions-runner.md). Device acceptance stays manual;
 # releases stay in release.yml.

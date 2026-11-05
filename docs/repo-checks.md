@@ -6,7 +6,7 @@
 scripts/check.sh            # 或 scripts/check.sh --quiet
 ```
 
-默认只跑改到对应文件的节（改动集见 `scripts/changeset.sh`），`--all` 全跑。
+每次全跑。
 
 发布 CI（`.github/workflows/release.yml`）在发布前也会跑它；推送 main 后，`.github/workflows/ci.yml` 在本机 runner 经 `scripts/verify.sh` 全跑一次。
 

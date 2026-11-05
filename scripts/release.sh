@@ -61,7 +61,7 @@ echo "OK: 可快进推送（本地领先 $AHEAD 个提交）"
 
 # 6. 离线检查：任何一项失败都不打标签、不推送（CI 的检查在推送之后才跑，失败也撤不回）
 echo "== 离线检查"
-bash scripts/verify.sh --all --quiet
+bash scripts/verify.sh --quiet
 
 # 7. 构建守护二进制并打包（二进制须出自本提交且工作区干净，CI 对标签构建再核对一次）
 bash scripts/build_daemon.sh
