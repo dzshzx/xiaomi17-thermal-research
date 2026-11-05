@@ -6,9 +6,9 @@
 scripts/check.sh            # 或 scripts/check.sh --quiet
 ```
 
-默认只跑改到对应文件的节（改动集见 `scripts/changeset.sh`），`--all` 九节全跑。
+默认只跑改到对应文件的节（改动集见 `scripts/changeset.sh`），`--all` 全跑。
 
-CI（`.github/workflows/release.yml` 与模板 `ci/release.yml`）在发布前也会跑它；推送 main 后，`.github/workflows/ci.yml` 在本机 runner 经 `scripts/verify.sh` 全跑一次。
+发布 CI（`.github/workflows/release.yml`）在发布前也会跑它；推送 main 后，`.github/workflows/ci.yml` 在本机 runner 经 `scripts/verify.sh` 全跑一次。
 
 ## 检查项
 
@@ -21,8 +21,9 @@ CI（`.github/workflows/release.yml` 与模板 `ci/release.yml`）在发布前�
 | 5 | `docs/` 无孤儿文档 | 无人引用的文档等于不存在 |
 | 6 | 无 emoji | 统一用文字表达，不依赖字体支持 |
 | 7 | 无构建产物入库 | 分发源是 GitHub Releases |
-| 8 | CI 模板与 workflow 同步 | 改一处忘另一处 |
 | 9 | WebUI 不得写死版本号 | 页面版本与 `module.prop` 漂移，面板显示的信息已错却看不出来 |
+
+第 8 项（CI 模板与 workflow 同步）随 `ci/release.yml` 模板一起删除，其余节号不变。
 
 ## 第 1 项为什么重要
 

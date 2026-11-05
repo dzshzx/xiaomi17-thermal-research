@@ -2,7 +2,7 @@
 # 仓库守卫检查 —— 机械拦住会导致静默失效的那几类违规。
 #
 # 用法:  scripts/check.sh          # 在仓库根运行，按改动集选节（改动集见 scripts/changeset.sh）
-#        scripts/check.sh --all    # 九节全跑
+#        scripts/check.sh --all    # 全跑
 #        scripts/check.sh --quiet  # 只输出结论
 #
 # 每条检查都保护一条**会静默失效的不变量**，由来见 docs/repo-checks.md。
@@ -20,7 +20,7 @@ for arg in "$@"; do
   esac
 done
 
-# 每节只在改到它检查的文件时跑；节号不变（文档按「第 N 项」引用），未选中的节不输出。
+# 每节只在改到它检查的文件时跑；节号不变（文档按「第 N 项」引用，第 8 项已删），未选中的节不输出。
 . scripts/changeset.sh
 cs_init "$ALL" scripts/verify.sh scripts/check.sh scripts/changeset.sh
 cs_step 1-device-path 'module/*.sh' 'module/v3/daemon/*.go'
@@ -30,7 +30,6 @@ cs_step 4-md-links '*'
 cs_step 5-doc-index 'docs/*'
 cs_step 6-emoji '*.md' '*.sh' '*.py' '*.yml' '*.yaml' '*.conf' '*.prop' '*.html' '*.js' '*.css' '*.txt' '*.json' '*.awk' '*.go'
 cs_step 7-artifacts '*.zip' '*.apk'
-cs_step 8-ci-sync ci/release.yml .github/workflows/release.yml
 cs_step 9-webui-version 'module/*/webroot/*'
 cs_report 'check.sh'
 
@@ -192,20 +191,6 @@ if [ -n "$TRACKED" ]; then
   printf '%s\n' "$TRACKED" | sed 's/^/       /'
 else
   pass "无构建产物入库"
-fi
-fi
-
-# ---------------------------------------------------------------- 8
-if cs_on 8-ci-sync; then
-section "8. CI 模板同步"
-if [ -f ci/release.yml ] && [ -f .github/workflows/release.yml ]; then
-  if cmp -s ci/release.yml .github/workflows/release.yml; then
-    pass "ci/release.yml 与 .github/workflows/ 一致"
-  else
-    fail "ci/release.yml 与 .github/workflows/release.yml 不一致（需同步）"
-  fi
-else
-  fail "ci/release.yml 或 .github/workflows/release.yml 缺失（两份须同时存在且一致）"
 fi
 fi
 
