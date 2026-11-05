@@ -1,10 +1,8 @@
-#!/usr/bin/env -S uv run --locked --quiet --script
+#!/usr/bin/env -S uv run --quiet --script
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
 #
-# [tool.uv]
-# exclude-newer = "3 days"
 # ///
 """Stdlib offline regression for GPU profile scoping, Perf streams and thermal codec.
 No device nodes, daemons, mounts, properties or partitions are changed.

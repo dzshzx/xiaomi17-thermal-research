@@ -1,10 +1,8 @@
-#!/usr/bin/env -S uv run --locked --quiet --script
+#!/usr/bin/env -S uv run --quiet --script
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
 #
-# [tool.uv]
-# exclude-newer = "3 days"
 # ///
 # 分析 powerkeeper 的 sqlite 库
 import sqlite3, os, sys

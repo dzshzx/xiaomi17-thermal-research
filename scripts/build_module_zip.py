@@ -1,13 +1,11 @@
-#!/usr/bin/env -S uv run --locked --quiet --script
+#!/usr/bin/env -S uv run --quiet --script
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
 #
-# [tool.uv]
-# exclude-newer = "3 days"
 # ///
 """打包 Xiaomi 17 温控模块为 KernelSU/Magisk 可刷入 zip。
-用法: uv run --locked --script scripts/build_module_zip.py [--module-dir module/v3] [--thermal-payload 目录] [--thermal-payload-nogpu 目录] [--thermal-payload-nochg 目录] [--thermal-payload-nogpu-nochg 目录] [--suffix 标记]
+用法: uv run --script scripts/build_module_zip.py [--module-dir module/v3] [--thermal-payload 目录] [--thermal-payload-nogpu 目录] [--thermal-payload-nochg 目录] [--thermal-payload-nogpu-nochg 目录] [--suffix 标记]
 产物: module/release/xiaomi17_charge_thermal_v<版本>[_<标记>].zip
 
 模块目录默认 module/v3（Go 守护 xtcd：打包前先调用 scripts/build_daemon.sh 重新构建，避免把过期二进制打进包，

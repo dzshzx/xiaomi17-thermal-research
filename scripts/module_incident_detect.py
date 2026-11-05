@@ -1,10 +1,8 @@
-#!/usr/bin/env -S uv run --locked --quiet --script
+#!/usr/bin/env -S uv run --quiet --script
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
 #
-# [tool.uv]
-# exclude-newer = "3 days"
 # ///
 """Read-only symptom detector for captured module samples; exit 1 means observed symptoms."""
 import argparse, json, re, sys

@@ -1,14 +1,12 @@
-#!/usr/bin/env -S uv run --locked --quiet --script
+#!/usr/bin/env -S uv run --quiet --script
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
 #
-# [tool.uv]
-# exclude-newer = "3 days"
 # ///
 """按电池温度档与亮/熄屏汇总充电观察 samples.csv 的电池端功率。
 
-用法: uv run --locked --script scripts/charge_band_summary.py samples.csv [samples.csv ...]
+用法: uv run --script scripts/charge_band_summary.py samples.csv [samples.csv ...]
 输入列见 charge_only_observe.sh：batt_01c(0.1°C)、ibat_uA、vbat_uV、status、screen_state。
 只统计 status=Charging 的样本；功率 = |ibat| * vbat，单位 W。输出 JSON 到 stdout。
 """

@@ -1,10 +1,8 @@
-#!/usr/bin/env -S uv run --locked --quiet --script
+#!/usr/bin/env -S uv run --quiet --script
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
 #
-# [tool.uv]
-# exclude-newer = "3 days"
 # ///
 """Bounded offline replay of captured AArch64 quick-charge temperature gate instructions.
 Executes .text+0x83a4..0x86a8 using synthetic driver/table memory, captured DT strings,

@@ -14,8 +14,8 @@ Xiaomi 17（pudding，SM8850/canoe）的温控机制研究与 KernelSU 模块 `x
 
 交付前离线检查：`bash scripts/verify.sh` 每次全跑（`--quiet` 只出结论），单项命令见 scripts/README.md。
 
-- 测试脚本没有单用例选择器，整文件运行只需数秒。`TEST_SHELL=dash`（或 busybox sh）可换执行 shell；`EXPORT_SHELL=<文件> uv run --locked --script scripts/test_safety.py` 导出可在手机上跑的 Android shell 版用例。
-- 构建：先 `bash scripts/build_daemon.sh`（断言 Go 工具链等于 `.go-version`，交叉构建 `module/v3/xtcd`，已忽略不入库），再 `uv run --locked --script scripts/build_module_zip.py [--suffix <标记>]`，产物在已忽略的 `module/release/`；候选用 `--suffix` 带改动哈希，与同版本号正式包区分。`--module-dir module/v2` 打包冻结的 shell 回退版。
+- 测试脚本没有单用例选择器，整文件运行只需数秒。`TEST_SHELL=dash`（或 busybox sh）可换执行 shell；`EXPORT_SHELL=<文件> uv run --script scripts/test_safety.py` 导出可在手机上跑的 Android shell 版用例。
+- 构建：先 `bash scripts/build_daemon.sh`（断言 Go 工具链等于 `.go-version`，交叉构建 `module/v3/xtcd`，已忽略不入库），再 `uv run --script scripts/build_module_zip.py [--suffix <标记>]`，产物在已忽略的 `module/release/`；候选用 `--suffix` 带改动哈希，与同版本号正式包区分。`--module-dir module/v2` 打包冻结的 shell 回退版。
 - 文档收尾先跑链接/规则检查，执行源码未改时可沿用对应发布回归凭证；要重新跑设备相关测试，仍按上述隔离边界处理。
 - `scripts/test_module.sh` 是设备实验：会停真机守护并写 sysfs，需另行授权，不属于离线测试。
 

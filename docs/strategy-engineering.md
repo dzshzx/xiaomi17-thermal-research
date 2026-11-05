@@ -110,12 +110,12 @@ quickchg `.data+0x3e0`重定位到`.text+0xacec`；quickchg probe在0x1384注册
 ## 复现与交付检查
 
 ```sh
-PYTHONDONTWRITEBYTECODE=1 uv run --locked --script scripts/test_strategy_engineering.py
-uv run --locked --script scripts/replay_quickcharge_baa.py 原厂quickchg_KO副本 ATL表副本 新输出.json
-uv run --locked --script scripts/xiaomi_thermal_codec.py 原厂mi_thermald_ELF 原始配置目录 新解码目录
-uv run --locked --script scripts/gpu_profile_candidate.py 已确认明文目录 新候选目录 --encoded-sources 原始配置目录 --codec-elf 原厂ELF
-uv run --locked --script scripts/perf_config_audit.py XML快照目录 --logical-clusters 0:0,2:1 --freq0 p0普通频表 --freq6 p6普通频表 --output 新输出.json
-uv run --locked --script scripts/perf_ui_cap_candidate.py perfboostselection.xml副本 新候选目录
+PYTHONDONTWRITEBYTECODE=1 uv run --script scripts/test_strategy_engineering.py
+uv run --script scripts/replay_quickcharge_baa.py 原厂quickchg_KO副本 ATL表副本 新输出.json
+uv run --script scripts/xiaomi_thermal_codec.py 原厂mi_thermald_ELF 原始配置目录 新解码目录
+uv run --script scripts/gpu_profile_candidate.py 已确认明文目录 新候选目录 --encoded-sources 原始配置目录 --codec-elf 原厂ELF
+uv run --script scripts/perf_config_audit.py XML快照目录 --logical-clusters 0:0,2:1 --freq0 p0普通频表 --freq6 p6普通频表 --output 新输出.json
+uv run --script scripts/perf_ui_cap_candidate.py perfboostselection.xml副本 新候选目录
 ```
 
 命令输入均为副本或只读源，输出目录必须新建并与输入分离。本机原厂ELF已按SHA-256固定，OTA后不能靠修改PIN绕过身份审查。BAA回放还依赖已安装的AArch64 objdump；编解码依赖已安装的OpenSSL。

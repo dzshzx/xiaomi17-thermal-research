@@ -1,10 +1,8 @@
-#!/usr/bin/env -S uv run --locked --quiet --script
+#!/usr/bin/env -S uv run --quiet --script
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
 #
-# [tool.uv]
-# exclude-newer = "3 days"
 # ///
 """Offline audited decoder for captured Qualcomm Perf XML, including length payloads.
 Reads only explicit file inputs. Produces a report, never writes a performance node.

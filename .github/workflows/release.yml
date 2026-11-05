@@ -115,7 +115,7 @@ jobs:
           [ "$MOD" = false ] || { echo "ERR: 二进制在脏工作区构建"; exit 1; }
 
       - name: 打包模块
-        run: uv run --locked --script scripts/build_module_zip.py
+        run: uv run --script scripts/build_module_zip.py
 
       - name: 生成校验和
         run: |
@@ -131,7 +131,7 @@ jobs:
       - name: 生成发布说明
         env:
           TAG: ${{ steps.ver.outputs.tag }}
-        run: uv run --locked --script scripts/release_notes.py "$TAG" > /tmp/notes.md
+        run: uv run --script scripts/release_notes.py "$TAG" > /tmp/notes.md
 
       - name: 发布 / 更新 Release
         env:

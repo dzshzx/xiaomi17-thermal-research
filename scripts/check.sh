@@ -79,7 +79,7 @@ fi
 
 # ---------------------------------------------------------------- 4
 section "4. Markdown 本地链接与表格分行"
-LINK_OUT=$(uv run --locked --script scripts/check_docs.py --self-test)
+LINK_OUT=$(uv run --script scripts/check_docs.py --self-test)
 if [ $? -ne 0 ]; then
   fail "文档结构检查失败"
   printf '%s\n' "$LINK_OUT" | sed 's/^/       /'

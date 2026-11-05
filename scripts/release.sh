@@ -65,7 +65,7 @@ bash scripts/verify.sh --quiet
 
 # 7. 构建守护二进制并打包（二进制须出自本提交且工作区干净，CI 对标签构建再核对一次）
 bash scripts/build_daemon.sh
-uv run --locked --script scripts/build_module_zip.py
+uv run --script scripts/build_module_zip.py
 ZIP="module/release/xiaomi17_charge_thermal_v${VER}.zip"
 [ -f "$ZIP" ] || { echo "ERR: 未生成 $ZIP"; exit 1; }
 ( cd "$(dirname "$ZIP")" && sha256sum "$(basename "$ZIP")" > "$(basename "$ZIP").sha256" )
@@ -92,7 +92,7 @@ echo "OK: 已推送 main 与 $TAG"
 
 # 9. 发布（CI 可能已先建好 Release：此时只更新说明，资产以 CI 按标签构建的为准）
 NOTES_FILE="$(mktemp)"
-uv run --locked --script scripts/release_notes.py "$TAG" > "$NOTES_FILE"
+uv run --script scripts/release_notes.py "$TAG" > "$NOTES_FILE"
 
 if gh release view "$TAG" >/dev/null 2>&1; then
   echo "OK: Release $TAG 已存在（CI 已发布），只更新说明；资产保持 CI 构建版本"

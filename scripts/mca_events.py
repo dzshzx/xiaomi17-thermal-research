@@ -1,17 +1,15 @@
-#!/usr/bin/env -S uv run --locked --quiet --script
+#!/usr/bin/env -S uv run --quiet --script
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
 #
-# [tool.uv]
-# exclude-newer = "3 days"
 # ///
 """枚举 mca_event_block_notify(block, val, data) 调用点。
 
 从反汇编提取参数的两个坑（已规避）：
   1) w0/w1 可能是 `mov wN, wzr`（寄存器形式 = 0），不能只匹配立即数
   2) objdump 行被正则拆组后，第 4 组不含助记符，模式里不要再写 `mov`
-用法: uv run --locked --script mca_events.py <存放 .ko 的目录>
+用法: uv run --script mca_events.py <存放 .ko 的目录>
 """
 import subprocess, re, glob, os, collections, sys
 

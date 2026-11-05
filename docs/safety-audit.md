@@ -132,14 +132,14 @@
 
 ## 首次隔离验证
 
-`uv run --locked --script scripts/test_safety.py` 从真实 run.sh 提取函数和分支，在临时普通文件上执行。
+`uv run --script scripts/test_safety.py` 从真实 run.sh 提取函数和分支，在临时普通文件上执行。
 覆盖 18 个状态/失败场景，加上真实打包器的 GPU 表入包断言，共 19 项。
 修复前最初的 9 项中 7 项失败、2 项对照通过；修复后全部通过。
 通过 EXPORT_SHELL 可导出相同 shell 用例到 Android 执行；仍仅使用临时普通文件。
 
 ```sh
-uv run --locked --script scripts/test_safety.py
-EXPORT_SHELL=/指定的共享路径/xtc_safety_test.sh uv run --locked --script scripts/test_safety.py
+uv run --script scripts/test_safety.py
+EXPORT_SHELL=/指定的共享路径/xtc_safety_test.sh uv run --script scripts/test_safety.py
 # 在 Android 中执行导出的脚本，不读写实际温控节点
 sh /对应的设备路径/xtc_safety_test.sh
 ```

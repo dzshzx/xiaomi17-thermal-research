@@ -1,10 +1,8 @@
-#!/usr/bin/env -S uv run --locked --quiet --script
+#!/usr/bin/env -S uv run --quiet --script
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
 #
-# [tool.uv]
-# exclude-newer = "3 days"
 # ///
 """WebUI 离线模拟页：注入模拟的 KernelSU 桥接，在普通浏览器里查看与操作面板。
 
@@ -19,7 +17,7 @@ apply 真实改写 cf 并同步 meta.conf_sha（可选延迟同步 st.conf_sha �
     # 1. 在设备上采集真实输出到 WORK 目录：
     #      for c in snapshot defaults; do sh ctl.sh $c > WORK/$c.txt; done; sh ctl.sh log 60 > WORK/log.txt
     # 2. 生成页面（默认读仓库 module/v3/webroot/index.html，同目录的样式表与脚本内联进单页）：
-    uv run --locked --script scripts/webui_mock_test.py WORK OUT_DIR
+    uv run --script scripts/webui_mock_test.py WORK OUT_DIR
     # 3. 用任意静态服务器打开 OUT_DIR/index.html?sc=<场景>；OUT_DIR/dark.html 强制深色。
 
 场景 sc：live（原样）、charge（封顶中，快充芯片未工作）、bypass（放行，快充中）、guard（芯片保护中）、

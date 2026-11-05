@@ -17,15 +17,15 @@
 
 ```sh
 bash scripts/check.sh
-uv run --locked --script scripts/test_safety.py
-uv run --locked --script scripts/test_tj_layer.py
-uv run --locked --script scripts/test_daemon_overhead.py
+uv run --script scripts/test_safety.py
+uv run --script scripts/test_tj_layer.py
+uv run --script scripts/test_daemon_overhead.py
 node scripts/test_webui_units.js
-uv run --locked --script scripts/test_deploy_inplace.py
+uv run --script scripts/test_deploy_inplace.py
 (cd module/v3/daemon && gofmt -l ./cmd ./internal; go vet ./... && go test ./...)
-uv run --locked --script scripts/test_daemon_parity.py
+uv run --script scripts/test_daemon_parity.py
 bash scripts/build_daemon.sh
-uv run --locked --script scripts/build_module_zip.py
+uv run --script scripts/build_module_zip.py
 ```
 
 前六项、Go 守护的格式/静态检查/单元测试、对拍与温控策略工程研究原型回归为发布门禁，由`bash scripts/verify.sh`一次跑完（清单只在该脚本维护），最后两项生成构建产物。`build_daemon.sh`断言本机Go等于`.go-version`，交叉构建arm64静态`module/v3/xtcd`（已忽略，不入库）并读回`go version -m`核对平台、CGO关闭、无第三方依赖；构建输出在已忽略的`module/release/`。打包清单由`scripts/build_module_zip.py`的FILES_COMMON加xtcd定义17文件（CPU/GPU两张标定表、system.prop和WebUI），另默认打入`module/v3/thermal*/`四套配置层载荷，各105文件及manifest.txt，共441文件；构建前核对载荷哈希与xtcd是arm64静态ELF并打印其SHA-256。`--module-dir module/v2`打包冻结的shell回退版。载荷绑定ROM版本，ROM升级后先重新生成再发版。研究镜像回放用例单独运行，参数与证据见`scripts/README.md`。

@@ -110,8 +110,8 @@ monitor 段的 `target` 是**冷却设备档位**（GPU 档位 5/6/8/11/13/15，
 
 ```
 sh scripts/capture_scenes.sh        # 采集 17 个场景表（会切 sconfig，结束自动还原）
-uv run --locked --script scripts/compare_models.py   # 双模型对比
-uv run --locked --script scripts/seq.py MONITOR-GPU  # 看单段原始序列
+uv run --script scripts/compare_models.py   # 双模型对比
+uv run --script scripts/seq.py MONITOR-GPU  # 看单段原始序列
 ```
 
 ---
@@ -326,6 +326,6 @@ SIC-BAT 是**第二条与温度相关的充电限流通道**，与 `mca_charger_
 ## 8. 复现
 
 ```
-uv run --locked --script scripts/verify_sic.py      # SIC 段的 trig vs clr 模型对比
-uv run --locked --script scripts/seq.py SIC-BAT     # 单段 (时间, 温度, 输出) 序列
+uv run --script scripts/verify_sic.py      # SIC 段的 trig vs clr 模型对比
+uv run --script scripts/seq.py SIC-BAT     # 单段 (时间, 温度, 输出) 序列
 ```

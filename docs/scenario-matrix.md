@@ -102,9 +102,9 @@ IEC 相关的那一族在当前固件里是**死配置**。
 ## 5. 复现
 
 ```bash
-uv run --locked --script scripts/scenario_matrix.py Thermal.xml    # 导出完整对照表 + 校验
-uv run --locked --script scripts/scenario_space.py                 # 等价性验证（20 万样本）
-uv run --locked --script scripts/scenario_reachable.py             # 可达集与遮蔽归因
+uv run --script scripts/scenario_matrix.py Thermal.xml    # 导出完整对照表 + 校验
+uv run --script scripts/scenario_space.py                 # 等价性验证（20 万样本）
+uv run --script scripts/scenario_reachable.py             # 可达集与遮蔽归因
 ```
 
 输入：`data/cloud-control/powerkeeper_Thermal.xml`（即 `setting_dto` 所在文件）。

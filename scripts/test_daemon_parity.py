@@ -1,10 +1,8 @@
-#!/usr/bin/env -S uv run --locked --quiet --script
+#!/usr/bin/env -S uv run --quiet --script
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
 #
-# [tool.uv]
-# exclude-newer = "3 days"
 # ///
 """v3 Go 守护与 v2 shell 守护的逐轮对拍（离线，只用临时目录，不碰真实 sysfs）。
 
@@ -16,7 +14,7 @@ XTC_SYSROOT 指向假目录、XTC_V2_COMPAT=1、XTC_TICK_MS=0。两侧按步进�
 engine.log（去掉时间戳、把各自根目录换成 $ROOT）、所有节点文件、配置层目标目录、数据目录记录。
 退出后再比较一次（退出清理）。任一场景任一轮有差异即失败并打印差异。
 
-用法: uv run --locked --script scripts/test_daemon_parity.py [--go <xtcd 本机版>] [--scenario 名 ...] [--keep] [--shell-only]
+用法: uv run --script scripts/test_daemon_parity.py [--go <xtcd 本机版>] [--scenario 名 ...] [--keep] [--shell-only]
   --go 省略时先用 scripts/build_daemon.sh --host 构建；--keep 保留临时目录便于查看；--shell-only 只跑 shell 侧（检查副本本身能跑）。
 """
 import argparse, hashlib, os, re, shutil, subprocess, sys, tempfile, time

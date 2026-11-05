@@ -8,16 +8,16 @@
 
 ```sh
 bash scripts/check.sh            # 仓库守卫，各节全跑，--quiet 只出结论
-uv run --locked --script scripts/test_safety.py   # 守护状态机：充电/GPU/保险丝/清理分支
-uv run --locked --script scripts/test_tj_layer.py # 配置层与芯片降频温度
-uv run --locked --script scripts/test_daemon_overhead.py # 常态批量校验与读取兼容性
+uv run --script scripts/test_safety.py   # 守护状态机：充电/GPU/保险丝/清理分支
+uv run --script scripts/test_tj_layer.py # 配置层与芯片降频温度
+uv run --script scripts/test_daemon_overhead.py # 常态批量校验与读取兼容性
 node scripts/test_webui_units.js # WebUI 语法与 pure 段换算
-uv run --locked --script scripts/test_deploy_inplace.py # 隔离部署与回滚
+uv run --script scripts/test_deploy_inplace.py # 隔离部署与回滚
 (cd module/v3/daemon && go vet ./... && go test ./...)   # v3 Go 守护单元测试（本机架构）
-uv run --locked --script scripts/test_daemon_parity.py  # v2 shell 与 v3 Go 守护逐轮对拍（自动构建本机版 xtcd）
+uv run --script scripts/test_daemon_parity.py  # v2 shell 与 v3 Go 守护逐轮对拍（自动构建本机版 xtcd）
 ```
 
-`test_daemon_overhead.py`：30项临时文件回归，覆盖正常配置层批量校验的哈希调用数、ROM/载荷篡改、外来文件、所有权落盘失败、历史条目、待重启、工具空/部分确认；以及每轮变量版读取（含read_value、rval与cat的输出/返回值逐文件一致）、投票解析、频率查档、开机秒数与原写法的逐例对照，配置重载判断与每轮stat比较的随机序列对照，主循环命令替换白名单和状态文件键名顺序。设置`XTC_EXPORT_DIR`与`XTC_EXPORT_AS`时另把对照用例导出为手机可直接运行的脚本。不读取或写入真实sysfs，不启动守护。用法：`uv run --locked --script scripts/test_daemon_overhead.py`；低开销候选验收时与现有检查一并运行。
+`test_daemon_overhead.py`：30项临时文件回归，覆盖正常配置层批量校验的哈希调用数、ROM/载荷篡改、外来文件、所有权落盘失败、历史条目、待重启、工具空/部分确认；以及每轮变量版读取（含read_value、rval与cat的输出/返回值逐文件一致）、投票解析、频率查档、开机秒数与原写法的逐例对照，配置重载判断与每轮stat比较的随机序列对照，主循环命令替换白名单和状态文件键名顺序。设置`XTC_EXPORT_DIR`与`XTC_EXPORT_AS`时另把对照用例导出为手机可直接运行的脚本。不读取或写入真实sysfs，不启动守护。用法：`uv run --script scripts/test_daemon_overhead.py`；低开销候选验收时与现有检查一并运行。
 
 2026-10-12守护开销的一次性隔离工具登记于[data/daemon-overhead/20261012](../data/daemon-overhead/20261012/README.md)：提取读取函数、复制传感器/配置夹具、原生Shell回放与差分；只写实验目录，真实节点模式只读，不启动run.sh或操作现役守护。第二轮含完整主循环副本回放，仍不执行真实硬件写入。
 
@@ -27,7 +27,7 @@ uv run --locked --script scripts/test_daemon_parity.py  # v2 shell 与 v3 Go 守
 | `test_daemon_parity.py`（场景表 `parity_scenarios.py`） | **v2 与 v3 守护逐轮对拍**：把 module/v2 的 run.sh 完整副本与本机构建的 xtcd 放在两棵相同的假目录树上，按步进协议逐轮前进并比较状态文件、日志与全部节点写入；只用临时目录。`--scenario 名` 选场景，`--keep` 保留目录，`--shell-only` 只跑 shell 侧 |
 | `check.sh` | **仓库守卫**：拦写死节点路径 / shell 语法 / state.txt 单键 / 断链 / 版本漂移 / 产物入库 / CI 同步。CI 也跑 |
 | `test_module.sh` | **设备实验**：隔离配置目录，仍会停止真机守护并写sysfs；执行前重新审查并取得授权 |
-| `webui_mock_test.py` | WebUI 离线模拟页：注入模拟 KernelSU 桥接与真实命令输出，生成可操作页面与强制深色版；`?sc=` 切换充电/保护触发/配置层关闭等场景，写命令与提示记录在页面底部。用法 `uv run --locked --script scripts/webui_mock_test.py 采集目录 输出目录` |
+| `webui_mock_test.py` | WebUI 离线模拟页：注入模拟 KernelSU 桥接与真实命令输出，生成可操作页面与强制深色版；`?sc=` 切换充电/保护触发/配置层关闭等场景，写命令与提示记录在页面底部。用法 `uv run --script scripts/webui_mock_test.py 采集目录 输出目录` |
 | `deploy_inplace.sh` | 设备端原地部署模块 ZIP：校验哈希、备份并核对、逐文件覆盖并 cmp、全部一致才重启守护；任一复制或 cmp 失败不重启，按备份逐文件回滚并核对（退出码 1），回滚未确认时退出码 2 并保留备份。改安装目录，仅在用户要求时使用。用法 `sh deploy_inplace.sh ZIP SHA256` |
 | `verify_by_scene.py`、`verify_sic.py`、`analyze_synth.py`、`compare_models.py` | 热控表与实际输出的离线比对 |
 
@@ -89,7 +89,7 @@ uv run --locked --script scripts/test_daemon_parity.py  # v2 shell 与 v3 Go 守
 
 `pdp_evidence.py`：对固定SHA-256的PDP固件副本生成有界Thumb反汇编，并检查通知头/回调指针；不读取或写入运行时MMIO。参数：固件副本、输出目录。
 
-`map_tsens.py`：只读解析保存的live DTB，输出TSENS控制器、thermal-sensors引用与传感器编号映射。用法：`uv run --locked --script scripts/map_tsens.py live.dtb 输出.json`。
+`map_tsens.py`：只读解析保存的live DTB，输出TSENS控制器、thermal-sensors引用与传感器编号映射。用法：`uv run --script scripts/map_tsens.py live.dtb 输出.json`。
 
 `lmh_step.sh`：Android单步负载采集。绑核生成spin或sha负载，约40Hz记录两簇逐传感器温度、LMH上报、policy上下限与请求、dynTj，独立ftrace实例记录限值与请求事件，simpleperf每100ms记录每核cycles与instructions。可选`FIXF`固定policy6频率；`DYNTJ`保持dynTj，或`HWTRIP`直写cpu-hw-trip-0/1（二者互斥，80000–105000）；步结束及异常退出时恢复。安全检查为40Hz：电池45°C、USB接入或CPU传感器达到97°C中止，阈值高于95°C时中止线为目标+2°C、最高106°C。用法 `sh lmh_step.sh 输出目录 标签 核列表 spin|sha|idle 负载秒 [前置秒] [后置秒]`。
 
@@ -105,19 +105,19 @@ uv run --locked --script scripts/test_daemon_parity.py  # v2 shell 与 v3 Go 守
 
 `stale_observe.sh`：只读观察state.txt的ts_epoch与当前时间之差，每秒一次，检验WebUI 30秒过期阈值在真机长轮次下是否误报；超过15秒的样本附layer与layer_reload写入gaps.txt，每60秒更新progress.txt，结束写summary.txt。用法 `sh stale_observe.sh 输出目录 [秒数]`（默认3600）。
 
-`charge_band_summary.py`：把上述 samples.csv 按电池温度1°C档与亮/熄屏汇总电池端功率中位数，输出JSON。用法 `uv run --locked --script scripts/charge_band_summary.py samples.csv ...`。
+`charge_band_summary.py`：把上述 samples.csv 按电池温度1°C档与亮/熄屏汇总电池端功率中位数，输出JSON。用法 `uv run --script scripts/charge_band_summary.py samples.csv ...`。
 
-`dyntj_strip_candidate.py`：离线生成配置层载荷。读固定SHA-256的mi_thermald ELF与`/odm/etc`原厂配置（ELF变了会拒绝运行，须先按safety-audit第10项对新ELF重新审查编解码），删除每个文件中`device=dynamic_ttj`的monitor段（各场景段名不同），其余字节保留，按原codec重新加密并校验往返；输出新目录与manifest.json。不安装、不重启mi_thermald。用法 `uv run --locked --script scripts/dyntj_strip_candidate.py ELF ODM_ETC 新输出目录`；正式载荷存于`module/v2/thermal/`，`--strip-gpu`输出存`thermal-nogpu/`，`--strip-charge`输出存`thermal-nochg/`，两项同时启用的输出存`thermal-nogpu-nochg/`。`build_module_zip.py`默认打入四套载荷并逐文件核对manifest哈希；`--thermal-payload*`可指定其他目录做候选。ROM升级导致`/odm/etc`哈希变化时需重新生成并替换四个目录。
+`dyntj_strip_candidate.py`：离线生成配置层载荷。读固定SHA-256的mi_thermald ELF与`/odm/etc`原厂配置（ELF变了会拒绝运行，须先按safety-audit第10项对新ELF重新审查编解码），删除每个文件中`device=dynamic_ttj`的monitor段（各场景段名不同），其余字节保留，按原codec重新加密并校验往返；输出新目录与manifest.json。不安装、不重启mi_thermald。用法 `uv run --script scripts/dyntj_strip_candidate.py ELF ODM_ETC 新输出目录`；正式载荷存于`module/v2/thermal/`，`--strip-gpu`输出存`thermal-nogpu/`，`--strip-charge`输出存`thermal-nochg/`，两项同时启用的输出存`thermal-nogpu-nochg/`。`build_module_zip.py`默认打入四套载荷并逐文件核对manifest哈希；`--thermal-payload*`可指定其他目录做候选。ROM升级导致`/odm/etc`哈希变化时需重新生成并替换四个目录。
 
 `test_tj_layer.py`：离线测试run.sh配置层与芯片温度阈值逻辑（代码在其载入的run_layer.sh）（应用、幂等、原厂哈希不符、他人文件、Eclipse冲突、撤下只删本模块文件、模块目录消失、Tj保险触发与恢复、电池保险丝、外部改写纠正、配置回落）、芯片温度失读、撤下失败报错与重试、载荷输出哈希变化后的所有权迁移）及uninstall.sh撤下，全部在临时目录中运行。
 
-`load_thermal_analyze.py`：离线分析上述输出，给出稳态温度与主导传感器、LMH首次下降、三个时间窗的请求/LMH上报/PMU时钟/IPC。用法 `uv run --locked --script scripts/load_thermal_analyze.py 根目录 步骤...`。
+`load_thermal_analyze.py`：离线分析上述输出，给出稳态温度与主导传感器、LMH首次下降、三个时间窗的请求/LMH上报/PMU时钟/IPC。用法 `uv run --script scripts/load_thermal_analyze.py 根目录 步骤...`。
 
 `trace_lmh_limits.sh`：Android短时独立trace实例，同时观察SCMI PERF普通/快速通道的LIMITS_SET和LEVEL_SET及LMH事件；20秒后保存并清理。不修改温控配置，不制造负载。
 
-`pdp_window_trace.py`：固定PDP镜像的DVFS窗口、LLM来源6/20有界指令回放；使用合成内存，生成21个用例的路径与请求记录。用法 `uv run --locked --script scripts/pdp_window_trace.py 固件副本 输出目录`。
+`pdp_window_trace.py`：固定PDP镜像的DVFS窗口、LLM来源6/20有界指令回放；使用合成内存，生成21个用例的路径与请求记录。用法 `uv run --script scripts/pdp_window_trace.py 固件副本 输出目录`。
 
-`pdp_plm_trace.py`：固定PDP镜像的PLM请求、两路汇总、通知门控和普通LEVEL_GET有界回放；含140项定向/固定种子组合检查，依赖`pdp_window_trace.py`解释器。用法 `uv run --locked --script scripts/pdp_plm_trace.py 固件副本 输出目录`。
+`pdp_plm_trace.py`：固定PDP镜像的PLM请求、两路汇总、通知门控和普通LEVEL_GET有界回放；含140项定向/固定种子组合检查，依赖`pdp_window_trace.py`解释器。用法 `uv run --script scripts/pdp_plm_trace.py 固件副本 输出目录`。
 
 `check_docs.py`：全仓Markdown本地链接、表格分行检查；`--self-test`用临时夹具验证断链和折叠表格会失败。由check.sh第4项调用。
 
@@ -133,7 +133,7 @@ uv run --locked --script scripts/test_daemon_parity.py  # v2 shell 与 v3 Go 守
 
 `module_incident_detect.py`：离线读取旧10秒module-monitor日志，检测目标之外的CPU上限及低净电池电流；返回1表示已观察到症状，0表示本数据未检出，不能用来证明因果或完整验收通过。
 
-`replay_quickcharge_gate.py`：对固定SHA-256本机quickchg KO的温度门控核心做有界AArch64指令执行，读取捕获的NUL分隔温度表，使用合成驱动内存/显式读温度、日志、FG调用替身；各表10项断言。用法 `uv run --locked --script scripts/replay_quickcharge_gate.py KO副本 温度表副本 输出.json`，需要已安装的aarch64-linux-gnu-objdump。不读写实时节点，不代替高温硬件验收。
+`replay_quickcharge_gate.py`：对固定SHA-256本机quickchg KO的温度门控核心做有界AArch64指令执行，读取捕获的NUL分隔温度表，使用合成驱动内存/显式读温度、日志、FG调用替身；各表10项断言。用法 `uv run --script scripts/replay_quickcharge_gate.py KO副本 温度表副本 输出.json`，需要已安装的aarch64-linux-gnu-objdump。不读写实时节点，不代替高温硬件验收。
 
 `perflock_records_observe.sh`：Android持续只读增量采集系统已有`/proc/perflock_records`，睡眠20秒，不开启记录/trace、不改属性，原文时间为UTC。输出到已存在的新证据目录；每小时新文件，环覆盖/重置时标记可能缺口。停止或重启结束，不自动删除历史。
 
@@ -149,4 +149,4 @@ uv run --locked --script scripts/test_daemon_parity.py  # v2 shell 与 v3 Go 守
 
 `replay_quickcharge_baa.py`：检查本机quickchg KO身份，执行真实BAA更新器核心后接温度门控；合成内存，显式分配/复制/释放/日志替身，不打开/dev接口。各表12项，结果不构成高温实机验收。构造参数`allocation_fail_at`可注入分配失败，命令行默认不注入。
 
-`test_strategy_engineering.py`：43项离线正反例，涵盖codec已知明文oracle/异常、GPU段作用域和Perf标量/变长/候选资源。用法 `PYTHONDONTWRITEBYTECODE=1 uv run --locked --script scripts/test_strategy_engineering.py`；不操作设备控制节点。
+`test_strategy_engineering.py`：43项离线正反例，涵盖codec已知明文oracle/异常、GPU段作用域和Perf标量/变长/候选资源。用法 `PYTHONDONTWRITEBYTECODE=1 uv run --script scripts/test_strategy_engineering.py`；不操作设备控制节点。
