@@ -4,7 +4,7 @@
 
 ## 检查与测试
 
-`verify.sh` 一次跑完的各项可单独运行（研究原型回归四项的命令见 `docs/charge-permission-lease.md`、`docs/charge-shadow-lifetime.md`、`docs/charge-integration-matrix.md`、`docs/strategy-engineering.md`）：
+`verify.sh` 一次跑完的各项可单独运行（研究原型回归的命令见 `docs/strategy-engineering.md`）：
 
 ```sh
 bash scripts/check.sh            # 仓库守卫，各节全跑，--quiet 只出结论
@@ -23,7 +23,7 @@ uv run --locked --script scripts/test_daemon_parity.py  # v2 shell 与 v3 Go 守
 
 | 脚本 | 用途 |
 |---|---|
-| `verify.sh` | **交付前离线检查**：check.sh、五项模块离线测试、v3 Go 守护的 gofmt/go vet/go test 与四项研究原型回归，任一失败即停；每次全跑；release.sh 与 CI 都调用它，`--quiet` 只出结论 |
+| `verify.sh` | **交付前离线检查**：check.sh、五项模块离线测试、v3 Go 守护的 gofmt/go vet/go test 与温控策略工程研究原型回归，任一失败即停；每次全跑；release.sh 与 CI 都调用它，`--quiet` 只出结论 |
 | `test_daemon_parity.py`（场景表 `parity_scenarios.py`） | **v2 与 v3 守护逐轮对拍**：把 module/v2 的 run.sh 完整副本与本机构建的 xtcd 放在两棵相同的假目录树上，按步进协议逐轮前进并比较状态文件、日志与全部节点写入；只用临时目录。`--scenario 名` 选场景，`--keep` 保留目录，`--shell-only` 只跑 shell 侧 |
 | `check.sh` | **仓库守卫**：拦写死节点路径 / shell 语法 / state.txt 单键 / 断链 / 版本漂移 / 产物入库 / CI 同步。CI 也跑 |
 | `test_module.sh` | **设备实验**：隔离配置目录，仍会停止真机守护并写sysfs；执行前重新审查并取得授权 |
