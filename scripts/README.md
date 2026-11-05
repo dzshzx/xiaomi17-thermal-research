@@ -147,24 +147,6 @@ uv run --locked --script scripts/test_daemon_parity.py  # v2 shell 与 v3 Go 守
 
 `perf_ui_cap_candidate.py`：在分离目录生成4个精确Canoe 0x11a0 UI提示的MAX删除候选，保留MIN/GPU/调度等资源与其它XML语义；不替换配置或重启服务。
 
-`replay_quickcharge_baa.py`：检查本机quickchg KO身份，执行真实BAA更新器核心后接温度门控；合成内存，显式分配/复制/释放/日志替身，不打开/dev接口。各表12项，结果不构成高温实机验收。构造参数`allocation_fail_at`可注入分配失败（供replay_charge_permission_lease.py复用），命令行默认不注入。
+`replay_quickcharge_baa.py`：检查本机quickchg KO身份，执行真实BAA更新器核心后接温度门控；合成内存，显式分配/复制/释放/日志替身，不打开/dev接口。各表12项，结果不构成高温实机验收。构造参数`allocation_fail_at`可注入分配失败，命令行默认不注入。
 
 `test_strategy_engineering.py`：43项离线正反例，涵盖codec已知明文oracle/异常、GPU段作用域和Perf标量/变长/候选资源。用法 `PYTHONDONTWRITEBYTECODE=1 uv run --locked --script scripts/test_strategy_engineering.py`；不操作设备控制节点。
-
-## 充电有限许可（离线规范与真实指令组合）
-
-`charge_permission_lease.py`：未来内核许可的纯Python规范模型；显式时钟/timer事件、传感器/限流确认、代际和停机ACK。不创建真实timer，不访问设备，不提供部署默认值。
-
-`test_charge_permission_lease.py`：46项确定性故障/边界测试，含2000固定种子组合；不代替真实锁竞争或CP退出测试。
-
-`replay_charge_permission_lease.py`：固定KO/表身份，真实BAA/门控指令与假设影子调度组合，两表各27项及700项原厂比较；分配失败和旧缓冲kfree证据。`--require-baa-contract`预期退出1，表示现有BAA独立路径违反合同。输出必须新目录，不打开真实接口。
-
-## 充电影子表生命周期（离线）
-
-`audit_charge_lifetime.py`：固定quickchg/smart ELF，逐指令核对字节、16固定锚点与5工作项映射，枚举直接调用和保守D偏移提示；不是完整CFG/别名/锁序证明。只读KO副本，输出到新目录。
-
-`replay_charge_retained_alias.py`：实际门控/status核心指令与合成内存，证明切根后仍保留子表别名、同index新表未重绑；不free真实内存。`--require-root-only-contract`预期退出1。只写新JSON。
-
-`charge_shadow_lifetime.py`：协作回收线性化模型，覆盖别名/读者/工作/BAA写者、stop/grace代际与上下文预条件；不实现真实锁/RCU/工作队列或CP读回。
-
-`test_charge_shadow_lifetime.py`：37项，含720次序、静态解析/重定位优先级/错误字节拒绝；不为内核并发验收。

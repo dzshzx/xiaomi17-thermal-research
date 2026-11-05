@@ -33,9 +33,6 @@
 | `community-research/20261006/` | 10个原始社区项目、选读源文件哈希、充电持久化路径静态补查 | docs/community-research.md |
 | `community-research/20261007-peer-module/` | 用户提供的第三方模块定制温控v6.2静态分析：文件哈希、ELF符号/字符串、常量等值与解密校验 | docs/community-research.md |
 | `strategy-engineering/20261006/` | BAA许可24项回放、GPU/Perf候选manifest、105文件编解码及43项回归 | docs/strategy-engineering.md |
-| `charge-permission-lease/20261006/` | 有限许可46项模型、两表各27项指令组合/700项比较、分配失败/旧指针证据及只读兼容性 | docs/charge-permission-lease.md |
-| `charge-lifetime-audit/20261006/` | 16锚点/5工作项、真实持久别名回放、37项生命周期/720次序及四项变异 | docs/charge-shadow-lifetime.md |
-| `charge-integration-matrix/20261006/` | 20个别名槽访问点穷举、BAA经ops槽可达、remove不排空；10行矩阵、15项绑定测试、6项变异/篡改检测 | docs/charge-integration-matrix.md |
 | `charge-gate/20261006/` | 48°C门控三次真机退出、同会话回差与重插清零、在用ATL表核对、运行时改表与dtbo两条路线的只读可行性 | docs/module-runtime-observation.md |
 | `charge-acceptance/` | 候选真机验收：限流、开关、GPU、退出及用户负载 | docs/safety-audit.md |
 | `lmh-mechanism/` | 源码/固件静态、回放、传感器映射与20秒trace基线 | docs/lmh-mechanism.md |

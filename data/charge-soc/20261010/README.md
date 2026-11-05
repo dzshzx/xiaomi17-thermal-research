@@ -70,7 +70,7 @@
 - live DT `qc_taper_soc_thr=100`，不是80。这只证明该具体QC参数的数值，不代表穷尽全部用户态策略；现场协议为PD_PPS。
 - 模块 `module/v2/run.sh` 的充电曲线基于电池温度，现场为400:18400 440:18400 475:2000，无80%分档。它覆盖curr_max投票并移除选定系统机身充电温控段，不改快充策略的电压行与退出逻辑。
 - live DT `ffc_para_40_48`三元组（mV/mA/mA）：4285/18400/12400；4345/12400/12204；4395/12204/10170；4495/10170/8136；4555/8136/2644。说明原始快充方案按电压分阶段，并不是一条80%固定瓦数表。受运行时表更新、smart_fv与当前force覆盖影响，不能把这些静态电流值当成本轮实际限值。
-- [`docs/charging-thermal.md`](../../../docs/charging-thermal.md) 已区分热投票、策略层与CP/buck；[`docs/strategy-engineering.md`](../../../docs/strategy-engineering.md) 说明正常/FFC电压表可被BAA更新；[`docs/charge-integration-matrix.md`](../../../docs/charge-integration-matrix.md) 登记stage/regulation读者。
+- [`docs/charging-thermal.md`](../../../docs/charging-thermal.md) 已区分热投票、策略层与CP/buck；[`docs/strategy-engineering.md`](../../../docs/strategy-engineering.md) 说明正常/FFC电压表可被BAA更新。
 - 历史 [`data/charge-compare/20261007`](../../charge-compare/20261007/README.md) 两轮实际SOC仅48–63%和49–69%，不能用其中30–45W级结果推论80%以上也应持续同功率；两轮本就不是严格A/B。
 
 ## 边界与复核

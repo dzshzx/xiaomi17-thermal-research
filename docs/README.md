@@ -23,9 +23,6 @@
 | [module-runtime-observation.md](module-runtime-observation.md) | 日期化观察与控制路径 | MSM/SCMI及UI提示、GPU共享节点、48°C门控回放、真机跨越与接管可行性 |
 | [community-research.md](community-research.md) | 社区原始项目对照 | 充电自定义门控目标、温控表/Perf/帧感知调度及跨机型边界；S11为用户提供的第三方温控模块静态分析 |
 | [strategy-engineering.md](strategy-engineering.md) | 离线工程原型 | BAA有限许可边界、本机编解码、GPU/Perf最小配置候选与回归 |
-| [charge-permission-lease.md](charge-permission-lease.md) | 隔离合同与接口缺口 | 期限/传感器/代际/停机确认模型、真实指令回放与内核兼容性；未实现适配器 |
-| [charge-shadow-lifetime.md](charge-shadow-lifetime.md) | 生命周期接入审查 | 持久别名/status读者、工作项/停止上下文、协作回收模型和版本边界 |
-| [charge-integration-matrix.md](charge-integration-matrix.md) | 接入覆盖矩阵 | 20个别名访问点、5工作项、BAA可达路径与remove行为逐行绑定模型义务；适配未实现 |
 | [release-flow.md](release-flow.md) | 当前流程 | 先验收和用户确认，再发布；本地脚本与CI的真实边界 |
 | [repo-checks.md](repo-checks.md) | 检查说明 | 9项守卫、离线回归与真机测试范围 |
 | [lmh-mechanism.md](lmh-mechanism.md) | 研究进行中（速览与分篇索引） | PLM两路汇总、DVFS窗口及LEVEL_GET已分析；真机确认稳态温度随dynTj平移、上报之外的实际时钟降低、dynTj经mi_thermald传播、95–105°C放松收益、cpu-hw-trip保持方式、删段持有dynTj与-13来源；LLM硬件控制律待解 |
