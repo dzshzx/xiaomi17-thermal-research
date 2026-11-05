@@ -58,7 +58,7 @@ Xiaomi 17 的充电、CPU/GPU 温控机制研究，以及可配置、可回退�
 
 ## 使用与开发
 
-- 源码：`module/v2/`；`module/`顶层为v1.0历史版本。
+- 源码：`module/v2/`；v1.0源码已从仓库删除，只在Git历史中。
 - 设备目录：`/data/adb/modules/xiaomi17_charge_thermal`；用户配置：`/data/adb/xiaomi_charge_thermal/config.conf`。
 - 先读取：`sh /data/adb/modules/xiaomi17_charge_thermal/ctl.sh status`。
 - 安装/升级由用户在KernelSU管理器刷ZIP；发布流程见 [release-flow.md](docs/release-flow.md)。

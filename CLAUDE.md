@@ -21,7 +21,7 @@ Xiaomi 17（pudding，SM8850/canoe）的温控机制研究与 KernelSU 模块 `x
 
 ## 模块源码
 
-`module/v3/` 是交付源码（Go 守护 `xtcd`，票 #17，方案与用户决定见 docs/daemon-v3.md）：启动链、Go 包划分、state.txt 键清单、离线测试入口、构建与打包见 module/v3/CLAUDE.md。`module/v2/` 是冻结的 shell 回退版（一行不改；v2.0.14 仍是手机上的现役部署，直到 v3 真机验收完成），其分段与测试截取锚点见 module/v2/CLAUDE.md；`module/` 顶层是 v1.0 历史。
+`module/v3/` 是交付源码（Go 守护 `xtcd`，票 #17，方案与用户决定见 docs/daemon-v3.md）：启动链、Go 包划分、state.txt 键清单、离线测试入口、构建与打包见 module/v3/CLAUDE.md。`module/v2/` 是冻结的 shell 回退版（一行不改；v2.0.14 仍是手机上的现役部署，直到 v3 真机验收完成），其分段与测试截取锚点见 module/v2/CLAUDE.md；v1.0 源码已从仓库删除，只在 Git 历史中。
 
 ## 不变量
 
