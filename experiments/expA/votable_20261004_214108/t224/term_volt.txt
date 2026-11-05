@@ -1,6 +1,0 @@
-force_active=0
-force_val=0
-term_volt: batt_miss:			en=0 v=0
-term_volt: jeita:			en=1 v=4510
-term_volt: cp_to_pmic:			en=0 v=4400
-term_volt: effective=jeita type=Min v=4510

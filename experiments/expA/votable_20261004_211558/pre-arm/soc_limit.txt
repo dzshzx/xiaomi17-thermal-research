@@ -1,5 +1,0 @@
-force_active=0
-force_val=0
-soc_limit: endurance:			en=0 v=0
-soc_limit: navigation:			en=0 v=0
-soc_limit: effective=none type=Min v=101

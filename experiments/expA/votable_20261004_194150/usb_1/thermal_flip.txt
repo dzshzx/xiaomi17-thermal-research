@@ -1,3 +1,0 @@
-force_active=0
-force_val=0
-thermal_flip: effective=none type=Min v=0

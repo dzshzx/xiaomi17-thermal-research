@@ -1,5 +1,0 @@
-force_active=0
-force_val=0
-input_suspend: micharge:			en=0 v=0
-input_suspend: wire_qc:			en=1 v=1
-input_suspend: effective=wire_qc type=Set_Or v=1

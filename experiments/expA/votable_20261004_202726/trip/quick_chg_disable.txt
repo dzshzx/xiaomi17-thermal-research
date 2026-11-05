@@ -1,6 +1,0 @@
-force_active=0
-force_val=0
-quick_chg_disable: batt_auth:			en=0 v=0
-quick_chg_disable: batt_miss:			en=0 v=0
-quick_chg_disable: soc_limit:			en=1 v=0
-quick_chg_disable: effective=soc_limit type=Set_Or v=0

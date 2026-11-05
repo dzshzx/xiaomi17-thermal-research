@@ -1,6 +1,0 @@
-force_active=0
-force_val=0
-buck_5v_in: wire_chg_type:			en=1 v=2500
-buck_5v_in: pmic_inductor:			en=0 v=0
-buck_5v_in: mca_thermal:			en=0 v=0
-buck_5v_in: effective=wire_chg_type type=Min v=2500

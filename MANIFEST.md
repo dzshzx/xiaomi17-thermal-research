@@ -20,7 +20,7 @@
 | `module/v2/` | `ksu_module` 的后续版 | **当前模块源码**（守护 / 调参 / WebUI / 标定表）；`module/` 顶层为 v1.0.0 历史源码 |
 | `docs/archive/` | `PLAN.md` `HANDOFF.md` `C1_recon_20261004.md` `daily_thermal_recon.md` `mt_session.md` | 过程文档原文，未改写 |
 | `module/*` | `ksu_module/` | 模块v1.0.0历史归档（归档时与装机副本一致） |
-| `experiments/expA/` | `expA/` | CSV 采样、日志、votable 快照、实验 A 报告 |
+| `experiments/expA/` | `expA/` | CSV 采样、日志、votable 快照（每次采样一个 `votable_*.tar.gz`）、实验 A 报告 |
 | `experiments/expD/` | `expD_*` + `expA/EXP_D_RESULT.md` | 实验 D 方案、编排器、区域采样、报告 |
 | `experiments/expE/` | `expE_*` + `expA/EXP_E_RESULT.md` | 实验 E 同上 |
 | `scripts/` | 同名脚本 | 采集、负载、守护、监视、解析脚本 |

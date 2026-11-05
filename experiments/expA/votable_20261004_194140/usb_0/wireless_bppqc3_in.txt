@@ -1,3 +1,0 @@
-force_active=0
-force_val=0
-wireless_bppqc3_in: effective=none type=Min v=1600

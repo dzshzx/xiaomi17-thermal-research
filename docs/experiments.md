@@ -9,7 +9,7 @@
 | 守护脚本 | `scripts/expA_guardian_v05.sh` | 采样 + 写开关 + 红线自动还原；v0.5 新增 `--tdie-max`（CP die 自动红线，默认 650 = 65.0°C，0 = 关闭） |
 | 负载脚本 | `scripts/load_cpu.sh` | 多进程 CPU 满载（6 / 8 进程），带 stop-file 机制可干净退出 |
 | 区域采样 | `scripts/expD_zones.sh`、`scripts/expE_orchestrator.sh` | 按 **type 名**解析 thermal zone（重启后编号会重排）采样 charger_therm / battery / batt_temp / conn_therm / cp_tdie |
-| 快照 | `experiments/exp*/votable_*/` | 投票台账（debugfs）快照，用于证明 `en=0/1` 的实际状态 |
+| 快照 | `experiments/expA/votable_*.tar.gz` | 投票台账（debugfs）快照，每次采样一个压缩包（`tar -xzf` 解出同名目录），用于证明 `en=0/1` 的实际状态 |
 | 证据交叉 | dmesg + CSV + votable 快照 | 写入时刻、电流、温度、投票状态四路对齐 |
 
 **安全红线**：电池 ≥45°C、CP die ≥65/85°C（按实验设定）、接口 ≥48°C、充电异常 → 立即还原并停止。
@@ -78,9 +78,9 @@ die 峰值 **80.5°C**（未达 90）；还原后 6s 内回落至 74.0°C；亮�
 
 | 实验 | CSV / 日志 | 快照 | 报告 |
 |---|---|---|---|
-| A | `experiments/expA/expA_20261004_202726.csv|.log`（另有 193103 / 193741 / 194140 / 194150 等早期采样） | `expA/votable_20261004_202726/` | `expA/EXP_A_RESULT.md` |
-| D | `experiments/expA/expA_20261004_211558.csv|.log`、`experiments/expD/expD_zones.csv` | `expA/votable_20261004_211558/` | `expD/EXP_D_RESULT.md` |
-| E | `experiments/expA/expA_20261004_214108.csv|.log`、`experiments/expE/expE_zones.csv` | `expA/votable_20261004_214108/` | `expE/EXP_E_RESULT.md` |
+| A | `experiments/expA/expA_20261004_202726.csv|.log`（另有 193103 / 193741 / 194140 / 194150 等早期采样） | `expA/votable_20261004_202726.tar.gz` | `expA/EXP_A_RESULT.md` |
+| D | `experiments/expA/expA_20261004_211558.csv|.log`、`experiments/expD/expD_zones.csv` | `expA/votable_20261004_211558.tar.gz` | `expD/EXP_D_RESULT.md` |
+| E | `experiments/expA/expA_20261004_214108.csv|.log`、`experiments/expE/expE_zones.csv` | `expA/votable_20261004_214108.tar.gz` | `expE/EXP_E_RESULT.md` |
 
 （D/E 的采样脚本产出的 CSV 落在 `expA/` 目录，按文件名时刻对应；本仓库保留原始路径未做搬移，避免与报告中的索引不符。）
 

@@ -42,4 +42,4 @@
 3. 模块 die 保险丝默认 85 维持（可配 80–90）；die 90 补测需低 SOC+重载（可选）
 
 ## 产物
-expA/expA_20261004_214108.csv|log；votable_20261004_214108/（11 组快照）；expE_zones.csv；load_cpu.sh；expE_orchestrator.sh；本报告
+expA/expA_20261004_214108.csv|log；votable_20261004_214108.tar.gz（11 组快照）；expE_zones.csv；load_cpu.sh；expE_orchestrator.sh；本报告

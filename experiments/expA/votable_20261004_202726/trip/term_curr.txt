@@ -1,6 +1,0 @@
-force_active=0
-force_val=0
-term_curr: jeita:			en=1 v=339
-term_curr: calibration:			en=0 v=0
-term_curr: para_term:			en=0 v=0
-term_curr: effective=jeita type=Max v=339

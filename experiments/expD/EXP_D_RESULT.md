@@ -31,4 +31,4 @@
 
 ## 复原与写入
 - node 1→0（唯一写入）；负载/采样/守护全部正常退出；无残留进程；实验后充电正常继续。
-- 产物：expA/expA_20261004_211558.csv|log；votable_20261004_211558/；expD_zones.csv；load_cpu.sh；expD_orchestrator.sh
+- 产物：expA/expA_20261004_211558.csv|log；votable_20261004_211558.tar.gz；expD_zones.csv；load_cpu.sh；expD_orchestrator.sh
