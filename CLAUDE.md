@@ -6,7 +6,7 @@ Xiaomi 17（pudding，SM8850/canoe）的温控机制研究与 KernelSU 模块 `x
 
 - 模块行为与验收：docs/module-v2.md、docs/safety-audit.md（候选验收与开放问题的唯一清单）。
 - LMH 研究：docs/lmh-mechanism.md。发布步骤：docs/release-flow.md。
-- 正式包与部署身份见 data/releases/<现役版本>/；历次收尾的说明页留在 data/knowledge-closeout/（凭证原件已删，只在 Git 历史中），当前 Git 与工作区状态操作前重新核对。
+- 正式包与部署身份见 data/releases/<现役版本>/；历次收尾的说明页留在 data/knowledge-closeout/，当前 Git 与工作区状态操作前重新核对。
 - 带「当前结论速览」的研究文档先读速览，再按需读证据章节；历史段带日期，不能当作当前行为。
 - scripts/README.md 登记每个工具及其副作用（新工具先登记）；data/README.md 登记证据主题。
 
@@ -21,7 +21,7 @@ Xiaomi 17（pudding，SM8850/canoe）的温控机制研究与 KernelSU 模块 `x
 
 ## 模块源码
 
-`module/v3/` 是交付源码（Go 守护 `xtcd`，票 #17，方案与用户决定见 docs/daemon-v3.md）：启动链、Go 包划分、state.txt 键清单、离线测试入口、构建与打包见 module/v3/CLAUDE.md。`module/v2/` 是冻结的 shell 回退版（一行不改；v2.0.14 仍是手机上的现役部署，直到 v3 真机验收完成），其分段与测试截取锚点见 module/v2/CLAUDE.md；v1.0 源码已从仓库删除，只在 Git 历史中。
+`module/v3/` 是交付源码（Go 守护 `xtcd`，票 #17，方案与用户决定见 docs/daemon-v3.md）：启动链、Go 包划分、state.txt 键清单、离线测试入口、构建与打包见 module/v3/CLAUDE.md。`module/v2/` 是冻结的 shell 回退版（一行不改；v2.0.14 仍是手机上的现役部署，直到 v3 真机验收完成），其分段与测试截取锚点见 module/v2/CLAUDE.md。
 
 ## 不变量
 
