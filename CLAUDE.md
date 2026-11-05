@@ -6,7 +6,7 @@ Xiaomi 17（pudding，SM8850/canoe）的温控机制研究与 KernelSU 模块 `x
 
 - 模块行为与验收：docs/module-v2.md、docs/safety-audit.md（候选验收与开放问题的唯一清单）。
 - LMH 研究：docs/lmh-mechanism.md。发布步骤：docs/release-flow.md。
-- 正式包与部署身份见 data/releases/<现役版本>/；Git 与工作区收尾凭证见 data/knowledge-closeout/ 下最新一份，操作前重新核对。
+- 正式包与部署身份见 data/releases/<现役版本>/；历次收尾的说明页留在 data/knowledge-closeout/（凭证原件已删，只在 Git 历史中），当前 Git 与工作区状态操作前重新核对。
 - 带「当前结论速览」的研究文档先读速览，再按需读证据章节；历史段带日期，不能当作当前行为。
 - scripts/README.md 登记每个工具及其副作用（新工具先登记）；data/README.md 登记证据主题。
 

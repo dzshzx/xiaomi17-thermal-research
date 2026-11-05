@@ -1,5 +1,7 @@
 # 2026-10-20 知识收尾与工作区清场预览
 
+> 本目录只留本页（2026-10-05、2026-10-06 两期另留被 docs/safety-audit.md 引用的 `deployment.json`）；下文提到的其余凭证、清单与一次性脚本已从仓库删除，要看原件用 `git log --diff-filter=D --name-only -- data/knowledge-closeout` 找到删除提交，从它的父提交取回。
+
 日期：2026-10-20，Asia/Shanghai。用户要求“整理项目目录和Git”。范围：本仓库的Git状态、未集成研究、当天现场复核结论与相关文档/规则，以及Eta工作区（`/workspace`，即设备`/data/local/tmp/eta`）顶层残留的只读预览。不改模块执行源码、运行配置或设备状态。
 
 ## 当前状态

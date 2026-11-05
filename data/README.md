@@ -54,12 +54,12 @@
 | `releases/v2.0.11/` | v2.0.11（issue #1整改）发布前真机验收：原地部署身份、启动接管日志、WebUI过热保护原值保存与保存竞态 | docs/safety-audit-issue1.md |
 | `releases/v2.0.9/` | v2.0.9发布前真机验收：配置层/GPU场景限频切换、GPU冷却设备采样、芯片过热保护触发与恢复日志 | docs/safety-audit.md |
 | `peer-module-live/20261007/` | 定制温控v6.2安装后只读实测：danger配置内容、danger/Scene HP/Scene EP三轮短负载、“卓越性能”对dynTj与GPU/NPU trip的影响、真实负载APP 8.4分钟记录 | docs/community-research.md、docs/scene-coexistence.md |
-| `knowledge-closeout/20261020/` | 2026-10-20 Git快进与知识同步、事实面核对、工作区只读清场预览 | 根README |
-| `knowledge-closeout/20261012-v2.0.14/` | v2.0.14发布后六事实面核对、知识修订推送、获批清理两处重复副本及保留对象核验 | 根README、docs/daemon-overhead.md |
-| `knowledge-closeout/20261005/` | 2026-10-05历史知识收尾、确认与清场记录 | 根README |
-| `knowledge-closeout/20261006/` | 2026-10-06 Git/Release/部署复核、知识事实矩阵、规则/回归与授权清理记录 | 根README、docs/safety-audit.md |
-| `knowledge-closeout/20261007-v2.0.10/` | v2.0.10发布后的Git/Release/安装文件/现场状态复核、事实矩阵、回归与只读清理预览 | 根README、AGENTS.md |
-| `knowledge-closeout/20261007/` | 2026-10-07上午Git/Release/部署与现场状态复核、10-07研究知识同步、事实矩阵、回归与只读清理预览 | 根README、docs/README.md |
+| `knowledge-closeout/20261020/` | 2026-10-20 Git快进与知识同步、事实面核对、工作区只读清场预览（只留README） | 根README |
+| `knowledge-closeout/20261012-v2.0.14/` | v2.0.14发布后六事实面核对、知识修订推送、获批清理两处重复副本及保留对象核验（只留README） | 根README、docs/daemon-overhead.md |
+| `knowledge-closeout/20261005/` | 2026-10-05部署身份逐文件核验（只留`deployment.json`） | docs/safety-audit.md |
+| `knowledge-closeout/20261006/` | 2026-10-06 Git/Release/部署复核、知识事实矩阵、规则/回归与授权清理记录（只留README与`deployment.json`） | 根README、docs/safety-audit.md |
+| `knowledge-closeout/20261007-v2.0.10/` | v2.0.10发布后的Git/Release/安装文件/现场状态复核、事实矩阵、回归与只读清理预览（只留README） | 根README、AGENTS.md |
+| `knowledge-closeout/20261007/` | 2026-10-07上午Git/Release/部署与现场状态复核、10-07研究知识同步、事实矩阵、回归与只读清理预览（只留README） | 根README、docs/README.md |
 
 ## 根目录散落文件
 

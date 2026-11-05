@@ -1,5 +1,7 @@
 # 2026-10-06知识收尾凭证
 
+> 本目录只留本页（2026-10-05、2026-10-06 两期另留被 docs/safety-audit.md 引用的 `deployment.json`）；下文提到的其余凭证、清单与一次性脚本已从仓库删除，要看原件用 `git log --diff-filter=D --name-only -- data/knowledge-closeout` 找到删除提交，从它的父提交取回。
+
 核对日期：2026-10-06（Asia/Shanghai，UTC+08:00）。本页记录Git、正式包、安装文件、文档、规则、记忆及工作区的当前对应关系。模块合同与验收仍分别由[实现说明](../../../docs/module-v2.md)和[验收台账](../../../docs/safety-audit.md)维护。
 
 ## 当前对应关系

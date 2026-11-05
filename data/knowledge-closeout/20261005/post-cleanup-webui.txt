@@ -1,3 +1,0 @@
-PASS full page syntax
-PASS GPU frequency labels
-PASS charge status labels

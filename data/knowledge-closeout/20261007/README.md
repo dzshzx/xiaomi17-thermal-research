@@ -1,5 +1,7 @@
 # 2026-10-07知识收尾凭证
 
+> 本目录只留本页（2026-10-05、2026-10-06 两期另留被 docs/safety-audit.md 引用的 `deployment.json`）；下文提到的其余凭证、清单与一次性脚本已从仓库删除，要看原件用 `git log --diff-filter=D --name-only -- data/knowledge-closeout` 找到删除提交，从它的父提交取回。
+
 核对日期：2026-10-07（Asia/Shanghai，UTC+08:00）。本页记录10-07研究归档后的Git、正式包、安装文件、现场状态、文档、规则、记忆及工作区对应关系。模块合同与验收仍分别由[实现说明](../../../docs/module-v2.md)和[验收台账](../../../docs/safety-audit.md)维护。
 
 ## 当前对应关系
@@ -19,7 +21,7 @@
 | `runtime-final.txt` | 安装文件哈希、现场配置哈希、状态、监控、trace/kprobe、温度阈值、policy上下限与mi_thermald的最终只读快照 |
 | `fact-matrix.json` | 六个事实面状态、本次同步的主题、权威来源与pending/out-of-scope |
 | `checks.json` | 文档/脚本门禁与离线回归结果 |
-| `cleanup-preview.json` | 当时的会话残留只读清单；2026-10-07 20:53用户授权后已执行，结果见[20261007-v2.0.10/cleanup-result.json](../20261007-v2.0.10/cleanup-result.json) |
+| `cleanup-preview.json` | 当时的会话残留只读清单；2026-10-07 20:53用户授权后已执行，结果见`20261007-v2.0.10/cleanup-result.json` |
 | `receipt.json` | 最终知识状态与保留现场的凭证 |
 
 设备端快照另存`/data/local/tmp/eta/knowledge-closeout-20261007/`。

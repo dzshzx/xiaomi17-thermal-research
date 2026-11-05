@@ -3,7 +3,7 @@
 ## 项目与权威入口
 
 Xiaomi 17（pudding）的温控研究与KernelSU模块。先读README，再按docs/README.md定位主题。
-当前模块行为/验收以docs/module-v2.md、docs/safety-audit.md为准；LMH研究以docs/lmh-mechanism.md为准。正式包与部署身份见data/releases/<现役版本>/；Git与工作区收尾凭证见data/knowledge-closeout/下最新一份，操作前重新核对。
+当前模块行为/验收以docs/module-v2.md、docs/safety-audit.md为准；LMH研究以docs/lmh-mechanism.md为准。正式包与部署身份见data/releases/<现役版本>/；历次收尾的说明页留在data/knowledge-closeout/（凭证原件已删，只在Git历史中），当前Git与工作区状态操作前重新核对。
 带“当前结论速览”的研究文档先读速览，再按需要读证据章节；原始实验和历史推理保留，现役摘要就地更新。
 
 ## 环境与目录

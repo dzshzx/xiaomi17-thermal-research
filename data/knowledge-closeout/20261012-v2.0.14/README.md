@@ -1,5 +1,7 @@
 # v2.0.14 知识收尾与清场结果
 
+> 本目录只留本页（2026-10-05、2026-10-06 两期另留被 docs/safety-audit.md 引用的 `deployment.json`）；下文提到的其余凭证、清单与一次性脚本已从仓库删除，要看原件用 `git log --diff-filter=D --name-only -- data/knowledge-closeout` 找到删除提交，从它的父提交取回。
+
 日期：2026-10-12，Asia/Shanghai。由用户`/neat-freak`触发，范围为本轮功耗分析、温控守护优化及v2.0.14发布；不是整个workspace或其他研究专题的全量内容审计。
 
 ## 当前状态
