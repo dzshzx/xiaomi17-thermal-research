@@ -1,6 +1,6 @@
 # 文档索引
 
-模块、发布入口核对日期：2026-10-12；现场复核与知识收尾：2026-10-20（UTC+08:00）；其他研究结论沿用各专题原记录日期。项目交付状态见根README；候选验收见[safety-audit.md](safety-audit.md)，LMH机制见[lmh-mechanism.md](lmh-mechanism.md)。
+模块、发布入口核对日期：2026-11-06；现场复核与知识收尾：2026-10-20（UTC+08:00）；其他研究结论沿用各专题原记录日期。项目交付状态见根README；候选验收见[safety-audit.md](safety-audit.md)，LMH机制见[lmh-mechanism.md](lmh-mechanism.md)。
 
 ## 阅读规则
 
@@ -14,9 +14,9 @@
 |---|---|---|
 | [module-v2.md](module-v2.md) | 当前实现 | 配置单位、运行/充电/GPU、配置层与芯片降频温度及桥接合同；标定说明（开发记录见archive） |
 | [module-v2-webui.md](module-v2-webui.md) | 当前实现（module-v2分篇） | WebUI与ctl.sh的snapshot/apply/defaults读写合同、生效判定、页面分层与预设规则 |
-| [safety-audit.md](safety-audit.md) | v2.0.14已发布，部分开放项 | 候选身份、验收矩阵和工程开放项的权威清单；2026-10-20现场复核新增第10项 |
+| [safety-audit.md](safety-audit.md) | v3.0.0已发布，部分开放项 | 候选身份、验收矩阵和工程开放项的权威清单；2026-10-20现场复核新增第10项，v3.0.0发布验收见同名一节 |
 | [safety-audit-issue1.md](safety-audit-issue1.md) | 历史整改记录（safety-audit分篇） | issue #1七轮复审（v2.0.11–v2.0.12）的逐项修复与回归；矩阵与开放项仍在safety-audit |
-| [daemon-v3.md](daemon-v3.md) | 候选真机验收中（2026-10-30） | 守护改 Go 静态二进制 xtcd：用户决定、进程模型、接口边界、相对 v2 的行为变化、对拍与构建发布、真机验收清单 |
+| [daemon-v3.md](daemon-v3.md) | v3.0.0已发布（2026-11-06） | 守护改 Go 静态二进制 xtcd：用户决定、进程模型、接口边界、相对 v2 的行为变化、对拍与构建发布、真机验收清单 |
 | [daemon-overhead.md](daemon-overhead.md) | v2.0.14正式发布并原子部署 | 读取/校验优化、真实守护CPU与跨周期观察；2026-10-20复核剩余开销来自子进程，第二轮去掉每轮子进程并原地部署（守护CPU占用明显下降），能量收益仍待对照 |
 | [nekobox-wakelock.md](nekobox-wakelock.md) | 2026-10-20复查选项已关闭 | 安装包/选定设置键/系统锁互证、重载条件和待机对照边界；连接可靠性未测 |
 | [control-map.md](control-map.md) | 当前判读 | 区分模块请求、最终策略、固件上报与测频 |
@@ -62,4 +62,4 @@
 
 ## 知识与清场
 
-现役发布与原子部署身份见[v2.0.14凭证](../data/releases/v2.0.14/README.md)。本轮[2026-10-12知识收尾](../data/knowledge-closeout/20261012-v2.0.14/README.md)记录代码/运行/文档/规则/记忆/工作区状态，以及完整汇报后获批执行的两处副本清场结果。旧版发布与收尾是历史证据，不代替现役状态；原始研究输入和复核现场保留，采样是否运行需实时查证。
+现役发布与部署身份见[v3.0.0凭证](../data/releases/v3.0.0/README.md)；上一版v2.0.14的发布与原子部署见[v2.0.14凭证](../data/releases/v2.0.14/README.md)。本轮[2026-10-12知识收尾](../data/knowledge-closeout/20261012-v2.0.14/README.md)记录代码/运行/文档/规则/记忆/工作区状态，以及完整汇报后获批执行的两处副本清场结果。旧版发布与收尾是历史证据，不代替现役状态；原始研究输入和复核现场保留，采样是否运行需实时查证。
