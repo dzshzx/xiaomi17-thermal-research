@@ -34,7 +34,7 @@ uv run --script scripts/build_module_zip.py
 
 ## 版本与CI路径
 
-- version/versionCode以module/v2/module.prop为源；versionCode必须单调递增。v2.0.14使用2014，历史v2.0.0..v2.0.13对应2000..2013。
+- version/versionCode以module/v3/module.prop为源；versionCode必须单调递增。v3.0.0使用3000（v3.0.x从3001起），v2.0.14使用2014，历史v2.0.0..v2.0.13对应2000..2013。
 - 标签统一为vX.Y.Z，资产名为xiaomi17_charge_thermal_vX.Y.Z.zip及.sha256。
 - 推送`.github/workflows/`改动的token须带`workflow` scope，否则远端拒绝。
 - 推送v*标签或人工workflow_dispatch可启动CI。手动触发必须填写已存在的标签，CI按`refs/tags/<tag>`检出并断言HEAD等于标签提交，再校验module.prop版本与CHANGELOG。

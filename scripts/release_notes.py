@@ -45,7 +45,7 @@ def main():
         body.append(line)
 
     vcode = ""
-    prop = os.path.join(REPO, "module", "v2", "module.prop")
+    prop = os.path.join(REPO, "module", "v3", "module.prop")
     with open(prop, encoding="utf-8") as f:
         for line in f:
             m = re.match(r"^versionCode=(.+)$", line.strip())

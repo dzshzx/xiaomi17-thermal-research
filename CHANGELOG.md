@@ -4,9 +4,9 @@
 
 v2.0.6 及更早版本（v1.0.0–v2.0.6）的记录存档在 [docs/archive/changelog-v1.0.0-v2.0.6.md](docs/archive/changelog-v1.0.0-v2.0.6.md)。
 
-## [v3.0.0] — 未发布（候选阶段）
+## [v3.0.0] — 2026-11-06
 
-守护进程由 shell 改写为纯 Go 静态二进制 `xtcd`（arm64，零第三方依赖），常态每轮不再创建子进程；ctl.sh 只转发给 `xtcd ctl`，WebUI 与四条命令合同不变；配置文件、状态文件、日志与四套温控载荷格式不变。源码在 `module/v3/`，`module/v2/` 冻结为 shell 回退版。方案与用户决定见 docs/daemon-v3.md。
+守护进程由 shell 改写为纯 Go 静态二进制 `xtcd`（arm64，零第三方依赖），常态每轮不再创建子进程；ctl.sh 只转发给 `xtcd ctl`，WebUI 与四条命令合同不变；配置文件、状态文件、日志与四套温控载荷格式不变。源码在 `module/v3/`。回退到 shell 版：刷入 v2.0.14 正式包并重启。方案与用户决定见 docs/daemon-v3.md。
 
 ### 变更
 
