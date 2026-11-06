@@ -219,9 +219,9 @@ func (e *Engine) chargeStep() {
 				} else if e.chargeLimit(lim) {
 					next = "limit:" + strconv.FormatInt(lim, 10)
 				} else {
-					// v3 连续失败只记第一次（台账晚挂载时 v2 每 2 秒一条）；V2Compat 照 v2 每轮记
+					// 连续失败只记第一次（台账晚挂载时 v2 每 2 秒一条）
 					failed = true
-					if e.o.V2Compat || !e.limitWarned {
+					if !e.limitWarned {
 						e.log("charge: limit failed; restoring original")
 					}
 				}

@@ -50,7 +50,7 @@ const (
 	pIbus  = "/sys/class/xm_power/cp_master/ibus"
 )
 
-func newFx(t *testing.T, conf string, mut ...func(o *Options)) *fx {
+func newFx(t *testing.T, conf string) *fx {
 	t.Helper()
 	d := t.TempDir()
 	f := &fx{t: t, root: filepath.Join(d, "sr"), data: filepath.Join(d, "data"), mod: filepath.Join(d, "mod")}
@@ -91,9 +91,6 @@ func newFx(t *testing.T, conf string, mut ...func(o *Options)) *fx {
 		os.WriteFile(filepath.Join(f.data, "config.conf"), []byte(conf), 0o644)
 	}
 	o := Options{Env: paths.Env{Sysroot: f.root, Data: f.data, ModDir: f.mod}, TickMS: 0, NodeWaitS: 0, Sys: fakeSys{}}
-	for _, m := range mut {
-		m(&o)
-	}
 	e, err := New(o)
 	if err != nil {
 		t.Fatal(err)

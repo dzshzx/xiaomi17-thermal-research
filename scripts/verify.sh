@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 交付前离线检查（均不触碰真实 sysfs）的唯一清单：仓库守卫、五项模块测试、v3 Go 守护的格式/静态检查/单元测试与温控策略工程研究原型回归；release.sh、发布 CI（release.yml）与推送 CI（ci.yml）都调用它。
+# 交付前离线检查（均不触碰真实 sysfs）的唯一清单：仓库守卫、WebUI、原地部署与打包清单测试、Go 守护的格式/静态检查/单元测试与温控策略工程研究原型回归；release.sh、发布 CI（release.yml）与推送 CI（ci.yml）都调用它。
 #
 # 用法:  bash scripts/verify.sh          # 在仓库根运行，每次全跑，输出各项完整日志
 #        bash scripts/verify.sh --quiet  # check.sh 只出结论，其余各项通过时不输出、失败时打印日志末尾
@@ -38,17 +38,13 @@ if [ "$QUIET" = 1 ]; then
 else
   run check.sh bash scripts/check.sh
 fi
-run test_safety uv run --script scripts/test_safety.py
-run test_tj_layer uv run --script scripts/test_tj_layer.py
 run test_webui_units node scripts/test_webui_units.js
 run test_deploy_inplace uv run --script scripts/test_deploy_inplace.py
-run test_daemon_overhead uv run --script scripts/test_daemon_overhead.py
-# v3 Go 守护：格式、静态检查与单元测试（本机架构；真机行为另按验收台账）
+run test_build_module_zip uv run --script scripts/test_build_module_zip.py
+# Go 守护：格式、静态检查与单元测试（本机架构；含安装与卸载脚本的合同用例；真机行为另按验收台账）
 run go_fmt sh -c 'cd module/v3/daemon && command -v gofmt >/dev/null || { echo "gofmt 不存在：需要 .go-version 钉住的 Go 工具链"; exit 1; }; out=$(gofmt -l ./cmd ./internal) || exit 1; test -z "$out" || { echo "$out"; exit 1; }'
 run go_vet sh -c 'cd module/v3/daemon && go vet ./...'
 run go_test sh -c 'cd module/v3/daemon && go test ./...'
-# v2 shell 守护与 v3 Go 守护逐轮对拍（自动构建本机架构 xtcd，只用临时目录）
-run test_daemon_parity uv run --script scripts/test_daemon_parity.py
 # 研究原型回归：温控策略工程；不随模块发布，不碰设备。
 run test_strategy_engineering uv run --script scripts/test_strategy_engineering.py
 echo "OK: 离线检查全部通过"

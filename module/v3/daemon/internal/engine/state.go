@@ -1,7 +1,7 @@
 package engine
 
 // stateKeys 是 state.txt 的键名与顺序：一行一个 key=value，WebUI 按行解析。
-// 前 61 个与 v2 的 run.sh 完全相同（对拍逐键比较）；v3 新增的键只追加在末尾。
+// 前 61 个与 v2 的 run.sh 完全相同（statekeys_test.go 钉住）；v3 新增的键只追加在末尾。
 // 仓库守卫 scripts/check.sh 第 3 项核对本清单每项都是单个键名。
 var stateKeys = []string{
 	"ts",
@@ -65,10 +65,10 @@ var stateKeys = []string{
 	"nolimit_bind",
 	"trip_bad",
 	"trip_fixes",
-	// ---- v3 新增（WebUI 可忽略；对拍只比较上面 61 个）----
+	// ---- v3 新增（WebUI 可忽略；与 v2 相同的只有上面 61 个）----
 	"rt_hyst_th",  // CPU 机身曲线回差记住的档阈值（0 = 无）
 	"gpu_hyst_th", // GPU 曲线回差记住的档阈值（0 = 无）
 }
 
-// StateKeys 返回键名清单的副本（测试与对拍脚本用）。
+// StateKeys 返回键名清单的副本（测试用）。
 func StateKeys() []string { return append([]string(nil), stateKeys...) }

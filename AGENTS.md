@@ -13,8 +13,8 @@ Xiaomi 17（pudding）的温控研究与KernelSU模块。先读README，再按do
 - 先列`/workspace/mounts/`确认共享，再使用`/workspace/mounts/data/...`访问设备文件；Android不直接识别`/workspace`。
 - 当前KernelSU profile下Root看到的`/data/data`不是用户0真实应用目录；应用数据从`/data_mirror/data_ce/null/0/`只读复制。
 - 长脚本先用文件工具写入已确认的共享路径，再在对应环境执行。
-- `module/v3/`是交付源码（Go守护`xtcd`，票#17，方案与用户决定见docs/daemon-v3.md，架构见module/v3/CLAUDE.md）；`module/v2/`是冻结的shell回退版，一行不改，v2.0.14仍是手机上的现役部署直到v3真机验收完成；v1.0源码已从仓库删除，只在Git历史中。构建：先`bash scripts/build_daemon.sh`（本机要有`.go-version`钉住的Go工具链；Eta的Debian环境没有Go，候选包由电脑侧或CI构建）再`scripts/build_module_zip.py`，ZIP留在已忽略的`module/release/`。
-- `module/v3/thermal/`、`thermal-nogpu/`、`thermal-nochg/`、`thermal-nogpu-nochg/`是四套配置层载荷（module/v2下是同一份冻结副本）（nogpu另删GPU专用段，nochg另删MONITOR-BAT/SIC-BAT充电段），绑定当前ROM的`/odm/etc`哈希；ROM升级后用`scripts/dyntj_strip_candidate.py`（`--strip-gpu`、`--strip-charge`）重新生成四个目录再发版；该工具固定mi_thermald ELF的SHA-256，ELF随OTA变化时会拒绝运行，须先对新ELF重新审查编解码再更新固定值，不能只改固定值。
+- `module/v3/`是交付源码（Go守护`xtcd`，票#17，方案与用户决定见docs/daemon-v3.md，架构见module/v3/CLAUDE.md）；v1.0源码已从仓库删除，只在Git历史中。构建：先`bash scripts/build_daemon.sh`（本机要有`.go-version`钉住的Go工具链；Eta的Debian环境没有Go，候选包由电脑侧或CI构建）再`scripts/build_module_zip.py`，ZIP留在已忽略的`module/release/`。
+- `module/v3/thermal/`、`thermal-nogpu/`、`thermal-nochg/`、`thermal-nogpu-nochg/`是四套配置层载荷（nogpu另删GPU专用段，nochg另删MONITOR-BAT/SIC-BAT充电段），绑定当前ROM的`/odm/etc`哈希；ROM升级后用`scripts/dyntj_strip_candidate.py`（`--strip-gpu`、`--strip-charge`）重新生成四个目录再发版；该工具固定mi_thermald ELF的SHA-256，ELF随OTA变化时会拒绝运行，须先对新ELF重新审查编解码再更新固定值，不能只改固定值。
 - WebUI源在`module/v3/webroot/`：`index.html`按顺序加载`style.css`、`pure.js`、`app.js`、`ui.js`（不要改加载顺序）；数据换算集中在`pure.js`的`pure:begin/end`段供离线测试，界面文字用白话（测试扫描内部术语）。
 - scripts/README.md登记工具及其副作用；data/README.md登记证据主题。原始固件副本留设备工作区，仓库存摘要、哈希与复现工具。
 - 持续采集先查既有任务与新样本，避免重复启动；知识收尾保持监控运行，原始输入和未集成产物保留到汇报后明确确认。
@@ -35,7 +35,7 @@ Xiaomi 17（pudding）的温控研究与KernelSU模块。先读README，再按do
 - CPU频率为kHz，GPU频率为Hz；thermal_zone/temp为m°C，电池temp和CP tdie为0.1°C。
 - 标定表以freq_table.conf与gpu_freq_table.conf为源；共享节点释放后可被其他控制方改写。
 - `state.txt`一行一键；观察限流须检查force_active/force_val/effective，不能只信日志。
-- 测试调用ctl.sh/xtcd（v2为run.sh）显式设置XTC_DATA，调用ctl.sh还要设置XTC_MODDIR指向测试副本：Eta的Debian环境与手机共用/proc，默认路径下restart/alive会找到并结束真实守护（Debian里看不到模块目录，只杀不起）。test_module.sh会停真机守护并写sysfs，不能当作普通离线测试。
+- 测试调用ctl.sh/xtcd显式设置XTC_DATA，调用ctl.sh还要设置XTC_MODDIR指向测试副本：Eta的Debian环境与手机共用/proc，默认路径下restart/alive会找到并结束真实守护（Debian里看不到模块目录，只杀不起）。
 - 格式变化同步检查写入、校验、解析和WebUI；采样记录时间窗，区分请求值、最终策略和实测值。
 - `scaling_min/max_freq`读回全部QoS客户的聚合值，临时写入的恢复目标须在整组写入前捕获；实验中止检查频率不低于采样频率。
 - 修改当下状态摘要时同步README、专题索引和获准记忆，避免同一状态多处独立维护。

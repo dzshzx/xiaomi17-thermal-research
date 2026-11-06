@@ -3,7 +3,7 @@
 // 对应 shell 版 run_layer.sh 的全部函数：layer_sync / layer_tick / layer_pend_* / layer_revert /
 // layer_drop / layer_batch_current / layer_record / thermald_restart 的退避，以及 discover_tj /
 // tj_step / trip_check / tj_curve_eval。状态名（active、off、skip:*、error:*）、数据目录里的
-// layer.manifest 与 layer.pending 格式、日志文案都与 shell 版相同，供对拍逐轮比较。
+// layer.manifest 与 layer.pending 格式、日志文案都与 shell 版相同（原地升级兼容；v3.0.0 发布前曾与 shell 版逐轮对拍）。
 //
 // 本文件只定义对外接口；实现分在 sync.go（同步与恢复）、manifest.go（所有权清单与文件操作）、
 // tj.go（芯片阈值）、realsys.go（真机 Sys）。

@@ -30,11 +30,11 @@ section() { [ "$QUIET" = 1 ] || printf '\n== %s ==\n' "$1"; }
 # 模式须覆盖下划线：实际混淆目录名形如 ksm_wnuw / ngn_fsjb / xcdqacew。
 section "1. 禁止写死设备节点路径"
 HITS=$(grep -nE 'cooling_device[0-9]+|thermal_zone[0-9]+|/dev/[A-Za-z0-9_]+/[A-Za-z0-9_]+/' \
-        module/v2/*.sh module/v3/*.sh $(find module/v3/daemon -name '*.go' -not -name '*_test.go') 2>/dev/null \
+        module/v3/*.sh $(find module/v3/daemon -name '*.go' -not -name '*_test.go') 2>/dev/null \
         | grep -vE ':[0-9]+:[[:space:]]*(#|//)' || true)
 # Go 里常把 /dev 与后半段拆开拼（e.Sys("/dev") + "/x/y/business-votable"），上面的模式抓不到：
 # 凡出现 business-votable 的非注释行，它前面必须紧跟 glob 的 /*/*/
-HITS2=$(grep -nE 'business-votable' module/v2/*.sh module/v3/*.sh $(find module/v3/daemon -name '*.go' -not -name '*_test.go') 2>/dev/null \
+HITS2=$(grep -nE 'business-votable' module/v3/*.sh $(find module/v3/daemon -name '*.go' -not -name '*_test.go') 2>/dev/null \
         | grep -vE ':[0-9]+:[[:space:]]*(#|//)' | grep -vE '/\*/\*/business-votable' || true)
 HITS="$HITS${HITS2:+
 $HITS2}"
@@ -48,7 +48,7 @@ fi
 # ---------------------------------------------------------------- 2
 section "2. shell 语法"
 SHELL_BAD=0
-for f in module/v2/*.sh module/v3/*.sh scripts/*.sh; do
+for f in module/v3/*.sh scripts/*.sh; do
   [ -f "$f" ] || continue
   if ! sh -n "$f" 2>/dev/null; then
     fail "语法错误: $f"
@@ -60,21 +60,19 @@ done
 
 # ---------------------------------------------------------------- 3
 # state.txt 每行只放一个 key=value：WebUI 按行解析，一行多键会让字段恒空。
-# v2（shell）：主循环里生成语句每行一个 echo "key=..."；v3（Go）：键名清单 stateKeys 每项只能是一个键名。
+# 键名清单 stateKeys 每项只能是一个键名。
 section "3. state.txt 生成语句单键"
-MULTI=$(awk '/} > "\$STATEF"/{exit} /STATEF/{f=1} f&&/^ *echo "/{print}' module/v2/run.sh \
-        | grep -E '"[a-z_]+=[^"]*" *"[a-z_]+=' || true)
 STATE_GO=module/v3/daemon/internal/engine/state.go
 # 清单块里除空行与纯注释行外，每一行都必须是 "键名", 的单键形态（声明头那一行不得带键）
 BADKEY=$(awk '/^var stateKeys = \[\]string\{$/{f=1; next} f&&/^}/{exit} f{print}' "$STATE_GO" 2>/dev/null \
         | grep -vE '^[[:space:]]*(//.*)?$' | grep -vE '^[[:space:]]*"[a-z0-9_]+",([[:space:]]*//.*)?$' || true)
 if [ ! -f "$STATE_GO" ] || ! grep -q '^var stateKeys = \[\]string{$' "$STATE_GO"; then
   fail "$STATE_GO 缺少 stateKeys 清单"
-elif [ -n "$MULTI" ] || [ -n "$BADKEY" ]; then
+elif [ -n "$BADKEY" ]; then
   fail "state.txt 生成语句疑似一行含多个键值"
-  printf '%s\n' "$MULTI" "$BADKEY" | sed '/^$/d; s/^/       /'
+  printf '%s\n' "$BADKEY" | sed 's/^/       /'
 else
-  pass "生成语句均为单键（v2 echo 行与 v3 stateKeys 清单）"
+  pass "生成语句均为单键（stateKeys 清单）"
 fi
 
 # ---------------------------------------------------------------- 4
@@ -167,7 +165,7 @@ fi
 # ---------------------------------------------------------------- 9
 # WebUI 不得写死版本号：页面里的版本只能运行时从 module.prop 取。
 section "9. WebUI 无写死版本号"
-HW=$(grep -nE 'v[0-9]+\.[0-9]+\.[0-9]+' module/v2/webroot/*.html module/v2/webroot/*.js module/v2/webroot/*.css module/v3/webroot/*.html module/v3/webroot/*.js module/v3/webroot/*.css 2>/dev/null || true)
+HW=$(grep -nE 'v[0-9]+\.[0-9]+\.[0-9]+' module/v3/webroot/*.html module/v3/webroot/*.js module/v3/webroot/*.css 2>/dev/null || true)
 if [ -n "$HW" ]; then
   fail "WebUI 写死了版本号（应运行时从 module.prop 取）"
   printf '%s\n' "$HW" | sed 's/^/       /'

@@ -5,11 +5,11 @@
 #
 # ///
 """打包 Xiaomi 17 温控模块为 KernelSU/Magisk 可刷入 zip。
-用法: uv run --script scripts/build_module_zip.py [--module-dir module/v3] [--thermal-payload 目录] [--thermal-payload-nogpu 目录] [--thermal-payload-nochg 目录] [--thermal-payload-nogpu-nochg 目录] [--suffix 标记]
+用法: uv run --script scripts/build_module_zip.py [--thermal-payload 目录] [--thermal-payload-nogpu 目录] [--thermal-payload-nochg 目录] [--thermal-payload-nogpu-nochg 目录] [--suffix 标记]
 产物: module/release/xiaomi17_charge_thermal_v<版本>[_<标记>].zip
 
-模块目录默认 module/v3（Go 守护 xtcd：打包前先调用 scripts/build_daemon.sh 重新构建，避免把过期二进制打进包，
---no-build 跳过；再核对它是 arm64 静态 ELF，并打印 SHA-256）；--module-dir module/v2 打包冻结的 shell 回退版（run.sh 与两个函数库）。
+模块源码在 module/v3（Go 守护 xtcd：打包前先调用 scripts/build_daemon.sh 重新构建，避免把过期二进制打进包，
+--no-build 跳过；再核对它是 arm64 静态 ELF，并打印 SHA-256）。
 
 配置层载荷默认取模块目录下的 thermal/、thermal-nogpu/、thermal-nochg/、thermal-nogpu-nochg/（dyntj_strip_candidate.py 的输出，
 含 manifest.json）；--thermal-payload* 可改用其他目录做候选。打包前逐文件核对 manifest 的 output_sha256，
@@ -18,8 +18,7 @@
 import argparse, hashlib, json, os, re, subprocess, zipfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT_MODULE_DIR = "module/v3"
-SRC = os.path.join(REPO, DEFAULT_MODULE_DIR)
+SRC = os.path.join(REPO, "module", "v3")
 OUTDIR = os.path.join(REPO, "module", "release")
 
 FILES_COMMON = [
@@ -28,16 +27,7 @@ FILES_COMMON = [
     "freq_table.conf", "gpu_freq_table.conf", "system.prop",
     "webroot/index.html", "webroot/style.css", "webroot/pure.js", "webroot/app.js", "webroot/ui.js",
 ]
-# 守护实现随模块目录而定：v3 是 Go 二进制 xtcd；v2（shell 回退版）是 run.sh 与它载入的两个函数库
-FILES_DAEMON = {"v2": ["run.sh", "run_core.sh", "run_layer.sh"], "v3": ["xtcd"]}
-FILES = FILES_COMMON + FILES_DAEMON["v3"]
-
-
-def daemon_files(src):
-    name = os.path.basename(os.path.normpath(src))
-    if name not in FILES_DAEMON:
-        raise SystemExit("未知模块目录（只认 module/v2 与 module/v3）: " + src)
-    return FILES_DAEMON[name]
+FILES = FILES_COMMON + ["xtcd"]
 
 
 def check_daemon_binary(path):
@@ -86,8 +76,7 @@ def existing_dir(name):
 
 def parse_args(argv):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--module-dir", default=DEFAULT_MODULE_DIR, help="模块源码目录（相对仓库根），默认 module/v3")
-    ap.add_argument("--thermal-payload", default=None)   # 默认取模块目录下的 thermal/，在 main 里按 --module-dir 解析
+    ap.add_argument("--thermal-payload", default=None)   # 默认取模块目录下的 thermal/
     for attr, name in VARIANTS:
         ap.add_argument("--" + attr.replace("_", "-"), default=None)
     ap.add_argument("--suffix", default="")
@@ -140,10 +129,7 @@ def write_zip(out, extra, manifests):
 
 
 def main(argv=None):
-    global SRC, FILES
     a = parse_args(argv)
-    SRC = os.path.join(REPO, a.module_dir)
-    FILES = FILES_COMMON + daemon_files(SRC)
     if a.thermal_payload is None:
         a.thermal_payload = existing_dir("thermal")
     for attr, name in VARIANTS:
@@ -156,10 +142,9 @@ def main(argv=None):
         raise SystemExit("suffix 只允许字母数字点和短横线")
     out = os.path.join(OUTDIR, "xiaomi17_charge_thermal_v%s%s.zip" % (ver, suffix))
     extra, manifests = collect_payloads(a)
-    if "xtcd" in FILES:
-        if not a.no_build:
-            subprocess.run(["bash", os.path.join(REPO, "scripts", "build_daemon.sh")], check=True, stdout=subprocess.DEVNULL)
-        print("xtcd sha256: " + check_daemon_binary(os.path.join(SRC, "xtcd")))
+    if not a.no_build:
+        subprocess.run(["bash", os.path.join(REPO, "scripts", "build_daemon.sh")], check=True, stdout=subprocess.DEVNULL)
+    print("xtcd sha256: " + check_daemon_binary(os.path.join(SRC, "xtcd")))
     write_zip(out, extra, manifests)
     size = os.path.getsize(out)
     n = len(FILES) + len(extra) + len(manifests)

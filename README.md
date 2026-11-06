@@ -56,7 +56,7 @@ Xiaomi 17 的充电、CPU/GPU 温控机制研究，以及可配置、可回退�
 
 ## 使用与开发
 
-- 源码：`module/v3/`（Go守护源码在`module/v3/daemon/`）；`module/v2/`为冻结的shell回退版；v1.0源码已从仓库删除，只在Git历史中。
+- 源码：`module/v3/`（Go守护源码在`module/v3/daemon/`）。
 - 设备目录：`/data/adb/modules/xiaomi17_charge_thermal`；用户配置：`/data/adb/xiaomi_charge_thermal/config.conf`。
 - 先读取：`sh /data/adb/modules/xiaomi17_charge_thermal/ctl.sh status`。
 - 安装/升级由用户在KernelSU管理器刷ZIP；发布流程见 [release-flow.md](docs/release-flow.md)。
@@ -66,11 +66,11 @@ Xiaomi 17 的充电、CPU/GPU 温控机制研究，以及可配置、可回退�
 
 ```sh
 bash scripts/check.sh
-uv run --script scripts/test_safety.py
+(cd module/v3/daemon && go test ./...)
 node scripts/test_webui_units.js
 ```
 
-研究回放及设备实验入口见 [scripts/README.md](scripts/README.md)。`test_module.sh`会停止真机守护并写硬件节点，需专门授权。文档整理不触发设备实验或发布。
+完整离线门禁是`bash scripts/verify.sh`。研究回放及设备实验入口见 [scripts/README.md](scripts/README.md)。文档整理不触发设备实验或发布。
 
 ## 约束与风险
 

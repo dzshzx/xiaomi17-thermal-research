@@ -17,18 +17,15 @@
 
 ```sh
 bash scripts/check.sh
-uv run --script scripts/test_safety.py
-uv run --script scripts/test_tj_layer.py
-uv run --script scripts/test_daemon_overhead.py
 node scripts/test_webui_units.js
 uv run --script scripts/test_deploy_inplace.py
+uv run --script scripts/test_build_module_zip.py
 (cd module/v3/daemon && gofmt -l ./cmd ./internal; go vet ./... && go test ./...)
-uv run --script scripts/test_daemon_parity.py
 bash scripts/build_daemon.sh
 uv run --script scripts/build_module_zip.py
 ```
 
-前六项、Go 守护的格式/静态检查/单元测试、对拍与温控策略工程研究原型回归为发布门禁，由`bash scripts/verify.sh`一次跑完（清单只在该脚本维护），最后两项生成构建产物。`build_daemon.sh`断言本机Go等于`.go-version`，交叉构建arm64静态`module/v3/xtcd`（已忽略，不入库）并读回`go version -m`核对平台、CGO关闭、无第三方依赖；构建输出在已忽略的`module/release/`。打包清单由`scripts/build_module_zip.py`的FILES_COMMON加xtcd定义17文件（CPU/GPU两张标定表、system.prop和WebUI），另默认打入`module/v3/thermal*/`四套配置层载荷，各105文件及manifest.txt，共441文件；构建前核对载荷哈希与xtcd是arm64静态ELF并打印其SHA-256。`--module-dir module/v2`打包冻结的shell回退版。载荷绑定ROM版本，ROM升级后先重新生成再发版。研究镜像回放用例单独运行，参数与证据见`scripts/README.md`。
+check.sh、WebUI、部署与打包清单测试、Go守护的格式/静态检查/单元测试（含安装与卸载脚本的合同用例）与温控策略工程研究原型回归为发布门禁，由`bash scripts/verify.sh`一次跑完（清单只在该脚本维护），最后两项生成构建产物。`build_daemon.sh`断言本机Go等于`.go-version`，交叉构建arm64静态`module/v3/xtcd`（已忽略，不入库）并读回`go version -m`核对平台、CGO关闭、无第三方依赖；构建输出在已忽略的`module/release/`。打包清单由`scripts/build_module_zip.py`的FILES_COMMON加xtcd定义17文件（CPU/GPU两张标定表、system.prop和WebUI），另默认打入`module/v3/thermal*/`四套配置层载荷，各105文件及manifest.txt，共441文件；构建前核对载荷哈希与xtcd是arm64静态ELF并打印其SHA-256。载荷绑定ROM版本，ROM升级后先重新生成再发版。研究镜像回放用例单独运行，参数与证据见`scripts/README.md`。
 
 安装钩子customize.sh只在配置不存在时复制默认文件；已有用户配置保留。研究/测试脚本不直接改安装目录；候选或正式包的原地部署按下节固定步骤执行。
 
@@ -38,12 +35,12 @@ uv run --script scripts/build_module_zip.py
 - 标签统一为vX.Y.Z，资产名为xiaomi17_charge_thermal_vX.Y.Z.zip及.sha256。
 - 推送`.github/workflows/`改动的token须带`workflow` scope，否则远端拒绝。
 - 推送v*标签或人工workflow_dispatch可启动CI。手动触发必须填写已存在的标签，CI按`refs/tags/<tag>`检出并断言HEAD等于标签提交，再校验module.prop版本与CHANGELOG。
-- 工作流经`scripts/verify.sh`运行check.sh、test_safety.py、test_tj_layer.py、test_daemon_overhead.py、test_webui_units.js、test_deploy_inplace.py与温控策略工程研究原型回归，是否成功以该标签的CI结果为准。v2.0.9至v2.0.13均由`scripts/release.sh`发布。
+- 工作流经`scripts/verify.sh`运行check.sh、test_webui_units.js、test_deploy_inplace.py、test_build_module_zip.py、Go守护的gofmt/go vet/go test与温控策略工程研究原型回归，是否成功以该标签的CI结果为准。v2.0.9至v2.0.13均由`scripts/release.sh`发布。
 - Release已存在时，构建结果与远端资产哈希一致只更新说明；哈希不同默认失败，只有手动触发并勾选overwrite才替换资产。CI只把版本号最高的正式vX.Y.Z标签设为最新（`--latest`），其余显式`--latest=false`；本地release.sh上传分支无最高版本判断，会直接使用`--latest`，补发旧版应使用CI分支。标签输入经环境变量传入并校验字符集。
 
 ## 本地发布脚本的实际合同
 
-`scripts/release.sh`要求CHANGELOG章节存在、工作区干净、当前分支为main、目标标签在本地与远端都不存在；fetch后允许本地领先且可快进。随后经`scripts/verify.sh --quiet`跑离线检查（check.sh、test_safety、test_tj_layer、test_daemon_overhead、test_webui_units、test_deploy_inplace与温控策略工程研究原型回归），任一失败即停止；再构建、校验未污染工作区、创建标签、依次推送main和tag，再创建Release；若CI已先建好Release，只更新说明，资产保持CI按标签构建的版本。
+`scripts/release.sh`要求CHANGELOG章节存在、工作区干净、当前分支为main、目标标签在本地与远端都不存在；fetch后允许本地领先且可快进。随后经`scripts/verify.sh --quiet`跑离线检查（清单见verify.sh），任一失败即停止；再构建、校验未污染工作区、创建标签、依次推送main和tag，再创建Release；若CI已先建好Release，只更新说明，资产保持CI按标签构建的版本。
 
 脚本不自动提交工作区变更，且完整流程不是幂等重跑：标签已存在会在前置检查停止。若推送或上传中途失败，应先核对本地标签、远端main/tag、CI与Release资产，再决定恢复步骤；不要承诺失败时远端一定未改变。
 
@@ -54,7 +51,7 @@ uv run --script scripts/build_module_zip.py
 - 安装：KernelSU管理器选择用户确认的ZIP，按管理器提示重启。
 - 原地部署（用户要求时由助手执行，不重启手机）：校验ZIP的SHA-256，解包到临时目录，`cp -a`备份模块目录到`/data/local/tmp/eta/module-backup-<时间>`，逐文件覆盖（.sh为755、其余644）并`cmp`，删除载荷目录中ZIP未含的旧文件和customize.sh，`sh ctl.sh restart`后读回state.txt与engine.log。任一复制或cmp失败不重启，按备份回滚并核对（退出码1；回滚未确认为2）。脚本为`scripts/deploy_inplace.sh`（设备端运行），改动后跑`scripts/test_deploy_inplace.py`。
 - 候选的临时停用：`sh /data/adb/modules/xiaomi17_charge_thermal/ctl.sh enable 0`，之后读取状态及WTR/force/nolimit验证。
-- 回滚：管理器刷入事先验证的包并重启；恢复前核对配置格式兼容性。v1.0源码已从仓库删除，只在Git历史中。从v3回退到v2（shell回退版）只走刷包加重启：现行`deploy_inplace.sh`拒收不带xtcd的ZIP，而v2的ctl.sh认不出xtcd进程，用旧版部署脚本原地回退会让新旧两个守护并存。
+- 回滚：管理器刷入事先验证的包并重启；恢复前核对配置格式兼容性。v1.0源码已从仓库删除，只在Git历史中。从v3回退到v2（shell版，用GitHub上的v2.0.14正式包）只走刷包加重启：现行`deploy_inplace.sh`拒收不带xtcd的ZIP，而v2的ctl.sh认不出xtcd进程，用旧版部署脚本原地回退会让新旧两个守护并存。
 - 从v2原地升级到v3：v3的`ctl.sh restart`会先结束仍在运行的v2守护（按命令行里的`<模块目录>/run.sh`识别，与v2自己的判据相同），再起xtcd；部署后用`cat /proc/<旧pid>/cmdline`确认旧守护已不在。
 - 禁用模块或卸载后重启，撤销守护持有并回到内核默认；启用状态下重启会再次应用保留配置。
 - uninstall.sh与TERM cleanup不同。退出路径的现有实测范围以验收台账为准，异常/强制终止不得当作已证明恢复。

@@ -18,7 +18,7 @@ now() { date '+%Y-%m-%dT%H:%M:%S%z'; }
  echo "start=$(now) pid=$$ interval_sleep_s=2 detail_every_samples=5";
  echo 'Mode: read-only controls; sequential sample windows; continues until stopped/reboot.';
  cat /proc/sys/kernel/random/boot_id; uname -a; cat "$M/module.prop";
- sha256sum "$M"/run.sh "$M"/ctl.sh "$C";
+ sha256sum "$M"/xtcd "$M"/ctl.sh "$C";
 } > "$OUT/start.txt"
 cp "$C" "$OUT/config.start"
 cp /data/adb/xiaomi_charge_thermal/engine.log "$OUT/engine.start.log"

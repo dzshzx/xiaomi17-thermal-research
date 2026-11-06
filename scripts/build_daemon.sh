@@ -2,7 +2,7 @@
 # 构建守护二进制 xtcd（纯 Go、静态、无第三方依赖）。
 #
 # 用法:  scripts/build_daemon.sh            # 交叉构建 arm64 到 module/v3/xtcd（打包与发布用）
-#        scripts/build_daemon.sh --host <输出路径>   # 构建本机架构版本，供离线测试（WebUI 默认值、对拍）
+#        scripts/build_daemon.sh --host <输出路径>   # 构建本机架构版本，供离线测试（WebUI 默认值）
 #
 # 工具链版本由仓根 .go-version 钉住（mise.toml 与 CI 的 setup-go 同读），这里断言 go env GOVERSION 相等。
 # 可重现构建：CGO_ENABLED=0、-trimpath、-buildid 置空；同一源码与同一工具链得到相同字节。

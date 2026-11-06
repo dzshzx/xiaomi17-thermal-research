@@ -32,8 +32,6 @@ func main() {
 			TickMS:    envInt("XTC_TICK_MS", 2000),
 			MaxTicks:  envInt("XTC_MAX_TICKS", 0),
 			NodeWaitS: envInt("XTC_NODE_WAIT_S", 180),
-			StepDir:   os.Getenv("XTC_STEP_DIR"),
-			V2Compat:  os.Getenv("XTC_V2_COMPAT") == "1",
 			Stderr:    os.Stderr,
 		}))
 	case args[0] == "ctl":

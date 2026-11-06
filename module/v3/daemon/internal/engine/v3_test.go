@@ -1,6 +1,6 @@
 package engine
 
-// docs/daemon-v3.md「三处行为变化」与 V2Compat 开关。
+// docs/daemon-v3.md「三处行为变化」。
 
 import (
 	"fmt"
@@ -9,16 +9,11 @@ import (
 	"testing"
 )
 
-func compat(o *Options) { o.V2Compat = true }
-
-// 变化 1：轮次顺序。v3 先 tj_step 再 layer_tick；V2Compat 恢复 v2 的 layer_tick 在前。
+// 变化 1：轮次顺序。先 tj_step 再 layer_tick（v2 是 layer_tick 在前）。
 func TestOrderTJBeforeLayer(t *testing.T) {
 	f := newFx(t, "")
 	f.start().Tick()
 	eq(t, "v3", strings.Join(f.ticks, ","), "tj,layer")
-	g := newFx(t, "", compat)
-	g.start().Tick()
-	eq(t, "v2compat", strings.Join(g.ticks, ","), "layer,tj")
 }
 
 // 变化 2：未接电不读 CP 三节点（state 留空），tdie 读数即使超限也不触发保险丝
@@ -32,16 +27,6 @@ func TestUnpluggedSkipsCP(t *testing.T) {
 	m := f.state()
 	eq(t, "tdie/vbus/ibus", m["tdie"]+"|"+m["cp_vbus"]+"|"+m["cp_ibus"]+"|"+m["usb"], "|||0")
 	eq(t, "mode", m["mode"], "ARMED")
-	// V2Compat：每轮照读，tdie 900 触发保险丝
-	g := newFx(t, "", compat)
-	g.w(pUSB, "0")
-	g.w(pTdie, "900")
-	ge := g.start()
-	ge.Tick()
-	ge.Tick()
-	m = g.state()
-	eq(t, "compat tdie", m["tdie"]+"|"+m["cp_vbus"]+"|"+m["cp_ibus"], "900|9000|1000")
-	contains(t, g.log(), "fuse trip: tdie 900>=850; charge only (cpu/gpu curve kept)")
 }
 
 // 变化 2 的边界：无线充电（usb/online=0 而 wireless/online=1）算接电，照读 CP，tdie 保险丝照常；
@@ -91,17 +76,13 @@ func TestUnpluggedTdieTripStillReadsCP(t *testing.T) {
 }
 
 // 变化 2：未接电时充电恢复与放行读回不同才写。WTR/force_active 设为只读：写入会失败；
-// 读回已是目标值时 v3 不写所以成功，V2Compat 照写所以报 error。
+// 读回已是目标值时不写所以成功；读回不同时照写，写失败报 error。
 func TestUnpluggedChargeDedup(t *testing.T) {
 	if os.Getuid() == 0 {
 		t.Skip("root 下只读权限不生效")
 	}
-	run := func(compatMode bool, wtr, fa string, chargeEnable int64) (string, string) {
-		var muts []func(*Options)
-		if compatMode {
-			muts = append(muts, compat)
-		}
-		f := newFx(t, "", muts...)
+	run := func(wtr, fa string, chargeEnable int64) (string, string) {
+		f := newFx(t, "")
 		f.w(pUSB, "0")
 		e := f.start()
 		e.Tick() // IDLE -> ARMED
@@ -114,19 +95,14 @@ func TestUnpluggedChargeDedup(t *testing.T) {
 		return e.chMode, f.r(pWTR)
 	}
 	// 充电温控关闭 -> original：读回已是 0，不写
-	m, w := run(false, "0", "0", 0)
+	m, w := run("0", "0", 0)
 	eq(t, "v3 original", m+"/"+w, "original/0")
-	m, w = run(true, "0", "0", 0)
-	eq(t, "compat original", m+"/"+w, "error/0")
 	// 读回不是 0：照写（只读文件写失败即 error），说明去重只跳过读回相同的项
-	m, _ = run(false, "1", "0", 0)
+	m, _ = run("1", "0", 0)
 	eq(t, "v3 original differs", m, "error")
 	// 放行（T 低于首档）：读回已是 WTR=1、force_active=0，不写
-	m, w = run(false, "1", "0", 1)
+	m, w = run("1", "0", 1)
 	eq(t, "v3 bypass", m+"/"+w, "bypass/1")
-	// V2Compat：放行照写失败，回原厂再照写失败
-	m, _ = run(true, "1", "0", 1)
-	eq(t, "compat bypass", m, "error")
 
 	// 读不到时照写
 	f := newFx(t, "")

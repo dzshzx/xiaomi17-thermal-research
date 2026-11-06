@@ -167,7 +167,7 @@ const chL = P.chargeView(P.parseSnapshot(snapTxt + '\nst.layer=active\nst.layer_
 assert(chL.sys.startsWith('系统按机身温度压充电的规则已被模块移除；'));
 console.log('PASS layer and Tj labels');
 
-// ---- 生效值与 run.sh 回落规则一致 ----
+// ---- 生效值与守护（internal/conf）回落规则一致 ----
 assert.strictEqual(J(P.fuseVals({ TDIE_FUSE: '', FUSE_TEMP: '' })), J({ b: 48, d: 85 }));
 assert.strictEqual(J(P.fuseVals({ TDIE_FUSE: '0', FUSE_TEMP: 'x' })), J({ b: 48, d: 85 }));
 assert.strictEqual(J(P.fuseVals({ TDIE_FUSE: '1250', FUSE_TEMP: '485' })), J({ b: 48.5, d: 125 }));

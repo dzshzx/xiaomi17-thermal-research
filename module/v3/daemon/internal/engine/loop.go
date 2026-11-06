@@ -60,7 +60,7 @@ func (e *Engine) readInputs() {
 	wl, _ := nodes.ReadValue(e.env.Sys(paths.WLOnline))
 	// 接电：有线或无线任一 online 为 1；usb 节点读不到时按接电处理，CP 保险丝不能因为读不到而失效
 	online := !usbOK || strings.TrimSpace(usb) == "1" || strings.TrimSpace(wl) == "1"
-	e.unplug = !e.o.V2Compat && !online
+	e.unplug = !online
 	// 未接电时 cp_master 三个节点每读一次内核报一次错；CP 保险丝已因 tdie 跳闸时继续读，否则拔线后无法恢复
 	e.cpRead = !(e.unplug && !(e.state == "TRIPPED" && e.tripSrc == "tdie"))
 	e.cp = nil
@@ -149,8 +149,8 @@ func (e *Engine) boostStep() {
 		bv := nodes.ReadClean(bf)
 		if bv != "" && bv != "0" {
 			e.boostApply()
-			// v3 写后读回：节点被外部设为只读时如实记录，不把尝试当成功（V2Compat 照 v2 不读回）
-			if now := nodes.ReadClean(bf); !e.o.V2Compat && now != "0" {
+			// 写后读回：节点被外部设为只读时如实记录，不把尝试当成功
+			if now := nodes.ReadClean(bf); now != "0" {
 				if e.boostWarn != "disable-failed" {
 					e.log("boost: 关闭失败（读回 " + or(now, "?") + "，节点可能被设为只读）")
 				}
@@ -175,8 +175,8 @@ func (e *Engine) boostStep() {
 		bv := nodes.ReadClean(bf)
 		if bv != "" && bv != "1" {
 			e.boostRestore()
-			if now := nodes.ReadClean(bf); !e.o.V2Compat && now != "1" {
-				// v3 写后读回：写不进（如被设为只读）时如实记录，同一读数只记一次
+			if now := nodes.ReadClean(bf); now != "1" {
+				// 写后读回：写不进（如被设为只读）时如实记录，同一读数只记一次
 				if e.boostWarn != "fail:"+bv {
 					e.log("boost: 改回 1 失败（读回 " + or(now, "?") + "，节点可能被设为只读）")
 					e.boostWarn = "fail:" + bv
@@ -206,7 +206,7 @@ func (e *Engine) boostRestore() {
 
 // layerStep 是 ①c 配置层与芯片温度阈值。文件校验较重：只在期望变化、配置重载或每 300 秒复核；阈值与保险每轮评估。
 // v3 先 tj_step 再 layer_tick：保险丝触发当轮先把芯片阈值回 95000，再做可能阻塞约 10 秒的服务重启
-// （docs/daemon-v3.md 第 1 项）；V2Compat 恢复 v2 顺序。
+// （docs/daemon-v3.md 第 1 项）。
 func (e *Engine) layerStep() {
 	c := &e.cfg
 	want := c.Enable == 1 && c.TJLayer == 1
@@ -217,7 +217,7 @@ func (e *Engine) layerStep() {
 	// 任一保险丝触发时充电已交还系统，原厂按机身温度压充电的段也要在场
 	lg := c.GPUStockOff == 1 && !e.batteryFuseOff()
 	lc := c.CHGStockOff == 1 && e.state != "TRIPPED"
-	if !e.o.V2Compat && want && lc {
+	if want && lc {
 		lc = e.chargeHeldBack() == ""
 	}
 	set := "nogpu-nochg"
@@ -230,20 +230,12 @@ func (e *Engine) layerStep() {
 		set = "nochg"
 	}
 	in := layer.TJInputs{Enable: c.Enable == 1, Tripped: e.state == "TRIPPED", TripSrc: e.tripSrc}
-	tick := func() {
-		if e.layerWantReset {
-			e.layerWantReset = false
-			e.l.ResetWant() // shell 配置重载时清空 LAYER_WANT：下一次 layer_tick 立即同步
-		}
-		e.layerTick(want, set)
+	e.tjStep(in)
+	if e.layerWantReset {
+		e.layerWantReset = false
+		e.l.ResetWant() // 配置重载时清空 LAYER_WANT：下一次 layer_tick 立即同步
 	}
-	if e.o.V2Compat {
-		tick()
-		e.tjStep(in)
-	} else {
-		e.tjStep(in)
-		tick()
-	}
+	e.layerTick(want, set)
 }
 
 // stateMachine 是 ⑤ 状态机。

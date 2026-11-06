@@ -10,7 +10,7 @@
 
 | 决定 | 内容 | 来源 |
 |---|---|---|
-| 源码布局 | 新建 `module/v3/` 为交付源（ctl.sh、webroot、四套载荷、module.prop，Go 源在 `module/v3/daemon/`，不含 run*.sh）；`module/v2/` 冻结为 shell 回退版，一行不动，v3 真机验收完成后按 v1 方式归档 | 用户选推荐项 |
+| 源码布局 | 新建 `module/v3/` 为交付源（ctl.sh、webroot、四套载荷、module.prop，Go 源在 `module/v3/daemon/`，不含 run*.sh）；`module/v2/` 冻结为 shell 回退版，一行不动，v3 真机验收完成后按 v1 方式归档（2026-11-06 v3.0.0 发布后已从仓库删除） | 用户选推荐项 |
 | 行为范围 | 第一版顺带修 safety-audit 第 10 项三处待改：保险丝轮次里配置层切换挪到 tj_step 之后；未接电时不写 WTR、不读 CP 节点；CPU/GPU 曲线加降温回差 | 用户选「顺带修全部三项」 |
 | 回差 | 新键 `RUNTIME_HYST`、`GPU_HYST`，单位 0.1°C，默认 20（2°C），范围 0..50，0 等于 v2 行为；两项进 WebUI 可编辑 | 用户定默认 20；WebUI 暴露选推荐项 |
 | 版本号 | v3.0.0，versionCode 3000；后续 v3.0.x 用 3001 起 | 用户授权升 major |
@@ -33,7 +33,7 @@ agent 拟、用户未否决的派生项：对拍用 xtcd 的测试专用 v2 兼�
 - 文件接口不变：`config.conf`、`state.txt`（前 61 个键与顺序与 v2 相同，新键 `rt_hyst_th`、`gpu_hyst_th` 追加在末尾）、`engine.log`（时间戳加 `[run]` 前缀的文案不变）、`engine.pid`、`daemon.lock`、`layer.manifest`、`layer.pending`。
 - ctl 命令集与输出文案沿用 v2 ctl.sh；`defaults` 多出两键（33 键）；`snapshot` 的 `cf.*` 同步 33 键。WebUI 的 `CONF_KEYS` 同步加两键，性能页与 GPU 区各加一个回差输入。
 - 配置层：状态名 active / off / skip:* / error:*、所有权记录、待重启退避、layer.pending 落盘与新实例补做全部保留。
-- 测试入口：`XTC_SYSROOT`（把 /sys、/dev、/proc、/odm、/data/vendor 挂到假目录）、`XTC_TOOLBIN`（外部命令替身目录；设置后 `setprop`/`restorecon` 只执行该目录下的同名文件，没有替身就不执行，绝不会落到宿主 `/system/bin`）、`XTC_DATA`、`XTC_MODDIR`、`XTC_LAYER_DST`、`XTC_LAYER_ODM`、`XTC_LAYER_PEER` 与 v2 相同；新增 `XTC_TICK_MS`、`XTC_MAX_TICKS`、`XTC_NODE_WAIT_S`、`XTC_V2_COMPAT`。时间源读 sysroot 下的 `/proc/uptime`，对拍用假时钟。
+- 测试入口：`XTC_SYSROOT`（把 /sys、/dev、/proc、/odm、/data/vendor 挂到假目录）、`XTC_TOOLBIN`（外部命令替身目录；设置后 `setprop`/`restorecon` 只执行该目录下的同名文件，没有替身就不执行，绝不会落到宿主 `/system/bin`）、`XTC_DATA`、`XTC_MODDIR`、`XTC_LAYER_DST`、`XTC_LAYER_ODM`、`XTC_LAYER_PEER` 与 v2 相同；新增 `XTC_TICK_MS`、`XTC_MAX_TICKS`、`XTC_NODE_WAIT_S`。时间源读 sysroot 下的 `/proc/uptime`。对拍专用的 `XTC_V2_COMPAT`、`XTC_STEP_DIR` 随 v2 删除一并去掉（2026-11-06）。
 
 ## 三处行为变化（相对 v2）
 
@@ -51,7 +51,7 @@ agent 拟、用户未否决的派生项：对拍用 xtcd 的测试专用 v2 兼�
 7. boost 写后读回：改回 1 或关闭后读回不符时记 `boost: 改回 1 失败（读回 <值>，节点可能被设为只读）` 或 `boost: 关闭失败（…）`，同一情况只记一次，不再记 `corrected` 或 `disabled`。依据：Scene 把 boost 节点设为只读 0，v2 与首个候选每次启动都记 `corrected 0 -> 1`，实际仍是 0。
 8. 测试模式不碰宿主命令：`setprop`、`restorecon` 原来固定优先 `/system/bin` 下的绝对路径。现在设了 `XTC_SYSROOT` 或 `XTC_TOOLBIN` 时，只执行 `XTC_TOOLBIN` 里的同名替身；没有替身就什么都不做，不会退化成按宿主 `PATH` 查找。真机（两者都没设）规则不变。依据见下节两次事故；修复后对拍 18 个场景全等，而隔离实例在 Android 上跑也不再重启真实 mi_thermald。
 
-`XTC_V2_COMPAT=1` 只供对拍：恢复 v2 的轮次顺序与每轮写 WTR、读 CP；回差由配置置 0；第 4–7 项全部按 v2 行为（第 8 项只影响测试模式的命令查找，真机分支不变）。
+`XTC_V2_COMPAT=1` 曾只供对拍（2026-11-06 随 v2 删除）：恢复 v2 的轮次顺序与每轮写 WTR、读 CP；回差由配置置 0；第 4–7 项全部按 v2 行为（第 8 项只影响测试模式的命令查找，真机分支不变）。
 
 ## 已知的非等价之处（实现时记录，真实节点不会出现或属刻意改进）
 
@@ -64,11 +64,11 @@ agent 拟、用户未否决的派生项：对拍用 xtcd 的测试专用 v2 兼�
 ## 测试与对拍
 
 - Go 表驱动单测：配置解析与回落、校验文案、曲线与档位、体感合成、频率换档、台账 status 解析、回差、状态机、配置层。
-- 黑盒对拍（`scripts/test_daemon_parity.py`，待实现）：造假 sysroot 与场景（温度序列、节点缺失、写失败、ROM 不符、外来文件、载荷切换），同一场景分别驱动 shell 完整主循环副本与 `XTC_V2_COMPAT=1` 的 xtcd，逐轮比较去掉时间戳的 state.txt 前 61 键、engine.log 事件序列、每个节点的写入值序列。shell 侧沿用 data/daemon-overhead/20261020/prepare_full2.py 的路径重定向做法。
+- 黑盒对拍（`scripts/test_daemon_parity.py`，2026-10-30 实现，2026-11-06 随 v2 删除，只在 Git 历史中）：造假 sysroot 与场景（温度序列、节点缺失、写失败、ROM 不符、外来文件、载荷切换），同一场景分别驱动 shell 完整主循环副本与 `XTC_V2_COMPAT=1` 的 xtcd，逐轮比较去掉时间戳的 state.txt 前 61 键、engine.log 事件序列、每个节点的写入值序列。shell 侧沿用 data/daemon-overhead/20261020/prepare_full2.py 的路径重定向做法。
 - 旧用例映射（2026-10-30 实现时逐条移植，原用例名写在各 Go 测试文件注释里）：
-  - test_tj_layer 94 项：90 项移植到 `internal/layer` 测试；「非法阈值回落默认」「目标降低时保险随之有效」由 `internal/conf` 测试覆盖，「卸载撤下配置层」「卸载补做待恢复」测的是 uninstall.sh（v3 未改，v2 测试继续覆盖）。
+  - test_tj_layer 94 项：90 项移植到 `internal/layer` 测试；「非法阈值回落默认」「目标降低时保险随之有效」由 `internal/conf` 测试覆盖，「卸载撤下配置层」「卸载补做待恢复」测的是 uninstall.sh（v3 未改；2026-11-06 随 v2 删除迁到 `internal/layer/uninstall_test.go`，执行 module/v3 的真实脚本）。
   - test_daemon_overhead 30 项：前 22 项批量校验用例按结果断言移植到 layer 测试（哈希调用次数不移植）；其余 8 项是 shell 变量版读取与原写法的对照，对应 `internal/nodes` 的 ReadTemp/ReadValue 用例表。
-  - test_safety 114 项：主循环分段用例移植到 `internal/engine`（保险丝、FUSE_CPU_KEEP、tdie、re-arm、运行曲线写入失败与交还重试、GPU、充电回差与零值档、adapter 钳位、台账缺失、boost、状态机、模块目录消失、锁接管）；ctl 用例与 restart 四个竞态场景移植到 `internal/ctl`；load_conf 与安装器用例分别由 `internal/conf` 测试和 v2 测试覆盖；打包用例改在 build_module_zip 的 v2 路径上保留。
+  - test_safety 114 项：主循环分段用例移植到 `internal/engine`（保险丝、FUSE_CPU_KEEP、tdie、re-arm、运行曲线写入失败与交还重试、GPU、充电回差与零值档、adapter 钳位、台账缺失、boost、状态机、模块目录消失、锁接管）；ctl 用例与 restart 四个竞态场景移植到 `internal/ctl`；load_conf 由 `internal/conf` 测试覆盖，安装器三项（首装默认配置合同与 40/45/48°C 边界、升级保留配置字节）2026-11-06 迁到 `internal/conf/install_test.go`；打包用例（核对 gpu_freq_table.conf 入包）改由 `scripts/test_build_module_zip.py` 覆盖，断言 ZIP 正好含 module/v3 的全部运行文件。
 - 对拍结果（2026-10-30，本机）：`scripts/test_daemon_parity.py` 18 个场景（常态、升降温跨档、电池与 CP 保险丝、整机退让、未接电、充电跨档与钳位、台账缺失与晚挂载、ROM 不符、外来文件、热重载、冷却设备写失败、芯片保险、GPU 曲线、芯片曲线、boost 校核、模块目录消失、启动即 ROM 不符）逐轮全等，含退出清理。
 - 误触真机的两次经过（2026-10-30，Eta）：`setprop` 原先固定走 `/system/bin/setprop`。
   1. 16:48 首次跑 verify.sh：对拍 1 PASS、17 FAIL。Eta 的 Debian 与手机共用内核与文件系统视图、能看见手机真实的 `/system`，于是测试进程的 `ctl.restart mi_thermald` 落到了手机 init 上——dmesg 记录两次重启，mi_thermald 停约 5 秒后由 init 自动拉起。电脑端 WSL 没有 `/system`，从未暴露这个隐患。
@@ -80,7 +80,7 @@ agent 拟、用户未否决的派生项：对拍用 xtcd 的测试专用 v2 兼�
 ## 构建与发布
 
 - `scripts/build_daemon.sh`：断言工具链、交叉构建 `module/v3/xtcd`（已忽略，不入库），读回 `go version -m` 核对平台、CGO、无依赖，打印 SHA-256；`--host <路径>` 出本机架构版供离线测试。
-- `scripts/build_module_zip.py` 默认打包 module/v3，核对 xtcd 是 arm64 静态 ELF 并打印其 SHA-256；`--module-dir module/v2` 打包冻结的 shell 回退版。
+- `scripts/build_module_zip.py` 默认打包 module/v3，核对 xtcd 是 arm64 静态 ELF 并打印其 SHA-256。
 - CI（`.github/workflows/release.yml`）：setup-go 读 `.go-version`，verify.sh 后构建二进制，核对 `vcs.revision` 等于标签提交且 `vcs.modified=false`，再打包发布。ZIP 与 .sha256 仍是唯一资产。
 - `scripts/deploy_inplace.sh`：认 ZIP 根目录的 xtcd；xtcd 经同目录临时名 mv 覆盖（运行中的二进制直接 cp 会被内核拒绝）；原地从 v2 升级时删除 run.sh、run_core.sh、run_layer.sh。
 

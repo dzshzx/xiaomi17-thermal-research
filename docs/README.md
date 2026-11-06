@@ -17,14 +17,14 @@
 | [safety-audit.md](safety-audit.md) | v3.0.0已发布，部分开放项 | 候选身份、验收矩阵和工程开放项的权威清单；2026-10-20现场复核新增第10项，v3.0.0发布验收见同名一节 |
 | [safety-audit-issue1.md](safety-audit-issue1.md) | 历史整改记录（safety-audit分篇） | issue #1七轮复审（v2.0.11–v2.0.12）的逐项修复与回归；矩阵与开放项仍在safety-audit |
 | [daemon-v3.md](daemon-v3.md) | v3.0.0已发布（2026-11-06） | 守护改 Go 静态二进制 xtcd：用户决定、进程模型、接口边界、相对 v2 的行为变化、对拍与构建发布、真机验收清单 |
-| [daemon-overhead.md](daemon-overhead.md) | v2.0.14正式发布并原子部署 | 读取/校验优化、真实守护CPU与跨周期观察；2026-10-20复核剩余开销来自子进程，第二轮去掉每轮子进程并原地部署（守护CPU占用明显下降），能量收益仍待对照 |
+| [daemon-overhead.md](daemon-overhead.md) | v2时期优化记录（v3.0.0起守护改Go） | 读取/校验优化、真实守护CPU与跨周期观察；2026-10-20复核剩余开销来自子进程，第二轮去掉每轮子进程并原地部署（守护CPU占用明显下降），能量收益仍待对照 |
 | [nekobox-wakelock.md](nekobox-wakelock.md) | 2026-10-20复查选项已关闭 | 安装包/选定设置键/系统锁互证、重载条件和待机对照边界；连接可靠性未测 |
 | [control-map.md](control-map.md) | 当前判读 | 区分模块请求、最终策略、固件上报与测频 |
 | [module-runtime-observation.md](module-runtime-observation.md) | 日期化观察与控制路径 | MSM/SCMI及UI提示、GPU共享节点、48°C门控回放、真机跨越与接管可行性 |
 | [community-research.md](community-research.md) | 社区原始项目对照 | 充电自定义门控目标、温控表/Perf/帧感知调度及跨机型边界；S11为用户提供的第三方温控模块静态分析 |
 | [strategy-engineering.md](strategy-engineering.md) | 离线工程原型 | BAA有限许可边界、本机编解码、GPU/Perf最小配置候选与回归 |
 | [release-flow.md](release-flow.md) | 当前流程 | 先验收和用户确认，再发布；本地脚本与CI的真实边界 |
-| [repo-checks.md](repo-checks.md) | 检查说明 | 8项守卫、离线回归与真机测试范围 |
+| [repo-checks.md](repo-checks.md) | 检查说明 | 8项守卫与离线回归范围 |
 | [lmh-mechanism.md](lmh-mechanism.md) | 研究进行中（速览与分篇索引） | PLM两路汇总、DVFS窗口及LEVEL_GET已分析；真机确认稳态温度随dynTj平移、上报之外的实际时钟降低、dynTj经mi_thermald传播、95–105°C放松收益、cpu-hw-trip保持方式、删段持有dynTj与-13来源；LLM硬件控制律待解 |
 | [lmh-firmware-static.md](lmh-firmware-static.md) | LMH分篇：固件静态 | PDP/CPUCP侦察、dynTj到OL阈值路径、配置库、LLM -> PLM -> SCMI通知、TSENS映射与CL5时序、来源3分发表、LIMITS_SET运行时基线 |
 | [lmh-plm-window.md](lmh-plm-window.md) | LMH分篇：PLM与窗口 | DVFS档位窗口与来源6状态机、上报限值R与直接执行目标T、LEVEL_GET读回及离线回放 |

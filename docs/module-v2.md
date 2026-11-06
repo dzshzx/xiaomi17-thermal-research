@@ -2,7 +2,7 @@
 
 ## 当前结论速览
 
-现役v2.0.14，各版本变化见[CHANGELOG](../CHANGELOG.md)；交付身份和验收统一见[safety-audit.md](safety-audit.md)，以下是当前实现合同。
+现役v3.0.0（2026-11-06，守护改为Go静态二进制xtcd），配置键、单位、状态字段与配置层合同沿用本页；v3相对v2的行为变化见[daemon-v3.md](daemon-v3.md)「三处行为变化」与「真机验收后追加的五处变化」。本页提到的run.sh/run_core.sh/run_layer.sh是v2时期的实现位置，shell版源码已删除，对应Go包见module/v3/CLAUDE.md。各版本变化见[CHANGELOG](../CHANGELOG.md)；交付身份和验收统一见[safety-audit.md](safety-audit.md)。
 
 2026-10-12已正式发布v2.0.14并以线上资产原子替换本机模块（[发布验收](../data/releases/v2.0.14/README.md)），运行逻辑与overhead-f6562e70候选一致：保持阈值、两秒等待、安全读回及状态字段不变，优化数字节点读取与同载荷常态批量校验；每次到期重新计算三组哈希，失败仍走逐文件恢复，所有权落盘与待重启补做保留。现场CPU与状态间隔、同值重载、验证范围及身份见[守护开销](daemon-overhead.md)。
 
@@ -37,7 +37,7 @@
 | GPU场景限频 | GPU_STOCK_OFF=1用去专用GPU段载荷；电池保险丝且FUSE_CPU_KEEP=0时换回保留GPU段载荷 |
 | 充电回差 | CHARGE_HYST（0.1°C，默认10，上限50）：升温立即进档，降温低于档阈值减回差才放松 |
 
-完整默认曲线以守护的load_conf（`module/v2/run_core.sh`）为实现源；示例：
+完整默认曲线以守护的默认值（`module/v3/daemon/internal/conf`，`sh ctl.sh defaults` 输出）为实现源；示例：
 
 ```text
 RUNTIME_CURVE=420:3187200/4262400 460:2745600/3859200 500:2227200/3129600 540:1900800/2880000
@@ -99,7 +99,7 @@ RUNTIME_WITHDRAW=570
 | ≥ 57.0°C | 撤回原厂（由 `RUNTIME_WITHDRAW` 控制） |
 
 ### 冷却设备标定表（必读，不能公式推）
-标定表存放于 `module/v2/freq_table.conf`，是该表的**唯一来源**：
+标定表存放于 `module/v3/freq_table.conf`，是该表的**唯一来源**：
 `run.sh` 启动时读取它做「目标频率 → state」映射，`ctl.sh freqs` 把它输出给 WebUI 生成下拉选项。
 因此新增/修正档位只需改这一个文件，守护与界面自动同步。
 
@@ -304,7 +304,7 @@ mi_thermald 只在 dynTj 目标变化或自身重启时把 dynamic_tj 下发到 
 - **降频点核对**（v2.0.10 起）：持有期间逐个读回 cpu-hw-trip-* 的 trip_point_0_temp 与 gpuss-*/nsphmx-* 的 trip_point_2_temp；dynamic_tj 已是期望值而某个 trip 不同，持续 6 秒后由模块直写，直写失败按 6→60 秒退避。原因是固件偶发拒绝 mi_thermald 的下发（-13），见 [lmh-device-trials.md](lmh-device-trials.md)“配置层持有dynTj与-13来源”。state.txt 增加 `trip_bad`、`trip_fixes`。
 - **持有与保护**：`tj_step` 每轮评估。保护传感器为 cpu-0-*/cpu-1-*/cpullc-*/gpuss-*/nsphmx-* 最高值；持续时长基于`/proc/uptime`计算，但实际检测和动作仍需等到下一次循环评估；不能据此宣称响应不受阻塞影响。CPU 固件拒绝高于 105000 的值（ret=-34），GPU/NPU trip 无此上限。
 - **状态键**：layer、layer_set、gpu_stock_off、tj_layer、tj_target、tj_state（armed/guard/fuse/off/fault）、tj_max、tj_guard、dyntj、hwtrip、gpu_trip、nolimit_bind、ch_band。
-- **ROM 绑定**：载荷由 OS4.0.0.32.XPCCNXM 的 `/odm/etc` 生成并入库，运行时只比对 `/odm/etc` 哈希。2026-10-20 系统已升级到 OS4.0.4.0，`/odm/etc` 105 个文件未变，载荷仍被接受；`/odm/etc` 变化后会跳过，需要重新生成、替换 `module/v2/thermal*/` 后发新包。生成工具固定 mi_thermald ELF 的 SHA-256，OS4.0.4.0 的 ELF 已不同、工具会拒绝运行，处理规则见 `scripts/xiaomi_thermal_codec.py` 固定值处注释与 safety-audit 第 10 项。
+- **ROM 绑定**：载荷由 OS4.0.0.32.XPCCNXM 的 `/odm/etc` 生成并入库，运行时只比对 `/odm/etc` 哈希。2026-10-20 系统已升级到 OS4.0.4.0，`/odm/etc` 105 个文件未变，载荷仍被接受；`/odm/etc` 变化后会跳过，需要重新生成、替换 `module/v3/thermal*/` 后发新包。生成工具固定 mi_thermald ELF 的 SHA-256，OS4.0.4.0 的 ELF 已不同、工具会拒绝运行，处理规则见 `scripts/xiaomi_thermal_codec.py` 固定值处注释与 safety-audit 第 10 项。
 
 ## 2c. 重启后必须重新发现的三类编号
 
@@ -368,10 +368,10 @@ MIUI 刷新率策略（system_server，miui-services.jar `com.miui.server.mirim.
 本节全文移至[WebUI 读写合同与页面结构](module-v2-webui.md)：四条 ctl.sh 命令（snapshot/apply/defaults/log）、生效判定、页面分层与预设规则、离线验证边界。
 
 ## 7. 文件
-- `module/v2/run.sh` — 守护进程（运行曲线 + GPU 曲线 + 充电曲线 + 保险丝 + 热重载 + trap 还原）；启动时载入同目录的函数库 `run_core.sh`（默认配置、节点发现、读取、曲线、动作）与 `run_layer.sh`（配置层与芯片温度阈值）
-- `module/v2/gpu_freq_table.conf` — GPU 档位标定表（`state` -> 频率 的单一来源）
-- `module/v2/ctl.sh` — 调参/查询（status / list / set / rt-curve / ch-curve / fuse / restart …）
-- `module/v2/webroot/` — KernelSU WebUI 面板（读写合同见 [module-v2-webui.md](module-v2-webui.md)）
-- `module/v2/thermal/`、`thermal-nogpu/`、`thermal-nochg/`、`thermal-nogpu-nochg/` — 四套配置层载荷与 manifest.json（由 `dyntj_strip_candidate.py` 生成，绑定当前 ROM 的 `/odm/etc`；打包时转为 ZIP 内 `manifest.txt`）
+- `module/v3/xtcd` — 守护进程（运行曲线 + GPU 曲线 + 充电曲线 + 保险丝 + 热重载 + 退出还原），Go 源在 `module/v3/daemon/`，包划分见 module/v3/CLAUDE.md
+- `module/v3/gpu_freq_table.conf` — GPU 档位标定表（`state` -> 频率 的单一来源）
+- `module/v3/ctl.sh` — 调参/查询入口，转发给 `xtcd ctl`（status / list / set / rt-curve / ch-curve / fuse / restart …）
+- `module/v3/webroot/` — KernelSU WebUI 面板（读写合同见 [module-v2-webui.md](module-v2-webui.md)）
+- `module/v3/thermal/`、`thermal-nogpu/`、`thermal-nochg/`、`thermal-nogpu-nochg/` — 四套配置层载荷与 manifest.json（由 `dyntj_strip_candidate.py` 生成，绑定当前 ROM 的 `/odm/etc`；打包时转为 ZIP 内 `manifest.txt`）
 - `data/calibration/cdev_map.txt` — 冷却设备 state↔频率 权威标定原始输出
 - `data/calibration/calib_forceval.log` — `force_val` 标定原始记录

@@ -8,25 +8,18 @@
 
 ```sh
 bash scripts/check.sh            # 仓库守卫，各节全跑，--quiet 只出结论
-uv run --script scripts/test_safety.py   # 守护状态机：充电/GPU/保险丝/清理分支
-uv run --script scripts/test_tj_layer.py # 配置层与芯片降频温度
-uv run --script scripts/test_daemon_overhead.py # 常态批量校验与读取兼容性
 node scripts/test_webui_units.js # WebUI 语法与 pure 段换算
 uv run --script scripts/test_deploy_inplace.py # 隔离部署与回滚
-(cd module/v3/daemon && go vet ./... && go test ./...)   # v3 Go 守护单元测试（本机架构）
-uv run --script scripts/test_daemon_parity.py  # v2 shell 与 v3 Go 守护逐轮对拍（自动构建本机版 xtcd）
+uv run --script scripts/test_build_module_zip.py # 打包清单与 module/v3 运行文件一致
+(cd module/v3/daemon && go vet ./... && go test ./...)   # Go 守护单元测试（本机架构；含安装与卸载脚本合同用例）
 ```
 
-`test_daemon_overhead.py`：30项临时文件回归，覆盖正常配置层批量校验的哈希调用数、ROM/载荷篡改、外来文件、所有权落盘失败、历史条目、待重启、工具空/部分确认；以及每轮变量版读取（含read_value、rval与cat的输出/返回值逐文件一致）、投票解析、频率查档、开机秒数与原写法的逐例对照，配置重载判断与每轮stat比较的随机序列对照，主循环命令替换白名单和状态文件键名顺序。设置`XTC_EXPORT_DIR`与`XTC_EXPORT_AS`时另把对照用例导出为手机可直接运行的脚本。不读取或写入真实sysfs，不启动守护。用法：`uv run --script scripts/test_daemon_overhead.py`；低开销候选验收时与现有检查一并运行。
-
-2026-10-12守护开销的一次性隔离工具登记于[data/daemon-overhead/20261012](../data/daemon-overhead/20261012/README.md)：提取读取函数、复制传感器/配置夹具、原生Shell回放与差分；只写实验目录，真实节点模式只读，不启动run.sh或操作现役守护。第二轮含完整主循环副本回放，仍不执行真实硬件写入。
+2026-10-12守护开销的一次性隔离工具登记于[data/daemon-overhead/20261012](../data/daemon-overhead/20261012/README.md)：提取读取函数、复制传感器/配置夹具、原生Shell回放与差分；只写实验目录，真实节点模式只读，不启动run.sh或操作现役守护。第二轮含完整主循环副本回放，仍不执行真实硬件写入。这些工具依赖的 shell 版 v2 源码已删除，只能在删除前的 Git 提交上复现。
 
 | 脚本 | 用途 |
 |---|---|
-| `verify.sh` | **交付前离线检查**：check.sh、五项模块离线测试、v3 Go 守护的 gofmt/go vet/go test 与温控策略工程研究原型回归，任一失败即停；每次全跑；release.sh 与 CI 都调用它，`--quiet` 只出结论 |
-| `test_daemon_parity.py`（场景表 `parity_scenarios.py`） | **v2 与 v3 守护逐轮对拍**：把 module/v2 的 run.sh 完整副本与本机构建的 xtcd 放在两棵相同的假目录树上，按步进协议逐轮前进并比较状态文件、日志与全部节点写入；只用临时目录。`--scenario 名` 选场景，`--keep` 保留目录，`--shell-only` 只跑 shell 侧 |
+| `verify.sh` | **交付前离线检查**：check.sh、WebUI、原地部署与打包清单测试、Go 守护的 gofmt/go vet/go test 与温控策略工程研究原型回归，任一失败即停；每次全跑；release.sh 与 CI 都调用它，`--quiet` 只出结论 |
 | `check.sh` | **仓库守卫**：拦写死节点路径 / shell 语法 / state.txt 单键 / 断链 / 版本漂移 / 产物入库 / CI 同步。CI 也跑 |
-| `test_module.sh` | **设备实验**：隔离配置目录，仍会停止真机守护并写sysfs；执行前重新审查并取得授权 |
 | `webui_mock_test.py` | WebUI 离线模拟页：注入模拟 KernelSU 桥接与真实命令输出，生成可操作页面与强制深色版；`?sc=` 切换充电/保护触发/配置层关闭等场景，写命令与提示记录在页面底部。用法 `uv run --script scripts/webui_mock_test.py 采集目录 输出目录` |
 | `deploy_inplace.sh` | 设备端原地部署模块 ZIP：校验哈希、备份并核对、逐文件覆盖并 cmp、全部一致才重启守护；任一复制或 cmp 失败不重启，按备份逐文件回滚并核对（退出码 1），回滚未确认时退出码 2 并保留备份。改安装目录，仅在用户要求时使用。用法 `sh deploy_inplace.sh ZIP SHA256` |
 | `verify_by_scene.py`、`verify_sic.py`、`analyze_synth.py`、`compare_models.py` | 热控表与实际输出的离线比对 |
@@ -37,7 +30,8 @@ uv run --script scripts/test_daemon_parity.py  # v2 shell 与 v3 Go 守护逐轮
 |---|---|
 | `release.sh` | 发布流程入口；标签须不存在，失败按阶段核对。`--dry-run`仍fetch/构建，见docs/release-flow.md |
 | `build_daemon.sh` | 构建 v3 守护二进制 `module/v3/xtcd`（arm64 静态、可重现；断言 Go 等于 `.go-version`，读回 `go version -m`）；`--host <路径>` 出本机架构版供离线测试。产物已忽略不入库 |
-| `build_module_zip.py` | 打包模块 zip，默认 module/v3（先构建 xtcd，打包前核对它是 arm64 静态 ELF 并打印 SHA-256），`--module-dir module/v2` 打包冻结的 shell 回退版；读 `module.prop` 定版本命名 |
+| `test_build_module_zip.py` | 打包清单回归：在临时目录用替身 xtcd 打包，断言 ZIP 条目正好是 `git ls-files module/v3` 推出的运行文件（去掉 daemon/ 与 CLAUDE.md，载荷 manifest.json 换成 manifest.txt，另加 xtcd）、权限正确、缺文件时拒绝打包；不调用 Go，不写 module/release/ |
+| `build_module_zip.py` | 打包 module/v3 为模块 zip（先构建 xtcd，打包前核对它是 arm64 静态 ELF 并打印 SHA-256）；读 `module.prop` 定版本命名 |
 | `release_notes.py` | 从 CHANGELOG 抽取版本章节生成发布说明 |
 
 ## 采集（设备端）
@@ -79,7 +73,7 @@ uv run --script scripts/test_daemon_parity.py  # v2 shell 与 v3 Go 守护逐轮
 
 ## 安全状态机回归
 
-`test_safety.py`：提取真实守护分支（含配置加载、安装器、CPU 上限写入），在临时文件中运行状态与故障用例（含真实 ctl.sh 写入）并验证 GPU 标定表入包；未声明的 stderr 判失败。不写 sysfs，不停止守护。`EXPORT_SHELL` 可导出 Android Shell 用例。夹具（从真实源码截取的片段）与用例表在同目录 `safety_cases/`，用例按原顺序分两段（彼此共用临时目录，顺序有意义）。
+守护状态机、配置层、芯片保护、ctl 与安装/卸载脚本的离线用例都在 `module/v3/daemon` 的 Go 测试里（与 shell 版用例的对应见 docs/daemon-v3.md「测试与对拍」）。
 
 `test_deploy_inplace.py`：在临时目录运行真实`deploy_inplace.sh`（`XTC_DEPLOY_MOD`/`XTC_DEPLOY_WORK`指向临时目录，unzip 用 Python 替身，cp 包装只注入故障），覆盖正常部署、哈希不符、复制后不一致、复制失败、权限设置失败、回滚也失败、重启失败（退出码 3）；改部署脚本后运行。不碰真实模块目录。
 
@@ -107,9 +101,7 @@ uv run --script scripts/test_daemon_parity.py  # v2 shell 与 v3 Go 守护逐轮
 
 `charge_band_summary.py`：把上述 samples.csv 按电池温度1°C档与亮/熄屏汇总电池端功率中位数，输出JSON。用法 `uv run --script scripts/charge_band_summary.py samples.csv ...`。
 
-`dyntj_strip_candidate.py`：离线生成配置层载荷。读固定SHA-256的mi_thermald ELF与`/odm/etc`原厂配置（ELF变了会拒绝运行，须先按safety-audit第10项对新ELF重新审查编解码），删除每个文件中`device=dynamic_ttj`的monitor段（各场景段名不同），其余字节保留，按原codec重新加密并校验往返；输出新目录与manifest.json。不安装、不重启mi_thermald。用法 `uv run --script scripts/dyntj_strip_candidate.py ELF ODM_ETC 新输出目录`；正式载荷存于`module/v2/thermal/`，`--strip-gpu`输出存`thermal-nogpu/`，`--strip-charge`输出存`thermal-nochg/`，两项同时启用的输出存`thermal-nogpu-nochg/`。`build_module_zip.py`默认打入四套载荷并逐文件核对manifest哈希；`--thermal-payload*`可指定其他目录做候选。ROM升级导致`/odm/etc`哈希变化时需重新生成并替换四个目录。
-
-`test_tj_layer.py`：离线测试run.sh配置层与芯片温度阈值逻辑（代码在其载入的run_layer.sh）（应用、幂等、原厂哈希不符、他人文件、Eclipse冲突、撤下只删本模块文件、模块目录消失、Tj保险触发与恢复、电池保险丝、外部改写纠正、配置回落）、芯片温度失读、撤下失败报错与重试、载荷输出哈希变化后的所有权迁移）及uninstall.sh撤下，全部在临时目录中运行。
+`dyntj_strip_candidate.py`：离线生成配置层载荷。读固定SHA-256的mi_thermald ELF与`/odm/etc`原厂配置（ELF变了会拒绝运行，须先按safety-audit第10项对新ELF重新审查编解码），删除每个文件中`device=dynamic_ttj`的monitor段（各场景段名不同），其余字节保留，按原codec重新加密并校验往返；输出新目录与manifest.json。不安装、不重启mi_thermald。用法 `uv run --script scripts/dyntj_strip_candidate.py ELF ODM_ETC 新输出目录`；正式载荷存于`module/v3/thermal/`，`--strip-gpu`输出存`thermal-nogpu/`，`--strip-charge`输出存`thermal-nochg/`，两项同时启用的输出存`thermal-nogpu-nochg/`。`build_module_zip.py`默认打入四套载荷并逐文件核对manifest哈希；`--thermal-payload*`可指定其他目录做候选。ROM升级导致`/odm/etc`哈希变化时需重新生成并替换四个目录。
 
 `load_thermal_analyze.py`：离线分析上述输出，给出稳态温度与主导传感器、LMH首次下降、三个时间窗的请求/LMH上报/PMU时钟/IPC。用法 `uv run --script scripts/load_thermal_analyze.py 根目录 步骤...`。
 

@@ -2,7 +2,7 @@
 //
 // 设备节点只写内核固定的绝对路径；编号随重启变化的节点（thermal_zone、cooling_device、
 // 充电投票台账）不在这里，由 nodes 包按 type 或 glob 动态发现。
-// XTC_SYSROOT 把全部绝对路径挂到一个假目录下，只供离线测试与对拍；真机不设置。
+// XTC_SYSROOT 把全部绝对路径挂到一个假目录下，只供离线测试；真机不设置。
 package paths
 
 import (
@@ -58,7 +58,7 @@ type Env struct {
 	LayerDst  string
 	LayerOdm  string
 	LayerPeer string
-	// ToolBin 是外部命令替身目录（XTC_TOOLBIN，只供离线测试与对拍）。设置了就只执行该目录下的同名
+	// ToolBin 是外部命令替身目录（XTC_TOOLBIN，只供离线测试）。设置了就只执行该目录下的同名
 	// 命令；没有对应替身时宁可不执行，也不落到宿主 PATH 上（Eta 的 Android 与 Debian 都能看到真实的
 	// /system/bin，2026-10-30 两次把真实 mi_thermald 重启）。
 	ToolBin string

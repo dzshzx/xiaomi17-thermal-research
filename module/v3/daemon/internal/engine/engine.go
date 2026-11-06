@@ -11,8 +11,6 @@ import (
 	"io"
 	"os"
 	"os/signal"
-	"path/filepath"
-	"strconv"
 	"syscall"
 	"time"
 
@@ -25,11 +23,9 @@ import (
 // Options 由 cmd/xtcd 从环境变量读出；真机只设 Env。
 type Options struct {
 	Env       paths.Env
-	TickMS    int    // XTC_TICK_MS：每轮等待毫秒数，默认 2000；0 表示不等待（测试），启动段的等待也一并跳过
-	MaxTicks  int    // XTC_MAX_TICKS：跑满后正常退出（走 cleanup），0 为无限
-	NodeWaitS int    // XTC_NODE_WAIT_S：启动时等待 WTR 节点的最长秒数，默认 180
-	StepDir   string // XTC_STEP_DIR：对拍步进目录（只供测试）：第 k 轮开始前等 step-k 出现，做完写 done-k
-	V2Compat  bool   // XTC_V2_COMPAT=1：只供对拍的 v2 行为开关（配置层切换仍排在 tj_step 前、每轮写 WTR 并读 CP 节点）
+	TickMS    int // XTC_TICK_MS：每轮等待毫秒数，默认 2000；0 表示不等待（测试），启动段的等待也一并跳过
+	MaxTicks  int // XTC_MAX_TICKS：跑满后正常退出（走 cleanup），0 为无限
+	NodeWaitS int // XTC_NODE_WAIT_S：启动时等待 WTR 节点的最长秒数，默认 180
 	Stderr    io.Writer
 	Sys       layer.Sys // 配置层要用的系统动作；nil 为真机实现（测试注入替身，避免调用 setprop/restorecon）
 }
@@ -95,7 +91,7 @@ type Engine struct {
 	// 本轮读数
 	t, cp   *int64 // T（电池 0.1°C）、CP（tdie 0.1°C）
 	usb     string // power_supply/usb/online 原值
-	unplug  bool   // v3：未接电（usb 不是 1 且非 V2Compat），充电恢复动作读回不同才写
+	unplug  bool   // 未接电（有线、无线都不是 1），充电恢复动作读回不同才写
 	cpRead  bool   // 本轮是否读了 CP 节点（state 的 tdie/cp_vbus/cp_ibus 未读时留空）
 	sensors [7]*int64
 	body    int64
@@ -184,41 +180,12 @@ func Run(o Options) int {
 		if e.wait(sigc) {
 			break
 		}
-		if o.StepDir != "" && stepWait(o.StepDir, n+1, sigc) {
-			break
-		}
-		stop := e.Tick()
-		if o.StepDir != "" && !stop {
-			stepDone(o.StepDir, n+1) // 本轮中途退出（模块目录消失）时与 shell 一样不写完成标记
-		}
-		if stop {
+		if e.Tick() {
 			break
 		}
 	}
 	e.Stop()
 	return 0
-}
-
-// stepWait 等对拍脚本放行第 k 轮（step-k 文件出现）；信号到来返回 true。
-func stepWait(dir string, k int, sigc <-chan os.Signal) bool {
-	p := filepath.Join(dir, "step-"+strconv.Itoa(k))
-	for {
-		if _, err := os.Stat(p); err == nil {
-			return false
-		}
-		select {
-		case <-sigc:
-			return true
-		case <-time.After(time.Millisecond):
-		}
-	}
-}
-
-func stepDone(dir string, k int) {
-	f, err := os.Create(filepath.Join(dir, "done-"+strconv.Itoa(k)))
-	if err == nil {
-		f.Close()
-	}
 }
 
 // wait 是每轮开头的 sleep 2；信号到来时提前返回 true。

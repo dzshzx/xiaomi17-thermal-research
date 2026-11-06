@@ -1,7 +1,7 @@
 package engine
 
 // docs/daemon-v3.md「验收后的修正（2026-10-30）」第 4–7 项：载荷选择看模块能否接管充电、
-// 限流失败日志去重、未接电时限流路径读回不同才写、boost 写后读回。每项都对照 V2Compat 保持 v2 行为。
+// 限流失败日志去重、未接电时限流路径读回不同才写、boost 写后读回。
 
 import (
 	"os"
@@ -63,18 +63,9 @@ func TestChargeSegmentsNeedOwnership(t *testing.T) {
 		}
 	}
 
-	// V2Compat：载荷只看 CHG_STOCK_OFF 与跳闸（v2 行为）
-	h := newFx(t, "", compat)
-	h.dropVote()
-	he := h.start()
-	he.Tick()
-	eq(t, "compat no vote", h.lastSet, "nogpu-nochg")
-	if countLines(h.log(), "保留原厂充电段") != 0 {
-		t.Errorf("compat must not log hold:\n%s", h.log())
-	}
 }
 
-// 第 5 项：限流失败连续只记一次；成功后再失败重新记一次。V2Compat 每轮记。
+// 第 5 项：限流失败连续只记一次；成功后再失败重新记一次。
 func TestLimitFailedLoggedOnce(t *testing.T) {
 	const msg = "charge: limit failed; restoring original"
 	f := newFx(t, "")
@@ -98,23 +89,13 @@ func TestLimitFailedLoggedOnce(t *testing.T) {
 		t.Errorf("new failure streak should log once more, got %d", n)
 	}
 
-	g := newFx(t, "", compat)
-	g.w(pBatt, "420")
-	g.dropVote()
-	ge := g.start()
-	for i := 0; i < 5; i++ {
-		ge.Tick()
-	}
-	if n := countLines(g.log(), msg); n != 4 {
-		t.Errorf("compat limit failed logged %d times, want 4", n)
-	}
 }
 
-// 第 6 项：未接电时限流路径读回相同不写（用 mtime 判断，root 下也有效）；接电与 V2Compat 照写。
+// 第 6 项：未接电时限流路径读回相同不写（用 mtime 判断，root 下也有效）；接电照写。
 func TestUnpluggedLimitDedup(t *testing.T) {
 	old := time.Date(2000, 1, 1, 0, 0, 0, 0, time.UTC)
-	run := func(usb string, muts ...func(*Options)) (*fx, *Engine) {
-		f := newFx(t, "", muts...)
+	run := func(usb string) (*fx, *Engine) {
+		f := newFx(t, "")
 		f.w(pBatt, "420")
 		f.w(pUSB, usb)
 		e := f.start()
@@ -160,13 +141,6 @@ func TestUnpluggedLimitDedup(t *testing.T) {
 	if n := written(f); n != 3 {
 		t.Errorf("plugged limit should write 3 nodes, got %d", n)
 	}
-	// V2Compat 未接电也每轮写
-	g, ge := run("0", compat)
-	age(g)
-	ge.Tick()
-	if n := written(g); n != 3 {
-		t.Errorf("compat unplugged should write 3 nodes, got %d", n)
-	}
 }
 
 // 第 7 项：boost 写后读回。写不进（只读）时不再记 corrected，记一次失败；恢复可写后记 corrected。
@@ -203,12 +177,4 @@ func TestBoostReadback(t *testing.T) {
 	if countLines(g.log(), "boost: disabled") != 0 {
 		t.Errorf("must not claim disabled:\n%s", g.log())
 	}
-
-	// V2Compat：沿用 v2 文案，不读回
-	h := newFx(t, "", compat)
-	h.w(pBoost, "0")
-	os.Chmod(h.p(pBoost), 0o444)
-	he := h.start()
-	he.Tick()
-	contains(t, h.log(), "boost: corrected 0 -> 1 (外部改动且无人还原)")
 }
