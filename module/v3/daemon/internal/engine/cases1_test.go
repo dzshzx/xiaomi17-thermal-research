@@ -173,13 +173,31 @@ func TestCaseGPUWithdrawnOnBattTrip(t *testing.T) {
 	eq(t, "out", fmt.Sprintf("GPU_ACTIVE=%s GPU_DESC=%s", boolStr(e.gpuActive), e.gpuDesc), "GPU_ACTIVE=0 GPU_DESC=off")
 }
 
-// 充电绕过正向对照
+// 充电曲线没有合法档位时放行；有档位时比首档还凉也按首档封顶（每档温度是上界）
 func TestCaseBypass(t *testing.T) {
 	f, e := seg(t)
 	e.state, e.chMode, e.t = "ARMED", "original", i64(350)
-	e.cfg.ChargeCurve = "450:5000"
+	e.cfg.ChargeCurve = "x:5000"
 	e.chargeStep()
-	eq(t, "out", f.chOut(), "WTR=1 CH_MODE=bypass")
+	eq(t, "无合法档位放行", f.chOut(), "WTR=1 CH_MODE=bypass")
+	f, e = seg(t)
+	e.state, e.chMode, e.t = "ARMED", "original", i64(350)
+	e.cfg.ChargeCurve, e.cfg.ChargeClamp = "450:5000", 0
+	e.chargeStep()
+	eq(t, "低于首档按首档", f.chOut(), "WTR=0 CH_MODE=limit:5000")
+}
+
+// 充电选档：温度 <= 某档温度即用该档，恰好等于归该档；高于末档仍用末档
+func TestCaseChargeUpperBound(t *testing.T) {
+	_, e := chHystSeg(t, "350:6000 410:6000 430:6000 450:5000 470:4000")
+	o := ""
+	for _, T := range []int64{200, 350, 351, 450, 451, 470, 471, 600} {
+		e.chBandSet = false // 只看选档，不带回差记录
+		e.t = i64(T)
+		e.chargeStep()
+		o += fmt.Sprintf(" %d:%s", T, e.chMode)
+	}
+	eq(t, "上界选档", o[1:], "200:limit:6000 350:limit:6000 351:limit:6000 450:limit:5000 451:limit:4000 470:limit:4000 471:limit:4000 600:limit:4000")
 }
 
 func chHystSeg(t *testing.T, crv string) (*fx, *Engine) {
@@ -194,25 +212,29 @@ func TestCaseChargeHystHold(t *testing.T) {
 	f, e := chHystSeg(t, "430:15000 440:8000")
 	e.t = i64(441)
 	e.chargeStep()
-	e.t = i64(436)
+	e.t = i64(429) // 已低于 43°C，但未低于 43°C 减回差
 	e.chargeStep()
 	a := f.r(f.vote + "/force_val")
-	e.t = i64(429)
+	e.t = i64(421)
 	e.chargeStep()
-	eq(t, "out", fmt.Sprintf("a=%s b=%s MODE=%s", a, f.r(f.vote+"/force_val"), e.chMode), "a=8000 b=15000 MODE=limit:15000")
+	b := f.r(f.vote + "/force_val")
+	e.t = i64(420)
+	e.chargeStep()
+	eq(t, "out", fmt.Sprintf("a=%s b=%s c=%s MODE=%s", a, b, f.r(f.vote+"/force_val"), e.chMode), "a=8000 b=8000 c=15000 MODE=limit:15000")
 }
 
 // 充电回差：升温立即收紧
 func TestCaseChargeHystRise(t *testing.T) {
 	f, e := chHystSeg(t, "430:15000 440:8000")
-	e.t = i64(435)
+	e.t = i64(430)
 	e.chargeStep()
-	e.t = i64(440)
+	a := f.r(f.vote + "/force_val")
+	e.t = i64(431)
 	e.chargeStep()
-	eq(t, "F", f.r(f.vote+"/force_val"), "8000")
+	eq(t, "F", a+" "+f.r(f.vote+"/force_val"), "15000 8000")
 }
 
-// 充电回差：低于首档减回差才放行
+// 单档曲线：任何温度都按这一档封顶，不再放行
 func TestCaseChargeHystBypass(t *testing.T) {
 	f, e := chHystSeg(t, "430:15000")
 	e.t = i64(431)
@@ -220,9 +242,9 @@ func TestCaseChargeHystBypass(t *testing.T) {
 	e.t = i64(425)
 	e.chargeStep()
 	a := e.chMode
-	e.t = i64(419)
+	e.t = i64(300)
 	e.chargeStep()
-	eq(t, "out", a+" "+e.chMode+" WTR="+f.r(pWTR), "limit:15000 bypass WTR=1")
+	eq(t, "out", a+" "+e.chMode+" WTR="+f.r(pWTR), "limit:15000 limit:15000 WTR=0")
 }
 
 // 恢复失败不报原厂成功
@@ -346,7 +368,7 @@ func TestCaseChargeZeroBand(t *testing.T) {
 		e.cfg.ChargeCurve = crv
 		e.state, e.tripSrc, e.cp, e.chMode = "ARMED", "", i64(400), "x"
 		o := ""
-		for _, T := range []int64{480, 479, 470, 469} {
+		for _, T := range []int64{460, 450, 441, 440} {
 			e.t = i64(T)
 			e.fuseStep()
 			e.chargeStep()
@@ -354,19 +376,19 @@ func TestCaseChargeZeroBand(t *testing.T) {
 		}
 		return o[1:]
 	}
-	eq(t, "零值末档保留回差", run("400:8000 450:5000 480:0"), "480:original 479:original 470:original 469:limit:5000")
-	eq(t, "非零末档回差对照", run("400:8000 450:5000 480:3000"), "480:limit:3000 479:limit:3000 470:limit:3000 469:limit:5000")
+	eq(t, "零值末档保留回差", run("400:8000 450:5000 480:0"), "460:original 450:original 441:original 440:limit:5000")
+	eq(t, "非零末档回差对照", run("400:8000 450:5000 480:3000"), "460:limit:3000 450:limit:3000 441:limit:3000 440:limit:5000")
 
 	// 关闭充电温控仍清档位
 	f, e := seg(t)
 	_ = f
 	e.cfg.ChargeCurve, e.cfg.ChargeClamp, e.cfg.ChargeHyst = "400:8000 450:5000 480:0", 0, 10
-	e.state, e.t = "ARMED", i64(480)
+	e.state, e.t = "ARMED", i64(460)
 	e.chargeStep()
 	e.cfg.ChargeEnable = 0
 	e.chargeStep()
 	e.cfg.ChargeEnable = 1
-	e.t = i64(479)
+	e.t = i64(450)
 	e.chargeStep()
 	eq(t, "关闭充电温控仍清档位", e.chMode, "limit:5000")
 }

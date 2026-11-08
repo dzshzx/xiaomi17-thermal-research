@@ -61,7 +61,7 @@ var Keys = []string{
 
 const (
 	DefaultRuntimeCurve = "420:3187200/4262400 460:2745600/3859200 500:2227200/3129600 540:1900800/2880000"
-	DefaultChargeCurve  = "400:8000 450:5000 480:0"
+	DefaultChargeCurve  = "400:18400 450:8000 480:5000"
 )
 
 // Defaults 返回内置默认配置。

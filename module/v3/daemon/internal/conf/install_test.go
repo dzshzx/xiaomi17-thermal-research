@@ -71,23 +71,16 @@ func TestInstallFreshWritesDefaults(t *testing.T) {
 		t.Error("首装的 config.conf 应与 config.default.conf 逐字节相同")
 	}
 	c := Load(filepath.Join(data, "config.conf"))
-	if s := fmt.Sprintf("curve=<%s> fuse=%d tdie=%d enable=%d/%d", c.ChargeCurve, c.FuseTemp, c.TdieFuse, c.Enable, c.ChargeEnable); s != "curve=<400:8000 450:5000 480:0> fuse=480 tdie=850 enable=1/1" {
+	if s := fmt.Sprintf("curve=<%s> fuse=%d tdie=%d enable=%d/%d", c.ChargeCurve, c.FuseTemp, c.TdieFuse, c.Enable, c.ChargeEnable); s != "curve=<400:18400 450:8000 480:5000> fuse=480 tdie=850 enable=1/1" {
 		t.Errorf("默认配置合同: %s", s)
 	}
-	// 40/45/48°C 边界：低于首档放行，480:0 交还原厂
+	// 40/45/48°C 边界：每档温度是上界，高于末档仍按末档
 	var o []string
-	for _, temp := range []int64{399, 400, 449, 450, 479, 480} {
-		v, hit := curve.Lookup(temp, c.ChargeCurve)
-		switch {
-		case !hit:
-			o = append(o, fmt.Sprintf("%d:bypass", temp))
-		case v == 0:
-			o = append(o, fmt.Sprintf("%d:original", temp))
-		default:
-			o = append(o, fmt.Sprintf("%d:limit:%d", temp, v))
-		}
+	for _, temp := range []int64{300, 400, 401, 450, 451, 480, 481} {
+		_, v := curve.ChargeBand(temp, c.ChargeCurve)
+		o = append(o, fmt.Sprintf("%d:%d", temp, v))
 	}
-	if s := strings.Join(o, " "); s != "399:bypass 400:limit:8000 449:limit:8000 450:limit:5000 479:limit:5000 480:original" {
+	if s := strings.Join(o, " "); s != "300:18400 400:18400 401:8000 450:8000 451:5000 480:5000 481:5000" {
 		t.Errorf("bands: %s", s)
 	}
 }

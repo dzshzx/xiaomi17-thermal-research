@@ -117,13 +117,12 @@ func (e *Engine) chargeOriginal(dedup bool) bool {
 	return ok
 }
 
-// adapterVote 等价于 adapter_vote_v：充电器（adapter）投票启用（en=1）时返回其上限 mA，可能为 0；
-// 未启用、找不到或格式不对时返回 false，此时不钳位。取 status 中第一行以 "curr_max: adapter:" 开头者；
-// en=、v= 各取该行最后一次出现后紧跟的数字。
-func (e *Engine) adapterVote() (int64, bool) {
+// voteOf 读台账 status 中名为 name 的投票："curr_max: <name>:" 开头的第一行，en=1 时返回其上限 mA（可能为 0）；
+// 未启用、找不到或格式不对时返回 false，此时不钳位。en=、v= 各取该行最后一次出现后紧跟的数字。
+func (e *Engine) voteOf(name string) (int64, bool) {
 	line := ""
 	for _, ln := range e.statusLines() {
-		if strings.HasPrefix(ln, "curr_max: adapter:") {
+		if strings.HasPrefix(ln, "curr_max: "+name+":") {
 			line = ln
 			break
 		}
@@ -140,6 +139,33 @@ func (e *Engine) adapterVote() (int64, bool) {
 		return 0, false
 	}
 	return n, true
+}
+
+// adapterVote 是充电器投票（CHARGE_CLAMP=1 时钳位）。
+func (e *Engine) adapterVote() (int64, bool) { return e.voteOf("adapter") }
+
+// protectVotes 是首档以下才钳位的系统保护投票。force_active=1 会让台账忽略全部投票（docs/charging-voter.md）；
+// 充电曲线在首档温度以下也按首档封顶，这一段由电池温度保护（JEITA，低温限流）与过流保护决定上限，所以模块尊重它们。
+// 首档及以上维持既有决定：曲线值高于这些投票时以曲线为准（docs/module-v2.md，issue #1 C1）。
+var protectVotes = []string{"jeita", "sw_ocp"}
+
+// clampLimit 把曲线值钳到充电器投票（CHARGE_CLAMP=1）；电池温度低于首档时再钳到系统保护投票。
+// 返回结果与最终起作用的投票名（曲线自身为空）。
+func (e *Engine) clampLimit(lim int64, belowFirst bool) (int64, string) {
+	by := ""
+	if e.cfg.ChargeClamp == 1 {
+		if av, ok := e.adapterVote(); ok && lim > av {
+			lim, by = av, "adapter"
+		}
+	}
+	if belowFirst {
+		for _, n := range protectVotes {
+			if v, ok := e.voteOf(n); ok && lim > v {
+				lim, by = v, n
+			}
+		}
+	}
+	return lim, by
 }
 
 // voteEffective 等价于 vote_effective：status 里第一条含 effective= 的行，取最后一个 effective= 之后的内容。
@@ -186,10 +212,11 @@ func (e *Engine) chargeStep() {
 	next, keep, failed := "original", false, false
 	if c.Enable == 1 && c.ChargeEnable == 1 && e.state == "ARMED" && e.t != nil {
 		t := *e.t
+		// 选档：温度 <= 某档温度即用该档（每档温度是上界），高于末档仍用末档（curve.ChargeBand）。
 		// 回差：目标档比当前档更松（温度回落）时，按 T+CHARGE_HYST 再判一次，取两者中更紧的
-		b, _ := curve.Band(t, c.ChargeCurve)
+		b, _ := curve.ChargeBand(t, c.ChargeCurve)
 		if c.ChargeCurve == e.chBandCurve && e.chBandSet && b < e.chBand {
-			b2, _ := curve.Band(t+c.ChargeHyst, c.ChargeCurve)
+			b2, _ := curve.ChargeBand(t+c.ChargeHyst, c.ChargeCurve)
 			if b2 >= e.chBand {
 				b2 = e.chBand
 			}
@@ -199,22 +226,18 @@ func (e *Engine) chargeStep() {
 		}
 		e.chBand, e.chBandSet, e.chBandCurve = b, true, c.ChargeCurve
 		if b > 0 {
-			cval, _ := curve.BandValue(b, c.ChargeCurve)
+			cval, _ := curve.ChargeBandValue(b, c.ChargeCurve)
 			// 零值档是曲线本身要求交还原厂：保留档位记录，降温时照样按回差放宽
 			if cval == 0 {
 				keep = true
 			} else {
-				lim := cval
-				if c.ChargeClamp == 1 {
-					if av, ok := e.adapterVote(); ok && lim > av {
-						lim = av
-					}
-				}
+				first, _ := curve.ChargeBandTh(1, c.ChargeCurve)
+				lim, by := e.clampLimit(cval, t < first)
 				if lim == 0 {
-					// 充电器明确要求 0：不强制（force_val=0 语义未标定），交给系统；档位记录保留以便按回差恢复
+					// 充电器或系统保护明确要求 0：不强制（force_val=0 语义未标定），交给系统；档位记录保留以便按回差恢复
 					keep = true
 					if e.chMode != "original" {
-						e.log("charge: adapter vote 0; handing back to stock")
+						e.log("charge: " + by + " vote 0; handing back to stock")
 					}
 				} else if e.chargeLimit(lim) {
 					next = "limit:" + strconv.FormatInt(lim, 10)

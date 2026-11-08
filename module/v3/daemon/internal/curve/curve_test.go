@@ -102,3 +102,35 @@ func TestStateOfFreq(t *testing.T) {
 		t.Error("empty table")
 	}
 }
+
+func TestChargeBand(t *testing.T) {
+	c := "450:5000 400:8000 x:1 480:0 450:6000"
+	// 升序、同温度取最后书写：400:8000 450:6000 480:0
+	for _, k := range []struct {
+		t    int64
+		band int
+		v    int64
+	}{{100, 1, 8000}, {400, 1, 8000}, {401, 2, 6000}, {450, 2, 6000}, {451, 3, 0}, {480, 3, 0}, {900, 3, 0}} {
+		if b, v := ChargeBand(k.t, c); b != k.band || v != k.v {
+			t.Errorf("ChargeBand(%d) = %d %d, want %d %d", k.t, b, v, k.band, k.v)
+		}
+	}
+	if v, ok := ChargeBandValue(2, c); !ok || v != 6000 {
+		t.Errorf("ChargeBandValue 2 = %d %v", v, ok)
+	}
+	if _, ok := ChargeBandValue(4, c); ok {
+		t.Error("ChargeBandValue out of range")
+	}
+	if b, _ := ChargeBand(400, "bad x:y"); b != 0 {
+		t.Errorf("no valid entry = %d", b)
+	}
+	// 档序号随温度单调不减（回差依赖这一点）
+	prev := 0
+	for T := int64(0); T < 1000; T++ {
+		b, _ := ChargeBand(T, c)
+		if b < prev {
+			t.Fatalf("band decreased at %d", T)
+		}
+		prev = b
+	}
+}

@@ -49,6 +49,64 @@ func BandValue(band int, curve string) (int64, bool) {
 	return es[band-1].V, true
 }
 
+// ChargeBand 是充电曲线的选档规则：每档温度是该档的上界。
+// 条目按温度升序排列（同温度保留最后书写的一条），温度 <= 某档温度即用该档，取第一个满足的；
+// 高于最后一档仍用最后一档，直到保险丝接手。返回档序号（1 起，按升序）与该档值；没有合法条目为 0。
+// 序号随温度单调不减，回差可沿用"按 t+回差再判一次、取更紧者"的写法。
+func ChargeBand(t int64, curve string) (int, int64) {
+	es := chargeEntries(curve)
+	if len(es) == 0 {
+		return 0, 0
+	}
+	for i, e := range es {
+		if t <= e.Th {
+			return i + 1, e.V
+		}
+	}
+	return len(es), es[len(es)-1].V
+}
+
+// ChargeBandValue 是 ChargeBand 档序号对应的值。
+func ChargeBandValue(band int, curve string) (int64, bool) {
+	es := chargeEntries(curve)
+	if band < 1 || band > len(es) {
+		return 0, false
+	}
+	return es[band-1].V, true
+}
+
+// ChargeBandTh 是 ChargeBand 档序号对应的温度上界。
+func ChargeBandTh(band int, curve string) (int64, bool) {
+	es := chargeEntries(curve)
+	if band < 1 || band > len(es) {
+		return 0, false
+	}
+	return es[band-1].Th, true
+}
+
+// chargeEntries：合法条目按温度升序，同温度只留最后书写的一条（与 WebUI normRows 一致）。
+func chargeEntries(curve string) []Entry {
+	var out []Entry
+	for _, e := range simpleEntries(curve) {
+		replaced := false
+		for i := range out {
+			if out[i].Th == e.Th {
+				out[i], replaced = e, true
+				break
+			}
+		}
+		if !replaced {
+			out = append(out, e)
+		}
+	}
+	for i := 1; i < len(out); i++ {
+		for j := i; j > 0 && out[j].Th < out[j-1].Th; j-- {
+			out[j], out[j-1] = out[j-1], out[j]
+		}
+	}
+	return out
+}
+
 func simpleEntries(curve string) []Entry {
 	var out []Entry
 	for _, e := range strings.Fields(curve) {

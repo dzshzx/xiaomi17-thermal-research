@@ -11,7 +11,7 @@
 | CPU | 温度:性能核[/Prime]；单位kHz；Prime省略时同state跟随；显式单簇0不限制 |
 | CPU回原厂 | 由独立RUNTIME_WITHDRAW控制；旧单值零档兼容仍待完善，当前解析器会跳过该项 |
 | GPU | 温度:频率Hz；0映射state0；GPU_WITHDRAW用于回原厂；默认关闭 |
-| 充电 | 原厂模式force=0/WTR=0；放行force=0/WTR=1；限流force=1、value读回匹配/WTR=0 |
+| 充电 | 原厂模式force=0/WTR=0；放行force=0/WTR=1（仅曲线无合法档位时）；限流force=1、value读回匹配/WTR=0 |
 | 失败/关闭 | 充电关闭、总开关关闭、缺温度、台账/写入失败恢复原厂；恢复失败显示error |
 | 重载 | 约2秒检测秒级mtime；GPU删键后重置默认；并发/同秒变更仍有局限 |
 | 空值 | 值留空与缺键同义，均用load_conf内置默认；WebUI按同一默认表显示生效值 |
@@ -43,7 +43,7 @@
 RUNTIME_CURVE=420:3187200/4262400 460:2745600/3859200 500:2227200/3129600 540:1900800/2880000
 RUNTIME_WITHDRAW=570
 GPU_ENABLE=0
-CHARGE_CURVE=400:8000 450:5000 480:0
+CHARGE_CURVE=400:18400 450:8000 480:5000
 FUSE_TEMP=480
 TDIE_FUSE=850
 ```
@@ -222,24 +222,26 @@ policy6: 4608000 -> 5775 jiffies
 - 杠杆：votable `curr_max` 的 `force_val` + `force_active=1`。
   实测 `force_active=1` 后选举层被完全接管：`effective=DEBUG_FORCE_CLIENT type=Min v=<force_val>`，
   channel / adapter / jeita 三个投票者全部被忽略。
-- 曲线语义：`温度(0.1°C):电流上限(mA)`，升序，取最后一个命中档。
-  末档 `0` = 回原厂（`force_active=0` + `wired_thermal_remove=0`）。
+- 曲线语义：`温度(0.1°C):电流上限(mA)`，每档温度是该档的上界：按温度升序（同温度取最后书写的一条），
+  电池温度 <= 某档温度即用该档（取第一个满足的），比首档还凉按首档，高于末档仍按末档，直到保险丝接手（`curve.ChargeBand`）。
+  某档 `0` = 这一段回原厂（`force_active=0` + `wired_thermal_remove=0`）。
+- 回差 `CHARGE_HYST`：升温超过某档温度立即进入下一档；降温要降到更松那一档的温度减回差及以下才放宽。
 - **自动钳位**：写入前读 `adapter` 投票（`CHARGE_CLAMP=1`）：en=1 时取 min，避免超出适配器规格；en=1 且 v=0 时不强制、交给系统（档位记录保留，按回差恢复）；en=0 或找不到时不钳位。
 - **与原厂温控投票的关系（用户决定，2026-10-08，issue #1 C1）**：限流期间 jeita / thermal 等投票不参与，曲线值高于它们时以曲线为准（例如电池 44–45°C 时 JEITA 实测约 8.1A，曲线可给更高电流）。这是有意保留的设计，电池过热保护（FUSE_TEMP）和固件 48°C 快充门控仍在。
-- 未过热（低于首档阈值）= `wired_thermal_remove=1` + `force_active=0`（放行）。
+- **首档以下的系统保护**：force 会让台账忽略 jeita 等投票，而曲线在首档以下也封顶，所以电池温度低于首档时，写入值再钳到 `jeita` 与 `sw_ocp` 投票（en=1 时取 min，v=0 时交给系统），保留低温段原有的电池温度保护；首档及以上按上一条决定，以曲线为准。
+- 放行（`wired_thermal_remove=1` + `force_active=0`）只在曲线没有合法档位时出现；WebUI 与 `ctl` 都要求至少一档。
 
 出厂默认：
 
 ```
-CHARGE_CURVE=400:8000 450:5000 480:0
+CHARGE_CURVE=400:18400 450:8000 480:5000
 ```
 
 | 电池温度 | 结果 |
 |---|---|
-| < 40.0°C | 放行（撤销全部热控投票） |
-| 40.0–45.0°C | 钳位后限 8000mA |
-| 45.0–48.0°C | 钳位后限 5000mA |
-| ≥ 48.0°C | 回原厂保护 |
+| ≤ 40.0°C | 限 18400mA（再按充电器、电池温度保护与过流保护钳位） |
+| 40.1–45.0°C | 钳位后限 8000mA |
+| > 45.0°C | 钳位后限 5000mA，直到 FUSE_TEMP 保险丝交回原厂 |
 
 ### 停充档不用 `force_val=0`
 标定实测（11:27–11:28，实时充电）：写 `force_val=0` 后 `effective=DEBUG_FORCE_CLIENT v=0`，

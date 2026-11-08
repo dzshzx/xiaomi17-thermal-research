@@ -91,7 +91,7 @@ func TestStartupLogs(t *testing.T) {
 	for _, s := range []string{
 		"[run] start v3.0.0: ENABLE=1 RT=1/51000 CH=1/1",
 		"[run]   RT_CURVE=420:3187200/4262400 460:2745600/3859200 500:2227200/3129600 540:1900800/2880000 (withdraw>=570)",
-		"[run]   CH_CURVE=400:8000 450:5000 480:0",
+		"[run]   CH_CURVE=400:18400 450:8000 480:5000",
 		"[run]   FUSE=480/850 rearm=1/430/120s",
 		"[run]   BOOST_ENABLE=1",
 		"[run]   GPU_ENABLE=0 curve='none' withdraw>=0",
@@ -289,14 +289,14 @@ func TestStateFile(t *testing.T) {
 	for k, v := range want {
 		eq(t, k, m[k], v)
 	}
-	// 首轮 IDLE -> ARMED；第二轮 ARMED 且 T<首档：放行
+	// 首轮 IDLE -> ARMED；第二轮 ARMED 且 T<=首档：按首档封顶
 	e.Tick()
 	m = f.state()
 	eq(t, "mode2", m["mode"], "ARMED")
-	eq(t, "ch_mode2", m["ch_mode"], "bypass")
-	eq(t, "ch_band2", m["ch_band"], "0")
+	eq(t, "ch_mode2", m["ch_mode"], "limit:18400")
+	eq(t, "ch_band2", m["ch_band"], "1")
 	contains(t, f.log(), "[run] armed")
-	contains(t, f.log(), "[run] charge: bypass (batt=350)")
+	contains(t, f.log(), "[run] charge: limit:18400 (batt=350)")
 	// nolimit_bind 每 15 轮重查
 	f.w("/proc/mounts", "")
 	for i := 0; i < 13; i++ { // 上次重查后已过 1 轮，再 13 轮仍用缓存

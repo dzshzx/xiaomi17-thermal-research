@@ -274,12 +274,38 @@ func TestCaseAdapterVote(t *testing.T) {
 		e.chargeStep()
 		eq(t, c.name, f.adpOut(), c.want)
 	}
+	// 系统保护投票（jeita、sw_ocp）：电池低于首档（此处 45°C）时不论 CHARGE_CLAMP 都钳位；首档及以上以曲线为准
+	for _, c := range []struct {
+		name, status string
+		clamp        int64
+		temp         int64
+		want         string
+	}{
+		{"首档以下按电池温度保护钳位", "curr_max: jeita:\t\t\ten=1 v=6000", 0, 440, "mode=limit:6000 fa=1 fv=6000 wtr=0"},
+		{"首档及以上不按电池温度保护钳位", "curr_max: jeita:\t\t\ten=1 v=6000", 0, 460, "mode=limit:9000 fa=1 fv=9000 wtr=0"},
+		{"恰在首档不按电池温度保护钳位", "curr_max: jeita:\t\t\ten=1 v=6000", 0, 450, "mode=limit:9000 fa=1 fv=9000 wtr=0"},
+		{"电池温度保护未启用不钳位", "curr_max: jeita:\t\t\ten=0 v=1000", 0, 440, "mode=limit:9000 fa=1 fv=9000 wtr=0"},
+		{"电池温度保护为0交给系统", "curr_max: jeita:\t\t\ten=1 v=0", 0, 440, "mode=original fa=0 fv=0 wtr=0"},
+		{"过流保护钳位", "curr_max: sw_ocp:\t\t\ten=1 v=3000\ncurr_max: jeita:\t\t\ten=1 v=6000", 1, 440, "mode=limit:3000 fa=1 fv=3000 wtr=0"},
+		{"取充电器与保护中最小", "curr_max: adapter:\t\t\ten=1 v=5000\ncurr_max: jeita:\t\t\ten=1 v=7000", 1, 440, "mode=limit:5000 fa=1 fv=5000 wtr=0"},
+	} {
+		f, e := adp(t, "")
+		e.cfg.ChargeClamp, e.t = c.clamp, i64(c.temp)
+		f.w(f.vote+"/status", c.status)
+		e.chargeStep()
+		eq(t, c.name, f.adpOut(), c.want)
+	}
+	f0, e0 := adp(t, "")
+	f0.w(f0.vote+"/status", "curr_max: jeita:\t\t\ten=1 v=0")
+	e0.chMode, e0.t = "limit:9000", i64(440)
+	e0.chargeStep()
+	contains(t, f0.log(), "charge: jeita vote 0; handing back to stock")
 	// 充电器投票为0后恢复仍按回差
 	f, e := adp(t, "curr_max: adapter:\t\t\ten=1 v=0")
 	e.cfg.ChargeCurve, e.cfg.ChargeHyst = "430:9000 450:5000", 10
 	e.chargeStep()
 	f.w(f.vote+"/status", "curr_max: adapter:\t\t\ten=1 v=24000")
-	e.t = i64(445)
+	e.t = i64(425) // 先前记在第二档（t=460）；降到 42.5°C 未低于 43°C 减回差，仍按第二档
 	e.chargeStep()
 	eq(t, "充电器投票为0后恢复仍按回差", f.adpOut(), "mode=limit:5000 fa=1 fv=5000 wtr=0")
 }

@@ -146,8 +146,9 @@
     <div class="steps" id="steps-ch"></div>
     <div class="hint num" id="ch-first" style="margin:4px 2px 8px"></div>
     <div class="acts"><button class="chip acc" data-act="add" data-w="ch">添加一档</button><button class="chip" data-act="preset" data-w="ch">预设</button><button class="chip" data-act="hyst" data-w="ch" id="hyst-ch">降温缓冲</button></div>
-    <details class="more"><summary>这是什么</summary><div class="hint">三种状态：<b>放行</b>（电池低于第一档：本模块屏蔽系统充电温控，由充电器和电池保护决定电流）；<b>封顶</b>（到了某档：本模块给总电流设上限，同时系统充电温控恢复参与，实际电流取两者中更小的）；<b>交给系统</b>（某档设为 0 或曲线关闭：本模块不动）。<br>
-    「降温缓冲」：升温时马上换到下一档；降温时要比该档温度再低这么多才放松。<br>
+    <details class="more"><summary>这是什么</summary><div class="hint">每档温度是这一档管到的最高温度：电池温度不超过某档、又高于上一档时，按这一档封顶；比第一档还凉按第一档，比最后一档还热继续按最后一档，直到电池保护接手。<br>
+    <b>封顶</b>：本模块给总电流设上限，同时系统充电温控恢复参与；电池比第一档还凉时，实际电流还会取系统电池温度保护（低温限流）中更小的。<b>交给系统</b>：某档设为 0 或曲线关闭，本模块不动。<br>
+    「降温缓冲」：升温一超过某档温度就换到下一档；降温时要比上一档温度再低这么多才放松。<br>
     电池到 48°C 时系统会自己关掉快充，这里管不到这一步。</div></details>
   </div>
 </section>

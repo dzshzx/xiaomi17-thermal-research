@@ -20,9 +20,9 @@ const PRESETS = {
     { name: '仅保护', desc: '50°C 以下不管', rows: [[500,578000000],[550,342000000]], wd: 0 }
   ],
   ch: [
-    { name: '标准', desc: '40°C 封顶 8A，45°C 封顶 5A，48°C 起交给系统', rows: [[400,8000],[450,5000],[480,0]] },
-    { name: '激进', desc: '43°C 封顶 12A，46°C 封顶 9A，48°C 起交给系统', rows: [[430,12000],[460,9000],[480,0]] },
-    { name: '保守', desc: '38°C 封顶 6A 起逐级降，47°C 起交给系统', rows: [[380,6000],[420,4000],[450,2000],[470,0]] }
+    { name: '标准', desc: '40°C 及以下最高 18.4A，45°C 及以下 8A，更热 5A', rows: [[400,18400],[450,8000],[480,5000]] },
+    { name: '激进', desc: '43°C 及以下最高 18.4A，46°C 及以下 12A，更热 9A', rows: [[430,18400],[460,12000],[480,9000]] },
+    { name: '保守', desc: '38°C 及以下 8A，逐级降到 47°C 以上 2A', rows: [[380,8000],[420,6000],[450,4000],[470,2000]] }
   ]
 };
 const CONF_KEYS = ['ENABLE', 'RUNTIME_ENABLE', 'RUNTIME_TRIGGER', 'RUNTIME_CURVE', 'RUNTIME_WITHDRAW', 'BOOST_ENABLE', 'GPU_ENABLE', 'GPU_CURVE', 'GPU_WITHDRAW',
@@ -125,6 +125,8 @@ function normRows(rows){
   return out.sort((a, b) => a[0] - b[0]);
 }
 function activeStep(rows, t){ let k = -1; if (t == null) return k; rows.forEach((r, i) => { if (t >= r[0]) k = i; }); return k; }
+// 充电曲线：每档温度是上界，温度 <= 某档即用该档；高于末档仍用末档（与守护 curve.ChargeBand 一致；rows 已升序）
+function chargeStep(rows, t){ if (t == null || !rows.length) return -1; for (let i = 0; i < rows.length; i++) if (t <= rows[i][0]) return i; return rows.length - 1; }
 function draftOf(w, conf){
   if (w === 'rt') return { rows: parseCurveRt(cv(conf, 'RUNTIME_CURVE')), wd: int(cv(conf, 'RUNTIME_WITHDRAW')) || 0, hyst: int(cv(conf, 'RUNTIME_HYST')) };
   if (w === 'gpu') return { rows: parseCurve2(cv(conf, 'GPU_CURVE')), wd: int(cv(conf, 'GPU_WITHDRAW')) || 0, hyst: int(cv(conf, 'GPU_HYST')) };
@@ -221,16 +223,15 @@ function effParse(s){
 function chargeView(S){
   const kv = S.st, conf = S.cf;
   const usb = (kv.usb || '').trim() === '1', on = cv(conf, 'CHARGE_ENABLE') === '1';
-  const m = (kv.ch_mode || '').trim(), bat = int(kv.batt);
-  const rows = draftOf('ch', conf).rows, first = rows.length ? rows[0] : null;
+  const m = (kv.ch_mode || '').trim();
   const o = { usb, on, mode: '', badge: null, mod: '', sys: '', meas: '', note: '', short: '', word: '' };
   // 模块行
   if (!on) { o.mode = 'off'; o.badge = { cls: 'b-off', text: '交给系统' }; o.mod = '模块未参与（充电曲线已关闭）'; o.short = '交给系统'; o.word = '交给系统'; }
   else if (m === 'bypass') { o.mode = 'bypass'; o.badge = { cls: 'b-on', text: '放行' };
-    o.mod = '模块已放行：系统充电温控被屏蔽' + (first ? '；电池 ' + fmtTemp(first[0]) + ' 起封顶' : ''); o.short = '放行'; o.word = '放行'; }
+    o.mod = '模块已放行：系统充电温控被屏蔽'; o.short = '放行'; o.word = '放行'; }
   else if (m.indexOf('limit:') === 0) { const lim = int(m.slice(6)) || 0, band = int(kv.ch_band); o.mode = 'limit'; o.badge = { cls: 'b-on', text: '封顶 ' + chA(lim) };
     o.mod = '模块已封顶 ' + chA(lim) + (band ? '（曲线第 ' + band + ' 档）' : '') + '；封顶期间系统充电温控恢复参与'; o.short = chA(lim); o.word = '封顶'; }
-  else if (m === 'original') { o.mode = 'original'; o.badge = { cls: 'b-off', text: '交给系统' }; o.mod = '模块未参与' + (first && bat != null && bat < first[0] ? '' : '（曲线此温度段为交给系统，或电池读数缺失）'); o.short = '交给系统'; o.word = '交给系统'; }
+  else if (m === 'original') { o.mode = 'original'; o.badge = { cls: 'b-off', text: '交给系统' }; o.mod = '模块未参与（曲线此温度段为交给系统，或电池读数缺失）'; o.short = '交给系统'; o.word = '交给系统'; }
   else if (m === 'error') { o.mode = 'error'; o.badge = { cls: 'b-err', text: '交还失败' }; o.mod = '模块交还系统失败，请看日志'; o.short = '交还失败'; o.word = '交还失败'; }
   else { o.mode = ''; o.badge = { cls: 'b-off', text: '—' }; o.mod = '—'; o.short = '—'; o.word = '—'; }
   if (!usb) { o.badge = { cls: 'b-off', text: '未接电' }; o.short = '未接电'; o.word = '未接电'; o.sys = '—'; o.meas = '未接电'; return o; }
@@ -254,12 +255,13 @@ function chargeView(S){
   if (cpv === 0 && o.mode !== 'off') o.note = '快充芯片未工作的原因，页面现有信息不能判断。';
   return o;
 }
-// 曲线第一档说明：保存前就能看见"从几度起系统温控参与"
+// 曲线说明：保存前就能看见每档管到几度、最热时按什么
 function firstStepLine(rows){
-  if (!rows.length) return '还没有档位：模块一直放行。';
-  const f = rows[0];
-  if (f[1] === 0) return '电池到 ' + fmtTemp(f[0]) + ' 起交给系统；低于此温度放行。';
-  return '电池到 ' + fmtTemp(f[0]) + ' 起：模块封顶 ' + chA(f[1]) + '，系统充电温控同时恢复参与。低于此温度放行。';
+  if (!rows.length) return '还没有档位：模块不限制充电。';
+  const val = r => r[1] === 0 ? '交给系统' : '封顶 ' + chA(r[1]);
+  const f = rows[0], l = rows[rows.length - 1];
+  if (rows.length === 1) return '电池任何温度都' + val(f) + '，直到电池保护接手。';
+  return '电池 ' + fmtTemp(f[0]) + ' 及以下' + val(f) + '；高于最后一档 ' + fmtTemp(l[0]) + ' 仍' + val(l) + '，直到电池保护接手。';
 }
 
 // ---- 总览 ----

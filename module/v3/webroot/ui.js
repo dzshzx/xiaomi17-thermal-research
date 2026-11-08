@@ -23,7 +23,7 @@ const asc = a => a.slice().sort((x, y) => x - y);
 function stepSheet(w, i){
   const d = cur(w), r = i >= 0 ? d.rows[i] : null, q = F();
   const t = r ? r[0] : (d.rows.length ? Math.min(900, d.rows[d.rows.length - 1][0] + 30) : (w === 'ch' ? 420 : 450));
-  let html = '<h3>' + (r ? '修改这一档' : '添加一档') + '</h3><div class="sub">' + (w === 'ch' ? '电池温度到这个值时生效' : '机身温度到这个值时生效') + '</div>';
+  let html = '<h3>' + (r ? '修改这一档' : '添加一档') + '</h3><div class="sub">' + (w === 'ch' ? '电池温度不超过这个值、且高于上一档时生效；最后一档在更热时也继续生效' : '机身温度到这个值时生效') + '</div>';
   html += '<div class="fld"><div class="fl">温度 (°C)</div>' + stepper('sh-t', (t / 10).toFixed(1)) + '</div>';
   let o0, o6, oc;
   if (w === 'rt') {
@@ -37,9 +37,9 @@ function stepSheet(w, i){
     html += slider('sh-v0', o0, r ? r[1] : 826000000, 'GPU 最高');
   } else {
     oc = asc(withCur(CH_MA, r && r[1])).map(v => ({ v, label: chA(v) + '（' + v + 'mA）' }));
-    html += '<div class="fld" style="border-bottom:0;padding-bottom:0"><label class="check"><input type="checkbox" id="sh-orig"' + (r && r[1] === 0 ? ' checked' : '') + '> 从这个温度起交给系统</label></div>';
+    html += '<div class="fld" style="border-bottom:0;padding-bottom:0"><label class="check"><input type="checkbox" id="sh-orig"' + (r && r[1] === 0 ? ' checked' : '') + '> 这一段交给系统</label></div>';
     html += slider('sh-v0', oc, r && r[1] ? r[1] : 8000, '封顶电流');
-    html += '<div class="hint">封顶期间系统充电温控恢复参与，实际电流取两者中更小的。</div>';
+    html += '<div class="hint">封顶期间系统充电温控恢复参与；电池比第一档还凉时，实际电流还会取系统电池温度保护中更小的。</div>';
   }
   html += '<div class="sbtns">' + (r ? '<button class="d" data-act="delstep">删除</button>' : '') + '<button class="s" data-act="close">取消</button><button class="p" data-act="done">完成</button></div>';
   openSheet(html, () => {
@@ -285,7 +285,7 @@ function render(){
   $('chg-note').textContent = gl ? '' : ch.note;
   $('chg-cs-b').innerHTML = badge(L.cBadge); $('chg-cs').textContent = L.cLine;
   $('b-ch').innerHTML = badge(gl || (ch.on ? ch.badge : { cls: 'b-off', text: '关闭' }));
-  $('ch-live').textContent = ch.on ? '按电池温度放行或封顶充电电流' : '已关闭，充电交给系统';
+  $('ch-live').textContent = ch.on ? '按电池温度封顶充电电流' : '已关闭，充电交给系统';
   renderCurve('ch');
   renderSavebar();
 }

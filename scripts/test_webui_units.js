@@ -24,7 +24,7 @@ const a = js.indexOf('// ==== pure:begin ===='), b = js.indexOf('// ==== pure:en
 assert(a >= 0 && b > a, 'pure block markers missing');
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(js.slice(a, b) + '\nthis.api = { parseSnapshot, parseDefaults, setDefaults: d => { CONF_DEFAULT = d; }, cv, tjEff, draftOf, draftKv, fuseVals, parseCurveRt, serRt, parseCurve2, ser2, normRows, activeStep, pending, stateStale, liveBlock, layerInfo, tripLabel, chargeView, firstStepLine, heroState, chipCard, cpuCard, gpuCard, saveText, parseEvents, cpuMHz, gpuMHz, chA, CONF_KEYS, STATE_STALE_S, PRESETS, CH_MA };', ctx);
+vm.runInContext(js.slice(a, b) + '\nthis.api = { parseSnapshot, parseDefaults, setDefaults: d => { CONF_DEFAULT = d; }, cv, tjEff, draftOf, draftKv, fuseVals, parseCurveRt, serRt, parseCurve2, ser2, normRows, activeStep, chargeStep, pending, stateStale, liveBlock, layerInfo, tripLabel, chargeView, firstStepLine, heroState, chipCard, cpuCard, gpuCard, saveText, parseEvents, cpuMHz, gpuMHz, chA, CONF_KEYS, STATE_STALE_S, PRESETS, CH_MA };', ctx);
 const P = ctx.api;
 
 // ---- 默认值：页面运行时从 ctl defaults 取（v3 由守护二进制 xtcd 给出）；离线构建本机架构的 xtcd 取同一份 ----
@@ -73,7 +73,7 @@ const S1 = P.parseSnapshot(snapTxt.replace('st.ch_mode=limit:18400', 'st.ch_mode
   .replace('st.usb_uv=8887000', 'st.usb_uv=18199000').replace('st.usb_ua=644000', 'st.usb_ua=3100000').replace('st.bat_ua=-436000', 'st.bat_ua=-8600000').replace('cf.CHARGE_CURVE=200:18400', 'cf.CHARGE_CURVE=420:18400'));
 const ch2 = P.chargeView(S1);
 assert.strictEqual(ch2.mode, 'bypass');
-assert.strictEqual(ch2.mod, '模块已放行：系统充电温控被屏蔽；电池 42.0°C 起封顶');
+assert.strictEqual(ch2.mod, '模块已放行：系统充电温控被屏蔽');
 assert.strictEqual(ch2.sys, '系统充电温控已被模块屏蔽；总电流上限由系统电池温度保护决定：8.1 A');
 assert.strictEqual(ch2.meas, '输入 18.2 V × 3.10 A ≈ 56.4 W；快充芯片工作中（18.2 V / 3.1 A）；电池 -8.60 A');
 assert.strictEqual(ch2.note, '');
@@ -89,9 +89,14 @@ assert.strictEqual(ch3.meas, '—'); assert.strictEqual(ch3.note, ''); assert.st
 console.log('PASS charge card: module / system / measured kept apart');
 
 // ---- 曲线第一档说明 ----
-assert.strictEqual(P.firstStepLine([[420, 18400], [450, 6000]]), '电池到 42.0°C 起：模块封顶 18.4 A，系统充电温控同时恢复参与。低于此温度放行。');
-assert.strictEqual(P.firstStepLine([[480, 0]]), '电池到 48.0°C 起交给系统；低于此温度放行。');
-assert.strictEqual(P.firstStepLine([]), '还没有档位：模块一直放行。');
+assert.strictEqual(P.firstStepLine([[420, 18400], [450, 6000]]), '电池 42.0°C 及以下封顶 18.4 A；高于最后一档 45.0°C 仍封顶 6 A，直到电池保护接手。');
+assert.strictEqual(P.firstStepLine([[400, 8000], [480, 0]]), '电池 40.0°C 及以下封顶 8 A；高于最后一档 48.0°C 仍交给系统，直到电池保护接手。');
+assert.strictEqual(P.firstStepLine([[480, 0]]), '电池任何温度都交给系统，直到电池保护接手。');
+assert.strictEqual(P.firstStepLine([]), '还没有档位：模块不限制充电。');
+// 充电选档：每档温度是上界，等于归该档，高于末档仍用末档
+const chr = [[350, 6000], [410, 6000], [450, 5000], [470, 4000]];
+assert.strictEqual(J([200, 350, 351, 450, 451, 470, 600].map(t => P.chargeStep(chr, t))), J([0, 0, 1, 2, 3, 3, 3]));
+assert.strictEqual(P.chargeStep([], 400), -1); assert.strictEqual(P.chargeStep(chr, null), -1);
 console.log('PASS first step line');
 
 // ---- 待生效与保存文案 ----
@@ -176,7 +181,7 @@ assert.strictEqual(P.cv({ CHARGE_HYST: '99' }, 'CHARGE_HYST'), '50');
 assert.strictEqual(P.cv({ RUNTIME_WITHDRAW: 'x' }, 'RUNTIME_WITHDRAW'), '0');
 assert.strictEqual(J(P.tjEff({ TJ_TARGET: '200000', TJ_GUARD: '100' })), J({ TJ_TARGET: 105000, TJ_GUARD: 107000, TJ_GUARD_HOLD: 4, TJ_GUARD_REARM: 95000, TJ_GUARD_COOL: 60 }));
 const dch = P.draftOf('ch', { CHARGE_CURVE: '' });
-assert.strictEqual(P.ser2(dch.rows), '400:8000 450:5000 480:0'); assert.strictEqual(dch.hyst, 10);
+assert.strictEqual(P.ser2(dch.rows), '400:18400 450:8000 480:5000'); assert.strictEqual(dch.hyst, 10);
 assert.strictEqual(P.serRt(P.draftOf('rt', {}).rows), DEF.RUNTIME_CURVE);
 assert.strictEqual(J(P.draftKv('ch', { rows: [[200, 18400], [430, 18400]], hyst: 40 })), J({ CHARGE_CURVE: '200:18400 430:18400', CHARGE_HYST: '40' }));
 assert.strictEqual(J(P.draftKv('rt', { rows: [[200, 3628800, 4608000]], wd: 0, hyst: 20 })), J({ RUNTIME_CURVE: '200:3628800/4608000', RUNTIME_WITHDRAW: '0', RUNTIME_HYST: '20' }));
@@ -267,17 +272,19 @@ for (const w of ['rt', 'gpu', 'ch']) for (const p of P.PRESETS[w]) {
   }
   if (w !== 'ch') assert(p.wd === 0 || p.wd > ts[ts.length - 1], w + ' ' + p.name + ' 交还温度须高于末档');
   if (w === 'ch') {
-    assert.strictEqual(p.rows[p.rows.length - 1][1], 0, 'ch ' + p.name + ' 末档须交给系统');
-    assert(ts[ts.length - 1] <= 480, 'ch ' + p.name + ' 须在 48°C 前交给系统');
+    // 高于末档仍按末档：末档须是非零封顶，且电流随温度不增
+    assert(p.rows[p.rows.length - 1][1] > 0, 'ch ' + p.name + ' 末档须封顶');
+    assert(p.rows.every((r, i) => i === 0 || r[1] <= p.rows[i - 1][1]), 'ch ' + p.name + ' 电流须随温度不增');
   }
 }
 // 某温度下的上限：未到首档为不限（Infinity）；到达交还温度或零值档为交给系统（-1，按最紧计）
 const capAt = (w, p, t) => {
   const k = w === 'rt' ? 2 : 1;   // CPU 两簇，GPU 与充电各一个值
   if (w !== 'ch' && p.wd > 0 && t >= p.wd) return Array(k).fill(-1);
+  if (w === 'ch') { const r = p.rows[P.chargeStep(p.rows, t)]; return [r[1] === 0 ? -1 : r[1]]; }
   let c = null; for (const r of p.rows) if (t >= r[0]) c = r.slice(1);
   if (!c) return Array(k).fill(Infinity);
-  return c.map(v => (w === 'ch' && v === 0) ? -1 : v);
+  return c;
 };
 const byName = (w, n) => { const p = P.PRESETS[w].find(x => x.name === n); assert(p, w + ' 缺少预设 ' + n); return p; };
 for (const [w, others] of [['rt', ['温和', '保守']], ['gpu', ['温和', '平衡']], ['ch', ['标准', '保守']]]) {
