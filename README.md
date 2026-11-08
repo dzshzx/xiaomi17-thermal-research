@@ -16,7 +16,7 @@ Xiaomi 17 的充电、CPU/GPU 温控机制研究，以及可配置、可回退�
 | 验收 | v3按[daemon-v3.md](docs/daemon-v3.md)清单真机验收：身份与开销、启动日志、配置层放置/撤下、GPU场景切换、电池保险丝（注入与两次自然触发）、ROM哈希不符退出、有线插拔去重、CPU/GPU回差、真实页面WebUI八步与保存链路、restart、退出清理、时间戳、开机时台账缺失保留原厂段 |
 | 尚待验收 | 芯片过热保护真机触发未复现（Scene性能档满载60秒被固件稳在约101°C，到不了门槛）；无线充电未验（用户不使用）；safety-audit第10项余项：台账挂载方、WebUI提示“控制不了充电”、开机到守护启动前约45秒沿用上次载荷、生成工具与新mi_thermald不匹配 |
 
-部署与开放项以[safety-audit.md](docs/safety-audit.md)为准；现役正式资产身份见[data/releases/v3.0.2](data/releases/v3.0.2/README.md)（2026-11-08，充电曲线每档温度改为上界），v3.0.0见[data/releases/v3.0.0](data/releases/v3.0.0/README.md)。最近一次知识收尾见[2026-10-20收尾](data/knowledge-closeout/20261020/README.md)；v2.0.14发布后的收尾与获批清场见[2026-10-12收尾](data/knowledge-closeout/20261012-v2.0.14/README.md)。历史发布与收尾分别保留在data/releases和data/knowledge-closeout下的日期化记录。
+部署与开放项以[safety-audit.md](docs/safety-audit.md)为准；现役正式资产身份见[data/releases/v3.0.3](data/releases/v3.0.3/README.md)（2026-11-08，CPU/GPU曲线每档温度改为上界；充电曲线同一规则见[v3.0.2](data/releases/v3.0.2/README.md)），v3.0.0见[data/releases/v3.0.0](data/releases/v3.0.0/README.md)。最近一次知识收尾见[2026-10-20收尾](data/knowledge-closeout/20261020/README.md)；v2.0.14发布后的收尾与获批清场见[2026-10-12收尾](data/knowledge-closeout/20261012-v2.0.14/README.md)。历史发布与收尾分别保留在data/releases和data/knowledge-closeout下的日期化记录。
 
 ## 模块能力（v3.0.0）
 
