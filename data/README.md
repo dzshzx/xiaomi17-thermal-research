@@ -45,6 +45,7 @@
 | `charge-compare/20261007/` | 原厂兜底与模块接管两轮充电记录，按电池温度档与亮/熄屏的功率汇总 | 本目录README |
 | `lag-check/20261007/` | 日常操作掉帧排查：冷启动LMH短压与原厂GPU段周期压频 | 本目录README |
 | `releases/v2.0.12/` | v2.0.12（issue #1后续复审整改）发布与真机验收：部署身份、守护日志、WebUI页面验收、状态更新间隔一小时观察 | docs/safety-audit-issue1.md |
+| `releases/v3.0.2/` | 充电曲线每档温度改为上界：线上构建、资产身份、v3.0.1标签未发布原因、与候选关系、原地部署与新规则读回 | CHANGELOG.md、docs/module-v2.md |
 | `releases/v3.0.0/` | Go守护xtcd首个正式版：GitHub线上构建、资产身份、与已验收候选的逐字节关系、原地部署读回、2026-11-06剩余真机验收 | docs/daemon-v3.md、docs/safety-audit.md |
 | `releases/v2.0.14/` | 低开销维护版本、GitHub线上构建、资产身份与原子目录替换验收 | docs/daemon-overhead.md、docs/release-flow.md |
 | `releases/v2.0.13/` | v2.0.13 发布与安装：资产身份、重启后刷新率阈值属性与配置层验收（发布后补） | docs/safety-audit.md |

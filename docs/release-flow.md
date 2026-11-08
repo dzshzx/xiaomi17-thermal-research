@@ -2,7 +2,7 @@
 
 ## 当前结论速览
 
-正式v3.0.0/3000已发布（2026-11-06），走GitHub线上构建分支，下载资产与本机同提交构建逐字节相同，并以`deploy_inplace.sh`原地部署到手机；标签、CI、资产与部署读回见[data/releases/v3.0.0](../data/releases/v3.0.0/README.md)。v2.0.14的线上构建与原子目录替换见[data/releases/v2.0.14](../data/releases/v2.0.14/README.md)，更早版本见data/releases/v2.0.*/与data/knowledge-closeout/20261007-v2.0.10/。
+现役v3.0.2/3002（2026-11-08，充电曲线每档温度改为上界）同样走线上构建并原地部署，见[data/releases/v3.0.2](../data/releases/v3.0.2/README.md)；v3.0.1标签因测试失败未发布，原因同页。正式v3.0.0/3000已发布（2026-11-06），走GitHub线上构建分支，下载资产与本机同提交构建逐字节相同，并以`deploy_inplace.sh`原地部署到手机；标签、CI、资产与部署读回见[data/releases/v3.0.0](../data/releases/v3.0.0/README.md)。v2.0.14的线上构建与原子目录替换见[data/releases/v2.0.14](../data/releases/v2.0.14/README.md)，更早版本见data/releases/v2.0.*/与data/knowledge-closeout/20261007-v2.0.10/。
 
 ## 发布门槛
 
