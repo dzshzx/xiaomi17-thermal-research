@@ -49,12 +49,12 @@ func BandValue(band int, curve string) (int64, bool) {
 	return es[band-1].V, true
 }
 
-// ChargeBand 是充电曲线的选档规则：每档温度是该档的上界。
+// 选档规则（充电、CPU、GPU 三条曲线相同）：每档温度是该档的上界。
 // 条目按温度升序排列（同温度保留最后书写的一条），温度 <= 某档温度即用该档，取第一个满足的；
 // 高于最后一档仍用最后一档，直到保险丝接手。返回档序号（1 起，按升序）与该档值；没有合法条目为 0。
 // 序号随温度单调不减，回差可沿用"按 t+回差再判一次、取更紧者"的写法。
 func ChargeBand(t int64, curve string) (int, int64) {
-	es := chargeEntries(curve)
+	es := sortedEntries(curve)
 	if len(es) == 0 {
 		return 0, 0
 	}
@@ -68,7 +68,7 @@ func ChargeBand(t int64, curve string) (int, int64) {
 
 // ChargeBandValue 是 ChargeBand 档序号对应的值。
 func ChargeBandValue(band int, curve string) (int64, bool) {
-	es := chargeEntries(curve)
+	es := sortedEntries(curve)
 	if band < 1 || band > len(es) {
 		return 0, false
 	}
@@ -77,7 +77,7 @@ func ChargeBandValue(band int, curve string) (int64, bool) {
 
 // ChargeBandTh 是 ChargeBand 档序号对应的温度上界。
 func ChargeBandTh(band int, curve string) (int64, bool) {
-	es := chargeEntries(curve)
+	es := sortedEntries(curve)
 	if band < 1 || band > len(es) {
 		return 0, false
 	}
@@ -85,7 +85,7 @@ func ChargeBandTh(band int, curve string) (int64, bool) {
 }
 
 // chargeEntries：合法条目按温度升序，同温度只留最后书写的一条（与 WebUI normRows 一致）。
-func chargeEntries(curve string) []Entry {
+func sortedEntries(curve string) []Entry {
 	var out []Entry
 	for _, e := range simpleEntries(curve) {
 		replaced := false
@@ -105,6 +105,49 @@ func chargeEntries(curve string) []Entry {
 		}
 	}
 	return out
+}
+
+// Sorted 是 GPU 曲线的合法条目，按温度升序、同温度保留最后书写的一条。
+func Sorted(curve string) []Entry { return sortedEntries(curve) }
+
+// UpperIndex 是上界选档：ths 升序，返回第一个 t <= ths[i] 的下标；高于全部返回最后一档；空为 -1。
+func UpperIndex(t int64, ths []int64) int {
+	if len(ths) == 0 {
+		return -1
+	}
+	for i, th := range ths {
+		if t <= th {
+			return i
+		}
+	}
+	return len(ths) - 1
+}
+
+// UpperHyst 在 UpperIndex 上加降温回差：cur 为上一轮所在档的温度（0 表示无记录）。
+// 升温越过档温立即进下一档；目标档比当前档更松时，按 t+hyst 再判一次，取两者中更紧的，但不超过当前档。
+func UpperHyst(t, hyst, cur int64, ths []int64) int {
+	b := UpperIndex(t, ths)
+	if b < 0 || hyst <= 0 || cur == 0 {
+		return b
+	}
+	m := -1
+	for i, th := range ths {
+		if th == cur {
+			m = i
+			break
+		}
+	}
+	if m < 0 || b >= m {
+		return b
+	}
+	b2 := UpperIndex(t+hyst, ths)
+	if b2 > m {
+		b2 = m
+	}
+	if b2 > b {
+		b = b2
+	}
+	return b
 }
 
 func simpleEntries(curve string) []Entry {
@@ -142,6 +185,29 @@ func LookupRT(t int64, curve string) (RT, bool) {
 		}
 	}
 	return hit, ok
+}
+
+// RTSorted 是运行曲线的合法条目（规则同 rtEntries），按温度升序、同温度保留最后书写的一条。
+func RTSorted(curve string) []RT {
+	var out []RT
+	for _, e := range rtEntries(curve) {
+		replaced := false
+		for i := range out {
+			if out[i].Th == e.Th {
+				out[i], replaced = e, true
+				break
+			}
+		}
+		if !replaced {
+			out = append(out, e)
+		}
+	}
+	for i := 1; i < len(out); i++ {
+		for j := i; j > 0 && out[j].Th < out[j-1].Th; j-- {
+			out[j], out[j-1] = out[j-1], out[j]
+		}
+	}
+	return out
 }
 
 func rtEntries(curve string) []RT {

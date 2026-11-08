@@ -96,9 +96,10 @@
     <div class="legend"><span><i style="background:var(--acc)"></i>性能核</span><span><i class="dash" style="background:var(--acc2)"></i>超大核</span><span><i style="background:var(--dim2)"></i>灰色虚线：不限制</span></div>
     <div class="steps" id="steps-rt"></div>
     <div class="acts"><button class="chip acc" data-act="add" data-w="rt">添加一档</button><button class="chip" data-act="preset" data-w="rt">预设</button><button class="chip" data-act="wd" data-w="rt" id="wd-rt">过热时交给系统</button><button class="chip" data-act="hyst" data-w="rt" id="hyst-rt">降温缓冲</button></div>
-    <details class="more"><summary>这是什么</summary><div class="hint">按<b>机身温度</b>给 CPU 能跑到的最高频率封顶。只是封顶，不是锁频：没负载时 CPU 照常降到低频。机身温度低于第一档时不限制。<br>
+    <details class="more"><summary>这是什么</summary><div class="hint">按<b>机身温度</b>给 CPU 能跑到的最高频率封顶。只是封顶，不是锁频：没负载时 CPU 照常降到低频。<br>
+    每档温度是这一档管到的最高温度：机身温度不超过某档、又高于上一档时按这一档；比第一档还凉按第一档，比最后一档还热继续按最后一档。想在凉的时候不限制，把第一档设为「不限制」。<br>
     「过热时交给系统」：机身温度到这个值，本模块撤掉 CPU 上限，交给系统自己的温控。<br>
-    「降温缓冲」：升温时马上换到更低的上限；降温时要比该档温度再低这么多才放松。<br>
+    「降温缓冲」：升温一超过某档温度就换到下一档；降温时要比上一档温度再低这么多才放松。<br>
     超大核选「跟随」时，自动取与性能核相当的一档。最高两档（4608 / 4512 MHz）需要在下方开启。</div></details>
   </div>
 
@@ -110,7 +111,8 @@
     <div class="steps" id="steps-gpu"></div>
     <div class="acts"><button class="chip acc" data-act="add" data-w="gpu">添加一档</button><button class="chip" data-act="preset" data-w="gpu">预设</button><button class="chip" data-act="wd" data-w="gpu" id="wd-gpu">过热时交给系统</button><button class="chip" data-act="hyst" data-w="gpu" id="hyst-gpu">降温缓冲</button></div>
     <details class="more"><summary>这是什么</summary><div class="hint">按机身温度给 GPU 的最高频率封顶。系统默认会按场景（游戏、导航等）压低 GPU 频率；开启后改由本模块决定。<br>
-    「降温缓冲」：升温时马上换到更低的上限；降温时要比该档温度再低这么多才放松。<br>
+    每档温度是这一档管到的最高温度，规则同 CPU：比第一档还凉按第一档，比最后一档还热继续按最后一档，到「过热时交给系统」的温度为止。<br>
+    「降温缓冲」：升温一超过某档温度就换到下一档；降温时要比上一档温度再低这么多才放松。<br>
     想让系统完全不再压低 GPU，还要在「芯片」页打开「取消系统对 GPU 的限频」。</div></details>
   </div>
 

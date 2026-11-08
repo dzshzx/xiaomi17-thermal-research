@@ -23,7 +23,7 @@ const asc = a => a.slice().sort((x, y) => x - y);
 function stepSheet(w, i){
   const d = cur(w), r = i >= 0 ? d.rows[i] : null, q = F();
   const t = r ? r[0] : (d.rows.length ? Math.min(900, d.rows[d.rows.length - 1][0] + 30) : (w === 'ch' ? 420 : 450));
-  let html = '<h3>' + (r ? '修改这一档' : '添加一档') + '</h3><div class="sub">' + (w === 'ch' ? '电池温度不超过这个值、且高于上一档时生效；最后一档在更热时也继续生效' : '机身温度到这个值时生效') + '</div>';
+  let html = '<h3>' + (r ? '修改这一档' : '添加一档') + '</h3><div class="sub">' + (w === 'ch' ? '电池' : '机身') + '温度不超过这个值、且高于上一档时生效；最后一档在更热时也继续生效' + '</div>';
   html += '<div class="fld"><div class="fl">温度 (°C)</div>' + stepper('sh-t', (t / 10).toFixed(1)) + '</div>';
   let o0, o6, oc;
   if (w === 'rt') {

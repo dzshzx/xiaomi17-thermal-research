@@ -24,7 +24,7 @@ const a = js.indexOf('// ==== pure:begin ===='), b = js.indexOf('// ==== pure:en
 assert(a >= 0 && b > a, 'pure block markers missing');
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(js.slice(a, b) + '\nthis.api = { parseSnapshot, parseDefaults, setDefaults: d => { CONF_DEFAULT = d; }, cv, tjEff, draftOf, draftKv, fuseVals, parseCurveRt, serRt, parseCurve2, ser2, normRows, activeStep, chargeStep, pending, stateStale, liveBlock, layerInfo, tripLabel, chargeView, firstStepLine, heroState, chipCard, cpuCard, gpuCard, saveText, parseEvents, cpuMHz, gpuMHz, chA, CONF_KEYS, STATE_STALE_S, PRESETS, CH_MA };', ctx);
+vm.runInContext(js.slice(a, b) + '\nthis.api = { parseSnapshot, parseDefaults, setDefaults: d => { CONF_DEFAULT = d; }, cv, tjEff, draftOf, draftKv, fuseVals, parseCurveRt, serRt, parseCurve2, ser2, normRows, upperStep, pending, stateStale, liveBlock, layerInfo, tripLabel, chargeView, firstStepLine, heroState, chipCard, cpuCard, gpuCard, saveText, parseEvents, cpuMHz, gpuMHz, chA, CONF_KEYS, STATE_STALE_S, PRESETS, CH_MA };', ctx);
 const P = ctx.api;
 
 // ---- 默认值：页面运行时从 ctl defaults 取（v3 由守护二进制 xtcd 给出）；离线构建本机架构的 xtcd 取同一份 ----
@@ -95,8 +95,8 @@ assert.strictEqual(P.firstStepLine([[480, 0]]), '电池任何温度都交给系�
 assert.strictEqual(P.firstStepLine([]), '还没有档位：模块不限制充电。');
 // 充电选档：每档温度是上界，等于归该档，高于末档仍用末档
 const chr = [[350, 6000], [410, 6000], [450, 5000], [470, 4000]];
-assert.strictEqual(J([200, 350, 351, 450, 451, 470, 600].map(t => P.chargeStep(chr, t))), J([0, 0, 1, 2, 3, 3, 3]));
-assert.strictEqual(P.chargeStep([], 400), -1); assert.strictEqual(P.chargeStep(chr, null), -1);
+assert.strictEqual(J([200, 350, 351, 450, 451, 470, 600].map(t => P.upperStep(chr, t))), J([0, 0, 1, 2, 3, 3, 3]));
+assert.strictEqual(P.upperStep([], 400), -1); assert.strictEqual(P.upperStep(chr, null), -1);
 console.log('PASS first step line');
 
 // ---- 待生效与保存文案 ----
@@ -246,8 +246,9 @@ assert.strictEqual(JSON.stringify(rows), JSON.stringify([[200, 3628800, ''], [48
 assert.strictEqual(P.serRt(rows), '200:3628800 480:3628800/4608000 500:3628800/0 520:0/0');
 assert.strictEqual(P.ser2(P.parseCurve2('450:10000 400:18400 bad 470:0')), '400:18400 450:10000 470:0');
 assert.strictEqual(JSON.stringify(P.normRows([[450, 1], [400, 2], [450, 3]])), JSON.stringify([[400, 2], [450, 3]]));
-assert.strictEqual(P.activeStep([[400, 1], [450, 2]], 399), -1);
-assert.strictEqual(P.activeStep([[400, 1], [450, 2]], 450), 1);
+assert.strictEqual(P.upperStep([[400, 1], [450, 2]], 399), 0);
+assert.strictEqual(P.upperStep([[400, 1], [450, 2]], 450), 1);
+assert.strictEqual(P.upperStep([[400, 1], [450, 2]], 451), 1);
 assert.strictEqual(P.gpuMHz(578000000), '578 MHz'); assert.strictEqual(P.cpuMHz(3628800), '3628.8 MHz'); assert.strictEqual(P.chA(18400), '18.4 A'); assert.strictEqual(P.chA(8000), '8 A');
 console.log('PASS curve parse and unit labels');
 
@@ -266,25 +267,26 @@ for (const w of ['rt', 'gpu', 'ch']) for (const p of P.PRESETS[w]) {
   const ts = p.rows.map(r => r[0]);
   assert(ts.every((t, i) => i === 0 || t > ts[i - 1]), w + ' ' + p.name + ' 温度须升序');
   for (const r of p.rows) {
-    if (w === 'rt') assert(F0.includes(r[1]) && F6.includes(r[2]), 'rt ' + p.name + ' 频率不在标定表 ' + r);
-    if (w === 'gpu') assert(G0.includes(r[1]), 'gpu ' + p.name + ' 频率不在标定表 ' + r);
+    if (w === 'rt') assert((r[1] === 0 || F0.includes(r[1])) && (r[2] === 0 || F6.includes(r[2])), 'rt ' + p.name + ' 频率不在标定表 ' + r);
+    if (w === 'gpu') assert(r[1] === 0 || G0.includes(r[1]), 'gpu ' + p.name + ' 频率不在标定表 ' + r);
     if (w === 'ch') assert(r[1] === 0 || P.CH_MA.includes(r[1]), 'ch ' + p.name + ' 电流不在可选项 ' + r);
   }
-  if (w !== 'ch') assert(p.wd === 0 || p.wd > ts[ts.length - 1], w + ' ' + p.name + ' 交还温度须高于末档');
+  // 每档温度是上界：末档管到交还温度为止，交还温度不低于末档温度；末档须真正封顶
+  if (w !== 'ch') assert(p.wd === 0 || p.wd >= ts[ts.length - 1], w + ' ' + p.name + ' 交还温度不得低于末档');
+  if (w !== 'ch') assert(p.rows[p.rows.length - 1][1] > 0, w + ' ' + p.name + ' 末档须封顶');
   if (w === 'ch') {
     // 高于末档仍按末档：末档须是非零封顶，且电流随温度不增
     assert(p.rows[p.rows.length - 1][1] > 0, 'ch ' + p.name + ' 末档须封顶');
     assert(p.rows.every((r, i) => i === 0 || r[1] <= p.rows[i - 1][1]), 'ch ' + p.name + ' 电流须随温度不增');
   }
 }
-// 某温度下的上限：未到首档为不限（Infinity）；到达交还温度或零值档为交给系统（-1，按最紧计）
+// 某温度下的上限（每档温度是上界）：CPU/GPU 的 0 档为不限（Infinity）；到达交还温度或充电零值档为交给系统（-1，按最紧计）
 const capAt = (w, p, t) => {
   const k = w === 'rt' ? 2 : 1;   // CPU 两簇，GPU 与充电各一个值
   if (w !== 'ch' && p.wd > 0 && t >= p.wd) return Array(k).fill(-1);
-  if (w === 'ch') { const r = p.rows[P.chargeStep(p.rows, t)]; return [r[1] === 0 ? -1 : r[1]]; }
-  let c = null; for (const r of p.rows) if (t >= r[0]) c = r.slice(1);
-  if (!c) return Array(k).fill(Infinity);
-  return c;
+  const r = p.rows[P.upperStep(p.rows, t)];
+  if (w === 'ch') return [r[1] === 0 ? -1 : r[1]];
+  return r.slice(1).map(v => v === 0 ? Infinity : v);   // CPU/GPU 的 0 = 不限
 };
 const byName = (w, n) => { const p = P.PRESETS[w].find(x => x.name === n); assert(p, w + ' 缺少预设 ' + n); return p; };
 for (const [w, others] of [['rt', ['温和', '保守']], ['gpu', ['温和', '平衡']], ['ch', ['标准', '保守']]]) {

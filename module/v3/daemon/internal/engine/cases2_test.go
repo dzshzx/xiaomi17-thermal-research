@@ -344,6 +344,7 @@ func TestCaseTJCurve(t *testing.T) {
 	eq(t, "芯片曲线：低温不封顶", fmt.Sprintf("%s desc=%s th=%d", f.c01(), e.rtDesc, e.l.TJCTh), "c0=0 c1=0 desc=p0:3628800 p6:4608000 th=0")
 
 	f, e = tjc(t)
+	e.cfg.RuntimeCurve = "200:0/0 300:3628800/4608000" // 机身在两簇都不限的档
 	e.body = 150
 	f.tz(100500, 0)
 	e.runtimeStep()

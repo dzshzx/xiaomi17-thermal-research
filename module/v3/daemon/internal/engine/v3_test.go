@@ -132,7 +132,7 @@ func TestRuntimeHysteresis(t *testing.T) {
 	run := func(hyst int64, bodies ...int64) string {
 		f, e := seg(t)
 		f.setConf(e, map[string]int64{"ENABLE": 1, "RUNTIME_ENABLE": 1, "RUNTIME_WITHDRAW": 0, "RUNTIME_HYST": hyst})
-		e.cfg.RuntimeCurve = "420:2000 460:1000"
+		e.cfg.RuntimeCurve = "420:0/0 460:2000 500:1000" // 每档温度是上界：<=42 不限，<=46 s1，更热 s2
 		e.state = "ARMED"
 		var o []string
 		for _, b := range bodies {
@@ -142,19 +142,19 @@ func TestRuntimeHysteresis(t *testing.T) {
 		}
 		return strings.Join(o, " ")
 	}
-	eq(t, "hyst 20", run(20, 470, 450, 441, 440, 439, 400, 399, 419, 421), "470:s2@460 450:s2@460 441:s2@460 440:s2@460 439:s1@420 400:s1@420 399:s0@0 419:s0@0 421:s1@420")
-	eq(t, "hyst 0 = v2", run(0, 470, 450, 441, 439, 400), "470:s2@460 450:s1@420 441:s1@420 439:s1@420 400:s0@0")
+	eq(t, "hyst 20", run(20, 470, 460, 441, 440, 439, 420, 401, 400, 399, 421), "470:s2@500 460:s2@500 441:s2@500 440:s1@460 439:s1@460 420:s1@460 401:s1@460 400:s0@420 399:s0@420 421:s1@460")
+	eq(t, "hyst 0", run(0, 470, 460, 441, 420, 300), "470:s2@500 460:s1@460 441:s1@460 420:s0@420 300:s0@420")
 
 	// 记忆在曲线文本变化、交还、功能关闭时清零
 	f, e := seg(t)
 	f.setConf(e, map[string]int64{"ENABLE": 1, "RUNTIME_ENABLE": 1, "RUNTIME_WITHDRAW": 570, "RUNTIME_HYST": 20})
-	e.cfg.RuntimeCurve, e.state = "420:2000 460:1000", "ARMED"
+	e.cfg.RuntimeCurve, e.state = "420:0/0 460:2000 500:1000", "ARMED"
 	e.body = 470
 	e.runtimeStep()
-	e.cfg.RuntimeCurve = "420:2000 460:1000 " // 文本变化
+	e.cfg.RuntimeCurve = "420:0/0 460:2000 500:1000 " // 文本变化
 	e.body = 450
 	e.runtimeStep()
-	eq(t, "curve change", fmt.Sprintf("s%s@%d", f.r(f.cd0), e.rtHystTh), "s1@420")
+	eq(t, "curve change", fmt.Sprintf("s%s@%d", f.r(f.cd0), e.rtHystTh), "s1@460")
 	e.body = 470
 	e.runtimeStep()
 	e.body = 600
@@ -177,16 +177,16 @@ func TestRuntimeHysteresis(t *testing.T) {
 func TestGPUHysteresis(t *testing.T) {
 	f, e := gpuSeg(t)
 	e.cfg.GPUHyst = 20
-	e.cfg.GPUCurve = "420:1100000000 460:578000000"
+	e.cfg.GPUCurve = "420:0 460:1100000000 500:578000000"
 	e.tabG0 = []int64{1200000000, 1100000000, 578000000}
 	e.state = "ARMED"
 	var o []string
-	for _, b := range []int64{470, 445, 439, 399} {
+	for _, b := range []int64{470, 445, 440, 399} {
 		e.body = b
 		e.gpuStep()
 		o = append(o, fmt.Sprintf("%d:s%s@%d", b, f.r(f.cdg), e.gpuHystTh))
 	}
-	eq(t, "gpu hyst", strings.Join(o, " "), "470:s2@460 445:s2@460 439:s1@420 399:s0@0")
+	eq(t, "gpu hyst", strings.Join(o, " "), "470:s2@500 445:s2@500 440:s1@460 399:s0@420")
 	e.body = 470
 	e.gpuStep()
 	e.cfg.GPUWithdraw, e.body = 500, 520
@@ -210,4 +210,32 @@ func TestHystStateKeys(t *testing.T) {
 	e.Tick()
 	m := f.state()
 	eq(t, "keys", m["rt_hyst_th"]+"/"+m["gpu_hyst_th"], "300/300")
+}
+
+// CPU、GPU 曲线每档温度是上界：比首档凉按首档、恰好等于归该档、高于末档仍按末档，直到交还温度
+func TestUpperBoundCurves(t *testing.T) {
+	f, e := seg(t)
+	f.setConf(e, map[string]int64{"ENABLE": 1, "RUNTIME_ENABLE": 1, "RUNTIME_WITHDRAW": 600, "RUNTIME_HYST": 0})
+	e.cfg.RuntimeCurve = "420:2000 460:1000"
+	e.state = "ARMED"
+	var o []string
+	for _, b := range []int64{300, 420, 421, 460, 470, 599, 600} {
+		e.body = b
+		e.runtimeStep()
+		o = append(o, fmt.Sprintf("%d:%s", b, e.rtDesc))
+	}
+	eq(t, "cpu upper", strings.Join(o, " "), "300:p0:2000 p6:follow 420:p0:2000 p6:follow 421:p0:1000 p6:follow 460:p0:1000 p6:follow 470:p0:1000 p6:follow 599:p0:1000 p6:follow 600:withdrawn")
+
+	g, ge := gpuSeg(t)
+	ge.cfg.GPUHyst, ge.cfg.GPUWithdraw = 0, 0
+	ge.cfg.GPUCurve = "420:0 460:1100000000 500:578000000"
+	ge.tabG0 = []int64{1200000000, 1100000000, 578000000}
+	ge.state = "ARMED"
+	o = nil
+	for _, b := range []int64{300, 420, 421, 460, 461, 700} {
+		ge.body = b
+		ge.gpuStep()
+		o = append(o, fmt.Sprintf("%d:%s/s%s", b, ge.gpuDesc, g.r(g.cdg)))
+	}
+	eq(t, "gpu upper", strings.Join(o, " "), "300:nolimit/s0 420:nolimit/s0 421:cap 1100000000(s1)/s1 460:cap 1100000000(s1)/s1 461:cap 578000000(s2)/s2 700:cap 578000000(s2)/s2")
 }

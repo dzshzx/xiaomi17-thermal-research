@@ -79,19 +79,19 @@ func (e *Engine) rtRelease(desc string) bool {
 // tjCurveEval 等价于 tj_curve_eval：回差记忆（TJCTh）由 layer 持有。
 func (e *Engine) tjCurveEval(t *int64) (curve.RT, bool) { return e.l.TJCurveEval(t) }
 
-// hystEval 是 v3 的 CPU/GPU 曲线回差（docs/daemon-v3.md 第 3 项，规则同 tj_curve_eval）：
-// 返回本轮应按哪个温度查表与新的记忆阈值；hit 为 false 表示不命中任何档。曲线文本变化时记忆清零。
-// 回差为 0 时直接按原温度查表，与 v2 逐字节一致（非升序曲线含无效条目时，按阈值查表与按温度查表会不同）。
-func hystEval(t, hyst int64, mem *int64, memCurve *string, crv string) (int64, bool) {
+// upperEval 是 CPU/GPU 曲线选档：每档温度是该档的上界（curve.UpperIndex），比首档凉按首档、高于末档仍按末档，
+// 降温回差见 curve.UpperHyst。返回档下标，曲线没有合法档位时为 -1；mem 记所在档的温度，曲线文本变化时清零。
+func upperEval(t, hyst int64, mem *int64, memCurve *string, crv string, ths []int64) int {
 	if *memCurve != crv {
 		*mem, *memCurve = 0, crv
 	}
-	th := curve.HystThreshold(t, hyst, *mem, curve.Thresholds(crv))
-	*mem = th
-	if hyst == 0 {
-		return t, true
+	k := curve.UpperHyst(t, hyst, *mem, ths)
+	if k < 0 {
+		*mem = 0
+		return -1
 	}
-	return th, th > 0
+	*mem = ths[k]
+	return k
 }
 
 func (e *Engine) clearRTHyst()  { e.rtHystTh = 0 }
@@ -184,12 +184,15 @@ func (e *Engine) runtimeCurve(body int64) {
 	if tjcDesc != "" {
 		tjTail = " tjcpu=" + optStr(tjcpu) + tjcDesc
 	}
-	evalT, hit := hystEval(body, e.cfg.RuntimeHyst, &e.rtHystTh, &e.rtHystCurve, e.cfg.RuntimeCurve)
-	var r curve.RT
-	if hit {
-		r, hit = curve.LookupRT(evalT, e.cfg.RuntimeCurve)
+	ents := curve.RTSorted(e.cfg.RuntimeCurve)
+	ths := make([]int64, len(ents))
+	for i, en := range ents {
+		ths[i] = en.Th
 	}
-	if hit {
+	k := upperEval(body, e.cfg.RuntimeHyst, &e.rtHystTh, &e.rtHystCurve, e.cfg.RuntimeCurve, ths)
+	// 显式 0/0 档（两簇都不限）按“不设 cap”处理，desc 与日志同曲线无档位时
+	if k >= 0 && !(ents[k].V0 == 0 && ents[k].V6Set && ents[k].V6 == 0) {
+		r := ents[k]
 		st, st6 := e.cpuStates(r)
 		st, st6 = max(st, tst), max(st6, tst6)
 		// 先写上限并读回确认，再放宽原厂表；任一簇失败则撤豁免，下一轮重试
@@ -208,7 +211,7 @@ func (e *Engine) runtimeCurve(body int64) {
 		}
 		return
 	}
-	// 机身未过热：只按芯片曲线（无命中即 0/0 不设 cap）；同样要求两簇确认
+	// 曲线没有合法档位或本档两簇都不限：只按芯片曲线（无命中即 0/0 不设 cap）；同样要求两簇确认
 	if e.setCPUState(tst, tst6) {
 		e.nolimitOn()
 		e.rtActive, e.rtRel = true, false
@@ -248,16 +251,15 @@ func (e *Engine) gpuStep() {
 			}
 			e.gpuActive = false
 		} else {
-			evalT, hit := hystEval(body, c.GPUHyst, &e.gpuHystTh, &e.gpuHystCurve, c.GPUCurve)
-			var val int64
-			if hit {
-				val, hit = curve.Lookup(evalT, c.GPUCurve)
+			ents := curve.Sorted(c.GPUCurve)
+			ths := make([]int64, len(ents))
+			for i, en := range ents {
+				ths[i] = en.Th
 			}
-			if hit {
-				gs := 0
-				if val != 0 {
-					gs = curve.StateOfFreq(val, e.tabG0)
-				}
+			// 0 档 = 不限（写 state0），desc 与曲线无档位时相同
+			if k := upperEval(body, c.GPUHyst, &e.gpuHystTh, &e.gpuHystCurve, c.GPUCurve, ths); k >= 0 && ents[k].V != 0 {
+				val := ents[k].V
+				gs := curve.StateOfFreq(val, e.tabG0)
 				nodes.Write(cur, strconv.Itoa(gs))
 				e.gpuActive = true
 				e.gpuDesc = fmt.Sprintf("cap %d(s%d)", val, gs)

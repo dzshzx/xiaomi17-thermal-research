@@ -1,6 +1,10 @@
 package curve
 
-import "testing"
+import (
+	"fmt"
+	"strings"
+	"testing"
+)
 
 func TestLookupBand(t *testing.T) {
 	c := "400:8000 450:5000 480:0 x:1 500:abc 520"
@@ -132,5 +136,49 @@ func TestChargeBand(t *testing.T) {
 			t.Fatalf("band decreased at %d", T)
 		}
 		prev = b
+	}
+}
+
+func TestUpperIndexHyst(t *testing.T) {
+	ths := []int64{420, 460, 500}
+	for _, k := range []struct {
+		t    int64
+		want int
+	}{{100, 0}, {420, 0}, {421, 1}, {460, 1}, {461, 2}, {500, 2}, {900, 2}} {
+		if got := UpperIndex(k.t, ths); got != k.want {
+			t.Errorf("UpperIndex(%d) = %d, want %d", k.t, got, k.want)
+		}
+	}
+	if UpperIndex(400, nil) != -1 {
+		t.Error("empty must be -1")
+	}
+	// 当前在 500 档（下标 2），回差 20：降到 480 仍在 500 档，降到 440 才回 460 档
+	for _, k := range []struct {
+		t    int64
+		want int
+	}{{480, 2}, {441, 2}, {440, 1}, {300, 0}, {510, 2}} {
+		if got := UpperHyst(k.t, 20, 500, ths); got != k.want {
+			t.Errorf("UpperHyst(%d) = %d, want %d", k.t, got, k.want)
+		}
+	}
+	if got := UpperHyst(300, 20, 0, ths); got != 0 {
+		t.Errorf("no memory = %d", got)
+	}
+	if got := UpperHyst(300, 0, 500, ths); got != 0 {
+		t.Errorf("hyst 0 = %d", got)
+	}
+	if got := UpperHyst(300, 20, 999, ths); got != 0 { // 记忆的阈值不在曲线中：不套回差
+		t.Errorf("unknown memory = %d", got)
+	}
+}
+
+func TestRTSorted(t *testing.T) {
+	es := RTSorted("500:1000 420:0/0 460:2000 500:900/800 480:0")
+	var o []string
+	for _, e := range es {
+		o = append(o, fmt.Sprintf("%d:%d/%d/%v", e.Th, e.V0, e.V6, e.V6Set))
+	}
+	if s := strings.Join(o, " "); s != "420:0/0/true 460:2000/0/false 500:900/800/true" {
+		t.Errorf("RTSorted = %s", s)
 	}
 }

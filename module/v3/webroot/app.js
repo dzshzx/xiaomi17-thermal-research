@@ -168,46 +168,34 @@ function chartSvg(w, d){
     g += '<text class="ax" x="' + sx(t) + '" y="' + (H - 6) + '" text-anchor="' + (t === lo ? 'start' : t === hi ? 'end' : 'middle') + '">' + (t / 10) + '°</text>';
   }
   g += '<line class="grid" x1="' + X0 + '" y1="' + Y1 + '" x2="' + X1 + '" y2="' + Y1 + '"/>';
-  let zoneFrom = null;
-  if (w === 'ch') {
-    // 充电曲线：第 i 档管 (上一档温度, 本档温度]，首档从图左端起，末档延到图右端（高于末档仍用末档）
-    const edge = i => i < 0 ? lo : (i === rows.length - 1 ? hi : rows[i][0]);
+  // 三条曲线同一规则：第 i 档管 (上一档温度, 本档温度]，首档从图左端起，末档延到交还温度或图右端
+  const zoneFrom = w !== 'ch' && wd != null ? wd : null, end = zoneFrom != null ? zoneFrom : hi;
+  const edge = i => i < 0 ? lo : (i === rows.length - 1 ? end : Math.min(rows[i][0], end));
+  const free = (r, s) => w === 'gpu' ? r[1] === 0 : w === 'rt' ? (s === 0 ? r[1] === 0 : (r[2] === '' ? r[1] === 0 : r[2] === 0)) : false;
+  const series = w === 'rt' ? [0, 1] : [0];
+  series.forEach(s => {
     let p = '', started = false;
     rows.forEach((r, i) => {
       const x0 = sx(edge(i - 1)), x1 = sx(edge(i));
-      if (r[1] === 0) { g += '<rect class="zone" x="' + x0 + '" y="' + Y0 + '" width="' + (x1 - x0) + '" height="' + (Y1 - Y0) + '"/>'; started = false; return; }
-      const y = sy(fracOf(w, r, 0));
+      if (x1 <= x0) return;
+      if (w === 'ch' && r[1] === 0) { if (s === 0) g += '<rect class="zone" x="' + x0 + '" y="' + Y0 + '" width="' + (x1 - x0) + '" height="' + (Y1 - Y0) + '"/>'; started = false; return; }
+      if (free(r, s)) { if (s === 0 || w === 'rt') g += '<path class="free" d="M' + x0 + ' ' + sy(1) + ' H' + x1 + '"/>'; started = false; return; }
+      const y = sy(fracOf(w, r, s));
       p += (started ? ' V' + y : ' M' + x0 + ' ' + y) + ' H' + x1; started = true;
-      g += '<path class="s0f" d="M' + x0 + ' ' + y + ' H' + x1 + ' V' + Y1 + ' H' + x0 + ' Z"/>';
+      if (s === 0) g += '<path class="s0f" d="M' + x0 + ' ' + y + ' H' + x1 + ' V' + Y1 + ' H' + x0 + ' Z"/>';
     });
-    if (p) g += '<path class="s0" d="' + p.trim() + '"/>';
+    if (p) g += '<path class="s' + s + '" d="' + p.trim() + '"/>';
+  });
+  if (w === 'ch') {
     const z = rows.findIndex(r => r[1] === 0);
     if (z >= 0) g += '<text class="zonel" x="' + (sx(edge(z)) - 4) + '" y="' + (Y1 - 6) + '" text-anchor="end">交给系统</text>';
-  } else {
-    let end = wd != null ? wd : hi, zoneTx = '交给系统';
-    zoneFrom = wd;
-    const first = rows.length ? Math.min(rows[0][0], end) : end;
-    g += '<path class="free" d="M' + X0 + ' ' + sy(1) + ' H' + sx(first) + '"/>';
-    const series = w === 'rt' ? [0, 1] : [0];
-    series.forEach(s => {
-      let p = '', started = false;
-      rows.forEach((r, i) => {
-        if (r[0] >= end) return;
-        const x0 = sx(r[0]), x1 = sx(Math.min(i + 1 < rows.length ? rows[i + 1][0] : end, end)), y = sy(fracOf(w, r, s));
-        p += (started ? ' V' + y : 'M' + x0 + ' ' + y) + ' H' + x1; started = true;
-      });
-      if (!p) return;
-      if (s === 0) g += '<path class="s0f" d="' + p + ' V' + Y1 + ' H' + sx(first) + ' Z"/>';
-      g += '<path class="s' + s + '" d="' + p + '"/>';
-    });
-    if (zoneFrom != null && zoneFrom < hi) {
-      g += '<rect class="zone" x="' + sx(zoneFrom) + '" y="' + Y0 + '" width="' + (X1 - sx(zoneFrom)) + '" height="' + (Y1 - Y0) + '"/>';
-      g += '<text class="zonel" x="' + (X1 - 4) + '" y="' + (Y1 - 6) + '" text-anchor="end">' + zoneTx + '</text>';
-    }
+  } else if (zoneFrom != null && zoneFrom < hi) {
+    g += '<rect class="zone" x="' + sx(zoneFrom) + '" y="' + Y0 + '" width="' + (X1 - sx(zoneFrom)) + '" height="' + (Y1 - Y0) + '"/>';
+    g += '<text class="zonel" x="' + (X1 - 4) + '" y="' + (Y1 - 6) + '" text-anchor="end">交给系统</text>';
   }
   if (fuse && fuse <= hi) g += '<line x1="' + sx(fuse) + '" y1="' + Y0 + '" x2="' + sx(fuse) + '" y2="' + Y1 + '" stroke="var(--err)" stroke-width="1.5"/><text class="zonel" x="' + (sx(fuse) - 3) + '" y="' + (Y1 - 4) + '" text-anchor="end">保护</text>';
   if (now != null && now > 0) {
-    const x = sx(now), k = w === 'ch' ? chargeStep(rows, now) : activeStep(rows, now);
+    const x = sx(now), k = upperStep(rows, now);
     const inZone = w === 'ch' ? (k >= 0 && rows[k][1] === 0) : (zoneFrom != null && now >= zoneFrom);
     const y = inZone ? null : sy(k < 0 ? 1 : fracOf(w, rows[k], 0));
     g += '<line class="now" x1="' + x + '" y1="' + (Y0 - 2) + '" x2="' + x + '" y2="' + Y1 + '"/>';
@@ -267,9 +255,9 @@ function discard(){ D.rt = D.gpu = D.ch = null; render(); toast('已放弃未保
 function renderCurve(w){
   const d = cur(w), now = nowOf(w);
   $('chart-' + w).innerHTML = chartSvg(w, d);
-  const k = w === 'ch' ? chargeStep(d.rows, now) : activeStep(d.rows, now);
+  const k = upperStep(d.rows, now);
   $('steps-' + w).innerHTML = d.rows.length ? d.rows.map((r, i) =>
-    '<div class="step' + (i === k ? ' cur' : '') + '" data-act="step" data-w="' + w + '" data-i="' + i + '"><span class="st num">' + (w === 'ch' ? '≤ ' : '') + (r[0] / 10).toFixed(1) + '°C</span><span class="sv num">' + stepText(w, r) + '</span></div>').join('')
+    '<div class="step' + (i === k ? ' cur' : '') + '" data-act="step" data-w="' + w + '" data-i="' + i + '"><span class="st num">≤ ' + (r[0] / 10).toFixed(1) + '°C</span><span class="sv num">' + stepText(w, r) + '</span></div>').join('')
     : '<div class="empty">还没有档位，点「添加一档」</div>';
   if (w !== 'ch') {
     const c = $('wd-' + w); c.textContent = d.wd > 0 ? (d.wd / 10).toFixed(1) + '°C 起交给系统' : '过热也不交给系统';
