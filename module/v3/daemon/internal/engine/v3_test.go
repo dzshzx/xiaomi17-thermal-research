@@ -81,12 +81,15 @@ func TestUnpluggedChargeDedup(t *testing.T) {
 	if os.Getuid() == 0 {
 		t.Skip("root 下只读权限不生效")
 	}
-	run := func(wtr, fa string, chargeEnable int64) (string, string) {
+	run := func(wtr, fa string, chargeEnable int64, crv ...string) (string, string) {
 		f := newFx(t, "")
 		f.w(pUSB, "0")
 		e := f.start()
 		e.Tick() // IDLE -> ARMED
 		e.cfg.ChargeEnable = chargeEnable
+		if len(crv) > 0 {
+			e.cfg.ChargeCurve = crv[0]
+		}
 		f.w(pWTR, wtr)
 		f.w(f.vote+"/force_active", fa)
 		os.Chmod(f.p(pWTR), 0o444)
@@ -100,8 +103,8 @@ func TestUnpluggedChargeDedup(t *testing.T) {
 	// 读回不是 0：照写（只读文件写失败即 error），说明去重只跳过读回相同的项
 	m, _ = run("1", "0", 0)
 	eq(t, "v3 original differs", m, "error")
-	// 放行（T 低于首档）：读回已是 WTR=1、force_active=0，不写
-	m, w = run("1", "0", 1)
+	// 放行（曲线没有合法档位；有档位时任何温度都封顶）：读回已是 WTR=1、force_active=0，不写
+	m, w = run("1", "0", 1, "x:1")
 	eq(t, "v3 bypass", m+"/"+w, "bypass/1")
 
 	// 读不到时照写
