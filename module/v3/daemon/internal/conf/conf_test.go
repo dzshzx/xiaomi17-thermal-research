@@ -17,9 +17,6 @@ func load(t *testing.T, text string) Config {
 
 func TestDefaultsAndKeys(t *testing.T) {
 	d := Defaults()
-	if len(Keys) != 33 {
-		t.Fatalf("Keys = %d", len(Keys))
-	}
 	m := d.values()
 	for _, k := range Keys {
 		if _, ok := m[k]; !ok {

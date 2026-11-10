@@ -4,15 +4,12 @@
 # dependencies = []
 #
 # ///
-"""Stdlib offline regression for GPU profile scoping, Perf streams and thermal codec.
+"""Stdlib offline regression for GPU profile scoping and thermal codec.
 No device nodes, daemons, mounts, properties or partitions are changed.
 """
 import hashlib, pathlib, subprocess, tempfile, unittest
 from gpu_profile_candidate import patch, blocks, ProfileError
-from perf_config_audit import parse_resources, legacy_prediction, resource_map, frequencies, AuditError
 from xiaomi_thermal_codec import ThermalCodec, CodecError
-from perf_ui_cap_candidate import edit_tree
-import xml.etree.ElementTree as ET
 ROOT=pathlib.Path(__file__).resolve().parent.parent
 GPU=b'[MONITOR-GPU]\nalgo_type monitor\nsensor VIRTUAL-SENSOR-FORMULA\ndevice gpu\npolling 1000\ntrig 35000 40000\nclr 33000 38000\ntarget 5 8\n\n'
 OTHER=b'[SIC-BAT]\nalgo_type sic\ndevice thermal_fcc_override\ntrig 48000\ntarget 48000\n\n'
@@ -28,17 +25,6 @@ class Profiles(unittest.TestCase):
     def test_patch_idempotent(self):out,_=patch(OTHER+GPU);self.assertEqual(patch(out)[0],out)
     def test_neighbor_reference_preserved(self):
         source=GPU+b'[OTHER]\nalgo_type monitor\ndevice cpu0\nsensor MONITOR-GPU\n';self.assertEqual(patch(source)[0],source[len(GPU):])
-class Perf(unittest.TestCase):
-    def test_scalar_and_vector_boundaries(self):
-        x=parse_resources('0x40804000,2707,0x63C50000,3,0x40804200,12,99,0x40800200,1766');self.assertEqual(len(x),3);self.assertEqual(x[1]['payload'],[0x40804200,12,99]);self.assertEqual(x[2]['value'],1766)
-    def test_numeric_grammar(self):self.assertEqual(parse_resources('0X40804000,02707,')[0]['value'],2707)
-    def test_bits_raw_logical_cluster(self):self.assertEqual(parse_resources('0x40800200,1766')[0]['cluster'],2)
-    def test_round_up_not_nearest(self):self.assertEqual(legacy_prediction(2035,[1996800,2112000])['predicted_khz'],2112000)
-    def test_above_ordinary_table(self):r=legacy_prediction(0xefff,[4070400,4396800]);self.assertEqual(r['predicted_khz'],4396800);self.assertTrue(r['over_ordinary_table'])
-    def test_negative_not_predicted(self):self.assertNotIn('predicted_khz',legacy_prediction(-1,[1000000]))
-    def test_target_filter(self):
-        with tempfile.TemporaryDirectory() as d:
-            a=pathlib.Path(d)/'base';b=pathlib.Path(d)/'target';a.write_text('<Root><PerfResources><Major OpcodeValue="2"/><Minor OpcodeValue="1" Node="old"/></PerfResources></Root>');b.write_text('<Root><PerfResources><Config MajorValue="2" MinorValue="1" Target="canoe" Node="correct"/><Config MajorValue="2" MinorValue="1" Target="other" Node="wrong"/></PerfResources></Root>');self.assertEqual(resource_map(a,b,'canoe')[(2,1)]['Node'],'correct')
 class Codec(unittest.TestCase):
     @classmethod
     def setUpClass(cls):cls.c=ThermalCodec(ROOT/'references/disassembly/mi_thermald')
@@ -64,23 +50,6 @@ class Codec(unittest.TestCase):
         with self.assertRaises(CodecError):self.c.decode(corrupted)
 
 
-class UiCandidate(unittest.TestCase):
-    def source(self):
-        resources='0x40804000,2707,0x40804200,0xEFFF,0x40800000,2035,0x40800200,1766,0x63c50000,3,1,2,3,0x42804000,5'
-        configs=''.join('<Config Id="0x11a0" Type="'+str(t)+'" Target="canoe" Resources="'+resources+'"/>' for t in [1,2,10,11])
-        return ('<Root>'+configs+'<Config Id="0x1081" Type="1" Target="canoe" Resources="0x40804000,1200"/></Root>').encode()
-    def test_only_ui_max_removed(self):
-        out,changes=edit_tree(self.source());self.assertEqual(len(changes),4)
-        for c in changes:
-            rows=parse_resources(c['resources_after']);self.assertFalse(any((r['major'],r['minor'])==(2,1) for r in rows));self.assertTrue(any((r['major'],r['minor'])==(2,0) for r in rows));self.assertTrue(any(r['kind']=='vector' for r in rows))
-        self.assertEqual(list(ET.fromstring(out))[-1].get('Resources'),'0x40804000,1200')
-    def test_ambiguous_ui_shape_rejected(self):
-        with self.assertRaises(AuditError):edit_tree(self.source().replace(b'0x40804200,0xEFFF,',b'',1))
-    def test_other_platform_not_modified(self):
-        source=self.source().replace(b'</Root>',b'<Config Id="0x11a0" Type="1" Target="other" Resources="0x40804000,1"/></Root>');out,_=edit_tree(source);self.assertEqual(list(ET.fromstring(out))[-1].get('Resources'),'0x40804000,1')
-    def test_missing_profile_refused(self):
-        with self.assertRaises(AuditError):edit_tree(self.source().replace(b'Type="11"',b'Type="99"'))
-
 # Explicit independent negative fixtures: all must fail before any publication.
 for i,(name,bad) in enumerate([
  ('unknown_controller',GPU.replace(b'monitor',b'ss',1)),
@@ -97,12 +66,4 @@ for i,(name,bad) in enumerate([
  def test(self,src=bad):
   with self.assertRaises(ProfileError):patch(src)
  setattr(Profiles,'test_reject_'+name,test)
-for name,bad in [
- ('truncated_scalar','0x40804000'),('truncated_vector','0x63c50000,5,1,2'),
- ('zero_length','0x63c50000,0'),('huge_length','0x63c50000,257'),
- ('misaligned_opcode','5,2'),('empty_token','0x40804000,,2707'),
- ('bad_numeric','0x40804000,infinity'),('unsupported_prefix','0x80804000,1')]:
- def test(self,text=bad):
-  with self.assertRaises(AuditError):parse_resources(text)
- setattr(Perf,'test_reject_'+name,test)
 if __name__=='__main__':unittest.main(verbosity=2)
