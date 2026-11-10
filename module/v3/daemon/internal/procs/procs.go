@@ -27,26 +27,10 @@ func Exists(e paths.Env, pid int) bool {
 	return err == nil && st.IsDir()
 }
 
-// IsDaemon 判断某进程是不是本模块守护：argv[0] 是模块目录下的 xtcd 且不是 ctl / defaults 等子命令；
-// 或者是冻结的 v2 shell 守护（命令行里有模块目录下的 run.sh，与 v2 ctl.sh 的 daemon_pids 同一判据）。
-// 不认 v2 的话，从 v2 原地升级时 restart 找不到旧守护，新旧两个守护会同时控制节点。
+// IsDaemon 判断某进程是不是本模块守护：argv[0] 是模块目录下的 xtcd 且不是 ctl / defaults 等子命令。
 func IsDaemon(e paths.Env, pid int) bool {
-	return isDaemonArgs(Cmdline(e, pid), e.ModFile(paths.DaemonBinary), e.ModFile(paths.V2DaemonScript))
-}
-
-func isDaemonArgs(args []string, bin, v2script string) bool {
-	if len(args) == 0 {
-		return false
-	}
-	if args[0] == bin {
-		return len(args) == 1 || args[1] == "daemon"
-	}
-	for _, a := range args {
-		if a == v2script {
-			return true
-		}
-	}
-	return false
+	args := Cmdline(e, pid)
+	return len(args) > 0 && args[0] == e.ModFile(paths.DaemonBinary) && (len(args) == 1 || args[1] == "daemon")
 }
 
 // DaemonPIDs 列出全部守护实例 PID（升序），对应 ctl.sh 的 daemon_pids。

@@ -91,11 +91,6 @@ func (f *fakeProcs) add(pid int) {
 	write(f.t, filepath.Join(f.e.Sys(paths.Proc), strconv.Itoa(pid), "cmdline"), f.e.ModFile("xtcd")+"\x00")
 }
 
-// addV2 放一个冻结的 v2 shell 守护（/system/bin/sh <模块目录>/run.sh）：从 v2 原地升级时旧守护仍在运行。
-func (f *fakeProcs) addV2(pid int) {
-	write(f.t, filepath.Join(f.e.Sys(paths.Proc), strconv.Itoa(pid), "cmdline"), "/system/bin/sh\x00"+f.e.ModFile("run.sh")+"\x00")
-}
-
 // relaxedNodes 造出守护被强杀后残留的放宽：nolimit、充电投票、WTR、boost 与芯片阈值。
 func relaxedNodes(t *testing.T, e paths.Env, layer string) {
 	write(t, e.Sys(paths.NoLimit), "51000\n")
@@ -352,30 +347,5 @@ func TestRestartRealProcessForceKill(t *testing.T) {
 		o != "存在未响应 TERM 的守护，已强制结束\n已撤销被强制结束的守护可能留下的放宽\nrestarted pid="+strconv.Itoa(ps[0])+"\n" ||
 		nodeSummary(t, e) != "nl=0 dtj=95000 fa=0 wtr=0 boost=1" {
 		t.Fatalf("rc=%d out=%q pids=%v nodes=%s", rc, o, ps, nodeSummary(t, e))
-	}
-}
-
-// 从 v2 原地升级：模块目录里的 run.sh 已被 deploy_inplace.sh 删掉，但旧 shell 守护还在跑并持有锁。
-// restart 必须先给它发 TERM（它走自己的退出清理），再起 xtcd；否则新旧两个守护会同时写节点。
-func TestRestartStopsV2ShellDaemon(t *testing.T) {
-	e := fixture(t)
-	f := newFakeProcs(t, e)
-	write(t, e.ModFile("xtcd"), "")
-	old := fakeBase + 11
-	f.addV2(old)
-	write(t, e.DataFile("daemon.lock/pid"), strconv.Itoa(old)+"\n")
-	write(t, e.DataFile("engine.pid"), strconv.Itoa(old)+"\n")
-	var out strings.Builder
-	if rc := Run(e, []string{"restart"}, &out, &out); rc != 0 {
-		t.Fatalf("rc=%d out=%s", rc, out.String())
-	}
-	if want := strconv.Itoa(old) + ":terminated"; len(f.sent) == 0 || f.sent[0] != want {
-		t.Fatalf("v2 守护没有先收到 TERM: sent=%v out=%s", f.sent, out.String())
-	}
-	if !strings.Contains(out.String(), "restarted pid=") || strings.Contains(out.String(), "强制") {
-		t.Fatalf("应 TERM 后正常起新守护: %s", out.String())
-	}
-	if ps := procs.DaemonPIDs(e); len(ps) != 1 || ps[0] == old {
-		t.Fatalf("旧守护仍在或新守护没起: %v", ps)
 	}
 }

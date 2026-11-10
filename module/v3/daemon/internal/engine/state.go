@@ -1,7 +1,7 @@
 package engine
 
 // stateKeys 是 state.txt 的键名与顺序：一行一个 key=value，WebUI 按行解析。
-// 前 61 个与 v2 的 run.sh 完全相同（statekeys_test.go 钉住）；v3 新增的键只追加在末尾。
+// WebUI 与 scripts/ 下的观察脚本按键名读取（statekeys_test.go 核对脚本用到的键都在清单里）。
 // TestStateFile（lifecycle_test.go）核对 state.txt 按本清单一行一键。
 var stateKeys = []string{
 	"ts",

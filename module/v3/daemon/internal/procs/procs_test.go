@@ -25,15 +25,12 @@ func TestDaemonPIDs(t *testing.T) {
 	mk("300", "/system/bin/sh\x00"+bin+"\x00", "sh")
 	mk("45", bin+"\x00daemon\x00", "xtcd")
 	mk("900", "/vendor/bin/mi_thermald\x00", "mi_thermald")
-	// v2 shell 守护（原地升级时仍在运行）：/system/bin/sh <模块目录>/run.sh；其他模块目录下的 run.sh 不算
-	mk("77", "/system/bin/sh\x00"+e.ModFile("run.sh")+"\x00", "sh")
-	mk("78", "/system/bin/sh\x00/data/adb/modules/other/run.sh\x00", "sh")
 	os.MkdirAll(filepath.Join(d, "proc", "self"), 0o755)
 	got := DaemonPIDs(e)
-	if len(got) != 3 || got[0] != 12 || got[1] != 45 || got[2] != 77 {
+	if len(got) != 2 || got[0] != 12 || got[1] != 45 {
 		t.Errorf("DaemonPIDs = %v", got)
 	}
-	if !IsDaemon(e, 12) || IsDaemon(e, 7) || IsDaemon(e, 300) || IsDaemon(e, 999) || !IsDaemon(e, 77) || IsDaemon(e, 78) {
+	if !IsDaemon(e, 12) || IsDaemon(e, 7) || IsDaemon(e, 300) || IsDaemon(e, 999) {
 		t.Error("IsDaemon")
 	}
 	if p := PIDsOf(e, "mi_thermald"); len(p) != 1 || p[0] != 900 {

@@ -5,23 +5,20 @@ import (
 	"testing"
 )
 
-// state.txt 的前 61 个键与 v2（shell 版，v2.0.14）逐个相同、顺序相同：WebUI 与外部读者按键名解析，
-// 从 v2 原地升级后旧页面也要能读。清单取自 2026-11-06 删除前的 module/v2/run.sh 状态生成段。
-func TestStateKeysKeepV2Prefix(t *testing.T) {
-	v2 := []string{
-		"ts", "ts_epoch", "mode", "body", "dirs", "sensors", "rt_enable", "rt_active", "rt_desc",
-		"trip_src", "nolimit", "cdev0", "cdev1", "gpu_enable", "gpu_active", "gpu_desc", "gpu_cdev",
-		"gpu_max", "p0_max", "p0_min", "p6_max", "p6_min", "ch_enable", "ch_mode", "ch_band", "batt",
-		"tdie", "usb", "ch_effective", "usb_uv", "usb_ua", "bat_ua", "cp_vbus", "cp_ibus", "wtr",
-		"wctrl", "conf_sha", "boost_enable", "boost", "sconfig", "trip", "layer", "layer_set",
-		"layer_reload", "gpu_stock_off", "chg_stock_off", "fuse_cpu_keep", "tj_cpu", "tjc_th",
-		"tj_layer", "tj_target", "tj_state", "tj_sensor", "tj_max", "tj_guard", "dyntj", "hwtrip",
-		"gpu_trip", "nolimit_bind", "trip_bad", "trip_fixes",
+// scripts/ 下的观察脚本在手机上按键名读 state.txt：键被改名或删掉时它们只会静默读成空值或 NA。
+// 脚本改了读取的键要同步改这里。
+func TestStateKeysReadByScripts(t *testing.T) {
+	used := map[string][]string{
+		"lmh_monitor.sh":    {"body"},
+		"stale_observe.sh":  {"ts_epoch", "layer", "layer_reload"},
+		"module_observe.sh": {"ts", "mode", "rt_active", "rt_desc", "gpu_active", "ch_mode", "trip_src", "trip", "body"},
 	}
-	if len(v2) != 61 {
-		t.Fatalf("v2 清单应为 61 个键，实为 %d", len(v2))
-	}
-	if got := StateKeys(); len(got) < len(v2) || !slices.Equal(got[:len(v2)], v2) {
-		t.Errorf("state.txt 前 %d 个键与 v2 不同：\n got %v\nwant %v", len(v2), got[:min(len(got), len(v2))], v2)
+	keys := StateKeys()
+	for script, ks := range used {
+		for _, k := range ks {
+			if !slices.Contains(keys, k) {
+				t.Errorf("scripts/%s 读取的 state.txt 键 %q 不在 stateKeys 里", script, k)
+			}
+		}
 	}
 }

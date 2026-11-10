@@ -105,6 +105,3 @@ func (e Env) ModFile(name string) string { return filepath.Join(e.ModDir, name) 
 
 // DaemonBinary 是模块目录里守护二进制的文件名。
 const DaemonBinary = "xtcd"
-
-// V2DaemonScript 是冻结的 v2 shell 守护入口：restart 与锁检查按它识别尚在运行的旧守护（原地升级时）。
-const V2DaemonScript = "run.sh"
