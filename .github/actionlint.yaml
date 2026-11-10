@@ -1,7 +1,0 @@
-# GitHub documents concurrency `queue: single | max` ("Queueing multiple pending
-# runs"); actionlint up to v1.7.12 and upstream main still reject the key
-# (rhysd/actionlint#657, fix in #654). Remove this once an actionlint release accepts it.
-paths:
-  .github/workflows/ci.yml:
-    ignore:
-      - 'unexpected key "queue" for "concurrency" section'
