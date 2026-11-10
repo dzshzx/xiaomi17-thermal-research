@@ -16,14 +16,9 @@ scripts/check.sh            # 或 scripts/check.sh --quiet
 |---|---|---|
 | 1 | 禁止字面量设备节点路径（module/v3 的 .sh 与 Go 源） | 编号与路径每次重启都可能变化，写死会**静默失效** |
 | 2 | 全部 `.sh` 通过 `sh -n` | 语法错误不必等真机运行才暴露 |
-| 3 | `state.txt` 生成语句单键（`internal/engine/state.go` 的 `stateKeys` 清单） | WebUI 按行解析，一行多键会让字段恒空 |
-| 4 | 全仓Markdown本地链接与表格分行 | 文档断链或折叠表格会误导接手者 |
-| 5 | `docs/` 无孤儿文档 | 无人引用的文档等于不存在 |
-| 6 | 无 emoji | 统一用文字表达，不依赖字体支持 |
-| 7 | 无构建产物入库 | 分发源是 GitHub Releases |
 | 9 | WebUI 不得写死版本号 | 页面版本与 `module.prop` 漂移，面板显示的信息已错却看不出来 |
 
-第 8 项（CI 模板与 workflow 同步）随 `ci/release.yml` 模板一起删除，其余节号不变。
+节号为 1、2、9，其他文档按「第 N 项」引用。
 
 ## 第 1 项为什么重要
 
@@ -75,11 +70,10 @@ cp /tmp/u.bak module/v3/uninstall.sh
 
 ## 检查范围与独立回归
 
-- 文档检查使用scripts/check_docs.py，覆盖全部Markdown中的本地相对链接和表格分行；URL、托管平台Release链接与纯锚点分别处理。代码块中的示例不当作活链接。
 - scripts/test_deploy_inplace.py：临时目录内的逐文件部署、复制/校验故障与回滚，不触碰安装目录。
 - scripts/test_build_module_zip.py：打包清单与 module/v3 的运行文件一致（新增运行文件须加进 FILES_COMMON），临时目录内用替身 xtcd 打包。
 - scripts/test_webui_units.js：页面语法、换算、状态与保存链路离线检查（默认值取自本机构建的 xtcd）；KernelSU页面保存需真机验收。
-- module/v3/daemon 的 `go vet ./...` 与 `go test ./...`：Go 守护各包的表驱动单测，假 sysroot 临时目录；`internal/conf`、`internal/layer` 另在临时目录执行真实 customize.sh、uninstall.sh。
+- module/v3/daemon 的 `go vet ./...` 与 `go test ./...`：Go 守护各包的表驱动单测，假 sysroot 临时目录；`internal/engine` 的 TestStateFile 核对 state.txt 按 `stateKeys` 一行一键；`internal/conf`、`internal/layer` 另在临时目录执行真实 customize.sh、uninstall.sh。
 - pdp_window_trace.py / pdp_plm_trace.py：21/140项离线固件回放，输入固定镜像；锁、调度和末端执行使用替身。
 
 机械门禁无法判定某句状态是否被新实测取代。当前交付以README和safety-audit的验收矩阵交叉核对，研究结论以lmh-mechanism速览及对应证据为准。

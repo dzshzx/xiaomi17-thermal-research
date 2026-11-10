@@ -24,7 +24,7 @@
 | [community-research.md](community-research.md) | 社区原始项目对照 | 充电自定义门控目标、温控表/Perf/帧感知调度及跨机型边界；S11为用户提供的第三方温控模块静态分析 |
 | [strategy-engineering.md](strategy-engineering.md) | 离线工程原型 | BAA有限许可边界、本机编解码、GPU/Perf最小配置候选与回归 |
 | [release-flow.md](release-flow.md) | 当前流程 | 先验收和用户确认，再发布；本地脚本与CI的真实边界 |
-| [repo-checks.md](repo-checks.md) | 检查说明 | 8项守卫与离线回归范围 |
+| [repo-checks.md](repo-checks.md) | 检查说明 | 3项守卫与离线回归范围 |
 | [lmh-mechanism.md](lmh-mechanism.md) | 研究进行中（速览与分篇索引） | PLM两路汇总、DVFS窗口及LEVEL_GET已分析；真机确认稳态温度随dynTj平移、上报之外的实际时钟降低、dynTj经mi_thermald传播、95–105°C放松收益、cpu-hw-trip保持方式、删段持有dynTj与-13来源；LLM硬件控制律待解 |
 | [lmh-firmware-static.md](lmh-firmware-static.md) | LMH分篇：固件静态 | PDP/CPUCP侦察、dynTj到OL阈值路径、配置库、LLM -> PLM -> SCMI通知、TSENS映射与CL5时序、来源3分发表、LIMITS_SET运行时基线 |
 | [lmh-plm-window.md](lmh-plm-window.md) | LMH分篇：PLM与窗口 | DVFS档位窗口与来源6状态机、上报限值R与直接执行目标T、LEVEL_GET读回及离线回放 |

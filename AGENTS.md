@@ -15,7 +15,7 @@ Xiaomi 17（pudding）的温控研究与KernelSU模块。先读README，再按do
 - 长脚本先用文件工具写入已确认的共享路径，再在对应环境执行。
 - `module/v3/`是交付源码（Go守护`xtcd`，票#17，方案与用户决定见docs/daemon-v3.md，架构见module/v3/CLAUDE.md）；v1.0源码已从仓库删除，只在Git历史中。构建：先`bash scripts/build_daemon.sh`（本机要有`.go-version`钉住的Go工具链；Eta的Debian环境没有Go，候选包由电脑侧或CI构建）再`scripts/build_module_zip.py`，ZIP留在已忽略的`module/release/`。
 - `module/v3/thermal/`、`thermal-nogpu/`、`thermal-nochg/`、`thermal-nogpu-nochg/`是四套配置层载荷（nogpu另删GPU专用段，nochg另删MONITOR-BAT/SIC-BAT充电段），绑定当前ROM的`/odm/etc`哈希；ROM升级后用`scripts/dyntj_strip_candidate.py`（`--strip-gpu`、`--strip-charge`）重新生成四个目录再发版；该工具固定mi_thermald ELF的SHA-256，ELF随OTA变化时会拒绝运行，须先对新ELF重新审查编解码再更新固定值，不能只改固定值。
-- WebUI源在`module/v3/webroot/`：`index.html`按顺序加载`style.css`、`pure.js`、`app.js`、`ui.js`（不要改加载顺序）；数据换算集中在`pure.js`的`pure:begin/end`段供离线测试，界面文字用白话（测试扫描内部术语）。
+- WebUI源在`module/v3/webroot/`：`index.html`按顺序加载`style.css`、`pure.js`、`app.js`、`ui.js`（不要改加载顺序）；数据换算集中在`pure.js`的`pure:begin/end`段供离线测试，界面文字用白话。
 - scripts/README.md登记工具及其副作用；data/README.md登记证据主题。原始固件副本留设备工作区，仓库存摘要、哈希与复现工具。
 - 持续采集先查既有任务与新样本，避免重复启动；知识收尾保持监控运行，原始输入和未集成产物保留到汇报后明确确认。
 
@@ -44,7 +44,7 @@ Xiaomi 17（pudding）的温控研究与KernelSU模块。先读README，再按do
 
 `bash scripts/verify.sh` 每次全跑（`--quiet` 只出结论），单项命令见 scripts/README.md。
 
-文档收尾先跑链接/规则检查，执行源码未改时可沿用对应发布回归凭证；要重新跑设备相关测试，仍按上述隔离边界处理。
+文档收尾时执行源码未改，可沿用对应发布回归凭证；要重新跑设备相关测试，仍按上述隔离边界处理。
 
 固件回放须匹配记录的镜像SHA-256，分别运行pdp_window_trace.py与pdp_plm_trace.py。
 候选验收、开放问题以docs/safety-audit.md为唯一清单；正式发布步骤见docs/release-flow.md。

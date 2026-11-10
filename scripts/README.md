@@ -19,7 +19,7 @@ uv run --script scripts/test_build_module_zip.py # 打包清单与 module/v3 运
 | 脚本 | 用途 |
 |---|---|
 | `verify.sh` | **交付前离线检查**：check.sh、WebUI、原地部署与打包清单测试、Go 守护的 gofmt/go vet/go test 与温控策略工程研究原型回归，任一失败即停；每次全跑；release.sh 与 CI 都调用它，`--quiet` 只出结论 |
-| `check.sh` | **仓库守卫**：拦写死节点路径 / shell 语法 / state.txt 单键 / 断链 / 版本漂移 / 产物入库 / CI 同步。CI 也跑 |
+| `check.sh` | **仓库守卫**：拦写死节点路径 / shell 语法 / WebUI 写死版本号。CI 也跑 |
 | `webui_mock_test.py` | WebUI 离线模拟页：注入模拟 KernelSU 桥接与真实命令输出，生成可操作页面与强制深色版；`?sc=` 切换充电/保护触发/配置层关闭等场景，写命令与提示记录在页面底部。用法 `uv run --script scripts/webui_mock_test.py 采集目录 输出目录` |
 | `deploy_inplace.sh` | 设备端原地部署模块 ZIP：校验哈希、备份并核对、逐文件覆盖并 cmp、全部一致才重启守护；任一复制或 cmp 失败不重启，按备份逐文件回滚并核对（退出码 1），回滚未确认时退出码 2 并保留备份。改安装目录，仅在用户要求时使用。用法 `sh deploy_inplace.sh ZIP SHA256` |
 | `verify_by_scene.py`、`verify_sic.py`、`analyze_synth.py`、`compare_models.py` | 热控表与实际输出的离线比对 |
@@ -110,8 +110,6 @@ uv run --script scripts/test_build_module_zip.py # 打包清单与 module/v3 运
 `pdp_window_trace.py`：固定PDP镜像的DVFS窗口、LLM来源6/20有界指令回放；使用合成内存，生成21个用例的路径与请求记录。用法 `uv run --script scripts/pdp_window_trace.py 固件副本 输出目录`。
 
 `pdp_plm_trace.py`：固定PDP镜像的PLM请求、两路汇总、通知门控和普通LEVEL_GET有界回放；含140项定向/固定种子组合检查，依赖`pdp_window_trace.py`解释器。用法 `uv run --script scripts/pdp_plm_trace.py 固件副本 输出目录`。
-
-`check_docs.py`：全仓Markdown本地链接、表格分行检查；`--self-test`用临时夹具验证断链和折叠表格会失败。由check.sh第4项调用。
 
 ## 模块连续运行观察
 

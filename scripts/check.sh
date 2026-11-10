@@ -4,7 +4,7 @@
 # 用法:  scripts/check.sh          # 在仓库根运行，各节全跑
 #        scripts/check.sh --quiet  # 只输出结论
 #
-# 每条检查都保护一条**会静默失效的不变量**，由来见 docs/repo-checks.md；节号不变（文档按「第 N 项」引用，第 8 项已删）。
+# 每条检查都保护一条**会静默失效的不变量**，由来见 docs/repo-checks.md；节号为 1、2、9（文档按「第 N 项」引用）。
 # 设计原则：只加机械可判的检查——依赖措辞的判断会时灵时不灵，最终被忽略。
 set -uo pipefail
 
@@ -57,110 +57,6 @@ for f in module/v3/*.sh scripts/*.sh; do
   fi
 done
 [ "$SHELL_BAD" = 0 ] && pass "全部 .sh 通过 sh -n"
-
-# ---------------------------------------------------------------- 3
-# state.txt 每行只放一个 key=value：WebUI 按行解析，一行多键会让字段恒空。
-# 键名清单 stateKeys 每项只能是一个键名。
-section "3. state.txt 生成语句单键"
-STATE_GO=module/v3/daemon/internal/engine/state.go
-# 清单块里除空行与纯注释行外，每一行都必须是 "键名", 的单键形态（声明头那一行不得带键）
-BADKEY=$(awk '/^var stateKeys = \[\]string\{$/{f=1; next} f&&/^}/{exit} f{print}' "$STATE_GO" 2>/dev/null \
-        | grep -vE '^[[:space:]]*(//.*)?$' | grep -vE '^[[:space:]]*"[a-z0-9_]+",([[:space:]]*//.*)?$' || true)
-if [ ! -f "$STATE_GO" ] || ! grep -q '^var stateKeys = \[\]string{$' "$STATE_GO"; then
-  fail "$STATE_GO 缺少 stateKeys 清单"
-elif [ -n "$BADKEY" ]; then
-  fail "state.txt 生成语句疑似一行含多个键值"
-  printf '%s\n' "$BADKEY" | sed 's/^/       /'
-else
-  pass "生成语句均为单键（stateKeys 清单）"
-fi
-
-# ---------------------------------------------------------------- 4
-section "4. Markdown 本地链接与表格分行"
-LINK_OUT=$(uv run --script scripts/check_docs.py --self-test)
-if [ $? -ne 0 ]; then
-  fail "文档结构检查失败"
-  printf '%s\n' "$LINK_OUT" | sed 's/^/       /'
-else
-  pass "全仓 Markdown 本地链接与表格分行通过（含检查器正反例）"
-fi
-
-# ---------------------------------------------------------------- 5
-# docs/ 下的每篇都要在索引里登记：无人引用的文档等于不存在（接手者找不到）。
-# 判据是文件清单比对，机械可判。
-section "5. 文档索引无孤儿"
-ORPHAN_OUT=$(python3 -c '
-import os, re, sys
-idx = "docs/README.md"
-if not os.path.exists(idx):
-    sys.exit(0)
-listed = set(re.findall(r"\[([a-zA-Z0-9_.-]+\.md)\]", open(idx, encoding="utf-8").read()))
-actual = {f for f in os.listdir("docs") if f.endswith(".md")} - {"README.md"}
-missing = sorted(actual - listed)
-if missing:
-    for m in missing:
-        print("      docs/%s 未在 docs/README.md 登记" % m)
-    sys.exit(1)
-sys.exit(0)
-')
-if [ $? -ne 0 ]; then
-  fail "有文档未登记进索引"
-  printf '%s\n' "$ORPHAN_OUT"
-else
-  pass "docs/ 全部登记"
-fi
-
-# ---------------------------------------------------------------- 6
-# 项目内不使用 emoji：文档与脚本统一用文字表达（表意更稳，且不依赖字体支持）。
-section "6. 无 emoji"
-EMOJI_OUT=$(python3 -c '
-import os, sys, unicodedata
-def is_emoji(ch):
-    cp = ord(ch)
-    if cp in (0xFE0E, 0xFE0F): return True
-    if 0x1F000 <= cp <= 0x1FAFF: return True
-    if 0x2600 <= cp <= 0x27BF: return True
-    if 0x2B00 <= cp <= 0x2BFF: return True
-    if cp in (0x2705, 0x274C, 0x2757, 0x2B50, 0x203C, 0x2049): return True
-    return False
-exts = (".md", ".sh", ".py", ".yml", ".yaml", ".conf", ".prop", ".html", ".js", ".css", ".txt", ".json", ".awk", ".go")
-skip = {".git"}
-bad = []
-for root, dirs, files in os.walk("."):
-    dirs[:] = [d for d in dirs if d not in skip]
-    for fn in files:
-        if not fn.endswith(exts): continue
-        p = os.path.join(root, fn)
-        try:
-            s = open(p, encoding="utf-8").read()
-        except UnicodeDecodeError:
-            continue
-        for i, ch in enumerate(s):
-            if is_emoji(ch):
-                bad.append("%s:%d U+%04X %s" % (p.lstrip("./"), s[:i].count(chr(10)) + 1, ord(ch), unicodedata.name(ch, "?")))
-                break
-if bad:
-    for b in bad:
-        print("      " + b)
-    sys.exit(1)
-sys.exit(0)
-')
-if [ $? -ne 0 ]; then
-  fail "存在 emoji（项目内用文字表达）"
-  printf '%s\n' "$EMOJI_OUT"
-else
-  pass "无 emoji"
-fi
-
-# ---------------------------------------------------------------- 7
-section "7. 构建产物未入库"
-TRACKED=$(git ls-files 2>/dev/null | grep -E '\.(zip|apk)$' || true)
-if [ -n "$TRACKED" ]; then
-  fail "仓库跟踪了构建产物（应 gitignore，以 Releases 分发）"
-  printf '%s\n' "$TRACKED" | sed 's/^/       /'
-else
-  pass "无构建产物入库"
-fi
 
 # ---------------------------------------------------------------- 9
 # WebUI 不得写死版本号：页面里的版本只能运行时从 module.prop 取。

@@ -16,7 +16,7 @@ Xiaomi 17（pudding，SM8850/canoe）的温控机制研究与 KernelSU 模块 `x
 
 - 守护的离线用例都在 Go 测试里（`cd module/v3/daemon && go test ./...`，`-run <名称>` 选用例）；Python/Node 测试脚本没有单用例选择器，整文件运行只需数秒。
 - 构建：先 `bash scripts/build_daemon.sh`（断言 Go 工具链等于 `.go-version`，交叉构建 `module/v3/xtcd`，已忽略不入库），再 `uv run --script scripts/build_module_zip.py [--suffix <标记>]`，产物在已忽略的 `module/release/`；候选用 `--suffix` 带改动哈希，与同版本号正式包区分。
-- 文档收尾先跑链接/规则检查，执行源码未改时可沿用对应发布回归凭证；要重新跑设备相关测试，仍按上述隔离边界处理。
+- 文档收尾时执行源码未改，可沿用对应发布回归凭证；要重新跑设备相关测试，仍按上述隔离边界处理。
 
 ## 模块源码
 
@@ -30,7 +30,7 @@ Xiaomi 17（pudding，SM8850/canoe）的温控机制研究与 KernelSU 模块 `x
 - 观察限流须读 force_active/force_val/effective，日志只是旁证。记录采样时间窗，区分请求值、最终策略和实测值。
 - `scaling_min/max_freq` 读回的是全部 QoS 客户的聚合值：临时写入的恢复目标在整组写入前捕获；实验中止检查频率不低于采样频率。
 - 测试调用 ctl.sh/xtcd 时显式设置 `XTC_DATA`；调用 ctl.sh 还要设置 `XTC_MODDIR` 指向测试副本：手机端 Eta 的 Debian 环境与手机共用 /proc，默认路径下 restart/alive 会找到并结束真实守护（Debian 里看不到模块目录，只杀不起）。
-- `docs/` 新文档须登记进 docs/README.md（check.sh 第 5 项）。
+- `docs/` 新文档须登记进 docs/README.md。
 
 ## 两端开发：手机上的 Eta 与本机
 
