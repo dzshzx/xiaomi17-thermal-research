@@ -1,10 +1,11 @@
 package layer
 
 // shell 测试之外的补充：日志文案逐行对照、数据文件格式、discover_tj 分类、tj_curve_eval 回差、启动日志行、
-// Tj 保险边界、所有权记录的读取失败与重复核对。
+// Tj 保险边界、所有权记录的读取失败与重复核对、配置层同步的放置与回滚分支。
 // 日志期望值取自把同一操作序列交给 shell 版（test_tj_layer.py 的 prelude+FUNCS+tail）跑出的 $D/log。
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -357,5 +358,86 @@ func TestLayerRecordKeepsModuleLines(t *testing.T) {
 			f.sync(1)
 			return s("L=%s same=%v", f.l.State, f.cat("data/layer.manifest") == strings.Join(want, "\n"))
 		}, "L=active same=true"},
+	})
+}
+
+// 配置层同步的放置与回滚分支：目标目录不存在、清单空行、损坏与他人文件的日志，
+// 复制或改名失败时即使目标已与清单一致也撤回，复制内容不符不放入，回滚时按是否覆盖过旧文件保留或撤回待重启。
+func TestLayerSyncBranches(t *testing.T) {
+	logs := func(f *fx, from int) string { return strings.Join(f.log.lines[from:], "|") }
+	runCases(t, []lcase{
+		{"目标目录不存在时先建目录", func(f *fx) string {
+			f.rmrf("dst")
+			f.sync(1)
+			return s("L=%s n=%d", f.l.State, f.n())
+		}, "L=active n=2"},
+		{"清单空行不计数", func(f *fx) string {
+			f.write("mod/thermal/manifest.txt", strings.Replace(f.cat("mod/thermal/manifest.txt")+"\n", "\n", "\n\n", 1))
+			f.sync(1)
+			return s("L=%s n=%d", f.l.State, f.n())
+		}, "L=active n=2"},
+		{"载荷损坏的日志", func(f *fx) string {
+			f.write("mod/thermal/thermal-normal.conf", "corrupt")
+			f.sync(1)
+			return s("L=%s log=%s", f.l.State, logs(f, 0))
+		}, "L=skip:payload_corrupt log=layer: skip:payload_corrupt payload: thermal-normal.conf"},
+		{"他人文件的日志", func(f *fx) string {
+			f.write("dst/extra.conf", "theirs")
+			f.sync(1)
+			return s("L=%s log=%s", f.l.State, logs(f, 0))
+		}, "L=skip:foreign_config log=layer: skip:foreign_config extra.conf"},
+		{"改名失败时目标已一致也撤回", func(f *fx) string {
+			f.sync(1)
+			f.failMv("thermal-camera.conf")
+			f.sync(1, "nogpu")
+			return s("L=%s n=%d", f.l.State, f.n())
+		}, "L=skip:copy_failed n=0"},
+		{"复制失败时目标已一致也撤回", func(f *fx) string {
+			f.sync(1)
+			f.ops().copy = func(src, dst string) error {
+				if strings.Contains(src, "thermal-camera.conf") {
+					return errors.New("cp stub")
+				}
+				return copyFile(src, dst)
+			}
+			f.sync(1, "nogpu")
+			return s("L=%s n=%d", f.l.State, f.n())
+		}, "L=skip:copy_failed n=0"},
+		{"复制内容与清单不符不放入目标", func(f *fx) string {
+			f.ops().copy = func(src, dst string) error {
+				if strings.Contains(src, "thermal-normal.conf") {
+					return os.WriteFile(dst, []byte("garbage"), 0o644)
+				}
+				return copyFile(src, dst)
+			}
+			f.sync(1)
+			return s("L=%s nA=%d", f.l.State, f.nA())
+		}, "L=skip:copy_failed nA=0"},
+		{"覆盖过旧文件后复制失败且撤不净仍重启服务", func(f *fx) string {
+			f.sync(1)
+			f.failMv("thermal-normal.conf")
+			f.failRm("thermal-")
+			r0 := f.r()
+			f.sync(1, "nogpu")
+			return s("L=%s restarts=%d", f.l.State, f.r()-r0)
+		}, "L=error:revert restarts=1"},
+		{"只放了新文件时清单更新失败不重启服务", func(f *fx) string {
+			f.ops().copy = func(src, dst string) error {
+				_ = os.Mkdir(f.p("data/layer.manifest.tmp"), 0o755)
+				return copyFile(src, dst)
+			}
+			r0 := f.r()
+			f.sync(1)
+			return s("L=%s n=%d restarts=%d log=%s", f.l.State, f.n(), f.r()-r0, logs(f, 0))
+		}, "L=skip:record_failed n=0 restarts=0 log=layer: reverted 2 files|layer: cannot update ownership record; reverted"},
+		{"复制失败回滚时先报恢复结果再记复制失败", func(f *fx) string {
+			f.sync(1)
+			f.spcnt()
+			lim := 15
+			f.cpLimit(&lim)
+			n0 := len(f.log.lines)
+			f.sync(1, "nogpu")
+			return s("L=%s log=%s", f.l.State, logs(f, n0))
+		}, "L=error:restore log=layer: reverted 2 files|layer: mi_thermald restart not confirmed (attempt 1); next attempt in ~30s|layer: copy failed, reverted"},
 	})
 }
