@@ -274,38 +274,43 @@ function firstStepLine(rows){
 }
 
 // ---- 总览 ----
-function heroState(S, nowSec){
-  const kv = S.st, conf = S.cf;
-  if (S.meta.alive !== '1') return { lv: 'err', title: '后台服务没有运行', sub: '所有设置都不会生效，可在「完整日志」里查原因。' };
-  if (cv(conf, 'ENABLE') !== '1') return { lv: 'off', title: '已停用', sub: '总开关已关闭，温控和充电全部交给系统。' };
-  if (stateStale(S, nowSec)) return { lv: 'warn', title: '状态没有更新', sub: '后台服务在运行，但状态已超过 ' + STATE_STALE_S + ' 秒没更新，下面显示的可能是旧数据。' };
-  const pend = pending(S);
-  if ((kv.mode || '').trim() === 'TRIPPED') {
-    const src = (kv.trip_src || '').trim();
-    const re = fmtTemp(cv(conf, 'REARM_TEMP'));
-    const rl = (kv.layer || '').trim() === 'active' && (kv.layer_reload || '').trim() === '1' && cv(conf, 'GPU_STOCK_OFF') === '1';
-    const back = '电池降到 ' + re + ' 并保持 ' + cv(conf, 'REARM_HOLD') + ' 秒后恢复。';
-    const bat = fmtTemp(kv.batt), die = fmtTemp(kv.tdie);
-    const keep = cv(conf, 'FUSE_CPU_KEEP') === '1';
-    return src === 'tdie'
-      ? { lv: 'err', title: '保护中：充电芯片 ' + die, sub: '超过 ' + fmtTemp(cv(conf, 'TDIE_FUSE')) + '。充电已交给系统，CPU/GPU 照常；降到 ' + fmtTemp(cv(conf, 'TDIE_REARM')) + ' 后恢复。' }
-      : keep ? { lv: 'err', title: '保护中：电池 ' + bat, sub: '超过 ' + fmtTemp(cv(conf, 'FUSE_TEMP')) + '。充电已交给系统，CPU/GPU 上限保留，芯片按 95°C 降频。' + back }
-      : rl ? { lv: 'err', title: '保护中：电池 ' + bat, sub: '超过 ' + fmtTemp(cv(conf, 'FUSE_TEMP')) + '。CPU 上限和充电已交给系统，芯片按 95°C 降频；系统 GPU 限频等温控服务重新加载后恢复。' + back }
-      : { lv: 'err', title: '保护中：电池 ' + bat, sub: '超过 ' + fmtTemp(cv(conf, 'FUSE_TEMP')) + '。CPU、GPU 上限已撤，充电交给系统，芯片按 95°C 降频。' + back };
-  }
-  const L = layerInfo(S);
+// 电池或充电芯片保护中：按触发源和保护期间保留的项说明
+function heroTripped(kv, conf){
+  const src = (kv.trip_src || '').trim();
+  const re = fmtTemp(cv(conf, 'REARM_TEMP'));
+  const rl = (kv.layer || '').trim() === 'active' && (kv.layer_reload || '').trim() === '1' && cv(conf, 'GPU_STOCK_OFF') === '1';
+  const back = '电池降到 ' + re + ' 并保持 ' + cv(conf, 'REARM_HOLD') + ' 秒后恢复。';
+  const bat = fmtTemp(kv.batt), die = fmtTemp(kv.tdie);
+  const keep = cv(conf, 'FUSE_CPU_KEEP') === '1';
+  return src === 'tdie'
+    ? { lv: 'err', title: '保护中：充电芯片 ' + die, sub: '超过 ' + fmtTemp(cv(conf, 'TDIE_FUSE')) + '。充电已交给系统，CPU/GPU 照常；降到 ' + fmtTemp(cv(conf, 'TDIE_REARM')) + ' 后恢复。' }
+    : keep ? { lv: 'err', title: '保护中：电池 ' + bat, sub: '超过 ' + fmtTemp(cv(conf, 'FUSE_TEMP')) + '。充电已交给系统，CPU/GPU 上限保留，芯片按 95°C 降频。' + back }
+    : rl ? { lv: 'err', title: '保护中：电池 ' + bat, sub: '超过 ' + fmtTemp(cv(conf, 'FUSE_TEMP')) + '。CPU 上限和充电已交给系统，芯片按 95°C 降频；系统 GPU 限频等温控服务重新加载后恢复。' + back }
+    : { lv: 'err', title: '保护中：电池 ' + bat, sub: '超过 ' + fmtTemp(cv(conf, 'FUSE_TEMP')) + '。CPU、GPU 上限已撤，充电交给系统，芯片按 95°C 降频。' + back };
+}
+// 配置层、芯片读数与 CPU 上限的异常；没有异常返回 null
+function heroWarn(L, kv, conf){
   if (L.layer === 'error:restore') return { lv: 'warn', title: '系统温控还没确认恢复', sub: '模块已撤回温控文件，恢复还没确认，稍后自动重试。' };
   if (L.rvErr) return { lv: 'warn', title: '没能撤回系统温控文件', sub: '芯片暂按 95°C 降频，30 秒后自动重试，可在「完整日志」里查原因。' };
   if (L.tjs === 'fault') return { lv: 'warn', title: '芯片温度读不到', sub: '按 95°C 降频；读数恢复后恢复。' };
   if ((kv.rt_desc || '').trim() === 'release_error') return { lv: 'warn', title: 'CPU 没能交还系统', sub: '每 2 秒重试，可在「完整日志」里查原因。' };
   if ((kv.rt_desc || '').trim() === 'error') return { lv: 'warn', title: 'CPU 上限没能写入', sub: 'CPU 已交给系统，每 2 秒重试，可在「完整日志」里查原因。' };
   if (L.tjs === 'guard') return { lv: 'warn', title: '保护中：芯片 ' + fmtMC(L.now), sub: '按 95°C 降频；降到 ' + fmtMC(cv(conf, 'TJ_GUARD_REARM')) + ' 以下并保持 ' + cv(conf, 'TJ_GUARD_COOL') + ' 秒后恢复。' };
+  return null;
+}
+// 运行中模块正在封顶或接管的项
+function heroParts(S, kv, L){
   const parts = [];
   if (kv.rt_active === '1' && kv.p0_max) parts.push('CPU 上限 ' + cpuMHz(int(kv.p0_max)).replace(' MHz', '') + '/' + cpuMHz(int(kv.p6_max)));
   if (kv.gpu_active === '1' && kv.gpu_max) parts.push('GPU 上限 ' + gpuMHz(int(kv.gpu_max)));
   const ch = chargeView(S);
   if (ch.usb && ch.mode === 'limit') parts.push('充电封顶 ' + ch.short); else if (ch.usb && ch.mode === 'bypass') parts.push('充电放行');
   if (L.tjs === 'armed') parts.push('芯片阈值 ' + (L.tgt / 1000).toFixed(0) + '°C 已接管');
+  return parts;
+}
+// 运行中：生效的项与待生效的项
+function heroRunning(S, kv, L, pend){
+  const parts = heroParts(S, kv, L);
   const waits = [];
   if (pend) waits.push('设置（已保存，守护尚未读取）');
   if (L.reload) waits.push('系统温控服务重新加载');
@@ -313,6 +318,16 @@ function heroState(S, nowSec){
   sub += waits.length ? '待生效：' + waits.join('；') + '。' : '无待生效项。';
   if (L.layer.indexOf('skip:') === 0) return { lv: 'warn', title: '运行中', sub: (SKIP_WHY[L.layer.slice(5)] || L.layer.slice(5)) + '。' + sub };
   return { lv: pend || L.reload ? 'warn' : 'ok', title: '运行中', sub };
+}
+function heroState(S, nowSec){
+  const kv = S.st, conf = S.cf;
+  if (S.meta.alive !== '1') return { lv: 'err', title: '后台服务没有运行', sub: '所有设置都不会生效，可在「完整日志」里查原因。' };
+  if (cv(conf, 'ENABLE') !== '1') return { lv: 'off', title: '已停用', sub: '总开关已关闭，温控和充电全部交给系统。' };
+  if (stateStale(S, nowSec)) return { lv: 'warn', title: '状态没有更新', sub: '后台服务在运行，但状态已超过 ' + STATE_STALE_S + ' 秒没更新，下面显示的可能是旧数据。' };
+  const pend = pending(S);
+  if ((kv.mode || '').trim() === 'TRIPPED') return heroTripped(kv, conf);
+  const L = layerInfo(S);
+  return heroWarn(L, kv, conf) || heroRunning(S, kv, L, pend);
 }
 function chipCard(L, gl){
   if (gl) return { v: '—', b: gl, s: gl.text };
