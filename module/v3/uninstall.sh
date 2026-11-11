@@ -27,7 +27,7 @@ LD=/data/vendor/thermal/config
 LR=0; LF=0
 rm -f "$LD"/.xtc.*.tmp 2>/dev/null   # 守护复制中断留下的本模块临时文件
 if [ -f "$LM" ]; then
-  while read -r n s o; do
+  while read -r n _ o; do
     [ -n "$n" ] || continue
     if [ -f "$LD/$n" ] && [ "$(sha256sum "$LD/$n" 2>/dev/null | cut -d' ' -f1)" = "$o" ]; then
       chattr -i "$LD/$n" 2>/dev/null

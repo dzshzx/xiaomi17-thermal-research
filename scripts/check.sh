@@ -18,10 +18,8 @@ for arg in "$@"; do
 done
 
 FAIL=0
-WARN=0
 pass() { [ "$QUIET" = 1 ] || printf '  ok   %s\n' "$1"; }
 fail() { printf '  FAIL %s\n' "$1"; FAIL=$((FAIL+1)); }
-warn() { printf '  warn %s\n' "$1"; WARN=$((WARN+1)); }
 section() { [ "$QUIET" = 1 ] || printf '\n== %s ==\n' "$1"; }
 
 # ---------------------------------------------------------------- 1
@@ -29,12 +27,16 @@ section() { [ "$QUIET" = 1 ] || printf '\n== %s ==\n' "$1"; }
 # （日志照常写成功，功能已经不在了）。经历见 docs/repo-checks.md。
 # 模式须覆盖下划线：实际混淆目录名形如 ksm_wnuw / ngn_fsjb / xcdqacew。
 section "1. 禁止写死设备节点路径"
-HITS=$(grep -nE 'cooling_device[0-9]+|thermal_zone[0-9]+|/dev/[A-Za-z0-9_]+/[A-Za-z0-9_]+/' \
-        module/v3/*.sh $(find module/v3/daemon -name '*.go' -not -name '*_test.go') 2>/dev/null \
+# sources <模式>：在模块脚本与守护的非测试 Go 源码里找模式，输出 文件:行号:内容
+sources() {
+  grep -HnE "$1" module/v3/*.sh
+  find module/v3/daemon -name '*.go' -not -name '*_test.go' -exec grep -HnE "$1" {} +
+}
+HITS=$(sources 'cooling_device[0-9]+|thermal_zone[0-9]+|/dev/[A-Za-z0-9_]+/[A-Za-z0-9_]+/' 2>/dev/null \
         | grep -vE ':[0-9]+:[[:space:]]*(#|//)' || true)
 # Go 里常把 /dev 与后半段拆开拼（e.Sys("/dev") + "/x/y/business-votable"），上面的模式抓不到：
 # 凡出现 business-votable 的非注释行，它前面必须紧跟 glob 的 /*/*/
-HITS2=$(grep -nE 'business-votable' module/v3/*.sh $(find module/v3/daemon -name '*.go' -not -name '*_test.go') 2>/dev/null \
+HITS2=$(sources 'business-votable' 2>/dev/null \
         | grep -vE ':[0-9]+:[[:space:]]*(#|//)' | grep -vE '/\*/\*/business-votable' || true)
 HITS="$HITS${HITS2:+
 $HITS2}"
@@ -72,8 +74,8 @@ fi
 # ---------------------------------------------------------------- 汇总
 printf '\n'
 if [ "$FAIL" -gt 0 ]; then
-  printf '检查未通过：%d 项失败，%d 项警告\n' "$FAIL" "$WARN"
+  printf '检查未通过：%d 项失败\n' "$FAIL"
   exit 1
 fi
-printf '检查通过（%d 项警告）\n' "$WARN"
+printf '检查通过\n'
 exit 0

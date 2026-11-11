@@ -40,7 +40,7 @@ same_tree() {
   for f in $(files_of "$2"); do [ -f "$1/$f" ] || return 1; done
   return 0
 }
-cp -a "$M" "$B" 2>/dev/null && same_tree "$M" "$B" || { rm -rf "$T"; echo "备份未确认，模块未改动: $B"; exit 1; }
+if ! { cp -a "$M" "$B" 2>/dev/null && same_tree "$M" "$B"; }; then rm -rf "$T"; echo "备份未确认，模块未改动: $B"; exit 1; fi
 echo "backup=$B"
 
 # 失败后按备份恢复：覆盖备份里的文件、删除备份里没有的文件，再整体核对
@@ -69,7 +69,7 @@ for f in $(files_of "$T"); do
   case "$f" in META-INF/*|customize.sh) continue;; esac
   mkdir -p "$M/$(dirname "$f")" || fail "无法创建目录 $(dirname "$f")"
   if [ "$f" = xtcd ]; then
-    cp -f "$T/$f" "$M/.xtcd.new" && mv -f "$M/.xtcd.new" "$M/$f" || fail "复制 $f 失败"
+    if ! { cp -f "$T/$f" "$M/.xtcd.new" && mv -f "$M/.xtcd.new" "$M/$f"; }; then fail "复制 $f 失败"; fi
   else
     cp -f "$T/$f" "$M/$f" || fail "复制 $f 失败"
   fi
@@ -86,7 +86,7 @@ for d in thermal thermal-nogpu thermal-nochg thermal-nogpu-nochg; do
   [ -d "$M/$d" ] || continue
   for f in "$M/$d"/*; do
     [ -f "$f" ] || continue
-    b=${f#$M/}
+    b=${f#"$M"/}
     [ -f "$T/$b" ] || { echo "stale $b"; rm -f "$f" || fail "删除旧文件 $b 失败"; }
   done
 done
