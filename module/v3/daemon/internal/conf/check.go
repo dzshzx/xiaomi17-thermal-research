@@ -16,6 +16,11 @@ func Check(key, value string) error {
 	if strings.ContainsAny(value, "\"$`\\\n\r") {
 		return errors.New(key + " 含非法字符（引号、$、反引号、反斜杠或换行）")
 	}
+	return checkValue(key, value)
+}
+
+// checkValue 按键校验值：开关只能是 0/1，曲线按字符集，芯片阈值按范围，其余为非负整数。
+func checkValue(key, value string) error {
 	switch key {
 	case "ENABLE", "RUNTIME_ENABLE", "BOOST_ENABLE", "CHARGE_ENABLE", "CHARGE_CLAMP", "REARM_ENABLE", "REASSERT",
 		"TJ_LAYER", "GPU_STOCK_OFF", "GPU_ENABLE", "CHG_STOCK_OFF", "FUSE_CPU_KEEP":

@@ -233,6 +233,13 @@ func FromRaw(r Raw) Config {
 	num("REARM_TEMP", &c.RearmTemp, 430)
 	num("REARM_HOLD", &c.RearmHold, 120)
 	num("GPU_WITHDRAW", &c.GPUWithdraw, 0)
+	c.tjFromRaw(g)
+	c.tjCheck()
+	return c
+}
+
+// tjFromRaw 读芯片阈值组的原始值，范围关系留给 tjCheck。
+func (c *Config) tjFromRaw(g func(string) (string, bool)) {
 	// 芯片阈值组：先取原始值（非数字算 0），再由 tjCheck 按范围关系回落
 	tjn := func(k string, dst *int64) {
 		if v, ok := g(k); ok {
@@ -255,8 +262,6 @@ func FromRaw(r Raw) Config {
 	tjn("TJ_GUARD_HOLD", &c.TJGuardHold)
 	tjn("TJ_GUARD_REARM", &c.TJGuardRearm)
 	tjn("TJ_GUARD_COOL", &c.TJGuardCool)
-	c.tjCheck()
-	return c
 }
 
 // tjCheck 等价于 shell 的 tj_conf_check：非法值回落默认；保险须高于目标、恢复门槛须低于保险。
