@@ -303,49 +303,12 @@ func (l *Layer) Sync(want bool, set string) {
 	}
 	c, _ := readFile(srcMan)
 	lines := readLoopLines(c)
-	total := 0
-	var bad, pbad string
-	for _, line := range lines {
-		v := readVars(line, 3)
-		if v[0] == "" {
-			continue
-		}
-		total++
-		if shaOf(filepath.Join(l.Env.LayerOdm, v[0])) != v[1] {
-			bad += " " + v[0]
-		}
-		if shaOf(filepath.Join(src, v[0])) != v[2] {
-			pbad += " " + v[0]
-		}
-	}
+	total, bad, pbad := l.checkPayload(src, lines)
 	if bad != "" || pbad != "" {
-		s := "skip:payload_corrupt"
-		if bad != "" {
-			s = "skip:odm_mismatch"
-		}
-		if !l.dropOut(s) {
-			return
-		}
-		msg := "layer: " + l.State
-		if bad != "" {
-			msg += " odm:" + bad
-		}
-		if pbad != "" {
-			msg += " payload:" + pbad
-		}
-		l.logf("%s", msg)
+		l.dropCorrupt(bad, pbad)
 		return
 	}
-	var foreign string
-	for _, n := range l.dstNames() {
-		p := l.dst(n)
-		if !exists(p) {
-			continue
-		}
-		if !l.isOurs(n, shaOf(p)) {
-			foreign += " " + n
-		}
-	}
+	foreign := l.foreignFiles()
 	if foreign != "" {
 		if l.dropOut("skip:foreign_config") {
 			l.logf("layer: %s%s", l.State, foreign)
@@ -371,6 +334,65 @@ func (l *Layer) Sync(want bool, set string) {
 		l.State, l.Set = "active", set
 		return
 	}
+	l.applyPayload(set, src, srcMan, lines, total)
+}
+
+// checkPayload 逐行核对载荷清单：原厂文件与载荷文件的哈希；返回有效行数与两类不一致的文件名（各带前导空格）。
+func (l *Layer) checkPayload(src string, lines []string) (int, string, string) {
+	total := 0
+	var bad, pbad string
+	for _, line := range lines {
+		v := readVars(line, 3)
+		if v[0] == "" {
+			continue
+		}
+		total++
+		if shaOf(filepath.Join(l.Env.LayerOdm, v[0])) != v[1] {
+			bad += " " + v[0]
+		}
+		if shaOf(filepath.Join(src, v[0])) != v[2] {
+			pbad += " " + v[0]
+		}
+	}
+	return total, bad, pbad
+}
+
+// dropCorrupt 处理原厂不匹配或载荷损坏：撤下本模块文件并报 skip（撤不净时 dropOut 已报 error:revert），日志记下不一致的文件名。
+func (l *Layer) dropCorrupt(bad, pbad string) {
+	s := "skip:payload_corrupt"
+	if bad != "" {
+		s = "skip:odm_mismatch"
+	}
+	if !l.dropOut(s) {
+		return
+	}
+	msg := "layer: " + l.State
+	if bad != "" {
+		msg += " odm:" + bad
+	}
+	if pbad != "" {
+		msg += " payload:" + pbad
+	}
+	l.logf("%s", msg)
+}
+
+// foreignFiles 列出目标目录里不属于本模块的文件名（各带前导空格），没有为空。
+func (l *Layer) foreignFiles() string {
+	var foreign string
+	for _, n := range l.dstNames() {
+		p := l.dst(n)
+		if !exists(p) {
+			continue
+		}
+		if !l.isOurs(n, shaOf(p)) {
+			foreign += " " + n
+		}
+	}
+	return foreign
+}
+
+// applyPayload 把载荷逐个放进目标目录并核对；失败时撤回，成功后记录所有权并要求服务重启加载。
+func (l *Layer) applyPayload(set, src, srcMan string, lines []string, total int) {
 	_ = os.MkdirAll(l.Env.LayerDst, 0o755)
 	// 每个文件先写到同目录隐藏临时名、核对哈希后再改名：复制中途失败不会在正式文件名留下半截文件
 	// 放入或覆盖之前先记待重启并落盘：放到一半被结束，新实例看到文件已就位也会补重启
