@@ -75,6 +75,18 @@ func TestSetRejectsNewlineAndBadKey(t *testing.T) {
 	}
 }
 
+// set 只给键不给值时打印用法、不写入；键名与值都非法时先报键名
+func TestSetMissingValueAndCheckOrder(t *testing.T) {
+	e := fixture(t)
+	write(t, confPath(e), "FUSE_TEMP=480\n")
+	if o, _, rc := run(e, "set", "FUSE_TEMP"); rc != 1 || o != usageText || read(t, confPath(e)) != "FUSE_TEMP=480\n" {
+		t.Fatalf("缺值 rc=%d out=%q conf=%q", rc, o, read(t, confPath(e)))
+	}
+	if o, _, rc := run(e, "set", "fuse x", "a$b"); rc != 1 || o != "键名只能是大写字母、数字和下划线\n" {
+		t.Fatalf("先报键名 rc=%d out=%q", rc, o)
+	}
+}
+
 // 原用例「ctl set 保留无换行的最后一行」
 func TestSetKeepsLastLineWithoutNewline(t *testing.T) {
 	e := fixture(t)
