@@ -170,6 +170,93 @@ const chL = P.chargeView(P.parseSnapshot(snapTxt + '\nst.layer=active\nst.layer_
 assert(chL.sys.startsWith('系统按机身温度压充电的规则已被模块移除；'));
 console.log('PASS layer and Tj labels');
 
+// ---- 配置层 / 芯片：每种状态的徽标与文案 ----
+{
+  const LI = extra => P.layerInfo(P.parseSnapshot(full + extra));
+  let L = LI('\nst.layer=error:restore');
+  assert.strictEqual(J(L.layerBadge), J({ cls: 'b-warn', text: '待恢复' }));
+  assert.strictEqual(L.layerLine, '模块已撤回温控文件，系统温控恢复还没确认，稍后自动重试');
+  assert.strictEqual(L.gLine, '接管未生效，系统 GPU 限频仍在'); assert.strictEqual(L.cLine, '接管未生效，系统充电温控仍在');
+  L = LI('\nst.layer=error:copy');
+  assert(L.rvErr); assert.strictEqual(J(L.layerBadge), J({ cls: 'b-err', text: '撤回失败' }));
+  assert.strictEqual(L.layerLine, '模块没能撤回温控文件，芯片暂按 95°C 降频，30 秒后自动重试');
+  L = LI('\nst.layer=skip:weird\nst.tj_state=off');
+  assert.strictEqual(J(L.layerBadge), J({ cls: 'b-warn', text: '未接管' }));
+  assert.strictEqual(L.layerLine, 'weird'); assert.strictEqual(L.tjLine, 'weird');
+  L = LI('\nst.layer=off\nst.tj_state=off');
+  assert.strictEqual(J(L.layerBadge), J({ cls: 'b-off', text: '系统默认' }));
+  assert.strictEqual(L.layerLine, '模块正在接管，稍等几秒'); assert.strictEqual(L.tjLine, '系统默认：95°C');
+  L = LI('\nst.layer=off\nst.tj_state=off\ncf.TJ_LAYER=0');
+  assert.strictEqual(L.layerLine, '系统默认：芯片 95°C 降频'); assert.strictEqual(L.cLine, '需先打开「接管系统温控」');
+  // 重新加载期间：GPU 段与充电段各自待生效
+  L = LI('\nst.layer_reload=1');
+  assert.strictEqual(L.layerLine, '模块已放好温控文件，系统温控服务还没确认重新加载，稍后自动重试');
+  assert.strictEqual(J(L.gBadge), J({ cls: 'b-warn', text: '待生效' })); assert.strictEqual(L.gLine, '取消系统 GPU 限频还没生效，等系统温控服务重新加载');
+  assert.strictEqual(J(L.cBadge), J({ cls: 'b-warn', text: '待生效' })); assert.strictEqual(L.cLine, '保护中，正在恢复系统充电温控，等系统温控服务重新加载');
+  L = LI('\nst.layer_reload=1\nst.layer_set=base');
+  assert.strictEqual(J(L.gBadge), J({ cls: 'b-warn', text: '待生效' })); assert.strictEqual(L.gLine, '电池保护中，正在恢复系统 GPU 限频，等系统温控服务重新加载');
+  L = LI('\nst.layer_reload=1\nst.layer_set=nogpu-nochg');
+  assert(!L.gRemoved); assert(!L.cRemoved);
+  assert.strictEqual(L.cLine, '取消系统按机身温度压充电还没生效，等系统温控服务重新加载');
+  assert.strictEqual(LI('\nst.layer_set=base\ncf.GPU_STOCK_OFF=0').gLine, '系统照常按场景压低 GPU 频率');
+  // 芯片阈值：接管中的四种状态
+  assert.strictEqual(J(['armed', 'guard', 'fuse', 'fault', 'off'].map(t => LI('\nst.tj_state=' + t).own)), J([true, true, true, true, false]));
+  L = LI('\nst.tj_state=fuse');
+  assert.strictEqual(J(L.tjBadge), J({ cls: 'b-err', text: '电池保护中' })); assert.strictEqual(L.tjLine, '电池保护期间芯片按 95°C 降频');
+  L = LI('\nst.tj_state=fault');
+  assert.strictEqual(J(L.tjBadge), J({ cls: 'b-err', text: '温度读不到' })); assert.strictEqual(L.tjLine, '芯片温度读不到，按 95°C 降频，读数恢复后恢复');
+}
+console.log('PASS layer and Tj labels: every state');
+
+// ---- 充电三行：每种模式与缺读数 ----
+{
+  const CV = extra => P.chargeView(P.parseSnapshot(snapTxt + extra));
+  const drop = re => snapTxt.split('\n').filter(l => !re.test(l)).join('\n');
+  let c = P.chargeView(P.parseSnapshot(drop(/^st\.usb=/)));
+  assert.strictEqual(c.usb, false); assert.strictEqual(c.badge.text, '未接电');
+  assert.strictEqual(CV('\nst.ch_mode=limit:').badge.text, '封顶 0 A');
+  c = CV('\nst.ch_mode=original');
+  assert.strictEqual(c.mod, '模块未参与（曲线此温度段为交给系统，或电池读数缺失）'); assert.strictEqual(J(c.badge), J({ cls: 'b-off', text: '交给系统' }));
+  assert.strictEqual(CV('\nst.ch_mode=error').mod, '模块交还系统失败，请看日志');
+  c = CV('\nst.ch_mode=');
+  assert.strictEqual(c.mod, '—'); assert.strictEqual(c.short, '—');
+  assert(CV('\nst.wctrl=0').sys.startsWith('系统充电温控未介入（第 0 档）；'));
+  assert(P.chargeView(P.parseSnapshot(drop(/^st\.body=/))).sys.startsWith('系统充电温控第 14 档参与；'));
+  assert(CV('\nst.ch_effective=jeita type=Min v=0').sys.endsWith('总电流上限由系统电池温度保护决定：不限'));
+  assert(CV('\nst.ch_effective=foo type=Min v=5000').sys.endsWith('总电流上限由系统（foo）决定：5 A'));
+  assert.strictEqual(P.chargeView(P.parseSnapshot(drop(/^st\.(wtr|wctrl|ch_effective)=/))).sys, '—');
+  c = P.chargeView(P.parseSnapshot(drop(/^st\.cp_ibus=/).replace('st.cp_vbus=0', 'st.cp_vbus=18175').replace('st.bat_ua=-436000', 'st.bat_ua=1200000')));
+  assert.strictEqual(c.meas, '输入 8.9 V × 0.64 A ≈ 5.7 W；快充芯片工作中（18.2 V）；电池 +1.20 A');
+  assert.strictEqual(CV('\ncf.CHARGE_ENABLE=0').note, '');
+}
+console.log('PASS charge card: every mode and missing readings');
+
+// ---- 顶部状态：每种提醒与运行中文案 ----
+{
+  const HS = (extra, t) => P.heroState(P.parseSnapshot(full + extra), t == null ? now : t);
+  let h = P.heroState(P.parseSnapshot(full), now + P.STATE_STALE_S + 1);
+  assert.strictEqual(h.lv, 'warn'); assert.strictEqual(h.sub, '后台服务在运行，但状态已超过 30 秒没更新，下面显示的可能是旧数据。');
+  const trip = '\nst.mode=TRIPPED\nst.trip_src=batt\nst.batt=486\ncf.REARM_TEMP=430\ncf.REARM_HOLD=120\ncf.FUSE_CPU_KEEP=0\nst.layer_reload=1';
+  assert.strictEqual(HS(trip).sub, '超过 48.5°C。CPU 上限和充电已交给系统，芯片按 95°C 降频；系统 GPU 限频等温控服务重新加载后恢复。电池降到 43.0°C 并保持 120 秒后恢复。');
+  assert.strictEqual(HS(trip + '\ncf.GPU_STOCK_OFF=0').sub, '超过 48.5°C。CPU、GPU 上限已撤，充电交给系统，芯片按 95°C 降频。电池降到 43.0°C 并保持 120 秒后恢复。');
+  assert.strictEqual(HS('\nst.mode=TRIPPED\nst.trip_src=tdie\nst.tdie=1260\ncf.TDIE_FUSE=1250').sub, '超过 125.0°C。充电已交给系统，CPU/GPU 照常；降到 75.0°C 后恢复。');
+  h = HS('\nst.layer=error:restore');
+  assert.strictEqual(h.title, '系统温控还没确认恢复'); assert.strictEqual(h.sub, '模块已撤回温控文件，恢复还没确认，稍后自动重试。');
+  h = HS('\nst.layer=error:copy');
+  assert.strictEqual(h.title, '没能撤回系统温控文件'); assert.strictEqual(h.sub, '芯片暂按 95°C 降频，30 秒后自动重试，可在「完整日志」里查原因。');
+  h = HS('\nst.rt_desc=release_error');
+  assert.strictEqual(h.title, 'CPU 没能交还系统'); assert.strictEqual(h.sub, '每 2 秒重试，可在「完整日志」里查原因。');
+  h = HS('\nst.rt_desc=error');
+  assert.strictEqual(h.title, 'CPU 上限没能写入'); assert.strictEqual(h.sub, 'CPU 已交给系统，每 2 秒重试，可在「完整日志」里查原因。');
+  assert.strictEqual(HS('\nst.tj_state=guard\ncf.TJ_GUARD_REARM=95000').sub, '按 95°C 降频；降到 95.0°C 以下并保持 60 秒后恢复。');
+  assert(HS('\nst.ch_mode=bypass').sub.includes('，充电放行，'));
+  assert.strictEqual(HS('\nst.rt_active=0\nst.gpu_active=0\nst.usb=0\nst.tj_state=off').sub, '温度正常，暂无限制。无待生效项。');
+  assert(HS('\nst.layer=skip:weird').sub.startsWith('weird。'));
+  assert(HS('\nst.layer=skip:conflict_eclipse').sub.startsWith('检测到其他温控模块，没有接管。'));
+  assert.strictEqual(HS('\nst.layer_reload=1').lv, 'warn');
+}
+console.log('PASS hero state: every warning and running text');
+
 // ---- 生效值与守护（internal/conf）回落规则一致 ----
 assert.strictEqual(J(P.fuseVals({ TDIE_FUSE: '', FUSE_TEMP: '' })), J({ b: 48, d: 85 }));
 assert.strictEqual(J(P.fuseVals({ TDIE_FUSE: '0', FUSE_TEMP: 'x' })), J({ b: 48, d: 85 }));
