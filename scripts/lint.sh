@@ -2,7 +2,8 @@
 # 检查器、函数复杂度与代码文件行数上限。verify.sh 调用，也可单独运行：sh scripts/lint.sh
 #
 # Python 过 ruff check（默认规则集）与函数圈复杂度上限；Shell 过 shellcheck；Go 守护过 staticcheck 与
-# 函数认知复杂度上限（测试文件里的函数也算）；Node 测试脚本过 eslint（推荐规则集）与函数圈复杂度上限；
+# 函数认知复杂度上限（测试文件里的函数也算）；页面脚本与 Node 测试脚本过 eslint（推荐规则集）与函数
+# 圈复杂度上限；
 # 代码文件不超过行数上限。
 # data/、references/、experiments/ 是留档材料，不查。
 # 工具版本钉在下方常量：ruff 与 shellcheck 经 uvx 取，staticcheck 与 gocognit 经 go run 包@版本 取，不进 go.mod；
@@ -22,7 +23,8 @@ MAX_COGNITIVE=30
 MAX_LINES=2000
 
 LIST=$(mktemp)
-trap 'rm -f "$LIST"' EXIT
+PAGE=$(mktemp)
+trap 'rm -f "$LIST" "$PAGE"' EXIT
 # tracked <pathspec...>：把匹配的文件名（NUL 分隔）写进 $LIST；git 失败时随 set -e 退出。
 tracked() {
   git ls-files -z --cached --others --exclude-standard -- "$@" \
@@ -56,12 +58,19 @@ if git grep -n 'gocognit:ignore' -- 'module/v3/daemon/*.go'; then
   exit 1
 fi
 
-# 页面脚本 module/v3/webroot/*.js 不在此列。复杂度不认行内的 eslint-disable（配置里 noInlineConfig）。
+# 复杂度不认行内的 eslint-disable（配置里 noInlineConfig）。
 echo "== eslint 与 JS 函数圈复杂度不超过 $MAX_COMPLEXITY"
 npm ci --prefix scripts/eslint --silent --no-audit --no-fund --ignore-scripts
-tracked 'scripts/*.js'
+tracked 'scripts/*.js' 'module/v3/webroot/*.js'
 xargs -0 -r scripts/eslint/node_modules/.bin/eslint --no-config-lookup -c scripts/eslint/eslint.config.mjs \
   --rule "complexity: [error, $MAX_COMPLEXITY]" --max-warnings 0 -- <"$LIST"
+# 页面脚本的顶层声明共享全局作用域：按 index.html 里 <script src> 的顺序拼成一份，查未定义与未使用的名字。
+echo "== eslint：页面脚本拼接后的未定义与未使用"
+sed -n 's|.*<script src="\([A-Za-z0-9_.-]*\.js\)"></script>.*|module/v3/webroot/\1|p' module/v3/webroot/index.html >"$LIST"
+test -s "$LIST" || { echo "lint: index.html 里没找到页面脚本" >&2; exit 1; }
+xargs cat <"$LIST" >"$PAGE"
+scripts/eslint/node_modules/.bin/eslint --no-config-lookup -c scripts/eslint/eslint.concat.config.mjs \
+  --max-warnings 0 --stdin --stdin-filename module/v3/webroot/all.js <"$PAGE"
 
 echo "== 代码文件不超过 $MAX_LINES 行"
 tracked '*.py' '*.sh' '*.go' '*.js'
