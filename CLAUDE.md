@@ -16,7 +16,7 @@ Xiaomi 17（pudding，SM8850/canoe）的温控机制研究与 KernelSU 模块 `x
 
 - 守护的离线用例都在 Go 测试里（`cd module/v3/daemon && go test ./...`，`-run <名称>` 选用例）；Python/Node 测试脚本没有单用例选择器，整文件运行只需数秒。
 - 构建：先 `bash scripts/build_daemon.sh`（断言 Go 工具链等于 `.go-version`，交叉构建 `module/v3/xtcd`，已忽略不入库），再 `uv run --script scripts/build_module_zip.py [--suffix <标记>]`，产物在已忽略的 `module/release/`；候选用 `--suffix` 带改动哈希，与同版本号正式包区分。
-- 文档收尾时执行源码未改，可沿用对应发布回归凭证；要重新跑设备相关测试，仍按上述隔离边界处理。
+- 文档收尾时执行源码未改，可沿用对应发布回归凭证；要重新跑设备相关测试，仍按下文的隔离边界处理。
 
 ## 模块源码
 
@@ -39,7 +39,7 @@ Xiaomi 17（pudding，SM8850/canoe）的温控机制研究与 KernelSU 模块 `x
 - **手机端 Eta**（Android 系统级 Agent，github.com/Mangi-11/Eta）：有 Android root shell，另有 proot 里的 Debian 环境，工作目录 `/workspace`，本仓库克隆在 `/workspace/repos/xiaomi17-thermal-research`。用户在 Eta 里配置的共享文件夹出现在 `/workspace/mounts/<名称>`（每个子目录对应一个 Android 目录）；Android 侧不识别 `/workspace`。设备采集、原地部署与硬件实验都在 Eta 那一端执行。
 - **本机（WSL，Claude Code）**：没有共享挂载和 adb，碰不到手机。这里做离线开发、测试、构建候选包和文档；需要上手机的步骤写成仓库脚本或候选 ZIP，并写明命令、副作用和读回项，交给用户或 Eta 执行。
 - Eta 直接提交并推送 main，提交身份可能是 `eta <eta@local>`。开工前先 `git fetch` 核对 origin/main；与本地有分歧时先汇报，保留 Eta 一侧的提交。
-- Eta 不会自动加载仓库里的说明文件，它使用的项目规则写在 AGENTS.md。改项目规则或不变量时，AGENTS.md 与本机入口（本文件及 `module/v3/CLAUDE.md`）同步更新；AGENTS.md 另带替代用户级规则与授权的条目（Eta 读不到用户级配置；如 commit/push 先经用户确认、开工核对 Git 状态），这类条目不在同步之列。
+- Eta 不会自动加载仓库里的说明文件；项目规则只写在本文件与 `module/v3/CLAUDE.md`。
 - 文档里的「获准记忆」指 Eta 在手机上的长期记忆（MEMORY.md），本机写不到。需要同步记忆时，在汇报里列出具体条目，由用户在 Eta 里更新。
 
 ## 设备事实
