@@ -220,12 +220,8 @@ function effParse(s){
   if (!m) return null;
   return { who: EFF_WHO[m[1]] || ('系统（' + m[1] + '）'), v: int(m[2]) };
 }
-function chargeView(S){
-  const kv = S.st, conf = S.cf;
-  const usb = (kv.usb || '').trim() === '1', on = cv(conf, 'CHARGE_ENABLE') === '1';
-  const m = (kv.ch_mode || '').trim();
-  const o = { usb, on, mode: '', badge: null, mod: '', sys: '', meas: '', note: '', short: '', word: '' };
-  // 模块行
+// 模块行：按曲线开关与 ch_mode 填 mode、徽标、说明与短词
+function chargeModRow(o, on, m, kv){
   if (!on) { o.mode = 'off'; o.badge = { cls: 'b-off', text: '交给系统' }; o.mod = '模块未参与（充电曲线已关闭）'; o.short = '交给系统'; o.word = '交给系统'; }
   else if (m === 'bypass') { o.mode = 'bypass'; o.badge = { cls: 'b-on', text: '放行' };
     o.mod = '模块已放行：系统充电温控被屏蔽'; o.short = '放行'; o.word = '放行'; }
@@ -234,8 +230,9 @@ function chargeView(S){
   else if (m === 'original') { o.mode = 'original'; o.badge = { cls: 'b-off', text: '交给系统' }; o.mod = '模块未参与（曲线此温度段为交给系统，或电池读数缺失）'; o.short = '交给系统'; o.word = '交给系统'; }
   else if (m === 'error') { o.mode = 'error'; o.badge = { cls: 'b-err', text: '交还失败' }; o.mod = '模块交还系统失败，请看日志'; o.short = '交还失败'; o.word = '交还失败'; }
   else { o.mode = ''; o.badge = { cls: 'b-off', text: '—' }; o.mod = '—'; o.short = '—'; o.word = '—'; }
-  if (!usb) { o.badge = { cls: 'b-off', text: '未接电' }; o.short = '未接电'; o.word = '未接电'; o.sys = '—'; o.meas = '未接电'; return o; }
-  // 系统行：系统充电温控档位 + 台账生效者
+}
+// 系统行：系统充电温控档位 + 台账生效者
+function chargeSysRow(o, S, kv){
   const wtr = (kv.wtr || '').trim(), wc = int(kv.wctrl), body = int(kv.body), eff = effParse(kv.ch_effective);
   const sysParts = [];
   const L = layerInfo(S);
@@ -245,7 +242,9 @@ function chargeView(S){
   if (eff && eff.who !== '模块') sysParts.push('总电流上限由' + eff.who + '决定：' + (eff.v > 0 ? chA(eff.v) : '不限'));
   else if (eff) sysParts.push('总电流上限由模块决定：' + chA(eff.v));
   o.sys = sysParts.length ? sysParts.join('；') : '—';
-  // 测量行
+}
+// 测量行
+function chargeMeasRow(o, kv){
   const uv = int(kv.usb_uv), ua = int(kv.usb_ua), ba = int(kv.bat_ua), cpv = int(kv.cp_vbus), cpi = int(kv.cp_ibus);
   const meas = [];
   if (uv != null && ua != null) meas.push('输入 ' + fmtV(uv) + ' × ' + fmtA(ua) + ' ≈ ' + (uv / 1e6 * ua / 1e6).toFixed(1) + ' W');
@@ -253,6 +252,16 @@ function chargeView(S){
   if (ba != null) meas.push('电池 ' + (ba > 0 ? '+' : '') + (ba / 1e6).toFixed(2) + ' A');
   o.meas = meas.length ? meas.join('；') : '—';
   if (cpv === 0 && o.mode !== 'off') o.note = '快充芯片未工作的原因，页面现有信息不能判断。';
+}
+function chargeView(S){
+  const kv = S.st, conf = S.cf;
+  const usb = (kv.usb || '').trim() === '1', on = cv(conf, 'CHARGE_ENABLE') === '1';
+  const m = (kv.ch_mode || '').trim();
+  const o = { usb, on, mode: '', badge: null, mod: '', sys: '', meas: '', note: '', short: '', word: '' };
+  chargeModRow(o, on, m, kv);
+  if (!usb) { o.badge = { cls: 'b-off', text: '未接电' }; o.short = '未接电'; o.word = '未接电'; o.sys = '—'; o.meas = '未接电'; return o; }
+  chargeSysRow(o, S, kv);
+  chargeMeasRow(o, kv);
   return o;
 }
 // 曲线说明：保存前就能看见每档管到几度、最热时按什么
