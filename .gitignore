@@ -11,6 +11,9 @@ module/release/
 # Python缓存
 __pycache__/
 
+# scripts/lint.sh 用 npm ci 装的 eslint
+scripts/eslint/node_modules/
+
 # v3 守护二进制：由 scripts/build_daemon.sh 构建，正式分发见 GitHub Releases
 module/v3/xtcd
 module/v3/xtcd-host

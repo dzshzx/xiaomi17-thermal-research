@@ -1,0 +1,10 @@
+{
+  "name": "xiaomi17-thermal-research-eslint",
+  "private": true,
+  "description": "scripts/lint.sh 用的 eslint；只装在这个目录，不进模块包",
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.14.0",
+    "globals": "17.14.0"
+  }
+}

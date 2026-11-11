@@ -1,8 +1,9 @@
 name: CI
 
 # Every main push runs scripts/verify.sh (the offline delivery checks: the
-# scripts/check.sh sections plus the module, daemon and research tests, none of
-# which touch a device) once on the local runner. Device acceptance stays manual;
+# scripts/check.sh sections, the linters and size limits in scripts/lint.sh, plus
+# the module, daemon and research tests, none of which touch a device) once on
+# the local runner. Device acceptance stays manual;
 # releases stay in release.yml.
 on:
   push:
@@ -40,7 +41,8 @@ jobs:
           version: '0.13.6'
           enable-cache: ${{ runner.environment == 'github-hosted' }}
 
-      # Node runs scripts/test_webui_units.js; the repository has no npm lock file.
+      # Node runs scripts/test_webui_units.js and scripts/lint.sh's eslint, which npm ci
+      # installs from scripts/eslint/package-lock.json.
       - name: Set up Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:

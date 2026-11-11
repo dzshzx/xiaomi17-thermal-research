@@ -8,6 +8,7 @@
 
 ```sh
 bash scripts/check.sh            # 仓库守卫，各节全跑，--quiet 只出结论
+sh scripts/lint.sh               # 检查器、函数复杂度与代码文件行数上限
 node scripts/test_webui_units.js # WebUI 语法与 pure 段换算
 uv run --script scripts/test_deploy_inplace.py # 隔离部署与回滚
 uv run --script scripts/test_build_module_zip.py # 打包清单与 module/v3 运行文件一致
@@ -18,8 +19,9 @@ uv run --script scripts/test_build_module_zip.py # 打包清单与 module/v3 运
 
 | 脚本 | 用途 |
 |---|---|
-| `verify.sh` | **交付前离线检查**：check.sh、WebUI、原地部署与打包清单测试、Go 守护的 gofmt/go vet/go test 与温控策略工程研究原型回归，任一失败即停；每次全跑；release.sh 与 CI 都调用它，`--quiet` 只出结论 |
+| `verify.sh` | **交付前离线检查**：check.sh、lint.sh、WebUI、原地部署与打包清单测试、Go 守护的 gofmt/go vet/go test 与温控策略工程研究原型回归，任一失败即停；每次全跑；release.sh 与 CI 都调用它，`--quiet` 只出结论 |
 | `check.sh` | **仓库守卫**：拦写死节点路径 / shell 语法 / WebUI 写死版本号。CI 也跑 |
+| `lint.sh` | **检查器与上限**：Python 过 ruff check 与函数圈复杂度上限 15；本机运行或有离线测试的 Shell 脚本过 shellcheck；Go 守护过 staticcheck 与函数认知复杂度上限 30（测试也算，不接受 `gocognit:ignore`）；Node 测试脚本过 eslint 与函数圈复杂度上限 15（行内 `eslint-disable` 不生效）；代码文件不超过 2000 行。`data/`、`references/`、`experiments/` 不查。工具经 uvx、`go run 包@版本` 与 `npm ci`（装进已忽略的 `scripts/eslint/node_modules/`）取，版本钉在脚本常量与 `scripts/eslint/package-lock.json` 里 |
 | `webui_mock_test.py` | WebUI 离线模拟页：注入模拟 KernelSU 桥接与真实命令输出，生成可操作页面与强制深色版；`?sc=` 切换充电/保护触发/配置层关闭等场景，写命令与提示记录在页面底部。用法 `uv run --script scripts/webui_mock_test.py 采集目录 输出目录` |
 | `deploy_inplace.sh` | 设备端原地部署模块 ZIP：模块目录是 v2 安装（有 run.sh）时拒绝；校验哈希、备份并核对、逐文件覆盖并 cmp、全部一致才重启守护；任一复制或 cmp 失败不重启，按备份逐文件回滚并核对（退出码 1），回滚未确认时退出码 2 并保留备份。改安装目录，仅在用户要求时使用。用法 `sh deploy_inplace.sh ZIP SHA256` |
 | `verify_by_scene.py`、`verify_sic.py`、`analyze_synth.py`、`compare_models.py` | 热控表与实际输出的离线比对 |

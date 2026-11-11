@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 交付前离线检查（均不触碰真实 sysfs）的唯一清单：仓库守卫、WebUI、原地部署与打包清单测试、Go 守护的格式/静态检查/单元测试与温控策略工程研究原型回归；release.sh、发布 CI（release.yml）与推送 CI（ci.yml）都调用它。
+# 交付前离线检查（均不触碰真实 sysfs）的唯一清单：仓库守卫、检查器与复杂度上限（lint.sh）、WebUI、原地部署与打包清单测试、Go 守护的格式/静态检查/单元测试与温控策略工程研究原型回归；release.sh、发布 CI（release.yml）与推送 CI（ci.yml）都调用它。
 #
 # 用法:  bash scripts/verify.sh          # 在仓库根运行，每次全跑，输出各项完整日志
 #        bash scripts/verify.sh --quiet  # check.sh 只出结论，其余各项通过时不输出、失败时打印日志末尾
@@ -38,6 +38,7 @@ if [ "$QUIET" = 1 ]; then
 else
   run check.sh bash scripts/check.sh
 fi
+run lint sh scripts/lint.sh
 run test_webui_units node scripts/test_webui_units.js
 run test_deploy_inplace uv run --script scripts/test_deploy_inplace.py
 run test_build_module_zip uv run --script scripts/test_build_module_zip.py
