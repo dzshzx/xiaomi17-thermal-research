@@ -33,7 +33,6 @@ type fx struct {
 	ticks           []string // layerTick / tjStep 调用顺序
 	lastWant        bool
 	lastSet         string
-	tjIn            []string
 	vote            string // 台账目录
 	cd0, cd1, cdg   string
 	useRealBody     bool

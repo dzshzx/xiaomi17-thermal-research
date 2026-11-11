@@ -165,8 +165,10 @@ func TestModuleDirGone(t *testing.T) {
 	e := f.start()
 	e.Tick()
 	os.Remove(filepath.Join(f.mod, "module.prop"))
-	if e.Tick() || e.Tick() {
-		t.Fatal("exit before 3 misses")
+	for i := 0; i < 2; i++ {
+		if e.Tick() {
+			t.Fatal("exit before 3 misses")
+		}
 	}
 	f.w(pBoost, "0")
 	if !e.Tick() {
@@ -183,8 +185,11 @@ func TestModuleDirGone(t *testing.T) {
 	g.mw("module.prop", "version=x\n")
 	ge.Tick()
 	os.Remove(filepath.Join(g.mod, "module.prop"))
-	if ge.Tick() || ge.Tick() {
-		t.Error("miss counter must reset")
+	for i := 0; i < 2; i++ {
+		if ge.Tick() {
+			t.Error("miss counter must reset")
+			break
+		}
 	}
 }
 
