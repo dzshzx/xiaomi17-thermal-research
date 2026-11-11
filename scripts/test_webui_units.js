@@ -215,6 +215,7 @@ console.log('PASS layer and Tj labels: every state');
   let c = P.chargeView(P.parseSnapshot(drop(/^st\.usb=/)));
   assert.strictEqual(c.usb, false); assert.strictEqual(c.badge.text, '未接电');
   assert.strictEqual(CV('\nst.ch_mode=limit:').badge.text, '封顶 0 A');
+  assert.strictEqual(CV('\nst.ch_band=').mod, '模块已封顶 18.4 A；封顶期间系统充电温控恢复参与');
   c = CV('\nst.ch_mode=original');
   assert.strictEqual(c.mod, '模块未参与（曲线此温度段为交给系统，或电池读数缺失）'); assert.strictEqual(J(c.badge), J({ cls: 'b-off', text: '交给系统' }));
   assert.strictEqual(CV('\nst.ch_mode=error').mod, '模块交还系统失败，请看日志');
@@ -240,6 +241,13 @@ console.log('PASS charge card: every mode and missing readings');
   assert.strictEqual(HS(trip).sub, '超过 48.5°C。CPU 上限和充电已交给系统，芯片按 95°C 降频；系统 GPU 限频等温控服务重新加载后恢复。电池降到 43.0°C 并保持 120 秒后恢复。');
   assert.strictEqual(HS(trip + '\ncf.GPU_STOCK_OFF=0').sub, '超过 48.5°C。CPU、GPU 上限已撤，充电交给系统，芯片按 95°C 降频。电池降到 43.0°C 并保持 120 秒后恢复。');
   assert.strictEqual(HS('\nst.mode=TRIPPED\nst.trip_src=tdie\nst.tdie=1260\ncf.TDIE_FUSE=1250').sub, '超过 125.0°C。充电已交给系统，CPU/GPU 照常；降到 75.0°C 后恢复。');
+  // 保护中但没有触发源与配置层键：按电池保护说明
+  const noLayer = full.split('\n').filter(l => !/^st\.(layer|layer_set)=/.test(l)).join('\n') + '\nst.mode=TRIPPED\ncf.FUSE_CPU_KEEP=0';
+  h = P.heroState(P.parseSnapshot(noLayer), now);
+  assert.strictEqual(h.title, '保护中：电池 42.6°C');
+  assert.strictEqual(h.sub, '超过 48.5°C。CPU、GPU 上限已撤，充电交给系统，芯片按 95°C 降频。电池降到 43.0°C 并保持 120 秒后恢复。');
+  // 重新加载只在配置层已接管时算数
+  assert.strictEqual(P.heroState(P.parseSnapshot(noLayer + '\nst.layer_reload=1'), now).sub, h.sub);
   h = HS('\nst.layer=error:restore');
   assert.strictEqual(h.title, '系统温控还没确认恢复'); assert.strictEqual(h.sub, '模块已撤回温控文件，恢复还没确认，稍后自动重试。');
   h = HS('\nst.layer=error:copy');
