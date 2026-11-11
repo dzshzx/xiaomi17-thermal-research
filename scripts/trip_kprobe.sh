@@ -10,7 +10,7 @@ start)
   echo 'p:eta/dtj_store mi_thermal_interface:thermal_dynamic_tj_store' >> $T/kprobe_events || exit 1
   echo 'p:eta/settrip thermal_zone_set_trip_temp temp=%x2:s32' >> $T/kprobe_events || exit 1
   echo 'p:eta/hwset qti_dynamic_hw_trip:qcom_dynamic_hw_set_trip_temp temp=%x2:s32' >> $T/kprobe_events || exit 1
-  echo 'r:eta/hwset_ret qti_dynamic_hw_trip:qcom_dynamic_hw_set_trip_temp ret=$retval:s32' >> $T/kprobe_events || exit 1
+  echo "r:eta/hwset_ret qti_dynamic_hw_trip:qcom_dynamic_hw_set_trip_temp ret=\$retval:s32" >> $T/kprobe_events || exit 1
   if [ "$2" = reads ]; then
     echo 'p:eta/trip_show trip_point_temp_show' >> $T/kprobe_events || exit 1
     echo 'p:eta/dtj_show mi_thermal_interface:thermal_dynamic_tj_show' >> $T/kprobe_events || exit 1

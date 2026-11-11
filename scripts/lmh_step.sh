@@ -43,26 +43,26 @@ USB=/sys/class/power_supply/usb/online
 ORIG_MIN=${RESTORE_MIN:-$(cat $P6/scaling_min_freq)}; ORIG_MAX=${RESTORE_MAX:-$(cat $P6/scaling_max_freq)}; ORIG_DTJ=${RESTORE_DTJ:-$(cat $DTJ)}
 TRIP1=""; HT0=""; HT1=""
 for z in /sys/class/thermal/thermal_zone*; do
-  case "$(cat $z/type)" in cpu-hw-trip-0) HT0=$z/trip_point_0_temp;; cpu-hw-trip-1) HT1=$z/trip_point_0_temp; TRIP1=$z/temp;; esac
+  case "$(cat "$z/type")" in cpu-hw-trip-0) HT0=$z/trip_point_0_temp;; cpu-hw-trip-1) HT1=$z/trip_point_0_temp; TRIP1=$z/temp;; esac
 done
 if [ -n "$HWTRIP" ]; then [ -n "$HT0" ] && [ -n "$HT1" ] || { echo "cpu-hw-trip zones not found"; exit 1; }; fi
-ORIG_HT0=${RESTORE_HT0:-$(cat $HT0 2>/dev/null)}; ORIG_HT1=${RESTORE_HT1:-$(cat $HT1 2>/dev/null)}
+ORIG_HT0=${RESTORE_HT0:-$(cat "$HT0" 2>/dev/null)}; ORIG_HT1=${RESTORE_HT1:-$(cat "$HT1" 2>/dev/null)}
 LP=""
 log() { echo "$(cut -d' ' -f1 /proc/uptime) $*" >> "$D/hold.log"; }
 
 restore() {
-  for p in $LP; do kill $p 2>/dev/null; done
+  for p in $LP; do kill "$p" 2>/dev/null; done
   if [ -n "$FIXF" ]; then
     echo "$ORIG_MIN" > $P6/scaling_min_freq; echo "$ORIG_MAX" > $P6/scaling_max_freq
     log "restore policy6 min=$(cat $P6/scaling_min_freq) max=$(cat $P6/scaling_max_freq)"
   fi
   if [ -n "$DYNTJ" ]; then
     echo "$ORIG_DTJ" > $DTJ
-    log "restore dyntj=$(cat $DTJ) trip1=$(cat $TRIP1 2>/dev/null)"
+    log "restore dyntj=$(cat $DTJ) trip1=$(cat "$TRIP1" 2>/dev/null)"
   fi
   if [ -n "$HWTRIP" ]; then
-    echo "$ORIG_HT0" > $HT0; echo "$ORIG_HT1" > $HT1
-    log "restore hwtrip=$(cat $HT0)/$(cat $HT1) dyntj=$(cat $DTJ)"
+    echo "$ORIG_HT0" > "$HT0"; echo "$ORIG_HT1" > "$HT1"
+    log "restore hwtrip=$(cat "$HT0")/$(cat "$HT1") dyntj=$(cat $DTJ)"
   fi
 }
 cleanup() { restore; FIXF=""; DYNTJ=""; HWTRIP=""; }
@@ -93,7 +93,7 @@ echo 1 > $TI/tracing_on
 
 {
   echo "label=$LABEL cpus=$CPUS kind=$KIND load_s=$LOAD pre_s=$PRE post_s=$POST sampler_cpu=$SAMPLER_CPU fixf=${FIXF:-none} dyntj=${DYNTJ:-none} hwtrip=${HWTRIP:-none} abort_tj=$ABORT_TJ abort_batt=$ABORT_BATT"
-  echo "orig policy6_min=$ORIG_MIN policy6_max=$ORIG_MAX dyntj=$ORIG_DTJ trip1=$(cat $TRIP1 2>/dev/null) hwtrip0=$ORIG_HT0 hwtrip1=$ORIG_HT1"
+  echo "orig policy6_min=$ORIG_MIN policy6_max=$ORIG_MAX dyntj=$ORIG_DTJ trip1=$(cat "$TRIP1" 2>/dev/null) hwtrip0=$ORIG_HT0 hwtrip1=$ORIG_HT1"
   echo "usb=$(cat $USB) batt_temp=$(cat $BATT) cap=$(cat /sys/class/power_supply/battery/capacity) status=$(cat /sys/class/power_supply/battery/status)"
   echo "msm_cpu_max=$(cat /sys/kernel/msm_performance/parameters/cpu_max_freq 2>/dev/null)"
   sed 's/^/state./' /data/adb/xiaomi_charge_thermal/state.txt 2>/dev/null
@@ -122,36 +122,36 @@ while :; do
 done
 EOF
 echo "uptime,tj0_max,tj1_max,lmh0,lmh6,p0_max,p6_max,p0_cur,p6_cur,h0_cur,h6_cur,dyntj$C1N$C0N" > "$D/fast.csv"
-taskset $SMASK sh "$D/.sampler.sh" >> "$D/fast.csv" 2>"$D/sampler.err" &
+taskset "$SMASK" sh "$D/.sampler.sh" >> "$D/fast.csv" 2>"$D/sampler.err" &
 SP=$!
-taskset $SMASK simpleperf stat -e cpu-cycles,instructions -a --per-core --interval 100 --duration $SAMP_DUR -o "$D/cycles.txt" >/dev/null 2>"$D/simpleperf.err" &
+taskset "$SMASK" simpleperf stat -e cpu-cycles,instructions -a --per-core --interval 100 --duration $SAMP_DUR -o "$D/cycles.txt" >/dev/null 2>"$D/simpleperf.err" &
 PP=$!
 
-maxtj() { m=0; for p in $C1P $C0P; do read v < $p; [ "$v" -gt "$m" ] && m=$v; done; echo $m; }
+maxtj() { m=0; for p in $C1P $C0P; do read -r v < "$p"; [ "$v" -gt "$m" ] && m=$v; done; echo "$m"; }
 enforce() {
   if [ -n "$FIXF" ]; then
-    read a < $P6/scaling_max_freq; read b < $P6/scaling_min_freq
+    read -r a < $P6/scaling_max_freq; read -r b < $P6/scaling_min_freq
     if [ "$a" != "$FIXF" ] || [ "$b" != "$FIXF" ]; then
       echo "$FIXF" > $P6/scaling_max_freq; echo "$FIXF" > $P6/scaling_min_freq
       log "set policy6 was max=$a min=$b -> $(cat $P6/scaling_max_freq)/$(cat $P6/scaling_min_freq)"
     fi
   fi
   if [ -n "$DYNTJ" ]; then
-    read a < $DTJ
+    read -r a < $DTJ
     if [ "$a" != "$DYNTJ" ]; then
-      echo "$DYNTJ" > $DTJ; log "set dyntj was=$a -> $(cat $DTJ) trip1=$(cat $TRIP1 2>/dev/null)"
+      echo "$DYNTJ" > $DTJ; log "set dyntj was=$a -> $(cat $DTJ) trip1=$(cat "$TRIP1" 2>/dev/null)"
     fi
   fi
   if [ -n "$HWTRIP" ]; then
-    read a < $HT0; read b < $HT1
+    read -r a < "$HT0"; read -r b < "$HT1"
     if [ "$a" != "$HWTRIP" ] || [ "$b" != "$HWTRIP" ]; then
-      echo "$HWTRIP" > $HT0; echo "$HWTRIP" > $HT1
-      log "set hwtrip was=$a/$b -> $(cat $HT0)/$(cat $HT1) fw=$(cat $TRIP1) dyntj=$(cat $DTJ)"
+      echo "$HWTRIP" > "$HT0"; echo "$HWTRIP" > "$HT1"
+      log "set hwtrip was=$a/$b -> $(cat "$HT0")/$(cat "$HT1") fw=$(cat "$TRIP1") dyntj=$(cat $DTJ)"
     fi
   fi
 }
 safe() {
-  read b < $BATT; read u < $USB; t=$(maxtj)
+  read -r b < $BATT; read -r u < $USB; t=$(maxtj)
   if [ "$b" -ge "$ABORT_BATT" ] || [ "$u" != 0 ] || [ "$t" -ge "$ABORT_TJ" ]; then
     log "ABORT batt=$b usb=$u tj=$t"; echo "ABORT batt=$b usb=$u tj=$t" >> "$D/meta.txt"; return 1
   fi
@@ -168,21 +168,21 @@ hold_for() { # seconds; enforce at 10 Hz, safety check at 40 Hz
 }
 
 ABORTED=0
-hold_for $PRE || ABORTED=1
+hold_for "$PRE" || ABORTED=1
 if [ $ABORTED = 0 ]; then
-  [ -n "$TRIP1" ] && echo "pre_load trip1=$(cat $TRIP1) dyntj=$(cat $DTJ) p6=$(cat $P6/scaling_min_freq)/$(cat $P6/scaling_max_freq)" >> "$D/meta.txt"
+  [ -n "$TRIP1" ] && echo "pre_load trip1=$(cat "$TRIP1") dyntj=$(cat $DTJ) p6=$(cat $P6/scaling_min_freq)/$(cat $P6/scaling_max_freq)" >> "$D/meta.txt"
   echo "load_start=$(cat /proc/uptime)" >> "$D/meta.txt"
   IFS_SAVE=$IFS; IFS=,
   for c in $CPUS; do
     case "$KIND" in
-      spin) taskset $(printf %x $((1<<c))) busybox timeout $LOAD sh -c 'while :; do :; done' & LP="$LP $!";;
-      sha)  taskset $(printf %x $((1<<c))) busybox timeout $LOAD sha256sum /dev/zero >/dev/null & LP="$LP $!";;
+      spin) taskset "$(printf %x $((1<<c)))" busybox timeout "$LOAD" sh -c 'while :; do :; done' & LP="$LP $!";;
+      sha)  taskset "$(printf %x $((1<<c)))" busybox timeout "$LOAD" sha256sum /dev/zero >/dev/null & LP="$LP $!";;
       idle) :;;
     esac
   done
   IFS=$IFS_SAVE
-  hold_for $LOAD || ABORTED=1
-  for p in $LP; do kill $p 2>/dev/null; wait $p 2>/dev/null; done; LP=""
+  hold_for "$LOAD" || ABORTED=1
+  for p in $LP; do kill "$p" 2>/dev/null; wait "$p" 2>/dev/null; done; LP=""
   echo "load_end=$(cat /proc/uptime)" >> "$D/meta.txt"
 fi
 # fixed-frequency pin ends with the load; dyntj is held through POST
@@ -190,13 +190,13 @@ if [ -n "$FIXF" ]; then
   echo "$ORIG_MIN" > $P6/scaling_min_freq; echo "$ORIG_MAX" > $P6/scaling_max_freq
   log "release policy6 min=$(cat $P6/scaling_min_freq) max=$(cat $P6/scaling_max_freq)"; FIXF=""
 fi
-if [ $ABORTED = 0 ]; then hold_for $POST || ABORTED=1; fi
+if [ $ABORTED = 0 ]; then hold_for "$POST" || ABORTED=1; fi
 cleanup
 wait $SP 2>/dev/null
 kill $PP 2>/dev/null; wait $PP 2>/dev/null
 echo 0 > $TI/tracing_on
 cat $TI/trace > "$D/trace.txt"
 echo > $TI/set_event
-echo "uptime_end=$(cat /proc/uptime) aborted=$ABORTED final policy6=$(cat $P6/scaling_min_freq)/$(cat $P6/scaling_max_freq) dyntj=$(cat $DTJ) hwtrip=$(cat $HT0 2>/dev/null)/$(cat $HT1 2>/dev/null)" >> "$D/meta.txt"
+echo "uptime_end=$(cat /proc/uptime) aborted=$ABORTED final policy6=$(cat $P6/scaling_min_freq)/$(cat $P6/scaling_max_freq) dyntj=$(cat $DTJ) hwtrip=$(cat "$HT0" 2>/dev/null)/$(cat "$HT1" 2>/dev/null)" >> "$D/meta.txt"
 echo "DONE $D rows=$(($(wc -l < "$D/fast.csv")-1)) aborted=$ABORTED"
 [ $ABORTED = 0 ]
