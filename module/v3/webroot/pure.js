@@ -160,12 +160,63 @@ function liveBlock(S, nowSec){
 // ---- 配置层 / 芯片 ----
 const SKIP_WHY = { conflict_eclipse: '检测到其他温控模块，没有接管', foreign_config: '其他软件改过系统温控，没有接管',
   odm_mismatch: '系统版本与本模块不匹配，没有接管', payload_corrupt: '模块文件损坏，没有接管', no_payload: '模块文件不完整，没有接管', copy_failed: '写入失败，已撤回', record_failed: '无法保存恢复记录，没有接管（30 秒后重试）' };
+// skip:<原因> 时的说明，未知原因原样显示；不是 skip 时为空
+function layerSkip(layer){
+  return layer.indexOf('skip:') === 0 ? (SKIP_WHY[layer.slice(5)] || layer.slice(5)) : '';
+}
+// 芯片阈值由模块接管的四种状态
+function tjOwned(tjs){
+  return tjs === 'armed' || tjs === 'guard' || tjs === 'fuse' || tjs === 'fault';
+}
+// 配置层的徽标与说明
+function layerLines(o, skip){
+  const { layer, reload, rvErr, enabled } = o;
+  o.layerBadge = reload ? { cls: 'b-warn', text: '待生效' } : layer === 'active' ? { cls: 'b-on', text: '已接管' } : layer === 'error:restore' ? { cls: 'b-warn', text: '待恢复' }
+    : rvErr ? { cls: 'b-err', text: '撤回失败' } : (skip ? { cls: 'b-warn', text: '未接管' } : { cls: 'b-off', text: '系统默认' });
+  o.layerLine = reload ? '模块已放好温控文件，系统温控服务还没确认重新加载，稍后自动重试'
+    : layer === 'active' ? '模块已接管：芯片降频温度由模块设定'
+    : layer === 'error:restore' ? '模块已撤回温控文件，系统温控恢复还没确认，稍后自动重试'
+    : rvErr ? '模块没能撤回温控文件，芯片暂按 95°C 降频，30 秒后自动重试'
+    : (skip || (enabled ? '模块正在接管，稍等几秒' : '系统默认：芯片 95°C 降频'));
+}
+// 芯片阈值的徽标与说明
+function tjLines(o, skip){
+  const { tjs, tgt, grd } = o;
+  o.tjBadge = tjs === 'armed' ? { cls: 'b-on', text: '生效' } : tjs === 'guard' ? { cls: 'b-err', text: '保护中' }
+    : tjs === 'fuse' ? { cls: 'b-err', text: '电池保护中' } : tjs === 'fault' ? { cls: 'b-err', text: '温度读不到' } : { cls: 'b-off', text: '系统默认' };
+  o.tjLine = tjs === 'armed' ? ('模块已设定：' + fmtMC(tgt) + ' 降频，' + fmtMC(grd) + ' 触发保护')
+    : tjs === 'guard' ? '保护中：芯片按 95°C 降频，降温后恢复'
+    : tjs === 'fuse' ? '电池保护期间芯片按 95°C 降频'
+    : tjs === 'fault' ? '芯片温度读不到，按 95°C 降频，读数恢复后恢复'
+    : (skip || '系统默认：95°C');
+}
+// 系统按场景压 GPU 频率的段
+function gpuStockLines(o, hasG){
+  const { layer, reload, enabled, gOff, gRemoved } = o;
+  const gPend = reload && (hasG || gOff);
+  o.gBadge = gPend ? { cls: 'b-warn', text: '待生效' } : gRemoved ? { cls: 'b-on', text: '已取消' } : { cls: 'b-off', text: '系统默认' };
+  o.gLine = gPend ? (hasG ? '取消系统 GPU 限频还没生效，等系统温控服务重新加载' : '电池保护中，正在恢复系统 GPU 限频，等系统温控服务重新加载')
+    : gRemoved ? '系统不再按场景压低 GPU 频率（硬件自保护仍在）'
+    : (gOff && layer === 'active' ? '电池保护期间暂时恢复系统 GPU 限频'
+    : (gOff ? (enabled ? '接管未生效，系统 GPU 限频仍在' : '需先打开「接管系统温控」') : '系统照常按场景压低 GPU 频率'));
+}
+// 系统按机身温度压充电的段：与 GPU 段同一套配置层
+function chgStockLines(o, hasC, kv){
+  const { layer, reload, enabled, cOff, cRemoved } = o;
+  const tripped = (kv.mode || '').trim() === 'TRIPPED';
+  const cPend = reload && (hasC || cOff);
+  o.cBadge = cPend ? { cls: 'b-warn', text: '待生效' } : cRemoved ? { cls: 'b-on', text: '已取消' } : { cls: 'b-off', text: '系统默认' };
+  o.cLine = cPend ? (hasC ? '取消系统按机身温度压充电还没生效，等系统温控服务重新加载' : '保护中，正在恢复系统充电温控，等系统温控服务重新加载')
+    : cRemoved ? '系统不再按机身温度压充电；充电只受本模块曲线、保护和系统 48°C 停充约束'
+    : (cOff && layer === 'active' && tripped ? '保护期间暂时恢复系统按机身温度压充电'
+    : (cOff ? (enabled ? '接管未生效，系统充电温控仍在' : '需先打开「接管系统温控」') : '系统照常按机身温度压充电（45.5°C 起 1A 以下）'));
+}
 function layerInfo(S){
   const kv = S.st, conf = S.cf;
   const layer = (kv.layer || '').trim(), lset = (kv.layer_set || '').trim(), tjs = (kv.tj_state || '').trim();
   const tgt = int(kv.tj_target), grd = int(kv.tj_guard), now = int(kv.tj_max), dtj = int(kv.dyntj);
-  const skip = layer.indexOf('skip:') === 0 ? (SKIP_WHY[layer.slice(5)] || layer.slice(5)) : '';
-  const own = tjs === 'armed' || tjs === 'guard' || tjs === 'fuse' || tjs === 'fault';
+  const skip = layerSkip(layer);
+  const own = tjOwned(tjs);
   const enabled = cv(conf, 'ENABLE') === '1' && cv(conf, 'TJ_LAYER') === '1';
   const gOff = cv(conf, 'GPU_STOCK_OFF') === '1';
   const reload = layer === 'active' && (kv.layer_reload || '').trim() === '1';
@@ -175,35 +226,11 @@ function layerInfo(S){
   const cRemoved = layer === 'active' && hasC && !reload;
   const rvErr = layer.indexOf('error:') === 0;
   const o = { layer, lset, tjs, tgt, grd, now, dtj, own, enabled, gOff, gRemoved, reload, rvErr, cOff, cRemoved };
-  o.layerBadge = reload ? { cls: 'b-warn', text: '待生效' } : layer === 'active' ? { cls: 'b-on', text: '已接管' } : layer === 'error:restore' ? { cls: 'b-warn', text: '待恢复' }
-    : rvErr ? { cls: 'b-err', text: '撤回失败' } : (skip ? { cls: 'b-warn', text: '未接管' } : { cls: 'b-off', text: '系统默认' });
-  o.layerLine = reload ? '模块已放好温控文件，系统温控服务还没确认重新加载，稍后自动重试'
-    : layer === 'active' ? '模块已接管：芯片降频温度由模块设定'
-    : layer === 'error:restore' ? '模块已撤回温控文件，系统温控恢复还没确认，稍后自动重试'
-    : rvErr ? '模块没能撤回温控文件，芯片暂按 95°C 降频，30 秒后自动重试'
-    : (skip || (enabled ? '模块正在接管，稍等几秒' : '系统默认：芯片 95°C 降频'));
-  o.tjBadge = tjs === 'armed' ? { cls: 'b-on', text: '生效' } : tjs === 'guard' ? { cls: 'b-err', text: '保护中' }
-    : tjs === 'fuse' ? { cls: 'b-err', text: '电池保护中' } : tjs === 'fault' ? { cls: 'b-err', text: '温度读不到' } : { cls: 'b-off', text: '系统默认' };
-  o.tjLine = tjs === 'armed' ? ('模块已设定：' + fmtMC(tgt) + ' 降频，' + fmtMC(grd) + ' 触发保护')
-    : tjs === 'guard' ? '保护中：芯片按 95°C 降频，降温后恢复'
-    : tjs === 'fuse' ? '电池保护期间芯片按 95°C 降频'
-    : tjs === 'fault' ? '芯片温度读不到，按 95°C 降频，读数恢复后恢复'
-    : (skip || '系统默认：95°C');
-  const gPend = reload && (hasG || gOff);
-  o.gBadge = gPend ? { cls: 'b-warn', text: '待生效' } : gRemoved ? { cls: 'b-on', text: '已取消' } : { cls: 'b-off', text: '系统默认' };
-  o.gLine = gPend ? (hasG ? '取消系统 GPU 限频还没生效，等系统温控服务重新加载' : '电池保护中，正在恢复系统 GPU 限频，等系统温控服务重新加载')
-    : gRemoved ? '系统不再按场景压低 GPU 频率（硬件自保护仍在）'
-    : (gOff && layer === 'active' ? '电池保护期间暂时恢复系统 GPU 限频'
-    : (gOff ? (enabled ? '接管未生效，系统 GPU 限频仍在' : '需先打开「接管系统温控」') : '系统照常按场景压低 GPU 频率'));
+  layerLines(o, skip);
+  tjLines(o, skip);
+  gpuStockLines(o, hasG);
   o.dtjBad = dtj != null && (dtj < 80000 || dtj > 105000);
-  // 系统按机身温度压充电的段：与 GPU 段同一套配置层
-  const tripped = (kv.mode || '').trim() === 'TRIPPED';
-  const cPend = reload && (hasC || cOff);
-  o.cBadge = cPend ? { cls: 'b-warn', text: '待生效' } : cRemoved ? { cls: 'b-on', text: '已取消' } : { cls: 'b-off', text: '系统默认' };
-  o.cLine = cPend ? (hasC ? '取消系统按机身温度压充电还没生效，等系统温控服务重新加载' : '保护中，正在恢复系统充电温控，等系统温控服务重新加载')
-    : cRemoved ? '系统不再按机身温度压充电；充电只受本模块曲线、保护和系统 48°C 停充约束'
-    : (cOff && layer === 'active' && tripped ? '保护期间暂时恢复系统按机身温度压充电'
-    : (cOff ? (enabled ? '接管未生效，系统充电温控仍在' : '需先打开「接管系统温控」') : '系统照常按机身温度压充电（45.5°C 起 1A 以下）'));
+  chgStockLines(o, hasC, kv);
   return o;
 }
 function tripLabel(kv){
