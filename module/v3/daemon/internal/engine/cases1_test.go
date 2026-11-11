@@ -234,6 +234,17 @@ func TestCaseChargeHystRise(t *testing.T) {
 	eq(t, "F", a+" "+f.r(f.vote+"/force_val"), "15000 8000")
 }
 
+// 充电回差跨过不止一档：回落时最多保持当前档，不因 T+回差 落进更高档而收得更紧
+func TestCaseChargeHystClamp(t *testing.T) {
+	f, e := chHystSeg(t, "430:15000 440:8000 450:5000")
+	e.cfg.ChargeHyst = 30
+	e.t = i64(435)
+	e.chargeStep()
+	e.t = i64(425)
+	e.chargeStep()
+	eq(t, "out", f.r(f.vote+"/force_val")+" MODE="+e.chMode, "8000 MODE=limit:8000")
+}
+
 // 单档曲线：任何温度都按这一档封顶，不再放行
 func TestCaseChargeHystBypass(t *testing.T) {
 	f, e := chHystSeg(t, "430:15000")
