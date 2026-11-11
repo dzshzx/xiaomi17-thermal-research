@@ -151,8 +151,51 @@ function primeOf(r){
   return i >= 0 && f6[i] ? f6[i] : r[1];
 }
 function nowOf(w){ return int(w === 'ch' ? S.st.batt : S.st.body); }
+// 曲线图画布（viewBox 坐标）：宽、绘图区左右边、上下边、高
+const CHART_BOX = { W: 340, X0: 4, X1: 336, Y0: 18, Y1: 118, H: 140 };
+// 温度网格与坐标轴刻度
+function chartGrid(lo, hi, sx){
+  const { X0, X1, Y0, Y1, H } = CHART_BOX;
+  let g = '';
+  for (let t = lo; t <= hi; t += 50) {
+    g += '<line class="grid" x1="' + sx(t) + '" y1="' + Y0 + '" x2="' + sx(t) + '" y2="' + Y1 + '"/>';
+    if ((t - lo) % (hi - lo > 400 ? 100 : 50)) continue;
+    g += '<text class="ax" x="' + sx(t) + '" y="' + (H - 6) + '" text-anchor="' + (t === lo ? 'start' : t === hi ? 'end' : 'middle') + '">' + (t / 10) + '°</text>';
+  }
+  g += '<line class="grid" x1="' + X0 + '" y1="' + Y1 + '" x2="' + X1 + '" y2="' + Y1 + '"/>';
+  return g;
+}
+// 交给系统的区域与保护线
+function chartMarks(w, rows, edge, zoneFrom, fuse, hi, sx){
+  const { X1, Y0, Y1 } = CHART_BOX;
+  let g = '';
+  if (w === 'ch') {
+    const z = rows.findIndex(r => r[1] === 0);
+    if (z >= 0) g += '<text class="zonel" x="' + (sx(edge(z)) - 4) + '" y="' + (Y1 - 6) + '" text-anchor="end">交给系统</text>';
+  } else if (zoneFrom != null && zoneFrom < hi) {
+    g += '<rect class="zone" x="' + sx(zoneFrom) + '" y="' + Y0 + '" width="' + (X1 - sx(zoneFrom)) + '" height="' + (Y1 - Y0) + '"/>';
+    g += '<text class="zonel" x="' + (X1 - 4) + '" y="' + (Y1 - 6) + '" text-anchor="end">交给系统</text>';
+  }
+  if (fuse && fuse <= hi) g += '<line x1="' + sx(fuse) + '" y1="' + Y0 + '" x2="' + sx(fuse) + '" y2="' + Y1 + '" stroke="var(--err)" stroke-width="1.5"/><text class="zonel" x="' + (sx(fuse) - 3) + '" y="' + (Y1 - 4) + '" text-anchor="end">保护</text>';
+  return g;
+}
+// 当前温度：竖线、所在档的圆点与读数
+function chartNow(w, rows, now, zoneFrom, sx, sy){
+  const { X0, X1, Y0, Y1 } = CHART_BOX;
+  let g = '';
+  if (now != null && now > 0) {
+    const x = sx(now), k = upperStep(rows, now);
+    const inZone = w === 'ch' ? (k >= 0 && rows[k][1] === 0) : (zoneFrom != null && now >= zoneFrom);
+    const y = inZone ? null : sy(k < 0 ? 1 : fracOf(w, rows[k], 0));
+    g += '<line class="now" x1="' + x + '" y1="' + (Y0 - 2) + '" x2="' + x + '" y2="' + Y1 + '"/>';
+    if (y != null) g += '<circle class="nowd" cx="' + x + '" cy="' + y + '" r="4.5"/>';
+    const right = x > (X0 + X1) / 2;
+    g += '<text class="nowl num" x="' + (right ? x - 6 : x + 6) + '" y="' + (Y0 - 6) + '" text-anchor="' + (right ? 'end' : 'start') + '">当前 ' + (now / 10).toFixed(1) + '°</text>';
+  }
+  return g;
+}
 function chartSvg(w, d){
-  const W = 340, X0 = 4, X1 = 336, Y0 = 18, Y1 = 118, H = 140;
+  const { W, X0, X1, Y0, Y1, H } = CHART_BOX;
   const rows = d.rows, now = nowOf(w);
   const wd = w !== 'ch' && d.wd > 0 ? d.wd : null;
   const fuse = w === 'ch' ? int(cv(S.cf, 'FUSE_TEMP')) : null;
@@ -162,12 +205,7 @@ function chartSvg(w, d){
   const sx = t => X0 + (Math.max(lo, Math.min(hi, t)) - lo) / (hi - lo) * (X1 - X0);
   const sy = f => Y1 - f * (Y1 - Y0);
   let g = '';
-  for (let t = lo; t <= hi; t += 50) {
-    g += '<line class="grid" x1="' + sx(t) + '" y1="' + Y0 + '" x2="' + sx(t) + '" y2="' + Y1 + '"/>';
-    if ((t - lo) % (hi - lo > 400 ? 100 : 50)) continue;
-    g += '<text class="ax" x="' + sx(t) + '" y="' + (H - 6) + '" text-anchor="' + (t === lo ? 'start' : t === hi ? 'end' : 'middle') + '">' + (t / 10) + '°</text>';
-  }
-  g += '<line class="grid" x1="' + X0 + '" y1="' + Y1 + '" x2="' + X1 + '" y2="' + Y1 + '"/>';
+  g += chartGrid(lo, hi, sx);
   // 三条曲线同一规则：第 i 档管 (上一档温度, 本档温度]，首档从图左端起，末档延到交还温度或图右端
   const zoneFrom = w !== 'ch' && wd != null ? wd : null, end = zoneFrom != null ? zoneFrom : hi;
   const edge = i => i < 0 ? lo : (i === rows.length - 1 ? end : Math.min(rows[i][0], end));
@@ -186,23 +224,8 @@ function chartSvg(w, d){
     });
     if (p) g += '<path class="s' + s + '" d="' + p.trim() + '"/>';
   });
-  if (w === 'ch') {
-    const z = rows.findIndex(r => r[1] === 0);
-    if (z >= 0) g += '<text class="zonel" x="' + (sx(edge(z)) - 4) + '" y="' + (Y1 - 6) + '" text-anchor="end">交给系统</text>';
-  } else if (zoneFrom != null && zoneFrom < hi) {
-    g += '<rect class="zone" x="' + sx(zoneFrom) + '" y="' + Y0 + '" width="' + (X1 - sx(zoneFrom)) + '" height="' + (Y1 - Y0) + '"/>';
-    g += '<text class="zonel" x="' + (X1 - 4) + '" y="' + (Y1 - 6) + '" text-anchor="end">交给系统</text>';
-  }
-  if (fuse && fuse <= hi) g += '<line x1="' + sx(fuse) + '" y1="' + Y0 + '" x2="' + sx(fuse) + '" y2="' + Y1 + '" stroke="var(--err)" stroke-width="1.5"/><text class="zonel" x="' + (sx(fuse) - 3) + '" y="' + (Y1 - 4) + '" text-anchor="end">保护</text>';
-  if (now != null && now > 0) {
-    const x = sx(now), k = upperStep(rows, now);
-    const inZone = w === 'ch' ? (k >= 0 && rows[k][1] === 0) : (zoneFrom != null && now >= zoneFrom);
-    const y = inZone ? null : sy(k < 0 ? 1 : fracOf(w, rows[k], 0));
-    g += '<line class="now" x1="' + x + '" y1="' + (Y0 - 2) + '" x2="' + x + '" y2="' + Y1 + '"/>';
-    if (y != null) g += '<circle class="nowd" cx="' + x + '" cy="' + y + '" r="4.5"/>';
-    const right = x > (X0 + X1) / 2;
-    g += '<text class="nowl num" x="' + (right ? x - 6 : x + 6) + '" y="' + (Y0 - 6) + '" text-anchor="' + (right ? 'end' : 'start') + '">当前 ' + (now / 10).toFixed(1) + '°</text>';
-  }
+  g += chartMarks(w, rows, edge, zoneFrom, fuse, hi, sx);
+  g += chartNow(w, rows, now, zoneFrom, sx, sy);
   return '<svg viewBox="0 0 ' + W + ' ' + H + '">' + g + '</svg>';
 }
 function stepText(w, r){
