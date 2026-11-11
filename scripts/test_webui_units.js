@@ -34,7 +34,7 @@ try {
   execFileSync('go', ['build', '-o', xtcd, './cmd/xtcd'], { cwd: path.join(MODDIR, 'daemon'), stdio: ['ignore', 'inherit', 'inherit'] });
   // XTC_DATA、XTC_MODDIR 指向不存在的目录：只取内置默认，不碰任何真实配置
   defOut = execFileSync(xtcd, ['defaults'], { env: { XTC_DATA: '/nonexistent', XTC_MODDIR: '/nonexistent', PATH: process.env.PATH } }).toString();
-} finally { try { fs.unlinkSync(xtcd); } catch (e) { /* 构建失败时没有文件 */ } }
+} finally { try { fs.unlinkSync(xtcd); } catch { /* 构建失败时没有文件 */ } }
 const DEF = P.parseDefaults(defOut);
 P.setDefaults(DEF);
 const J = o => JSON.stringify(Array.isArray(o) ? Array.from(o) : Object.fromEntries(Object.keys(o).sort().map(k => [k, o[k]])));
