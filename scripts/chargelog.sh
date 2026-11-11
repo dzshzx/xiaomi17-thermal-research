@@ -2,9 +2,9 @@
 # 轻量充电采样器：每 10 秒记录一次，最多 20 分钟
 # 开销极小，不影响息屏充电
 OUT=/data/local/tmp/thermal_work/charge_trace.csv
-cd /sys 2>/dev/null
+cd /sys 2>/dev/null || :
 echo "time,usb_on,vbus_mV,cp_ibus_mA,vpack_mV,bat_mA,bat_mV,bat_temp_C,cap,W_TL,wired_chg_curr,ichg_lim,screen,status" > $OUT
-for i in $(seq 1 120); do
+for _ in $(seq 1 120); do
   T=$(date +%H:%M:%S)
   UO=$(cat /sys/class/power_supply/usb/online 2>/dev/null)
   VB=$(cat /sys/class/xm_power/cp_master/vbus 2>/dev/null)

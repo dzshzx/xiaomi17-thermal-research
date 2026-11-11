@@ -15,7 +15,7 @@ P6=/sys/devices/system/cpu/cpufreq/policy6
 
 C0=""; C1=""; G=""; N=""; HT0=""; HT1=""; GT=""; NT=""; QT=""; DT=""; CT=""
 for z in /sys/class/thermal/thermal_zone*; do
-  IFS= read -r t < $z/type || continue
+  IFS= read -r t < "$z/type" || continue
   case "$t" in
     cpu-0-*|cpullc-0-*) C0="$C0 $z/temp";;
     cpu-1-*|cpullc-1-*) C1="$C1 $z/temp";;
@@ -30,7 +30,7 @@ for z in /sys/class/thermal/thermal_zone*; do
 done
 CD_KGSL=""; CD_GPU=""; CD_HMX=""; CD_C0=""; CD_C1=""
 for c in /sys/class/thermal/cooling_device*; do
-  IFS= read -r t < $c/type || continue
+  IFS= read -r t < "$c/type" || continue
   case "$t" in
     kgsl) CD_KGSL=$c/cur_state;; gpu) CD_GPU=$c/cur_state;; cdsp_sw_hmx) CD_HMX=$c/cur_state;;
     cpu-cluster0) CD_C0=$c/cur_state;; cpu-cluster1) CD_C1=$c/cur_state;;
@@ -41,7 +41,7 @@ snap() {
   {
     echo "== $1 $(date '+%F %T') up=$(cut -d' ' -f1 /proc/uptime)"
     echo "dynamic_tj=$(cat $T/dynamic_tj) sconfig=$(cat $T/sconfig)"
-    echo "hwtrip=$(cat $HT0)/$(cat $HT1) gpu_trip2=$(cat $GT) nsp_trip2=$(cat $NT)"
+    echo "hwtrip=$(cat "$HT0")/$(cat "$HT1") gpu_trip2=$(cat "$GT") nsp_trip2=$(cat "$NT")"
     echo "p0=$(cat $P0/scaling_min_freq)/$(cat $P0/scaling_max_freq) p6=$(cat $P6/scaling_min_freq)/$(cat $P6/scaling_max_freq)"
     echo "gpu max_gpuclk=$(cat $K/max_gpuclk) thermal_pwrlevel=$(cat $K/thermal_pwrlevel)"
     echo "batt=$(cat $B/temp) cap=$(cat $B/capacity) status=$(cat $B/status) usb=$(cat $U/online)"
@@ -55,35 +55,35 @@ dmesg | tail -n 1 > "$OUT/dmesg_mark.txt"
 
 echo "uptime,c0max,c1max,gpumax,nspmax,cpu_therm,quiet,display,batt,p0max,p6max,p0cur,p6cur,lmh0,lmh6,gpuclk,gpubusy,cd_c0,cd_c1,cd_kgsl,cd_gpu,cd_hmx,ibat,vbat,cap,usb" > "$OUT/fast.csv"
 
-taskset 2 simpleperf stat -e cpu-cycles -a --per-core --interval 1000 --duration $MAX -o "$OUT/cycles.txt" >/dev/null 2>"$OUT/simpleperf.err" &
+taskset 2 simpleperf stat -e cpu-cycles -a --per-core --interval 1000 --duration "$MAX" -o "$OUT/cycles.txt" >/dev/null 2>"$OUT/simpleperf.err" &
 PP=$!
 
-mx() { m=0; for p in "$@"; do read v < $p; [ "$v" -gt "$m" ] && m=$v; done; echo $m; }
+mx() { m=0; for p in $1; do read -r v < "$p"; [ "$v" -gt "$m" ] && m=$v; done; echo "$m"; }
 LASTFG=""; LASTEV=""; i=0
 end=$(( $(cut -d. -f1 /proc/uptime) + MAX ))
 while :; do
-  read u x < /proc/uptime; s=${u%%.*}
+  read -r u _ < /proc/uptime; s=${u%%.*}
   [ "$s" -ge "$end" ] && break
   [ -e "$OUT/STOP" ] && break
-  c0=$(mx $C0); c1=$(mx $C1); g=$(mx $G); n=$(mx $N)
-  read ct < $CT; read qt < $QT; read dt < $DT; read bt < $B/temp
-  read a < $P0/scaling_max_freq; read b < $P6/scaling_max_freq
-  read e < $P0/scaling_cur_freq; read f < $P6/scaling_cur_freq
-  read l0 < /sys/kernel/lmh_stats_0/dcvsh_freq_limit; read l6 < /sys/kernel/lmh_stats_6/dcvsh_freq_limit
-  read gc < $K/gpuclk; read gb < $K/gpu_busy_percentage
-  read k0 < $CD_C0; read k1 < $CD_C1; read kk < $CD_KGSL; read kg < $CD_GPU; read kh < $CD_HMX
-  read ib < $B/current_now; read vb < $B/voltage_now; read cp < $B/capacity; read uo < $U/online
+  c0=$(mx "$C0"); c1=$(mx "$C1"); g=$(mx "$G"); n=$(mx "$N")
+  read -r ct < "$CT"; read -r qt < "$QT"; read -r dt < "$DT"; read -r bt < $B/temp
+  read -r a < $P0/scaling_max_freq; read -r b < $P6/scaling_max_freq
+  read -r e < $P0/scaling_cur_freq; read -r f < $P6/scaling_cur_freq
+  read -r l0 < /sys/kernel/lmh_stats_0/dcvsh_freq_limit; read -r l6 < /sys/kernel/lmh_stats_6/dcvsh_freq_limit
+  read -r gc < $K/gpuclk; read -r gb < $K/gpu_busy_percentage
+  read -r k0 < "$CD_C0"; read -r k1 < "$CD_C1"; read -r kk < "$CD_KGSL"; read -r kg < "$CD_GPU"; read -r kh < "$CD_HMX"
+  read -r ib < $B/current_now; read -r vb < $B/voltage_now; read -r cp < $B/capacity; read -r uo < $U/online
   echo "$u,$c0,$c1,$g,$n,$ct,$qt,$dt,$bt,$a,$b,$e,$f,$l0,$l6,$gc,${gb% %},$k0,$k1,$kk,$kg,$kh,$ib,$vb,$cp,$uo" >> "$OUT/fast.csv"
   if [ $((i % 10)) = 0 ]; then
     fg=$(dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | sed 's/.* u0 //; s/[}/].*//')
-    ev="dtj=$(cat $T/dynamic_tj) sc=$(cat $T/sconfig) hw=$(cat $HT0)/$(cat $HT1) gt=$(cat $GT) mi=$(pidof mi_thermald) p6=$(cat $P6/scaling_min_freq)/$b gmax=$(cat $K/max_gpuclk)"
+    ev="dtj=$(cat $T/dynamic_tj) sc=$(cat $T/sconfig) hw=$(cat "$HT0")/$(cat "$HT1") gt=$(cat "$GT") mi=$(pidof mi_thermald) p6=$(cat $P6/scaling_min_freq)/$b gmax=$(cat $K/max_gpuclk)"
     [ "$fg" != "$LASTFG" ] && { echo "$u fg=$fg" >> "$OUT/events.log"; LASTFG=$fg; }
     [ "$ev" != "$LASTEV" ] && { echo "$u $ev" >> "$OUT/events.log"; LASTEV=$ev; }
     [ "$c0" -ge 105000 ] || [ "$c1" -ge 105000 ] || [ "$g" -ge 105000 ] || [ "$bt" -ge 450 ] && \
       echo "$u WARN c0=$c0 c1=$c1 gpu=$g nsp=$n batt=$bt" >> "$OUT/events.log"
   fi
   i=$((i+1))
-  usleep $PER
+  usleep "$PER"
 done
 kill $PP 2>/dev/null; wait $PP 2>/dev/null
 snap end

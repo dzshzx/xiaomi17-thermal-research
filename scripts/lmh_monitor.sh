@@ -22,7 +22,7 @@ for q in /sys/class/powercap/qpt:*; do
  printf '%s\t%s\n' "$name" "$q/power_uw" >> "$OUT/power.tsv"
 done
 cp /data/adb/xiaomi_charge_thermal/config.conf "$OUT/config.start"
-readv() { local v; if IFS= read -r v < "$1" 2>/dev/null; then printf '%s' "$v"; else printf 'NA'; fi; }
+readv() { if IFS= read -r v < "$1" 2>/dev/null; then printf '%s' "$v"; else printf 'NA'; fi; }
 echo 'uptime_start,uptime_end,tj0_max_mC,tj1_max_mC,gpu_max_mC,cpu_therm_mC,batt_dC,body_dC,lmh0_pre,lmh6_pre,lmh0_post,lmh6_post,p0_max,p6_max,gpu_max_hz,dyntj_mC,usb,state_age_s,qmx0_max_mC,qmx1_max_mC' > "$OUT/samples.csv"
 i=0
 while [ "$i" -lt "$COUNT" ]; do

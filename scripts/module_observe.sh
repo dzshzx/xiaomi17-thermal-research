@@ -1,7 +1,7 @@
 #!/system/bin/sh
 # Continuous read-only module, SCMI-limit and charging-path observation.
 # Writes only its new evidence directory. No load, trace controls or sysfs writes.
-export PATH=/data/adb/ksu/bin:/system/bin:$PATH
+export PATH="/data/adb/ksu/bin:/system/bin:$PATH"
 OUT=$1
 [ -n "$OUT" ] || exit 2
 mkdir -p "$OUT" || exit 1
@@ -45,7 +45,7 @@ VROOT=NA
 for root in /dev/*/*/business-votable; do [ -r "$root/curr_max/status" ] && VROOT=$root && break; done
 printf 'vote_root=%s\n' "$VROOT" >> "$OUT/start.txt"
 header='sample,time,uptime_start,uptime_end,state_ts,mode,rt_active,rt_desc,gpu_active,ch_mode,trip_src,trip_reason,body_dC,battery_dC,battery_current_uA,battery_voltage_uV,battery_capacity_pct,usb_online,usb_current_uA,usb_voltage_uV,p0_min_khz,p0_max_khz,p0_cur_khz,p6_min_khz,p6_max_khz,p6_cur_khz,lmh0_pre_khz,lmh6_pre_khz,lmh0_post_khz,lmh6_post_khz,cpu_cluster0_state,cpu_cluster1_state,cpufreq0_state,cpufreq6_state,gpu_state,kgsl_state,gpu_max_hz,gpu_cur_hz,boost,cpu_nolimit_temp,sconfig,dynamic_tj_mC,wtr,wired_ctrl_limit,force_active,force_val,cp_die_dC,cp_ibus_mA,cp_vbus_mV,cp_ibus_total_mA,cp_chip_ok,quickchg_current_ratio,quickchg_type,common_quickchg_type,real_type,common_handle_state,common_stop_handle_charge,charge_suspend_status,tj0_max_mC,tj1_max_mC,qmx0_max_mC,qmx1_max_mC,gpu_hotspot_mC,cpu_therm_mC,detail,cpu_below_target'
-cpulog_prev=NA; detail_stamp=NA; tj0=NA; tj1=NA; q0=NA; q1=NA; gt=NA; ct=NA
+cpulog_prev=NA; tj0=NA; tj1=NA; q0=NA; q1=NA; gt=NA; ct=NA
 oldconf=NA; i=0
 trap 'echo "exit=$(now) sample=$i" >> "$OUT/start.txt"' EXIT
 trap 'exit 0' TERM INT HUP

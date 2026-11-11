@@ -6,7 +6,7 @@ D=/data/adb/xiaomi_charge_thermal
 mkdir -p "$O"
 echo "start $(date '+%F %T') N=$N" > "$O/summary.txt"
 max=0; over15=0; over30=0; i=0
-while [ $i -lt $N ]; do
+while [ $i -lt "$N" ]; do
   ts=$(sed -n 's/^ts_epoch=//p' "$D/state.txt" 2>/dev/null)
   now=$(date +%s)
   case "$ts" in ''|*[!0-9]*) echo "$now noread" >> "$O/gaps.txt" ;;

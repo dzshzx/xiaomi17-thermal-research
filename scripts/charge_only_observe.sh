@@ -19,7 +19,7 @@ WTR=/sys/class/xm_power/charger/charger_thermal/wired_thermal_remove
 
 ZB=""; ZBT=""; ZCH=""; ZQ=""; ZC2=""; ZCONN=""; C1=""; C0=""
 for z in /sys/class/thermal/thermal_zone*; do
-  IFS= read -r t < $z/type || continue
+  IFS= read -r t < "$z/type" || continue
   case "$t" in
     battery) ZB=$z/temp;; batt_therm) ZBT=$z/temp;; charger_therm) ZCH=$z/temp;;
     quiet_therm) ZQ=$z/temp;; conn_therm2) ZC2=$z/temp;; conn_therm) ZCONN=$z/temp;;
@@ -27,8 +27,8 @@ for z in /sys/class/thermal/thermal_zone*; do
   esac
 done
 rd() { cat "$1" 2>/dev/null | tr '\n' ' ' | sed 's/ *$//'; }
-mx() { m=0; for p in "$@"; do read v < $p; [ "$v" -gt "$m" ] && m=$v; done; echo $m; }
-vot() { cat $VD/$1/status 2>/dev/null | sed -n 's/.*effective=\([^ ]*\) type=[^ ]* v=\([0-9-]*\).*/\1:\2/p'; }
+mx() { m=0; for p in $1; do read -r v < "$p"; [ "$v" -gt "$m" ] && m=$v; done; echo "$m"; }
+vot() { cat "$VD/$1/status" 2>/dev/null | sed -n 's/.*effective=\([^ ]*\) type=[^ ]* v=\([0-9-]*\).*/\1:\2/p'; }
 
 {
   echo "start=$(date '+%F %T %z') up=$(cut -d' ' -f1 /proc/uptime) votable_dir=$VD"
@@ -36,7 +36,7 @@ vot() { cat $VD/$1/status 2>/dev/null | sed -n 's/.*effective=\([^ ]*\) type=[^ 
   echo "thermal_mode=$(cat /data/vendor/thermal/config/files.ini) mi_thermald=$(pidof mi_thermald) dynamic_tj=$(cat $TM/dynamic_tj)"
   echo "modules=$(ls /data/adb/modules | tr '\n' ' ')"
   echo "wtr=$(rd $WTR)"
-  for f in $CP/* $QC/* /sys/class/xm_power/typec/*; do [ -f "$f" ] && echo "$f=$(rd "$f" | cut -c1-200)"; done
+  for f in "$CP"/* "$QC"/* /sys/class/xm_power/typec/*; do [ -f "$f" ] && echo "$f=$(rd "$f" | cut -c1-200)"; done
 } > "$OUT/static.txt" 2>&1
 
 echo "wall,up,batt_01c,z_battery,z_batt_therm,z_charger,z_quiet,z_conn2,c1max,c0max,ibat_uA,vbat_uV,cap,status,usb_online,usb_type,usb_uA,usb_uV,cp_vbus,cp_ibus,cp_tdie,cp_vusb,qc_type,cp_cur_limit,eff_curr_max,eff_single,eff_multi,eff_buck_curr,eff_buck_in,eff_qc_dis,eff_qc_en,eff_suspend,eff_chg_en,tm_charger_temp,tm_board_charge,tm_temp_state,sconfig,screen_state,bl_brightness,wake,sc_board_temp,sc_scene,sc_smart_chg,sc_sic_mode,sc_night" > "$OUT/samples.csv"
@@ -46,15 +46,15 @@ RP=$!
 LASTV=""; i=0
 end=$(( $(cut -d. -f1 /proc/uptime) + MAX ))
 while :; do
-  read u x < /proc/uptime; s=${u%%.*}
+  read -r u _ < /proc/uptime; s=${u%%.*}
   [ "$s" -ge "$end" ] && break
   [ -e "$OUT/STOP" ] && break
   if [ $((i % 5)) = 0 ]; then cpv="$(rd $CP/vbus),$(rd $CP/ibus),$(rd $CP/tdie),$(rd $CP/vusb)"; wk=$(dumpsys power 2>/dev/null | sed -n "s/^ *mWakefulness=\([A-Za-z]*\).*/\1/p" | head -1); scv="$(rd $SC/board_temp),$(rd $SC/scene),$(rd $SC/smart_chg),$(rd $SC/smart_sic_mode),$(rd $SC/smart_night)"; fi
-  echo "$(date '+%T'),$u,$(rd $B/temp),$(rd $ZB),$(rd $ZBT),$(rd $ZCH),$(rd $ZQ),$(rd $ZC2),$(mx $C1),$(mx $C0),$(rd $B/current_now),$(rd $B/voltage_now),$(rd $B/capacity),$(rd $B/status),$(rd $U/online),$(rd $U/usb_type | tr ' ' '|'),$(rd $U/current_now),$(rd $U/voltage_now),$cpv,$(rd $QC/quick_charge_type),$(rd $QC/current_limit),$(vot curr_max),$(vot single_chg_cur),$(vot multi_chg_cur),$(vot buck_charge_curr),$(vot buck_input),$(vot quick_chg_disable),$(vot quick_chg_en),$(vot input_suspend),$(vot chg_enable),$(rd $TM/charger_temp),$(rd $TM/board_sensor_charge_temp),$(rd $TM/temp_state),$(rd $TM/sconfig),$(rd $TM/screen_state),$(rd $BL/brightness),$wk,$scv" >> "$OUT/samples.csv"
+  echo "$(date '+%T'),$u,$(rd $B/temp),$(rd "$ZB"),$(rd "$ZBT"),$(rd "$ZCH"),$(rd "$ZQ"),$(rd "$ZC2"),$(mx "$C1"),$(mx "$C0"),$(rd $B/current_now),$(rd $B/voltage_now),$(rd $B/capacity),$(rd $B/status),$(rd $U/online),$(rd $U/usb_type | tr ' ' '|'),$(rd $U/current_now),$(rd $U/voltage_now),$cpv,$(rd $QC/quick_charge_type),$(rd $QC/current_limit),$(vot curr_max),$(vot single_chg_cur),$(vot multi_chg_cur),$(vot buck_charge_curr),$(vot buck_input),$(vot quick_chg_disable),$(vot quick_chg_en),$(vot input_suspend),$(vot chg_enable),$(rd $TM/charger_temp),$(rd $TM/board_sensor_charge_temp),$(rd $TM/temp_state),$(rd $TM/sconfig),$(rd $TM/screen_state),$(rd "$BL/brightness"),$wk,$scv" >> "$OUT/samples.csv"
   if [ $((i % 10)) = 0 ]; then
-    v=""; for d in $VD/*; do v="$v$(basename $d)=$(cat $d/status 2>/dev/null | grep effective | sed 's/.*effective=//');"; done
+    v=""; for d in "$VD"/*; do v="$v$(basename "$d")=$(cat "$d/status" 2>/dev/null | grep effective | sed 's/.*effective=//');"; done
     if [ "$v" != "$LASTV" ]; then
-      { echo "=== $(date '+%T') up=$u"; for d in $VD/*; do echo "-- $(basename $d)"; cat $d/status 2>/dev/null; done; } >> "$OUT/votables.log"
+      { echo "=== $(date '+%T') up=$u"; for d in "$VD"/*; do echo "-- $(basename "$d")"; cat "$d/status" 2>/dev/null; done; } >> "$OUT/votables.log"
       LASTV=$v
     fi
     echo "$(date '+%T') up=$u batt=$(rd $B/temp) cap=$(rd $B/capacity) usb=$(rd $U/online)" > "$OUT/heartbeat.txt"
