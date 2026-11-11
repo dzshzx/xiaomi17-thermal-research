@@ -20,27 +20,42 @@ const sv = id => $(id)._opts[+$(id).value].v;
 function withCur(list, v){ return (v != null && v !== 0 && v !== '' && list.indexOf(v) < 0) ? list.concat([v]) : list; }
 const asc = a => a.slice().sort((x, y) => x - y);
 
+// CPU 档：性能核、超大核两个滑块与「跟随」开关
+function stepFieldsRt(r, q){
+  let o0, o6;
+  let html = '';
+  o0 = asc(withCur(q.f0, r && r[1])).map(v => ({ v, label: cpuMHz(v) })).concat([{ v: 0, label: '不限制' }]);
+  o6 = asc(withCur(q.f6, r && r[2])).map(v => ({ v, label: cpuMHz(v) + (q.boost.indexOf(v) >= 0 ? '（需开最高两档）' : '') })).concat([{ v: 0, label: '不限制' }]);
+  html += slider('sh-v0', o0, r ? r[1] : 2745600, '性能核最高');
+  html += '<div class="fld" style="border-bottom:0;padding-bottom:0"><label class="check"><input type="checkbox" id="sh-fol"' + (!r || r[2] === '' ? ' checked' : '') + '> 超大核跟随性能核自动选择</label></div>';
+  html += slider('sh-v6', o6, r && r[2] !== '' ? r[2] : 3859200, '超大核最高');
+  return { html, o0, o6 };
+}
+// GPU 档：一个滑块
+function stepFieldsGpu(r, q){
+  let o0;
+  let html = '';
+  o0 = asc(withCur(q.gpu, r && r[1])).map(v => ({ v, label: gpuMHz(v) })).concat([{ v: 0, label: '不限制' }]);
+  html += slider('sh-v0', o0, r ? r[1] : 826000000, 'GPU 最高');
+  return { html, o0 };
+}
+// 充电档：「交给系统」开关、封顶电流滑块与说明
+function stepFieldsCh(r){
+  let oc;
+  let html = '';
+  oc = asc(withCur(CH_MA, r && r[1])).map(v => ({ v, label: chA(v) + '（' + v + 'mA）' }));
+  html += '<div class="fld" style="border-bottom:0;padding-bottom:0"><label class="check"><input type="checkbox" id="sh-orig"' + (r && r[1] === 0 ? ' checked' : '') + '> 这一段交给系统</label></div>';
+  html += slider('sh-v0', oc, r && r[1] ? r[1] : 8000, '封顶电流');
+  html += '<div class="hint">封顶期间系统充电温控恢复参与；电池比第一档还凉时，实际电流还会取系统电池温度保护中更小的。</div>';
+  return { html, oc };
+}
 function stepSheet(w, i){
   const d = cur(w), r = i >= 0 ? d.rows[i] : null, q = F();
   const t = r ? r[0] : (d.rows.length ? Math.min(900, d.rows[d.rows.length - 1][0] + 30) : (w === 'ch' ? 420 : 450));
   let html = '<h3>' + (r ? '修改这一档' : '添加一档') + '</h3><div class="sub">' + (w === 'ch' ? '电池' : '机身') + '温度不超过这个值、且高于上一档时生效；最后一档在更热时也继续生效' + '</div>';
   html += '<div class="fld"><div class="fl">温度 (°C)</div>' + stepper('sh-t', (t / 10).toFixed(1)) + '</div>';
-  let o0, o6, oc;
-  if (w === 'rt') {
-    o0 = asc(withCur(q.f0, r && r[1])).map(v => ({ v, label: cpuMHz(v) })).concat([{ v: 0, label: '不限制' }]);
-    o6 = asc(withCur(q.f6, r && r[2])).map(v => ({ v, label: cpuMHz(v) + (q.boost.indexOf(v) >= 0 ? '（需开最高两档）' : '') })).concat([{ v: 0, label: '不限制' }]);
-    html += slider('sh-v0', o0, r ? r[1] : 2745600, '性能核最高');
-    html += '<div class="fld" style="border-bottom:0;padding-bottom:0"><label class="check"><input type="checkbox" id="sh-fol"' + (!r || r[2] === '' ? ' checked' : '') + '> 超大核跟随性能核自动选择</label></div>';
-    html += slider('sh-v6', o6, r && r[2] !== '' ? r[2] : 3859200, '超大核最高');
-  } else if (w === 'gpu') {
-    o0 = asc(withCur(q.gpu, r && r[1])).map(v => ({ v, label: gpuMHz(v) })).concat([{ v: 0, label: '不限制' }]);
-    html += slider('sh-v0', o0, r ? r[1] : 826000000, 'GPU 最高');
-  } else {
-    oc = asc(withCur(CH_MA, r && r[1])).map(v => ({ v, label: chA(v) + '（' + v + 'mA）' }));
-    html += '<div class="fld" style="border-bottom:0;padding-bottom:0"><label class="check"><input type="checkbox" id="sh-orig"' + (r && r[1] === 0 ? ' checked' : '') + '> 这一段交给系统</label></div>';
-    html += slider('sh-v0', oc, r && r[1] ? r[1] : 8000, '封顶电流');
-    html += '<div class="hint">封顶期间系统充电温控恢复参与；电池比第一档还凉时，实际电流还会取系统电池温度保护中更小的。</div>';
-  }
+  const { html: fields, o0, o6, oc } = w === 'rt' ? stepFieldsRt(r, q) : (w === 'gpu' ? stepFieldsGpu(r, q) : stepFieldsCh(r));
+  html += fields;
   html += '<div class="sbtns">' + (r ? '<button class="d" data-act="delstep">删除</button>' : '') + '<button class="s" data-act="close">取消</button><button class="p" data-act="done">完成</button></div>';
   openSheet(html, () => {
     const tv = parseFloat($('sh-t').value);
