@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/dzshzx/xiaomi17-thermal-research/module/v3/daemon/internal/conf"
 	"github.com/dzshzx/xiaomi17-thermal-research/module/v3/daemon/internal/curve"
 	"github.com/dzshzx/xiaomi17-thermal-research/module/v3/daemon/internal/nodes"
 	"github.com/dzshzx/xiaomi17-thermal-research/module/v3/daemon/internal/paths"
@@ -205,26 +206,33 @@ func lastDigits(s, key string) string {
 	return r[:j]
 }
 
-// chargeStep 是主循环 ③ 充电侧曲线。台账可能晚挂载或失效；未就绪不允许保持强制限流/放行状态。
-func (e *Engine) chargeStep() {
+// chargeBand 选本轮的充电档并记下（档序号，曲线为空时为 0）。
+func (e *Engine) chargeBand(c *conf.Config, t int64) int {
+	// 选档：温度 <= 某档温度即用该档（每档温度是上界），高于末档仍用末档（curve.ChargeBand）。
+	// 回差：目标档比当前档更松（温度回落）时，按 T+CHARGE_HYST 再判一次，取两者中更紧的
+	b, _ := curve.ChargeBand(t, c.ChargeCurve)
+	if c.ChargeCurve == e.chBandCurve && e.chBandSet && b < e.chBand {
+		b2, _ := curve.ChargeBand(t+c.ChargeHyst, c.ChargeCurve)
+		if b2 >= e.chBand {
+			b2 = e.chBand
+		}
+		if b2 > b {
+			b = b2
+		}
+	}
+	e.chBand, e.chBandSet, e.chBandCurve = b, true, c.ChargeCurve
+	return b
+}
+
+// chargeDecide 重新发现台账并按曲线决定本轮去向：next 为 original | limit:<mA> | bypass；
+// keep 为交还原厂时是否保留档位记录，failed 为限流写入是否失败。
+func (e *Engine) chargeDecide() (string, bool, bool) {
 	c := &e.cfg
 	e.refreshVote()
 	next, keep, failed := "original", false, false
 	if c.Enable == 1 && c.ChargeEnable == 1 && e.state == "ARMED" && e.t != nil {
 		t := *e.t
-		// 选档：温度 <= 某档温度即用该档（每档温度是上界），高于末档仍用末档（curve.ChargeBand）。
-		// 回差：目标档比当前档更松（温度回落）时，按 T+CHARGE_HYST 再判一次，取两者中更紧的
-		b, _ := curve.ChargeBand(t, c.ChargeCurve)
-		if c.ChargeCurve == e.chBandCurve && e.chBandSet && b < e.chBand {
-			b2, _ := curve.ChargeBand(t+c.ChargeHyst, c.ChargeCurve)
-			if b2 >= e.chBand {
-				b2 = e.chBand
-			}
-			if b2 > b {
-				b = b2
-			}
-		}
-		e.chBand, e.chBandSet, e.chBandCurve = b, true, c.ChargeCurve
+		b := e.chargeBand(c, t)
 		if b > 0 {
 			cval, _ := curve.ChargeBandValue(b, c.ChargeCurve)
 			// 零值档是曲线本身要求交还原厂：保留档位记录，降温时照样按回差放宽
@@ -255,6 +263,12 @@ func (e *Engine) chargeStep() {
 			}
 		}
 	}
+	return next, keep, failed
+}
+
+// chargeStep 是主循环 ③ 充电侧曲线。台账可能晚挂载或失效；未就绪不允许保持强制限流/放行状态。
+func (e *Engine) chargeStep() {
+	next, keep, failed := e.chargeDecide()
 	if next == "original" {
 		if !keep {
 			e.chBandSet = false
