@@ -62,12 +62,24 @@ func TestParseRules(t *testing.T) {
 	}
 }
 
+// 芯片阈值组：范围内的值逐项读入；非数字按 0 交给 tjCheck 回落，TJ_CURVE_HYST 非数字回 3000
+func TestParseTJGroup(t *testing.T) {
+	c := load(t, "TJ_TARGET=95000\nTJ_GUARD=100000\nTJ_GUARD_HOLD=10\nTJ_GUARD_REARM=90000\nTJ_GUARD_COOL=30\nTJ_CURVE_HYST=5000\n")
+	if c.TJTarget != 95000 || c.TJGuard != 100000 || c.TJGuardHold != 10 || c.TJGuardRearm != 90000 || c.TJGuardCool != 30 || c.TJCurveHyst != 5000 {
+		t.Errorf("in range: %+v", c)
+	}
+	c = load(t, "TJ_CURVE_HYST=x\nTJ_GUARD_HOLD=x\nTJ_GUARD_COOL=x\n")
+	if c.TJCurveHyst != 3000 || c.TJGuardHold != 4 || c.TJGuardCool != 60 {
+		t.Errorf("non-numeric: hyst=%d hold=%d cool=%d", c.TJCurveHyst, c.TJGuardHold, c.TJGuardCool)
+	}
+}
+
 func TestCheck(t *testing.T) {
 	bad := map[string]string{
 		"enable=1": "键名只能是大写字母、数字和下划线", "NOPE=1": "未知配置项 NOPE", "ENABLE=2": "ENABLE 只能是 0 或 1",
 		"FUSE_TEMP=4$0": "FUSE_TEMP 含非法字符（引号、$、反引号、反斜杠或换行）", "RUNTIME_CURVE=": "曲线格式非法（应为 数字:数字 或 数字:数字/数字，空格分隔）",
 		"CHARGE_CURVE=": "充电曲线至少需要一档", "GPU_CURVE=1:2/3": "曲线格式非法（应为 数字:数字，空格分隔）",
-		"TJ_TARGET=79999": "范围 80000..105000", "TJ_GUARD=80000": "范围 80001..115000", "TJ_TARGET=x": "数值非法（m°C 整数）",
+		"TJ_TARGET=79999": "范围 80000..105000", "TJ_TARGET=105001": "范围 80000..105000", "TJ_GUARD=80000": "范围 80001..115000", "TJ_TARGET=x": "数值非法（m°C 整数）",
 		"REARM_HOLD=-1": "REARM_HOLD 数值非法（非负整数）", "RUNTIME_HYST=1.5": "RUNTIME_HYST 数值非法（非负整数）",
 	}
 	for kv, want := range bad {
@@ -77,7 +89,7 @@ func TestCheck(t *testing.T) {
 			t.Errorf("Check(%s) = %v want %s", kv, err, want)
 		}
 	}
-	for _, kv := range []string{"ENABLE=1", "TJ_CURVE=", "RUNTIME_CURVE=420:3187200/4262400 460:2745600", "CHARGE_CURVE=400:8000", "TJ_TARGET=105000", "TJ_GUARD=115000", "RUNTIME_HYST=0", "GPU_HYST=50"} {
+	for _, kv := range []string{"ENABLE=1", "TJ_CURVE=", "TJ_CURVE=90000:3187200/4262400", "RUNTIME_CURVE=420:3187200/4262400 460:2745600", "CHARGE_CURVE=400:8000", "TJ_TARGET=105000", "TJ_GUARD=115000", "RUNTIME_HYST=0", "GPU_HYST=50"} {
 		k, v, _ := splitKV(kv)
 		if err := Check(k, v); err != nil {
 			t.Errorf("Check(%s) = %v", kv, err)
