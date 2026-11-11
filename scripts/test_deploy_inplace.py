@@ -40,12 +40,17 @@ exec python3 -c 'import sys,zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys
 # 只对写入模块目录的复制注入故障：corrupt = 复制后改写目标字节；fail = 不复制并返回 1；
 # etxtbsy = 直接写模块目录下的 xtcd 一律失败（内核拒绝覆盖正在运行的程序），经临时名 mv 不受影响。
 # once = 只注入一次（回滚时的复制正常）；always = 每次都注入（模拟回滚也失败）
+# 对备份目录的复制另有两种：backup_fail = 备份复制失败；backup_corrupt = 备份复制成功但内容与模块目录不一致。
 CPWRAP = '''#!/bin/sh
 eval "dst=\\${$#}"
 if [ "$XTC_FAULT" = etxtbsy ]; then
   case "$dst" in "$XTC_MOD"/xtcd) echo "cp: $dst: Text file busy" >&2; exit 1;; esac
   exec "$REAL_CP" "$@"
 fi
+case "$dst" in "$XTC_WORK"/module-backup-*)
+  if [ "$XTC_FAULT" = backup_fail ]; then echo "cp: injected failure" >&2; exit 1; fi
+  if [ "$XTC_FAULT" = backup_corrupt ]; then "$REAL_CP" "$@" || exit $?; echo corrupted >> "$dst/module.prop"; exit 0; fi;;
+esac
 case "$dst" in "$XTC_MOD"/*"$XTC_FAULT_FILE")
   if [ "$XTC_FAULT_WHEN" = always ] || [ ! -e "$XTC_FLAG" ]; then
     : > "$XTC_FLAG"
@@ -134,6 +139,9 @@ CASES = [
     ('ZIP 根目录是其他模块（id=other）：不部署不重启', {'other_id': True}, {'rc': 1, 'restarted': 0, 'same_as_before': True, 'backups': 0, 'leftovers': 0}),
     ('模块目录是 v2 安装：不部署不重启', {'v2': True}, {'rc': 1, 'restarted': 0, 'same_as_before': True, 'backups': 0, 'leftovers': 0}),
     ('回滚时备份已不在：不删光模块目录', {'fault': 'fail', 'rm_backup': '1'}, {'rc': 2, 'restarted': 0, 'wiped': False}),
+    ('xtcd 写临时名失败：报复制失败并回滚', {'fault': 'fail', 'fault_file': '.xtcd.new'}, {'rc': 1, 'restarted': 0, 'same_as_before': True, 'backups': 1, 'backup_ok': True}),
+    ('备份复制失败：不动模块', {'fault': 'backup_fail', 'fault_file': '/nonexistent'}, {'rc': 1, 'restarted': 0, 'same_as_before': True, 'backups': 0, 'leftovers': 0}),
+    ('备份内容与模块目录不一致：不动模块', {'fault': 'backup_corrupt', 'fault_file': '/nonexistent'}, {'rc': 1, 'restarted': 0, 'same_as_before': True, 'backup_ok': False, 'leftovers': 0}),
     ('正在运行的 xtcd 不能原地覆盖：经临时名替换后部署成功', {'fault': 'etxtbsy', 'when': 'always'}, {'rc': 0, 'restarted': 1, 'same_as_new': True, 'backups': 1, 'leftovers': 0}),
 ]
 
@@ -142,7 +150,9 @@ MUST_SAY = {'复制后字节不符：回滚且不重启': '已回滚', '复制�
             '文件已更新但守护重启失败：单独退出码': '文件已更新', 'ZIP 多套一层目录：不部署不重启': 'ZIP 结构不对',
             'ZIP 根目录是其他模块（id=other）：不部署不重启': 'ZIP 结构不对',
             '模块目录是 v2 安装：不部署不重启': '不支持原地升级',
-            '回滚时备份已不在：不删光模块目录': '回滚未确认'}
+            '回滚时备份已不在：不删光模块目录': '回滚未确认',
+            'xtcd 写临时名失败：报复制失败并回滚': '复制 xtcd 失败',
+            '备份复制失败：不动模块': '备份未确认', '备份内容与模块目录不一致：不动模块': '备份未确认'}
 
 if __name__ == '__main__':
     fails = 0
