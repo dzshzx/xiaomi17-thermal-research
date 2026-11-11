@@ -200,6 +200,41 @@ func TestLayerTJGuard(t *testing.T) {
 	})
 }
 
+// Tj 保险的边界：阈值本身算过热、恢复门槛本身算冷却；保护中回升到门槛以上，冷却计时从头算。
+func TestLayerTJGuardEdges(t *testing.T) {
+	runCases(t, []lcase{
+		{"等于保险阈值算过热", func(f *fx) string {
+			f.sync(1)
+			f.step()
+			f.write("z/cpu/temp", "107000\n")
+			f.steps(2)
+			a := f.l.TJState
+			f.step()
+			return a + " " + f.l.TJState
+		}, "armed guard"},
+		{"等于恢复门槛算冷却", func(f *fx) string {
+			f.hot()
+			f.write("z/cpu/temp", "95000\n")
+			f.steps(30)
+			a := f.l.TJState
+			f.step()
+			return a + " " + f.l.TJState
+		}, "guard armed"},
+		{"冷却中回升则重新计时", func(f *fx) string {
+			f.hot()
+			f.write("z/cpu/temp", "90000\n")
+			f.steps(20)
+			f.write("z/cpu/temp", "100000\n")
+			f.step()
+			f.write("z/cpu/temp", "90000\n")
+			f.steps(30)
+			a := f.l.TJState
+			f.step()
+			return a + " " + f.l.TJState
+		}, "guard armed"},
+	})
+}
+
 func TestLayerSets(t *testing.T) {
 	runCases(t, []lcase{
 		// 24
