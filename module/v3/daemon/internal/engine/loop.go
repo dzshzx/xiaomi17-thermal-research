@@ -145,25 +145,7 @@ func (e *Engine) boostStep() {
 	bf := e.env.Sys(paths.Boost)
 	switch {
 	case c.Enable == 1 && c.BoostEnable == 0:
-		// 节点不存在或读不到时不动作；写不进时每轮重试但只记一次日志
-		bv := nodes.ReadClean(bf)
-		if bv != "" && bv != "0" {
-			e.boostApply()
-			// 写后读回：节点被外部设为只读时如实记录，不把尝试当成功
-			if now := nodes.ReadClean(bf); now != "0" {
-				if e.boostWarn != "disable-failed" {
-					e.log("boost: 关闭失败（读回 " + or(now, "?") + "，节点可能被设为只读）")
-				}
-				e.boostWarn = "disable-failed"
-			} else {
-				if e.boostWarn != "disable" {
-					e.log("boost: disabled (Prime 上限降至 4396800)")
-				}
-				e.boostWarn = "disable"
-			}
-		} else if bv == "0" {
-			e.boostWarn = ""
-		}
+		e.boostEnforceOff(bf)
 		e.boostActive = true
 	case e.boostActive:
 		e.boostRestore()
@@ -188,6 +170,29 @@ func (e *Engine) boostStep() {
 		} else {
 			e.boostWarn = ""
 		}
+	}
+}
+
+// boostEnforceOff 是 BOOST_ENABLE=0 时的一轮：读到不是 0 就关闭并读回确认。
+func (e *Engine) boostEnforceOff(bf string) {
+	// 节点不存在或读不到时不动作；写不进时每轮重试但只记一次日志
+	bv := nodes.ReadClean(bf)
+	if bv != "" && bv != "0" {
+		e.boostApply()
+		// 写后读回：节点被外部设为只读时如实记录，不把尝试当成功
+		if now := nodes.ReadClean(bf); now != "0" {
+			if e.boostWarn != "disable-failed" {
+				e.log("boost: 关闭失败（读回 " + or(now, "?") + "，节点可能被设为只读）")
+			}
+			e.boostWarn = "disable-failed"
+		} else {
+			if e.boostWarn != "disable" {
+				e.log("boost: disabled (Prime 上限降至 4396800)")
+			}
+			e.boostWarn = "disable"
+		}
+	} else if bv == "0" {
+		e.boostWarn = ""
 	}
 }
 
