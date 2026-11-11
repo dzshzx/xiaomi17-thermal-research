@@ -2,7 +2,8 @@ package layer
 
 // shell 测试之外的补充：日志文案逐行对照、数据文件格式、discover_tj 分类、tj_curve_eval 回差、启动日志行、
 // Tj 保险边界、所有权记录的读取失败与重复核对、配置层同步的放置与回滚分支。
-// 日志期望值取自把同一操作序列交给 shell 版（test_tj_layer.py 的 prelude+FUNCS+tail）跑出的 $D/log。
+// TestLogLinesMatchShell 的日志期望值取自把同一操作序列交给 shell 版（test_tj_layer.py 的 prelude+FUNCS+tail）跑出的 $D/log；
+// 其余用例的期望值按 Go 版现行行为写定，没有与 shell 版对照。
 
 import (
 	"errors"
