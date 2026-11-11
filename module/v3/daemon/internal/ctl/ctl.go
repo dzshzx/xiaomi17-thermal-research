@@ -103,12 +103,7 @@ func Run(e paths.Env, args []string, stdout, stderr io.Writer) int {
 	}
 	switch cmd {
 	case "status":
-		if b, err := os.ReadFile(c.stateFile()); err == nil && isFile(c.stateFile()) {
-			c.out.Write(b)
-		} else {
-			c.println("no state yet")
-		}
-		return 0
+		return c.status()
 	case "snapshot":
 		c.snapshot()
 		return 0
@@ -145,19 +140,7 @@ func Run(e paths.Env, args []string, stdout, stderr io.Writer) int {
 		return 0
 	case "set":
 		k, v := arg(0), arg(1)
-		if k == "" || v == "" {
-			return c.usage(1)
-		}
-		if !keyChars(k) {
-			c.println("键名只能是大写字母、数字和下划线")
-			return 1
-		}
-		// 反斜杠同样拒绝：配置值不需要它，混进去的转义序列在不同 shell 下含义不一
-		if strings.ContainsAny(v, "\"$`\\\n\r") {
-			c.println("非法字符（含引号、$、反引号、反斜杠或换行）")
-			return 1
-		}
-		return c.setAndSay(k, v, "OK "+k+"="+v)
+		return c.set(k, v)
 	case "enable":
 		if v := arg(0); v != "0" && v != "1" {
 			c.println("用法: enable <0|1>")
@@ -175,17 +158,7 @@ func Run(e paths.Env, args []string, stdout, stderr io.Writer) int {
 		c.printWords(c.freqs6())
 		return 0
 	case "boostfreqs":
-		// 输出 boost 专用频率（每行一个）。这些档位不在 scaling_available_frequencies 中，
-		// 只在 boost 启用时可用；WebUI 用它给显示加标注，避免用户误以为数值出错。
-		// shell 管道末尾是 grep -v '^$'：一行都没有时退出码 1
-		fs := c.boostFreqs()
-		for _, f := range fs {
-			c.println(f)
-		}
-		if len(fs) == 0 {
-			return 1
-		}
-		return 0
+		return c.printBoostFreqs()
 	case "gpfreqs":
 		c.printWords(c.gpuFreqs())
 		return 0
@@ -199,25 +172,9 @@ func Run(e paths.Env, args []string, stdout, stderr io.Writer) int {
 		}
 		return 0
 	case "version":
-		// 版本号只有一个来源：module.prop。WebUI 运行时取，避免写死在页面里漂移。
-		v := propValue(c.e.ModFile("module.prop"), "version")
-		code := propValue(c.e.ModFile("module.prop"), "versionCode")
-		if v == "" {
-			v = "unknown"
-		}
-		if code == "" {
-			code = "0"
-		}
-		c.println("version=" + v)
-		c.println("versionCode=" + code)
-		return 0
+		return c.version()
 	case "alive":
-		if p, ok := findDaemon(c.e); ok {
-			c.println("alive pid=" + strconv.Itoa(p))
-		} else {
-			c.println("dead")
-		}
-		return 0
+		return c.alive()
 	case "restart":
 		return c.restart()
 	case "", "-h", "--help", "help":
@@ -300,6 +257,74 @@ func (c *ctx) tjValue(cmd, v string) int {
 		return 1
 	}
 	return c.setAndSay("TJ_GUARD", v, "OK TJ_GUARD="+v)
+}
+
+// status 打印 state.txt；还没有时打印 no state yet。
+func (c *ctx) status() int {
+	if b, err := os.ReadFile(c.stateFile()); err == nil && isFile(c.stateFile()) {
+		c.out.Write(b)
+	} else {
+		c.println("no state yet")
+	}
+	return 0
+}
+
+// set 校验键名与值后写入单项配置。
+func (c *ctx) set(k, v string) int {
+	if k == "" || v == "" {
+		return c.usage(1)
+	}
+	if !keyChars(k) {
+		c.println("键名只能是大写字母、数字和下划线")
+		return 1
+	}
+	// 反斜杠同样拒绝：配置值不需要它，混进去的转义序列在不同 shell 下含义不一
+	if strings.ContainsAny(v, "\"$`\\\n\r") {
+		c.println("非法字符（含引号、$、反引号、反斜杠或换行）")
+		return 1
+	}
+	return c.setAndSay(k, v, "OK "+k+"="+v)
+}
+
+// printBoostFreqs 每行输出一个 boost 专用频率；一行都没有时退出码 1。
+func (c *ctx) printBoostFreqs() int {
+	// 输出 boost 专用频率（每行一个）。这些档位不在 scaling_available_frequencies 中，
+	// 只在 boost 启用时可用；WebUI 用它给显示加标注，避免用户误以为数值出错。
+	// shell 管道末尾是 grep -v '^$'：一行都没有时退出码 1
+	fs := c.boostFreqs()
+	for _, f := range fs {
+		c.println(f)
+	}
+	if len(fs) == 0 {
+		return 1
+	}
+	return 0
+}
+
+// version 打印模块版本与版本号（来自 module.prop）。
+func (c *ctx) version() int {
+	// 版本号只有一个来源：module.prop。WebUI 运行时取，避免写死在页面里漂移。
+	v := propValue(c.e.ModFile("module.prop"), "version")
+	code := propValue(c.e.ModFile("module.prop"), "versionCode")
+	if v == "" {
+		v = "unknown"
+	}
+	if code == "" {
+		code = "0"
+	}
+	c.println("version=" + v)
+	c.println("versionCode=" + code)
+	return 0
+}
+
+// alive 打印守护是否在运行。
+func (c *ctx) alive() int {
+	if p, ok := findDaemon(c.e); ok {
+		c.println("alive pid=" + strconv.Itoa(p))
+	} else {
+		c.println("dead")
+	}
+	return 0
 }
 
 // log 等价于 `tail -n "${1:-30}" "$LOG" 2>/dev/null || echo "no log"`。
