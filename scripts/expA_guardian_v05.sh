@@ -54,10 +54,11 @@ write_node() {
 }
 
 RESTORED=0
+# shellcheck disable=SC2329 # cleanup 只由下面的 trap 调用；脚本末尾有 exit 时 shellcheck 误判为从未调用
 cleanup() {
   log "cleanup: signal -> restore"
   if [ "$GO" = 1 ] && [ "$RESTORED" = 0 ]; then
-    if write_node 0; then RESTORED=1; log "cleanup ok: node=$(rd $NODE)"; else log "cleanup FAILED: node=$(rd $NODE)"; fi
+    if write_node 0; then RESTORED=1; log "cleanup ok: node=$(rd "$NODE")"; else log "cleanup FAILED: node=$(rd "$NODE")"; fi
   fi
 }
 trap 'cleanup; exit 4' INT TERM HUP
@@ -73,7 +74,7 @@ snap() {
   cat /sys/class/xm_power/charger/strategy_pbb/pbb_normal_info >> "$d/pbb.txt" 2>&1
   for p in /dev/yaguhr_y/xiflchiu/business-votable/*/; do
     n=${p%/}; n=${n##*/}
-    { echo "force_active=$(rd $p/force_active)"; echo "force_val=$(rd $p/force_val)"; cat "$p/status" 2>/dev/null; } > "$d/$n.txt" 2>/dev/null
+    { echo "force_active=$(rd "$p/force_active")"; echo "force_val=$(rd "$p/force_val")"; cat "$p/status" 2>/dev/null; } > "$d/$n.txt" 2>/dev/null
   done
   log "snapshot: $tag ($(ls "$d" 2>/dev/null | wc -l) files) -> $d"
 }

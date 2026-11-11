@@ -5,9 +5,9 @@ W=/data/local/tmp/thermal_work
 T=/sys/class/thermal; P=/sys/devices/system/cpu/cpufreq
 OUT=$W/hotwatch.log
 : > $OUT
-ZT=$(for z in $T/thermal_zone*/; do [ "$(cat $z/type 2>/dev/null)" = cpu_therm ] && { echo $z/temp; break; }; done)
+ZT=$(for z in "$T"/thermal_zone*/; do [ "$(cat "$z/type" 2>/dev/null)" = cpu_therm ] && { echo "$z/temp"; break; }; done)
 snap(){ printf '%s batt=%s cputh=%s p0max=%s p6max=%s c8=%s c9=%s c30=%s c32=%s c33=%s c34=%s c35=%s c36=%s on4=%s on5=%s on7=%s nolim=%s sp=%s\n' \
- "$1" "$(cat /sys/class/power_supply/battery/temp 2>/dev/null)" "$(cat $ZT 2>/dev/null)" \
+ "$1" "$(cat /sys/class/power_supply/battery/temp 2>/dev/null)" "$(cat "$ZT" 2>/dev/null)" \
  "$(cat $P/policy0/scaling_max_freq 2>/dev/null)" "$(cat $P/policy6/scaling_max_freq 2>/dev/null)" \
  "$(cat $T/cooling_device8/cur_state 2>/dev/null)" "$(cat $T/cooling_device9/cur_state 2>/dev/null)" \
  "$(cat $T/cooling_device30/cur_state 2>/dev/null)" "$(cat $T/cooling_device32/cur_state 2>/dev/null)" \

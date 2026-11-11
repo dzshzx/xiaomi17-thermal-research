@@ -12,21 +12,21 @@ echo 51000 > $NL
 sleep 2
 echo "after nolimit=51000: p0max=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq) p6max=$(cat /sys/devices/system/cpu/cpufreq/policy6/scaling_max_freq)" >> "$OUT"
 
-find_cdev() { for d in /sys/class/thermal/cooling_device*; do [ "$(cat $d/type 2>/dev/null)" = "$1" ] && { echo $d; return 0; }; done; return 1; }
+find_cdev() { for d in /sys/class/thermal/cooling_device*; do [ "$(cat "$d/type" 2>/dev/null)" = "$1" ] && { echo "$d"; return 0; }; done; return 1; }
 
 map_one() { # $1=type名 $2=policy
   d=$(find_cdev "$1"); [ -n "$d" ] || { echo "[$1 MISSING]" >> "$OUT"; return; }
-  mx=$(cat $d/max_state 2>/dev/null)
-  echo "[$1 $(basename $d) max_state=$mx policy=$2]" >> "$OUT"
+  mx=$(cat "$d/max_state" 2>/dev/null)
+  echo "[$1 $(basename "$d") max_state=$mx policy=$2]" >> "$OUT"
   i=0
-  while [ $i -le $mx ]; do
-    echo $i > $d/cur_state 2>/dev/null
+  while [ -n "$mx" ] && [ $i -le "$mx" ]; do
+    echo $i > "$d/cur_state" 2>/dev/null
     sleep 0.3
-    m=$(cat /sys/devices/system/cpu/cpufreq/policy$2/scaling_max_freq 2>/dev/null)
+    m=$(cat "/sys/devices/system/cpu/cpufreq/policy$2/scaling_max_freq" 2>/dev/null)
     echo "  s$i=$m" >> "$OUT"
     i=$((i+1))
   done
-  echo 0 > $d/cur_state 2>/dev/null
+  echo 0 > "$d/cur_state" 2>/dev/null
 }
 
 map_one cpufreq-cpu0 0

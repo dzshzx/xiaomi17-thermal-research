@@ -80,9 +80,9 @@ PIDS=""
 ORIG_CEIL=""
 cleanup() {
   trap - EXIT INT TERM
-  [ -n "$PIDS" ] && kill $PIDS 2>/dev/null
+  for pid in $PIDS; do kill "$pid" 2>/dev/null; done
   sleep 1
-  [ -n "$PIDS" ] && kill -9 $PIDS 2>/dev/null
+  for pid in $PIDS; do kill -9 "$pid" 2>/dev/null; done
   # 收尾：按**精确进程名**清残留（-x 不会误伤本脚本自身）
   pkill -x screencap 2>/dev/null
   pkill -x screenrecord 2>/dev/null

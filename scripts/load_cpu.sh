@@ -11,7 +11,7 @@ case "$1" in
     sleep 3
     left=0
     if [ -f "$PIDS" ]; then
-      for p in $(cat "$PIDS"); do [ -d "/proc/$p" ] && left=$((left+1)); done
+      while read -r p; do [ -d "/proc/$p" ] && left=$((left+1)); done < "$PIDS"
     fi
     rm -f "$STOP" "$PIDS"
     echo "stop requested; leftover=$left"
