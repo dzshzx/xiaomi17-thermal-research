@@ -77,9 +77,7 @@ func (c *ctx) freqs6() string {
 // boostFreqs 等价于 `cat scaling_boost_frequencies | tr ' ' '\n' | grep -v '^$'`。
 func (c *ctx) boostFreqs() []string {
 	var out []string
-	for _, f := range strings.FieldsFunc(readFile(c.e.Sys(paths.P6BoostFq)), func(r rune) bool { return r == ' ' || r == '\n' }) {
-		out = append(out, f)
-	}
+	out = append(out, strings.FieldsFunc(readFile(c.e.Sys(paths.P6BoostFq)), func(r rune) bool { return r == ' ' || r == '\n' })...)
 	return out
 }
 
