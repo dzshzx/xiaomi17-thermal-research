@@ -4,7 +4,8 @@
 # dependencies = []
 #
 # ///
-import re, sys
+import re
+import sys
 
 W = {
  "FRONT": ([-182,-80,80,1082,-360,35,340], 1704),
@@ -16,19 +17,20 @@ W = {
 ORDER = ["pa_therm1","charger_therm","pa_therm2","quiet_therm","wifi_therm","battery","cpu_therm"]
 
 def field(line, name):
-    m = re.search(r'\[%s (-?\d+)\]' % re.escape(name), line)
+    m = re.search(rf'\[{re.escape(name)} (-?\d+)\]', line)
     return int(m.group(1)) if m else None
 
 rows = []
-for line in open(sys.argv[1], errors="replace"):
-    m = re.search(r'\[VIRTUAL-SENSOR-FORMULA (\d+)\]', line)
-    if not m:
-        continue
-    actual = int(m.group(1))
-    vals = {n: field(line, n) for n in ORDER}
-    if any(v is None for v in vals.values()):
-        continue
-    rows.append((actual, vals))
+with open(sys.argv[1], errors="replace") as fh:
+    for line in fh:
+        m = re.search(r'\[VIRTUAL-SENSOR-FORMULA (\d+)\]', line)
+        if not m:
+            continue
+        actual = int(m.group(1))
+        vals = {n: field(line, n) for n in ORDER}
+        if any(v is None for v in vals.values()):
+            continue
+        rows.append((actual, vals))
 
 print("可用样本:", len(rows))
 stats = {k: [0.0, 0.0] for k in list(W) + ["MAX", "AVG"]}
@@ -44,13 +46,13 @@ for actual, vals in rows:
         stats[k][1] += (v - actual) ** 2
 
 n = len(rows)
-print("\n%-8s %12s %12s %14s" % ("假设", "平均误差", "RMSE", "偏差(°C)"))
+print("\n{!s:<8} {!s:>12} {!s:>12} {!s:>14}".format("假设", "平均误差", "RMSE", "偏差(°C)"))
 for k in list(W) + ["MAX", "AVG"]:
     me = stats[k][0] / n
-    print("%-8s %12.1f %12.1f %14.3f" % (k, me, (stats[k][1]/n)**0.5, me/1000.0))
+    print(f"{k!s:<8} {me:12.1f} {(stats[k][1]/n)**0.5:12.1f} {me/1000.0:14.3f}")
 
 print("\n前 3 样本明细:")
 for actual, vals in rows[:3]:
     preds = {name: sum(vals[n2]*w for n2, w in zip(ORDER, wts))/1000.0 + comp
              for name, (wts, comp) in W.items()}
-    print("  实际=%d | " % actual + " ".join("%s=%.0f" % (k[:1], preds[k]) for k in W))
+    print(f"  实际={actual:d} | " + " ".join(f"{k[:1]}={preds[k]:.0f}" for k in W))

@@ -5,10 +5,12 @@
 #
 # ///
 # 提取 .gnu_debugdata（XZ 压缩的迷你符号表）
-import struct, lzma, sys, os
+import lzma
+import struct
 
 p = '/data/local/tmp/thermal_work/mi_thermald'
-d = open(p, 'rb').read()
+with open(p, 'rb') as fh:
+    d = fh.read()
 
 e_shoff = struct.unpack('<Q', d[0x28:0x30])[0]
 e_shentsize = struct.unpack('<H', d[0x3a:0x3c])[0]
@@ -26,16 +28,17 @@ def nm(x):
 for s in shs:
     s['name'] = nm(s['nameoff'])
 
-sec = [s for s in shs if s['name'] == '.gnu_debugdata'][0]
+sec = next(s for s in shs if s['name'] == '.gnu_debugdata')
 blob = d[sec['off']:sec['off']+sec['size']]
-print("压缩数据 %d 字节，头: %s" % (len(blob), blob[:8].hex()))
+print(f"压缩数据 {len(blob):d} 字节，头: {blob[:8].hex()}")
 
 out = '/data/local/tmp/thermal_work/mi_thermald.debug'
 try:
     raw = lzma.decompress(blob)
-    open(out, 'wb').write(raw)
-    print("解压成功 -> %s (%d 字节)" % (out, len(raw)))
-except Exception as ex:
+    with open(out, 'wb') as fh:
+        fh.write(raw)
+    print(f"解压成功 -> {out} ({len(raw):d} 字节)")
+except lzma.LZMAError as ex:
     print("lzma 解压失败:", ex)
     # 可能是 xz 容器或原始 lzma
     for fmt, name in [(lzma.FORMAT_XZ, 'XZ'), (lzma.FORMAT_ALONE, 'ALONE'), (lzma.FORMAT_RAW, 'RAW')]:
@@ -44,8 +47,9 @@ except Exception as ex:
                 raw = lzma.decompress(blob, format=fmt, filters=[{'id': lzma.FILTER_LZMA1}])
             else:
                 raw = lzma.decompress(blob, format=fmt)
-            open(out, 'wb').write(raw)
-            print("以 %s 解压成功 -> %d 字节" % (name, len(raw)))
+            with open(out, 'wb') as fh:
+                fh.write(raw)
+            print(f"以 {name} 解压成功 -> {len(raw):d} 字节")
             break
-        except Exception as e2:
-            print("  %s 失败: %s" % (name, e2))
+        except lzma.LZMAError as e2:
+            print(f"  {name} 失败: {e2}")

@@ -8,8 +8,10 @@
 1) 用树遍历（算法原样）与"最大 id 兼容"模型对比，验证等价性
 2) 枚举可达场景：哪些 define 真的能赢
 """
+import collections
+import json
+import random
 import xml.etree.ElementTree as ET
-import json, random, collections, sys
 
 THERMAL_XML = 'Thermal.xml'
 root = ET.parse(THERMAL_XML).getroot()
@@ -63,8 +65,8 @@ for _ in range(200000):
     if traverse(TREE, e) != model(e):
         mismatch += 1
         if mismatch <= 3:
-            print("  不一致: state=%s tree=%s model=%s" % (e, traverse(TREE, e), model(e)))
-print("等价性验证: 200000 随机样本，不一致 %d 个" % mismatch)
+            print(f"  不一致: state={e} tree={traverse(TREE, e)} model={model(e)}")
+print(f"等价性验证: 200000 随机样本，不一致 {mismatch:d} 个")
 
 # 2) 可达性：对每个 define，构造"最能命中它"的状态，看它是否胜出
 print("\n=== 各场景可达性（构造状态使该 define 完全匹配，看谁赢）===")
@@ -88,7 +90,7 @@ for sid, df, name in DEFS:
 print("被命中的 id（按次数）:")
 for k in sorted(reach, reverse=True):
     names = [n for _, n in win[k]][:4]
-    print("  id=%-5d 命中 %2d 次   例: %s" % (k, reach[k], ", ".join(names)))
+    print("  id={:<5d} 命中 {:2d} 次   例: {}".format(k, reach[k], ", ".join(names)))
 
 # 3) 哪些 define 从未胜出（被更高 id 遮蔽）
 never = []
@@ -108,6 +110,6 @@ for sid, df, name in DEFS:
     if found is False:
         never.append((sid, name))
 print("\n=== 从未胜出的场景（被更高 id 遮蔽）===")
-print("  共 %d 条" % len(never))
+print(f"  共 {len(never):d} 条")
 for sid, name in never[:25]:
-    print("    id=%-5d %s" % (sid, name))
+    print(f"    id={sid:<5d} {name}")

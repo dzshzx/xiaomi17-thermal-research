@@ -9,7 +9,15 @@ Executes .text+0x83a4..0x86a8 using synthetic driver/table memory, captured DT s
 and explicit substitutes for temperature, logging and FG fast-charge calls.
 No device nodes are read or written; not a live hardware test or full charging model.
 """
-import argparse, hashlib, json, pathlib, re, struct, subprocess
+import argparse
+import hashlib
+import json
+import pathlib
+import re
+import struct
+import subprocess
+from typing import ClassVar
+
 PIN='5a6ecc2235540296c1adf1f2356e075f4797ca2f960d1ca1714a703e12911a18'
 MASK=(1<<64)-1
 def signed(v,n=64):
@@ -63,7 +71,7 @@ class Gate:
         raise RuntimeError(s)
     # Opcode -> handler. Each handler gets (op, arg, operands) and returns the branch
     # target, or None to fall through to pc+4. All conditional branches share one handler.
-    OPS={'bl':'_op_bl','adrp':'_op_adrp','mov':'_op_mov','movk':'_op_movk','add':'_op_add_sub','sub':'_op_add_sub',
+    OPS:ClassVar[dict[str,str]]={'bl':'_op_bl','adrp':'_op_adrp','mov':'_op_mov','movk':'_op_movk','add':'_op_add_sub','sub':'_op_add_sub',
          'ldr':'_op_load','ldrb':'_op_load','ldrsw':'_op_load','str':'_op_store','strb':'_op_store','cmp':'_op_cmp',
          'smull':'_op_smull','smaddl':'_op_smaddl','lsr':'_op_shift','asr':'_op_shift','lsl':'_op_shift',
          'b':'_op_b','b.':'_op_b_cond','cbz':'_op_cbz','cbnz':'_op_cbz','tbz':'_op_tbz','tbnz':'_op_tbz'}

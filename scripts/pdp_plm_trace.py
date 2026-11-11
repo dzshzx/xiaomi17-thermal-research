@@ -19,7 +19,12 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from pdp_window_trace import IMAGE_SHA, Replay, WINDOW, FSTATE, WSTATE, parse_disassembly
+from pdp_window_trace import (
+    IMAGE_SHA,
+    WINDOW,
+    Replay,
+    parse_disassembly,
+)
 
 PLM = 0x813d06a8
 CALLBACKS = 0x813d0c38
@@ -262,7 +267,7 @@ class Trace:
         for i in range(100):
             requests=seeded_requests(rng)
             masked=[s for s in range(11) if rng.randrange(8)==0]
-            self.check('seeded selection %03d'%i,requests,rng.randrange(29),rng.randrange(64),masked)
+            self.check(f'seeded selection {i:03d}',requests,rng.randrange(29),rng.randrange(64),masked)
 
     def notification_gate(self):
         rows=self.rows

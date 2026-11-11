@@ -11,16 +11,21 @@
   2) objdump 行被正则拆组后，第 4 组不含助记符，模式里不要再写 `mov`
 用法: uv run --script mca_events.py <存放 .ko 的目录>
 """
-import subprocess, re, glob, os, collections, sys
+import collections
+import glob
+import os
+import re
+import subprocess
+import sys
 
 D = sys.argv[1] if len(sys.argv) > 1 else '/data/local/tmp/thermal_work/mca_all'
 
 def pw(ops, reg):
     """解析 'wN, #imm' / 'wN, wzr' -> ('imm',v) / ('zero',) / None"""
-    m = re.search(r'w%d, #(0x[0-9a-f]+)' % reg, ops)
+    m = re.search(rf'w{reg:d}, #(0x[0-9a-f]+)', ops)
     if m:
         return ('imm', int(m.group(1), 16))
-    if re.search(r'w%d, wzr' % reg, ops):
+    if re.search(rf'w{reg:d}, wzr', ops):
         return ('zero',)
     return None
 
@@ -31,7 +36,7 @@ assert pw('w0, wzr', 0) == ('zero',)
 events = collections.defaultdict(set)
 for ko in sorted(glob.glob(os.path.join(D, '*.ko'))):
     name = os.path.basename(ko)[:-3]
-    out = subprocess.run(['objdump', '-d', ko], capture_output=True, text=True).stdout
+    out = subprocess.run(['objdump', '-d', ko], capture_output=True, text=True, check=False).stdout
     insn = []
     for ln in out.splitlines():
         m = re.match(r'^\s*([0-9a-f]+):\s+([0-9a-f ]+?)\s+(\S+)\s*(.*)$', ln)
@@ -57,7 +62,7 @@ byb = collections.defaultdict(list)
 for (b, v), mods in events.items():
     byb[b].append((v, sorted(mods)))
 for b in sorted(byb):
-    print("block %d:" % b)
+    print(f"block {b:d}:")
     for v, mods in sorted(byb[b], key=lambda x: (x[0] is None, x[0])):
-        print("   val=%-5s %s" % (v, ", ".join(mods)))
-print("\n共 %d 组合；用到 block: %s" % (len(events), sorted(byb)))
+        print("   val={!s:<5} {}".format(v, ", ".join(mods)))
+print(f"\n共 {len(events):d} 组合；用到 block: {sorted(byb)}")

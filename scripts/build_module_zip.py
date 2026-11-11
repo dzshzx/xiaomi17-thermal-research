@@ -15,7 +15,13 @@
 含 manifest.json）；--thermal-payload* 可改用其他目录做候选。打包前逐文件核对 manifest 的 output_sha256，
 不一致即中止，避免把被改动的载荷打进正式包。
 """
-import argparse, hashlib, json, os, re, subprocess, zipfile
+import argparse
+import hashlib
+import json
+import os
+import re
+import subprocess
+import zipfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(REPO, "module", "v3")
@@ -41,12 +47,13 @@ def check_daemon_binary(path):
     e_type = int.from_bytes(head[16:18], "little")
     e_machine = int.from_bytes(head[18:20], "little")
     if e_type != 2 or e_machine != 183:
-        raise SystemExit("xtcd 不是 arm64 静态可执行文件（e_type=%d e_machine=%d）: %s" % (e_type, e_machine, path))
+        raise SystemExit(f"xtcd 不是 arm64 静态可执行文件（e_type={e_type:d} e_machine={e_machine:d}）: {path}")
     return digest
 
 
 def payload_entries(d, prefix="thermal"):
-    m = json.load(open(os.path.join(d, "manifest.json"), encoding="utf-8"))
+    with open(os.path.join(d, "manifest.json"), encoding="utf-8") as fh:
+        m = json.load(fh)
     out, lines = [], []
     for f in m["files"]:
         path = os.path.join(d, f["name"])
@@ -56,7 +63,7 @@ def payload_entries(d, prefix="thermal"):
             if hashlib.sha256(fh.read()).hexdigest() != f["output_sha256"]:
                 raise SystemExit("载荷哈希与 manifest 不符: " + path)
         out.append((prefix + "/" + f["name"], path))
-        lines.append("%s %s %s\n" % (f["name"], f["source_sha256"], f["output_sha256"]))
+        lines.append("{} {} {}\n".format(f["name"], f["source_sha256"], f["output_sha256"]))
     return out, "".join(lines).encode()
 
 
@@ -140,7 +147,7 @@ def main(argv=None):
     suffix = ("_" + a.suffix) if a.suffix else ""
     if suffix and not re.fullmatch(r"_[A-Za-z0-9.-]+", suffix):
         raise SystemExit("suffix 只允许字母数字点和短横线")
-    out = os.path.join(OUTDIR, "xiaomi17_charge_thermal_v%s%s.zip" % (ver, suffix))
+    out = os.path.join(OUTDIR, f"xiaomi17_charge_thermal_v{ver}{suffix}.zip")
     extra, manifests = collect_payloads(a)
     if not a.no_build:
         subprocess.run(["bash", os.path.join(REPO, "scripts", "build_daemon.sh")], check=True, stdout=subprocess.DEVNULL)
@@ -148,10 +155,10 @@ def main(argv=None):
     write_zip(out, extra, manifests)
     size = os.path.getsize(out)
     n = len(FILES) + len(extra) + len(manifests)
-    print("built: %s (%d bytes, %d files)" % (out, size, n))
+    print(f"built: {out} ({size:d} bytes, {n:d} files)")
     with zipfile.ZipFile(out) as z:
         for i in z.infolist():
-            print("  %-24s %6d" % (i.filename, i.file_size))
+            print(f"  {i.filename!s:<24} {i.file_size:6d}")
 
 
 if __name__ == "__main__":

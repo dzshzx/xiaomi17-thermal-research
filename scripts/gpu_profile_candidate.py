@@ -10,7 +10,14 @@ BCL/TEMP_AWARE sections and all retained plaintext bytes. Optional checked codec
 re-encodes to separate output. Never mounts, installs, reloads mi_thermald or writes
 a control node. Unknown schemas and unverified source formats fail.
 """
-import argparse, dataclasses, hashlib, json, pathlib, re
+import argparse
+import dataclasses
+import hashlib
+import json
+import pathlib
+import re
+
+
 class ProfileError(ValueError):pass
 @dataclasses.dataclass
 class Block:

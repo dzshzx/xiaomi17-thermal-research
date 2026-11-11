@@ -5,7 +5,8 @@
 #
 # ///
 """按文件顺序提取某段落的 (时间, 温度, 输出) 序列。"""
-import re, sys
+import re
+import sys
 
 DUMP = '/data/local/tmp/thermal_work/tdump_now.txt'
 want = sys.argv[1] if len(sys.argv) > 1 else 'MONITOR-GPU'
@@ -18,15 +19,16 @@ RX = re.compile(
     r'\{\[([A-Za-z0-9_\-]+) ([^\]]*)\]')
 
 n = 0
-for line in open(DUMP, errors='replace'):
-    m = RX.match(line)
-    if not m:
-        continue
-    ts, sec, sensor, temp, dev, val = m.groups()
-    if sec != want:
-        continue
-    n += 1
-    print("%s  sec=%-24s temp=%-7s %s=%s" % (ts, sec, temp, dev, val))
-    if n >= limit:
-        break
-print("\n共 %d 行" % n)
+with open(DUMP, errors='replace') as fh:
+    for line in fh:
+        m = RX.match(line)
+        if not m:
+            continue
+        ts, sec, sensor, temp, dev, val = m.groups()
+        if sec != want:
+            continue
+        n += 1
+        print(f"{ts}  sec={sec!s:<24} temp={temp!s:<7} {dev}={val}")
+        if n >= limit:
+            break
+print(f"\n共 {n:d} 行")

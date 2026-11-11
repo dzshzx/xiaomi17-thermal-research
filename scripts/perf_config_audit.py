@@ -10,7 +10,14 @@ Inspired by qcom-perf-parser's resource model; independent stdlib implementation
 Legacy frequency outputs are predictions with ordinary captured lists, not live
 Perf caches, active resource arbitration, or proof of the syscall writer.
 """
-import argparse, bisect, hashlib, json, pathlib, re, xml.etree.ElementTree as ET
+import argparse
+import bisect
+import hashlib
+import json
+import pathlib
+import re
+import xml.etree.ElementTree as ET
+
 
 class AuditError(ValueError): pass
 

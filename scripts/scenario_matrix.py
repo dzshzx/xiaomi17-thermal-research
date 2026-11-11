@@ -17,8 +17,10 @@
       return max(traverse(node.children.get(elements[depth])),
                  traverse(node.children.get(0)))
 """
+import collections
+import json
+import sys
 import xml.etree.ElementTree as ET
-import json, sys, itertools, collections
 
 THERMAL_XML = sys.argv[1] if len(sys.argv) > 1 else '/data/local/tmp/thermal_work/pk/Thermal.xml'
 
@@ -29,8 +31,8 @@ LISTENERS = dto['listeners']
 SCENARIOS = dto['scenarios']
 INT_MIN = -2**31
 
-print("listeners (%d): %s" % (len(LISTENERS), LISTENERS))
-print("scenarios: %d 条" % len(SCENARIOS))
+print(f"listeners ({len(LISTENERS):d}): {LISTENERS}")
+print(f"scenarios: {len(SCENARIOS):d} 条")
 
 class Node:
     __slots__ = ('children', 'sid')
@@ -68,7 +70,7 @@ obs1 = [15, 97, 98, 99, 99, 99, 2, 99, 99, 99, 0, 99, 99]
 obs2 = [15, 97, 99, 99, 99, 99, 2, 99, 99, 99, 0, 99, 99]
 for name, e, exp in (("观测A(FG=15,Screen=98)", obs1, 7), ("观测B(FG=15,Screen=99)", obs2, 0)):
     got = traverse(TREE, e)
-    print("  %-26s 复算=%-4s 实测=%-4s %s" % (name, got, exp, "OK" if got == exp else "NG"))
+    print("  {!s:<26} 复算={!s:<4} 实测={!s:<4} {}".format(name, got, exp, "OK" if got == exp else "NG"))
 
 # ---- 导出完整对照表 ----
 byid = collections.defaultdict(list)
@@ -79,13 +81,13 @@ out = []
 out.append("id|scenario_name|define[13]|约束的监听器(位置=值)")
 for sid in sorted(byid):
     for name, define in byid[sid]:
-        cons = " ".join("%s=%s" % (LISTENERS[i], v)
+        cons = " ".join(f"{LISTENERS[i]}={v}"
                         for i, v in enumerate(define) if v != 0)
-        out.append("%d|%s|%s|%s" % (sid, name, ",".join(str(x) for x in define), cons or "(全通配)"))
+        out.append("{:d}|{}|{}|{}".format(sid, name, ",".join(str(x) for x in define), cons or "(全通配)"))
 
 with open('/data/local/tmp/thermal_work/scenario_table.txt', 'w') as f:
     f.write("\n".join(out) + "\n")
-print("\n已导出 %d 行 -> scenario_table.txt" % (len(out) - 1))
+print(f"\n已导出 {len(out) - 1:d} 行 -> scenario_table.txt")
 
 # ---- 统计：各监听器被约束的频次与取值域 ----
 print("\n=== 各监听器的取值域（出现在 define 中的值）===")
@@ -95,4 +97,4 @@ for s in SCENARIOS:
         dom[i][v] += 1
 for i, L in enumerate(LISTENERS):
     vals = sorted(dom[i])
-    print("  [%2d] %-20s 取值: %s" % (i, L, vals))
+    print(f"  [{i:2d}] {L!s:<20} 取值: {vals}")

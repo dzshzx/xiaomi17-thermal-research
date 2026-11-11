@@ -4,27 +4,28 @@
 # dependencies = []
 #
 # ///
-import sqlite3, os
+import os
+import sqlite3
 
 d = '/data/local/tmp/thermal_work/pk/db'
 
 print("=" * 78)
 print("=== cloud_configure.db :: GlobalFeatureTable （云控特性清单）===")
-con = sqlite3.connect('file:%s?mode=ro' % os.path.join(d, 'cloud_configure.db'), uri=True)
+con = sqlite3.connect('file:{}?mode=ro'.format(os.path.join(d, 'cloud_configure.db')), uri=True)
 cur = con.cursor()
 rows = cur.execute("SELECT _id,userId,configureName,configureParam FROM GlobalFeatureTable ORDER BY configureName").fetchall()
-print("共 %d 条\n" % len(rows))
+print(f"共 {len(rows):d} 条\n")
 for _id, uid, name, param in rows:
     p = str(param)
-    print("  %-42s %s" % (name, p[:110] + ('…' if len(p) > 110 else '')))
+    print("  {!s:<42} {}".format(name, p[:110] + ('…' if len(p) > 110 else '')))
 con.close()
 
 print("\n" + "=" * 78)
 print("=== thermal.db :: thermal_duration ===")
-con = sqlite3.connect('file:%s?mode=ro' % os.path.join(d, 'thermal.db'), uri=True)
+con = sqlite3.connect('file:{}?mode=ro'.format(os.path.join(d, 'thermal.db')), uri=True)
 cur = con.cursor()
 rows = cur.execute("SELECT * FROM thermal_duration LIMIT 75").fetchall()
-print("共 %d 行（显示前 75）" % len(rows))
+print(f"共 {len(rows):d} 行（显示前 75）")
 for r in rows:
     print("  ", r)
 con.close()

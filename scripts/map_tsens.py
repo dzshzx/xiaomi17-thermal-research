@@ -5,8 +5,11 @@
 #
 # ///
 """Decode the saved live FDT and map thermal sensor references. No live MMIO."""
-import argparse, struct, json
+import argparse
+import json
+import struct
 from pathlib import Path
+
 p=argparse.ArgumentParser();p.add_argument('dtb',type=Path);p.add_argument('output',type=Path);a=p.parse_args()
 b=a.dtb.read_bytes();h=struct.unpack_from('>10I',b);assert h[0]==0xd00dfeed
 i=h[2]; strings=h[3]; stack=[];nodes={}

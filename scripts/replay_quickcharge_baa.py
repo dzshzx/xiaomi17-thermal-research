@@ -9,8 +9,15 @@ Uses synthetic memory and explicit allocation/log/copy/free substitutes. Never o
 or writes smart_charge_cdev, sysfs, a live driver, or a partition. Fixture currents
 are algorithm inputs, not approved charging settings or device deployment values.
 """
-import argparse, hashlib, json, pathlib, re, subprocess
-from replay_quickcharge_gate import Gate, PIN, section, operands, signed
+import argparse
+import hashlib
+import json
+import pathlib
+import re
+import subprocess
+
+from replay_quickcharge_gate import PIN, Gate, operands, section, signed
+
 SMART_PIN='e3d1084fac9bb906b9463bf5769cde4b0aa23d8256232c48a2584eb734705f64'
 
 # Updater opcode -> Update.update_<handler>; b.<cond> is decoded separately, anything else is unsupported.

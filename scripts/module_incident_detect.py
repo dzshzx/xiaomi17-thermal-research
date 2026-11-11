@@ -5,12 +5,17 @@
 #
 # ///
 """Read-only symptom detector for captured module samples; exit 1 means observed symptoms."""
-import argparse, json, re, sys
+import argparse
+import json
+import re
+import sys
+
 p=argparse.ArgumentParser()
 p.add_argument('log')
 p.add_argument('--json-out')
 a=p.parse_args()
-text=open(a.log,encoding='utf-8',errors='replace').read()
+with open(a.log,encoding='utf-8',errors='replace') as fh:
+    text=fh.read()
 samples=[]
 for block in re.split(r'(?m)^=== sample=',text)[1:]:
     m=re.match(r'(\d+) time=([^\n]+) ===',block)

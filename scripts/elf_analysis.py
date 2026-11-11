@@ -5,11 +5,13 @@
 #
 # ///
 # mi_thermald ELF 结构分析
-import struct, sys
+import struct
+import sys
 
 p = sys.argv[1] if len(sys.argv) > 1 else '/data/local/tmp/thermal_work/mi_thermald'
-d = open(p, 'rb').read()
-print("文件大小: %d 字节" % len(d))
+with open(p, 'rb') as fh:
+    d = fh.read()
+print(f"文件大小: {len(d):d} 字节")
 
 e_shoff = struct.unpack('<Q', d[0x28:0x30])[0]
 e_shentsize = struct.unpack('<H', d[0x3a:0x3c])[0]
@@ -32,16 +34,16 @@ def nm(x):
 for s in shs:
     s['name'] = nm(s['nameoff'])
 
-print("\n=== 段表 (%d 段) ===" % e_shnum)
+print(f"\n=== 段表 ({e_shnum:d} 段) ===")
 for s in shs:
-    print("  %-22s type=%-3d addr=%#010x off=%#08x size=%#08x" % (s['name'], s['type'], s['addr'], s['off'], s['size']))
+    print("  {!s:<22} type={:<3d} addr={:#010x} off={:#08x} size={:#08x}".format(s['name'], s['type'], s['addr'], s['off'], s['size']))
 
 # 符号表
 for s in shs:
     if s['name'] in ('.symtab', '.dynsym'):
         symstr = shs[s['link']]['off'] if s['link'] < len(shs) else 0
         n = s['size'] // 24 if s['entsize'] == 24 else s['size'] // s['entsize']
-        print("\n=== %s : %d 个符号 ===" % (s['name'], n))
+        print("\n=== {} : {:d} 个符号 ===".format(s['name'], n))
         funcs = []
         for i in range(n):
             o = s['off'] + i * s['entsize']
@@ -54,9 +56,9 @@ for s in shs:
             if typ == 2 and st_size > 0:  # FUNC
                 funcs.append((st_value, st_size, name))
         funcs.sort()
-        print("  FUNC 符号 %d 个，按大小 Top 20:" % len(funcs))
+        print(f"  FUNC 符号 {len(funcs):d} 个，按大小 Top 20:")
         for v, sz, name in sorted(funcs, key=lambda x: -x[1])[:20]:
-            print("    %#010x  size=%-6d  %s" % (v, sz, name))
+            print(f"    {v:#010x}  size={sz:<6d}  {name}")
         print("\n  全部 FUNC 符号名（前 80）:")
         for v, sz, name in funcs[:80]:
-            print("    %#010x  %-6d  %s" % (v, sz, name))
+            print(f"    {v:#010x}  {sz:<6d}  {name}")

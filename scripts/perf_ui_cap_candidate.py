@@ -9,8 +9,14 @@ Only exact canoe UI hint 0x11a0 types 1/2/10/11 lose their two CPU MAX resources
 MIN, sched, GPU and other hints remain structurally identical. Full runtime
 resource arbitration, reload and rollback still need separate validation.
 """
-import argparse, hashlib, json, pathlib, xml.etree.ElementTree as ET
-from perf_config_audit import parse_resources, number, AuditError
+import argparse
+import hashlib
+import json
+import pathlib
+import xml.etree.ElementTree as ET
+
+from perf_config_audit import AuditError, number, parse_resources
+
 TYPES={1,2,10,11}
 def is_ui_hint(e):
     """Exact canoe UI hint 0x11a0 of one of TYPES."""

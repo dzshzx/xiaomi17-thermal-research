@@ -15,7 +15,6 @@ import argparse
 import hashlib
 import json
 import re
-import struct
 import subprocess
 import tempfile
 from pathlib import Path
@@ -97,7 +96,7 @@ class Replay:
 
     def val(self, x):
         x = x.strip()
-        if x.startswith('#') or x.startswith('0x'):
+        if x.startswith(('#', '0x')):
             return int(x.lstrip('#'), 0) & MASK
         return self.r[self.reg(x)]
 

@@ -5,7 +5,11 @@
 #
 # ///
 """枚举所有 mca_event_block_notify_register(block) 调用点：module -> block 集合。"""
-import subprocess, re, glob, os, collections
+import collections
+import glob
+import os
+import re
+import subprocess
 
 D = '/data/local/tmp/thermal_work/mca_all'
 reg = re.compile(r'^\s*([0-9a-f]+):\s+[0-9a-f]+\s+bl\s+0 <mca_event_block_notify_register>')
@@ -15,7 +19,7 @@ byblock = collections.defaultdict(set)
 total = 0
 for ko in sorted(glob.glob(os.path.join(D, '*.ko'))):
     name = os.path.basename(ko)[:-3]
-    out = subprocess.run(['objdump', '-d', ko], capture_output=True, text=True).stdout
+    out = subprocess.run(['objdump', '-d', ko], capture_output=True, text=True, check=False).stdout
     lines = out.splitlines()
     # 记录每条指令地址
     addrs = []
@@ -36,10 +40,10 @@ for ko in sorted(glob.glob(os.path.join(D, '*.ko'))):
                 byblock[blk].add(name)
                 total += 1
 
-print("注册调用点总数: %d\n" % total)
-print("%-8s %s" % ("block", "注册的模块"))
+print(f"注册调用点总数: {total:d}\n")
+print("{!s:<8} {}".format("block", "注册的模块"))
 for b in sorted(byblock):
     mods = sorted(byblock[b])
-    print("%-8d %s" % (b, ", ".join(mods)))
+    print("{:<8d} {}".format(b, ", ".join(mods)))
 print()
 print("未被任何模块注册的 block:", [b for b in range(10) if b not in byblock])

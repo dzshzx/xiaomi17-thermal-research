@@ -12,26 +12,31 @@ time-weighted governor request (ftrace cpu_frequency), PMU-measured clock
 relative to load start/end.
 Usage: load_thermal_analyze.py ROOT STEP [STEP ...]  -> JSON on stdout
 """
-import json, os, re, statistics as st, sys
+import json
+import os
+import re
+import statistics as st
+import sys
 
 BASE = {'lmh6': 4608000, 'lmh0': 3628800}
 
 
 def meta(d):
     m = {}
-    for line in open(os.path.join(d, 'meta.txt')):
-        line = line.strip()
-        for k in ('load_start', 'load_end', 'uptime_start'):
-            if line.startswith(k + '='):
-                m[k] = float(line.split('=')[1].split()[0])
-        if line.startswith(('label=', 'usb=')):
-            for kv in line.split():
-                if '=' in kv:
-                    k, v = kv.split('=', 1); m[k] = v
-        if line.startswith('ABORT'):
-            m['abort'] = line
-        if line.startswith('uptime_end=') and 'aborted=' in line:
-            m['aborted'] = line.split('aborted=')[1].split()[0]
+    with open(os.path.join(d, 'meta.txt')) as fh:
+        for line in fh:
+            line = line.strip()
+            for k in ('load_start', 'load_end', 'uptime_start'):
+                if line.startswith(k + '='):
+                    m[k] = float(line.split('=')[1].split()[0])
+            if line.startswith(('label=', 'usb=')):
+                for kv in line.split():
+                    if '=' in kv:
+                        k, v = kv.split('=', 1); m[k] = v
+            if line.startswith('ABORT'):
+                m['abort'] = line
+            if line.startswith('uptime_end=') and 'aborted=' in line:
+                m['aborted'] = line.split('aborted=')[1].split()[0]
     return m
 
 
@@ -58,13 +63,14 @@ def counters(d, event):
         return []
     blocks, cur = [], {}
     pat = re.compile(r'\s*(\d+)\s+([\d,]+)\s+' + re.escape(event) + r'\b')
-    for line in open(path):
-        m = pat.match(line)
-        if m:
-            cur[int(m.group(1))] = int(m.group(2).replace(',', ''))
-        m = re.match(r'Total test time: ([\d.]+)', line)
-        if m:
-            blocks.append((float(m.group(1)), cur)); cur = {}
+    with open(path) as fh:
+        for line in fh:
+            m = pat.match(line)
+            if m:
+                cur[int(m.group(1))] = int(m.group(2).replace(',', ''))
+            m = re.match(r'Total test time: ([\d.]+)', line)
+            if m:
+                blocks.append((float(m.group(1)), cur)); cur = {}
     out, pt, pc = [], 0.0, {}
     for t, c in blocks:
         if t > pt:
@@ -80,11 +86,12 @@ def trace(d):
     ev = []
     path = os.path.join(d, 'trace.txt')
     if os.path.exists(path):
-        for line in open(path):
-            if not line.startswith('#'):
-                m = TRACE_RE.search(line)
-                if m:
-                    ev.append((float(m.group(1)), m.group(2), m.group(3)))
+        with open(path) as fh:
+            for line in fh:
+                if not line.startswith('#'):
+                    m = TRACE_RE.search(line)
+                    if m:
+                        ev.append((float(m.group(1)), m.group(2), m.group(3)))
     return ev
 
 
@@ -161,7 +168,7 @@ def tail_leaders(s, sensors, tail):
     lead = {}
     for r in tail:
         for grp in ('cpu-1-', 'cpu-0-'):
-            cand = [h for h in sensors if h.startswith(grp) or h.startswith('cpullc-' + grp[4])]
+            cand = [h for h in sensors if h.startswith((grp, 'cpullc-' + grp[4]))]
             best = max(cand, key=lambda h: r[h])
             lead[best] = lead.get(best, 0) + 1
     s['sensor_tail_median_top'] = sorted(((h, round(v, 1)) for h, v in med.items()), key=lambda x: -x[1])[:6]
@@ -200,7 +207,8 @@ def cpu_windows(d, m, rows, cyc, ins, ev, cpus, t0, t1):
 def hold_rewrites(s, d):
     hl = os.path.join(d, 'hold.log')
     if os.path.exists(hl):
-        lines = open(hl).read().splitlines()
+        with open(hl) as fh:
+            lines = fh.read().splitlines()
         s['hold_rewrites_dyntj'] = sum('set dyntj' in l for l in lines)
         s['hold_rewrites_policy6'] = sum('set policy6' in l for l in lines)
         s['hold_rewrites_hwtrip'] = sum('set hwtrip' in l for l in lines)

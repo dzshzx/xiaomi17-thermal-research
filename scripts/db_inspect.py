@@ -5,7 +5,9 @@
 #
 # ///
 # 分析 powerkeeper 的 sqlite 库
-import sqlite3, os, sys
+import os
+import sqlite3
+import sys
 
 d = '/data/local/tmp/thermal_work/pk/db'
 targets = sys.argv[1:] or ['cloud_configure.db', 'thermal.db', 'user_configure.db',
@@ -17,21 +19,21 @@ for t in targets:
     if not os.path.exists(p):
         print("!! 不存在:", t); continue
     print("\n" + "=" * 70)
-    print("=== %s (%d 字节) ===" % (t, os.path.getsize(p)))
+    print(f"=== {t} ({os.path.getsize(p):d} 字节) ===")
     try:
-        con = sqlite3.connect('file:%s?mode=ro' % p, uri=True)
+        con = sqlite3.connect(f'file:{p}?mode=ro', uri=True)
         cur = con.cursor()
         tabs = [r[0] for r in cur.execute(
             "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")]
-        print("表 (%d): %s" % (len(tabs), tabs))
+        print(f"表 ({len(tabs):d}): {tabs}")
         for tb in tabs:
             try:
-                n = cur.execute("SELECT COUNT(*) FROM '%s'" % tb).fetchone()[0]
-            except Exception as e:
+                n = cur.execute(f"SELECT COUNT(*) FROM '{tb}'").fetchone()[0]
+            except sqlite3.Error:
                 n = '?'
-            cols = [r[1] for r in cur.execute("PRAGMA table_info('%s')" % tb)]
-            print("\n  [%s] 行数=%s" % (tb, n))
-            print("    列: %s" % cols)
+            cols = [r[1] for r in cur.execute(f"PRAGMA table_info('{tb}')")]
+            print(f"\n  [{tb}] 行数={n}")
+            print(f"    列: {cols}")
         con.close()
-    except Exception as e:
+    except sqlite3.Error as e:
         print("  打开失败:", e)

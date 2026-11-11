@@ -112,8 +112,13 @@ MOCK = r"""
 def inline_assets(page):
     """把 index.html 外链的 style.css 与 <script src> 按原顺序内联，输出目录只需一个文件。"""
     base = os.path.dirname(page)
-    read = lambda name: open(os.path.join(base, name), encoding='utf-8').read()
-    html = open(page, encoding='utf-8').read()
+
+    def read(name):
+        with open(os.path.join(base, name), encoding='utf-8') as fh:
+            return fh.read()
+
+    with open(page, encoding='utf-8') as fh:
+        html = fh.read()
     html = re.sub(r'<link rel="stylesheet" href="([^"]+)">', lambda m: '<style>\n' + read(m.group(1)) + '</style>', html)
     return re.sub(r'<script src="([^"]+)"></script>', lambda m: '<script>\n' + read(m.group(1)) + '</script>', html)
 
@@ -127,14 +132,18 @@ def main(argv):
     out = {}
     for k in KEYS:
         p = os.path.join(work, k + '.txt')
-        out[k] = open(p, encoding='utf-8').read() if os.path.exists(p) else ''
+        out[k] = ''
+        if os.path.exists(p):
+            with open(p, encoding='utf-8') as fh:
+                out[k] = fh.read()
     html = inline_assets(page)
     html = html.replace('</style>', '*{transition:none!important;animation:none!important}</style>', 1)
     html = html.replace('<body>', '<body>' + MOCK.replace('__OUT__', json.dumps(out)), 1)
     os.makedirs(out_dir, exist_ok=True)
-    open(os.path.join(out_dir, 'index.html'), 'w', encoding='utf-8').write(html)
-    open(os.path.join(out_dir, 'dark.html'), 'w', encoding='utf-8').write(
-        html.replace('@media (prefers-color-scheme:dark)', '@media all'))
+    with open(os.path.join(out_dir, 'index.html'), 'w', encoding='utf-8') as fh:
+        fh.write(html)
+    with open(os.path.join(out_dir, 'dark.html'), 'w', encoding='utf-8') as fh:
+        fh.write(html.replace('@media (prefers-color-scheme:dark)', '@media all'))
     print('written', out_dir, len(html))
     return 0
 

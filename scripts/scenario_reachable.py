@@ -5,8 +5,10 @@
 #
 # ///
 """最终分析：可达场景集 + 遮蔽关系（用随机搜索，覆盖自由维过多的情形）。"""
+import collections
+import json
+import random
 import xml.etree.ElementTree as ET
-import json, random, collections
 
 root = ET.parse('Thermal.xml').getroot()
 m = {c.get('name'): (c.text or '') for c in root}
@@ -43,9 +45,9 @@ for sid, df, name in DEFS:
 
 allids = sorted({sid for sid, _, _ in DEFS})
 never = [i for i in allids if i not in canwin]
-print("场景 id 总数: %d" % len(allids))
-print("可胜出（可达）: %d" % len(canwin))
-print("从未胜出（被遮蔽）: %d" % len(never))
+print(f"场景 id 总数: {len(allids):d}")
+print(f"可胜出（可达）: {len(canwin):d}")
+print(f"从未胜出（被遮蔽）: {len(never):d}")
 print()
 print("可达 id:", canwin)
 print()
@@ -68,7 +70,7 @@ for sid in never:
                 if implied:
                     culprits.append((hid, hname))
         if culprits:
-            print("  id=%-5d %-28s 被 id=%-5d %s 覆盖" % (sid, name, culprits[0][0], culprits[0][1]))
+            print(f"  id={sid:<5d} {name!s:<28} 被 id={culprits[0][0]:<5d} {culprits[0][1]} 覆盖")
             cnt += 1
             break
     if cnt >= 12: break

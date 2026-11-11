@@ -18,7 +18,8 @@ BCL, TEMP_AWARE) are kept byte-for-byte. Unknown schemas fail.
 Never mounts, installs, reloads mi_thermald or writes a control node.
 """
 import re
-from gpu_profile_candidate import blocks, devices, ProfileError
+
+from gpu_profile_candidate import ProfileError, blocks, devices
 
 ALLOWED_MON = {'algo_type', 'sensor', 'device', 'polling', 'trig', 'clr', 'target', 'reverse'}
 ALLOWED_SIC = {'algo_type', 'sensor', 'device', 'polling', 'proportion', 'trig', 'clr', 'target', 'ks', 'ki', 'kc', 'max', 'min'}
@@ -28,7 +29,7 @@ def _ints(b, key):
     try:
         return [int(x) for x in b.fields[key]]
     except (ValueError, KeyError) as e:
-        raise ProfileError('invalid %s in %s' % (key, b.name)) from e
+        raise ProfileError(f'invalid {key} in {b.name}') from e
 
 
 def validate_bat_monitor(b):

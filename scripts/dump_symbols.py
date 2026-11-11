@@ -5,10 +5,12 @@
 #
 # ///
 # 导出 .gnu_debugdata 中全部符号为 "地址 大小 名称" 列表
-import struct, sys
+import struct
+import sys
 
 p = sys.argv[1]
-d = open(p, 'rb').read()
+with open(p, 'rb') as fh:
+    d = fh.read()
 
 e_shoff = struct.unpack('<Q', d[0x28:0x30])[0]
 e_shentsize = struct.unpack('<H', d[0x3a:0x3c])[0]
@@ -45,6 +47,6 @@ for s in shs:
 out.sort()
 with open('/data/local/tmp/thermal_work/mi_thermald.symbols', 'w') as f:
     for v, sz, name in out:
-        f.write("%#010x  %6d  %s\n" % (v, sz, name))
-print("导出 %d 个函数符号" % len(out))
-print("地址范围: %#x ~ %#x" % (out[0][0], out[-1][0] + out[-1][1]))
+        f.write(f"{v:#010x}  {sz:6d}  {name}\n")
+print(f"导出 {len(out):d} 个函数符号")
+print(f"地址范围: {out[0][0]:#x} ~ {out[-1][0] + out[-1][1]:#x}")

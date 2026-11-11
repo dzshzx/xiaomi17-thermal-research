@@ -5,7 +5,9 @@
 #
 # ///
 # 在 dex/jar/二进制中搜索关键词（区分 UTF-8 与 UTF-16LE 文本）
-import sys, zipfile, re, io
+import sys
+import zipfile
+
 
 def scan_bytes(data, label, pats):
     hits = {}
@@ -32,7 +34,7 @@ pats = {
 target = sys.argv[1]
 results = {}
 
-if target.endswith('.jar') or target.endswith('.apk') or target.endswith('.zip'):
+if target.endswith(('.jar', '.apk', '.zip')):
     with zipfile.ZipFile(target) as z:
         for info in z.infolist():
             if info.filename.endswith(('.dex', '.xml', '.arsc', '.json', '.txt')):
@@ -41,7 +43,8 @@ if target.endswith('.jar') or target.endswith('.apk') or target.endswith('.zip')
                 if h:
                     results[info.filename] = h
 else:
-    data = open(target, 'rb').read()
+    with open(target, 'rb') as fh:
+        data = fh.read()
     h = scan_bytes(data, target, pats)
     if h:
         results[target] = h
@@ -49,6 +52,6 @@ else:
 if not results:
     print("无命中")
 for f, h in results.items():
-    print("=== %s ===" % f)
+    print(f"=== {f} ===")
     for k, v in sorted(h.items(), key=lambda x: -x[1]):
-        print("   %-22s %d" % (k, v))
+        print(f"   {k!s:<22} {v:d}")

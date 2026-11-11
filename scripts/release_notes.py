@@ -31,11 +31,11 @@ def main():
 
     start = None
     for i, line in enumerate(lines):
-        if re.match(r"^## \[%s\]" % re.escape(tag), line):
+        if re.match(rf"^## \[{re.escape(tag)}\]", line):
             start = i + 1
             break
     if start is None:
-        print("ERR: CHANGELOG.md 中找不到 %s 章节" % tag, file=sys.stderr)
+        print(f"ERR: CHANGELOG.md 中找不到 {tag} 章节", file=sys.stderr)
         return 1
 
     body = []
@@ -53,12 +53,12 @@ def main():
                 vcode = m.group(1)
                 break
 
-    zipname = "xiaomi17_charge_thermal_v%s.zip" % ver
+    zipname = f"xiaomi17_charge_thermal_v{ver}.zip"
     out = "\n".join(body).strip()
     out += "\n\n---\n\n"
-    out += "**安装包**：`%s`（KernelSU / Magisk 通用，管理器 → 模块 → 从存储安装）\n\n" % zipname
-    out += "**校验和**：见 `%s.sha256`\n\n" % zipname
-    out += "**版本**：`versionCode=%s`\n" % vcode
+    out += f"**安装包**：`{zipname}`（KernelSU / Magisk 通用，管理器 → 模块 → 从存储安装）\n\n"
+    out += f"**校验和**：见 `{zipname}.sha256`\n\n"
+    out += f"**版本**：`versionCode={vcode}`\n"
     print(out.rstrip())
     return 0
 

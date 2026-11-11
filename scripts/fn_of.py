@@ -5,11 +5,13 @@
 #
 # ///
 """给定 .ko 与一组地址，报告每个地址所属函数（用 objdump 自己的标签）。"""
-import subprocess, re, sys
+import re
+import subprocess
+import sys
 
 ko = sys.argv[1]
 addrs = [int(x, 16) for x in sys.argv[2:]]
-out = subprocess.run(['objdump', '-d', ko], capture_output=True, text=True).stdout
+out = subprocess.run(['objdump', '-d', ko], capture_output=True, text=True, check=False).stdout
 cur = None
 mapping = {}
 for ln in out.splitlines():
@@ -26,4 +28,4 @@ for a in addrs:
     for k, v in mapping.items():
         if k <= a and (best is None or k > best[0]):
             best = (k, v)
-    print("  %#06x -> %s (fn @ %#x)" % (a, best[1] if best else '?', best[0] if best else 0))
+    print("  {:#06x} -> {} (fn @ {:#x})".format(a, best[1] if best else '?', best[0] if best else 0))

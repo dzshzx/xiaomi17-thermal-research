@@ -4,11 +4,12 @@
 # dependencies = []
 #
 # ///
-import zipfile, re
+import re
+import zipfile
 
 z = zipfile.ZipFile('/data/local/tmp/thermal_work/pk/PowerKeeper.apk')
 d = z.read('classes.dex')
-strs = sorted(set(m.group().decode('utf-8', 'replace') for m in re.finditer(rb'[\x20-\x7e]{6,240}', d)))
+strs = sorted({m.group().decode('utf-8', 'replace') for m in re.finditer(rb'[\x20-\x7e]{6,240}', d)})
 
 print("=== 全部含 miui.com / xiaomi 的主机 ===")
 hosts = set()

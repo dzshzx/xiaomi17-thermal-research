@@ -6,7 +6,8 @@
 # ///
 # 1) 各物理传感器对虚拟体感温度的贡献
 # 2) 表 -> 实测 逐点验证
-import re, sys
+import re
+import sys
 
 ORDER = ["pa_therm1","charger_therm","pa_therm2","quiet_therm","wifi_therm","battery","cpu_therm"]
 W = {
@@ -18,19 +19,20 @@ W = {
 }
 
 def field(line, name):
-    m = re.search(r'\[%s (-?\d+)\]' % re.escape(name), line)
+    m = re.search(rf'\[{re.escape(name)} (-?\d+)\]', line)
     return int(m.group(1)) if m else None
 
 rows = []
-for line in open(sys.argv[1], errors="replace"):
-    m = re.search(r'\[VIRTUAL-SENSOR-FORMULA (\d+)\]', line)
-    if not m:
-        continue
-    actual = int(m.group(1))
-    vals = {n: field(line, n) for n in ORDER}
-    if any(v is None for v in vals.values()):
-        continue
-    rows.append((actual, vals))
+with open(sys.argv[1], errors="replace") as fh:
+    for line in fh:
+        m = re.search(r'\[VIRTUAL-SENSOR-FORMULA (\d+)\]', line)
+        if not m:
+            continue
+        actual = int(m.group(1))
+        vals = {n: field(line, n) for n in ORDER}
+        if any(v is None for v in vals.values()):
+            continue
+        rows.append((actual, vals))
 
 print("样本数:", len(rows))
 
@@ -38,16 +40,16 @@ print("样本数:", len(rows))
 avg = {n: sum(v[n] for _, v in rows)/len(rows) for n in ORDER}
 print("\n各传感器平均值(0.001°C):")
 for n in ORDER:
-    print("  %-14s %8.1f  (%.2f°C)" % (n, avg[n], avg[n]/1000))
+    print(f"  {n!s:<14} {avg[n]:8.1f}  ({avg[n]/1000:.2f}°C)")
 
 print("\n各方位的加权贡献（占虚拟值比例，按 |贡献| 排序）:")
 for name, (wts, comp) in W.items():
     contrib = [(n, avg[n]*w/1000.0) for n, w in zip(ORDER, wts)]
     total = sum(c for _, c in contrib) + comp
     contrib.sort(key=lambda x: -abs(x[1]))
-    print("\n  [%s]  合成值≈%.0f (含comp %d)" % (name, total, comp))
+    print(f"\n  [{name}]  合成值≈{total:.0f} (含comp {comp:d})")
     for n, c in contrib[:4]:
-        print("     %-14s %+8.0f  (%+.1f%%)" % (n, c, 100.0*c/total if total else 0))
+        print(f"     {n!s:<14} {c:+8.0f}  ({100.0*c/total if total else 0:+.1f}%)")
 
 # ---- 2) 表 -> 实测验证 ----
 # SS-CPU0 的 trig/target（decrypt.txt）
@@ -63,11 +65,11 @@ def expected(vtemp, tgt):
     return tgt[idx]
 
 print("\n\n表 -> 实测 验证（VIRTUAL-SENSOR-FORMULA 每升高一档，预期 target）:")
-print("%-8s %-10s %-10s %-10s" % ("虚拟温度", "预期cpu0", "预期cpu6", "档位"))
+print("{!s:<8} {!s:<10} {!s:<10} {!s:<10}".format("虚拟温度", "预期cpu0", "预期cpu6", "档位"))
 seen = set()
 for actual, _ in rows:
     e0, e6 = expected(actual, TGT0), expected(actual, TGT6)
     key = (e0, e6)
     if key not in seen:
         seen.add(key)
-        print("%-8d %-10d %-10d" % (actual, e0, e6))
+        print(f"{actual:<8d} {e0:<10d} {e6:<10d}")

@@ -10,13 +10,17 @@
 输入列见 charge_only_observe.sh：batt_01c(0.1°C)、ibat_uA、vbat_uV、status、screen_state。
 只统计 status=Charging 的样本；功率 = |ibat| * vbat，单位 W。输出 JSON 到 stdout。
 """
-import csv, json, statistics, sys
+import csv
+import json
+import statistics
+import sys
 
 BANDS = [(400, 430), (430, 440), (440, 450), (450, 460), (460, 470), (470, 480), (480, 490)]
 
 
 def summarize(path):
-    rows = list(csv.DictReader(open(path, encoding='utf-8', errors='replace')))
+    with open(path, encoding='utf-8', errors='replace') as fh:
+        rows = list(csv.DictReader(fh))
     out = {'file': path, 'samples': len(rows), 'charging': 0, 'batt_max_01c': None, 'bands': []}
     groups = {}
     for r in rows:

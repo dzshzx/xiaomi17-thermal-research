@@ -4,7 +4,8 @@
 # dependencies = []
 #
 # ///
-import zipfile, re
+import re
+import zipfile
 
 z = zipfile.ZipFile('/data/local/tmp/thermal_work/pk/PowerKeeper.apk')
 d = z.read('classes.dex')
@@ -13,9 +14,9 @@ uniq = sorted(set(strs))
 
 def show(title, pat, limit=40):
     print("\n" + "=" * 72)
-    print("### %s" % title)
-    hits = [s for s in uniq if re.search(pat, s, re.I)]
-    print("命中 %d 条（去重）" % len(hits))
+    print(f"### {title}")
+    hits = [s for s in uniq if re.search(pat, s, re.IGNORECASE)]
+    print(f"命中 {len(hits):d} 条（去重）")
     for s in hits[:limit]:
         print("   ", s[:170])
 

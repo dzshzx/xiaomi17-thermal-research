@@ -4,10 +4,11 @@
 # dependencies = []
 #
 # ///
-import sqlite3, os, json
+import os
+import sqlite3
 
 d = '/data/local/tmp/thermal_work/pk/db'
-con = sqlite3.connect('file:%s?mode=ro' % os.path.join(d, 'user_configure.db'), uri=True)
+con = sqlite3.connect('file:{}?mode=ro'.format(os.path.join(d, 'user_configure.db')), uri=True)
 cur = con.cursor()
 
 keys = [
@@ -28,8 +29,8 @@ keys = [
 for k in keys:
     row = cur.execute("SELECT value FROM misc WHERE name=?", (k,)).fetchone()
     if not row:
-        print("\n### %s  （不存在）" % k); continue
+        print(f"\n### {k}  （不存在）"); continue
     v = str(row[0])
-    print("\n### %s   (len=%d)" % (k, len(v)))
+    print(f"\n### {k}   (len={len(v):d})")
     print(v)
 con.close()

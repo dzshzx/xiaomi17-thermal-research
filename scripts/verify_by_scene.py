@@ -8,24 +8,28 @@
 
 段名规则：normal 场景无前缀（如 SS-CPU0）；其它场景带前缀（如 VIDEO-SS-CPU0）。
 """
-import re, os, glob, collections
+import collections
+import glob
+import os
+import re
 
 SCENES_DIR = '/data/local/tmp/thermal_work/scenes_captured'
 DUMP = '/data/local/tmp/thermal_work/tdump_now.txt'
 
 def parse_sections(path):
     secs, cur = {}, None
-    for line in open(path, errors='replace'):
-        line = line.rstrip('\n')
-        m = re.match(r'^\[(.+?)\]$', line)
-        if m:
-            cur = m.group(1).strip()
-            secs[cur] = {}
-            continue
-        if cur is None or '\t' not in line:
-            continue
-        k, _, v = line.partition('\t')
-        secs[cur][k.strip()] = v.strip()
+    with open(path, errors='replace') as fh:
+        for line in fh:
+            line = line.rstrip('\n')
+            m = re.match(r'^\[(.+?)\]$', line)
+            if m:
+                cur = m.group(1).strip()
+                secs[cur] = {}
+                continue
+            if cur is None or '\t' not in line:
+                continue
+            k, _, v = line.partition('\t')
+            secs[cur][k.strip()] = v.strip()
     return secs
 
 # 场景名 -> 表
@@ -34,7 +38,7 @@ for p in sorted(glob.glob(os.path.join(SCENES_DIR, '*.conf'))):
     name = os.path.basename(p)[:-5]
     SCENES[name] = parse_sections(p)
 SCENES['normal'] = parse_sections(os.path.join(SCENES_DIR, 'normal.conf'))
-print("已加载场景表: %s\n" % ', '.join(sorted(SCENES)))
+print("已加载场景表: {}\n".format(', '.join(sorted(SCENES))))
 
 # 前缀 -> 场景名（dump 中的段名前缀）
 def split_scene(sec):
@@ -74,46 +78,47 @@ RX = re.compile(r'\[([A-Z0-9][A-Za-z0-9_\-]{2,40})\]\[([A-Za-z0-9_\-]+) (-?\d+)\
 
 stats = collections.defaultdict(lambda: [0, 0, []])
 skipped = collections.Counter()
-for raw in open(DUMP, errors='replace'):
-    m = RX.search(raw)
-    if not m:
-        continue
-    sec, sensor, temp, dev, val = m.group(1), m.group(2), int(m.group(3)), m.group(4), m.group(5).strip()
-    scene, base = split_scene(sec)
-    if scene is None:
-        skipped['未知场景:' + sec] += 1
-        continue
-    d = SCENES[scene].get(base)
-    if d is None:
-        skipped['%s 无此段:%s' % (scene, base)] += 1
-        continue
-    devspec = d.get('device', '')
-    if devspec and dev not in devspec.split('+'):
-        skipped['设备不匹配:%s' % base] += 1
-        continue
-    if '+' in d.get('target', '') or 'reverse' in d or d.get('algo_type') == 'sic':
-        skipped['特殊段(PID/多设备/reverse):%s' % base] += 1
-        continue
-    pred = predict(SCENES[scene], base, temp)
-    if pred is None:
-        skipped['低于阈值(不施加):%s' % base] += 1
-        continue
-    st = stats[(scene, base)]
-    st[0] += 1
-    if str(pred) == str(val):
-        st[1] += 1
-    elif len(st[2]) < 3:
-        st[2].append((temp, val, pred))
+with open(DUMP, errors='replace') as fh:
+    for raw in fh:
+        m = RX.search(raw)
+        if not m:
+            continue
+        sec, sensor, temp, dev, val = m.group(1), m.group(2), int(m.group(3)), m.group(4), m.group(5).strip()
+        scene, base = split_scene(sec)
+        if scene is None:
+            skipped['未知场景:' + sec] += 1
+            continue
+        d = SCENES[scene].get(base)
+        if d is None:
+            skipped[f'{scene} 无此段:{base}'] += 1
+            continue
+        devspec = d.get('device', '')
+        if devspec and dev not in devspec.split('+'):
+            skipped[f'设备不匹配:{base}'] += 1
+            continue
+        if '+' in d.get('target', '') or 'reverse' in d or d.get('algo_type') == 'sic':
+            skipped[f'特殊段(PID/多设备/reverse):{base}'] += 1
+            continue
+        pred = predict(SCENES[scene], base, temp)
+        if pred is None:
+            skipped[f'低于阈值(不施加):{base}'] += 1
+            continue
+        st = stats[(scene, base)]
+        st[0] += 1
+        if str(pred) == str(val):
+            st[1] += 1
+        elif len(st[2]) < 3:
+            st[2].append((temp, val, pred))
 
-print("%-12s %-26s %7s %7s %8s  %s" % ("场景", "段落", "样本", "命中", "命中率", "未命中(温度/实际/预测)"))
+print("{!s:<12} {!s:<26} {!s:>7} {!s:>7} {!s:>8}  {}".format("场景", "段落", "样本", "命中", "命中率", "未命中(温度/实际/预测)"))
 tot = hit = 0
 for (scene, base) in sorted(stats, key=lambda x: (-stats[x][0])):
     n, h, miss = stats[(scene, base)]
     tot += n; hit += h
     if n < 3:
         continue
-    print("%-12s %-26s %7d %7d %7.1f%%  %s" % (scene, base, n, h, 100.0*h/n, miss if miss else ""))
-print("\n合计(样本>=3的段): %d/%d = %.1f%%" % (hit, tot, 100.0*hit/tot if tot else 0))
+    print("{!s:<12} {!s:<26} {:7d} {:7d} {:7.1f}%  {}".format(scene, base, n, h, 100.0*h/n, miss if miss else ""))
+print(f"\n合计(样本>=3的段): {hit:d}/{tot:d} = {100.0*hit/tot if tot else 0:.1f}%")
 print("\n--- 跳过项统计 ---")
 for k, v in skipped.most_common(12):
-    print("  %-40s %d" % (k, v))
+    print(f"  {k!s:<40} {v:d}")

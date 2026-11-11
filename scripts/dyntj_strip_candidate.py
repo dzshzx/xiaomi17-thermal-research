@@ -30,11 +30,17 @@ wireless, BCL and other mixed sections are kept byte-for-byte.
 
 Usage: dyntj_strip_candidate.py MI_THERMALD_ELF ODM_ETC_DIR NEW_OUTPUT_DIR [--strip-gpu] [--strip-charge]
 """
-import argparse, hashlib, json, pathlib, re, sys
+import argparse
+import hashlib
+import json
+import pathlib
+import re
+import sys
+
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from xiaomi_thermal_codec import ThermalCodec, CodecError  # noqa: E402
-import gpu_profile_candidate  # noqa: E402
-import charge_profile_candidate  # noqa: E402
+import charge_profile_candidate
+import gpu_profile_candidate
+from xiaomi_thermal_codec import CodecError, ThermalCodec
 
 DEVICE = 'dynamic_ttj'
 CONTROL = re.compile(r"thermal-(?:map(?:-[a-z]+)?|region-map)\.conf")
@@ -68,7 +74,7 @@ def strip_gpu(new_plain, name, rec, removed):
     try:
         new_plain, grec = gpu_profile_candidate.patch(new_plain)
     except gpu_profile_candidate.ProfileError as e:
-        raise CodecError('gpu strip failed in %s: %s' % (name, e))
+        raise CodecError(f'gpu strip failed in {name}: {e}')
     rec['removed_gpu'] = [g['section'] for g in grec['removed']]
     rec['retained_mixed_gpu'] = [g['section'] for g in grec['retained_mixed_gpu_sections']]
     removed = removed + [{'section': x, 'device': 'gpu'} for x in rec['removed_gpu']]
@@ -79,7 +85,7 @@ def strip_charge(new_plain, name, rec, removed):
     try:
         new_plain, crec = charge_profile_candidate.patch(new_plain)
     except charge_profile_candidate.ProfileError as e:
-        raise CodecError('charge strip failed in %s: %s' % (name, e))
+        raise CodecError(f'charge strip failed in {name}: {e}')
     rec['removed_charge'] = [c['section'] for c in crec['removed']]
     rec['retained_other_charge'] = crec['retained_other_charge_sections']
     removed = removed + [{'section': c['section'], 'device': c['device']} for c in crec['removed']]

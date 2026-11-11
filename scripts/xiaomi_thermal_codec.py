@@ -10,7 +10,14 @@ to unwrap the built-in profile material, then uses installed OpenSSL AES-CBC.
 Never executes the vendor ELF, changes encrypt props, loads plaintext flags or
 writes a device node. Derived material is not printed or written to a file.
 """
-import argparse, hashlib, json, pathlib, struct, subprocess, re
+import argparse
+import hashlib
+import json
+import pathlib
+import re
+import struct
+import subprocess
+
 # The table offsets below were checked against this ELF only. When the ELF changes,
 # re-audit the codec and offsets on the new ELF before updating PIN; never bump PIN alone
 # (docs/safety-audit.md item 10).
@@ -55,7 +62,7 @@ class ThermalCodec:
         k=(b'thermalopenssl.h' if legacy else self.material).hex()
         cmd=['openssl','enc','-aes-128-cbc','-K',k,'-iv',k]
         if decrypt:cmd.append('-d')
-        r=subprocess.run(cmd,input=data,capture_output=True)
+        r=subprocess.run(cmd,input=data,capture_output=True,check=False)
         if r.returncode:raise CodecError('OpenSSL CBC validation failed')
         return r.stdout
     def decrypt(self,data):return self.crypt(data,True)

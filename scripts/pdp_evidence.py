@@ -5,7 +5,11 @@
 #
 # ///
 """Reproduce bounded static evidence from the inspected PDP image; never write input."""
-import argparse, hashlib, json, struct, subprocess
+import argparse
+import hashlib
+import json
+import struct
+import subprocess
 from pathlib import Path
 
 EXPECTED = '44dc25da055c6f2bec7a34463a48f748fcdcc8292a2f5d99cd9a2f0d5b626360'

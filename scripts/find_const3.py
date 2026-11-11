@@ -11,7 +11,10 @@ dexutil 的 insn['raw'] 是字节列表（不是 16-bit units）。
   const    0x14: [op, AA, v0,v1,v2,v3]      lit = 4 字节 LE         (32bit 有符号)
   const/high16 0x15: [op, AA, hi, hi2]      lit = (raw[2]|raw[3]<<8)<<16
 """
-import sys, os, importlib.util
+import importlib.util
+import os
+import sys
+
 SKILL='/workspace/mounts/data/data/io.github.mangi.eta/files/skills/apk-reverse/scripts'
 spec=importlib.util.spec_from_file_location('dexutil', os.path.join(SKILL,'dexutil.py'))
 du=importlib.util.module_from_spec(spec); spec.loader.exec_module(du)
@@ -35,7 +38,7 @@ def literal(ins):
     return None
 
 dex, pref = sys.argv[1], sys.argv[2]
-want = set(int(x,0) for x in (sys.argv[3:] or ['98','99']))
+want = {int(x,0) for x in (sys.argv[3:] or ['98','99'])}
 dx,_ = du.load_dex(dex)
 hits=[]
 for cls in dx.class_names():
@@ -43,11 +46,11 @@ for cls in dx.class_names():
     for sec,midx,c,name,desc,coff in dx.methods_of(cls):
         if not coff: continue
         try: insns,ok,_=dx.decode_all(coff)
-        except Exception: continue
+        except Exception: continue  # noqa: BLE001, S112 - dexutil 在手机端技能目录里，解码失败的异常类型不定；解不出的方法跳过
         found=set()
         for ins in insns:
             v=literal(ins)
             if v is not None and v in want: found.add(v)
         if found: hits.append((c,name,desc,sorted(found)))
-for c,n,d,f in hits: print("%-64s %s%s  lit=%s" % (c,n,d,f))
-print("\n命中方法数: %d" % len(hits))
+for c,n,d,f in hits: print(f"{c!s:<64} {n}{d}  lit={f}")
+print(f"\n命中方法数: {len(hits):d}")
