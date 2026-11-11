@@ -201,64 +201,63 @@ document.addEventListener('click', async e => {
 });
 
 // ==================== 渲染 ====================
-function render(){
-  const kv = S.st, conf = S.cf, nowSec = Date.now() / 1000;
-  const alive = S.meta.alive === '1';
-  $('aliveDot').className = 'dot ' + (alive ? 'ok' : 'err');
-  $('aliveTx').textContent = alive ? '后台运行中' : '后台未运行';
-  $('ver').textContent = S.meta.version || '版本未知';
-  const L = layerInfo(S), gl = liveBlock(S, nowSec);
-  const h = heroState(S, nowSec);
-  $('hero').className = 'hero st-' + h.lv;
-  $('heroT').textContent = h.title; $('heroS').textContent = h.sub;
-  setSw('ENABLE', cv(conf, 'ENABLE') === '1');
-
-  const body = int(kv.body), rtWd = int(cv(conf, 'RUNTIME_WITHDRAW')) || 0;
+// 机身温度表盘
+function bodyGauge(body, rtWd){
   gauge('g-body', { v: body, lo: 250, hi: Math.max(650, rtWd + 30), txt: body == null ? '—' : (body / 10).toFixed(1),
     ticks: [{ v: rtWd > 0 ? rtWd : null, g: true }], lv: margin(body, rtWd > 0 ? rtWd : 550),
     label: '机身', foot: rtWd > 0 ? (rtWd / 10).toFixed(0) + '°C 交给系统' : '表面估算' });
+}
+// 芯片温度表盘
+function tjGauge(L, cc){
   const hold = L.tjs === 'armed';
   const tn = L.now == null ? null : L.now / 100, tg = hold ? L.tgt / 100 : 950, gg = L.own ? L.grd / 100 : null;
-  const cc = chipCard(L, gl);
   gauge('g-tj', { v: tn, lo: 300, hi: 1150, txt: tn == null ? '—' : (tn / 10).toFixed(1),
     ticks: [{ v: tg }, { v: gg, g: true }], lv: L.tjs === 'guard' ? 'err' : (tn != null && tn >= tg - 30 ? 'warn' : ''),
     label: '芯片', foot: cc.s });
-  const bat = int(kv.batt), fz = int(cv(conf, 'FUSE_TEMP'));
+}
+// 电池温度表盘
+function batGauge(kv, bat, fz){
   gauge('g-bat', { v: bat, lo: 200, hi: Math.max(550, (fz || 0) + 20), txt: bat == null ? '—' : (bat / 10).toFixed(1),
     ticks: [{ v: fz, g: true }], lv: margin(bat, fz), label: '电池', foot: (kv.usb === '1' ? '充电中' : '未接电') });
-
-  const mode = (kv.mode || '').trim(), tripped = mode === 'TRIPPED', src = (kv.trip_src || '').trim();
-  const meter = (v, lo, lim, lv) => '<div class="meter' + (lv ? ' lv-' + lv : '') + '"><i style="width:' + (v == null || !lim ? 0 : clamp01((v - lo) / (lim - lo)) * 100).toFixed(1) + '%"></i></div>';
-  const row = (act, name, b, right, m) => '<div class="guard" data-act="' + act.split(':')[0] + '"' + (act.indexOf(':') > 0 ? ' data-w="' + act.split(':')[1] + '"' : '') + '><div class="gn">' + name + ' ' + badge(b) + '</div><div class="gr num">' + right + '</div>' + m + '</div>';
-  const armed = { cls: 'b-on', text: '监视中' }, off = { cls: 'b-off', text: '未开启' };
+}
+// 保护卡片：进度条、一行的结构与两种常用徽标
+const meter = (v, lo, lim, lv) => '<div class="meter' + (lv ? ' lv-' + lv : '') + '"><i style="width:' + (v == null || !lim ? 0 : clamp01((v - lo) / (lim - lo)) * 100).toFixed(1) + '%"></i></div>';
+const row = (act, name, b, right, m) => '<div class="guard" data-act="' + act.split(':')[0] + '"' + (act.indexOf(':') > 0 ? ' data-w="' + act.split(':')[1] + '"' : '') + '><div class="gn">' + name + ' ' + badge(b) + '</div><div class="gr num">' + right + '</div>' + m + '</div>';
+const armed = { cls: 'b-on', text: '监视中' }, off = { cls: 'b-off', text: '未开启' };
+// 保护卡片：电池与充电芯片两行
+function guardFuseRows(kv, conf, gl, tripped, src, bat, fz){
   const die = int(kv.tdie), dz = int(cv(conf, 'TDIE_FUSE'));
   let g = '';
   g += row('fuse', '电池', gl || (tripped && src !== 'tdie' ? { cls: 'b-err', text: '保护中' } : armed),
     '<b>' + fmtTemp(bat) + '</b> / ' + fmtTemp(fz), meter(bat, 200, fz, tripped && src !== 'tdie' ? 'err' : margin(bat, fz)));
   g += row('fuse', '充电芯片', gl || (tripped && src === 'tdie' ? { cls: 'b-err', text: '保护中' } : (die ? armed : { cls: 'b-off', text: '未充电' })),
     '<b>' + (die ? fmtTemp(die) : '—') + '</b> / ' + fmtTemp(dz), meter(die || null, 300, dz, margin(die, dz)));
+  return g;
+}
+// 保护卡片：芯片一行
+function guardTjRow(L, gl){
+  let g = '';
   g += row('tj', '芯片', gl || (L.tjs === 'guard' ? { cls: 'b-err', text: '保护中' } : (L.own ? armed : off)),
     '<b>' + fmtMC(L.now) + '</b> / ' + (L.own ? fmtMC(L.grd) : '—'), meter(L.own ? L.now : null, 30000, L.grd, L.tjs === 'guard' ? 'err' : (L.now >= L.grd - 2000 ? 'err' : (L.now >= L.grd - 6000 ? 'warn' : ''))));
-  const gWd = int(cv(conf, 'GPU_WITHDRAW')) || 0, rtOn = cv(conf, 'RUNTIME_ENABLE') === '1', gOn = cv(conf, 'GPU_ENABLE') === '1';
+  return g;
+}
+// 保护卡片：CPU、GPU 上限过热交给系统两行
+function guardWdRows(gl, body, rtWd, gWd, rtOn, gOn){
+  let g = '';
   g += row('wd:rt', 'CPU 上限过热交给系统', gl || (rtOn && rtWd > 0 ? (body >= rtWd ? { cls: 'b-warn', text: '已交给系统' } : armed) : off),
     '<b>' + fmtTemp(body) + '</b> / ' + (rtWd > 0 ? fmtTemp(rtWd) : '—'), meter(rtOn && rtWd > 0 ? body : null, 250, rtWd, margin(body, rtWd)));
   if (gOn) g += row('wd:gpu', 'GPU 上限过热交给系统', gl || (gWd > 0 ? (body >= gWd ? { cls: 'b-warn', text: '已交给系统' } : armed) : off),
     '<b>' + fmtTemp(body) + '</b> / ' + (gWd > 0 ? fmtTemp(gWd) : '—'), meter(gWd > 0 ? body : null, 250, gWd, margin(body, gWd)));
-  $('guards').innerHTML = g;
-
-  $('m-chip').textContent = cc.v; $('m-chip-b').innerHTML = badge(cc.b); $('m-chip-s').textContent = cc.s;
-  const uc = cpuCard(S, gl), gc = gpuCard(S, L, gl);
-  $('m-cpu').textContent = uc.v; $('m-cpu-b').innerHTML = badge(uc.b); $('m-cpu-s').textContent = uc.s;
-  $('m-gpu').textContent = gc.v; $('m-gpu-b').innerHTML = badge(gc.b); $('m-gpu-s').textContent = gc.s;
-  const ch = chargeView(S);
-  $('m-chg').textContent = gl ? '—' : ch.short; $('m-chg-b').innerHTML = badge(gl || { cls: ch.badge.cls, text: ch.word });
-  $('m-chg-s').textContent = gl ? gl.text : '电池 ' + fmtTemp(kv.batt);
-
+  return g;
+}
+// 页脚：更新时间与机身各面温度
+function renderFoot(kv){
   const DN = { F: '前', B: '后', L: '左', R: '右', T: '顶' };
   const dirs = (kv.dirs || '').replace(/([FBLRT]):(\d+)/g, (_, d, v) => DN[d] + ' ' + (v / 10).toFixed(1)).replace(/\s+(?=[前后左右顶])/g, ' · ');
   $('foot').innerHTML = esc(kv.ts ? '更新于 ' + (/(\d\d:\d\d:\d\d)/.exec(kv.ts) || ['', ''])[1] + ' · 每 5 秒刷新' : '') + (dirs ? '<span class="dirs">机身各面 ' + esc(dirs) + '</span>' : '');
-
-  // 芯片页
+}
+// 芯片页
+function renderChipPage(kv, conf, L, gl){
   $('c-layer-b').innerHTML = badge(L.layerBadge); $('c-layer').textContent = L.layerLine;
   $('c-gs-b').innerHTML = badge(L.gBadge); $('c-gs').textContent = L.gLine;
   setSw('TJ_LAYER', cv(conf, 'TJ_LAYER') === '1', cv(conf, 'ENABLE') !== '1');
@@ -285,21 +284,26 @@ function render(){
   $('c-tgt').textContent = fmtMC(cv(conf, 'TJ_TARGET'));
   $('c-grd').textContent = '超过 ' + fmtMC(cv(conf, 'TJ_GUARD')) + ' 持续 ' + cv(conf, 'TJ_GUARD_HOLD') + ' 秒';
   $('c-rearm').textContent = '低于 ' + fmtMC(cv(conf, 'TJ_GUARD_REARM')) + ' 保持 ' + cv(conf, 'TJ_GUARD_COOL') + ' 秒';
-
-  // 性能页
-  const trB = tripped && src === 'batt';
-  setSw('RUNTIME_ENABLE', rtOn); setSw('GPU_ENABLE', gOn); setSw('BOOST_ENABLE', cv(conf, 'BOOST_ENABLE') === '1');
+}
+// 性能页：CPU 上限卡片
+function renderRtCard(kv, gl, trB, rtOn){
   $('b-rt').innerHTML = badge(gl || (trB && rtOn ? { cls: 'b-err', text: '保护中，交给系统' } : (kv.rt_active === '1' ? { cls: 'b-on', text: '封顶中' } : (rtOn ? { cls: 'b-off', text: '未到温度' } : { cls: 'b-off', text: '关闭' }))));
   const p6 = int(kv.p6_max);
   $('rt-live').innerHTML = '测量：性能核上限 <b>' + (kv.p0_max ? cpuG(int(kv.p0_max)) : '—') + '</b> GHz · 超大核上限 <b>' + (p6 ? cpuG(p6) : '—') + '</b> GHz';
+}
+// 性能页：GPU 上限卡片
+function renderGpuCard(kv, L, gl, trB, gOn){
   $('b-gpu').innerHTML = badge(gl || (trB && gOn ? { cls: 'b-err', text: '保护中，交给系统' } : (kv.gpu_active === '1' ? { cls: 'b-on', text: '封顶中' } : (gOn ? { cls: 'b-off', text: '未到温度' } : { cls: 'b-off', text: '关闭' }))));
   $('gpu-live').innerHTML = '测量：GPU 上限 <b>' + (kv.gpu_max ? gpuMHz(int(kv.gpu_max)) : '—') + '</b> · ' + (kv.gpu_active === '1' ? '模块控制' : '系统控制') + (L.gRemoved ? '，系统不再插手' : '');
+}
+// 性能页：超大核最高两档
+function renderBoost(kv, conf){
   const bEna = cv(conf, 'BOOST_ENABLE') === '1', bNow = (kv.boost || '').trim();
   $('boost-s').textContent = (bNow === '0' ? '已关闭，超大核最高 4396.8 MHz' : (bNow === '1' ? '已开启，超大核最高 4608.0 MHz' : '—')) +
     ((bEna && bNow === '0') ? '（设置是开，但被其他软件关了）' : ((!bEna && bNow === '1') ? '（设置是关，还没生效）' : ''));
-  renderCurve('rt'); renderCurve('gpu');
-
-  // 充电页
+}
+// 充电页
+function renderChargePage(kv, L, gl, ch){
   setSw('CHARGE_ENABLE', ch.on);
   $('chg-b').innerHTML = badge(gl || ch.badge);
   $('chg-bat').textContent = fmtTemp(kv.batt);
@@ -313,6 +317,55 @@ function render(){
   $('b-ch').innerHTML = badge(gl || (ch.on ? ch.badge : { cls: 'b-off', text: '关闭' }));
   $('ch-live').textContent = ch.on ? '按电池温度封顶充电电流' : '已关闭，充电交给系统';
   renderCurve('ch');
+}
+function render(){
+  const kv = S.st, conf = S.cf, nowSec = Date.now() / 1000;
+  const alive = S.meta.alive === '1';
+  $('aliveDot').className = 'dot ' + (alive ? 'ok' : 'err');
+  $('aliveTx').textContent = alive ? '后台运行中' : '后台未运行';
+  $('ver').textContent = S.meta.version || '版本未知';
+  const L = layerInfo(S), gl = liveBlock(S, nowSec);
+  const h = heroState(S, nowSec);
+  $('hero').className = 'hero st-' + h.lv;
+  $('heroT').textContent = h.title; $('heroS').textContent = h.sub;
+  setSw('ENABLE', cv(conf, 'ENABLE') === '1');
+
+  const body = int(kv.body), rtWd = int(cv(conf, 'RUNTIME_WITHDRAW')) || 0;
+  bodyGauge(body, rtWd);
+  const cc = chipCard(L, gl);
+  tjGauge(L, cc);
+  const bat = int(kv.batt), fz = int(cv(conf, 'FUSE_TEMP'));
+  batGauge(kv, bat, fz);
+
+  const mode = (kv.mode || '').trim(), tripped = mode === 'TRIPPED', src = (kv.trip_src || '').trim();
+  let g = '';
+  g += guardFuseRows(kv, conf, gl, tripped, src, bat, fz);
+  g += guardTjRow(L, gl);
+  const gWd = int(cv(conf, 'GPU_WITHDRAW')) || 0, rtOn = cv(conf, 'RUNTIME_ENABLE') === '1', gOn = cv(conf, 'GPU_ENABLE') === '1';
+  g += guardWdRows(gl, body, rtWd, gWd, rtOn, gOn);
+  $('guards').innerHTML = g;
+
+  $('m-chip').textContent = cc.v; $('m-chip-b').innerHTML = badge(cc.b); $('m-chip-s').textContent = cc.s;
+  const uc = cpuCard(S, gl), gc = gpuCard(S, L, gl);
+  $('m-cpu').textContent = uc.v; $('m-cpu-b').innerHTML = badge(uc.b); $('m-cpu-s').textContent = uc.s;
+  $('m-gpu').textContent = gc.v; $('m-gpu-b').innerHTML = badge(gc.b); $('m-gpu-s').textContent = gc.s;
+  const ch = chargeView(S);
+  $('m-chg').textContent = gl ? '—' : ch.short; $('m-chg-b').innerHTML = badge(gl || { cls: ch.badge.cls, text: ch.word });
+  $('m-chg-s').textContent = gl ? gl.text : '电池 ' + fmtTemp(kv.batt);
+
+  renderFoot(kv);
+
+  renderChipPage(kv, conf, L, gl);
+
+  // 性能页
+  const trB = tripped && src === 'batt';
+  setSw('RUNTIME_ENABLE', rtOn); setSw('GPU_ENABLE', gOn); setSw('BOOST_ENABLE', cv(conf, 'BOOST_ENABLE') === '1');
+  renderRtCard(kv, gl, trB, rtOn);
+  renderGpuCard(kv, L, gl, trB, gOn);
+  renderBoost(kv, conf);
+  renderCurve('rt'); renderCurve('gpu');
+
+  renderChargePage(kv, L, gl, ch);
   renderSavebar();
 }
 function renderEvents(){
