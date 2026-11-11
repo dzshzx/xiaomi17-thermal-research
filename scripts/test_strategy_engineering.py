@@ -7,9 +7,13 @@
 """Stdlib offline regression for GPU profile scoping and thermal codec.
 No device nodes, daemons, mounts, properties or partitions are changed.
 """
-import hashlib, pathlib, subprocess, tempfile, unittest
-from gpu_profile_candidate import patch, blocks, ProfileError
-from xiaomi_thermal_codec import ThermalCodec, CodecError
+import pathlib
+import tempfile
+import unittest
+
+from gpu_profile_candidate import ProfileError, blocks, patch
+from xiaomi_thermal_codec import CodecError, ThermalCodec
+
 ROOT=pathlib.Path(__file__).resolve().parent.parent
 GPU=b'[MONITOR-GPU]\nalgo_type monitor\nsensor VIRTUAL-SENSOR-FORMULA\ndevice gpu\npolling 1000\ntrig 35000 40000\nclr 33000 38000\ntarget 5 8\n\n'
 OTHER=b'[SIC-BAT]\nalgo_type sic\ndevice thermal_fcc_override\ntrig 48000\ntarget 48000\n\n'

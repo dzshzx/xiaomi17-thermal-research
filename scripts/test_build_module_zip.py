@@ -37,9 +37,9 @@ def check(name, ok, detail=""):
 
 
 def tracked():
-    r = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-z", "module/v3"], capture_output=True, text=True)
+    r = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-z", "module/v3"], capture_output=True, text=True, check=False)
     if r.returncode != 0:
-        sys.exit("git ls-files 失败（%d）：%s" % (r.returncode, r.stderr.strip()))
+        sys.exit(f"git ls-files 失败（{r.returncode:d}）：{r.stderr.strip()}")
     rels = [p[len("module/v3/"):] for p in r.stdout.split("\0") if p]
     return [r for r in rels if not r.startswith("daemon/") and r != "CLAUDE.md"]
 
@@ -88,7 +88,7 @@ def main():
             names = [i.filename for i in z.infolist()]
             want = expected(rels)
             check("ZIP 条目正好是 module/v3 的运行文件", set(names) == want,
-                  "缺 %s 多 %s" % (sorted(want - set(names)), sorted(set(names) - want)))
+                  f"缺 {sorted(want - set(names))} 多 {sorted(set(names) - want)}")
             check("条目不重复", len(names) == len(set(names)), str(len(names)))
             check("gpu_freq_table.conf 内容与源相同",
                   "gpu_freq_table.conf" in names and z.read("gpu_freq_table.conf") == (ROOT / "module/v3/gpu_freq_table.conf").read_bytes())
@@ -103,7 +103,7 @@ def main():
             check("缺文件时拒绝打包", False, "没有报错")
         except SystemExit as e:
             check("缺文件时拒绝打包", "gpu_freq_table.conf" in str(e), str(e))
-    print("SUMMARY: %s" % ("ALL PASS" if FAILS == 0 else "%d FAIL" % FAILS))
+    print("SUMMARY: {}".format("ALL PASS" if FAILS == 0 else f"{FAILS:d} FAIL"))
     return 1 if FAILS else 0
 
 

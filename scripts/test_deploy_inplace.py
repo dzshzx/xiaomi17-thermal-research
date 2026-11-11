@@ -12,8 +12,14 @@ Runs the real script in sh against a temporary module directory and work directo
 cmp do the work. ctl.sh inside the test ZIP only records "restart". Never touches
 the real module or sysfs.
 """
+import hashlib
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
 from pathlib import Path
-import hashlib, os, shutil, stat, subprocess, sys, tempfile, zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / 'scripts/deploy_inplace.sh'
@@ -103,32 +109,32 @@ def run(name, fault=None, fault_file='ctl.sh', when='once', sha=None, chmod_fail
                    XTC_FAULT=fault or '', XTC_FAULT_FILE=fault_file if fault else '/nonexistent', XTC_FAULT_WHEN=when)
         digest = sha or hashlib.sha256(z.read_bytes()).hexdigest()
         r = subprocess.run([os.environ.get('TEST_SHELL', 'sh'), str(SCRIPT), str(z), digest],
-                           env=env, text=True, capture_output=True)
+                           env=env, text=True, capture_output=True, check=False)
         after = tree(mod)
         restarts = Path(f'{t}/ctl.log').read_text().split() if Path(f'{t}/ctl.log').exists() else []
         backups = sorted(p.name for p in work.iterdir() if p.name.startswith('module-backup-'))
         leftovers = sorted(p.name for p in work.iterdir() if p.name.startswith('unz-'))
         expected_new = {k: v.encode() for k, v in NEW.items() if not k.startswith('META-INF/') and k != 'customize.sh'}
         backup_ok = bool(backups) and tree(work / backups[0]) == before
-        return dict(rc=r.returncode, wiped=not after, out=r.stdout + r.stderr, restarted=restarts.count('restart'),
-                    same_as_before=after == before, same_as_new=after == expected_new,
-                    backups=len(backups), backup_ok=backup_ok, leftovers=len(leftovers))
+        return {'rc': r.returncode, 'wiped': not after, 'out': r.stdout + r.stderr, 'restarted': restarts.count('restart'),
+                    'same_as_before': after == before, 'same_as_new': after == expected_new,
+                    'backups': len(backups), 'backup_ok': backup_ok, 'leftovers': len(leftovers)}
 
 
 CASES = [
-    ('正常部署', {}, dict(rc=0, restarted=1, same_as_new=True, backups=1, backup_ok=True, leftovers=0)),
-    ('哈希不符不动模块', dict(sha='0' * 64), dict(rc=1, restarted=0, same_as_before=True, backups=0)),
-    ('复制后字节不符：回滚且不重启', dict(fault='corrupt'), dict(rc=1, restarted=0, same_as_before=True, backups=1, backup_ok=True)),
-    ('复制失败：回滚且不重启', dict(fault='fail'), dict(rc=1, restarted=0, same_as_before=True, backups=1, backup_ok=True)),
-    ('载荷文件复制后不符：回滚', dict(fault='corrupt', fault_file='thermal/a.conf'), dict(rc=1, restarted=0, same_as_before=True)),
-    ('回滚也失败：报告失败、保留备份、不重启', dict(fault='corrupt', when='always'), dict(rc=2, restarted=0, backups=1, backup_ok=True)),
-    ('权限设置失败：回滚且不重启', dict(chmod_fail='xtcd'), dict(rc=1, restarted=0, same_as_before=True, backups=1)),
-    ('文件已更新但守护重启失败：单独退出码', dict(restart_fail='1'), dict(rc=3, restarted=1, same_as_new=True, backups=1)),
-    ('ZIP 多套一层目录：不部署不重启', dict(nested=True), dict(rc=1, restarted=0, same_as_before=True, backups=0, leftovers=0)),
-    ('ZIP 根目录是其他模块（id=other）：不部署不重启', dict(other_id=True), dict(rc=1, restarted=0, same_as_before=True, backups=0, leftovers=0)),
-    ('模块目录是 v2 安装：不部署不重启', dict(v2=True), dict(rc=1, restarted=0, same_as_before=True, backups=0, leftovers=0)),
-    ('回滚时备份已不在：不删光模块目录', dict(fault='fail', rm_backup='1'), dict(rc=2, restarted=0, wiped=False)),
-    ('正在运行的 xtcd 不能原地覆盖：经临时名替换后部署成功', dict(fault='etxtbsy', when='always'), dict(rc=0, restarted=1, same_as_new=True, backups=1, leftovers=0)),
+    ('正常部署', {}, {'rc': 0, 'restarted': 1, 'same_as_new': True, 'backups': 1, 'backup_ok': True, 'leftovers': 0}),
+    ('哈希不符不动模块', {'sha': '0' * 64}, {'rc': 1, 'restarted': 0, 'same_as_before': True, 'backups': 0}),
+    ('复制后字节不符：回滚且不重启', {'fault': 'corrupt'}, {'rc': 1, 'restarted': 0, 'same_as_before': True, 'backups': 1, 'backup_ok': True}),
+    ('复制失败：回滚且不重启', {'fault': 'fail'}, {'rc': 1, 'restarted': 0, 'same_as_before': True, 'backups': 1, 'backup_ok': True}),
+    ('载荷文件复制后不符：回滚', {'fault': 'corrupt', 'fault_file': 'thermal/a.conf'}, {'rc': 1, 'restarted': 0, 'same_as_before': True}),
+    ('回滚也失败：报告失败、保留备份、不重启', {'fault': 'corrupt', 'when': 'always'}, {'rc': 2, 'restarted': 0, 'backups': 1, 'backup_ok': True}),
+    ('权限设置失败：回滚且不重启', {'chmod_fail': 'xtcd'}, {'rc': 1, 'restarted': 0, 'same_as_before': True, 'backups': 1}),
+    ('文件已更新但守护重启失败：单独退出码', {'restart_fail': '1'}, {'rc': 3, 'restarted': 1, 'same_as_new': True, 'backups': 1}),
+    ('ZIP 多套一层目录：不部署不重启', {'nested': True}, {'rc': 1, 'restarted': 0, 'same_as_before': True, 'backups': 0, 'leftovers': 0}),
+    ('ZIP 根目录是其他模块（id=other）：不部署不重启', {'other_id': True}, {'rc': 1, 'restarted': 0, 'same_as_before': True, 'backups': 0, 'leftovers': 0}),
+    ('模块目录是 v2 安装：不部署不重启', {'v2': True}, {'rc': 1, 'restarted': 0, 'same_as_before': True, 'backups': 0, 'leftovers': 0}),
+    ('回滚时备份已不在：不删光模块目录', {'fault': 'fail', 'rm_backup': '1'}, {'rc': 2, 'restarted': 0, 'wiped': False}),
+    ('正在运行的 xtcd 不能原地覆盖：经临时名替换后部署成功', {'fault': 'etxtbsy', 'when': 'always'}, {'rc': 0, 'restarted': 1, 'same_as_new': True, 'backups': 1, 'leftovers': 0}),
 ]
 
 MUST_SAY = {'复制后字节不符：回滚且不重启': '已回滚', '复制失败：回滚且不重启': '已回滚',
