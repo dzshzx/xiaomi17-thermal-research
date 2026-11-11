@@ -162,28 +162,39 @@ async function logSheet(){
 }
 
 // ==================== 事件分发 ====================
+// 「完成」：onDone 通过且面板没被换掉才关闭
+async function sheetDone(){ const s = SHEET; const ok = await s.onDone(); if (ok && SHEET === s) closeSheet(); }
+// 面板里的按钮与加减；不归这里处理时返回 false
+function sheetAct(a, act){
+  if (act === 'close') closeSheet();
+  else if (act === 'done' && SHEET) sheetDone();
+  else if (act === 'delstep' && SHEET) SHEET.del();
+  else if (act === 'pick' && SHEET) SHEET.pick(+a.dataset.i);
+  else if (act === 'tjp' && SHEET) SHEET.tjp(+a.dataset.t, +a.dataset.g);
+  else if (act === 'inc' || act === 'dec') bump(a.dataset.for, act === 'inc' ? 1 : -1);
+  else return false;
+  return true;
+}
+// 打开面板、保存与放弃
+function pageAct(a, act, w){
+  if (act === 'step') stepSheet(w, +a.dataset.i);
+  else if (act === 'add') stepSheet(w, -1);
+  else if (act === 'preset') presetSheet(w);
+  else if (act === 'wd') wdSheet(w);
+  else if (act === 'hyst') hystSheet(w);
+  else if (act === 'fuse') fuseSheet();
+  else if (act === 'tj') tjSheet();
+  else if (act === 'log') logSheet();
+  else if (act === 'save') save();
+  else if (act === 'discard') discard();
+}
 document.addEventListener('click', async e => {
   const nb = e.target.closest('#nav button'); if (nb) { showTab(nb.dataset.tab); return; }
   const sw = e.target.closest('[data-sw]'); if (sw) { e.stopPropagation(); flip(sw.dataset.sw); return; }
   const a = e.target.closest('[data-act]');
   if (a) {
     const act = a.dataset.act, w = a.dataset.w;
-    if (act === 'close') closeSheet();
-    else if (act === 'done' && SHEET) { const s = SHEET; const ok = await s.onDone(); if (ok && SHEET === s) closeSheet(); }
-    else if (act === 'delstep' && SHEET) SHEET.del();
-    else if (act === 'pick' && SHEET) SHEET.pick(+a.dataset.i);
-    else if (act === 'tjp' && SHEET) SHEET.tjp(+a.dataset.t, +a.dataset.g);
-    else if (act === 'inc' || act === 'dec') bump(a.dataset.for, act === 'inc' ? 1 : -1);
-    else if (act === 'step') stepSheet(w, +a.dataset.i);
-    else if (act === 'add') stepSheet(w, -1);
-    else if (act === 'preset') presetSheet(w);
-    else if (act === 'wd') wdSheet(w);
-    else if (act === 'hyst') hystSheet(w);
-    else if (act === 'fuse') fuseSheet();
-    else if (act === 'tj') tjSheet();
-    else if (act === 'log') logSheet();
-    else if (act === 'save') save();
-    else if (act === 'discard') discard();
+    if (!sheetAct(a, act)) pageAct(a, act, w);
     return;
   }
   const go = e.target.closest('[data-go]'); if (go) showTab(go.dataset.go);
