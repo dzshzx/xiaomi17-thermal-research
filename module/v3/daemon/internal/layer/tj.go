@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/dzshzx/xiaomi17-thermal-research/module/v3/daemon/internal/conf"
 	"github.com/dzshzx/xiaomi17-thermal-research/module/v3/daemon/internal/curve"
 	"github.com/dzshzx/xiaomi17-thermal-research/module/v3/daemon/internal/nodes"
 )
@@ -214,37 +215,9 @@ func (l *Layer) TJStep(in TJInputs) {
 			l.logf("tj: chip temperature readings back (tj=%d)", now)
 		}
 		if l.TJState == "guard" {
-			up := l.Sys.Uptime()
-			if now <= c.TJGuardRearm {
-				if !t.coolSet {
-					t.coolT0, t.coolSet = up, true
-				}
-				t.cool = up - t.coolT0
-			} else {
-				t.coolSet, t.cool = false, 0
-			}
-			if t.coolSet && t.cool >= c.TJGuardCool {
-				l.TJState = "armed"
-				t.cool, t.hot, t.coolSet, t.hotSet = 0, 0, false, false
-				l.logf("tj: guard re-armed (tj=%d <= %d for %ds)", now, c.TJGuardRearm, c.TJGuardCool)
-			}
+			l.tjCool(t, c, now)
 		} else {
-			up := l.Sys.Uptime()
-			if now >= c.TJGuard {
-				if !t.hotSet {
-					t.hotT0, t.hotSet = up, true
-				}
-				t.hot = up - t.hotT0
-			} else {
-				t.hotSet, t.hot = false, 0
-			}
-			if t.hotSet && t.hot >= c.TJGuardHold {
-				l.TJState = "guard"
-				t.cool, t.coolSet, t.hotSet = 0, false, false
-				l.logf("tj: guard trip (tj=%d >= %d for %ds)", now, c.TJGuard, t.hot)
-			} else {
-				l.TJState = "armed"
-			}
+			l.tjHot(t, c, now)
 		}
 		if l.TJState == "guard" {
 			t.want = tjFactoryS
@@ -270,6 +243,44 @@ func (l *Layer) TJStep(in TJInputs) {
 	} else if t.warned != t.want {
 		l.logf("tj: dynamic_tj write %s failed (now %s)", t.want, shown)
 		t.warned = t.want
+	}
+}
+
+// tjCool 是保护中的一轮：芯片温度不高于恢复门槛持续 TJ_GUARD_COOL 秒后重新布防。
+func (l *Layer) tjCool(t *tjState, c *conf.Config, now int64) {
+	up := l.Sys.Uptime()
+	if now <= c.TJGuardRearm {
+		if !t.coolSet {
+			t.coolT0, t.coolSet = up, true
+		}
+		t.cool = up - t.coolT0
+	} else {
+		t.coolSet, t.cool = false, 0
+	}
+	if t.coolSet && t.cool >= c.TJGuardCool {
+		l.TJState = "armed"
+		t.cool, t.hot, t.coolSet, t.hotSet = 0, 0, false, false
+		l.logf("tj: guard re-armed (tj=%d <= %d for %ds)", now, c.TJGuardRearm, c.TJGuardCool)
+	}
+}
+
+// tjHot 是布防中的一轮：芯片温度不低于保险阈值持续 TJ_GUARD_HOLD 秒后触发保护，否则记为布防。
+func (l *Layer) tjHot(t *tjState, c *conf.Config, now int64) {
+	up := l.Sys.Uptime()
+	if now >= c.TJGuard {
+		if !t.hotSet {
+			t.hotT0, t.hotSet = up, true
+		}
+		t.hot = up - t.hotT0
+	} else {
+		t.hotSet, t.hot = false, 0
+	}
+	if t.hotSet && t.hot >= c.TJGuardHold {
+		l.TJState = "guard"
+		t.cool, t.coolSet, t.hotSet = 0, false, false
+		l.logf("tj: guard trip (tj=%d >= %d for %ds)", now, c.TJGuard, t.hot)
+	} else {
+		l.TJState = "armed"
 	}
 }
 
