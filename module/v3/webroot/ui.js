@@ -375,7 +375,7 @@ function renderEvents(){
     esc(e.text) + (e.extra ? ' <span class="ex">' + esc(e.extra) + '</span>' : '') + '</span></div>').join('') : '<div class="empty">还没有记录</div>';
 }
 async function loadLog(){
-  try { LOGTXT = await run(CTLQ + ' log 80'); LAST_LOG = Date.now(); renderEvents(); } catch (e) {}
+  try { LOGTXT = await run(CTLQ + ' log 80'); LAST_LOG = Date.now(); renderEvents(); } catch (e) { /* 只影响事件列表：保持原样，LAST_LOG 不更新，停在总览时下次 refresh 再读；桥接故障由 snapshot 的错误框提示 */ }
 }
 // 一次 snapshot 取全部：状态、配置与哈希来自同一时刻
 async function refresh(){
@@ -389,7 +389,7 @@ async function loadDefaults(){
 }
 
 (async () => {
-  try { const t = localStorage.getItem('xtc_tab'); if (t && $('pg-' + t)) showTab(t); } catch (e) {}
+  try { const t = localStorage.getItem('xtc_tab'); if (t && $('pg-' + t)) showTab(t); } catch (e) { /* 存储不可用时停在默认的总览页 */ }
   await loadDefaults(); await refresh(); loadLog();
 })();
 setInterval(() => { if (!document.hidden && !APPLYING) refresh(); }, 5000);

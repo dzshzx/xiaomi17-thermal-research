@@ -14,7 +14,7 @@ function run(cmd){
     const finish = (ok, val) => {
       if (done) return; done = true;
       if (timer) clearTimeout(timer);
-      try { delete window[cb]; } catch (e) {}
+      try { delete window[cb]; } catch (e) { /* 删不掉只是留下回调名：done 已置位，迟到的回调进 finish 直接返回 */ }
       ok ? resolve(val) : reject(val instanceof Error ? val : new Error(String(val)));
     };
     const fromJson = raw => {
@@ -70,7 +70,7 @@ const NAME = { rt: 'CPU 上限', gpu: 'GPU 上限', ch: '充电曲线' };
 function showTab(name){
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
   document.querySelectorAll('.page').forEach(s => s.classList.toggle('on', s.id === 'pg-' + name));
-  try { localStorage.setItem('xtc_tab', name); } catch (e) {}
+  try { localStorage.setItem('xtc_tab', name); } catch (e) { /* 存储不可用只影响下次打开时停在哪一页 */ }
   window.scrollTo(0, 0);
   if (name === 'ov') loadLog();
 }
