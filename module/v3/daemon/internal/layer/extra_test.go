@@ -1,12 +1,14 @@
 package layer
 
-// shell 测试之外的补充：日志文案逐行对照、数据文件格式、discover_tj 分类、tj_curve_eval 回差、启动日志行。
+// shell 测试之外的补充：日志文案逐行对照、数据文件格式、discover_tj 分类、tj_curve_eval 回差、启动日志行、
+// Tj 保险边界、所有权记录的读取失败与重复核对。
 // 日志期望值取自把同一操作序列交给 shell 版（test_tj_layer.py 的 prelude+FUNCS+tail）跑出的 $D/log。
 
 import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -286,4 +288,74 @@ func TestThermaldRestart(t *testing.T) {
 	if f.l.thermaldRestart() || f.sys.sleeps != 20 {
 		t.Errorf("未确认应等满 20 次: sleeps=%d", f.sys.sleeps)
 	}
+}
+
+// Tj 保险的边界：阈值本身算过热、恢复门槛本身算冷却；保护中回升到门槛以上，冷却计时从头算。
+func TestLayerTJGuardEdges(t *testing.T) {
+	runCases(t, []lcase{
+		{"等于保险阈值算过热", func(f *fx) string {
+			f.sync(1)
+			f.step()
+			f.write("z/cpu/temp", "107000\n")
+			f.steps(2)
+			a := f.l.TJState
+			f.step()
+			return a + " " + f.l.TJState
+		}, "armed guard"},
+		{"等于恢复门槛算冷却", func(f *fx) string {
+			f.hot()
+			f.write("z/cpu/temp", "95000\n")
+			f.steps(30)
+			a := f.l.TJState
+			f.step()
+			return a + " " + f.l.TJState
+		}, "guard armed"},
+		{"冷却中回升则重新计时", func(f *fx) string {
+			f.hot()
+			f.write("z/cpu/temp", "90000\n")
+			f.steps(20)
+			f.write("z/cpu/temp", "100000\n")
+			f.step()
+			f.write("z/cpu/temp", "90000\n")
+			f.steps(30)
+			a := f.l.TJState
+			f.step()
+			return a + " " + f.l.TJState
+		}, "guard armed"},
+	})
+}
+
+// 所有权记录存在却读不了（权限）：记录失败，不能当作写好了接着接管。
+func TestLayerRecordUnreadable(t *testing.T) {
+	if os.Getuid() == 0 {
+		t.Skip("root 下读权限不生效")
+	}
+	runCases(t, []lcase{
+		{"记录读不了不接管", func(f *fx) string {
+			f.sync(1)
+			if err := os.Chmod(f.p("data/layer.manifest"), 0); err != nil {
+				f.t.Fatal(err)
+			}
+			f.sync(1)
+			return s("L=%s n=%d", f.l.State, f.n())
+		}, "L=skip:record_failed n=0"},
+	})
+}
+
+// 模块清单的行原样进入记录：字段用制表符分隔时，核对旧条目不能把它们按「名 哈希 哈希」重排后再写一份。
+func TestLayerRecordKeepsModuleLines(t *testing.T) {
+	runCases(t, []lcase{
+		{"制表符分隔的清单原样记录", func(f *fx) string {
+			f.write("mod/thermal/manifest.txt", strings.ReplaceAll(f.cat("mod/thermal/manifest.txt")+"\n", " ", "\t"))
+			var want []string
+			for _, set := range []string{"thermal", "thermal-nogpu", "thermal-nochg", "thermal-nogpu-nochg"} {
+				want = append(want, strings.Split(f.cat("mod/"+set+"/manifest.txt"), "\n")...)
+			}
+			slices.Sort(want)
+			want = slices.Compact(want)
+			f.sync(1)
+			f.sync(1)
+			return s("L=%s same=%v", f.l.State, f.cat("data/layer.manifest") == strings.Join(want, "\n"))
+		}, "L=active same=true"},
+	})
 }
