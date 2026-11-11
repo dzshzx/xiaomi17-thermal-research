@@ -284,24 +284,9 @@ func (l *Layer) record() bool {
 		}
 		modContent.WriteString(c)
 	}
-	var old []string
-	if isFile(man) {
-		c, ok := readFile(man)
-		if !ok {
-			return false
-		}
-		known := map[string]bool{}
-		for _, m := range ms {
-			mc, _ := readFile(m)
-			for _, r := range records(mc) {
-				known[r] = true
-			}
-		}
-		for _, r := range records(c) {
-			if !known[r] {
-				old = append(old, r)
-			}
-		}
+	old, ok := staleRecords(man, ms)
+	if !ok {
+		return false
 	}
 	all := modContent.String()
 	for _, r := range old {
@@ -344,6 +329,30 @@ func (l *Layer) record() bool {
 	}
 	st, err := os.Lstat(man)
 	return err == nil && st.Mode().IsRegular() && shaOf(man) == rh
+}
+
+// staleRecords 是数据目录记录里模块清单不含的行（旧载荷的条目）；记录存在却读不了时 ok 为 false。
+func staleRecords(man string, ms []string) ([]string, bool) {
+	var old []string
+	if isFile(man) {
+		c, ok := readFile(man)
+		if !ok {
+			return nil, false
+		}
+		known := map[string]bool{}
+		for _, m := range ms {
+			mc, _ := readFile(m)
+			for _, r := range records(mc) {
+				known[r] = true
+			}
+		}
+		for _, r := range records(c) {
+			if !known[r] {
+				old = append(old, r)
+			}
+		}
+	}
+	return old, true
 }
 
 // tmpClean 等价于 layer_tmp_clean：删除复制中断留下的本模块临时文件 .xtc.*.tmp。
