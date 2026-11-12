@@ -8,9 +8,6 @@
 set -u
 
 cd "$(dirname "$0")/.." || exit 1
-# -trimpath 让 Go 编译结果不带目录路径：每个任务 worktree 的路径都不同，不加时同一份代码在每个 worktree 里各编译、各缓存一份。
-GOFLAGS="${GOFLAGS:+$GOFLAGS }-trimpath"
-export GOFLAGS
 QUIET=0
 for arg in "$@"; do
   case "$arg" in
