@@ -34,6 +34,20 @@ tracked() {
 echo "== ruff check"
 tracked '*.py'
 xargs -0 -r uvx -q "ruff==$RUFF_VERSION" check --isolated --output-format concise -- <"$LIST"
+# ruff 在 WSL 上不查 shebang 与可执行位是否一致（EXE001、EXE002），在别的 Linux 上才查；
+# 这里按同一规则自己查，各平台结果相同。
+echo "== Python 文件的 shebang 与可执行位一致"
+tr '\0' '\n' <"$LIST" | {
+  rc=0
+  while IFS= read -r f; do
+    if [ "$(head -c 2 "$f")" = "#!" ]; then
+      [ -x "$f" ] || { echo "$f: 有 shebang 但没有可执行位"; rc=1; }
+    elif [ -x "$f" ]; then
+      echo "$f: 有可执行位但没有 shebang"; rc=1
+    fi
+  done
+  exit "$rc"
+}
 # 复杂度不认行内的 noqa，要放宽只能改这里。
 echo "== Python 函数圈复杂度不超过 $MAX_COMPLEXITY"
 xargs -0 -r uvx -q "ruff==$RUFF_VERSION" check --isolated --select C901 --ignore-noqa \
