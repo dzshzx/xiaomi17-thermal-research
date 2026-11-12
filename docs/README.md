@@ -62,4 +62,4 @@
 
 ## 知识与清场
 
-线上发布与部署身份见[v3.0.5凭证](../data/releases/v3.0.5/README.md)（v3.0.3见[v3.0.3凭证](../data/releases/v3.0.3/README.md)，v3.0.2见[v3.0.2凭证](../data/releases/v3.0.2/README.md)，v3.0.0见[v3.0.0凭证](../data/releases/v3.0.0/README.md)）；上一版v2.0.14的发布与原子部署见[v2.0.14凭证](../data/releases/v2.0.14/README.md)。本轮[2026-10-12知识收尾](../data/knowledge-closeout/20261012-v2.0.14/README.md)记录代码/运行/文档/规则/记忆/工作区状态，以及完整汇报后获批执行的两处副本清场结果。旧版发布与收尾是历史证据，不代替当前状态；原始研究输入和复核现场保留，采样是否运行需实时查证。
+线上发布与部署身份见[v3.0.6凭证](../data/releases/v3.0.6/README.md)（v3.0.5见[v3.0.5凭证](../data/releases/v3.0.5/README.md)，v3.0.3见[v3.0.3凭证](../data/releases/v3.0.3/README.md)，v3.0.2见[v3.0.2凭证](../data/releases/v3.0.2/README.md)，v3.0.0见[v3.0.0凭证](../data/releases/v3.0.0/README.md)）；上一版v2.0.14的发布与原子部署见[v2.0.14凭证](../data/releases/v2.0.14/README.md)。本轮[2026-10-12知识收尾](../data/knowledge-closeout/20261012-v2.0.14/README.md)记录代码/运行/文档/规则/记忆/工作区状态，以及完整汇报后获批执行的两处副本清场结果。旧版发布与收尾是历史证据，不代替当前状态；原始研究输入和复核现场保留，采样是否运行需实时查证。
