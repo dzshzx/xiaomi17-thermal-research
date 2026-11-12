@@ -34,17 +34,18 @@ check.sh、lint.sh（检查器、函数复杂度与文件行数上限）、WebUI
 - version/versionCode以module/v3/module.prop为源；versionCode必须单调递增。v3.0.0使用3000（v3.0.x从3001起），v2.0.14使用2014，历史v2.0.0..v2.0.13对应2000..2013。
 - 标签统一为vX.Y.Z，资产名为xiaomi17_charge_thermal_vX.Y.Z.zip及.sha256。
 - 推送`.github/workflows/`改动的token须带`workflow` scope，否则远端拒绝。
+- 打标签前，该提交须已在GitHub托管机上跑通过ci.yml：`gh workflow run ci.yml --ref main -f gate_runner=github-hosted`，成功后`scripts/check_hosted_ci.sh`返回0；`release.sh`（含`--dry-run`）在这一项不通过时停止。发布工作流跑在托管机上，本机与推送CI的runner都在WSL上，同一提交两边的检查结果可能不同，而标签推上去撤不回：v3.0.1的一个只在非root下运行的测试、v3.0.4的ruff可执行位规则（WSL上不执行），都是标签推送后才在托管机上失败。
 - 推送v*标签或人工workflow_dispatch可启动CI。手动触发必须填写已存在的标签，CI按`refs/tags/<tag>`检出并断言HEAD等于标签提交，再校验module.prop版本与CHANGELOG。
 - 工作流经`scripts/verify.sh`运行check.sh、lint.sh、test_webui_units.js、test_deploy_inplace.py、test_build_module_zip.py、Go守护的gofmt/go vet/go test与温控策略工程研究原型回归，是否成功以该标签的CI结果为准。v2.0.9至v2.0.13均由`scripts/release.sh`发布。
 - Release已存在时，构建结果与远端资产哈希一致只更新说明；哈希不同默认失败，只有手动触发并勾选overwrite才替换资产。CI只把版本号最高的正式vX.Y.Z标签设为最新（`--latest`），其余显式`--latest=false`；本地release.sh上传分支无最高版本判断，会直接使用`--latest`，补发旧版应使用CI分支。标签输入经环境变量传入并校验字符集。
 
 ## 本地发布脚本的实际合同
 
-`scripts/release.sh`要求CHANGELOG章节存在、工作区干净、当前分支为main、目标标签在本地与远端都不存在；fetch后允许本地领先且可快进。随后经`scripts/verify.sh --quiet`跑离线检查（清单见verify.sh），任一失败即停止；再构建、校验未污染工作区、创建标签、依次推送main和tag，再创建Release；若CI已先建好Release，只更新说明，资产保持CI按标签构建的版本。
+`scripts/release.sh`要求CHANGELOG章节存在、工作区干净、当前分支为main、该提交已推送并在GitHub托管机上跑通过ci.yml（`scripts/check_hosted_ci.sh`）、目标标签在本地与远端都不存在；fetch后不可落后或分叉。随后经`scripts/verify.sh --quiet`跑离线检查（清单见verify.sh），任一失败即停止；再构建、校验未污染工作区、创建标签、依次推送main和tag，再创建Release；若CI已先建好Release，只更新说明，资产保持CI按标签构建的版本。
 
 脚本不自动提交工作区变更，且完整流程不是幂等重跑：标签已存在会在前置检查停止。若推送或上传中途失败，应先核对本地标签、远端main/tag、CI与Release资产，再决定恢复步骤；不要承诺失败时远端一定未改变。
 
-`--dry-run`跳过tag/push/Release操作，但会fetch并写本地构建产物；不是完全零副作用，也会受既有标签检查约束。
+`--dry-run`跳过tag/push/Release操作，但会fetch并写本地构建产物；不是完全零副作用，也会受托管机预检与既有标签检查约束。
 
 ## 安装与回退
 
@@ -58,7 +59,7 @@ check.sh、lint.sh（检查器、函数复杂度与文件行数上限）、WebUI
 
 ## 仅使用GitHub线上构建的分支
 
-用户指定线上构建时，完成上述离线检查、版本更新和任务范围提交后，在干净的发布工作副本执行`release.sh --dry-run`。主工作区中无关的未跟踪研究资料保留原位，发布副本只包含该提交，不用清场或全量暂存来绕过检查。
+用户指定线上构建时，完成上述离线检查、版本更新和任务范围提交后，先在GitHub托管机上跑一遍ci.yml（见“版本与CI路径”），再在干净的发布工作副本执行`release.sh --dry-run`，它通过后才创建标签。主工作区中无关的未跟踪研究资料保留原位，发布副本只包含该提交，不用清场或全量暂存来绕过检查。
 
 随后从同一提交创建版本标签，依次推送main和标签，让GitHub Release工作流完成构建、校验和与资产上传；此分支不运行本地Release上传步骤。确认该标签的CI成功、headSha等于标签提交，读取发布步骤及资产上传者，再下载Release ZIP和.sha256。核对下载哈希、本地同提交构建、ZIP文件表和与已验收候选的差异。正式包有未验收的运行逻辑差异时停止部署。
 

@@ -5,7 +5,8 @@
 #   scripts/release.sh              # 用 module/v3/module.prop 里的当前版本发布
 #   scripts/release.sh --dry-run    # 只做校验与打包，不改动远端
 #
-# 前置: module/v3/module.prop 的 version 已 bump；CHANGELOG.md 已有对应章节；工作区干净；本机 Go 工具链等于 .go-version。
+# 前置: module/v3/module.prop 的 version 已 bump；CHANGELOG.md 已有对应章节；工作区干净；该提交已推送并在 GitHub 托管机上
+#       跑通过 ci.yml（scripts/check_hosted_ci.sh）；本机 Go 工具链等于 .go-version。
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -43,7 +44,11 @@ if [ "$BRANCH" != main ]; then
 fi
 echo "OK: 当前分支 main"
 
-# 4. 已存在则拒绝（本地与远端都查）
+# 4. 这个提交已在 GitHub 托管机上跑通过 ci.yml。发布工作流跑在托管机上，本机与推送 CI 的 runner 在 WSL 上，
+#    同一个提交两边的检查结果可能不同；标签推上去撤不回，所以打标签前先要有一次托管机上的成功运行。
+bash scripts/check_hosted_ci.sh
+
+# 5. 已存在则拒绝（本地与远端都查）
 if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null 2>&1; then
   echo "ERR: 本地标签 $TAG 已存在（改 module.prop 版本号或删除旧标签）"; exit 1
 fi
@@ -51,7 +56,7 @@ if [ -n "$(git ls-remote --tags origin "refs/tags/$TAG" 2>/dev/null)" ]; then
   echo "ERR: 远端标签 $TAG 已存在"; exit 1
 fi
 
-# 5. 同步远端：只要求 fast-forward（本地可领先，不可落后或分叉）
+# 6. 同步远端：只要求 fast-forward（不可落后或分叉；经第 4 步，HEAD 已经推送过）
 git fetch -q origin main
 if ! git merge-base --is-ancestor origin/main HEAD; then
   echo "ERR: 本地 main 落后于 origin/main 或已分叉，先 pull/rebase"; exit 1
@@ -59,11 +64,11 @@ fi
 AHEAD="$(git rev-list --count origin/main..HEAD)"
 echo "OK: 可快进推送（本地领先 $AHEAD 个提交）"
 
-# 6. 离线检查：任何一项失败都不打标签、不推送（CI 的检查在推送之后才跑，失败也撤不回）
+# 7. 离线检查：任何一项失败都不打标签、不推送（标签推上去之后发布工作流还会再跑一遍，那时失败已撤不回）
 echo "== 离线检查"
 bash scripts/verify.sh --quiet
 
-# 7. 构建守护二进制并打包（二进制须出自本提交且工作区干净，CI 对标签构建再核对一次）
+# 8. 构建守护二进制并打包（二进制须出自本提交且工作区干净，CI 对标签构建再核对一次）
 bash scripts/build_daemon.sh
 uv run --script scripts/build_module_zip.py
 ZIP="module/release/xiaomi17_charge_thermal_v${VER}.zip"
@@ -71,7 +76,7 @@ ZIP="module/release/xiaomi17_charge_thermal_v${VER}.zip"
 ( cd "$(dirname "$ZIP")" && sha256sum "$(basename "$ZIP")" > "$(basename "$ZIP").sha256" )
 echo "OK: 已打包 $ZIP"
 
-# 8. 打包产物不入库：本地仅作临时构建输出，正式分发以 GitHub Release 资产为准
+# 9. 打包产物不入库：本地仅作临时构建输出，正式分发以 GitHub Release 资产为准
 if [ -n "$(git status --porcelain)" ]; then
   echo "ERR: 打包过程改动了工作区（应保持干净）："
   git status --short
@@ -90,7 +95,7 @@ git push -q origin main
 git push -q origin "$TAG"
 echo "OK: 已推送 main 与 $TAG"
 
-# 9. 发布（CI 可能已先建好 Release：此时只更新说明，资产以 CI 按标签构建的为准）
+# 10. 发布（CI 可能已先建好 Release：此时只更新说明，资产以 CI 按标签构建的为准）
 NOTES_FILE="$(mktemp)"
 uv run --script scripts/release_notes.py "$TAG" > "$NOTES_FILE"
 

@@ -30,7 +30,8 @@ uv run --script scripts/test_build_module_zip.py # 打包清单与 module/v3 运
 
 | 脚本 | 用途 |
 |---|---|
-| `release.sh` | 发布流程入口；标签须不存在，失败按阶段核对。`--dry-run`仍fetch/构建，见docs/release-flow.md |
+| `release.sh` | 发布流程入口；该提交须已在GitHub托管机上跑通过ci.yml、标签须不存在，失败按阶段核对。`--dry-run`仍fetch/构建，见docs/release-flow.md |
+| `check_hosted_ci.sh` | 当前提交（或给定提交）有没有在GitHub托管机上跑通过ci.yml；没有则退出1并给出补跑命令。release.sh打标签前调用 |
 | `build_daemon.sh` | 构建 v3 守护二进制 `module/v3/xtcd`（arm64 静态、可重现；断言 Go 等于 `.go-version`，读回 `go version -m`）；`--host <路径>` 出本机架构版供离线测试。产物已忽略不入库 |
 | `test_build_module_zip.py` | 打包清单回归：在临时目录用替身 xtcd 打包，断言 ZIP 条目正好是 `git ls-files module/v3` 推出的运行文件（去掉 daemon/ 与 CLAUDE.md，载荷 manifest.json 换成 manifest.txt，另加 xtcd）、权限正确、缺文件时拒绝打包；不调用 Go，不写 module/release/ |
 | `build_module_zip.py` | 打包 module/v3 为模块 zip（先构建 xtcd，打包前核对它是 arm64 静态 ELF 并打印 SHA-256）；读 `module.prop` 定版本命名 |

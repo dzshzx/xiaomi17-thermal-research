@@ -8,22 +8,39 @@ name: CI
 on:
   push:
     branches: [main]
+  # A manual run checks a commit on demand, on the local runner or, with
+  # gate_runner=github-hosted, on a clean GitHub-hosted machine like the one
+  # release.yml builds on: gh workflow run ci.yml -f gate_runner=github-hosted.
+  # scripts/release.sh stops unless the commit has a successful hosted run
+  # (scripts/check_hosted_ci.sh).
   workflow_dispatch:
+    inputs:
+      gate_runner:
+        description: >-
+          github-hosted runs the checks on ubuntu-latest; empty uses the
+          CI_RUNNER runner.
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
 
 concurrency:
-  # queue: max keeps every pending run so each push is checked.
-  group: ci-${{ github.ref }}
+  # A manual hosted run has its own group, so it does not wait behind push CI
+  # on the local runner; queue: max keeps every pending push run so each push
+  # is checked.
+  group: ${{ inputs.gate_runner && format('manual-gate-{0}', github.run_id) || format('ci-{0}', github.ref) }}
   cancel-in-progress: false
   queue: max
 
 jobs:
   check:
-    # CI_RUNNER (repository variable, JSON) overrides the local runner label;
-    # '"ubuntu-26.04"' moves push CI to GitHub-hosted while the runner is down.
-    runs-on: ${{ fromJSON(vars.CI_RUNNER || '["self-hosted","nerv"]') }}
+    # A manual run picks the runner with gate_runner (ubuntu-latest, the image
+    # release.yml uses). CI_RUNNER (repository variable, JSON) overrides the
+    # local runner label; '"ubuntu-26.04"' moves push CI to GitHub-hosted while
+    # the runner is down.
+    runs-on: ${{ inputs.gate_runner == 'github-hosted' && 'ubuntu-latest' || fromJSON(vars.CI_RUNNER || '["self-hosted","nerv"]') }}
     timeout-minutes: 20
     steps:
       - name: Fresh HOME per job
