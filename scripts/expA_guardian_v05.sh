@@ -76,7 +76,7 @@ snap() {
     n=${p%/}; n=${n##*/}
     { echo "force_active=$(rd "$p/force_active")"; echo "force_val=$(rd "$p/force_val")"; cat "$p/status" 2>/dev/null; } > "$d/$n.txt" 2>/dev/null
   done
-  log "snapshot: $tag ($(ls "$d" 2>/dev/null | wc -l) files) -> $d"
+  log "snapshot: $tag ($(find "$d" -mindepth 1 -maxdepth 1 2>/dev/null | wc -l) files) -> $d"
 }
 
 log "=== expA_guardian v0.5 start (GO=$GO delay=${ARM_DELAY}s max=${MAX_MIN}min int=${INT}s snap=${SNAP}s tdie_max=${TDIE_MAX}) ==="

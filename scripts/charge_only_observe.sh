@@ -12,9 +12,11 @@ U=/sys/class/power_supply/usb
 CP=/sys/class/xm_power/cp_master
 QC=/sys/class/xm_power/charger/quick_charge
 TM=/sys/class/thermal/thermal_message
-BL=$(ls -d /sys/class/backlight/* 2>/dev/null | head -1)
+# 第一个匹配到的路径；没有匹配时输出为空。
+first_path() { if [ -e "$1" ]; then printf '%s\n' "$1"; fi; }
+BL=$(first_path /sys/class/backlight/*)
 SC=/sys/class/xm_power/charger/smart_charge
-VD=$(ls -d /dev/*/*/business-votable 2>/dev/null | head -1)
+VD=$(first_path /dev/*/*/business-votable)
 WTR=/sys/class/xm_power/charger/charger_thermal/wired_thermal_remove
 
 ZB=""; ZBT=""; ZCH=""; ZQ=""; ZC2=""; ZCONN=""; C1=""; C0=""
@@ -34,7 +36,7 @@ vot() { cat "$VD/$1/status" 2>/dev/null | sed -n 's/.*effective=\([^ ]*\) type=[
   echo "start=$(date '+%F %T %z') up=$(cut -d' ' -f1 /proc/uptime) votable_dir=$VD"
   echo "zones battery=$ZB batt_therm=$ZBT charger=$ZCH quiet=$ZQ conn2=$ZC2 conn=$ZCONN"
   echo "thermal_mode=$(cat /data/vendor/thermal/config/files.ini) mi_thermald=$(pidof mi_thermald) dynamic_tj=$(cat $TM/dynamic_tj)"
-  echo "modules=$(ls /data/adb/modules | tr '\n' ' ')"
+  echo "modules=$(for p in /data/adb/modules/*; do [ -e "$p" ] || [ -L "$p" ] && printf '%s ' "${p##*/}"; done)"
   echo "wtr=$(rd $WTR)"
   for f in "$CP"/* "$QC"/* /sys/class/xm_power/typec/*; do [ -f "$f" ] && echo "$f=$(rd "$f" | cut -c1-200)"; done
 } > "$OUT/static.txt" 2>&1
