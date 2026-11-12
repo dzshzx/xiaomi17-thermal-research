@@ -37,10 +37,9 @@ echo "== Python 函数圈复杂度不超过 $MAX_COMPLEXITY"
 xargs -0 -r uvx -q "ruff==$RUFF_VERSION" check --isolated --select C901 --ignore-noqa \
   --config "lint.mccabe.max-complexity=$MAX_COMPLEXITY" --output-format concise -- <"$LIST"
 
-# 本机运行或有离线测试的脚本。设备端的采集、标定、观察与实验脚本只在手机上能验证，不在此列。
+# 设备端脚本的 shebang 是 /system/bin/sh，shellcheck 按 POSIX sh 查。
 echo "== shellcheck"
-tracked scripts/check.sh scripts/verify.sh scripts/lint.sh scripts/release.sh scripts/build_daemon.sh \
-  scripts/deploy_inplace.sh 'module/v3/*.sh'
+tracked '*.sh'
 xargs -0 -r uvx -q --from "shellcheck-py==$SHELLCHECK_PY_VERSION" shellcheck -- <"$LIST"
 
 echo "== Go 守护：staticcheck 与函数认知复杂度不超过 $MAX_COGNITIVE"
