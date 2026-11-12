@@ -1,6 +1,6 @@
 id=xiaomi17_charge_thermal
 name=Xiaomi 17 温控（运行 + 充电）
-version=v3.0.4
-versionCode=3004
+version=v3.0.5
+versionCode=3005
 author=Eta
 description=按机身温度限制 CPU/GPU 最高频率，按电池温度限制充电电流；可把芯片降频温度从 95°C 放宽到最高 105°C，并取消系统对 GPU 的场景限频。电池、充电芯片、芯片三道过热保护，触发即交给系统。打开 WebUI 调整；停用或卸载即恢复系统默认。
