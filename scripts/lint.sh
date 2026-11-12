@@ -61,10 +61,10 @@ xargs -0 -r uvx -q --from "shellcheck-py==$SHELLCHECK_PY_VERSION" shellcheck -- 
 echo "== Go 守护：staticcheck 与函数认知复杂度不超过 $MAX_COGNITIVE"
 (
   cd module/v3/daemon
-  # 先查本机模块缓存，缓存里没有再走原来的代理。go run 包@版本 不接受 -mod，所以清掉 GOFLAGS。
+  # 先查本机模块缓存，缓存里没有再走原来的代理。
   proxy="file://$(go env GOMODCACHE)/cache/download,$(go env GOPROXY)"
-  GOFLAGS='' GOPROXY="$proxy" go run "$STATICCHECK" ./...
-  GOFLAGS='' GOPROXY="$proxy" go run "$GOCOGNIT" -over "$MAX_COGNITIVE" .
+  GOPROXY="$proxy" go run "$STATICCHECK" ./...
+  GOPROXY="$proxy" go run "$GOCOGNIT" -over "$MAX_COGNITIVE" .
 )
 # 复杂度不认代码里的豁免标记：gocognit 自己会跳过带标记的函数，所以另查一遍。
 if git grep -n 'gocognit:ignore' -- 'module/v3/daemon/*.go'; then
