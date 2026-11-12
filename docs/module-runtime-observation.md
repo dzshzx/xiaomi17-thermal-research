@@ -13,7 +13,7 @@
 
 7. 2026-10-07：Joyose游戏加速明文云配置的默认前台场景结束时把两簇上限设为3513600/4185600、进入时cluster0为2745600，是第2条MSM请求的来源候选，尚未与MSM请求同时观察，见[cloud-control.md](cloud-control.md)文末。
 
-证据入口：[本轮数据](../data/module-runtime/20261006/README.md)。模块合同见[module-v2.md](module-v2.md)，独立上限与SCMI边界见[lmh-mechanism.md](lmh-mechanism.md)，投票类型见[charging-voter.md](charging-voter.md)。
+证据入口：[本轮数据](../data/module-runtime/20261006/README.md)。模块约定见[module-v2.md](module-v2.md)，独立上限与SCMI边界见[lmh-mechanism.md](lmh-mechanism.md)，投票类型见[charging-voter.md](charging-voter.md)。
 
 ## CPU：已定位的限制通路
 
@@ -178,8 +178,8 @@ strategy_class_fg_ops_get_temperature（0.1°C）
 | /sys/kernel/msm_performance/parameters/cpu_max_freq | 本机每CPU独立MAX请求，取较严聚合 | 模块写冷却设备0不能撤掉它 |
 | 同目录cpu_min_freq | 每CPU独立MIN请求 | 能和较低MAX同时出现，表示性能区间而非单纯降温 |
 | /sys/class/thermal/thermal_message/cpu_limits | 小米热接口的独立请求 | 不等同于MSM请求 |
-| /sys/kernel/lmh_stats_*/dcvsh_freq_limit | SCMI固件最近上限通知回读 | 不是可写解除节点，不含固件赢家原因码 |
-| policy*/scaling_max_freq | 最终策略上限回读；写入改变用户约束 | 不是所有MAX客户的总开关 |
+| /sys/kernel/lmh_stats_*/dcvsh_freq_limit | SCMI固件最近上限通知读回 | 不是可写解除节点，不含固件赢家原因码 |
+| policy*/scaling_max_freq | 最终策略上限读回；写入改变用户约束 | 不是所有MAX客户的总开关 |
 
 厂商`targetresourceconfigs.xml`将Major=0x2、Minor=0x0/0x1分别映射到MSM cpu_min_freq/cpu_max_freq，覆写common配置中的旧路径。当前Perf HAL进程3769已加载本机libqti-perfd.so，并含PERFLOCKSD线程；这证明该服务具有这条提交路径，不等于已捕获具体某次MAX写入。
 

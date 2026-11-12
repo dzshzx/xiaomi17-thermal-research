@@ -1,8 +1,8 @@
-// Package conf 是配置合同的唯一实现：内置默认、配置文件解析与回落规则（守护 load_conf）、
-// 写入前校验（ctl apply/set 的 conf_check）与键清单顺序（defaults / snapshot 的输出顺序）。
+// Package conf 是配置约定的唯一实现：内置默认、配置文件解析与回落规则（守护 load_conf）、
+// 写入前校验（ctl apply/set 的 conf_check）与配置项清单顺序（defaults / snapshot 的输出顺序）。
 //
 // 规则逐条照抄 shell 版 run_core.sh 的 load_conf、dec_norm、tj_conf_check 与 ctl.sh 的 conf_check；
-// v3 新增 RUNTIME_HYST、GPU_HYST 两键（CPU/GPU 曲线降温回差，0.1°C，0..50，默认 20）。
+// v3 新增 RUNTIME_HYST、GPU_HYST 两项（CPU/GPU 曲线降温回差，0.1°C，0..50，默认 20）。
 package conf
 
 import (
@@ -48,8 +48,8 @@ type Config struct {
 	TJGuardCool     int64
 }
 
-// Keys 是对外键清单与顺序（ctl defaults / snapshot cf.* 按此顺序输出）。
-// 前 31 个与 v2 的 CONF_KEYS 相同，新键追加在末尾。
+// Keys 是对外的配置项清单与顺序（ctl defaults / snapshot cf.* 按此顺序输出）。
+// 前 31 个与 v2 的 CONF_KEYS 相同，新配置项追加在末尾。
 var Keys = []string{
 	"ENABLE", "RUNTIME_ENABLE", "RUNTIME_TRIGGER", "RUNTIME_CURVE", "RUNTIME_WITHDRAW", "BOOST_ENABLE",
 	"GPU_ENABLE", "GPU_CURVE", "GPU_WITHDRAW", "CHARGE_ENABLE", "CHARGE_CLAMP", "CHARGE_CURVE", "CHARGE_HYST",
@@ -76,7 +76,7 @@ func Defaults() Config {
 	}
 }
 
-// Default 返回某键的内置默认值文本（ctl defaults 的输出）；未知键返回 false。
+// Default 返回某配置项的内置默认值文本（ctl defaults 的输出）；未知配置项返回 false。
 func Default(key string) (string, bool) {
 	d := Defaults()
 	m := d.values()
@@ -112,13 +112,13 @@ func (c Config) Values() []string {
 }
 
 // Raw 是配置文件的原始键值：同名多处取最后一个非空值，值已剥掉行尾注释并去首尾空白。
-// 规则与守护 load_conf 和 ctl get 相同：以 # 开头的行跳过，没有 = 的行跳过，空值等同缺键。
+// 规则与守护 load_conf 和 ctl get 相同：以 # 开头的行跳过，没有 = 的行跳过，空值等同缺项。
 type Raw struct {
 	m     map[string]string
 	Found bool // 文件存在且可读
 }
 
-// Get 返回键的原始值；缺键或空值返回 ""。
+// Get 返回配置项的原始值；缺项或空值返回 ""。
 func (r Raw) Get(key string) string { return r.m[key] }
 
 // ReadRaw 解析配置文件；文件不存在时 Found 为 false、内容为空。

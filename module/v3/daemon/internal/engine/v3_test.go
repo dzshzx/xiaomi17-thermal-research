@@ -202,7 +202,7 @@ func TestGPUHysteresis(t *testing.T) {
 	contains(t, f.log(), "gpu: disabled")
 }
 
-// 整轮：回差键进 state.txt 末尾两键
+// 整轮：回差字段进 state.txt 末尾两项
 func TestHystStateKeys(t *testing.T) {
 	f := newFx(t, "GPU_ENABLE=1\nGPU_CURVE=300:578000000\nRUNTIME_CURVE=300:2000\n")
 	f.body = 350

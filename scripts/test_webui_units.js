@@ -80,7 +80,7 @@ assert.strictEqual(P.chargeView(P.parseSnapshot(snapTxt.replace('st.usb=1', 'st.
 assert.strictEqual(P.chargeView(P.parseSnapshot(snapTxt.replace('st.usb=1', 'st.usb=0'))).meas, '未接电');
 assert.strictEqual(P.chargeView(P.parseSnapshot(snapTxt + '\ncf.CHARGE_ENABLE=0')).mod, '模块未参与（充电曲线已关闭）');
 assert.strictEqual(P.chargeView(P.parseSnapshot(snapTxt.replace('st.ch_mode=limit:18400', 'st.ch_mode=error'))).badge.text, '交还失败');
-// 旧守护没有测量键：不编造
+// 旧守护没有测量字段：不编造
 const S2 = P.parseSnapshot(snapTxt.split('\n').filter(l => !/^st\.(usb_uv|usb_ua|bat_ua|cp_vbus|cp_ibus|wtr|wctrl)=/.test(l)).join('\n'));
 const ch3 = P.chargeView(S2);
 assert.strictEqual(ch3.meas, '—'); assert.strictEqual(ch3.note, ''); assert.strictEqual(ch3.sys, '总电流上限由模块决定：18.4 A');
@@ -241,7 +241,7 @@ console.log('PASS charge card: every mode and missing readings');
   assert.strictEqual(HS(trip).sub, '超过 48.5°C。CPU 上限和充电已交给系统，芯片按 95°C 降频；系统 GPU 限频等温控服务重新加载后恢复。电池降到 43.0°C 并保持 120 秒后恢复。');
   assert.strictEqual(HS(trip + '\ncf.GPU_STOCK_OFF=0').sub, '超过 48.5°C。CPU、GPU 上限已撤，充电交给系统，芯片按 95°C 降频。电池降到 43.0°C 并保持 120 秒后恢复。');
   assert.strictEqual(HS('\nst.mode=TRIPPED\nst.trip_src=tdie\nst.tdie=1260\ncf.TDIE_FUSE=1250').sub, '超过 125.0°C。充电已交给系统，CPU/GPU 照常；降到 75.0°C 后恢复。');
-  // 保护中但没有触发源与配置层键：按电池保护说明
+  // 保护中但没有触发源与配置层字段：按电池保护说明
   const noLayer = full.split('\n').filter(l => !/^st\.(layer|layer_set)=/.test(l)).join('\n') + '\nst.mode=TRIPPED\ncf.FUSE_CPU_KEEP=0';
   h = P.heroState(P.parseSnapshot(noLayer), now);
   assert.strictEqual(h.title, '保护中：电池 42.6°C');
@@ -293,7 +293,7 @@ for (const k of ['RUNTIME_HYST', 'GPU_HYST']) {
   assert.strictEqual(P.cv({ [k]: 'x' }, k), '20', k + ' 非数字回默认');
   assert.strictEqual(P.cv({ [k]: '-5' }, k), '20', k + ' 负数回默认');
 }
-// 草稿往返：配置 -> 草稿 -> apply 参数，两键原样带回
+// 草稿往返：配置 -> 草稿 -> apply 参数，两项原样带回
 const confH = { RUNTIME_CURVE: '420:3187200/4262400 500:2227200', RUNTIME_WITHDRAW: '570', RUNTIME_HYST: '35', GPU_CURVE: '480:578000000', GPU_WITHDRAW: '0', GPU_HYST: '5' };
 const drt = P.draftOf('rt', confH), dgp = P.draftOf('gpu', confH);
 assert.strictEqual(drt.hyst, 35); assert.strictEqual(dgp.hyst, 5);

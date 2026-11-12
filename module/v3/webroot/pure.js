@@ -47,7 +47,7 @@ function chA(ma){ return (ma / 1000).toFixed(ma % 1000 ? 1 : 0) + ' A'; }
 function fmtV(uv){ const n = int(uv); return n == null ? '—' : (n / 1e6).toFixed(1) + ' V'; }
 function fmtA(ua){ const n = int(ua); return n == null ? '—' : (n / 1e6).toFixed(2) + ' A'; }
 
-// snapshot 文本 -> { meta, st, cf, fq }，一行一键，前缀分组
+// snapshot 文本 -> { meta, st, cf, fq }，一行一项，前缀分组
 function parseSnapshot(txt){
   const o = { meta: {}, st: {}, cf: {}, fq: {} };
   (txt || '').split('\n').forEach(l => {

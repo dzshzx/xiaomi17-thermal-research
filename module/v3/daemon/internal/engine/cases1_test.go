@@ -145,7 +145,7 @@ func TestCaseBattMissing(t *testing.T) {
 	eq(t, "out", f.chOut(), "WTR=0 CH_MODE=original")
 }
 
-// 启动武装不提前放行
+// 启动转入 ARMED 不提前放行
 func TestCaseArmNoEarlyBypass(t *testing.T) {
 	f, e := seg(t)
 	f.setConf(e, map[string]int64{"ENABLE": 1, "CHARGE_ENABLE": 0})

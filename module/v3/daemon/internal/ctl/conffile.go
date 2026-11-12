@@ -18,7 +18,7 @@ func splitLines(b []byte) []string {
 	return strings.Split(strings.TrimSuffix(s, "\n"), "\n")
 }
 
-// lineKey 等价于 ctl.sh 的 line_key：键名按守护同样去首尾空白（如 "FUSE_TEMP =500"）；不是 键=值 的行为空。
+// lineKey 等价于 ctl.sh 的 line_key：配置项名按守护同样去首尾空白（如 "FUSE_TEMP =500"）；不是 键=值 的行为空。
 func lineKey(line string) string {
 	i := strings.IndexByte(line, '=')
 	if i < 0 {
@@ -27,7 +27,7 @@ func lineKey(line string) string {
 	return strings.Trim(line[:i], " \t\r")
 }
 
-// confGet 读生效值：与 get 同一规则（# 行跳过、键名去空白、值剥行尾注释、空值不覆盖、同名取最后一个非空值），
+// confGet 读生效值：与 get 同一规则（# 行跳过、配置项名去空白、值剥行尾注释、空值不覆盖、同名取最后一个非空值），
 // 规则实现在 conf.ReadRaw，与守护 load_conf 同源。
 func (c *ctx) confGet(key string) string { return conf.ReadRaw(c.confFile()).Get(key) }
 
@@ -73,7 +73,7 @@ func (c *ctx) hasLine(want string) bool {
 }
 
 // setKV 等价于 ctl.sh 的 set_kv：写入并读回确认；任何一步失败返回 false，配置保持原样。
-// 同名键全部写同一值，避免写一处、守护读另一处；没有该键时追加到末尾。
+// 同名配置项全部写同一值，避免写一处、守护读另一处；没有该项时追加到末尾。
 func (c *ctx) setKV(k, v string) bool {
 	if !isFile(c.confFile()) {
 		return false
@@ -120,7 +120,7 @@ func (c *ctx) setKVMulti(args []string) (string, bool) {
 			return err.Error(), false
 		}
 		if seen[k] {
-			return "重复的键 " + k, false
+			return "重复的配置项 " + k, false
 		}
 		seen[k] = true
 	}

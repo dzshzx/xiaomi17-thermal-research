@@ -6,7 +6,7 @@
 
 ## 当前结论速览
 
-2026-10-05已有关闭Scene动态档位并重启的历史证据（data/scene-probe/）；现役模块具备boost启用校核和GPU曲线。本文侧重当时版本的节点与配置取证，不能据旧频率撞值认定新的限制来源。CPU最终策略与固件上报的判读见[control-map.md](control-map.md)及[lmh-mechanism.md](lmh-mechanism.md)。
+2026-10-05已有关闭Scene动态档位并重启的历史证据（data/scene-probe/）；当前模块具备boost启用校核和GPU曲线。本文侧重当时版本的节点与配置取证，不能据旧频率撞值认定新的限制来源。CPU最终策略与固件上报的判读见[control-map.md](control-map.md)及[lmh-mechanism.md](lmh-mechanism.md)。
 
 2026-10-07：Scene 9.3.8的“卓越性能”开关会把`dynamic_tj`写成1105105，关闭后留下1095095；CPU trip下发失败，15个GPU/NPU trip被推高，日常降频失效。HP/EP的`powercfg.sh`会bind覆盖`temp_state`、`cpu_nolimit_temp`(49500)、`market_download_limit`与msm_performance上下限，并停止Joyose。与定制温控danger共存的实测见文末一节。
 

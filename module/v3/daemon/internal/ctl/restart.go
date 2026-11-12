@@ -106,7 +106,7 @@ func (c *ctx) restart() int {
 		// 等待期间可能有另一次 restart 已经起了新守护：此时撤销放宽会把它刚接管的节点改回原厂，
 		// 再起一个也会与它并存。认定新守护以锁为准：锁里的 PID 仍存活、不是刚强杀的那些。
 		// 只看命令行会把命令替换留下的孤儿子进程（命令行相同、不持锁）误认成新守护。
-		// 强杀后不删锁：守护按 PID 与命令行认出陈旧锁并接管
+		// 强杀后不删锁：守护按 PID 与命令行认出过期的锁并接管
 		left := procs.DaemonPIDs(e)
 		lb, _ := os.ReadFile(e.DataFile("daemon.lock/pid"))
 		lp := strings.TrimRight(string(lb), "\n")

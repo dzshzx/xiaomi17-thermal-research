@@ -73,7 +73,7 @@ cp /tmp/u.bak module/v3/uninstall.sh
 - scripts/test_deploy_inplace.py：临时目录内的逐文件部署、复制/校验故障与回滚，不触碰安装目录。
 - scripts/test_build_module_zip.py：打包清单与 module/v3 的运行文件一致（新增运行文件须加进 FILES_COMMON），临时目录内用替身 xtcd 打包。
 - scripts/test_webui_units.js：页面语法、换算、状态与保存链路离线检查（默认值取自本机构建的 xtcd）；KernelSU页面保存需真机验收。
-- module/v3/daemon 的 `go vet ./...` 与 `go test ./...`：Go 守护各包的表驱动单测，假 sysroot 临时目录；`internal/engine` 的 TestStateFile 核对 state.txt 按 `stateKeys` 一行一键；`internal/conf`、`internal/layer` 另在临时目录执行真实 customize.sh、uninstall.sh。
+- module/v3/daemon 的 `go vet ./...` 与 `go test ./...`：Go 守护各包的表驱动单测，假 sysroot 临时目录；`internal/engine` 的 TestStateFile 核对 state.txt 按 `stateKeys` 一行一项；`internal/conf`、`internal/layer` 另在临时目录执行真实 customize.sh、uninstall.sh。
 - pdp_window_trace.py / pdp_plm_trace.py：21/140项离线固件回放，输入固定镜像；锁、调度和末端执行使用替身。
 
 机械门禁无法判定某句状态是否被新实测取代。当前交付以README和safety-audit的验收矩阵交叉核对，研究结论以lmh-mechanism速览及对应证据为准。

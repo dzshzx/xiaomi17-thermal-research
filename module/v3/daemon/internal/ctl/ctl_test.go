@@ -57,7 +57,7 @@ func run(e paths.Env, args ...string) (string, string, int) {
 
 func confPath(e paths.Env) string { return e.DataFile("config.conf") }
 
-// 原用例「ctl set 拒绝换行与非法键名」
+// 原用例「ctl set 拒绝换行与非法配置项名」
 func TestSetRejectsNewlineAndBadKey(t *testing.T) {
 	e := fixture(t)
 	write(t, confPath(e), "FUSE_TEMP=480\n")
@@ -67,7 +67,7 @@ func TestSetRejectsNewlineAndBadKey(t *testing.T) {
 	if a != 1 || b != 1 || c != 1 || read(t, confPath(e)) != "FUSE_TEMP=480\n" {
 		t.Fatalf("rc=%d%d%d conf=%q", a, b, c, read(t, confPath(e)))
 	}
-	if o, _, _ := run(e, "set", "fuse x", "1"); o != "键名只能是大写字母、数字和下划线\n" {
+	if o, _, _ := run(e, "set", "fuse x", "1"); o != "配置项名只能是大写字母、数字和下划线\n" {
 		t.Fatalf("文案 %q", o)
 	}
 	if o, _, _ := run(e, "enable", "yes"); o != "用法: enable <0|1>\n" {
@@ -75,15 +75,15 @@ func TestSetRejectsNewlineAndBadKey(t *testing.T) {
 	}
 }
 
-// set 只给键不给值时打印用法、不写入；键名与值都非法时先报键名
+// set 只给配置项不给值时打印用法、不写入；配置项名与值都非法时先报配置项名
 func TestSetMissingValueAndCheckOrder(t *testing.T) {
 	e := fixture(t)
 	write(t, confPath(e), "FUSE_TEMP=480\n")
 	if o, _, rc := run(e, "set", "FUSE_TEMP"); rc != 1 || o != usageText || read(t, confPath(e)) != "FUSE_TEMP=480\n" {
 		t.Fatalf("缺值 rc=%d out=%q conf=%q", rc, o, read(t, confPath(e)))
 	}
-	if o, _, rc := run(e, "set", "fuse x", "a$b"); rc != 1 || o != "键名只能是大写字母、数字和下划线\n" {
-		t.Fatalf("先报键名 rc=%d out=%q", rc, o)
+	if o, _, rc := run(e, "set", "fuse x", "a$b"); rc != 1 || o != "配置项名只能是大写字母、数字和下划线\n" {
+		t.Fatalf("先报配置项名 rc=%d out=%q", rc, o)
 	}
 }
 
@@ -97,7 +97,7 @@ func TestSetKeepsLastLineWithoutNewline(t *testing.T) {
 	}
 }
 
-// 原用例「ctl set 与守护按同一键名规则（带空格的同名键）」：同名键全部改写
+// 原用例「ctl set 与守护按同一配置项名规则（带空格的同名配置项）」：同名配置项全部改写
 func TestSetRewritesAllSameNameKeys(t *testing.T) {
 	e := fixture(t)
 	write(t, confPath(e), "FUSE_TEMP=480\nFUSE_TEMP =500\n")
@@ -170,7 +170,7 @@ func TestFuseMessages(t *testing.T) {
 	}
 }
 
-// 原用例「ctl get 跳过模板空键取覆盖值」「只有注释与空白的值视为空」「同名多处取最后一个非空值」「全部为空输出空」
+// 原用例「ctl get 跳过模板空配置项取覆盖值」「只有注释与空白的值视为空」「同名多处取最后一个非空值」「全部为空输出空」
 func TestGetRules(t *testing.T) {
 	for _, tc := range []struct{ conf, want string }{
 		{"FUSE_TEMP=500\n# 默认模板\nFUSE_TEMP=\n", "500"},
@@ -210,14 +210,14 @@ func TestApplyRejectsWholeBatch(t *testing.T) {
 	}
 }
 
-// 原用例「ctl apply 拒绝未知键与重复键」
+// 原用例「ctl apply 拒绝未知配置项与重复配置项」
 func TestApplyRejectsUnknownAndDuplicate(t *testing.T) {
 	e := fixture(t)
 	write(t, confPath(e), applyConf)
 	o1, _, a := run(e, "apply", "FOO=1")
 	o2, _, b := run(e, "apply", "FUSE_TEMP=490", "FUSE_TEMP=491")
 	g, _, _ := run(e, "get", "FUSE_TEMP")
-	if a != 1 || b != 1 || g != "485\n" || o1 != "未知配置项 FOO\n" || o2 != "重复的键 FUSE_TEMP\n" {
+	if a != 1 || b != 1 || g != "485\n" || o1 != "未知配置项 FOO\n" || o2 != "重复的配置项 FUSE_TEMP\n" {
 		t.Fatalf("rc=%d%d get=%q o1=%q o2=%q", a, b, g, o1, o2)
 	}
 	if o, _, rc := run(e, "apply", "FUSE_TEMP"); rc != 1 || o != "参数格式应为 KEY=VALUE：FUSE_TEMP\n" {
@@ -242,7 +242,7 @@ func TestApplyRejectsInjectionAndEmptyCharge(t *testing.T) {
 	}
 }
 
-// 原用例「ctl apply 多键一次写入并读回；同名键全部改写、注释行保留」
+// 原用例「ctl apply 多项一次写入并读回；同名配置项全部改写、注释行保留」
 func TestApplyMultiKeyAtomic(t *testing.T) {
 	e := fixture(t)
 	write(t, confPath(e), "# 头注释\n"+applyConf)
@@ -269,7 +269,7 @@ func TestApplyMissingConfOrNoArgs(t *testing.T) {
 	}
 }
 
-// 原用例「ctl defaults 与守护 load_conf 内置默认逐键一致」：v3 为 33 键
+// 原用例「ctl defaults 与守护 load_conf 内置默认逐项一致」：v3 为 33 项
 func TestDefaultsMatchDaemon(t *testing.T) {
 	e := fixture(t)
 	o, _, rc := run(e, "defaults")

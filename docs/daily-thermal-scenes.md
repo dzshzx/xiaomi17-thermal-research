@@ -77,7 +77,7 @@ mi_thermald 二进制中的相关字符串：
 [thermal_log] foreground package read failed               ← 读取失败的日志
 [thermal_log] package info:%s
 thermal_log_app_switch / thermal_log_switch_mode / thermal_log_config_switch
-scene_app / scene_info                                     ← 配置键
+scene_app / scene_info                                     ← 配置项
 [thermal_log][config_track] set %s = (%ds + %ds), switch_count = %d
 ```
 
@@ -88,7 +88,7 @@ scene_app / scene_info                                     ← 配置键
   （`of_parse_thermal_message`），本机 DT 未配置该特性。
 - 因此 mi_thermald 走的是 "foreground package read failed" 分支。
   > **更正（2026-10-05）**：这不代表"切场景机制不生效"。场景实际由 **`sconfig`** 驱动，该节点存在且 PowerKeeper 正在写入（实测 sconfig 随前台应用变化）。`foreground_app_name` 仅用于**写日志**。详见 `scenario-switching.md`。
-  `scene_app` / `scene_info` 也不在已解出的三张表中，应属未启用的配置键。
+  `scene_app` / `scene_info` 也不在已解出的三张表中，应属未启用的配置项。
 - 场景切换本身带**停留时长与切换计数**（`config_track` 的 `(%ds + %ds)` 与 `switch_count`），
   说明设计上是有滞回、防抖动的。
 - `sconfig` 节点存在但值为 `-1`（未设置）；它是 mi_thermald 读取的场景相关节点之一。

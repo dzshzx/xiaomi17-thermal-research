@@ -75,7 +75,7 @@ quickchg `.data+0x3e0`重定位到`.text+0xacec`；quickchg probe在0x1384注册
 
 **32个混合保护段保持完整**，包括BAT_SOC/TEMP_AWARE下gpu+cpu等多设备限制。候选协调日常GPU专用输出，混合保护段与独立GPU请求继续保留限制权。schema重复、未知字段、错误档位/阈值长度等会拒绝生成，准备阶段失败时不发布输出目录。
 
-### 仍需实现的运行合同
+### 仍需实现的运行约定
 
 静态候选不能直接常驻安装：
 
@@ -120,4 +120,4 @@ uv run --script scripts/perf_ui_cap_candidate.py perfboostselection.xml副本 �
 
 命令输入均为副本或只读源，输出目录必须新建并与输入分离。本机原厂ELF已按SHA-256固定，OTA后不能靠修改PIN绕过身份审查。BAA回放还依赖已安装的AArch64 objdump；编解码依赖已安装的OpenSSL。
 
-策略工程原型已提交并推送为524e250，有限许可隔离工程为5f8efd7；影子表生命周期工程随表述审查及知识收尾按用户授权归档，提交身份以Git记录为准。研究产物均为离线阶段，实际内核适配与停机/恢复验证继续按[safety-audit.md](safety-audit.md)推进。现役模块及配置保持正式部署身份，四项监控的时间点核验见data/knowledge-closeout/20261006/。
+策略工程原型已提交并推送为524e250，有限许可隔离工程为5f8efd7；影子表生命周期工程随表述审查及知识收尾按用户授权归档，提交身份以Git记录为准。研究产物均为离线阶段，实际内核适配与停机/恢复验证继续按[safety-audit.md](safety-audit.md)推进。线上模块及配置保持正式部署身份，四项监控的时间点核验见data/knowledge-closeout/20261006/。

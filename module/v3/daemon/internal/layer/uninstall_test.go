@@ -1,6 +1,6 @@
 package layer
 
-// 卸载脚本 module/v3/uninstall.sh 与守护写下的清单、待恢复记录之间的合同：先用本包把配置层放到夹具里，
+// 卸载脚本 module/v3/uninstall.sh 与守护写下的清单、待恢复记录之间的约定：先用本包把配置层放到夹具里，
 // 再把真实 uninstall.sh 的设备路径换成夹具路径，用 sh 执行。原 scripts/test_tj_layer.py 的「卸载撤下配置层」
 // 「卸载补做待恢复」两项（随 shell 版 v2 删除迁到这里）。
 

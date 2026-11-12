@@ -42,10 +42,10 @@ run lint sh scripts/lint.sh
 run test_webui_units node scripts/test_webui_units.js
 run test_deploy_inplace uv run --script scripts/test_deploy_inplace.py
 run test_build_module_zip uv run --script scripts/test_build_module_zip.py
-# Go 守护：格式、静态检查与单元测试（本机架构；含安装与卸载脚本的合同用例；真机行为另按验收台账）
+# Go 守护：格式、静态检查与单元测试（本机架构；含安装与卸载脚本的约定用例；真机行为另按验收台账）
 go_fmt() (
   cd module/v3/daemon || exit 1
-  command -v gofmt >/dev/null || { echo "gofmt 不存在：需要 .go-version 钉住的 Go 工具链"; exit 1; }
+  command -v gofmt >/dev/null || { echo "gofmt 不存在：需要 .go-version 固定的 Go 工具链"; exit 1; }
   out=$(gofmt -l ./cmd ./internal) || exit 1
   test -z "$out" || { echo "$out"; exit 1; }
 )

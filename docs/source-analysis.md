@@ -80,7 +80,7 @@ qcom,cpufreq-cdev { cpu-cluster0 { qcom,cpus = <&CPU0..&CPU5>; }; cpu-cluster1 {
   设备上 `cpu0..cpu7` **均无此节点** → 该驱动未 probe。
 - **`walt/midpoint.c`**：`midpoint_init()` 仅在 governor 名为 `powersave` 时继续，否则打印 "It's normal boot" 并 **直接 return**；
   设备两簇 governor 均为 **`walt`** → 未添加任何请求。
-  （若生效，该项目档位会把上限钉到 2500000 → p0 会被夹到 2496000。数值巧合，但已被 governor 证据排除。）
+  （若生效，该项目档位会把上限固定到 2500000 → p0 会被夹到 2496000。数值巧合，但已被 governor 证据排除。）
 
 ## 3. 「2112 约束」溯源：极可能是 Scene 的自身配置（重要修正）
 

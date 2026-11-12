@@ -150,7 +150,7 @@ while :; do
           armed=1; armT=$T
           log "### ARMED (${doit}): node=$(rd $NODE); batt=${B} cap=${C} usb=${U}"
         else
-          log "ARM FAILED: 写 1 后回读失败; 实验取消"; STATE=DONE_ABORT; endT=$T
+          log "ARM FAILED: 写 1 后读回失败; 实验取消"; STATE=DONE_ABORT; endT=$T
         fi
       fi
     elif [ "$ARM_DELAY" -ge 0 ] && [ "$e" -ge "$ARM_DELAY" ] && [ "$U" != 1 ] && [ $((i % 5)) -eq 1 ]; then

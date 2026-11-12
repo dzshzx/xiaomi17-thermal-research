@@ -1,7 +1,7 @@
 # Xiaomi 17（pudding）温控研究
 
 Xiaomi 17 的充电、CPU/GPU 温控机制研究，以及可配置、可回退的 KernelSU 模块。
-设备：SM8850/canoe，内核 6.12.69；2026-11-06系统为OS4.0.6.0.XPCCNXM（2026-10-20为Android 17/SDK37、OS4.0.4.0）。现役部署核对日期为 **2026-11-06**，最近一次现场复核为 **2026-10-20**（UTC+08:00）；各历史验收沿用其原记录日期。
+设备：SM8850/canoe，内核 6.12.69；2026-11-06系统为OS4.0.6.0.XPCCNXM（2026-10-20为Android 17/SDK37、OS4.0.4.0）。线上部署核对日期为 **2026-11-06**，最近一次现场复核为 **2026-10-20**（UTC+08:00）；各历史验收沿用其原记录日期。
 
 ## 当前交付状态
 
@@ -16,7 +16,7 @@ Xiaomi 17 的充电、CPU/GPU 温控机制研究，以及可配置、可回退�
 | 验收 | v3按[daemon-v3.md](docs/daemon-v3.md)清单真机验收：身份与开销、启动日志、配置层放置/撤下、GPU场景切换、电池保险丝（注入与两次自然触发）、ROM哈希不符退出、有线插拔去重、CPU/GPU回差、真实页面WebUI八步与保存链路、restart、退出清理、时间戳、开机时台账缺失保留原厂段 |
 | 尚待验收 | 芯片过热保护真机触发未复现（Scene性能档满载60秒被固件稳在约101°C，到不了门槛）；无线充电未验（用户不使用）；safety-audit第10项余项：台账挂载方、WebUI提示“控制不了充电”、开机到守护启动前约45秒沿用上次载荷、生成工具与新mi_thermald不匹配 |
 
-部署与开放项以[safety-audit.md](docs/safety-audit.md)为准；现役正式资产身份见[data/releases/v3.0.5](data/releases/v3.0.5/README.md)（2026-11-12，守护与WebUI函数拆分，功能不变）；CPU/GPU曲线每档温度改为上界见[v3.0.3](data/releases/v3.0.3/README.md)，充电曲线同一规则见[v3.0.2](data/releases/v3.0.2/README.md)，v3.0.0见[data/releases/v3.0.0](data/releases/v3.0.0/README.md)。最近一次知识收尾见[2026-10-20收尾](data/knowledge-closeout/20261020/README.md)；v2.0.14发布后的收尾与获批清场见[2026-10-12收尾](data/knowledge-closeout/20261012-v2.0.14/README.md)。历史发布与收尾分别保留在data/releases和data/knowledge-closeout下的日期化记录。
+部署与开放项以[safety-audit.md](docs/safety-audit.md)为准；线上正式资产标识见[data/releases/v3.0.5](data/releases/v3.0.5/README.md)（2026-11-12，守护与WebUI函数拆分，功能不变）；CPU/GPU曲线每档温度改为上界见[v3.0.3](data/releases/v3.0.3/README.md)，充电曲线同一规则见[v3.0.2](data/releases/v3.0.2/README.md)，v3.0.0见[data/releases/v3.0.0](data/releases/v3.0.0/README.md)。最近一次知识收尾见[2026-10-20收尾](data/knowledge-closeout/20261020/README.md)；v2.0.14发布后的收尾与获批清场见[2026-10-12收尾](data/knowledge-closeout/20261012-v2.0.14/README.md)。历史发布与收尾分别保留在data/releases和data/knowledge-closeout下的日期化记录。
 
 ## 模块能力（v3.0.0）
 
@@ -26,7 +26,7 @@ Xiaomi 17 的充电、CPU/GPU 温控机制研究，以及可配置、可回退�
 | CPU双簇曲线 | 合成体感温度决定两簇上限；每档温度是上界（同充电曲线），首档可写0/0表示低温不限；Prime可独立设置或跟随性能核同state；CPU值单位kHz；降温回差RUNTIME_HYST默认2°C |
 | GPU可选曲线 | 默认关闭；温度映射到标定state；每档温度是上界；单位Hz；曲线零值写state0，独立GPU_WITHDRAW控制交还；降温回差GPU_HYST默认2°C |
 | 充电曲线 | 每档温度是上界：温度不超过某档即按该档限流，比首档凉按首档、比末档热仍按末档；零值档恢复原厂选举；首档以下另按电池温度保护钳位；降温回差默认1°C；未接电时不读CP节点、读回不同才写 |
-| 保险丝 | 电池触发恢复充电、芯片阈值暂回95°C（触发当轮先回阈值再换载荷），CPU/GPU曲线默认保留（FUSE_CPU_KEEP=0时撤）；CP die触发仅恢复充电；按来源判定重新武装 |
+| 保险丝 | 电池触发恢复充电、芯片阈值暂回95°C（触发当轮先回阈值再换载荷），CPU/GPU曲线默认保留（FUSE_CPU_KEEP=0时撤）；CP die触发仅恢复充电；按来源判定重新启用 |
 | 芯片降频温度 | 温控配置层删DYNAMIC-TTJ段后持有dynamic_tj（默认105°C，CPU固件上限）；独立过热保护107°C持续4秒退回95°C，冷却后恢复；/odm/etc哈希不符或有其他温控模块时跳过 |
 | GPU场景限频 | 可选移除系统专用GPU限频段（默认开），保留BCL等混合保护段；电池保险丝且FUSE_CPU_KEEP=0时自动换回 |
 | 充电段配置层 | 默认移除按机身温度压充电的段（CHG_STOCK_OFF=1），只在模块能接管充电时移除（台账不可用、充电温控关闭或电池温度读不到时保留），任一保险丝期间换回 |
@@ -50,9 +50,9 @@ Xiaomi 17 的充电、CPU/GPU 温控机制研究，以及可配置、可回退�
 - [社区研究对照](docs/community-research.md)：自定义快充温度许可目标、10个原始项目的可复用方法与本机移植边界；S11为用户提供的第三方温控模块静态分析。
 - [云控机制](docs/cloud-control.md)：温控配置来自ROM；Joyose游戏加速明文云配置的CPU上下限命令。
 - [策略工程原型](docs/strategy-engineering.md)：BAA许可回放、本机配置编解码、GPU与UI性能配置离线候选及回归。
-- [文档索引](docs/README.md)：现役说明与历史实验的完整导航。
+- [文档索引](docs/README.md)：当前说明与历史实验的完整导航。
 
-模块工程与LMH探索分别记录；模块交付依据实现合同和验收台账，机制研究依据专题证据与开放项推进。
+模块工程与LMH探索分别记录；模块交付依据实现约定和验收台账，机制研究依据专题证据与开放项推进。
 
 ## 使用与开发
 

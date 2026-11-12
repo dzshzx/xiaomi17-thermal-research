@@ -47,7 +47,7 @@ const usageText = `用法: sh ctl.sh <命令>
   restart                 重启守护
 `
 
-// 简单开关命令：键、值、成功文案。set_kv 失败时与 shell 的 `set_kv ... && echo` 一样不出文案、退出码 1。
+// 简单开关命令：配置项、值、成功文案。set_kv 失败时与 shell 的 `set_kv ... && echo` 一样不出文案、退出码 1。
 var toggles = map[string][3]string{
 	"rt-on":         {"RUNTIME_ENABLE", "1", "OK 运行温控已开启"},
 	"rt-off":        {"RUNTIME_ENABLE", "0", "OK 运行温控已关闭"},
@@ -63,7 +63,7 @@ var toggles = map[string][3]string{
 	"gpu-stock-on":  {"GPU_STOCK_OFF", "0", "OK 原厂 GPU 限频将恢复（守护下一轮切换配置层）"},
 }
 
-// 曲线命令：键、字符集是否允许 /、非法文案、成功文案前缀。
+// 曲线命令：配置项、字符集是否允许 /、非法文案、成功文案前缀。
 // 运行曲线是双簇格式 温度:性能核[/Prime核]，校验必须允许 /。
 var curveCmds = map[string]struct {
 	key, bad, ok string
@@ -128,9 +128,9 @@ func Run(e paths.Env, args []string, stdout, stderr io.Writer) int {
 		}
 		return 0
 	case "get":
-		// 与守护 load_conf 同一规则：# 开头的行跳过，键名两侧空白忽略；值剥掉行尾 # 注释、只去首尾空白
-		// （值内部的空格要保留，曲线串靠空格分隔）；空值等同缺键、不覆盖前面的值，同名多处取最后一个非空值。
-		// 否则用户把覆盖值写在默认模板的空键（如 "FUSE_TEMP="）上方时，守护按覆盖值运行，这里却读出空
+		// 与守护 load_conf 同一规则：# 开头的行跳过，配置项名两侧空白忽略；值剥掉行尾 # 注释、只去首尾空白
+		// （值内部的空格要保留，曲线串靠空格分隔）；空值等同缺项、不覆盖前面的值，同名多处取最后一个非空值。
+		// 否则用户把覆盖值写在默认模板的空配置项（如 "FUSE_TEMP="）上方时，守护按覆盖值运行，这里却读出空
 		if arg(0) == "" {
 			return c.usage(1)
 		}
@@ -269,13 +269,13 @@ func (c *ctx) status() int {
 	return 0
 }
 
-// set 校验键名与值后写入单项配置。
+// set 校验配置项名与值后写入单项配置。
 func (c *ctx) set(k, v string) int {
 	if k == "" || v == "" {
 		return c.usage(1)
 	}
 	if !keyChars(k) {
-		c.println("键名只能是大写字母、数字和下划线")
+		c.println("配置项名只能是大写字母、数字和下划线")
 		return 1
 	}
 	// 反斜杠同样拒绝：配置值不需要它，混进去的转义序列在不同 shell 下含义不一

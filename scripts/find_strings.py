@@ -22,7 +22,7 @@ for m in re.finditer(re.escape(needle), data):
         print(f" 0x{s + mm.start():06x}  {mm.group().decode()}")
 
 # 找形如 key=value 或格式串的
-print("\n\n===== 其他可能是配置键的字符串 =====")
+print("\n\n===== 其他可能是配置项名的字符串 =====")
 seen = set()
 for mm in re.finditer(rb'[\x20-\x7e]{6,}', data):
     t = mm.group().decode()

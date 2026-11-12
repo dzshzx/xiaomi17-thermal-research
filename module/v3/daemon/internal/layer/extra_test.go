@@ -133,7 +133,7 @@ func TestDataFileFormats(t *testing.T) {
 	if f.l.State != "off" || f.exists("data/layer.pending") {
 		t.Errorf("zero pending: %s %v", f.l.State, f.exists("data/layer.pending"))
 	}
-	// 复制后的属主、不可变位与 restorecon 都经 Sys
+	// 复制后的所有者、不可变位与 restorecon 都经 Sys
 	if len(f.sys.restorecon) == 0 || f.sys.restorecon[0] != f.p("dst") || len(f.sys.chown) != 2 || len(f.sys.chattr) != 2 {
 		t.Errorf("sys calls: restorecon=%v chown=%d chattr=%d", f.sys.restorecon, len(f.sys.chown), len(f.sys.chattr))
 	}

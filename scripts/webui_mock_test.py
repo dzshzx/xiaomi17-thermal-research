@@ -9,7 +9,7 @@
 为什么需要它：WebUI 依赖 KernelSU 注入的 `window.ksu`，普通浏览器拿不到真实数据。
 ksu.exec 是回调式的：`ksu.exec(cmd, optsJson, cbName)`，`window[cbName] = (errno, stdout, stderr)`。
 
-页面只用四条命令：snapshot（一次取全部状态/配置/哈希/频率表）、apply KEY=VALUE ...（多键原子写入）、
+页面只用四条命令：snapshot（一次取全部状态/配置/哈希/频率表）、apply KEY=VALUE ...（多项原子写入）、
 defaults（内置默认）、log N。模拟桥接把 snapshot 拆成 meta/st/cf/fq 四组在内存里维护，
 apply 真实改写 cf 并同步 meta.conf_sha（可选延迟同步 st.conf_sha 以模拟「已保存未生效」）。
 
@@ -67,10 +67,10 @@ MOCK = r"""
     for (const g of ['meta', 'st', 'cf', 'fq']) for (const k of Object.keys(G[g])) lines.push(g + '.' + k + '=' + G[g][k]);
     return lines.join('\n');
   }
-  // 与 ctl.sh conf_check 同样的拒绝：引号/$/反引号/反斜杠、未知键、TJ 范围、曲线字符
+  // 与 ctl.sh conf_check 同样的拒绝：引号/$/反引号/反斜杠、未知配置项、TJ 范围、曲线字符
   const KEYS = OUT.defaults.split('\n').map(l => l.split('=')[0]).filter(Boolean);
   function check(k, v){
-    if (!/^[A-Z0-9_]+$/.test(k)) return '键名只能是大写字母、数字和下划线';
+    if (!/^[A-Z0-9_]+$/.test(k)) return '配置项名只能是大写字母、数字和下划线';
     if (KEYS.indexOf(k) < 0) return '未知配置项 ' + k;
     if (/["$`\\\n\r]/.test(v)) return k + ' 含非法字符（引号、$、反引号、反斜杠或换行）';
     if (/^(ENABLE|RUNTIME_ENABLE|BOOST_ENABLE|CHARGE_ENABLE|CHARGE_CLAMP|REARM_ENABLE|REASSERT|TJ_LAYER|GPU_STOCK_OFF|GPU_ENABLE)$/.test(k) && !/^[01]$/.test(v)) return k + ' 只能是 0 或 1';
@@ -92,7 +92,7 @@ MOCK = r"""
       note('mockcmds', c);
       const args = []; const re = /'([^']*)'/g; let m; while ((m = re.exec(c))) args.push(m[1]);
       const kv = {}; let err = '';
-      for (const a of args) { const i = a.indexOf('='); const k = a.slice(0, i), v = a.slice(i + 1); err = check(k, v); if (err) break; if (kv[k] !== undefined) { err = '重复的键 ' + k; break; } kv[k] = v; }
+      for (const a of args) { const i = a.indexOf('='); const k = a.slice(0, i), v = a.slice(i + 1); err = check(k, v); if (err) break; if (kv[k] !== undefined) { err = '重复的配置项 ' + k; break; } kv[k] = v; }
       if (applyfail && !err) err = '曲线格式非法（应为 数字:数字，空格分隔）';
       if (err) { out = err; code = 1; }
       else { Object.assign(G.cf, kv); G.meta.conf_sha = sha(); if (lag) setTimeout(() => { G.st.conf_sha = G.meta.conf_sha; }, 6000); else G.st.conf_sha = G.meta.conf_sha; out = 'OK ' + args.length + ' 项已写入'; }

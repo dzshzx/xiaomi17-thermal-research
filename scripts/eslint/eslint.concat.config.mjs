@@ -8,7 +8,7 @@ export default [
     languageOptions: { ecmaVersion: 2022, sourceType: 'script', globals: globals.browser },
     rules: {
       'no-undef': 'error',
-      // CONF_KEYS 在页面里没有读者，scripts/test_webui_units.js 拿它核对与 xtcd defaults 的键一致。
+      // CONF_KEYS 在页面里没有读者，scripts/test_webui_units.js 拿它核对与 xtcd defaults 的配置项一致。
       // catch 里不用的异常变量不算：改成不带绑定的 catch 是页面语法改动。
       'no-unused-vars': ['error', { varsIgnorePattern: '^CONF_KEYS$', caughtErrors: 'none' }],
     },

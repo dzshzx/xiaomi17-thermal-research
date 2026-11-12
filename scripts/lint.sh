@@ -6,8 +6,8 @@
 # 圈复杂度上限；
 # 代码文件不超过行数上限。
 # data/、references/、experiments/ 是留档材料，不查。
-# 工具版本钉在下方常量：ruff 与 shellcheck 经 uvx 取，staticcheck 与 gocognit 经 go run 包@版本 取，不进 go.mod；
-# eslint 的版本钉在 scripts/eslint/package-lock.json，每次由 npm ci 装进 scripts/eslint/node_modules（已忽略）。
+# 工具版本固定在下方常量：ruff 与 shellcheck 经 uvx 取，staticcheck 与 gocognit 经 go run 包@版本 取，不进 go.mod；
+# eslint 的版本固定在 scripts/eslint/package-lock.json，每次由 npm ci 装进 scripts/eslint/node_modules（已忽略）。
 # 每一步直接调用工具并原样透出它的输出，任一步非零即退出。须保持 POSIX sh 可解析（check.sh 第 2 项）。
 set -eu
 cd "$(dirname "$0")/.."

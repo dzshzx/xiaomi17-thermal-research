@@ -8,7 +8,7 @@ import (
 // Check 是写入前校验（ctl apply / set）：非法时返回与 v2 ctl.sh 相同措辞的原因。
 func Check(key, value string) error {
 	if key == "" || strings.ContainsFunc(key, func(r rune) bool { return !(r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || r == '_') }) {
-		return errors.New("键名只能是大写字母、数字和下划线")
+		return errors.New("配置项名只能是大写字母、数字和下划线")
 	}
 	if !IsKey(key) {
 		return errors.New("未知配置项 " + key)
@@ -66,7 +66,7 @@ func checkValue(key, value string) error {
 	return nil
 }
 
-// IsKey 判断是否为已知配置键。
+// IsKey 判断是否为已知配置项。
 func IsKey(key string) bool {
 	for _, k := range Keys {
 		if k == key {

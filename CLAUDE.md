@@ -6,7 +6,7 @@ Xiaomi 17（pudding，SM8850/canoe）的温控机制研究与 KernelSU 模块 `x
 
 - 模块行为与验收：docs/module-v2.md、docs/safety-audit.md（候选验收与开放问题的唯一清单）。
 - LMH 研究：docs/lmh-mechanism.md。发布步骤：docs/release-flow.md。
-- 正式包与部署身份见 data/releases/<现役版本>/；历次收尾的说明页留在 data/knowledge-closeout/，当前 Git 与工作区状态操作前重新核对。
+- 正式包与部署身份见 data/releases/<线上版本>/；历次收尾的说明页留在 data/knowledge-closeout/，当前 Git 与工作区状态操作前重新核对。
 - 带「当前结论速览」的研究文档先读速览，再按需读证据章节；历史段带日期，不能当作当前行为。
 - scripts/README.md 登记每个工具及其副作用（新工具先登记）；data/README.md 登记证据主题。
 
@@ -20,7 +20,7 @@ Xiaomi 17（pudding，SM8850/canoe）的温控机制研究与 KernelSU 模块 `x
 
 ## 模块源码
 
-`module/v3/` 是交付源码（Go 守护 `xtcd`，票 #17，方案与用户决定见 docs/daemon-v3.md）：启动链、Go 包划分、state.txt 键清单、离线测试入口、构建与打包见 module/v3/CLAUDE.md。
+`module/v3/` 是交付源码（Go 守护 `xtcd`，票 #17，方案与用户决定见 docs/daemon-v3.md）：启动链、Go 包划分、state.txt 字段清单、离线测试入口、构建与打包见 module/v3/CLAUDE.md。
 
 ## 不变量
 
@@ -55,5 +55,5 @@ Xiaomi 17（pudding，SM8850/canoe）的温控机制研究与 KernelSU 模块 `x
 - 交付顺序：隔离验证 → 候选 ZIP（文件名带改动哈希）→ 用户刷入，或按用户要求原地部署（`scripts/deploy_inplace.sh`，不重启手机；步骤与失败回滚见 docs/release-flow.md「安装与回退」）。
 - 用户要求线上构建或原子替换时，执行docs/release-flow.md的对应分支：CI成功及资产校验后部署；原子替换用已验证的整目录RENAME_EXCHANGE，不把逐文件覆盖称为原子操作。
 - 真实 WebUI 改动需用户在模块页面验收；页面显示正确不等于保存链路通过。
-- 升版本（`module/v3/module.prop`，versionCode 单调递增）、打 tag、发 Release 都在用户确认后进行。打 tag 前该提交须已在 GitHub 托管机上跑通过 ci.yml（`gh workflow run ci.yml --ref main -f gate_runner=github-hosted`，`scripts/check_hosted_ci.sh` 核对；本机与推送 CI 都在 WSL 上，与发布机的结果可能不同）。`scripts/release.sh` 的前置条件见 docs/release-flow.md「本地发布脚本的实际合同」；`--dry-run` 仍会 fetch 并写本地构建产物。
+- 升版本（`module/v3/module.prop`，versionCode 单调递增）、打 tag、发 Release 都在用户确认后进行。打 tag 前该提交须已在 GitHub 托管机上跑通过 ci.yml（`gh workflow run ci.yml --ref main -f gate_runner=github-hosted`，`scripts/check_hosted_ci.sh` 核对；本机与推送 CI 都在 WSL 上，与发布机的结果可能不同）。`scripts/release.sh` 的前置条件见 docs/release-flow.md「本地发布脚本的实际约定」；`--dry-run` 仍会 fetch 并写本地构建产物。
 - 修改当下状态摘要时同步 README、docs/README.md 专题索引和获准记忆（见上文 Eta 一节），避免同一状态多处独立维护。

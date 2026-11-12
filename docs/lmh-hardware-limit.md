@@ -1,6 +1,6 @@
 # LMH：硬件层的 CPU 频率限制器
 
-> 本文保留2026-10-05早期限频归因过程。现役机制与验证边界见[lmh-mechanism.md](lmh-mechanism.md)。
+> 本文保留2026-10-05早期限频归因过程。当前机制与验证边界见[lmh-mechanism.md](lmh-mechanism.md)。
 
 ## 当前结论速览（机制复核后）
 
@@ -289,7 +289,7 @@ mi_thermald-4270  setztrip: (thermal_zone_set_trip_temp+0x0/0xa4) comm="mi_therm
 
 ## SCMI限值通知hook的历史评估（2026-10-05）
 
-本节保存SCMI限值通知hook的代码、写入实验与阶段评估。现役机制和验证边界见[lmh-mechanism.md](lmh-mechanism.md)。
+本节保存SCMI限值通知hook的代码、写入实验与阶段评估。当前机制和验证边界见[lmh-mechanism.md](lmh-mechanism.md)。
 
 ### 机制（代码级确认）
 

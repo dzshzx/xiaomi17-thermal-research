@@ -1,6 +1,6 @@
 package conf
 
-// 安装钩子 module/v3/customize.sh 与默认配置合同：首装写入 config.default.conf，读出来的充电曲线与保险丝
+// 安装钩子 module/v3/customize.sh 与默认配置约定：首装写入 config.default.conf，读出来的充电曲线与保险丝
 // 是约定值（40/45/48°C 三档边界）；升级保留已有配置字节。原 scripts/test_safety.py 的三项安装器用例
 // （随 shell 版 v2 删除迁到这里）。
 
@@ -72,7 +72,7 @@ func TestInstallFreshWritesDefaults(t *testing.T) {
 	}
 	c := Load(filepath.Join(data, "config.conf"))
 	if s := fmt.Sprintf("curve=<%s> fuse=%d tdie=%d enable=%d/%d", c.ChargeCurve, c.FuseTemp, c.TdieFuse, c.Enable, c.ChargeEnable); s != "curve=<400:18400 450:8000 480:5000> fuse=480 tdie=850 enable=1/1" {
-		t.Errorf("默认配置合同: %s", s)
+		t.Errorf("默认配置约定: %s", s)
 	}
 	// 40/45/48°C 边界：每档温度是上界，高于末档仍按末档
 	var o []string

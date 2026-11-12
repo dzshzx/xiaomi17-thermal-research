@@ -1,6 +1,6 @@
 // Package engine 是守护主循环：单实例锁、节点发现、每轮两秒等待加工作、保险丝、boost、
 // 配置层与芯片阈值、CPU/GPU 曲线、充电曲线、状态文件、状态机与退出清理。
-// 对应 shell 版 run.sh 的启动段与主循环，日志文案与 state.txt 键名顺序与 shell 版相同。
+// 对应 shell 版 run.sh 的启动段与主循环，日志文案与 state.txt 字段名顺序与 shell 版相同。
 //
 // 文件划分：engine.go（Options、Engine、New、Run）、startup.go（锁、启动、退出清理）、
 // loop.go（每轮 ①..⑤）、runtime.go（CPU/GPU 曲线与冷却设备动作）、charge.go（充电动作）、
@@ -97,7 +97,7 @@ type Engine struct {
 	body    int64
 	dirs    [5]int64
 
-	// 包内接缝：默认接到 layer / body 的真实实现，测试可替换以观察或注入
+	// 包内注入点：默认接到 layer / body 的真实实现，测试可替换以观察或注入
 	cpuMax    func() *int64                  // tj_cpu_max_v
 	layerTick func(want bool, set string)    // layer_tick
 	tjStep    func(in layer.TJInputs)        // tj_step

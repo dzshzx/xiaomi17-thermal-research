@@ -81,7 +81,7 @@ type TJInputs struct {
 	TripSrc string // batt | tdie | ""
 }
 
-// Hooks 列出实现者要补齐的方法（签名即合同，engine 按此调用）：
+// Hooks 列出实现者要补齐的方法（签名即约定，engine 按此调用）：
 //
 //	func (l *Layer) PendLoad()                    // layer_pend_load：启动时读回上一实例未确认的恢复
 //	func (l *Layer) PendSave()                    // layer_pend_save

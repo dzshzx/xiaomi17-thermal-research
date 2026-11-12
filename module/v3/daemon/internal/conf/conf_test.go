@@ -51,7 +51,7 @@ func TestParseRules(t *testing.T) {
 	if c.TJGuard != 92000 || c.TJGuardRearm != 90000 {
 		t.Errorf("guard fallback: guard=%d rearm=%d", c.TJGuard, c.TJGuardRearm)
 	}
-	// 最后一行没有换行也要读；同名键取最后一个非空值
+	// 最后一行没有换行也要读；同名配置项取最后一个非空值
 	c = load(t, "FUSE_TEMP=490\nFUSE_TEMP=\nFUSE_TEMP=495")
 	if c.FuseTemp != 495 {
 		t.Errorf("last non-empty wins: %d", c.FuseTemp)
@@ -76,7 +76,7 @@ func TestParseTJGroup(t *testing.T) {
 
 func TestCheck(t *testing.T) {
 	bad := map[string]string{
-		"enable=1": "键名只能是大写字母、数字和下划线", "NOPE=1": "未知配置项 NOPE", "ENABLE=2": "ENABLE 只能是 0 或 1",
+		"enable=1": "配置项名只能是大写字母、数字和下划线", "NOPE=1": "未知配置项 NOPE", "ENABLE=2": "ENABLE 只能是 0 或 1",
 		"FUSE_TEMP=4$0": "FUSE_TEMP 含非法字符（引号、$、反引号、反斜杠或换行）", "RUNTIME_CURVE=": "曲线格式非法（应为 数字:数字 或 数字:数字/数字，空格分隔）",
 		"CHARGE_CURVE=": "充电曲线至少需要一档", "GPU_CURVE=1:2/3": "曲线格式非法（应为 数字:数字，空格分隔）",
 		"TJ_TARGET=79999": "范围 80000..105000", "TJ_TARGET=105001": "范围 80000..105000", "TJ_GUARD=80000": "范围 80001..115000", "TJ_TARGET=x": "数值非法（m°C 整数）",

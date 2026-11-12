@@ -2,7 +2,7 @@
 
 ## 当前结论速览
 
-现役v3.0.0（2026-11-06，守护改为Go静态二进制xtcd），配置键、单位、状态字段与配置层合同沿用本页；v3相对v2的行为变化见[daemon-v3.md](daemon-v3.md)「三处行为变化」与「真机验收后追加的五处变化」。本页提到的run.sh/run_core.sh/run_layer.sh是v2时期的实现位置，shell版源码已删除，对应Go包见module/v3/CLAUDE.md。各版本变化见[CHANGELOG](../CHANGELOG.md)；交付身份和验收统一见[safety-audit.md](safety-audit.md)。
+线上v3.0.0（2026-11-06，守护改为Go静态二进制xtcd），配置项、单位、状态字段与配置层约定沿用本页；v3相对v2的行为变化见[daemon-v3.md](daemon-v3.md)「三处行为变化」与「真机验收后追加的五处变化」。本页提到的run.sh/run_core.sh/run_layer.sh是v2时期的实现位置，shell版源码已删除，对应Go包见module/v3/CLAUDE.md。各版本变化见[CHANGELOG](../CHANGELOG.md)；交付身份和验收统一见[safety-audit.md](safety-audit.md)。
 
 2026-10-12已正式发布v2.0.14并以线上资产原子替换本机模块（[发布验收](../data/releases/v2.0.14/README.md)），运行逻辑与overhead-f6562e70候选一致：保持阈值、两秒等待、安全读回及状态字段不变，优化数字节点读取与同载荷常态批量校验；每次到期重新计算三组哈希，失败仍走逐文件恢复，所有权落盘与待重启补做保留。现场CPU与状态间隔、同值重载、验证范围及身份见[守护开销](daemon-overhead.md)。
 
@@ -13,8 +13,8 @@
 | GPU | 温度:频率Hz；0映射state0；GPU_WITHDRAW用于回原厂；默认关闭 |
 | 充电 | 原厂模式force=0/WTR=0；放行force=0/WTR=1（仅曲线无合法档位时）；限流force=1、value读回匹配/WTR=0 |
 | 失败/关闭 | 充电关闭、总开关关闭、缺温度、台账/写入失败恢复原厂；恢复失败显示error |
-| 重载 | 约2秒检测秒级mtime；GPU删键后重置默认；并发/同秒变更仍有局限 |
-| 空值 | 值留空与缺键同义，均用load_conf内置默认；WebUI按同一默认表显示生效值 |
+| 重载 | 约2秒检测秒级mtime；GPU删项后重置默认；并发/同秒变更仍有局限 |
+| 空值 | 值留空与缺项同义，均用load_conf内置默认；WebUI按同一默认表显示生效值 |
 | CPU上限写入 | 两簇cur_state写入并读回一致后才写cpu_nolimit_temp；否则撤豁免、rt_desc=error、下一轮重试 |
 | 芯片温度失读 | 芯片传感器无有效读数时不计冷却：保护中保持保护，否则tj_state=fault并回95000 |
 | 撤下后恢复确认 | dynamic_tj读回95000与mi_thermald重启确认未完成时报layer=error:restore，30秒重试；阈值每次重试都回写，服务重启连续失败按机会退避（约30/60/120/240/300秒封顶）；部分撤下（error:revert）时已删文件立即重启服务，未确认的并入待恢复 |
@@ -24,7 +24,7 @@
 | 启动失败 | 等不到WTR节点退出前先撤豁免并撤下配置层（layer_sync 0），再删锁退出 |
 | 临时文件清理 | 本模块.xtc.*.tmp在接管、所有撤下/跳过路径与卸载时清理，他人隐藏文件不动 |
 | 载荷复制 | 先写同目录隐藏临时名，核对哈希后改名；中途失败不留半文件 |
-| 配置值空白 | 键与值去掉首尾空格/制表符/CR，只剩空白等同缺键 |
+| 配置值空白 | 配置项名与值去掉首尾空格/制表符/CR，只剩空白等同缺项 |
 | 交还原厂确认 | cpu_nolimit_temp读回0才记为已交还；否则rt_desc=release_error并每轮只重试该节点，冷却设备只在首次交还时归零 |
 | 所有权记录 | 恢复清单确认写入后才放文件；写不进报layer=skip:record_failed，30秒重试 |
 | 配置层撤下 | 撤下前先回95000；删不净报layer=error:revert并30秒重试；所有权=模块清单∪数据目录记录（保留仍在场的旧载荷条目） |
@@ -250,7 +250,7 @@ CHARGE_CURVE=400:18400 450:8000 480:5000
 该次 SOC=98–99%，处于恒压段，实际电流（1.0–1.5A）远低于所有测试值，
 **无法区分"0 = 停充"还是"0 = 无限制"**。因此 v2.0 的"停充"一律用**回退原厂**实现（语义确定）。
 
-> 待办：放电到 <85% 后重跑 `data/calibration/calib_forceval.sh`，钉死 force_val 的单位与实际约束力。
+> 待办：放电到 <85% 后重跑 `data/calibration/calib_forceval.sh`，确定 force_val 的单位与实际约束力。
 
 ## 2b. 省电开关：系统 boost（独立项，不属于曲线）
 
@@ -306,7 +306,7 @@ mi_thermald 只在 dynTj 目标变化或自身重启时把 dynamic_tj 下发到 
 - **放置**：`layer_sync` 先核对 `/odm/etc` 哈希与 manifest，一致才复制到 `/data/vendor/thermal/config`、恢复 SELinux 上下文并重启 mi_thermald；目录内存在不属于任一载荷的文件、或检测到其他温控模块时记 `skip:*`，不覆盖。合并清单存 `$DATA/layer.manifest`，撤下（tj-off、总开关关、模块禁用/卸载）只删除哈希属于本模块载荷的文件。期望状态变化或配置重载触发复核；正常状态按LAYER_AGE每轮加2、到300复核，约每150轮，指定失败或待重启改为阈值30、约15轮。实际墙钟间隔还包含每轮工作耗时，不保证精确300/30秒。
 - **降频点核对**（v2.0.10 起）：持有期间逐个读回 cpu-hw-trip-* 的 trip_point_0_temp 与 gpuss-*/nsphmx-* 的 trip_point_2_temp；dynamic_tj 已是期望值而某个 trip 不同，持续 6 秒后由模块直写，直写失败按 6→60 秒退避。原因是固件偶发拒绝 mi_thermald 的下发（-13），见 [lmh-device-trials.md](lmh-device-trials.md)“配置层持有dynTj与-13来源”。state.txt 增加 `trip_bad`、`trip_fixes`。
 - **持有与保护**：`tj_step` 每轮评估。保护传感器为 cpu-0-*/cpu-1-*/cpullc-*/gpuss-*/nsphmx-* 最高值；持续时长基于`/proc/uptime`计算，但实际检测和动作仍需等到下一次循环评估；不能据此宣称响应不受阻塞影响。CPU 固件拒绝高于 105000 的值（ret=-34），GPU/NPU trip 无此上限。
-- **状态键**：layer、layer_set、gpu_stock_off、tj_layer、tj_target、tj_state（armed/guard/fuse/off/fault）、tj_max、tj_guard、dyntj、hwtrip、gpu_trip、nolimit_bind、ch_band。
+- **状态字段**：layer、layer_set、gpu_stock_off、tj_layer、tj_target、tj_state（armed/guard/fuse/off/fault）、tj_max、tj_guard、dyntj、hwtrip、gpu_trip、nolimit_bind、ch_band。
 - **ROM 绑定**：载荷由 OS4.0.0.32.XPCCNXM 的 `/odm/etc` 生成并入库，运行时只比对 `/odm/etc` 哈希。2026-10-20 系统已升级到 OS4.0.4.0，`/odm/etc` 105 个文件未变，载荷仍被接受；`/odm/etc` 变化后会跳过，需要重新生成、替换 `module/v3/thermal*/` 后发新包。生成工具固定 mi_thermald ELF 的 SHA-256，OS4.0.4.0 的 ELF 已不同、工具会拒绝运行，处理规则见 `scripts/xiaomi_thermal_codec.py` 固定值处注释与 safety-audit 第 10 项。
 
 ## 2c. 重启后必须重新发现的三类编号
@@ -330,7 +330,7 @@ mi_thermald 只在 dynTj 目标变化或自身重启时把 dynamic_tj 下发到 
 
 ## 3. 保险丝（最高优先级）
 电池 `FUSE_TEMP`（默认 480 = 48.0°C）+ CP die `TDIE_FUSE`（默认 850 = 85.0°C）。
-任一触发即恢复充电原厂并换回原厂充电段；电池来源另把芯片阈值回 95°C，`FUSE_CPU_KEEP=0` 时还撤 CPU/GPU 曲线。回落后按 `REARM_TEMP`/`REARM_HOLD`（tdie 按 `TDIE_REARM`）重新武装。
+任一触发即恢复充电原厂并换回原厂充电段；电池来源另把芯片阈值回 95°C，`FUSE_CPU_KEEP=0` 时还撤 CPU/GPU 曲线。回落后按 `REARM_TEMP`/`REARM_HOLD`（tdie 按 `TDIE_REARM`）重新启用。
 保险丝检查排在曲线之前；充电曲线只在 `state=ARMED` 时施加，CPU/GPU 曲线按 `RT_ALLOW` 判断，不会互相打架。
 
 ## 3b. 充电段配置层与电池保险丝范围（v2.0.13）
@@ -368,13 +368,13 @@ MIUI 刷新率策略（system_server，miui-services.jar `com.miui.server.mirim.
 
 ## 4. WebUI（KernelSU 内置，不开端口）
 
-本节全文移至[WebUI 读写合同与页面结构](module-v2-webui.md)：四条 ctl.sh 命令（snapshot/apply/defaults/log）、生效判定、页面分层与预设规则、离线验证边界。
+本节全文移至[WebUI 读写约定与页面结构](module-v2-webui.md)：四条 ctl.sh 命令（snapshot/apply/defaults/log）、生效判定、页面分层与预设规则、离线验证边界。
 
 ## 7. 文件
 - `module/v3/xtcd` — 守护进程（运行曲线 + GPU 曲线 + 充电曲线 + 保险丝 + 热重载 + 退出还原），Go 源在 `module/v3/daemon/`，包划分见 module/v3/CLAUDE.md
 - `module/v3/gpu_freq_table.conf` — GPU 档位标定表（`state` -> 频率 的单一来源）
 - `module/v3/ctl.sh` — 调参/查询入口，转发给 `xtcd ctl`（status / list / set / rt-curve / ch-curve / fuse / restart …）
-- `module/v3/webroot/` — KernelSU WebUI 面板（读写合同见 [module-v2-webui.md](module-v2-webui.md)）
+- `module/v3/webroot/` — KernelSU WebUI 面板（读写约定见 [module-v2-webui.md](module-v2-webui.md)）
 - `module/v3/thermal/`、`thermal-nogpu/`、`thermal-nochg/`、`thermal-nogpu-nochg/` — 四套配置层载荷与 manifest.json（由 `dyntj_strip_candidate.py` 生成，绑定当前 ROM 的 `/odm/etc`；打包时转为 ZIP 内 `manifest.txt`）
 - `data/calibration/cdev_map.txt` — 冷却设备 state↔频率 权威标定原始输出
 - `data/calibration/calib_forceval.log` — `force_val` 标定原始记录

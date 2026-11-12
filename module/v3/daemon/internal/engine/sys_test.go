@@ -1,7 +1,7 @@
 package engine
 
 // docs/daemon-v3.md 验收记录：2026-10-30 两次把真实 mi_thermald 重启了——一次是 Debian 里跑对拍
-// （能看见手机 /system），一次是在 Android 上跑隔离实例（PATH 里就有 /system/bin）。这里钉住条件：
+// （能看见手机 /system），一次是在 Android 上跑隔离实例（PATH 里就有 /system/bin）。这里锁定条件：
 // 设了 XTC_SYSROOT 时，外部命令只能来自 XTC_TOOLBIN，否则什么都不执行。
 
 import (

@@ -5,7 +5,7 @@
 #       回答两个问题：原厂温控上限在实际负载下 binding 不 binding；放宽上限后频率是否真上去。
 #
 # 负载原语（全部是平台自带、走真实 GPU 路径的原生进程）：
-#   screencap -p /dev/null   SurfaceFlinger GPU 合成 + 回读（不占前台，可后台跑）
+#   screencap -p /dev/null   SurfaceFlinger GPU 合成 + 读回（不占前台，可后台跑）
 #   screenrecord             GPU 合成 + Adreno 硬件编码（不占前台）
 #   两者都是 UID 0 的原生进程，与前台应用可并存 —— 这就是「后台负载」。
 #   不用 WebGL：那需要前台浏览器，且会把场景切到 class0 导致上限掉到 902MHz，污染对照。
@@ -14,7 +14,7 @@
 #
 # 用法：
 #   sh gpu_load.sh [-s 秒] [-c 冷却档位] [-n 合成进程数] [-r 编码进程数] [-o 输出目录] [-q]
-#     -c STATE  期间把 type=gpu 冷却设备钉在 STATE（0 = 放开上限 1200MHz），退出自动还原
+#     -c STATE  期间把 type=gpu 冷却设备固定在 STATE（0 = 放开上限 1200MHz），退出自动还原
 #     -q        只做汇总，不逐秒打印
 #
 # 典型对照实验（同一负载，只改上限）：

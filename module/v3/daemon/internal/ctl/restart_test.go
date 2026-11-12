@@ -161,7 +161,7 @@ func fakeRestartFixture(t *testing.T) (paths.Env, *fakeProcs) {
 	return e, f
 }
 
-// test_safety.py「对照：restart 强杀后撤销放宽并接管陈旧锁」
+// test_safety.py「对照：restart 强杀后撤销放宽并接管过期的锁」
 func TestRestartForceKillRestoresAndStarts(t *testing.T) {
 	e, f := fakeRestartFixture(t)
 	o, _, rc := run(e, "restart")

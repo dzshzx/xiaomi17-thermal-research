@@ -20,7 +20,7 @@ func (f *fx) fakeProc(pid int, argv ...string) {
 	os.WriteFile(filepath.Join(d, "cmdline"), []byte(strings.Join(argv, "\x00")+"\x00"), 0o644)
 }
 
-// M-1：陈旧锁里的 PID 恰好分给了新守护自己时，按陈旧锁接管而不是自认另一实例退出（test_safety.py「陈旧锁PID为自己时接管」）
+// M-1：过期的锁里的 PID 恰好分给了新守护自己时，按过期的锁接管而不是自认另一实例退出（test_safety.py「过期的锁PID为自己时接管」）
 func TestLockPidIsSelf(t *testing.T) {
 	f := newFx(t, "")
 	os.MkdirAll(f.lockDir(), 0o755)
@@ -52,7 +52,7 @@ func TestLockAnotherInstance(t *testing.T) {
 	}
 }
 
-// 陈旧锁：PID 存在但不是本模块守护（含 ctl 子命令）→ 记日志并接管
+// 过期的锁：PID 存在但不是本模块守护（含 ctl 子命令）→ 记日志并接管
 func TestLockStale(t *testing.T) {
 	for _, argv := range [][]string{{"/system/bin/sh"}, {"MOD/xtcd", "ctl", "status"}} {
 		f := newFx(t, "")
@@ -250,7 +250,7 @@ func TestLogTrim(t *testing.T) {
 	eq(t, "tail short", string(tailLines([]byte("a\n"), 2)), "a\n")
 }
 
-// state.txt：按 stateKeys 顺序一行一键；值格式与 shell 相同
+// state.txt：按 stateKeys 顺序一行一项；值格式与 shell 相同
 func TestStateFile(t *testing.T) {
 	f := newFx(t, "")
 	f.useRealBody = true

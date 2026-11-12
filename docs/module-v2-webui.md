@@ -1,23 +1,23 @@
-# 模块 v2.0：WebUI 读写合同与页面结构
+# 模块 v2.0：WebUI 读写约定与页面结构
 
-> 本页从[模块 v2.0 实现说明](module-v2.md)同名一节原样移出；配置键语义、默认值与状态字段以原文为准，验收见[safety-audit.md](safety-audit.md)。
+> 本页从[模块 v2.0 实现说明](module-v2.md)同名一节原样移出；配置项语义、默认值与状态字段以原文为准，验收见[safety-audit.md](safety-audit.md)。
 
 ## 4. WebUI（KernelSU 内置，不开端口）
 `webroot/` 下的页面脚本通过 `window.ksu.exec()` 调用 `ctl.sh`，**不监听任何端口**，仅限本机。
 四页：总览、芯片、性能、充电。页面跟随 `prefers-color-scheme`，用 `--window-inset-*` 预留安全区；曲线编辑先存草稿，底部保存条统一提交。
 
-v2.0.13 起页面与 `ctl.sh` 之间只有四条命令，构成读写合同：
+v2.0.13 起页面与 `ctl.sh` 之间只有四条命令，构成读写约定：
 
 | 命令 | 作用 | 说明 |
 |---|---|---|
-| `snapshot` | 一次返回全部：`meta.*`（存活、PID、版本、当前时间、配置文件哈希）、`st.*`（state.txt 全部键）、`cf.*`（31 个配置键的生效值，规则同 `get`）、`fq.*`（四张频率表） | 状态、配置与两个哈希来自同一时刻 |
-| `apply 'KEY=VALUE' ...` | 多键原子写入：全部校验通过后一次改写文件、读回确认；任一项非法整批不写，并打印 `ctl.sh` 的拒绝原因 | 校验规则（`conf_check`）与各单项命令一致；键必须在 `CONF_KEYS` 内 |
-| `defaults` | 打印内置默认（`xtcd defaults`，与守护 `internal/conf` 同源，`test_webui_units.js` 核对页面键清单与之一致） | 页面启动时读取，作为页面唯一的默认值来源 |
+| `snapshot` | 一次返回全部：`meta.*`（存活、PID、版本、当前时间、配置文件哈希）、`st.*`（state.txt 全部字段）、`cf.*`（31 个配置项的生效值，规则同 `get`）、`fq.*`（四张频率表） | 状态、配置与两个哈希来自同一时刻 |
+| `apply 'KEY=VALUE' ...` | 多项原子写入：全部校验通过后一次改写文件、读回确认；任一项非法整批不写，并打印 `ctl.sh` 的拒绝原因 | 校验规则（`conf_check`）与各单项命令一致；配置项必须在 `CONF_KEYS` 内 |
+| `defaults` | 打印内置默认（`xtcd defaults`，与守护 `internal/conf` 同源，`test_webui_units.js` 核对页面配置项清单与之一致） | 页面启动时读取，作为页面唯一的默认值来源 |
 | `log N` | 日志尾部 | — |
 
-v3（守护改 Go，见 [daemon-v3.md](daemon-v3.md)）起 `ctl.sh` 只转发给 `xtcd ctl`，四条命令与文案不变；配置键增至 33 个（新增 `RUNTIME_HYST`、`GPU_HYST`，CPU 与 GPU 曲线的降温缓冲），`defaults` 与 `snapshot` 的 `cf.*` 同步 33 键，性能页的 CPU 卡片与 GPU 卡片各多一个「降温缓冲」入口，`scripts/test_webui_units.js` 的默认值改从本机构建的 `xtcd defaults` 取。
+v3（守护改 Go，见 [daemon-v3.md](daemon-v3.md)）起 `ctl.sh` 只转发给 `xtcd ctl`，四条命令不变，文案沿用 v2（报错里的「键」改称「配置项」）；配置项增至 33 个（新增 `RUNTIME_HYST`、`GPU_HYST`，CPU 与 GPU 曲线的降温缓冲），`defaults` 与 `snapshot` 的 `cf.*` 同步 33 项，性能页的 CPU 卡片与 GPU 卡片各多一个「降温缓冲」入口，`scripts/test_webui_units.js` 的默认值改从本机构建的 `xtcd defaults` 取。
 
-守护把已加载配置的哈希写进 `state.txt`（`conf_sha`）。页面比较 `meta.conf_sha` 与 `st.conf_sha`：相同为「已生效」，不同为「已保存，等待守护读取」；旧守护没有该键时不提示。保存结果只有三种文案：`已生效`、`已保存，等待守护读取`、`保存失败：<ctl.sh 原话>`。
+守护把已加载配置的哈希写进 `state.txt`（`conf_sha`）。页面比较 `meta.conf_sha` 与 `st.conf_sha`：相同为「已生效」，不同为「已保存，等待守护读取」；旧守护没有该字段时不提示。保存结果只有三种文案：`已生效`、`已保存，等待守护读取`、`保存失败：<ctl.sh 原话>`。
 
 `state.txt` 同时增加充电测量：`usb_uv`、`usb_ua`、`bat_ua`、`cp_vbus`、`cp_ibus`、`wtr`、`wctrl`（系统充电温控档位）。充电卡片按「模块 / 系统 / 测量」三行并排显示，不由页面推断因果；快充芯片未工作时只写「原因页面现有信息不能判断」。
 

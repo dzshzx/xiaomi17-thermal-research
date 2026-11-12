@@ -15,7 +15,7 @@
   由充电拓扑决定哪个 binding——**不需要"选列"**。
 - `force_active=1` 后选举层被完全接管：`effective=DEBUG_FORCE_CLIENT`，channel/adapter/jeita 全被忽略。
 
-**待验证**：`force_val=0` 的"停充 vs 无限制"语义未钉死（高 SOC 恒压段无法区分），需低 SOC 复测。
+**待验证**：`force_val=0` 的"停充 vs 无限制"语义未确定（高 SOC 恒压段无法区分），需低 SOC 复测。
 
 
 ## 1. 活的投票台账：debugfs 挂在混淆路径上

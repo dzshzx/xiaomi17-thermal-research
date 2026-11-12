@@ -4,7 +4,7 @@
 # 用法:  scripts/build_daemon.sh            # 交叉构建 arm64 到 module/v3/xtcd（打包与发布用）
 #        scripts/build_daemon.sh --host <输出路径>   # 构建本机架构版本，供离线测试（WebUI 默认值）
 #
-# 工具链版本由仓根 .go-version 钉住（mise.toml 与 CI 的 setup-go 同读），这里断言 go env GOVERSION 相等。
+# 工具链版本由仓根 .go-version 固定（mise.toml 与 CI 的 setup-go 同读），这里断言 go env GOVERSION 相等。
 # 可重现构建：CGO_ENABLED=0、-trimpath、-buildid 置空；同一源码与同一工具链得到相同字节。
 # 构建后读回 go version -m：目标平台、CGO 关闭、没有第三方 dep 行；输出产物 SHA-256。
 set -euo pipefail
@@ -13,7 +13,7 @@ cd "$(dirname "$0")/.."
 WANT="go$(tr -d '[:space:]' < .go-version)"
 HAVE="$(go env GOVERSION)"
 if [ "$HAVE" != "$WANT" ]; then
-  echo "ERR: Go 工具链 $HAVE 不等于 .go-version 钉住的 $WANT"; exit 1
+  echo "ERR: Go 工具链 $HAVE 不等于 .go-version 固定的 $WANT"; exit 1
 fi
 
 MODE=cross; OUT=module/v3/xtcd

@@ -103,14 +103,14 @@ func (e *Engine) acquireLock() bool {
 		return true
 	}
 	lpid := readTrim(filepath.Join(e.lockDir, "pid"))
-	// mkdir 成功与写入 pid 之间存在窗口，稍等再判定，避免把正在获取锁的实例误判为陈旧锁
+	// mkdir 成功与写入 pid 之间存在窗口，稍等再判定，避免把正在获取锁的实例误判为过期的锁
 	for w := 0; w < 10 && lpid == ""; w++ {
 		e.sleep(time.Second)
 		lpid = readTrim(filepath.Join(e.lockDir, "pid"))
 	}
 	// 判定锁持有者是否真的还活着：必须校验 cmdline，不能只看 /proc/$pid 是否存在。
-	// 重启后 PID 会重新分配，陈旧锁里的 PID 极易被新进程复用；陈旧锁里的 PID 也可能恰好分给了本进程自己：
-	// 那一定不是另一个实例，按陈旧锁接管。
+	// 重启后 PID 会重新分配，过期的锁里的 PID 极易被新进程复用；过期的锁里的 PID 也可能恰好分给了本进程自己：
+	// 那一定不是另一个实例，按过期的锁接管。
 	if lpid != "" && lpid != strconv.Itoa(e.pid) {
 		if n, err := strconv.Atoi(lpid); err == nil && n > 0 && procs.Exists(e.env, n) {
 			if procs.IsDaemon(e.env, n) {

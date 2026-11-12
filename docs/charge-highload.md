@@ -3,7 +3,7 @@
 ## 当前结论速览
 
 tdie来源只交还充电，CPU/GPU按体感曲线继续；电池来源默认同样保留曲线，FUSE_CPU_KEEP=0时撤回运行侧。隔离分支通过，真实保险丝/re-arm全路径验收保持开放。
-候选身份、已完成的充电/开关/GPU测试与待办统一见[safety-audit.md](safety-audit.md)。
+候选标识、已完成的充电/开关/GPU测试与待办统一见[safety-audit.md](safety-audit.md)。
 
 以下为故障发生时的取证与建议，保留过程；控制解耦不等于各部件热状态彼此独立。
 

@@ -37,7 +37,7 @@ func (e *Engine) countBind() string {
 	return strconv.Itoa(n)
 }
 
-// stateValues 生成本轮 state.txt 的键值（与 stateKeys 一一对应）。
+// stateValues 生成本轮 state.txt 的字段值（与 stateKeys 一一对应）。
 // 节点读数每轮直接读；机身七个传感器复用本轮读数；绑定挂载计数只用于显示，每 15 轮（约 30 秒）重查一次。
 func (e *Engine) stateValues() map[string]string {
 	c := &e.cfg

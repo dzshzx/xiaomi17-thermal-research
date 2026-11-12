@@ -4,7 +4,7 @@
 
 ## 阅读规则
 
-- “当前结论速览”是现役入口。研究正文保留推理演进，历史段不能脱离日期当作当前行为。
+- “当前结论速览”是现行入口。研究正文保留推理演进，历史段不能脱离日期当作当前行为。
 - 状态与结论按代码、运行证据和测试范围裁决；离线回放与真实硬件验收分别记录。
 - 工作区、正式Release、安装候选分别核验，不因版本名相同就合并状态。
 
@@ -12,9 +12,9 @@
 
 | 文档 | 状态 | 内容 |
 |---|---|---|
-| [module-v2.md](module-v2.md) | 当前实现 | 配置单位、运行/充电/GPU、配置层与芯片降频温度及桥接合同；标定说明（开发记录见archive） |
-| [module-v2-webui.md](module-v2-webui.md) | 当前实现（module-v2分篇） | WebUI与ctl.sh的snapshot/apply/defaults读写合同、生效判定、页面分层与预设规则 |
-| [safety-audit.md](safety-audit.md) | v3.0.0已发布，部分开放项 | 候选身份、验收矩阵和工程开放项的权威清单；2026-10-20现场复核新增第10项，v3.0.0发布验收见同名一节 |
+| [module-v2.md](module-v2.md) | 当前实现 | 配置单位、运行/充电/GPU、配置层与芯片降频温度及桥接约定；标定说明（开发记录见archive） |
+| [module-v2-webui.md](module-v2-webui.md) | 当前实现（module-v2分篇） | WebUI与ctl.sh的snapshot/apply/defaults读写约定、生效判定、页面分层与预设规则 |
+| [safety-audit.md](safety-audit.md) | v3.0.0已发布，部分开放项 | 候选标识、验收矩阵和工程开放项的权威清单；2026-10-20现场复核新增第10项，v3.0.0发布验收见同名一节 |
 | [safety-audit-issue1.md](safety-audit-issue1.md) | 历史整改记录（safety-audit分篇） | issue #1七轮复审（v2.0.11–v2.0.12）的逐项修复与回归；矩阵与开放项仍在safety-audit |
 | [daemon-v3.md](daemon-v3.md) | v3.0.0已发布（2026-11-06） | 守护改 Go 静态二进制 xtcd：用户决定、进程模型、接口边界、相对 v2 的行为变化、对拍与构建发布、真机验收清单 |
 | [daemon-overhead.md](daemon-overhead.md) | v2时期优化记录（v3.0.0起守护改Go） | 读取/校验优化、真实守护CPU与跨周期观察；2026-10-20复核剩余开销来自子进程，第二轮去掉每轮子进程并原地部署（守护CPU占用明显下降），能量收益仍待对照 |
@@ -29,7 +29,7 @@
 | [lmh-firmware-static.md](lmh-firmware-static.md) | LMH分篇：固件静态 | PDP/CPUCP侦察、dynTj到OL阈值路径、配置库、LLM -> PLM -> SCMI通知、TSENS映射与CL5时序、来源3分发表、LIMITS_SET运行时基线 |
 | [lmh-plm-window.md](lmh-plm-window.md) | LMH分篇：PLM与窗口 | DVFS档位窗口与来源6状态机、上报限值R与直接执行目标T、LEVEL_GET读回及离线回放 |
 | [lmh-device-trials.md](lmh-device-trials.md) | LMH分篇：2026-10-07真机 | 负载阶梯与固定频率、热阈值放松与dynTj传播、cpu-hw-trip保持、配置层持有dynTj与-13来源 |
-| [lmh-hardware-limit.md](lmh-hardware-limit.md) | 历史分析 | 早期限频归因的证据与演进；现役机制见lmh-mechanism |
+| [lmh-hardware-limit.md](lmh-hardware-limit.md) | 历史分析 | 早期限频归因的证据与演进；当前机制见lmh-mechanism |
 | [gpu-thermal.md](gpu-thermal.md) | 机制与样本 | 两类cdev、18档标定；模块含可选GPU曲线（默认关闭） |
 | [charge-highload.md](charge-highload.md) | 历史问题与来源解耦 | tdie按来源解耦；详细真机验收见safety-audit |
 | [power-limit.md](power-limit.md) | 负载样本 | 功耗/内部热点/限值共同变化；原因判定按证据层级 |
@@ -62,4 +62,4 @@
 
 ## 知识与清场
 
-现役发布与部署身份见[v3.0.5凭证](../data/releases/v3.0.5/README.md)（v3.0.3见[v3.0.3凭证](../data/releases/v3.0.3/README.md)，v3.0.2见[v3.0.2凭证](../data/releases/v3.0.2/README.md)，v3.0.0见[v3.0.0凭证](../data/releases/v3.0.0/README.md)）；上一版v2.0.14的发布与原子部署见[v2.0.14凭证](../data/releases/v2.0.14/README.md)。本轮[2026-10-12知识收尾](../data/knowledge-closeout/20261012-v2.0.14/README.md)记录代码/运行/文档/规则/记忆/工作区状态，以及完整汇报后获批执行的两处副本清场结果。旧版发布与收尾是历史证据，不代替现役状态；原始研究输入和复核现场保留，采样是否运行需实时查证。
+线上发布与部署身份见[v3.0.5凭证](../data/releases/v3.0.5/README.md)（v3.0.3见[v3.0.3凭证](../data/releases/v3.0.3/README.md)，v3.0.2见[v3.0.2凭证](../data/releases/v3.0.2/README.md)，v3.0.0见[v3.0.0凭证](../data/releases/v3.0.0/README.md)）；上一版v2.0.14的发布与原子部署见[v2.0.14凭证](../data/releases/v2.0.14/README.md)。本轮[2026-10-12知识收尾](../data/knowledge-closeout/20261012-v2.0.14/README.md)记录代码/运行/文档/规则/记忆/工作区状态，以及完整汇报后获批执行的两处副本清场结果。旧版发布与收尾是历史证据，不代替当前状态；原始研究输入和复核现场保留，采样是否运行需实时查证。

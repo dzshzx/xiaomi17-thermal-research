@@ -1,8 +1,8 @@
 package engine
 
-// stateKeys 是 state.txt 的键名与顺序：一行一个 key=value，WebUI 按行解析。
-// WebUI 与 scripts/ 下的观察脚本按键名读取（statekeys_test.go 核对脚本用到的键都在清单里）。
-// TestStateFile（lifecycle_test.go）核对 state.txt 按本清单一行一键。
+// stateKeys 是 state.txt 的字段名与顺序：一行一个 key=value，WebUI 按行解析。
+// WebUI 与 scripts/ 下的观察脚本按字段名读取（statekeys_test.go 核对脚本用到的字段都在清单里）。
+// TestStateFile（lifecycle_test.go）核对 state.txt 按本清单一行一项。
 var stateKeys = []string{
 	"ts",
 	"ts_epoch",
@@ -70,5 +70,5 @@ var stateKeys = []string{
 	"gpu_hyst_th", // GPU 曲线回差记住的档阈值（0 = 无）
 }
 
-// StateKeys 返回键名清单的副本（测试用）。
+// StateKeys 返回字段名清单的副本（测试用）。
 func StateKeys() []string { return append([]string(nil), stateKeys...) }

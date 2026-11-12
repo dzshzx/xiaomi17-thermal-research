@@ -99,7 +99,7 @@ B 会话采样（19:42–20:10，22%→45%）与后续对照确认：屏幕状�
 | 恢复 | 重启自动归零 | 需再写 0 |
 | 建议 | **实验与日常使用首选** | 仅作了解，不建议实际使用 |
 
-其他键：`debug_ctrl` 接受 `double85` / `remove_temp_limit` / `soc_limit`（2 参）/ `memory_test`；`property` 节点才是 `name=value` 格式。
+其他命令：`debug_ctrl` 接受 `double85` / `remove_temp_limit` / `soc_limit`（2 参）/ `memory_test`；`property` 节点才是 `name=value` 格式。
 
 **反汇编证据**（`mca_charger_thermal.ko`，`handle_limit` 两分支）：
 - `remove_req == 0`（正常）：按 W_TL 行值逐路投票，`en = (值 ≠ 0)`；
@@ -124,9 +124,9 @@ B 会话采样（19:42–20:10，22%→45%）与后续对照确认：屏幕状�
 
 源码已从仓库删除，只在 Git 历史中（v1.0 未单独发版，由 v2.0 起完全取代；见 [archive/changelog-v1.0.0-v2.0.6.md](archive/changelog-v1.0.0-v2.0.6.md)），行为：
 
-1. 开机（late_start service）置位 `wired_thermal_remove = 1`，写后回读校验、失败重试；
+1. 开机（late_start service）置位 `wired_thermal_remove = 1`，写后读回校验、失败重试；
 2. 常驻守护（5 秒周期）双保险丝：电池 ≥48.0°C、CP die ≥85.0°C → 立即还原为 0；
-3. 重新武装：电池 ≤43.0°C 且 die ≤75.0°C 持续 120s → 重新置位；
+3. 重新启用：电池 ≤43.0°C 且 die ≤75.0°C 持续 120s → 重新置位；
 4. 自检：开关被外部复位 → 30 秒内自动重置；卸载时守护退出并还原。
 
 装机运行记录（`scripts/boot/module_engine.log`）：
@@ -138,7 +138,7 @@ B 会话采样（19:42–20:10，22%→45%）与后续对照确认：屏幕状�
 2026-10-04 22:46:42 [run] re-arm: batt=419 tdie=0 held 120s; node=1
 ```
 
-（22:31 那次 trip 是保险丝按设计动作：电池达 48.0°C → 还原系统保护；降温后自动重新武装。）
+（22:31 那次 trip 是保险丝按设计动作：电池达 48.0°C → 还原系统保护；降温后自动重新启用。）
 
 ## 9. 未解与遗留
 

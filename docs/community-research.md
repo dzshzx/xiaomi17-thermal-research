@@ -132,9 +132,9 @@ ACC实现用户态充电电流/温度/电压与暂停/恢复管理，文档强�
 
 **安装后实测（2026-10-07，用户安装同一ZIP）**：证据见[data/peer-module-live/20261007](../data/peer-module-live/20261007/README.md)，全部只读采集。
 
-- danger模式：88个场景文件为空，normal类只剩传感器定义，删除了CPU/GPU/NPU限频、MONITOR-BAT、SIC-BAT、BCL及MONITOR-DYNAMIC-TTJ。cool/pro/extreme仍保留MONITOR-DYNAMIC-TTJ。danger下`dynamic_tj=0`，cpu-hw-trip-0/1回读105000。
+- danger模式：88个场景文件为空，normal类只剩传感器定义，删除了CPU/GPU/NPU限频、MONITOR-BAT、SIC-BAT、BCL及MONITOR-DYNAMIC-TTJ。cool/pro/extreme仍保留MONITOR-DYNAMIC-TTJ。danger下`dynamic_tj=0`，cpu-hw-trip-0/1读回105000。
 - 短负载：单核稳态101.9–102.3°C、双核sha 100.8°C，与LMH专题h105同一量级，即CPU按105°C闸门运行；该路径没有本项目方案要求的独立Tj保险。
-- WebUI编辑器：按段拆卡片，可编辑已有键值和增删多值档位，重建无损，可选写系统目录或模块备份。限制：不能新增段或键（danger空文件无法通过它填充）；无数值校验；编辑保存不重启mi_thermald；`cp`失败仍报“已保存”且无读回；性能限制页仅支持cool/pro且保存时会重启mi_thermald；`thermal.sh`中的`freq_limits.conf`重放WebUI从不生成。
+- WebUI编辑器：按段拆卡片，可编辑已有键值和增删多值档位，重建无损，可选写系统目录或模块备份。限制：不能新增段或配置项（danger空文件无法通过它填充）；无数值校验；编辑保存不重启mi_thermald；`cp`失败仍报“已保存”且无读回；性能限制页仅支持cool/pro且保存时会重启mi_thermald；`thermal.sh`中的`freq_limits.conf`重放WebUI从不生成。
 - 与Scene共存：见[scene-coexistence.md](scene-coexistence.md)“定制温控danger与Scene HP/EP共存”。“卓越性能”会把`dynamic_tj`写成1105105，关闭后留下1095095，CPU下发失败而15个GPU/NPU trip被一同推高。
 - 真实负载（cpuburn-gpugflops，8.4分钟）：GPU 1200MHz持续，108–112.1°C，全程无冷却设备动作；电池37.2→52.7°C。GPU无降频发生在“卓越性能”遗留`dynamic_tj=1095095`之后；danger单独时gpuss trip2读回95000（11:5x），内核GPU降频点仍在。danger删除的是mi_thermald按电池温度限制CPU/GPU的段。
 
