@@ -121,7 +121,14 @@ jobs:
           [ "$MOD" = false ] || { echo "ERR: 二进制在脏工作区构建"; exit 1; }
 
       - name: 打包模块
-        run: uv run --script scripts/build_module_zip.py
+        # v3.0.7 及更早的标签没有 Go 打包工具：手动重跑这些标签时用标签自带的 Python 脚本，产物才与已发布的资产相同
+        run: |
+          set -euo pipefail
+          if [ -d module/v3/daemon/cmd/release ]; then
+            go -C module/v3/daemon run ./cmd/release zip
+          else
+            uv run --script scripts/build_module_zip.py
+          fi
 
       - name: 生成校验和
         run: |
@@ -137,7 +144,13 @@ jobs:
       - name: 生成发布说明
         env:
           TAG: ${{ steps.ver.outputs.tag }}
-        run: uv run --script scripts/release_notes.py "$TAG" > /tmp/notes.md
+        run: |
+          set -euo pipefail
+          if [ -d module/v3/daemon/cmd/release ]; then
+            go -C module/v3/daemon run ./cmd/release notes "$TAG" > /tmp/notes.md
+          else
+            uv run --script scripts/release_notes.py "$TAG" > /tmp/notes.md
+          fi
 
       - name: 发布 / 更新 Release
         env:

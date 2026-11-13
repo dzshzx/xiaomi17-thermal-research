@@ -80,13 +80,13 @@ agent 拟、用户未否决的派生项：对拍用 xtcd 的测试专用 v2 兼�
 ## 构建与发布
 
 - `scripts/build_daemon.sh`：断言工具链、交叉构建 `module/v3/xtcd`（已忽略，不入库），读回 `go version -m` 核对平台、CGO、无依赖，打印 SHA-256；`--host <路径>` 出本机架构版供离线测试。
-- `scripts/build_module_zip.py` 默认打包 module/v3，核对 xtcd 是 arm64 静态 ELF 并打印其 SHA-256。
+- `go -C module/v3/daemon run ./cmd/release zip` 默认打包 module/v3，核对 xtcd 是 arm64 静态 ELF 并打印其 SHA-256。
 - CI（`.github/workflows/release.yml`）：setup-go 读 `module/v3/daemon/go.mod`，verify.sh 后构建二进制，核对 `vcs.revision` 等于标签提交且 `vcs.modified=false`，再打包发布。ZIP 与 .sha256 仍是唯一资产。
 - `scripts/deploy_inplace.sh`：认 ZIP 根目录的 xtcd；xtcd 经同目录临时名 mv 覆盖（运行中的二进制直接 cp 会被内核拒绝）；模块目录里有 v2 的 run.sh 时拒绝部署，v2 升 v3 只走刷包加重启。
 
 ## 真机验收清单（候选阶段，每一步部署前取用户授权）
 
-候选包由 `scripts/build_daemon.sh` 加 `build_module_zip.py --suffix v3-<提交哈希>` 构建，文件名与 SHA-256 一起交付；部署走 `scripts/deploy_inplace.sh <zip> <sha256>`（不重启手机）或由用户在 KernelSU 管理器刷入。回退：`deploy_inplace.sh` 的备份目录，或刷回 v2.0.14 正式包。
+候选包由 `scripts/build_daemon.sh` 加 `go -C module/v3/daemon run ./cmd/release zip --suffix v3-<提交哈希>` 构建，文件名与 SHA-256 一起交付；部署走 `scripts/deploy_inplace.sh <zip> <sha256>`（不重启手机）或由用户在 KernelSU 管理器刷入。回退：`deploy_inplace.sh` 的备份目录，或刷回 v2.0.14 正式包。
 
 1. 守护存活与身份：`sh <模块目录>/ctl.sh version` 为 v3.0.0/3000；`sh ctl.sh alive` 有 PID；`cat /proc/<pid>/cmdline` 的 argv[0] 是模块目录下的 xtcd 绝对路径；`ls /proc/<pid>/task | wc -l` 读回线程数。
 2. 开销读回（票面要求）：`measure.sh <pid> 120` 的单核百分比与状态更新最大间隔；用 `data/daemon-overhead/20261020/trace_replay.sh` 的 tracefs 临时实例方法对真实守护记录 120 秒内 sched_process_fork 次数（目标 0，mi_thermald 重启除外）。

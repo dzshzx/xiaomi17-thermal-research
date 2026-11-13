@@ -11,9 +11,8 @@ bash scripts/check.sh            # 仓库守卫，各节全跑，--quiet 只出�
 sh scripts/lint.sh               # 检查器、函数复杂度与代码文件行数上限
 node scripts/test_webui_units.js # WebUI 语法与 pure 段换算
 uv run --script scripts/test_deploy_inplace.py # 隔离部署与回滚
-uv run --script scripts/test_build_module_zip.py # 打包清单与 module/v3 运行文件一致
 uv run --script scripts/test_webui_vd.py # 后台虚拟屏工具的解析函数
-(cd module/v3/daemon && go vet ./... && go test ./...)   # Go 守护单元测试（本机架构；含安装与卸载脚本约定用例）
+(cd module/v3/daemon && go vet ./... && go test ./...)   # Go 守护单元测试（本机架构；含安装与卸载脚本约定用例）与打包清单回归
 ```
 
 2026-10-12守护开销的一次性隔离工具登记于[data/daemon-overhead/20261012](../data/daemon-overhead/20261012/README.md)：提取读取函数、复制传感器/配置夹具、原生Shell回放与差分；只写实验目录，真实节点模式只读，不启动run.sh或操作正在运行的守护进程。第二轮含完整主循环副本回放，仍不执行真实硬件写入。这些工具依赖的 shell 版 v2 源码已删除，只能在删除前的 Git 提交上复现。
@@ -39,9 +38,9 @@ uv run --script scripts/test_webui_vd.py # 后台虚拟屏工具的解析函数
 | `release.sh` | 发布流程入口；该提交须已在GitHub托管机上跑通过ci.yml、标签须不存在，失败按阶段核对。`--dry-run`仍fetch/构建，见docs/release-flow.md |
 | `check_hosted_ci.sh` | 当前提交（或给定提交）有没有在GitHub托管机上跑通过ci.yml；没有则退出1并给出补跑命令。release.sh打标签前调用 |
 | `build_daemon.sh` | 构建 v3 守护二进制 `module/v3/xtcd`（arm64 静态、可重现；断言 Go 等于 `module/v3/daemon/go.mod` 的 `go` 行，读回 `go version -m`）；`--host <路径>` 出本机架构版供离线测试。产物已忽略不入库 |
-| `test_build_module_zip.py` | 打包清单回归：在临时目录用替身 xtcd 打包，断言 ZIP 条目正好是 `git ls-files module/v3` 推出的运行文件（去掉 daemon/ 与 CLAUDE.md，载荷 manifest.json 换成 manifest.txt，另加 xtcd）、权限正确、缺文件时拒绝打包；不调用 Go，不写 module/release/ |
-| `build_module_zip.py` | 打包 module/v3 为模块 zip（先构建 xtcd，打包前核对它是 arm64 静态 ELF 并打印 SHA-256）；读 `module.prop` 定版本命名 |
-| `release_notes.py` | 从 CHANGELOG 抽取版本章节生成发布说明 |
+| `go -C module/v3/daemon run ./cmd/release zip` | 打包 module/v3 为模块 zip（先构建 xtcd，打包前核对它是 arm64 静态 ELF 并打印 SHA-256，逐文件核对载荷哈希）；读 `module.prop` 定版本命名，`--suffix <标记>` 出候选包，`--no-build` 不重新构建，`--thermal-payload*` 换载荷目录（相对路径按仓根解析）。写 `module/release/`。源码在 `module/v3/daemon/cmd/release`，只在开发机与 CI 上运行，不进模块包 |
+| `go -C module/v3/daemon run ./cmd/release notes <tag>` | 从 CHANGELOG 抽取版本章节生成发布说明，写到标准输出 |
+| `module/v3/daemon/cmd/release` 的 `go test` | 打包清单回归：在临时目录用替身 xtcd 打包，断言 ZIP 条目正好是 `git ls-files module/v3` 推出的运行文件（去掉 daemon/ 与 CLAUDE.md，载荷 manifest.json 换成 manifest.txt，另加 xtcd）、权限与条目头正确、缺文件时拒绝打包；不构建 xtcd，不写 module/release/。随 `go test ./...` 运行 |
 
 ## 采集（设备端）
 

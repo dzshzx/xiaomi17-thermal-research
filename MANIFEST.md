@@ -55,7 +55,7 @@
 | `container_fingerdraw.apk` | 与温控研究无关的测试 APK |
 | `fq_boot_capture.enable` | 0 字节的一次性触发文件，属运行时状态而非资料 |
 | `module/release/`（模块 zip） | **构建产物，以 [GitHub Releases](../../releases) 为唯一分发源**；本地仅作临时输出，已 gitignore |
-| `module/dist/`、`module/build/` | 已删除：前者是同类的构建产物，后者是被 `scripts/build_module_zip.py` 取代的旧打包脚本 |
+| `module/dist/`、`module/build/` | 已删除：前者是同类的构建产物，后者是旧打包脚本，打包现由 `module/v3/daemon/cmd/release` 完成 |
 
 ## 环境记录
 

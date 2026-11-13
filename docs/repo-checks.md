@@ -71,7 +71,7 @@ cp /tmp/u.bak module/v3/uninstall.sh
 ## 检查范围与独立回归
 
 - scripts/test_deploy_inplace.py：临时目录内的逐文件部署、复制/校验故障与回滚，不触碰安装目录。
-- scripts/test_build_module_zip.py：打包清单与 module/v3 的运行文件一致（新增运行文件须加进 FILES_COMMON），临时目录内用替身 xtcd 打包。
+- module/v3/daemon/cmd/release 的 `go test`：打包清单与 module/v3 的运行文件一致（新增运行文件须加进 `runFiles`），临时目录内用替身 xtcd 打包；另核对条目顺序、条目头与各种拒绝。
 - scripts/test_webui_units.js：页面语法、换算、状态与保存链路离线检查（默认值取自本机构建的 xtcd）；KernelSU页面保存需真机验收。
 - module/v3/daemon 的 `go vet ./...` 与 `go test ./...`：Go 守护各包的表驱动单测，假 sysroot 临时目录；`internal/engine` 的 TestStateFile 核对 state.txt 按 `stateKeys` 一行一项；`internal/conf`、`internal/layer` 另在临时目录执行真实 customize.sh、uninstall.sh。
 - pdp_window_trace.py / pdp_plm_trace.py：21/140项离线固件回放，输入固定镜像；锁、调度和末端执行使用替身。
