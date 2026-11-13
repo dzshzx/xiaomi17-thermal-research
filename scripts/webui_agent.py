@@ -294,12 +294,25 @@ class Page:
         if n['state'].get('disabled'):
             raise AgentError(role + ' 「' + n['name'] + '」是停用状态')
         obj = self.call('DOM.resolveNode', {'backendNodeId': n['dom']})['object']['objectId']
-        hit = self.call('Runtime.callFunctionOn', {'objectId': obj, 'returnByValue': True, 'functionDeclaration': HIT_TEST_JS})['result']['value']
+        hit = self.settled_hit(obj)
         if not hit['ok']:
             raise AgentError(role + ' 「' + n['name'] + '」点不到：' + hit['why'])
         for kind in ('mousePressed', 'mouseReleased'):
             self.call('Input.dispatchMouseEvent', {'type': kind, 'x': hit['x'], 'y': hit['y'], 'button': 'left', 'clickCount': 1})
         return n
+
+    def settled_hit(self, obj, timeout=2.0):
+        """取元素的点击位置，等它连续两次不变再返回：对话框滑入、页面滚动期间位置在动，这时点下去会落空。"""
+        def probe():
+            return self.call('Runtime.callFunctionOn', {'objectId': obj, 'returnByValue': True, 'functionDeclaration': HIT_TEST_JS})['result']['value']
+        hit, end = probe(), time.time() + timeout
+        while time.time() < end:
+            time.sleep(0.12)
+            again = probe()
+            if again == hit:
+                break
+            hit = again
+        return hit
 
     def set_value(self, role, name, value):
         n = self.find(role, name)
