@@ -18,7 +18,7 @@ import (
 )
 
 // obsoleteFiles 是 clean.sh 的废弃清单（v3 起守护启动时按同一清单在进程内清理）；只增不减。
-var obsoleteFiles = []string{"status.sh", "run.sh", "run_core.sh", "run_layer.sh"}
+var obsoleteFiles = []string{"status.sh", "run.sh", "run_core.sh", "run_layer.sh", "webroot/style.css", "webroot/ui.js"}
 
 // defaultConfText 是 run_core.sh 在配置文件缺失时写出的内容（逐字节照搬，保证 conf_sha 与 shell 一致）。
 const defaultConfText = `# xiaomi17_charge_thermal v2.0 配置（温度 0.1°C；改完自动重载，无需重启）

@@ -22,6 +22,8 @@ status.sh
 run.sh
 run_core.sh
 run_layer.sh
+webroot/style.css
+webroot/ui.js
 "
 
 removed=""

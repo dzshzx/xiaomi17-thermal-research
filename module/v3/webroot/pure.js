@@ -1,4 +1,4 @@
-// 由 index.html 按 pure.js -> app.js -> ui.js 的顺序以经典脚本加载，顶层声明共享全局作用域。
+// 页面脚本由 index.html 以经典脚本依次加载（pure、icons、kit、app、charts、pages、sheets、main），顶层声明共享全局作用域。
 // ==== pure:begin ====
 // 推导层：输入快照（snapshot 解析结果）与草稿，输出视图模型。不碰 DOM，不调桥接。
 // 文案分四类，不混用：模块动作（"模块已…"）、系统动作（"系统…"）、测量值（数字+单位）、未知（"暂无法判断"）。
@@ -174,7 +174,7 @@ function layerLines(o, skip){
   o.layerBadge = reload ? { cls: 'b-warn', text: '待生效' } : layer === 'active' ? { cls: 'b-on', text: '已接管' } : layer === 'error:restore' ? { cls: 'b-warn', text: '待恢复' }
     : rvErr ? { cls: 'b-err', text: '撤回失败' } : (skip ? { cls: 'b-warn', text: '未接管' } : { cls: 'b-off', text: '系统默认' });
   o.layerLine = reload ? '模块已放好温控文件，系统温控服务还没确认重新加载，稍后自动重试'
-    : layer === 'active' ? '模块已接管：芯片降频温度由模块设定'
+    : layer === 'active' ? '芯片降频温度由本模块设定'
     : layer === 'error:restore' ? '模块已撤回温控文件，系统温控恢复还没确认，稍后自动重试'
     : rvErr ? '模块没能撤回温控文件，芯片暂按 95°C 降频，30 秒后自动重试'
     : (skip || (enabled ? '模块正在接管，稍等几秒' : '系统默认：芯片 95°C 降频'));
@@ -209,7 +209,7 @@ function chgStockLines(o, hasC, kv){
   o.cLine = cPend ? (hasC ? '取消系统按机身温度压充电还没生效，等系统温控服务重新加载' : '保护中，正在恢复系统充电温控，等系统温控服务重新加载')
     : cRemoved ? '系统不再按机身温度压充电；充电只受本模块曲线、保护和系统 48°C 停充约束'
     : (cOff && layer === 'active' && tripped ? '保护期间暂时恢复系统按机身温度压充电'
-    : (cOff ? (enabled ? '接管未生效，系统充电温控仍在' : '需先打开「接管系统温控」') : '系统照常按机身温度压充电（45.5°C 起 1A 以下）'));
+    : (cOff ? (enabled ? '接管未生效，系统充电温控仍在' : '需先打开「接管系统温控」') : '系统照常按机身温度压充电（45.5°C 起压到 1 A 以下）'));
 }
 function layerInfo(S){
   const kv = S.st, conf = S.cf;
@@ -253,8 +253,8 @@ function chargeModRow(o, on, m, kv){
   else if (m === 'bypass') { o.mode = 'bypass'; o.badge = { cls: 'b-on', text: '放行' };
     o.mod = '模块已放行：系统充电温控被屏蔽'; o.short = '放行'; o.word = '放行'; }
   else if (m.indexOf('limit:') === 0) { const lim = int(m.slice(6)) || 0, band = int(kv.ch_band); o.mode = 'limit'; o.badge = { cls: 'b-on', text: '封顶 ' + chA(lim) };
-    o.mod = '模块已封顶 ' + chA(lim) + (band ? '（曲线第 ' + band + ' 档）' : '') + '；封顶期间系统充电温控恢复参与'; o.short = chA(lim); o.word = '封顶'; }
-  else if (m === 'original') { o.mode = 'original'; o.badge = { cls: 'b-off', text: '交给系统' }; o.mod = '模块未参与（曲线此温度段为交给系统，或电池读数缺失）'; o.short = '交给系统'; o.word = '交给系统'; }
+    o.mod = '模块已封顶 ' + chA(lim) + (band ? '（曲线第 ' + band + ' 档）' : '') + '；封顶期间系统充电温控同时参与'; o.short = chA(lim); o.word = '封顶'; }
+  else if (m === 'original') { o.mode = 'original'; o.badge = { cls: 'b-off', text: '交给系统' }; o.mod = '模块未参与（曲线在这个温度段设为交给系统，或读不到电池温度）'; o.short = '交给系统'; o.word = '交给系统'; }
   else if (m === 'error') { o.mode = 'error'; o.badge = { cls: 'b-err', text: '交还失败' }; o.mod = '模块交还系统失败，请看日志'; o.short = '交还失败'; o.word = '交还失败'; }
   else { o.mode = ''; o.badge = { cls: 'b-off', text: '—' }; o.mod = '—'; o.short = '—'; o.word = '—'; }
 }
@@ -263,7 +263,7 @@ function chargeSysRow(o, S, kv){
   const wtr = (kv.wtr || '').trim(), wc = int(kv.wctrl), body = int(kv.body), eff = effParse(kv.ch_effective);
   const sysParts = [];
   const L = layerInfo(S);
-  if (L.cRemoved) sysParts.push('系统按机身温度压充电的规则已被模块移除');
+  if (L.cRemoved) sysParts.push('系统按机身温度压充电的规则已取消');
   if (wtr === '1') sysParts.push('系统充电温控已被模块屏蔽');
   else if (wc != null) sysParts.push(wc > 0 ? '系统充电温控第 ' + wc + ' 档参与' + (body != null ? '（机身 ' + fmtTemp(body) + '）' : '') : '系统充电温控未介入（第 0 档）');
   if (eff && eff.who !== '模块') sysParts.push('总电流上限由' + eff.who + '决定：' + (eff.v > 0 ? chA(eff.v) : '不限'));
@@ -278,7 +278,7 @@ function chargeMeasRow(o, kv){
   if (cpv != null) meas.push(cpv > 0 ? '快充芯片工作中（' + (cpv / 1000).toFixed(1) + ' V' + (cpi != null ? ' / ' + (cpi / 1000).toFixed(1) + ' A' : '') + '）' : '快充芯片未工作');
   if (ba != null) meas.push('电池 ' + (ba > 0 ? '+' : '') + (ba / 1e6).toFixed(2) + ' A');
   o.meas = meas.length ? meas.join('；') : '—';
-  if (cpv === 0 && o.mode !== 'off') o.note = '快充芯片未工作的原因，页面现有信息不能判断。';
+  if (cpv === 0 && o.mode !== 'off') o.note = '快充芯片没有工作，原因从现有信息无法判断。';
 }
 function chargeView(S){
   const kv = S.st, conf = S.cf;
@@ -297,7 +297,7 @@ function firstStepLine(rows){
   const val = r => r[1] === 0 ? '交给系统' : '封顶 ' + chA(r[1]);
   const f = rows[0], l = rows[rows.length - 1];
   if (rows.length === 1) return '电池任何温度都' + val(f) + '，直到电池保护接手。';
-  return '电池 ' + fmtTemp(f[0]) + ' 及以下' + val(f) + '；高于最后一档 ' + fmtTemp(l[0]) + ' 仍' + val(l) + '，直到电池保护接手。';
+  return '电池 ' + fmtTemp(f[0]) + ' 及以下' + val(f) + '；超过最后一档的 ' + fmtTemp(l[0]) + ' 后仍' + val(l) + '，直到电池保护接手。';
 }
 
 // ---- 总览 ----
@@ -328,21 +328,21 @@ function heroWarn(L, kv, conf){
 // 运行中模块正在封顶或接管的项
 function heroParts(S, kv, L){
   const parts = [];
-  if (kv.rt_active === '1' && kv.p0_max) parts.push('CPU 上限 ' + cpuMHz(int(kv.p0_max)).replace(' MHz', '') + '/' + cpuMHz(int(kv.p6_max)));
+  if (kv.rt_active === '1' && kv.p0_max) parts.push('CPU 上限 ' + cpuG(int(kv.p0_max)) + ' / ' + cpuG(int(kv.p6_max)) + ' GHz');
   if (kv.gpu_active === '1' && kv.gpu_max) parts.push('GPU 上限 ' + gpuMHz(int(kv.gpu_max)));
   const ch = chargeView(S);
   if (ch.usb && ch.mode === 'limit') parts.push('充电封顶 ' + ch.short); else if (ch.usb && ch.mode === 'bypass') parts.push('充电放行');
-  if (L.tjs === 'armed') parts.push('芯片阈值 ' + (L.tgt / 1000).toFixed(0) + '°C 已接管');
+  if (L.tjs === 'armed') parts.push('芯片 ' + (L.tgt / 1000).toFixed(0) + '°C 降频');
   return parts;
 }
 // 运行中：生效的项与待生效的项
 function heroRunning(S, kv, L, pend){
   const parts = heroParts(S, kv, L);
   const waits = [];
-  if (pend) waits.push('设置（已保存，守护尚未读取）');
+  if (pend) waits.push('刚保存的设置（后台服务尚未读取）');
   if (L.reload) waits.push('系统温控服务重新加载');
   let sub = parts.length ? parts.join('，') + '。' : '温度正常，暂无限制。';
-  sub += waits.length ? '待生效：' + waits.join('；') + '。' : '无待生效项。';
+  sub += waits.length ? '待生效：' + waits.join('；') + '。' : '设置均已生效。';
   if (L.layer.indexOf('skip:') === 0) return { lv: 'warn', title: '运行中', sub: (SKIP_WHY[L.layer.slice(5)] || L.layer.slice(5)) + '。' + sub };
   return { lv: pend || L.reload ? 'warn' : 'ok', title: '运行中', sub };
 }
@@ -365,9 +365,9 @@ function cpuCard(S, gl){
   if (gl) return { v: '—', b: gl, s: gl.text };
   const kv = S.st, tripped = (kv.mode || '').trim() === 'TRIPPED' && (kv.trip_src || '').trim() === 'batt' && cv(S.cf, 'FUSE_CPU_KEEP') !== '1';
   const rtOn = cv(S.cf, 'RUNTIME_ENABLE') === '1';
-  return { v: kv.p0_max ? cpuG(int(kv.p0_max)) + ' / ' + cpuG(int(kv.p6_max)) : '—',
+  return { v: kv.p0_max ? cpuG(int(kv.p0_max)) + ' / ' + cpuG(int(kv.p6_max)) + ' GHz' : '—',
     b: tripped ? { cls: 'b-err', text: '交给系统' } : (kv.rt_active === '1' ? { cls: 'b-on', text: '封顶中' } : (rtOn ? { cls: 'b-off', text: '未到温度' } : { cls: 'b-off', text: '关闭' })),
-    s: 'GHz · 性能核 / 超大核' };
+    s: '性能核 / 超大核' };
 }
 function gpuCard(S, L, gl){
   if (gl) return { v: '—', b: gl, s: gl.text };
@@ -380,7 +380,7 @@ function gpuCard(S, L, gl){
 // 保存结果文案：只有三种
 function saveText(ok, errMsg, pend){
   if (!ok) return '保存失败：' + errMsg;
-  return pend === false ? '已生效' : '已保存，等待守护读取';
+  return pend === false ? '已生效' : '已保存，等后台服务读取';
 }
 
 // ---- 事件 ----
@@ -433,5 +433,38 @@ function parseEvents(txt, max){
     if (last && last.cat === e.cat) out[out.length - 1] = e; else out.push(e);
   });
   return out.reverse().slice(0, max || 10);
+}
+
+// ---- 档位与曲线的文字说明：页面显示的档位文字与无障碍名称同源 ----
+const NAME = { rt: 'CPU 上限', gpu: 'GPU 上限', ch: '充电曲线' };
+// 超大核实际上限：写明的按写明的；「跟随」取与性能核同档位的一档；不限为该簇最高频
+function primeOf(r, fq){
+  const f6 = fq.f6 || [], top = Math.max.apply(null, f6.concat([0]));
+  if (r[2] !== '') return r[2] === 0 ? top : r[2];
+  if (r[1] === 0) return top;
+  const d = a => a.slice().sort((x, y) => y - x);
+  const i = d(fq.f0 || []).indexOf(r[1]), s6 = d(f6);
+  return i >= 0 && s6[i] ? s6[i] : r[1];
+}
+// 一档的内容：[名称, 值] 列表。CPU 两项（性能核、超大核），GPU 与充电一项（名称为空）
+function stepParts(w, r, fq){
+  if (w === 'rt') {
+    const p6 = r[2] === '' ? (r[1] === 0 ? '不限' : cpuG(primeOf(r, fq)) + ' GHz（跟随）') : (r[2] === 0 ? '不限' : cpuG(r[2]) + ' GHz');
+    return [['性能核', r[1] === 0 ? '不限' : cpuG(r[1]) + ' GHz'], ['超大核', p6]];
+  }
+  if (w === 'gpu') return [['', r[1] === 0 ? '不限制' : '封顶 ' + gpuMHz(r[1])]];
+  return [['', r[1] === 0 ? '交给系统' : '封顶 ' + chA(r[1])]];
+}
+function stepPlain(w, r, fq){ return stepParts(w, r, fq).map(p => p[0] ? p[0] + ' ' + p[1] : p[1]).join('，'); }
+// 曲线图的文字版：档数、每档管到几度按什么、交还温度、当前温度落在哪一档
+function curveSummary(w, d, now, fq){
+  const what = w === 'ch' ? '电池' : '机身', label = w === 'ch' ? NAME.ch : NAME[w] + '曲线';
+  if (!d.rows.length) return label + '：还没有档位。';
+  const parts = d.rows.map((r, i) => '第 ' + (i + 1) + ' 档，' + fmtTemp(r[0]) + ' 及以下，' + stepPlain(w, r, fq));
+  let s = label + '，按' + what + '温度，共 ' + d.rows.length + ' 档。' + parts.join('；') + '。';
+  if (w !== 'ch') s += d.wd > 0 ? fmtTemp(d.wd) + ' 起交给系统。' : '过热也不交给系统。';
+  if (now == null || now <= 0) return s;
+  const handed = w !== 'ch' && d.wd > 0 && now >= d.wd;
+  return s + what + '现在 ' + fmtTemp(now) + (handed ? '，已交给系统。' : '，按第 ' + (upperStep(d.rows, now) + 1) + ' 档。');
 }
 // ==== pure:end ====

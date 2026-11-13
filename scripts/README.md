@@ -22,7 +22,9 @@ uv run --script scripts/test_build_module_zip.py # 打包清单与 module/v3 运
 | `verify.sh` | **交付前离线检查**：check.sh、lint.sh、WebUI、原地部署与打包清单测试、Go 守护的 gofmt/go vet/go test 与温控策略工程研究原型回归，任一失败即停；每次全跑；release.sh 与 CI 都调用它，`--quiet` 只出结论 |
 | `check.sh` | **仓库守卫**：拦写死节点路径 / shell 语法 / WebUI 写死版本号。CI 也跑 |
 | `lint.sh` | **检查器与上限**：Python 过 ruff check、shebang 与可执行位一致、函数圈复杂度上限 15；Shell 脚本过 shellcheck（设备端脚本按 POSIX sh 查）；Go 守护过 staticcheck 与函数认知复杂度上限 30（测试也算，不接受 `gocognit:ignore`）；页面脚本与 Node 测试脚本过 eslint 与函数圈复杂度上限 15（行内 `eslint-disable` 不生效；页面脚本另按加载顺序拼成一份查未定义与未使用的名字）；代码文件不超过 2000 行。`data/`、`references/`、`experiments/` 不查。工具经 uvx、`go run 包@版本` 与 `npm ci`（装进已忽略的 `scripts/eslint/node_modules/`）取，版本固定在脚本常量与 `scripts/eslint/package-lock.json` 里 |
-| `webui_mock_test.py` | WebUI 离线模拟页：注入模拟 KernelSU 桥接与真实命令输出，生成可操作页面与强制深色版；`?sc=` 切换充电/保护触发/配置层关闭等场景，写命令与提示记录在页面底部。用法 `uv run --script scripts/webui_mock_test.py 采集目录 输出目录` |
+| `webui_mock_test.py` | WebUI 离线模拟页：注入模拟 KernelSU 桥接与真实命令输出，生成可操作页面与强制深色版；`?sc=` 切换充电/保护触发/配置层关闭等场景，写命令与提示记录在不显示的 `#mockcmds`、`#mocktoast`（role=log）。用法 `uv run --script scripts/webui_mock_test.py 采集目录 输出目录` |
+| `webui_agent.py` | WebUI 自动化：经 DevTools 协议读页面的无障碍树，按「角色 + 名字」点击、设值、读文字、截图，`audit` 核对无障碍约定，`script` 从标准输入批量执行。连无头 Chromium（`--endpoint tcp:主机:端口`）或真机模块页面（`--endpoint webview`，需 root 与管理器的 WebView 调试）。副作用：`click`、`set`、`eval` 真的操作页面，连真机时开关与保存会真的写配置；本身不启动浏览器、不碰模块文件。约定与示例见 docs/module-v2-webui.md「无障碍与自动化」 |
+| `gen_webui_icons.js` | 从本地的 COUI-Kit 克隆生成 `module/v3/webroot/icons.js`（清单在脚本里，填充与描边改为 `currentColor`，遇到渐变或残留色值即失败）。用法 `node scripts/gen_webui_icons.js <COUI-Kit 目录>`；只写这一个文件。图标的权利归属见 docs/module-v2-webui.md「页面文件与视觉规范」 |
 | `deploy_inplace.sh` | 设备端原地部署模块 ZIP：模块目录是 v2 安装（有 run.sh）时拒绝；校验哈希、备份并核对、逐文件覆盖并 cmp、全部一致才重启守护；任一复制或 cmp 失败不重启，按备份逐文件回滚并核对（退出码 1），回滚未确认时退出码 2 并保留备份。改安装目录，仅在用户要求时使用。用法 `sh deploy_inplace.sh ZIP SHA256` |
 | `verify_by_scene.py`、`verify_sic.py`、`analyze_synth.py`、`compare_models.py` | 热控表与实际输出的离线比对 |
 
@@ -80,7 +82,7 @@ uv run --script scripts/test_build_module_zip.py # 打包清单与 module/v3 运
 
 `test_deploy_inplace.py`：在临时目录运行真实`deploy_inplace.sh`（`XTC_DEPLOY_MOD`/`XTC_DEPLOY_WORK`指向临时目录，unzip 用 Python 替身，cp 包装只注入故障），覆盖正常部署、v2 安装拒绝、哈希不符、复制后不一致、复制失败、权限设置失败、回滚也失败、重启失败（退出码 3）；改部署脚本后运行。不碰真实模块目录。
 
-`test_webui_units.js`：使用 Node 内置模块执行页面 JS 语法、换算与状态标签断言，核对页面配置项清单与本机构建的 `xtcd defaults` 一致，并截取真实的草稿/保存函数配合可控桥接 Promise 测保存竞态；DOM 只用最小替身，不替代真实页面验收。
+`test_webui_units.js`：使用 Node 内置模块执行页面 JS 语法、换算与状态标签断言，核对 `index.html` 骨架的无障碍约定（可点击的都是有名字且不重名的按钮、开关与导航的属性、引用的 id 存在、图标清单一致），核对页面配置项清单与本机构建的 `xtcd defaults` 一致，并截取真实的草稿/保存函数配合可控桥接 Promise 测保存竞态；DOM 只用最小替身，不替代真实页面验收。
 
 `lmh_monitor.sh`：Android 只读 LMH 采集，按 type 区分两簇热点/GPU/阈值，LMH 前后采样与分项功耗。用法 `sh lmh_monitor.sh 输出目录 样本数 间隔秒`，不生成负载。
 

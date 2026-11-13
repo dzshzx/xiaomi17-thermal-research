@@ -1,0 +1,172 @@
+/* COUI 风格的设计变量与通用组件：分组卡片、列表行、开关、滑块、按钮、对话框、底部导航。
+   尺寸、颜色与动效参数按 COUI-Kit（https://github.com/ItosEO/COUI-Kit，MPL-2.0）的 Compose 源码里的数值重新写成 CSS，
+   没有复制它的代码；数值出处见 docs/module-v2-webui.md「视觉规格」。页面专用的样式在 app.css。
+   深色规则必须写成 @media (prefers-color-scheme:dark)：scripts/webui_mock_test.py 按这段原文生成强制深色页。 */
+:root{
+  color-scheme:light dark;
+  --bg:#F0F1F2;--card:#FFF;--surface:#FFF;
+  --text:rgba(0,0,0,.902);--text2:rgba(0,0,0,.541);--text-dis:rgba(0,0,0,.3);
+  --divider:rgba(0,0,0,.122);--accent:#0080FF;--accent-text:#0080FF;--focus:rgba(0,128,255,.4);
+  --red:#EB3B2F;--orange:#FF7700;--yellow:#FFB200;--green:#00BD13;
+  --ok-text:#008A0E;--warn-text:#C25A00;--err-text:#DB382C;
+  --ok-soft:rgba(0,189,19,.12);--warn-soft:rgba(255,119,0,.13);--err-soft:rgba(235,59,47,.12);--acc-soft:rgba(0,128,255,.10);
+  --press:rgba(0,0,0,.122);--fill:rgba(0,0,0,.059);--sw-off:rgba(0,0,0,.161);--track:rgba(0,0,0,.122);
+  --chevron:rgba(0,0,0,.259);--btn2:#EBEBEB;--scrim:rgba(0,0,0,.2);
+  --nav-bg:rgba(240,240,240,.78);--nav-off:rgba(0,0,0,.722);--float-shadow:0 4px 16px rgba(0,0,0,.10);
+  --bar-a:rgba(240,241,242,1);--bar-b:rgba(240,241,242,.7);
+  --it:var(--window-inset-top,0px);--ib:var(--window-inset-bottom,0px)
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#000;--card:rgba(255,255,255,.10);--surface:#1E1E1E;
+  --text:rgba(255,255,255,.902);--text2:rgba(255,255,255,.541);--text-dis:rgba(255,255,255,.3);
+  --divider:rgba(255,255,255,.20);--accent:#1A8CFF;--accent-text:#5C9DFF;--focus:rgba(92,157,255,.4);
+  --red:#EB493D;--orange:#F08222;--yellow:#E5A100;--green:#24B232;
+  --ok-text:#3DCB4A;--warn-text:#FF9A3D;--err-text:#FF6C61;
+  --ok-soft:rgba(36,178,50,.18);--warn-soft:rgba(240,130,34,.18);--err-soft:rgba(235,73,61,.18);--acc-soft:rgba(26,140,255,.16);
+  --press:rgba(255,255,255,.20);--fill:rgba(255,255,255,.122);--sw-off:rgba(255,255,255,.251);--track:rgba(255,255,255,.20);
+  --chevron:rgba(255,255,255,.302);--btn2:#353535;--scrim:rgba(0,0,0,.6);
+  --nav-bg:rgba(38,38,38,.78);--nav-off:rgba(255,255,255,.722);--float-shadow:0 4px 16px rgba(0,0,0,.5);
+  --bar-a:rgba(0,0,0,.85);--bar-b:rgba(0,0,0,.4)
+}}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+/* 滚到某个控件（键盘焦点、自动化）时，避开顶栏与底部的保存条、导航 */
+html{scroll-padding:64px 0 160px}
+body{font:400 16px/1.4 "MiSans","OPlusSans","PingFang SC",system-ui,-apple-system,Roboto,sans-serif;min-height:100vh;
+  padding:0 0 calc(104px + var(--ib));-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:inherit;cursor:pointer}
+button:disabled{cursor:default}
+h1,h2,h3,p{margin:0}
+[hidden]{display:none!important}
+:focus{outline:0}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.sp{flex:1}
+/* 只给读屏和自动化看的内容：留在无障碍树里，不占版面 */
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ic{display:block;width:24px;height:24px;flex:0 0 auto}
+
+/* ---- 顶栏：52 高，下缘渐隐的模糊底；大标题滚走后小标题淡入 ---- */
+.appbar{position:sticky;top:0;z-index:20;height:calc(52px + var(--it));padding:var(--it) 16px 0;display:flex;align-items:center;gap:8px}
+.appbar::before{content:"";position:absolute;inset:0 0 -12px 0;z-index:-1;pointer-events:none;
+  background:linear-gradient(var(--bar-a),var(--bar-b) 60%,transparent);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  -webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+.bar-title{font-size:18px;font-weight:700;line-height:25px;opacity:0;transition:opacity .2s cubic-bezier(.33,0,.67,1)}
+.appbar.scrolled .bar-title{opacity:1}
+.ltitle{font-size:32px;font-weight:700;line-height:1.2;padding:4px 16px 0}
+.lsub{font-size:13px;line-height:20px;color:var(--text2);padding:2px 16px 0}
+
+/* ---- 分组：标题、卡片、脚注 ---- */
+.gtitle{display:flex;align-items:center;gap:8px;min-height:32px;padding:8px 32px;margin-top:12px;font-size:12px;line-height:17px;color:var(--text2)}
+.gtitle h2{font-size:12px;font-weight:500}
+.gtitle .link{margin:-8px -12px -8px auto;padding:8px 12px;color:var(--accent-text);font-weight:500;border-radius:16px}
+.gtitle .link:active{background:var(--press)}
+.group{background:var(--card);border-radius:24px;margin:16px 16px 0;overflow:hidden}
+.gtitle + .group{margin-top:0}
+.group.pad{padding:16px}
+.gfoot{padding:8px 32px;font-size:12px;line-height:17px;color:var(--text2)}
+.gfoot b{color:var(--text);font-weight:500}
+
+/* ---- 列表行：最小 48 高，左右 16、上下 10；图标 24，与文字间隔 16；行间细线左右各缩 16 ---- */
+.item{position:relative;display:flex;align-items:center;gap:16px;width:100%;min-height:48px;padding:10px 16px;text-align:start}
+/* 卡片里相邻两块之间一条细线（.pad 卡片是自由排版，不画线）；档位列表在自己的容器里，行间同样画线 */
+.group:not(.pad) > * + *,.steps > * + *{position:relative}
+.group:not(.pad) > * + *::before,.steps > * + *::before{content:"";position:absolute;top:0;left:16px;right:16px;height:1px;background:var(--divider);transform:scaleY(.5);transform-origin:top;pointer-events:none}
+.sect{position:relative;padding:12px 16px}
+button.item:active,.item.tap:active{background:var(--press)}
+.it-tx{flex:1;min-width:0;display:block}
+.it-t{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:16px;font-weight:500;line-height:22px}
+.it-s{display:block;font-size:13px;line-height:20px;color:var(--text2);margin-top:2px}
+.it-v{flex:0 1 auto;max-width:60%;font-size:14px;line-height:21px;color:var(--text2);text-align:end}
+.it-v b{color:var(--text);font-weight:500}
+.chev{width:12px;height:24px;flex:0 0 12px;margin-left:-12px;color:var(--chevron)}
+.lead{color:var(--accent)}
+.lead.green{color:var(--green)} .lead.orange{color:var(--orange)} .lead.yellow{color:var(--yellow)} .lead.red{color:var(--red)}
+
+/* ---- 徽标（类名由推导层给出：b-on / b-off / b-warn / b-err / b-acc） ---- */
+.badge{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:10px;font-size:11px;font-weight:500;line-height:1;white-space:nowrap}
+.b-on{background:var(--ok-soft);color:var(--ok-text)}
+.b-off{background:var(--fill);color:var(--text2)}
+.b-warn{background:var(--warn-soft);color:var(--warn-text)}
+.b-err{background:var(--err-soft);color:var(--err-text)}
+.b-acc{background:var(--acc-soft);color:var(--accent-text)}
+
+/* ---- 开关：44×24 胶囊，圆钮 18，行程 20；触控区上下各扩 12 ---- */
+.sw{position:relative;flex:0 0 44px;width:44px;height:24px;border-radius:12px;background:var(--sw-off);transition:background .3s}
+.sw::before{content:"";position:absolute;inset:-12px -4px}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.1);
+  transition:transform .3s cubic-bezier(.3,1.3,.5,1);
+  transition:transform .445s linear(0,.077,.248,.446,.632,.784,.897,.972,1.018,1.04,1.046,1.043,1.035,1.026,1.018,1.011,1)}
+.sw[aria-checked="true"]{background:var(--accent)}
+.sw[aria-checked="true"]::after{transform:translateX(20px)}
+.sw:disabled{opacity:.35}
+.sw[aria-busy="true"]{opacity:.55;pointer-events:none}
+
+/* ---- 按钮：对话框胶囊按钮 44 高；小胶囊 32 高；圆形加减 40 ---- */
+.btn{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border-radius:22px;font-size:16px;font-weight:500;
+  background:var(--btn2);transition:transform .25s}
+.btn:active{transform:scale(.95)}
+.btn.pri{background:var(--accent);color:#fff}
+.btn.dng{color:var(--err-text);flex:0 0 auto;padding:0 20px}
+.chip{display:inline-flex;align-items:center;gap:4px;height:32px;min-width:52px;padding:0 12px;border-radius:16px;background:var(--fill);font-size:14px;font-weight:500;transition:transform .25s}
+.chip:active{transform:scale(.93)}
+.chip .ic{width:16px;height:16px}
+.chip.acc{color:var(--accent-text)}
+.rbtn{flex:0 0 40px;width:40px;height:40px;border-radius:50%;background:var(--fill);display:inline-flex;align-items:center;justify-content:center;font-size:22px;line-height:1;transition:transform .25s}
+.rbtn:active{transform:scale(.89)}
+
+/* ---- 滑块：20 高胶囊轨道，圆钮直径 12 在填充段末端内侧 ---- */
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:48px;margin:0;background:none;--p:.5}
+input[type=range]::-webkit-slider-runnable-track{height:20px;border-radius:10px;
+  background:linear-gradient(to right,var(--accent) calc(24px + (100% - 28px) * var(--p)),var(--track) calc(24px + (100% - 28px) * var(--p)))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:28px;margin-top:-4px;border-radius:50%;
+  background:radial-gradient(circle,#fff 6px,rgba(0,0,0,.08) 6.5px,transparent 7.5px)}
+input[type=range]:disabled{opacity:.35}
+.slider,.stepper{display:flex;align-items:center;gap:8px;margin-top:4px}
+.stepper input{flex:1;min-width:0;height:44px;border:0;border-radius:22px;background:var(--fill);color:var(--text);text-align:center;font:500 16px/1 inherit;font-family:inherit;
+  -moz-appearance:textfield;appearance:textfield}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+/* ---- 对话框：贴底，圆角 45，左右留 16、下留 32；背景压暗 ---- */
+#scrim{position:fixed;inset:0;z-index:40;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .25s}
+#scrim.on{opacity:1;pointer-events:auto}
+.dialog{position:fixed;left:16px;right:16px;bottom:calc(32px + var(--ib));z-index:41;max-width:392px;margin:0 auto;
+  max-height:min(632px,calc(100vh - 64px - var(--it) - var(--ib)));display:flex;flex-direction:column;overflow:hidden;
+  background:var(--surface);border-radius:45px;box-shadow:var(--float-shadow);animation:dlg-in .25s cubic-bezier(.3,0,.1,1)}
+@keyframes dlg-in{from{transform:translateY(40px);opacity:0}}
+#sheetBody{display:flex;flex-direction:column;min-height:0}
+.dlg-head{padding:24px 24px 6px;text-align:center}
+.dlg-head h2{font-size:18px;font-weight:550;line-height:25px}
+.dlg-msg{padding:0 24px 12px;font-size:13px;line-height:20px;color:var(--text2)}
+.dlg-err{margin:0 24px 8px;padding:8px 12px;border-radius:12px;background:var(--err-soft);color:var(--err-text);font-size:13px;line-height:20px}
+.dlg-body{flex:1;min-height:0;overflow:auto;padding:0 24px}
+.dlg-btns{display:flex;gap:8px;padding:12px 16px 16px}
+.fld{padding:10px 0}
+.fld + .fld{border-top:.5px solid var(--divider)}
+.fl{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:14px;line-height:21px;color:var(--text2)}
+.fl output,.fl b{font-size:16px;font-weight:500;color:var(--text);text-align:end}
+.rl{display:flex;justify-content:space-between;font-size:11px;color:var(--text2);padding:0 48px}
+.fld.swf{display:flex;align-items:center;gap:16px;min-height:48px}
+.fld.swf .it-t{flex:1;font-weight:400}
+
+/* ---- 底部导航：悬浮胶囊 56 高，每项 70×48，图标 24，文字 10 ---- */
+.nav{position:fixed;left:0;right:0;bottom:calc(16px + var(--ib));z-index:30;display:flex;justify-content:center;pointer-events:none}
+.nav-in{pointer-events:auto;display:flex;gap:8px;height:56px;padding:4px 12px;border-radius:28px;max-width:calc(100% - 32px);
+  background:var(--nav-bg);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);box-shadow:var(--float-shadow)}
+.nav button{position:relative;flex:1 1 70px;width:70px;height:48px;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-size:10px;line-height:12px;font-weight:500;color:var(--nav-off);transition:transform .25s}
+.nav button:active{transform:scale(.92)}
+.nav button[aria-selected="true"]{color:var(--accent-text);background:var(--fill)}
+.nav .dot{position:absolute;top:6px;left:calc(50% + 10px);width:7px;height:7px;border-radius:50%;background:var(--orange)}
+
+/* ---- 悬浮条：未保存条在导航上方；提示在最上层，对话框打开时也看得见 ---- */
+#savebar{position:fixed;left:16px;right:16px;bottom:calc(84px + var(--ib));z-index:31;max-width:392px;margin:0 auto;display:flex;align-items:center;gap:8px;
+  padding:8px 8px 8px 20px;border-radius:28px;background:var(--surface);box-shadow:var(--float-shadow)}
+#savebar .tx{flex:1;min-width:0;font-size:14px;font-weight:500}
+#savebar .btn{flex:0 0 auto;min-height:36px;padding:0 16px;border-radius:18px;font-size:14px}
+#toast{position:fixed;left:50%;bottom:calc(150px + var(--ib));z-index:60;max-width:calc(100vw - 48px);padding:10px 16px;border-radius:20px;
+  background:rgba(40,40,40,.94);color:#fff;font-size:14px;line-height:20px;text-align:center;
+  opacity:0;transform:translateX(-50%) translateY(12px);transition:opacity .22s,transform .22s;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%)}

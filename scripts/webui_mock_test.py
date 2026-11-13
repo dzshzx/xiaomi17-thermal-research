@@ -23,7 +23,7 @@ apply 真实改写 cf 并同步 meta.conf_sha（可选延迟同步 st.conf_sha �
 场景 sc：live（原样）、charge（封顶中，快充芯片未工作）、bypass（放行，快充中）、guard（芯片保护中）、
 trip（电池保护触发）、off（配置层关闭）、skip（检测到其他温控模块）、stale（守护 conf_sha 落后，显示待生效）、
 dead（后台未运行）。
-页面底部 #mockcmds 记录发出的写命令，#mocktoast 记录提示文字，便于自动化断言。
+#mockcmds 记录发出的写命令，#mocktoast 记录提示文字（都不显示在版面上，role=log，留在无障碍树里），便于自动化断言。
 ?applyfail=1 让 apply 返回 ctl.sh 式的拒绝原因；?lag=1 让 apply 后守护哈希延迟 6 秒同步。
 
 注意：模拟只能覆盖已知路径。真实桥接的注入时机、安全区变量、深浅色与触控都要在真机页面验收。
@@ -59,7 +59,17 @@ MOCK = r"""
   if (sc === 'stale') { G.st.conf_sha = 'sha-old'; }
   if (sc === 'dead') { G.meta.alive = '0'; G.meta.pid = ''; }
   function sha(){ return 'sha-' + Object.keys(G.cf).sort().map(k => k + '=' + G.cf[k]).join('|').length + '-' + Math.abs([...Object.keys(G.cf).sort().map(k => k + '=' + G.cf[k]).join('|')].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)); }
-  function note(id, t){ let d = document.getElementById(id); if (!d) { d = document.createElement('pre'); d.id = id; document.body.appendChild(d); } d.textContent += t + '\n'; }
+  // 两个记录区不占版面（长命令行会把页面撑宽），但留在无障碍树里：role=log，名字见 NOTE_NAME
+  const NOTE_NAME = { mockcmds: '模拟：已发出的写命令', mocktoast: '模拟：出现过的提示' };
+  function note(id, t){
+    let d = document.getElementById(id);
+    if (!d) {
+      d = document.createElement('pre'); d.id = id; d.setAttribute('role', 'log'); d.setAttribute('aria-label', NOTE_NAME[id]);
+      d.style.cssText = 'position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:pre';
+      document.body.appendChild(d);
+    }
+    d.textContent += t + '\n';
+  }
   function snapshot(){
     G.meta.now = String(Math.floor(Date.now() / 1000));
     if (G.st.ts_epoch !== undefined && sc !== 'dead') G.st.ts_epoch = G.meta.now;   // 采集时刻改成现在，否则一直「状态没更新」
@@ -73,7 +83,7 @@ MOCK = r"""
     if (!/^[A-Z0-9_]+$/.test(k)) return '配置项名只能是大写字母、数字和下划线';
     if (KEYS.indexOf(k) < 0) return '未知配置项 ' + k;
     if (/["$`\\\n\r]/.test(v)) return k + ' 含非法字符（引号、$、反引号、反斜杠或换行）';
-    if (/^(ENABLE|RUNTIME_ENABLE|BOOST_ENABLE|CHARGE_ENABLE|CHARGE_CLAMP|REARM_ENABLE|REASSERT|TJ_LAYER|GPU_STOCK_OFF|GPU_ENABLE)$/.test(k) && !/^[01]$/.test(v)) return k + ' 只能是 0 或 1';
+    if (/^(ENABLE|RUNTIME_ENABLE|BOOST_ENABLE|CHARGE_ENABLE|CHARGE_CLAMP|REARM_ENABLE|REASSERT|TJ_LAYER|GPU_STOCK_OFF|CHG_STOCK_OFF|FUSE_CPU_KEEP|GPU_ENABLE)$/.test(k) && !/^[01]$/.test(v)) return k + ' 只能是 0 或 1';
     if (k === 'RUNTIME_CURVE' && (!v || /[^0-9:\/ ]/.test(v))) return '曲线格式非法（应为 数字:数字 或 数字:数字/数字，空格分隔）';
     if ((k === 'CHARGE_CURVE' || k === 'GPU_CURVE') && /[^0-9: ]/.test(v)) return '曲线格式非法（应为 数字:数字，空格分隔）';
     if (k === 'CHARGE_CURVE' && !v) return '充电曲线至少需要一档';
@@ -99,7 +109,6 @@ MOCK = r"""
     } else { out = '未知命令: ' + c; code = 1; note('mockcmds', 'UNKNOWN ' + c); }
     setTimeout(function(){ window[cb](code, out, code ? '' : ''); }, 15);
   }};
-  window.confirm = () => true;
   document.addEventListener('DOMContentLoaded', () => {
     const t = document.getElementById('toast');
     if (t) new MutationObserver(() => { if (t.textContent) note('mocktoast', t.textContent); }).observe(t, { childList: true, characterData: true, subtree: true });
@@ -110,7 +119,7 @@ MOCK = r"""
 
 
 def inline_assets(page):
-    """把 index.html 外链的 style.css 与 <script src> 按原顺序内联，输出目录只需一个文件。"""
+    """把 index.html 外链的样式表与 <script src> 按原顺序内联，输出目录只需一个文件。"""
     base = os.path.dirname(page)
 
     def read(name):

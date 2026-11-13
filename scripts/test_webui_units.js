@@ -23,7 +23,7 @@ const a = js.indexOf('// ==== pure:begin ===='), b = js.indexOf('// ==== pure:en
 assert(a >= 0 && b > a, 'pure block markers missing');
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(js.slice(a, b) + '\nthis.api = { parseSnapshot, parseDefaults, setDefaults: d => { CONF_DEFAULT = d; }, cv, tjEff, draftOf, draftKv, fuseVals, parseCurveRt, serRt, parseCurve2, ser2, normRows, upperStep, pending, stateStale, liveBlock, layerInfo, tripLabel, chargeView, firstStepLine, heroState, chipCard, cpuCard, gpuCard, saveText, parseEvents, cpuMHz, gpuMHz, chA, CONF_KEYS, STATE_STALE_S, PRESETS, CH_MA };', ctx);
+vm.runInContext(js.slice(a, b) + '\nthis.api = { parseSnapshot, parseDefaults, setDefaults: d => { CONF_DEFAULT = d; }, cv, tjEff, draftOf, draftKv, fuseVals, parseCurveRt, serRt, parseCurve2, ser2, normRows, upperStep, pending, stateStale, liveBlock, layerInfo, tripLabel, chargeView, firstStepLine, heroState, chipCard, cpuCard, gpuCard, saveText, parseEvents, cpuMHz, gpuMHz, chA, CONF_KEYS, STATE_STALE_S, PRESETS, CH_MA, NAME, primeOf, stepParts, stepPlain, curveSummary };', ctx);
 const P = ctx.api;
 
 // ---- 默认值：页面运行时从 ctl defaults 取（v3 由守护二进制 xtcd 给出）；离线构建本机架构的 xtcd 取同一份 ----
@@ -58,10 +58,10 @@ console.log('PASS snapshot parse');
 // ---- 充电三行：13:12 的真实读数 ----
 const ch1 = P.chargeView(S0);
 assert.strictEqual(ch1.mode, 'limit');
-assert.strictEqual(ch1.mod, '模块已封顶 18.4 A（曲线第 1 档）；封顶期间系统充电温控恢复参与');
+assert.strictEqual(ch1.mod, '模块已封顶 18.4 A（曲线第 1 档）；封顶期间系统充电温控同时参与');
 assert.strictEqual(ch1.sys, '系统充电温控第 14 档参与（机身 43.9°C）；总电流上限由模块决定：18.4 A');
 assert.strictEqual(ch1.meas, '输入 8.9 V × 0.64 A ≈ 5.7 W；快充芯片未工作；电池 -0.44 A');
-assert.strictEqual(ch1.note, '快充芯片未工作的原因，页面现有信息不能判断。');
+assert.strictEqual(ch1.note, '快充芯片没有工作，原因从现有信息无法判断。');
 assert.strictEqual(ch1.badge.text, '封顶 18.4 A'); assert.strictEqual(ch1.word, '封顶'); assert.strictEqual(ch1.short, '18.4 A');
 assert.strictEqual(P.gpuCard(P.parseSnapshot(snapTxt + '\nst.mode=TRIPPED\nst.trip_src=batt\nst.gpu_active=0\ncf.GPU_ENABLE=1\ncf.FUSE_CPU_KEEP=0'), {}, null).b.text, '交给系统');
 assert.strictEqual(P.gpuCard(P.parseSnapshot(snapTxt + '\nst.mode=TRIPPED\nst.trip_src=batt\nst.gpu_active=1\ncf.GPU_ENABLE=1'), {}, null).b.text, '封顶中');
@@ -87,8 +87,8 @@ assert.strictEqual(ch3.meas, '—'); assert.strictEqual(ch3.note, ''); assert.st
 console.log('PASS charge card: module / system / measured kept apart');
 
 // ---- 曲线第一档说明 ----
-assert.strictEqual(P.firstStepLine([[420, 18400], [450, 6000]]), '电池 42.0°C 及以下封顶 18.4 A；高于最后一档 45.0°C 仍封顶 6 A，直到电池保护接手。');
-assert.strictEqual(P.firstStepLine([[400, 8000], [480, 0]]), '电池 40.0°C 及以下封顶 8 A；高于最后一档 48.0°C 仍交给系统，直到电池保护接手。');
+assert.strictEqual(P.firstStepLine([[420, 18400], [450, 6000]]), '电池 42.0°C 及以下封顶 18.4 A；超过最后一档的 45.0°C 后仍封顶 6 A，直到电池保护接手。');
+assert.strictEqual(P.firstStepLine([[400, 8000], [480, 0]]), '电池 40.0°C 及以下封顶 8 A；超过最后一档的 48.0°C 后仍交给系统，直到电池保护接手。');
 assert.strictEqual(P.firstStepLine([[480, 0]]), '电池任何温度都交给系统，直到电池保护接手。');
 assert.strictEqual(P.firstStepLine([]), '还没有档位：模块不限制充电。');
 // 充电选档：每档温度是上界，等于归该档，高于末档仍用末档
@@ -102,8 +102,8 @@ assert.strictEqual(P.pending(S0), false);
 assert.strictEqual(P.pending(P.parseSnapshot(snapTxt.replace('meta.conf_sha=aaa', 'meta.conf_sha=bbb'))), true);
 assert.strictEqual(P.pending(P.parseSnapshot(snapTxt.replace('st.conf_sha=aaa\n', ''))), null);
 assert.strictEqual(P.saveText(true, '', false), '已生效');
-assert.strictEqual(P.saveText(true, '', true), '已保存，等待守护读取');
-assert.strictEqual(P.saveText(true, '', null), '已保存，等待守护读取');
+assert.strictEqual(P.saveText(true, '', true), '已保存，等后台服务读取');
+assert.strictEqual(P.saveText(true, '', null), '已保存，等后台服务读取');
 assert.strictEqual(P.saveText(false, '曲线格式非法（应为 数字:数字，空格分隔）'), '保存失败：曲线格式非法（应为 数字:数字，空格分隔）');
 console.log('PASS pending and save text');
 
@@ -112,9 +112,9 @@ const full = snapTxt + '\nst.rt_active=1\nst.p0_max=3628800\nst.p6_max=4608000\n
 const now = 1791436310;
 let h = P.heroState(P.parseSnapshot(full), now);
 assert.strictEqual(h.title, '运行中'); assert.strictEqual(h.lv, 'ok');
-assert.strictEqual(h.sub, 'CPU 上限 3628.8/4608.0 MHz，GPU 上限 1200 MHz，充电封顶 18.4 A，芯片阈值 105°C 已接管。无待生效项。');
+assert.strictEqual(h.sub, 'CPU 上限 3.63 / 4.61 GHz，GPU 上限 1200 MHz，充电封顶 18.4 A，芯片 105°C 降频。设置均已生效。');
 h = P.heroState(P.parseSnapshot(full.replace('meta.conf_sha=aaa', 'meta.conf_sha=bbb')), now);
-assert.strictEqual(h.lv, 'warn'); assert(h.sub.endsWith('待生效：设置（已保存，守护尚未读取）。'));
+assert.strictEqual(h.lv, 'warn'); assert(h.sub.endsWith('待生效：刚保存的设置（后台服务尚未读取）。'));
 h = P.heroState(P.parseSnapshot(full + '\nst.layer_reload=1'), now);
 assert(h.sub.includes('待生效：系统温控服务重新加载。'));
 h = P.heroState(P.parseSnapshot(full.replace('st.mode=ARMED', 'st.mode=TRIPPED') + '\nst.trip_src=batt\nst.batt=486\ncf.REARM_TEMP=430\ncf.REARM_HOLD=120\ncf.FUSE_CPU_KEEP=0'), now);
@@ -164,10 +164,10 @@ const Lc2 = P.layerInfo(P.parseSnapshot(full));   // nogpu only, CHG_STOCK_OFF �
 assert.strictEqual(Lc2.cBadge.text, '系统默认'); assert(!Lc2.cRemoved); assert(Lc2.cLine.includes('接管未生效'));
 const Lc3 = P.layerInfo(P.parseSnapshot(full.replace('st.mode=ARMED', 'st.mode=TRIPPED') + '\nst.trip_src=tdie'));
 assert(Lc3.cLine.includes('保护期间暂时恢复'));
-assert.strictEqual(P.layerInfo(P.parseSnapshot(full + '\ncf.CHG_STOCK_OFF=0')).cLine, '系统照常按机身温度压充电（45.5°C 起 1A 以下）');
+assert.strictEqual(P.layerInfo(P.parseSnapshot(full + '\ncf.CHG_STOCK_OFF=0')).cLine, '系统照常按机身温度压充电（45.5°C 起压到 1 A 以下）');
 assert.strictEqual(P.layerInfo(P.parseSnapshot(full.replace('st.layer_set=nogpu', 'st.layer_set=nochg'))).gBadge.text, '系统默认');
 const chL = P.chargeView(P.parseSnapshot(snapTxt + '\nst.layer=active\nst.layer_set=nogpu-nochg'));
-assert(chL.sys.startsWith('系统按机身温度压充电的规则已被模块移除；'));
+assert(chL.sys.startsWith('系统按机身温度压充电的规则已取消；'));
 console.log('PASS layer and Tj labels');
 
 // ---- 配置层 / 芯片：每种状态的徽标与文案 ----
@@ -215,9 +215,9 @@ console.log('PASS layer and Tj labels: every state');
   let c = P.chargeView(P.parseSnapshot(drop(/^st\.usb=/)));
   assert.strictEqual(c.usb, false); assert.strictEqual(c.badge.text, '未接电');
   assert.strictEqual(CV('\nst.ch_mode=limit:').badge.text, '封顶 0 A');
-  assert.strictEqual(CV('\nst.ch_band=').mod, '模块已封顶 18.4 A；封顶期间系统充电温控恢复参与');
+  assert.strictEqual(CV('\nst.ch_band=').mod, '模块已封顶 18.4 A；封顶期间系统充电温控同时参与');
   c = CV('\nst.ch_mode=original');
-  assert.strictEqual(c.mod, '模块未参与（曲线此温度段为交给系统，或电池读数缺失）'); assert.strictEqual(J(c.badge), J({ cls: 'b-off', text: '交给系统' }));
+  assert.strictEqual(c.mod, '模块未参与（曲线在这个温度段设为交给系统，或读不到电池温度）'); assert.strictEqual(J(c.badge), J({ cls: 'b-off', text: '交给系统' }));
   assert.strictEqual(CV('\nst.ch_mode=error').mod, '模块交还系统失败，请看日志');
   c = CV('\nst.ch_mode=');
   assert.strictEqual(c.mod, '—'); assert.strictEqual(c.short, '—');
@@ -258,7 +258,7 @@ console.log('PASS charge card: every mode and missing readings');
   assert.strictEqual(h.title, 'CPU 上限没能写入'); assert.strictEqual(h.sub, 'CPU 已交给系统，每 2 秒重试，可在「完整日志」里查原因。');
   assert.strictEqual(HS('\nst.tj_state=guard\ncf.TJ_GUARD_REARM=95000').sub, '按 95°C 降频；降到 95.0°C 以下并保持 60 秒后恢复。');
   assert(HS('\nst.ch_mode=bypass').sub.includes('，充电放行，'));
-  assert.strictEqual(HS('\nst.rt_active=0\nst.gpu_active=0\nst.usb=0\nst.tj_state=off').sub, '温度正常，暂无限制。无待生效项。');
+  assert.strictEqual(HS('\nst.rt_active=0\nst.gpu_active=0\nst.usb=0\nst.tj_state=off').sub, '温度正常，暂无限制。设置均已生效。');
   assert(HS('\nst.layer=skip:weird').sub.startsWith('weird。'));
   assert(HS('\nst.layer=skip:conflict_eclipse').sub.startsWith('检测到其他温控模块，没有接管。'));
   assert.strictEqual(HS('\nst.layer_reload=1').lv, 'warn');
@@ -390,6 +390,104 @@ for (const [w, others] of [['rt', ['温和', '保守']], ['gpu', ['温和', '平
   }
 }
 console.log('PASS presets');
+
+// ---- 档位与曲线的文字说明：页面上的档位文字、档位按钮的名字、曲线图的文字版都出自这几个函数 ----
+{
+  const fq = { f0: [3628800, 3513600, 3398400], f6: [4608000, 4512000, 4396800] };
+  // 超大核「跟随」取与性能核同档位的一档；性能核不限时超大核也不限
+  assert.strictEqual(P.primeOf([430, 3513600, ''], fq), 4512000);
+  assert.strictEqual(P.primeOf([430, 0, ''], fq), 4608000);
+  assert.strictEqual(P.primeOf([430, 3513600, 0], fq), 4608000);
+  assert.strictEqual(P.primeOf([430, 3513600, 4396800], fq), 4396800);
+  assert.strictEqual(P.stepPlain('rt', [430, 3513600, ''], fq), '性能核 3.51 GHz，超大核 4.51 GHz（跟随）');
+  assert.strictEqual(P.stepPlain('rt', [430, 0, ''], fq), '性能核 不限，超大核 不限');
+  assert.strictEqual(P.stepPlain('rt', [430, 3513600, 4396800], fq), '性能核 3.51 GHz，超大核 4.40 GHz');
+  assert.strictEqual(P.stepPlain('gpu', [480, 1200000000], fq), '封顶 1200 MHz');
+  assert.strictEqual(P.stepPlain('gpu', [480, 0], fq), '不限制');
+  assert.strictEqual(P.stepPlain('ch', [420, 18400], fq), '封顶 18.4 A');
+  assert.strictEqual(P.stepPlain('ch', [480, 0], fq), '交给系统');
+  assert.strictEqual(P.curveSummary('ch', { rows: [[420, 18400], [450, 6000]], hyst: 20 }, 426, fq),
+    '充电曲线，按电池温度，共 2 档。第 1 档，42.0°C 及以下，封顶 18.4 A；第 2 档，45.0°C 及以下，封顶 6 A。电池现在 42.6°C，按第 2 档。');
+  assert.strictEqual(P.curveSummary('gpu', { rows: [[480, 1200000000]], wd: 620, hyst: 20 }, 392, fq),
+    'GPU 上限曲线，按机身温度，共 1 档。第 1 档，48.0°C 及以下，封顶 1200 MHz。62.0°C 起交给系统。机身现在 39.2°C，按第 1 档。');
+  assert.strictEqual(P.curveSummary('rt', { rows: [[430, 3513600, '']], wd: 600, hyst: 20 }, 615, fq),
+    'CPU 上限曲线，按机身温度，共 1 档。第 1 档，43.0°C 及以下，性能核 3.51 GHz，超大核 4.51 GHz（跟随）。60.0°C 起交给系统。机身现在 61.5°C，已交给系统。');
+  assert.strictEqual(P.curveSummary('rt', { rows: [[430, 0, '']], wd: 0, hyst: 20 }, null, fq),
+    'CPU 上限曲线，按机身温度，共 1 档。第 1 档，43.0°C 及以下，性能核 不限，超大核 不限。过热也不交给系统。');
+  assert.strictEqual(P.curveSummary('ch', { rows: [], hyst: 20 }, 400, fq), '充电曲线：还没有档位。');
+}
+console.log('PASS step and curve text');
+
+// ---- 页面骨架的无障碍约定（docs/module-v2-webui.md「无障碍与自动化」）：只查 index.html 里写死的部分， ----
+// ---- 脚本生成的部分（档位、保护行、对话框）由 scripts/webui_agent.py audit 在浏览器里查 ----
+{
+  const tags = Array.from(html.matchAll(/<([a-z0-9]+)((?:\s+[a-z-]+(?:="[^"]*")?)*)\s*>/g), m => {
+    const attrs = {};
+    for (const a of m[2].matchAll(/([a-z-]+)(?:="([^"]*)")?/g)) attrs[a[1]] = a[2] === undefined ? '' : a[2];
+    return { tag: m[1], attrs, at: m.index, end: m.index + m[0].length };
+  });
+  const ids = tags.filter(t => t.attrs.id !== undefined).map(t => t.attrs.id);
+  assert.strictEqual(new Set(ids).size, ids.length, 'index.html 里有重复的 id：' + ids.filter((x, i) => ids.indexOf(x) !== i).join(' '));
+  const idSet = new Set(ids);
+  // 引用别的元素的属性都指向存在的 id
+  for (const t of tags) for (const k of ['aria-labelledby', 'aria-describedby', 'aria-controls', 'for']) {
+    if (t.attrs[k] === undefined || t.attrs[k].indexOf('sheetTitle') >= 0) continue;   // sheetTitle 在对话框打开时才生成
+    for (const ref of t.attrs[k].split(/\s+/)) assert(idSet.has(ref), '<' + t.tag + ' ' + k + '="' + t.attrs[k] + '"> 指向不存在的 id ' + ref);
+  }
+  // 能点的东西是 <button>：带 data-act / data-go / data-tab 的元素（#scrim 是遮罩，点它等于「取消」，对话框里另有取消按钮）
+  for (const t of tags) {
+    if (t.attrs['data-act'] === undefined && t.attrs['data-go'] === undefined && t.attrs['data-tab'] === undefined) continue;
+    if (t.attrs.id === 'scrim') continue;
+    assert.strictEqual(t.tag, 'button', '可点击的元素必须是 <button>：<' + t.tag + ' id="' + (t.attrs.id || '') + '">');
+  }
+  // 每个按钮有名字：aria-label，或标签里的文字；全页不重名
+  const names = [];
+  for (const t of tags.filter(x => x.tag === 'button')) {
+    const inner = html.slice(t.end, html.indexOf('</button>', t.end)).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+    const name = t.attrs['aria-label'] || inner;
+    assert(name && name !== '—', '按钮没有名字：id="' + (t.attrs.id || '') + '"');
+    names.push((t.attrs.role || 'button') + ' ' + name);
+  }
+  assert.strictEqual(new Set(names).size, names.length, '按钮重名：' + names.filter((x, i) => names.indexOf(x) !== i).join('；'));
+  // 开关：role=switch、有 aria-checked 与 aria-label；所在的行带同名 data-sw，或开关自己带（总开关）
+  const sws = tags.filter(t => t.attrs.role === 'switch');
+  assert.strictEqual(sws.length, 9, '开关应有 9 个');
+  for (const t of sws) {
+    assert(t.tag === 'button' && t.attrs['aria-checked'] !== undefined && t.attrs['aria-label'], '开关不完整：' + t.attrs.id);
+    const key = t.attrs.id.replace(/^sw-/, '');
+    assert(tags.some(x => x.attrs['data-sw'] === key), '开关 ' + key + ' 没有对应的 data-sw');
+    assert(js.indexOf('  ' + key + ": ['") >= 0, '开关 ' + key + ' 没有提示文案（SW_MSG）');
+  }
+  // 导航：每个 tab 对应一个 tabpanel，互相指向
+  const tabs = tags.filter(t => t.attrs.role === 'tab'), panels = tags.filter(t => t.attrs.role === 'tabpanel');
+  assert(tabs.length === panels.length && tabs.length > 1);
+  for (const t of tabs) {
+    const p = panels.find(x => x.attrs.id === t.attrs['aria-controls']);
+    assert(p && p.attrs['aria-labelledby'] === t.attrs.id && p.attrs.id === 'pg-' + t.attrs['data-tab'], '导航项与页面不对应：' + t.attrs.id);
+    assert(js.indexOf(t.attrs['data-tab'] + ": '") >= 0, 'TAB_NAME 缺少 ' + t.attrs['data-tab']);
+  }
+  assert.strictEqual(tabs.filter(t => t.attrs['aria-selected'] === 'true').length, 1);
+  assert.strictEqual(panels.filter(p => p.attrs.hidden === undefined).length, 1, '初始只显示一页');
+  // 跳转目标存在
+  for (const t of tags) {
+    if (t.attrs['data-go'] !== undefined) assert(idSet.has('pg-' + t.attrs['data-go']), 'data-go 指向不存在的页面 ' + t.attrs['data-go']);
+    if (t.attrs['data-to'] !== undefined) assert(idSet.has(t.attrs['data-to']), 'data-to 指向不存在的 id ' + t.attrs['data-to']);
+  }
+  // 对话框、提示、操作记录、读取状态的固定节点
+  const byId = id => tags.find(t => t.attrs.id === id);
+  assert(byId('sheet').attrs.role === 'dialog' && byId('sheet').attrs['aria-modal'] === 'true' && byId('sheet').attrs.hidden !== undefined);
+  assert.strictEqual(byId('toast').attrs.role, 'status');
+  assert.strictEqual(byId('oplog').attrs.role, 'log');
+  assert.strictEqual(byId('errbox').attrs.role, 'alert');
+  assert.strictEqual(byId('main').attrs['aria-busy'], 'true', 'main 初始为读取中');
+  // 图标：页面与脚本里用到的名字都在 icons.js 里；icons.js 里没有用不到的
+  const iconSrc = fs.readFileSync(path.join(WEBROOT, 'icons.js'), 'utf8');
+  const have = new Set(Array.from(iconSrc.matchAll(/^ {2}([A-Za-z]+): \[/gm), m => m[1]));
+  const used = new Set(Array.from(html.matchAll(/data-ic="([A-Za-z]+)"/g), m => m[1]).concat(Array.from(js.matchAll(/\bicon\('([A-Za-z]+)'/g), m => m[1])));
+  assert.strictEqual(JSON.stringify(Array.from(used).sort()), JSON.stringify(Array.from(have).sort()), '用到的图标与 icons.js 不一致');
+  assert(iconSrc.indexOf('aria-hidden="true"') >= 0, '图标必须 aria-hidden');
+}
+console.log('PASS page skeleton accessibility contract');
 
 // 保存链路用例是异步的：它通过后才算全部通过
 saveDone.then(() => console.log('ALL PASS'), e => { console.error(e); process.exitCode = 1; });

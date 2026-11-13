@@ -401,7 +401,7 @@ func propValue(path, key string) string {
 
 // obsoleteFiles 与 module/v3/clean.sh 的 OBSOLETE_FILES 相同：只删清单内明确列出的文件，
 // 模块目录还可能存在 KernelSU 自身的合法文件（disable / skip_mount / sepolicy.rule 等）。清单只增不减。
-var obsoleteFiles = []string{"status.sh", "run.sh", "run_core.sh", "run_layer.sh"}
+var obsoleteFiles = []string{"status.sh", "run.sh", "run_core.sh", "run_layer.sh", "webroot/style.css", "webroot/ui.js"}
 
 // clean 等价于 `sh clean.sh "$MODDIR"` 的输出：有删除时为 "cleaned: a b"，否则为空。
 func clean(modDir string) string {

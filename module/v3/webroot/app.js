@@ -1,4 +1,4 @@
-// 由 index.html 在 pure.js 之后加载：桥接、状态、开关、仪表、曲线图与草稿。
+// 桥接、页面状态、页面切换、开关与曲线草稿。
 const CTL = '/data/adb/modules/xiaomi17_charge_thermal/ctl.sh';
 const CTLQ = "sh '" + CTL + "'";
 
@@ -15,7 +15,7 @@ function run(cmd){
       if (done) return; done = true;
       if (timer) clearTimeout(timer);
       try { delete window[cb]; } catch (e) { /* 删不掉只是留下回调名：done 已置位，迟到的回调进 finish 直接返回 */ }
-      ok ? resolve(val) : reject(val instanceof Error ? val : new Error(String(val)));
+      if (ok) resolve(val); else reject(val instanceof Error ? val : new Error(String(val)));
     };
     const fromJson = raw => {
       try {
@@ -44,35 +44,41 @@ let APPLYING = false;
 async function apply(kv){
   if (APPLYING) throw new Error('正在保存，请稍候');
   APPLYING = true;
+  $('main').setAttribute('aria-busy', 'true');
   try {
     const args = Object.keys(kv).map(k => shq(k + '=' + kv[k])).join(' ');
     await run(CTLQ + ' apply ' + args);
     await refresh();
     return pending(S);
-  } finally { APPLYING = false; }
+  } finally { APPLYING = false; $('main').setAttribute('aria-busy', 'false'); }
 }
 
 // ==================== 状态 ====================
-const $ = id => document.getElementById(id);
-const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const badge = b => '<span class="badge ' + b.cls + '">' + esc(b.text) + '</span>';
-const clamp01 = x => Math.max(0, Math.min(1, x));
-function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 3000); }
-function showErr(msg){ $('errtext').textContent = msg; $('errbox').style.display = 'block'; }
-function clearErr(){ $('errbox').style.display = 'none'; }
-
 let S = { meta: {}, st: {}, cf: {}, fq: {} };   // 最近一次快照
 let LOGTXT = '', LAST_LOG = 0;
 const D = { rt: null, gpu: null, ch: null };     // 曲线草稿；null = 与配置一致
-const NAME = { rt: 'CPU 上限', gpu: 'GPU 上限', ch: '充电曲线' };
+function showErr(msg){ $('errtext').textContent = msg; $('errbox').hidden = false; }
+function clearErr(){ $('errbox').hidden = true; }
 
 // ==================== 页面切换 ====================
-function showTab(name){
-  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
-  document.querySelectorAll('.page').forEach(s => s.classList.toggle('on', s.id === 'pg-' + name));
+const TAB_NAME = { ov: '总览', perf: '性能', chg: '充电' };
+const TAB_TITLE = { ov: 'Xiaomi 17 温控', perf: '性能', chg: '充电' };
+// to：切过去后滚到这一节（元素 id），不给就回到页首
+function showTab(name, to){
+  if (!TAB_NAME[name]) return;
+  document.querySelectorAll('#nav [role="tab"]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name ? 'true' : 'false'));
+  document.querySelectorAll('.page').forEach(s => { s.hidden = s.id !== 'pg-' + name; });
+  $('barTitle').textContent = TAB_TITLE[name];
   try { localStorage.setItem('xtc_tab', name); } catch (e) { /* 存储不可用只影响下次打开时停在哪一页 */ }
-  window.scrollTo(0, 0);
+  if (to && $(to)) $(to).scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0);
   if (name === 'ov') loadLog();
+}
+// 导航项右上角的「有未保存更改」圆点，同时写进这一项的名字
+function tabDirty(name, on){
+  const t = $('tab-' + name), d = t.querySelector('.dot');
+  if (on && !d) { const s = document.createElement('span'); s.className = 'dot'; s.setAttribute('aria-hidden', 'true'); t.appendChild(s); }
+  if (!on && d) d.remove();
+  if (on) setAttr(t, 'aria-label', TAB_NAME[name] + '，有未保存的更改'); else t.removeAttribute('aria-label');
 }
 
 // ==================== 开关 ====================
@@ -88,160 +94,42 @@ const SW_MSG = {
   CHARGE_ENABLE: ['充电曲线已开启', '充电曲线已关闭，交给系统'],
   BOOST_ENABLE: ['超大核最高两档已开启', '超大核最高两档已关闭，最高 4396.8 MHz']
 };
-const SW_CONFIRM = { ENABLE: '停用后温控和充电全部交给系统，确定？', TJ_LAYER: '交还系统温控后，芯片会回到 95°C 就降频，确定？' };
-const SW_CONFIRM_ON = { CHG_STOCK_OFF: '取消后，充电热量只靠电池温度曲线、电池/充电芯片保护和系统 48°C 停充兜底，机身会比现在热。确定？' };
+// 关闭前、打开前要确认的开关：[标题, 说明, 确认按钮文字]
+const SW_CONFIRM_OFF = {
+  ENABLE: ['停用模块？', '停用后温控和充电全部交给系统。', '停用'],
+  TJ_LAYER: ['交还系统温控？', '交还后，芯片会回到 95°C 就降频。', '交还']
+};
+const SW_CONFIRM_ON = {
+  CHG_STOCK_OFF: ['不再让系统按机身温度压充电？', '打开后，充电热量只靠电池温度曲线、电池/充电芯片保护和系统 48°C 停充兜底，机身会比现在热。', '打开']
+};
+// 配置层开关：配置已被守护读取不等于载荷已切换（还要等系统温控服务重新加载），只说「已保存」
+const LAYER_KEYS = ['TJ_LAYER', 'GPU_STOCK_OFF', 'CHG_STOCK_OFF'];
 async function flip(key){
   const el = $('sw-' + key);
-  const cur = cv(S.cf, key) === '1';
-  if (cur && SW_CONFIRM[key] && !window.confirm(SW_CONFIRM[key])) return;
-  if (!cur && SW_CONFIRM_ON[key] && !window.confirm(SW_CONFIRM_ON[key])) return;
-  el.classList.add('busy');
+  if (el.disabled || el.getAttribute('aria-busy') === 'true') return;
+  const on = cv(S.cf, key) === '1';
+  const ask = on ? SW_CONFIRM_OFF[key] : SW_CONFIRM_ON[key];
+  if (ask && !(await confirmDialog(ask[0], ask[1], ask[2]))) return;
+  el.setAttribute('aria-busy', 'true');
   try {
-    const kv = {}; kv[key] = cur ? '0' : '1';
+    const kv = {}; kv[key] = on ? '0' : '1';
     const pend = await apply(kv);
-    // 配置层开关：配置已被守护读取不等于载荷已切换（还要等系统温控服务重新加载），只说「已保存」
-    const LAYER_KEYS = ['TJ_LAYER', 'GPU_STOCK_OFF', 'CHG_STOCK_OFF'];
-    toast(SW_MSG[key][cur ? 1 : 0] + '（' + (LAYER_KEYS.indexOf(key) >= 0 && pend === false ? '已保存' : saveText(true, '', pend)) + '）');
+    toast(SW_MSG[key][on ? 1 : 0] + '（' + (LAYER_KEYS.indexOf(key) >= 0 && pend === false ? '已保存' : saveText(true, '', pend)) + '）');
   } catch (e) { toast(saveText(false, e.message)); }
-  finally { el.classList.remove('busy'); render(); }
+  finally { el.removeAttribute('aria-busy'); render(); }
 }
 function setSw(key, on, disabled){
   const el = $('sw-' + key);
-  if (!el || el.classList.contains('busy')) return;
-  el.setAttribute('aria-checked', on ? 'true' : 'false');
+  if (!el || el.getAttribute('aria-busy') === 'true') return;
+  setAttr(el, 'aria-checked', on ? 'true' : 'false');
   el.disabled = !!disabled;
-}
-
-// ==================== 仪表 ====================
-const GR = 38, GL = 2 * Math.PI * GR * 0.75;
-function gPt(f, r){ const a = (135 + 270 * f) * Math.PI / 180; return [50 + r * Math.cos(a), 50 + r * Math.sin(a)]; }
-function gauge(id, o){
-  const p0 = gPt(0, GR), p1 = gPt(1, GR);
-  const arc = 'M' + p0[0].toFixed(1) + ' ' + p0[1].toFixed(1) + ' A' + GR + ' ' + GR + ' 0 1 1 ' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1);
-  const f = o.v == null ? 0 : clamp01((o.v - o.lo) / (o.hi - o.lo));
-  const ticks = (o.ticks || []).filter(t => t.v != null).map(t => {
-    const ft = clamp01((t.v - o.lo) / (o.hi - o.lo)), a = gPt(ft, GR - 7), b = gPt(ft, GR + 7);
-    return '<line class="tick' + (t.g ? ' g' : '') + '" x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + b[0].toFixed(1) + '" y2="' + b[1].toFixed(1) + '" stroke-width="2.5" stroke-linecap="round"/>';
-  }).join('');
-  const el = $(id);
-  el.className = 'gauge' + (o.lv ? ' lv-' + o.lv : '');
-  el.innerHTML = '<svg viewBox="0 0 100 84"><path class="arc-bg" d="' + arc + '" fill="none" stroke-width="7" stroke-linecap="round"/>' +
-    '<path class="arc" d="' + arc + '" fill="none" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + (f * GL).toFixed(1) + ' ' + GL.toFixed(1) + '"/>' + ticks +
-    '<text x="50" y="54" text-anchor="middle" class="gv num">' + esc(o.txt) + '</text><text x="50" y="68" text-anchor="middle" class="gu">°C</text></svg>' +
-    '<div class="gl">' + esc(o.label) + '</div><div class="gf">' + esc(o.foot) + '</div>';
-}
-const margin = (v, lim) => (v == null || !lim) ? '' : (v >= lim - 20 ? 'err' : (v >= lim - 60 ? 'warn' : ''));
-
-// ==================== 曲线图 ====================
-const desc = a => a.slice().sort((x, y) => y - x);
-const F = () => ({ f0: S.fq.f0 || [], f6: S.fq.f6 || [], boost: S.fq.boost || [], gpu: S.fq.gpu || [] });
-function fracOf(w, r, series){
-  const q = F();
-  if (w === 'ch') return r[1] / CH_MA[CH_MA.length - 1];
-  if (w === 'gpu') { const mx = Math.max.apply(null, q.gpu.concat([1])); return r[1] === 0 ? 1 : clamp01(r[1] / mx); }
-  const m0 = Math.max.apply(null, q.f0.concat([1])), m6 = Math.max.apply(null, q.f6.concat([1]));
-  if (series === 0) return r[1] === 0 ? 1 : clamp01(r[1] / m0);
-  return r[1] === 0 && r[2] === '' ? 1 : clamp01(primeOf(r) / m6);
-}
-function primeOf(r){
-  const q = F();
-  if (r[2] !== '') return r[2] === 0 ? Math.max.apply(null, q.f6.concat([0])) : r[2];
-  if (r[1] === 0) return Math.max.apply(null, q.f6.concat([0]));
-  const i = desc(q.f0).indexOf(r[1]), f6 = desc(q.f6);
-  return i >= 0 && f6[i] ? f6[i] : r[1];
-}
-function nowOf(w){ return int(w === 'ch' ? S.st.batt : S.st.body); }
-// 曲线图画布（viewBox 坐标）：宽、绘图区左右边、上下边、高
-const CHART_BOX = { W: 340, X0: 4, X1: 336, Y0: 18, Y1: 118, H: 140 };
-// 温度网格与坐标轴刻度
-function chartGrid(lo, hi, sx){
-  const { X0, X1, Y0, Y1, H } = CHART_BOX;
-  let g = '';
-  for (let t = lo; t <= hi; t += 50) {
-    g += '<line class="grid" x1="' + sx(t) + '" y1="' + Y0 + '" x2="' + sx(t) + '" y2="' + Y1 + '"/>';
-    if ((t - lo) % (hi - lo > 400 ? 100 : 50)) continue;
-    g += '<text class="ax" x="' + sx(t) + '" y="' + (H - 6) + '" text-anchor="' + (t === lo ? 'start' : t === hi ? 'end' : 'middle') + '">' + (t / 10) + '°</text>';
-  }
-  g += '<line class="grid" x1="' + X0 + '" y1="' + Y1 + '" x2="' + X1 + '" y2="' + Y1 + '"/>';
-  return g;
-}
-// 交给系统的区域与保护线
-function chartMarks(w, rows, edge, zoneFrom, fuse, hi, sx){
-  const { X1, Y0, Y1 } = CHART_BOX;
-  let g = '';
-  if (w === 'ch') {
-    const z = rows.findIndex(r => r[1] === 0);
-    if (z >= 0) g += '<text class="zonel" x="' + (sx(edge(z)) - 4) + '" y="' + (Y1 - 6) + '" text-anchor="end">交给系统</text>';
-  } else if (zoneFrom != null && zoneFrom < hi) {
-    g += '<rect class="zone" x="' + sx(zoneFrom) + '" y="' + Y0 + '" width="' + (X1 - sx(zoneFrom)) + '" height="' + (Y1 - Y0) + '"/>';
-    g += '<text class="zonel" x="' + (X1 - 4) + '" y="' + (Y1 - 6) + '" text-anchor="end">交给系统</text>';
-  }
-  if (fuse && fuse <= hi) g += '<line x1="' + sx(fuse) + '" y1="' + Y0 + '" x2="' + sx(fuse) + '" y2="' + Y1 + '" stroke="var(--err)" stroke-width="1.5"/><text class="zonel" x="' + (sx(fuse) - 3) + '" y="' + (Y1 - 4) + '" text-anchor="end">保护</text>';
-  return g;
-}
-// 当前温度：竖线、所在档的圆点与读数
-function chartNow(w, rows, now, zoneFrom, sx, sy){
-  const { X0, X1, Y0, Y1 } = CHART_BOX;
-  let g = '';
-  if (now != null && now > 0) {
-    const x = sx(now), k = upperStep(rows, now);
-    const inZone = w === 'ch' ? (k >= 0 && rows[k][1] === 0) : (zoneFrom != null && now >= zoneFrom);
-    const y = inZone ? null : sy(k < 0 ? 1 : fracOf(w, rows[k], 0));
-    g += '<line class="now" x1="' + x + '" y1="' + (Y0 - 2) + '" x2="' + x + '" y2="' + Y1 + '"/>';
-    if (y != null) g += '<circle class="nowd" cx="' + x + '" cy="' + y + '" r="4.5"/>';
-    const right = x > (X0 + X1) / 2;
-    g += '<text class="nowl num" x="' + (right ? x - 6 : x + 6) + '" y="' + (Y0 - 6) + '" text-anchor="' + (right ? 'end' : 'start') + '">当前 ' + (now / 10).toFixed(1) + '°</text>';
-  }
-  return g;
-}
-function chartSvg(w, d){
-  const { W, X0, X1, Y0, Y1, H } = CHART_BOX;
-  const rows = d.rows, now = nowOf(w);
-  const wd = w !== 'ch' && d.wd > 0 ? d.wd : null;
-  const fuse = w === 'ch' ? int(cv(S.cf, 'FUSE_TEMP')) : null;
-  const pts = rows.map(r => r[0]).concat([wd, fuse, now].filter(v => v != null && v > 0));
-  let lo = w === 'ch' ? 350 : 300, hi = w === 'ch' ? 500 : 600;
-  if (pts.length) { lo = Math.min(lo, Math.floor((Math.min.apply(null, pts) - 20) / 50) * 50); hi = Math.max(hi, Math.ceil((Math.max.apply(null, pts) + 20) / 50) * 50); }
-  const sx = t => X0 + (Math.max(lo, Math.min(hi, t)) - lo) / (hi - lo) * (X1 - X0);
-  const sy = f => Y1 - f * (Y1 - Y0);
-  let g = '';
-  g += chartGrid(lo, hi, sx);
-  // 三条曲线同一规则：第 i 档管 (上一档温度, 本档温度]，首档从图左端起，末档延到交还温度或图右端
-  const zoneFrom = w !== 'ch' && wd != null ? wd : null, end = zoneFrom != null ? zoneFrom : hi;
-  const edge = i => i < 0 ? lo : (i === rows.length - 1 ? end : Math.min(rows[i][0], end));
-  const free = (r, s) => w === 'gpu' ? r[1] === 0 : w === 'rt' ? (s === 0 ? r[1] === 0 : (r[2] === '' ? r[1] === 0 : r[2] === 0)) : false;
-  const series = w === 'rt' ? [0, 1] : [0];
-  series.forEach(s => {
-    let p = '', started = false;
-    rows.forEach((r, i) => {
-      const x0 = sx(edge(i - 1)), x1 = sx(edge(i));
-      if (x1 <= x0) return;
-      if (w === 'ch' && r[1] === 0) { if (s === 0) g += '<rect class="zone" x="' + x0 + '" y="' + Y0 + '" width="' + (x1 - x0) + '" height="' + (Y1 - Y0) + '"/>'; started = false; return; }
-      if (free(r, s)) { if (s === 0 || w === 'rt') g += '<path class="free" d="M' + x0 + ' ' + sy(1) + ' H' + x1 + '"/>'; started = false; return; }
-      const y = sy(fracOf(w, r, s));
-      p += (started ? ' V' + y : ' M' + x0 + ' ' + y) + ' H' + x1; started = true;
-      if (s === 0) g += '<path class="s0f" d="M' + x0 + ' ' + y + ' H' + x1 + ' V' + Y1 + ' H' + x0 + ' Z"/>';
-    });
-    if (p) g += '<path class="s' + s + '" d="' + p.trim() + '"/>';
-  });
-  g += chartMarks(w, rows, edge, zoneFrom, fuse, hi, sx);
-  g += chartNow(w, rows, now, zoneFrom, sx, sy);
-  return '<svg viewBox="0 0 ' + W + ' ' + H + '">' + g + '</svg>';
-}
-function stepText(w, r){
-  if (w === 'rt') {
-    const p6 = r[2] === '' ? (r[1] === 0 ? '不限' : '<b>' + cpuG(primeOf(r)) + '</b> 跟随') : (r[2] === 0 ? '<b>不限</b>' : '<b>' + cpuG(r[2]) + '</b>');
-    return '性能核 <b class="c0">' + (r[1] === 0 ? '不限' : cpuG(r[1])) + '</b> · 超大核 <span class="c1">' + p6 + '</span>' + (r[1] === 0 && r[2] === '' ? '' : ' GHz');
-  }
-  if (w === 'gpu') return r[1] === 0 ? '<b>不限制</b>' : '封顶 <b>' + gpuMHz(r[1]) + '</b>';
-  return r[1] === 0 ? '<b>交给系统</b>' : '封顶 <b>' + chA(r[1]) + '</b>';
 }
 
 // ==================== 草稿 ====================
 const baseDraft = w => draftOf(w, S.cf);
-const cur = w => D[w] || baseDraft(w);
+const curDraft = w => D[w] || baseDraft(w);
 function edit(w, fn){
-  const d = JSON.parse(JSON.stringify(cur(w)));
+  const d = JSON.parse(JSON.stringify(curDraft(w)));
   fn(d);
   d.rows = normRows(d.rows);
   D[w] = JSON.stringify(d) === JSON.stringify(baseDraft(w)) ? null : d;
@@ -249,10 +137,11 @@ function edit(w, fn){
 }
 function renderSavebar(){
   const ws = Object.keys(D).filter(w => D[w]);
-  $('savebar').classList.toggle('on', ws.length > 0);
-  $('saveTx').textContent = ws.map(w => NAME[w]).join('、') + ' 未保存';
-  $('nb-perf').classList.toggle('dirty', !!(D.rt || D.gpu));
-  $('nb-chg').classList.toggle('dirty', !!D.ch);
+  $('savebar').hidden = ws.length === 0;
+  setText($('saveTx'), ws.map(w => NAME[w]).join('、') + ' 未保存');
+  tabDirty('perf', !!(D.rt || D.gpu));
+  tabDirty('chg', !!D.ch);
+  Object.keys(D).forEach(w => setHtml($('dirty-' + w), D[w] ? badge({ cls: 'b-warn', text: '未保存' }) : ''));
 }
 // 三条曲线的草稿合成一次 apply：全部成功或全部不写
 async function save(){
@@ -274,17 +163,3 @@ async function save(){
   render();
 }
 function discard(){ D.rt = D.gpu = D.ch = null; render(); toast('已放弃未保存的更改'); }
-
-function renderCurve(w){
-  const d = cur(w), now = nowOf(w);
-  $('chart-' + w).innerHTML = chartSvg(w, d);
-  const k = upperStep(d.rows, now);
-  $('steps-' + w).innerHTML = d.rows.length ? d.rows.map((r, i) =>
-    '<div class="step' + (i === k ? ' cur' : '') + '" data-act="step" data-w="' + w + '" data-i="' + i + '"><span class="st num">≤ ' + (r[0] / 10).toFixed(1) + '°C</span><span class="sv num">' + stepText(w, r) + '</span></div>').join('')
-    : '<div class="empty">还没有档位，点「添加一档」</div>';
-  if (w !== 'ch') {
-    const c = $('wd-' + w); c.textContent = d.wd > 0 ? (d.wd / 10).toFixed(1) + '°C 起交给系统' : '过热也不交给系统';
-  } else $('ch-first').textContent = firstStepLine(d.rows);
-  $('hyst-' + w).textContent = '降温缓冲 ' + (d.hyst / 10).toFixed(1) + '°C';
-  document.querySelectorAll('[data-w="' + w + '"].chip').forEach(c => c.classList.toggle('dirty', !!D[w] && c.dataset.act !== 'add'));
-}
