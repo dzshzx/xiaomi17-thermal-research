@@ -248,13 +248,14 @@ function effParse(s){
   return { who: EFF_WHO[m[1]] || ('系统（' + m[1] + '）'), v: int(m[2]) };
 }
 // 模块行：按曲线开关与 ch_mode 填 mode、徽标、说明与短词
-function chargeModRow(o, on, m, kv, conf){
+// fresh：守护已读到当前保存的配置（有保存待生效时，曲线是新的、封顶值还是旧的，两者不能比）
+function chargeModRow(o, on, m, kv, conf, fresh){
   if (!on) { o.mode = 'off'; o.badge = { cls: 'b-off', text: '交给系统' }; o.mod = '模块未参与（充电曲线已关闭）'; o.short = '交给系统'; o.word = '交给系统'; }
   else if (m === 'bypass') { o.mode = 'bypass'; o.badge = { cls: 'b-on', text: '放行' };
     o.mod = '模块已放行：系统充电温控被屏蔽'; o.short = '放行'; o.word = '放行'; }
   else if (m.indexOf('limit:') === 0) { const lim = int(m.slice(6)) || 0, band = int(kv.ch_band); o.mode = 'limit'; o.badge = { cls: 'b-on', text: '封顶 ' + chA(lim) };
     // 曲线这一档的值比实际封顶值大：守护写入前取了较小值（充电器规格 CHARGE_CLAMP；第 1 档起点以下还看系统保护的几张票）
-    const row = band ? parseCurve2(cv(conf, 'CHARGE_CURVE'))[band - 1] : null, clamped = row && row[1] > lim;
+    const row = band ? parseCurve2(cv(conf, 'CHARGE_CURVE'))[band - 1] : null, clamped = fresh && row && row[1] > lim;
     o.mod = '模块已封顶 ' + chA(lim) + (band ? '（曲线第 ' + band + ' 档' + (clamped ? '为 ' + chA(row[1]) + '，按' + (band === 1 ? '充电器规格或系统保护' : '充电器规格') + '取较小值' : '') + '）' : '') + '；封顶期间系统充电温控同时参与'; o.short = chA(lim); o.word = '封顶'; }
   else if (m === 'original') { o.mode = 'original'; o.badge = { cls: 'b-off', text: '交给系统' }; o.mod = '模块未参与（曲线在这个温度段设为交给系统，或读不到电池温度）'; o.short = '交给系统'; o.word = '交给系统'; }
   else if (m === 'error') { o.mode = 'error'; o.badge = { cls: 'b-err', text: '交还失败' }; o.mod = '模块交还系统失败，请看日志'; o.short = '交还失败'; o.word = '交还失败'; }
@@ -287,7 +288,7 @@ function chargeView(S){
   const usb = (kv.usb || '').trim() === '1', on = cv(conf, 'CHARGE_ENABLE') === '1';
   const m = (kv.ch_mode || '').trim();
   const o = { usb, on, mode: '', badge: null, mod: '', sys: '', meas: '', note: '', short: '', word: '' };
-  chargeModRow(o, on, m, kv, conf);
+  chargeModRow(o, on, m, kv, conf, pending(S) !== true);
   if (!usb) {
     o.badge = { cls: 'b-off', text: '未接电' }; o.short = '未接电'; o.word = '未接电'; o.sys = '—'; o.meas = '未接电';
     // 没接电时不报模块上一次的封顶值（守护仍留着那一票，但此刻没有电流可封）

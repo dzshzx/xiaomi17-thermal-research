@@ -82,6 +82,8 @@ assert.strictEqual(P.chargeView(P.parseSnapshot(snapTxt.replace('st.usb=1', 'st.
 assert.strictEqual(P.chargeView(P.parseSnapshot(snapTxt.replace('st.usb=1', 'st.usb=0') + '\ncf.CHARGE_ENABLE=0')).mod, '模块未参与（充电曲线已关闭）');
 // 实际封顶值比曲线这一档小：写明是按充电器规格取的较小值
 assert.strictEqual(P.chargeView(P.parseSnapshot(snapTxt.replace('st.ch_mode=limit:18400', 'st.ch_mode=limit:8136'))).mod, '模块已封顶 8.1 A（曲线第 1 档为 18.4 A，按充电器规格或系统保护取较小值）；封顶期间系统充电温控同时参与');
+// 有保存待生效时不比：曲线是新保存的，封顶值还是按旧曲线算的
+assert.strictEqual(P.chargeView(P.parseSnapshot(snapTxt.replace('st.ch_mode=limit:18400', 'st.ch_mode=limit:8136').replace(/^st\.conf_sha=.*$/m, 'st.conf_sha=0000'))).mod, '模块已封顶 8.1 A（曲线第 1 档）；封顶期间系统充电温控同时参与');
 assert.strictEqual(P.chargeView(P.parseSnapshot(snapTxt + '\ncf.CHARGE_ENABLE=0')).mod, '模块未参与（充电曲线已关闭）');
 assert.strictEqual(P.chargeView(P.parseSnapshot(snapTxt.replace('st.ch_mode=limit:18400', 'st.ch_mode=error'))).badge.text, '交还失败');
 // 旧守护没有测量字段：不编造
