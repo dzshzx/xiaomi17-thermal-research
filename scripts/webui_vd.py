@@ -10,7 +10,7 @@
 做法照 Eta（github.com/Mangi-11/Eta）的虚拟屏：特权进程建一块受信任、自带焦点、不抢主屏焦点、不弹输入法的虚拟屏
 （scripts/vdisplay/VdHold.java），页面在这块屏上是「正在显示」的，主屏上照常用别的应用。
 
-在手机的 Debian 里运行（经 sudo nsenter 到 Android 一侧，需要免密 sudo），也可以直接在 Android 的 root shell 里运行。
+在手机的 Debian 里运行（经 sudo nsenter 到 Android 一侧，需要免密 sudo）。直接在 Android 的 root shell 里运行的分支写了但没有实际跑过。
 
 命令：
     build              编译 VdHold.java 并转成 dex（需要 javac 与 java；第一次会从 Google Maven 下载 D8，按固定哈希校验）
@@ -26,6 +26,7 @@
 
 副作用：在 /data/local/tmp/eta/vd 放 dex、命令管道与日志；启动一个 system 身份的常驻进程（stop 或到时自动退出）；
 在管理器进程里多开一个页面实例（stop 时关掉）。不改模块、不改配置。虚拟屏上没有状态栏与手势条，安全区读数为 0。
+到时自动退出只在页面已经关掉的情况下试过；页面还开着时到点，那个任务按系统的规则会被挪到主屏，可能出现在用户面前，所以用完要 stop。
 """
 import hashlib
 import os
@@ -65,7 +66,7 @@ def parse_display_id(text, name=DISPLAY_NAME):
 def parse_webui_intent(text, module):
     """`dumpsys activity activities` 里管理器打开模块页面用的那条 Intent：返回 (组件名, 数据网址)，没有返回 None。
 
-    组件名被管理器混淆过、网址里带一次性令牌，两者都不能写死，只能从已经打开的页面上抄。
+    组件名被管理器混淆过、网址里带令牌，两者都不能写死，只能从已经打开的页面上抄。
     """
     m = re.search(r'Intent \{[^}]*dat=(ksu://webui\?id=' + re.escape(module) + r'[^ }]*)[^}]*cmp=([^ }]+)', text)
     return (m.group(2), m.group(1)) if m else None
