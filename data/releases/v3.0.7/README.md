@@ -1,6 +1,6 @@
-# v3.0.7 发布
+# v3.0.7 发布与线上资产原地部署
 
-WebUI 重写（ColorOS 风格，四页并为三页，无障碍节点，文案理顺）与两个页面自动化工具，内容见 [CHANGELOG](../../../CHANGELOG.md) v3.0.7。用户 2026-11-13 确认推送与发布。**正式包没有部署到手机**：手机上运行的是内容相同的候选 `b5fb243`（见下节），是否换成正式包等用户决定。
+WebUI 重写（ColorOS 风格，四页并为三页，无障碍节点，文案理顺）与两个页面自动化工具，内容见 [CHANGELOG](../../../CHANGELOG.md) v3.0.7。用户 2026-11-13 确认推送与发布，随后确认把正式包原地部署到手机。手机没有重启，用户配置字节没有因部署改动。
 
 ## 正式发布身份
 
@@ -24,7 +24,14 @@ WebUI 重写（ColorOS 风格，四页并为三页，无障碍节点，文案理
 
 正式 ZIP 与这个候选逐条比对：两边都是 447 条，文件集合相同，只有 `module.prop`（版本号）与 `xtcd` 两个文件不同。`git diff b5fb243 v3.0.7 -- module/v3` 只有 `module.prop` 一个文件，xtcd 的差别来自写进二进制的提交号。
 
-记录时手机状态：`module.prop` 仍是 v3.0.6/3006（候选的标记），守护 PID 10698，配置 `cd1ba1af…`，boot_id f509fe85-7974-41d1-b088-f82cb11a515d，state ARMED、layer active/nogpu-nochg。
+## 手机原地部署
+
+操作在手机上的 Debian 里以 root 进入 Android 一侧完成；`deploy_inplace.sh` 用到的 busybox 在 `/data/adb/ksu/bin`，执行前把它加进 PATH。
+
+1. 从 Release 下载的 ZIP、`.sha256` 与 `deploy_inplace.sh`（SHA-256 `35312d15…`，与 v3.0.6 部署时相同）放到 `/data/local/tmp/eta/release-v307/`，手机端 `sha256sum -c` 通过。部署前：守护 PID 10698（候选 `b5fb243`），配置 `cd1ba1af…`，mi_thermald 28841，boot_id f509fe85-7974-41d1-b088-f82cb11a515d，state ARMED、layer active/nogpu-nochg。
+2. 18:31:45 执行 `sh deploy_inplace.sh <zip> e64ba0b3…`：`backup=/data/local/tmp/eta/module-backup-20261113-183145`（候选 `b5fb243`），`copied=446 bad=0`，`restarted pid=2161`，退出码 0。
+3. 读回：`ctl.sh version` 为 v3.0.7/3007；`/proc/2161/exe` 与模块目录 xtcd 都是 `6598e18a…`；只有一个守护进程；ZIP 解包后 446 个运行文件与模块目录逐个 cmp 一致，无多余文件；配置 `cd1ba1af…` 不变；mi_thermald 仍是 28841；state ARMED、layer active/nogpu-nochg、tj_target 105000、hwtrip/gpu_trip 105000、trip_bad=0，日志记 `dynamic_tj 95000 -> 105000 (armed)`。
+4. 重启后按现有配置执行：机身 33.6°C 时 CPU 封顶 `p0=3628800 p6=4608000`，GPU `cap 1200000000`，电池 32.9°C 时充电 `limit:8136`。日志里仍有 `boost: 改回 1 失败（读回 0，节点可能被设为只读）`，与部署前相同。
 
 ## 候选阶段的两次配置改动（都已恢复）
 
@@ -33,7 +40,7 @@ WebUI 重写（ColorOS 风格，四页并为三页，无障碍节点，文案理
 
 ## 未验
 
-- 正式包没有上过手机；与候选的差别见上节。
+- 正式包部署后页面没有重新验收：与候选相比页面文件逐字节相同。
 - 预设、添加与删除档位、降温缓冲、过热交还的保存只在离线模拟页上走过；真实页面上走过的保存是开关、充电曲线一档、CPU 与 GPU 曲线各一档、电池与芯片保护的对话框。
 - 虚拟屏上底部手势条不占位、状态栏图标是浅色，这两处的观感只能在用户自己的屏幕上看；用户本人还没有回报在自己屏幕上的确认。
 - 真实页面上有一次对话框里的点击没有生效（GPU 档位没改回），之后 `webui_agent.py` 的点击改为等位置稳定，同一串操作重做三次都生效；原因没有直接证实。
