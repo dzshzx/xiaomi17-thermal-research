@@ -104,6 +104,19 @@ def top_activity(text, display_id):
     return m.group(1) if m else ''
 
 
+def window_frame(text, display_id, comp):
+    """`dumpsys input` 里某块屏上某个页面的窗口接收触摸的区域 (左, 上, 右, 下)；窗口不在或还不可见返回 None。
+
+    页面进场动画期间这个区域跟着缩放，这时点下去落不到页面的对应位置上。
+    """
+    pkg, _, name = comp.partition('/')
+    full = pkg + '/' + (pkg + name if name.startswith('.') else name)
+    m = re.search(r'name=\S+ ' + re.escape(full) + r', id=\d+, displayId=' + str(display_id) + r', inputConfig=([^,]*),.*?frame=\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]', text)
+    if not m or 'NOT_VISIBLE' in m.group(1):
+        return None
+    return tuple(int(v) for v in m.group(2, 3, 4, 5))
+
+
 def mask(text):
     return re.sub(r'token=[0-9A-Za-z]+', 'token=…', text)
 
@@ -210,6 +223,17 @@ def open_page(did, module):
     raise VdError('模块页面没有出现在虚拟屏上')
 
 
+def wait_settled(did, comp, width, height):
+    """等页面的窗口铺满虚拟屏并稳定下来（连续两次读到）：带状态栏时页面是从桌面放大进场的，进场期间的触摸会点偏。"""
+    full, hits, end = (0, 0, width, height), 0, time.time() + 10
+    while time.time() < end:
+        hits = hits + 1 if window_frame(android('dumpsys input 2>/dev/null'), did, comp) == full else 0
+        if hits >= 2:
+            return
+        time.sleep(0.3)
+    raise VdError('页面的窗口 10 秒内没有铺满虚拟屏')
+
+
 def cmd_start(args):
     module, max_seconds, extra = MODULE, 1800, FLAG_SYSTEM_DECORATIONS
     while args:
@@ -241,6 +265,7 @@ def cmd_start(args):
     did = int(wait_log(r'^VD_READY:(\d+)$', 20).group(1))
     try:
         comp = open_page(did, module)
+        wait_settled(did, comp, width, height)
     except VdError:
         release()
         raise

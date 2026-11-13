@@ -20,6 +20,7 @@ import java.nio.ByteBuffer;
  */
 public class VdHold {
     // DisplayManager.VIRTUAL_DISPLAY_FLAG_*：与 Eta 的 TRUSTED_INTERACTIVE_FLAGS 相同
+    // 附加标志位由 webui_vd.py 传入（默认带 SHOULD_SHOW_SYSTEM_DECORATIONS，让系统画状态栏）：这一项 Eta 的做法里没有
     static final int FLAGS = (1 << 0) | (1 << 3) | (1 << 6) | (1 << 10) | (1 << 11) | (1 << 12) | (1 << 13) | (1 << 14) | (1 << 16);
     static Object reader, vd, latest, handler;
     static int width, height, extraFlags;

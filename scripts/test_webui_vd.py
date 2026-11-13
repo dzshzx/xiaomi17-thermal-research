@@ -30,7 +30,21 @@ Display #12 (activities from top to bottom):
 '''
 
 
+INPUT = '''      1: name=f89053f MiuiTaskbarNavWindow_21, id=119877, displayId=21, inputConfig=NOT_FOCUSABLE | NOT_TOUCHABLE, miuiFlags=BOOST_RT, alpha=1, frame=[0,2655][0,2655], globalScale=1
+      3: name=193b61b com.manager.app/com.manager.app.ui.webui.xyzActivity, id=119885, displayId=21, inputConfig=0x0, miuiFlags=BOOST_RT, alpha=1, frame=[363,129][1464,2527], globalScale=1
+      7: name=5a5a5a5 com.manager.app/com.manager.app.ui.webui.xyzActivity, id=119001, displayId=0, inputConfig=0x0, miuiFlags=0x0, alpha=1, frame=[0,0][1220,2656], globalScale=1
+      9: name=77aa001 com.manager.app/com.manager.app.ui.webui.xyzActivity, id=119990, displayId=22, inputConfig=NOT_VISIBLE, miuiFlags=0x0, alpha=1, frame=[0,0][1220,2656], globalScale=1
+'''
+
+
 def main():
+    comp = 'com.manager.app/.ui.webui.xyzActivity'
+    assert vd.window_frame(INPUT, 21, comp) == (363, 129, 1464, 2527)  # 进场动画中：区域还在缩放
+    assert vd.window_frame(INPUT, 0, comp) == (0, 0, 1220, 2656)
+    assert vd.window_frame(INPUT, 22, comp) is None  # 还不可见
+    assert vd.window_frame(INPUT, 5, comp) is None
+    assert vd.window_frame(INPUT, 0, 'com.manager.app/com.manager.app.ui.webui.xyzActivity') == (0, 0, 1220, 2656)
+
     assert vd.parse_display_id(DISPLAYS) == 12
     assert vd.parse_display_id(DISPLAYS, '别的名字') is None
     assert vd.parse_display_id('') is None
