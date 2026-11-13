@@ -137,7 +137,7 @@ function renderChipSection(kv, conf, L, gl){
   renderThermo(L);
   renderTripCells(kv, L);
   setHtml($('c-trips'), badge(tripLabel(kv)));
-  setHtml($('c-bind'), (kv.nolimit_bind || '0') !== '0' ? badge({ cls: 'b-warn', text: '有（如 Scene）' }) : badge({ cls: 'b-on', text: '没有' }));
+  setHtml($('c-bind'), (kv.nolimit_bind || '0') !== '0' ? badge({ cls: 'b-warn', text: '有' }) : badge({ cls: 'b-on', text: '没有' }));
   setText($('c-tgt'), fmtMC(cv(conf, 'TJ_TARGET')));
   setText($('c-grd'), '超过 ' + fmtMC(cv(conf, 'TJ_GUARD')) + ' 持续 ' + cv(conf, 'TJ_GUARD_HOLD') + ' 秒');
   setText($('c-rearm'), '低于 ' + fmtMC(cv(conf, 'TJ_GUARD_REARM')) + ' 保持 ' + cv(conf, 'TJ_GUARD_COOL') + ' 秒');

@@ -49,7 +49,7 @@ v3（守护改 Go，见 [daemon-v3.md](daemon-v3.md)）起 `ctl.sh` 只转发给
 | `sheets.js` | 编辑对话框：档位、过热交还、降温缓冲、预设、保护温度、芯片降频温度、完整日志 |
 | `main.js` | 事件分发、读取（`refresh`）、启动与 5 秒定时刷新 |
 
-视觉取 ColorOS 的界面规范，数值对照 [COUI-Kit](https://github.com/ItosEO/COUI-Kit)（Jetpack Compose 组件库，MPL-2.0）的源码重新用 CSS 写出，没有复制它的代码：页面底色 `#F0F1F2` / 黑，卡片圆角 24，行高不低于 48，开关 44×24，对话框圆角 45、贴底、按钮为胶囊形，底部导航为悬浮胶囊，强调色 `#0080FF` / `#1A8CFF`。字体优先 MiSans。
+视觉取 ColorOS 的界面规范，数值对照 [COUI-Kit](https://github.com/ItosEO/COUI-Kit)（Jetpack Compose 组件库，MPL-2.0）的源码重新用 CSS 写出，没有复制它的代码：页面底色 `#F0F1F2` / 黑，卡片圆角 24，行高不低于 48，开关 44×24，对话框圆角 45、贴底、按钮为胶囊形，底部导航为悬浮胶囊，强调色 `#0080FF` / `#1A8CFF`。字体优先 MiSans。`index.html` 引用管理器提供的 `internal/insets.css`，页面因此铺到状态栏与手势条下面，顶栏、底部导航、保存条与对话框按 `--window-inset-*` 留出安全区。
 
 图标的来源要单独说明：`icons.js` 里的 9 个图标几何取自 COUI-Kit 的 `Pages/data.js`，那是它从 ColorOS 系统应用里取出的矢量，权利属于 OPPO，COUI-Kit 自己的 NOTICE 也写明这些图标不在它的 MPL-2.0 许可之内。本仓库是自用模块，按用户的明确要求使用，全部集中在生成文件 `icons.js` 一处并在文件头写明出处；模块若要公开分发，应先换成自绘或许可明确的图标（改 `gen_webui_icons.js` 的清单或直接替换 `icons.js`，页面其余部分不用动）。
 

@@ -32,7 +32,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text)}
 /* 滚到某个控件（键盘焦点、自动化）时，避开顶栏与底部的保存条、导航 */
-html{scroll-padding:64px 0 160px}
+html{scroll-padding:calc(64px + var(--it)) 0 calc(160px + var(--ib))}
 body{font:400 16px/1.4 "MiSans","OPlusSans","PingFang SC",system-ui,-apple-system,Roboto,sans-serif;min-height:100vh;
   padding:0 0 calc(104px + var(--ib));-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:inherit;cursor:pointer}
