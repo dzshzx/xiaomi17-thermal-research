@@ -4,7 +4,7 @@
 
 v2.0.6 及更早版本（v1.0.0–v2.0.6）的记录存档在 [docs/archive/changelog-v1.0.0-v2.0.6.md](docs/archive/changelog-v1.0.0-v2.0.6.md)。
 
-## [未发布]
+## [v3.0.7] — 2026-11-13
 
 WebUI 重写：ColorOS（COUI）风格，四页并为三页，补齐无障碍节点，文案理顺。四条读写命令（`snapshot`、`apply`、`defaults`、`log`）、配置格式与守护的控制逻辑不变。
 
