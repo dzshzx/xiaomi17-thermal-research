@@ -351,6 +351,12 @@ const ev = P.parseEvents(['2026-10-08 11:55:17 [run] tj: dynamic_tj 95000 -> 105
 // 新到旧；连续的充电事件只保留最新一条（放行被后来的封顶合并）
 assert.strictEqual(ev[0].text, '设置已生效'); assert.strictEqual(ev[1].text, '充电封顶 18.4 A'); assert.strictEqual(ev[1].extra, '电池 42.0°C'); assert.strictEqual(ev[2].text, '芯片降频温度 105.0°C');
 assert.strictEqual(ev.length, 3);
+{
+  const ev = P.parseEvents(['2026-11-13 16:45:50 [run] boost: 改回 1 失败（读回 0，节点可能被设为只读）', '2026-11-13 16:46:50 [run] boost: 关闭失败（读回 1，节点可能被设为只读）',
+    '2026-11-13 16:47:50 [run] boost: disabled (Prime 上限降至 4396800)'].join('\n'), 8);
+  assert.strictEqual(ev.map(e => e.text).join('|'), '超大核最高两档已关闭|超大核最高两档没能关闭|超大核最高两档没能重新开启');
+  assert.strictEqual(ev[2].kind, 'warn'); assert.strictEqual(ev[2].extra, '节点可能被其他软件设为只读');
+}
 console.log('PASS events');
 
 // ---- 预设：数值取自标定表、温度升序、交还温度高于末档；「激进」在任何温度都不比同组其他封顶预设更紧 ----

@@ -63,6 +63,8 @@ function clearErr(){ $('errbox').hidden = true; }
 // ==================== 页面切换 ====================
 const TAB_NAME = { ov: '总览', perf: '性能', chg: '充电' };
 const TAB_TITLE = { ov: 'Xiaomi 17 温控', perf: '性能', chg: '充电' };
+// 顶栏的小标题与模糊底：大标题滚出顶栏后才出现
+function syncBar(){ $('appbar').classList.toggle('scrolled', window.scrollY > 40); }
 // to：切过去后滚到这一节（元素 id），不给就回到页首
 function showTab(name, to){
   if (!TAB_NAME[name]) return;
@@ -71,6 +73,7 @@ function showTab(name, to){
   $('barTitle').textContent = TAB_TITLE[name];
   try { localStorage.setItem('xtc_tab', name); } catch (e) { /* 存储不可用只影响下次打开时停在哪一页 */ }
   if (to && $(to)) $(to).scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0);
+  syncBar();
   if (name === 'ov') loadLog();
 }
 // 导航项右上角的「有未保存更改」圆点。导航项的名字不变（自动化按名字找它），未保存状态写在说明里

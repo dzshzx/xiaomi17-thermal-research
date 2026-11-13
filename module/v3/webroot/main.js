@@ -52,8 +52,8 @@ document.addEventListener('keydown', e => {
   const next = tabs[(tabs.indexOf(tab) + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
   next.focus(); showTab(next.dataset.tab);
 });
-// 大标题滚出顶栏后，顶栏里的小标题淡入
-window.addEventListener('scroll', () => { $('appbar').classList.toggle('scrolled', window.scrollY > 40); }, { passive: true });
+// 大标题滚出顶栏后，顶栏里的小标题淡入（syncBar 在 app.js，切页时也调用）
+window.addEventListener('scroll', syncBar, { passive: true });
 
 // ==================== 读取 ====================
 async function loadLog(){

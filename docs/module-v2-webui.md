@@ -89,5 +89,5 @@ EOF
 
 命令有 `targets`、`tree`、`click`、`set`、`key`、`text`、`wait`、`audit`、`shot`、`eval`、`viewport`、`scheme`、`goto`、`script`，说明见脚本开头。`click` 先把控件滚到视口中间，确认该位置最上层的元素就是它，再发真实的鼠标事件；被保存条、导航或对话框挡住时报错，不会点到别处。
 
-真机上的模块页面也能用同一个工具操作：在管理器（SukiSU Ultra）设置里打开「WebView 调试」，把模块页面开在前台，然后在手机的 Debian 里以 root 运行 `webui_agent.py --endpoint webview tree`（它在 `/proc/net/unix` 里找 `webview_devtools_remote_<pid>` 这个抽象套接字）。连上的是真实页面：`click`、`set`、`key`、`eval` 会真的改配置，只读命令是 `targets`、`tree`、`text`、`wait`、`audit`、`shot`。这条路只用于辅助验收，不替代用户在真实页面上的验收；截至本节写成时这条路还没有在真机上跑通过。
+真机上的模块页面也能用同一个工具操作：在管理器（SukiSU Ultra）设置里打开「WebView 调试」，把模块页面开在前台，然后在手机的 Debian 里以 root 运行 `webui_agent.py --endpoint webview tree`（它在 `/proc/net/unix` 里找 `webview_devtools_remote_<pid>` 这个抽象套接字）。连上的是真实页面：`click`、`set`、`key`、`eval` 会真的改配置，只读命令是 `targets`、`tree`、`text`、`wait`、`audit`、`shot`。这条路只用于辅助验收，不替代用户在真实页面上的验收。2026-11-13 在真机上跑通过（三页与对话框的 `audit`、读状态、截图）。两点要知道：模块页面退到后台后 WebView 被系统暂停，命令会超时，页面必须在前台；`shot` 在真机 WebView 上对带背景模糊的图层会截歪（顶栏的状态胶囊被压扁），要看真实像素用 Android 一侧的 `screencap -p`。
 

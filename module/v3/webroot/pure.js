@@ -413,6 +413,7 @@ function parseEvents(txt, max){
     [/^gpu: withdrawn \(body=(\d+)/, m => ['warn', 'GPU 上限交给系统', '机身 ' + fmtTemp(m[1])]],
     [/^gpu: nolimit/, () => ['', 'GPU 不限制', '']],
     [/^gpu: disabled/, () => ['', 'GPU 上限已关闭', '']],
+    [/^boost: (改回 1 |关闭)失败/, m => ['warn', '超大核最高两档没能' + (m[1] === '关闭' ? '关闭' : '重新开启'), '节点可能被其他软件设为只读']],
     [/^boost: (\S+)/, m => ['', '超大核最高两档' + ({ disabled: '已关闭', restored: '已恢复', corrected: '被其他软件改动，已改回' }[m[1]] || '有变化'), '']],
     [/^start /, () => ['acc', '后台服务启动', '']],
     [/^config reloaded/, () => ['', '设置已生效', '']],

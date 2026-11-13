@@ -49,12 +49,13 @@ h1,h2,h3,p{margin:0}
 
 /* ---- 顶栏：52 高，下缘渐隐的模糊底；大标题滚走后小标题淡入 ---- */
 .appbar{position:sticky;top:0;z-index:20;height:calc(52px + var(--it));padding:var(--it) 16px 0;display:flex;align-items:center;gap:8px}
-.appbar::before{content:"";position:absolute;inset:0 0 -12px 0;z-index:-1;pointer-events:none;
+/* 顶栏的模糊渐变底只在页面滚动后出现：停在页首时它会蹭到下面的大标题 */
+.appbar::before{content:"";position:absolute;inset:0 0 -12px 0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .2s cubic-bezier(.33,0,.67,1);
   background:linear-gradient(var(--bar-a),var(--bar-b) 60%,transparent);
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
   -webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
 .bar-title{font-size:18px;font-weight:700;line-height:25px;opacity:0;transition:opacity .2s cubic-bezier(.33,0,.67,1)}
-.appbar.scrolled .bar-title{opacity:1}
+.appbar.scrolled .bar-title,.appbar.scrolled::before{opacity:1}
 .ltitle{font-size:32px;font-weight:700;line-height:1.2;padding:4px 16px 0}
 .lsub{font-size:13px;line-height:20px;color:var(--text2);padding:2px 16px 0}
 

@@ -23,9 +23,10 @@ function batGauge(kv, bat, fz){
 }
 // 保护卡片：进度条、一行的结构与两种常用徽标。行是按钮，名字把名称、状态、现在与上限写全。
 const meter = (v, lo, lim, lv) => '<span class="meter' + (lv ? ' lv-' + lv : '') + '"><i style="width:' + (v == null || !lim ? 0 : clamp01((v - lo) / (lim - lo)) * 100).toFixed(1) + '%"></i></span>';
-function guardRow(act, name, b, nowTxt, limTxt, m){
+// what：现在这个读数是什么的温度；name 与它不同的时候（CPU / GPU 上限两行看的是机身温度）名字里写明
+function guardRow(act, name, what, b, nowTxt, limTxt, m){
   const a = act.split(':');
-  const label = name + '保护：' + b.text + '，现在 ' + nowTxt + '，上限 ' + limTxt + '。点按调整';
+  const label = name + '保护：' + b.text + '，' + (what === name ? '' : what) + '现在 ' + nowTxt + '，上限 ' + limTxt + '。点按调整';
   return '<button class="item guard" data-act="' + a[0] + '"' + (a[1] ? ' data-w="' + a[1] + '"' : '') + ' aria-label="' + esc(label) + '"><span class="it-tx"><span class="it-t">' + esc(name) + badge(b) + '</span></span>' +
     '<span class="it-v num"><b>' + nowTxt + '</b> / ' + limTxt + '</span>' + icon('Next', 'chev') + m + '</button>';
 }
@@ -34,18 +35,18 @@ const ARMED = { cls: 'b-on', text: '监视中' }, OFF = { cls: 'b-off', text: '�
 function guardFuseRows(kv, conf, gl, tripped, src, bat, fz){
   const die = int(kv.tdie), dz = int(cv(conf, 'TDIE_FUSE'));
   const batTrip = tripped && src !== 'tdie', dieTrip = tripped && src === 'tdie';
-  return guardRow('fuse', '电池', gl || (batTrip ? TRIP : ARMED), fmtTemp(bat), fmtTemp(fz), meter(bat, 200, fz, batTrip ? 'err' : margin(bat, fz))) +
-    guardRow('fuse', '充电芯片', gl || (dieTrip ? TRIP : (die ? ARMED : { cls: 'b-off', text: '未充电' })), die ? fmtTemp(die) : '—', fmtTemp(dz), meter(die || null, 300, dz, margin(die, dz)));
+  return guardRow('fuse', '电池', '电池', gl || (batTrip ? TRIP : ARMED), fmtTemp(bat), fmtTemp(fz), meter(bat, 200, fz, batTrip ? 'err' : margin(bat, fz))) +
+    guardRow('fuse', '充电芯片', '充电芯片', gl || (dieTrip ? TRIP : (die ? ARMED : { cls: 'b-off', text: '未充电' })), die ? fmtTemp(die) : '—', fmtTemp(dz), meter(die || null, 300, dz, margin(die, dz)));
 }
 // 保护卡片：芯片一行
 function guardTjRow(L, gl){
   const lv = L.tjs === 'guard' || L.now >= L.grd - 2000 ? 'err' : (L.now >= L.grd - 6000 ? 'warn' : '');
-  return guardRow('tj', '芯片', gl || (L.tjs === 'guard' ? TRIP : (L.own ? ARMED : OFF)), fmtMC(L.now), L.own ? fmtMC(L.grd) : '—', meter(L.own ? L.now : null, 30000, L.grd, lv));
+  return guardRow('tj', '芯片', '芯片', gl || (L.tjs === 'guard' ? TRIP : (L.own ? ARMED : OFF)), fmtMC(L.now), L.own ? fmtMC(L.grd) : '—', meter(L.own ? L.now : null, 30000, L.grd, lv));
 }
 // 保护卡片：CPU、GPU 上限过热交给系统两行
 function guardWdRow(w, gl, body, wd, on){
   const b = gl || (on && wd > 0 ? (body >= wd ? { cls: 'b-warn', text: '已交给系统' } : ARMED) : OFF);
-  return guardRow('wd:' + w, '机身（' + NAME[w] + '）', b, fmtTemp(body), wd > 0 ? fmtTemp(wd) : '—', meter(on && wd > 0 ? body : null, 250, wd, margin(body, wd)));
+  return guardRow('wd:' + w, NAME[w], '机身', b, fmtTemp(body), wd > 0 ? fmtTemp(wd) : '—', meter(on && wd > 0 ? body : null, 250, wd, margin(body, wd)));
 }
 function renderGuards(kv, conf, L, gl, body, bat, fz){
   const tripped = (kv.mode || '').trim() === 'TRIPPED', src = (kv.trip_src || '').trim();
@@ -59,7 +60,9 @@ function renderGuards(kv, conf, L, gl, body, bat, fz){
 const MOD_TITLE = { chip: '芯片降频温度', cpu: 'CPU 上限', gpu: 'GPU 上限', chg: '充电' };
 function modRow(k, c){
   setText($('m-' + k), c.v); setHtml($('m-' + k + '-b'), badge(c.b)); setText($('m-' + k + '-s'), c.s);
-  setAttr($('mod-' + k), 'aria-label', MOD_TITLE[k] + ' ' + c.v + '，' + c.b.text + (c.s && c.s !== c.b.text ? '，' + c.s : '') + '。打开' + (k === 'chg' ? '充电' : '性能') + '页');
+  // 值、徽标、说明里重复的只说一次（未接电时三处可能是同一个词）
+  const said = [c.v, c.b.text, c.s].filter((t, i, a) => t && t !== '—' && a.indexOf(t) === i);
+  setAttr($('mod-' + k), 'aria-label', MOD_TITLE[k] + ' ' + (said.join('，') || '—') + '。打开' + (k === 'chg' ? '充电' : '性能') + '页');
 }
 // 页脚：更新时间与机身各面温度
 function renderFoot(kv){
