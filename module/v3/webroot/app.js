@@ -63,8 +63,8 @@ function clearErr(){ $('errbox').hidden = true; }
 // ==================== 页面切换 ====================
 const TAB_NAME = { ov: '总览', perf: '性能', chg: '充电' };
 const TAB_TITLE = { ov: 'Xiaomi 17 温控', perf: '性能', chg: '充电' };
-// 顶栏的小标题与模糊底：大标题滚出顶栏后才出现
-function syncBar(){ $('appbar').classList.toggle('scrolled', window.scrollY > 40); }
+// 顶栏的模糊底：页面离开页首后才出现
+function syncBar(){ $('appbar').classList.toggle('scrolled', window.scrollY > 4); }
 // to：切过去后滚到这一节（元素 id），不给就回到页首
 function showTab(name, to){
   if (!TAB_NAME[name]) return;

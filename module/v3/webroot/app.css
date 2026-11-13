@@ -2,8 +2,8 @@
    变量与通用组件在 coui.css。深色规则同样只写 @media (prefers-color-scheme:dark)。 */
 .page{display:block}
 
-/* 顶栏右侧：后台服务状态 */
-.alive{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;background:var(--fill);font-size:12px;font-weight:500;color:var(--text2)}
+/* 顶栏右侧：后台服务状态，一个小圆点加几个字，不做成胶囊 */
+.alive{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;font-size:12px;line-height:17px;color:var(--text2);white-space:nowrap}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--text-dis)}
 .dot.ok{background:var(--green)} .dot.err{background:var(--red)}
 
@@ -19,7 +19,7 @@
 .hero.st-ok .big{color:var(--ok-text)} .hero.st-err .big{color:var(--err-text)} .hero.st-warn .big{color:var(--warn-text)} .hero.st-off .big{color:var(--text2)}
 
 /* 仪表：三个按钮，点了去对应页面 */
-.gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:14px -8px -8px}
+.gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:8px -8px -8px}
 .gauge{display:block;min-width:0;padding:6px 0 8px;border-radius:20px;text-align:center}
 .gauge:active{background:var(--press)}
 .gauge svg{display:block;width:100%;max-width:108px;margin:0 auto}
@@ -32,7 +32,7 @@
 .tick{stroke:var(--text);opacity:.5} .tick.g{stroke:var(--red);opacity:1}
 
 /* 保护行：进度条占满一整行 */
-.guard{flex-wrap:wrap;row-gap:8px}
+.guard{flex-wrap:wrap;row-gap:6px;min-height:0;padding:9px 16px 10px}
 .meter{position:relative;flex:0 0 100%;height:6px;border-radius:3px;background:var(--track);overflow:hidden}
 .meter i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--green);transition:width .5s}
 .meter.lv-warn i{background:var(--orange)} .meter.lv-err i{background:var(--red)} .meter.lv-off i{background:var(--text-dis)}
@@ -45,14 +45,14 @@
 .ev .em{flex:1;min-width:0}
 .ev .ex{font-size:12px;color:var(--text2)}
 .empty{padding:14px 16px;font-size:13px;color:var(--text2)}
-.foot{text-align:center;padding-top:12px}
+.foot{text-align:center;padding-top:10px}
 .foot .dirs{display:block}
 
 /* 芯片温度 */
 .tjhead{display:flex;align-items:center;gap:10px}
 .tjhead .v{font-size:28px;font-weight:700;line-height:1.2}
 .sub{font-size:13px;line-height:20px;color:var(--text2);margin-top:2px}
-.thermo{position:relative;height:12px;border-radius:6px;background:var(--track);margin:38px 4px 32px}
+.thermo{position:relative;height:12px;border-radius:6px;background:var(--track);margin:28px 4px 26px}
 .thermo i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#0080FF,#00BD13 55%,#FFB200 80%,#EB3B2F);transition:width .5s}
 .thermo .m{position:absolute;top:-6px;width:2px;height:24px;margin-left:-1px;border-radius:1px}
 .thermo .m span{position:absolute;left:50%;transform:translateX(-50%);font-size:11px;font-weight:500;white-space:nowrap}
@@ -60,21 +60,20 @@
 .thermo .m.t{background:var(--accent)} .thermo .m.t span{bottom:26px;color:var(--accent-text)}
 .thermo .m.g{background:var(--red)} .thermo .m.g span{top:26px;color:var(--err-text)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
-.stat{min-width:0;padding:10px 12px;border-radius:16px;background:var(--fill)}
+.stat{min-width:0;padding:7px 12px;border-radius:16px;background:var(--fill)}
 .stat .sl{font-size:11px;line-height:16px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stat .sv{font-size:16px;font-weight:700;line-height:22px;white-space:nowrap}
 .sv.bad{color:var(--err-text)} .sv.okc{color:var(--ok-text)}
-.kv{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;line-height:21px}
+.kv{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;line-height:21px}
 .kv .k{flex:1;min-width:0;color:var(--text2)}
-dl.rows{margin:12px 0 0}
-dl.rows div{display:flex;gap:12px;padding:6px 0;font-size:14px;line-height:21px}
+dl.rows{margin:8px 0 0}
+dl.rows div{display:flex;gap:12px;padding:3px 0;font-size:14px;line-height:21px}
 dl.rows dt{flex:0 0 2.4em;color:var(--text2)}
 dl.rows dd{flex:1;min-width:0;margin:0}
 .hint{font-size:12px;line-height:17px;color:var(--text2);margin-top:8px}
 .hint b{color:var(--text);font-weight:500}
-details.more{margin-top:10px}
-details.more summary{display:inline-block;padding:4px 0;font-size:13px;font-weight:500;color:var(--accent-text);cursor:pointer;list-style:none;border-radius:8px}
-details.more summary::-webkit-details-marker{display:none}
+/* 分组的「说明」正文：平时不显示，点标题右侧的按钮时放进对话框 */
+.help-body{margin:0 0 4px;font-size:14px;line-height:22px}
 
 /* 曲线图 */
 .chart{margin:4px -4px 0}
@@ -98,6 +97,7 @@ details.more summary::-webkit-details-marker{display:none}
 .legend .l2{background:repeating-linear-gradient(90deg,var(--text-dis) 0 4px,transparent 4px 7px)}
 
 /* 档位行与操作 */
+.step{min-height:44px;padding:8px 16px}
 .step .st{flex:0 0 76px;font-size:16px;font-weight:500}
 .step .sd{flex:1;min-width:0;font-size:14px;line-height:21px;color:var(--text2)}
 .step .sd b{color:var(--text);font-weight:500}

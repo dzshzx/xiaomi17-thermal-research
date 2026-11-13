@@ -24,6 +24,7 @@ const PAGE_ACTS = {
   fuse: () => fuseSheet(),
   tj: () => tjSheet(),
   log: () => { logSheet(); },
+  help: a => helpSheet(a),
   save: () => { save(); },
   discard: () => discard()
 };
@@ -52,7 +53,7 @@ document.addEventListener('keydown', e => {
   const next = tabs[(tabs.indexOf(tab) + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
   next.focus(); showTab(next.dataset.tab);
 });
-// 大标题滚出顶栏后，顶栏里的小标题淡入（syncBar 在 app.js，切页时也调用）
+// 页面离开页首后顶栏出现模糊底（syncBar 在 app.js，切页时也调用）
 window.addEventListener('scroll', syncBar, { passive: true });
 
 // ==================== 读取 ====================

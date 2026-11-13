@@ -163,10 +163,10 @@ function renderPerfPage(kv, conf, L, gl){
   // 电池保护中且没有选择保留上限：CPU、GPU 上限已交给系统（与总览的 cpuCard / gpuCard 同一个判断）
   const trB = (kv.mode || '').trim() === 'TRIPPED' && (kv.trip_src || '').trim() === 'batt' && cv(conf, 'FUSE_CPU_KEEP') !== '1';
   const rtOn = cv(conf, 'RUNTIME_ENABLE') === '1', gOn = cv(conf, 'GPU_ENABLE') === '1';
-  const ghz = v => (int(v) ? cpuG(int(v)) : '—') + ' GHz';
+  const ghz = v => (int(v) ? cpuG(int(v)) : '—');
   setSw('RUNTIME_ENABLE', rtOn); setSw('GPU_ENABLE', gOn); setSw('BOOST_ENABLE', cv(conf, 'BOOST_ENABLE') === '1');
   setHtml($('b-rt'), badge(capBadge(gl, trB, rtOn, kv.rt_active === '1')));
-  setText($('rt-live'), '实测上限：性能核 ' + ghz(kv.p0_max) + ' · 超大核 ' + ghz(kv.p6_max));
+  setText($('rt-live'), '实测上限：性能核 ' + ghz(kv.p0_max) + ' · 超大核 ' + ghz(kv.p6_max) + ' GHz');
   setHtml($('b-gpu'), badge(capBadge(gl, trB, gOn, kv.gpu_active === '1')));
   setText($('gpu-live'), '实测上限：' + (kv.gpu_max ? gpuMHz(int(kv.gpu_max)) : '—') + ' · ' + (kv.gpu_active === '1' ? '模块控制' : '系统控制') + (L.gRemoved ? '，系统不再插手' : ''));
   setText($('boost-s'), boostLine(conf, kv));

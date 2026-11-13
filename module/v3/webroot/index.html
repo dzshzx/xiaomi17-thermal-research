@@ -13,7 +13,7 @@
 </head>
 <body>
 <header class="appbar" id="appbar">
-  <div class="bar-title" id="barTitle" aria-hidden="true">Xiaomi 17 温控</div>
+  <h1 class="bar-title" id="barTitle">Xiaomi 17 温控</h1>
   <span class="sp"></span>
   <div class="alive" id="alive" role="status" aria-label="后台服务：连接中"><span class="dot" id="aliveDot"></span><span id="aliveTx">连接中</span></div>
 </header>
@@ -23,8 +23,6 @@
 
 <!-- ============ 总览 ============ -->
 <section class="page" id="pg-ov" role="tabpanel" aria-labelledby="tab-ov">
-  <h1 class="ltitle">Xiaomi 17 温控</h1>
-  <p class="lsub">版本 <span id="ver">读取中</span></p>
 
   <div class="group pad">
     <div class="hero" id="hero">
@@ -56,14 +54,13 @@
 
   <div class="gtitle"><h2>最近记录</h2><button class="link" data-act="log" aria-label="查看完整日志">完整日志</button></div>
   <div class="group" id="events" role="list" aria-label="最近记录"><div class="empty">读取中</div></div>
-  <p class="gfoot foot num" id="foot">—</p>
+  <p class="gfoot foot num"><span id="foot">—</span><span class="dirs">版本 <span id="ver">读取中</span></span></p>
 </section>
 
 <!-- ============ 性能 ============ -->
 <section class="page" id="pg-perf" role="tabpanel" aria-labelledby="tab-perf" hidden>
-  <h1 class="ltitle">性能</h1>
 
-  <div class="gtitle" id="sec-chip"><h2>芯片温控</h2><span id="c-tjstate"></span></div>
+  <div class="gtitle" id="sec-chip"><h2>芯片温控</h2><span id="c-tjstate"></span><button class="link" data-act="help" data-help="help-1" aria-label="芯片温控是什么">说明</button></div>
   <div class="group">
     <div class="item tap" data-sw="TJ_LAYER"><div class="it-tx"><div class="it-t">接管系统温控<span id="c-layer-b"></span></div><div class="it-s" id="c-layer">—</div></div>
       <button class="sw" role="switch" aria-checked="false" id="sw-TJ_LAYER" aria-label="接管系统温控" aria-describedby="c-layer-b c-layer"></button></div>
@@ -81,12 +78,12 @@
     <button class="item" id="row-grd" data-act="tj"><span class="it-tx"><span class="it-t">过热保护</span></span><span class="it-v num" id="c-grd">—</span><span data-ic="Next" data-ic-cls="chev"></span></button>
     <button class="item" id="row-rearm" data-act="tj"><span class="it-tx"><span class="it-t">保护解除</span></span><span class="it-v num" id="c-rearm">—</span><span data-ic="Next" data-ic-cls="chev"></span></button>
   </div>
-  <div class="gfoot"><details class="more"><summary>芯片温控是什么</summary><div class="hint">系统默认芯片到 <b>95°C</b> 就降频。接管后可以放宽，最高 <b>105°C</b>（处理器不接受更高的值），CPU、GPU、NPU 共用这一个温度。开关切换后要重启系统温控服务，约 10 秒生效。<br>
+  <div class="help" id="help-1" hidden>系统默认芯片到 <b>95°C</b> 就降频。接管后可以放宽，最高 <b>105°C</b>（处理器不接受更高的值），CPU、GPU、NPU 共用这一个温度。开关切换后要重启系统温控服务，约 10 秒生效。<br>
     「过热保护」独立于降频温度：芯片温度持续高于保护值时，退回系统默认的 95°C，降温后恢复。电池保护触发时同样退回 95°C，并暂时恢复系统对 GPU 的限频。<br>
     「其他软件干扰」：别的调度软件（如 Scene）也在改同一批降频点时会显示「有」。<br>
-    技术细节：dynamic_tj = <span class="num" id="c-dyntj">—</span>，系统温控服务据此设定各降频点。处理器偶尔会拒绝设置请求，个别降频点停在旧值；本模块核对后会在 6 秒后重设一次。</div></details></div>
+    技术细节：dynamic_tj = <span class="num" id="c-dyntj">—</span>，系统温控服务据此设定各降频点。处理器偶尔会拒绝设置请求，个别降频点停在旧值；本模块核对后会在 6 秒后重设一次。</div>
 
-  <div class="gtitle" id="sec-cpu"><h2>CPU 上限</h2><span id="b-rt"></span><span id="dirty-rt"></span></div>
+  <div class="gtitle" id="sec-cpu"><h2>CPU 上限</h2><span id="b-rt"></span><span id="dirty-rt"></span><button class="link" data-act="help" data-help="help-2" aria-label="CPU 上限是什么">说明</button></div>
   <div class="group">
     <div class="item tap" data-sw="RUNTIME_ENABLE"><div class="it-tx"><div class="it-t">按机身温度限制 CPU 最高频率</div><div class="it-s num" id="rt-live">—</div></div>
       <button class="sw" role="switch" aria-checked="false" id="sw-RUNTIME_ENABLE" aria-label="CPU 上限" aria-describedby="rt-live"></button></div>
@@ -101,14 +98,14 @@
     <div class="item tap" data-sw="BOOST_ENABLE"><div class="it-tx"><div class="it-t">超大核最高两档</div><div class="it-s" id="boost-s">—</div></div>
       <button class="sw" role="switch" aria-checked="false" id="sw-BOOST_ENABLE" aria-label="超大核最高两档" aria-describedby="boost-s"></button></div>
   </div>
-  <div class="gfoot"><details class="more"><summary>CPU 上限是什么</summary><div class="hint">按<b>机身温度</b>限制 CPU 能跑到的最高频率。只是封顶，不是锁频：没有负载时 CPU 照常降到低频。<br>
+  <div class="help" id="help-2" hidden>按<b>机身温度</b>限制 CPU 能跑到的最高频率。只是封顶，不是锁频：没有负载时 CPU 照常降到低频。<br>
     每一档的温度是它管到的最高温度：机身温度高于上一档、不超过这一档时，按这一档封顶；比第一档还凉按第一档，比最后一档还热仍按最后一档。想在凉的时候不限制，把第一档设为「不限制」。<br>
     「过热时交给系统」：机身温度到这个值，本模块撤掉 CPU 上限，改由系统自己的温控接手。<br>
     「降温缓冲」：升温时一超过某档温度就换到下一档；降温时要比那一档的温度再低这么多才换回来，避免来回跳。<br>
     超大核选「跟随」时，自动取与性能核相当的一档。<br>
-    「超大核最高两档」（4608 / 4512 MHz）关闭后，超大核最高到 4396.8 MHz，单核性能约降 4%，峰值功耗更低。手机重启后系统会恢复默认，本模块会再关一次。</div></details></div>
+    「超大核最高两档」（4608 / 4512 MHz）关闭后，超大核最高到 4396.8 MHz，单核性能约降 4%，峰值功耗更低。手机重启后系统会恢复默认，本模块会再关一次。</div>
 
-  <div class="gtitle" id="sec-gpu"><h2>GPU 上限</h2><span id="b-gpu"></span><span id="dirty-gpu"></span></div>
+  <div class="gtitle" id="sec-gpu"><h2>GPU 上限</h2><span id="b-gpu"></span><span id="dirty-gpu"></span><button class="link" data-act="help" data-help="help-3" aria-label="GPU 上限是什么">说明</button></div>
   <div class="group">
     <div class="item tap" data-sw="GPU_ENABLE"><div class="it-tx"><div class="it-t">按机身温度限制 GPU 最高频率</div><div class="it-s num" id="gpu-live">—</div></div>
       <button class="sw" role="switch" aria-checked="false" id="sw-GPU_ENABLE" aria-label="GPU 上限" aria-describedby="gpu-live"></button></div>
@@ -120,13 +117,12 @@
     <div class="item tap" data-sw="GPU_STOCK_OFF"><div class="it-tx"><div class="it-t">取消系统对 GPU 的限频<span id="c-gs-b"></span></div><div class="it-s" id="c-gs">—</div></div>
       <button class="sw" role="switch" aria-checked="false" id="sw-GPU_STOCK_OFF" aria-label="取消系统对 GPU 的限频" aria-describedby="c-gs-b c-gs"></button></div>
   </div>
-  <div class="gfoot"><details class="more"><summary>GPU 上限是什么</summary><div class="hint">按机身温度限制 GPU 的最高频率，档位规则与 CPU 上限相同。<br>
-    系统默认会按场景（游戏、导航等）压低 GPU 频率。要让系统完全不再插手，打开「取消系统对 GPU 的限频」：它需要先开启「接管系统温控」，切换后要重启系统温控服务，约 10 秒生效。</div></details></div>
+  <div class="help" id="help-3" hidden>按机身温度限制 GPU 的最高频率，档位规则与 CPU 上限相同。<br>
+    系统默认会按场景（游戏、导航等）压低 GPU 频率。要让系统完全不再插手，打开「取消系统对 GPU 的限频」：它需要先开启「接管系统温控」，切换后要重启系统温控服务，约 10 秒生效。</div>
 </section>
 
 <!-- ============ 充电 ============ -->
 <section class="page" id="pg-chg" role="tabpanel" aria-labelledby="tab-chg" hidden>
-  <h1 class="ltitle">充电</h1>
 
   <div class="gtitle"><h2>现在</h2><span id="chg-b"></span></div>
   <div class="group pad">
@@ -143,7 +139,7 @@
     <p class="hint" id="chg-note"></p>
   </div>
 
-  <div class="gtitle"><h2>充电曲线</h2><span id="b-ch"></span><span id="dirty-ch"></span></div>
+  <div class="gtitle"><h2>充电曲线</h2><span id="b-ch"></span><span id="dirty-ch"></span><button class="link" data-act="help" data-help="help-4" aria-label="充电曲线是什么">说明</button></div>
   <div class="group">
     <div class="item tap" data-sw="CHARGE_ENABLE"><div class="it-tx"><div class="it-t">按电池温度限制充电电流</div><div class="it-s" id="ch-live">—</div></div>
       <button class="sw" role="switch" aria-checked="false" id="sw-CHARGE_ENABLE" aria-label="充电曲线" aria-describedby="ch-live"></button></div>
@@ -153,10 +149,10 @@
       <div class="acts" style="margin-top:10px"><button class="chip acc" data-act="add" data-w="ch" aria-label="充电曲线：添加一档"><span data-ic="Add"></span>添加一档</button><button class="chip" data-act="preset" data-w="ch" aria-label="充电曲线：预设"><span data-ic="WandSpark"></span>预设</button></div></div>
     <button class="item" data-act="hyst" data-w="ch" id="row-hyst-ch" aria-label="充电曲线：降温缓冲"><span class="it-tx"><span class="it-t">降温缓冲</span></span><span class="it-v num" id="hyst-ch">—</span><span data-ic="Next" data-ic-cls="chev"></span></button>
   </div>
-  <div class="gfoot"><details class="more"><summary>充电曲线是什么</summary><div class="hint">每一档的温度是它管到的最高温度：电池温度高于上一档、不超过这一档时，按这一档封顶；比第一档还凉按第一档，比最后一档还热仍按最后一档，直到电池保护接手。<br>
+  <div class="help" id="help-4" hidden>每一档的温度是它管到的最高温度：电池温度高于上一档、不超过这一档时，按这一档封顶；比第一档还凉按第一档，比最后一档还热仍按最后一档，直到电池保护接手。<br>
     <b>封顶</b>：本模块给总电流设上限，系统的充电温控同时恢复参与；电池比第一档还凉时，实际电流取本模块上限与系统低温限流中较小的一个。<b>交给系统</b>：某一档设为 0 或曲线关闭时，本模块不干预。<br>
     「降温缓冲」：升温时一超过某档温度就换到下一档；降温时要比那一档的温度再低这么多才换回来，避免来回跳。<br>
-    电池到 48°C 时系统会自己关掉快充，本模块管不到这一步。</div></details></div>
+    电池到 48°C 时系统会自己关掉快充，本模块管不到这一步。</div>
 
   <div class="gtitle"><h2>系统规则</h2></div>
   <div class="group">

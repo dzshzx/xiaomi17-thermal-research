@@ -183,6 +183,12 @@ function tjSheet(){
 }
 
 // ==================== 完整日志 ====================
+// 分组标题右侧的「说明」：正文写在页面里（index.html 的 .help），这里只负责放进对话框
+function helpSheet(a){
+  const src = $(a.dataset.help);
+  if (!src) return;
+  openDialog({ title: a.getAttribute('aria-label'), body: '<div class="hint help-body">' + src.innerHTML + '</div>', buttons: [{ act: 'close', text: '知道了', cls: 'pri' }] });
+}
 async function logSheet(){
   openDialog({
     title: '完整日志',
