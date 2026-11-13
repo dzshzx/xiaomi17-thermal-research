@@ -33,7 +33,8 @@ function logOp(msg){
 function toast(msg){
   const t = $('toast');
   t.textContent = msg; t.classList.add('show');
-  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 3500);
+  // 收起后把文字清掉：留着的话，无障碍树里的「提示」会一直是上一条（操作记录在 #oplog 里另有一份）
+  clearTimeout(t._h); t._h = setTimeout(() => { t.classList.remove('show'); t._h = setTimeout(() => { t.textContent = ''; }, 400); }, 3500);
   logOp(msg);
 }
 

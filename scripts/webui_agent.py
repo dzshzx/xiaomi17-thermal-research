@@ -13,7 +13,7 @@
     tcp:127.0.0.1:9222                无头 Chromium（chromium --headless --remote-debugging-port=9222 ...）
     unix:@webview_devtools_remote_PID 手机上真实的模块页面（管理器里打开 WebView 调试后出现的抽象套接字）
     webview                           自动在 /proc/net/unix 里找 webview_devtools_remote_*（真实页面，需 root）
---match 文本：有多个页面时按网址或标题里的文字选一个，默认取第一个。
+--match 文本：有多个页面时按网址或标题里的文字选一个；仍有多个时取正在显示的那个（退到后台的页面被系统暂停），都不在显示就取第一个。
 
 命令：
     targets                       列出可连接的页面
@@ -192,12 +192,36 @@ def list_targets(endpoint):
     return [t for t in http_get_json(endpoint, '/json') if t.get('type') == 'page']
 
 
+def is_visible(endpoint, target):
+    """这个页面是不是正在显示：退到后台的 WebView 被系统暂停，问不出结果（按不可见算）。"""
+    try:
+        ws = WebSocket(endpoint, '/' + target['webSocketDebuggerUrl'].split('/', 3)[3])
+    except (OSError, AgentError):
+        return False
+    try:
+        ws.sock.settimeout(3)
+        ws.send(json.dumps({'id': 1, 'method': 'Runtime.evaluate', 'params': {'expression': 'document.visibilityState', 'returnByValue': True}}))
+        while True:
+            msg = json.loads(ws.recv())
+            if msg.get('id') == 1:
+                return msg.get('result', {}).get('result', {}).get('value') == 'visible'
+    except (OSError, AgentError, ValueError):
+        return False
+    finally:
+        ws.close()
+
+
 def pick_target(endpoint, match):
     pages = list_targets(endpoint)
     if match:
         pages = [t for t in pages if match in t.get('url', '') or match in t.get('title', '')]
     if not pages:
         raise AgentError('没有可连接的页面' + ('（--match ' + match + '）' if match else ''))
+    if len(pages) > 1:
+        # 同一个页面开了多份时（主屏一份、后台虚拟屏一份）网址与标题相同，取正在显示的那一份
+        shown = [t for t in pages if is_visible(endpoint, t)]
+        if shown:
+            return shown[0]
     return pages[0]
 
 
