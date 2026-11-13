@@ -52,10 +52,10 @@ jobs:
           node-version: '24.22.2'
 
       - name: 安装 Go
-        # 版本只认仓根 .go-version（mise.toml 与 scripts/build_daemon.sh 同读，后者断言 go env GOVERSION 相等）
+        # 版本只认 module/v3/daemon/go.mod 的 go 行（scripts/build_daemon.sh 同读，并断言 go env GOVERSION 相等）
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version-file: .go-version
+          go-version-file: module/v3/daemon/go.mod
           cache: false
 
       - name: 仓库守卫检查

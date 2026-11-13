@@ -45,8 +45,9 @@ run test_build_module_zip uv run --script scripts/test_build_module_zip.py
 # Go 守护：格式、静态检查与单元测试（本机架构；含安装与卸载脚本的约定用例；真机行为另按验收台账）
 go_fmt() (
   cd module/v3/daemon || exit 1
-  command -v gofmt >/dev/null || { echo "gofmt 不存在：需要 .go-version 固定的 Go 工具链"; exit 1; }
-  out=$(gofmt -l ./cmd ./internal) || exit 1
+  # 用 go 命令按 go.mod 选出的那份工具链自带的 gofmt；PATH 里的 gofmt 属于本机那份 Go，不一定是同一版。
+  root=$(go env GOROOT) || { echo "go 不存在：需要 PATH 上有 Go，版本由 go.mod 的 go 行固定"; exit 1; }
+  out=$("$root/bin/gofmt" -l ./cmd ./internal) || exit 1
   test -z "$out" || { echo "$out"; exit 1; }
 )
 run go_fmt go_fmt

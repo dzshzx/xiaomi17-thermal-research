@@ -17,7 +17,7 @@
 | ctl.sh 边界 | ctl.sh 改为只转发给 `xtcd ctl` 的轻量封装，apply/defaults/snapshot/校验/restart/alive 由 Go 实现，默认值单源 | 用户选「转发给 xtcd」 |
 | Python 脚本 | 电脑侧分析、回放与构建脚本保留 Python | 票面，用户未否决 |
 
-agent 拟、用户未否决的派生项：对拍用 xtcd 的测试专用 v2 兼容开关与 shell 逐轮全等；未接电判定看 `power_supply/usb/online`，CP 保险丝已跳闸时继续读 CP；只用 Go 标准库；`.go-version` 固定 1.27.3，由 mise 与 CI 同读；ZIP 与 .sha256 仍是唯一发布资产。
+agent 拟、用户未否决的派生项：对拍用 xtcd 的测试专用 v2 兼容开关与 shell 逐轮全等；未接电判定看 `power_supply/usb/online`，CP 保险丝已跳闸时继续读 CP；只用 Go 标准库；Go 版本写在 `module/v3/daemon/go.mod` 的 `go` 行，本机与 CI 同读；ZIP 与 .sha256 仍是唯一发布资产。
 
 ## 进程模型
 
@@ -25,7 +25,7 @@ agent 拟、用户未否决的派生项：对拍用 xtcd 的测试专用 v2 兼�
 - 单实例沿用 `$DATA/daemon.lock` mkdir 锁加 pid 文件。判定过期的锁时读 `/proc/<pid>/cmdline`：argv[0] 是模块目录下的 xtcd 且不是 `ctl` 子命令才算另一实例。
 - 周期沿用「2 秒等待加工作耗时」，配置变更按 mtime 每轮检查（进程内 stat）。
 - 常态每轮零子进程：sha256、载荷复制、/proc 扫描找 mi_thermald、uptime、时间戳、原子改名全在进程内。仍调外部命令的只有两处非每轮路径：`setprop ctl.restart mi_thermald`，放置载荷后的 `restorecon -RF`。`chattr -i` 用 ioctl，chown/chmod 用系统调用。
-- 工具链：GOOS=linux、GOARCH=arm64、CGO_ENABLED=0、-trimpath、buildid 置空，不用 GOOS=android；零第三方依赖（`scripts/build_daemon.sh` 读回 `go version -m` 核对无 dep 行）。版本由仓根 `.go-version` 固定，`mise.toml` 与 CI 的 setup-go 同读，构建脚本断言 `go env GOVERSION` 相等。
+- 工具链：GOOS=linux、GOARCH=arm64、CGO_ENABLED=0、-trimpath、buildid 置空，不用 GOOS=android；零第三方依赖（`scripts/build_daemon.sh` 读回 `go version -m` 核对无 dep 行）。版本只写在 `module/v3/daemon/go.mod` 的 `go` 行，CI 的 setup-go 同读，构建脚本断言 `go env GOVERSION` 相等；本机的 Go 比它旧时 `go` 命令自己取这一版。
 - 已知风险：Go 运行时在 Android 内核上的线程、定时唤醒与 GC 行为未在本机量过。真机验收读回每轮 fork 数（目标 0）、CPU 时间与线程数。
 
 ## 接口边界
@@ -81,7 +81,7 @@ agent 拟、用户未否决的派生项：对拍用 xtcd 的测试专用 v2 兼�
 
 - `scripts/build_daemon.sh`：断言工具链、交叉构建 `module/v3/xtcd`（已忽略，不入库），读回 `go version -m` 核对平台、CGO、无依赖，打印 SHA-256；`--host <路径>` 出本机架构版供离线测试。
 - `scripts/build_module_zip.py` 默认打包 module/v3，核对 xtcd 是 arm64 静态 ELF 并打印其 SHA-256。
-- CI（`.github/workflows/release.yml`）：setup-go 读 `.go-version`，verify.sh 后构建二进制，核对 `vcs.revision` 等于标签提交且 `vcs.modified=false`，再打包发布。ZIP 与 .sha256 仍是唯一资产。
+- CI（`.github/workflows/release.yml`）：setup-go 读 `module/v3/daemon/go.mod`，verify.sh 后构建二进制，核对 `vcs.revision` 等于标签提交且 `vcs.modified=false`，再打包发布。ZIP 与 .sha256 仍是唯一资产。
 - `scripts/deploy_inplace.sh`：认 ZIP 根目录的 xtcd；xtcd 经同目录临时名 mv 覆盖（运行中的二进制直接 cp 会被内核拒绝）；模块目录里有 v2 的 run.sh 时拒绝部署，v2 升 v3 只走刷包加重启。
 
 ## 真机验收清单（候选阶段，每一步部署前取用户授权）

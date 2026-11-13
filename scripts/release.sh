@@ -6,7 +6,7 @@
 #   scripts/release.sh --dry-run    # 只做校验与打包，不改动远端
 #
 # 前置: module/v3/module.prop 的 version 已 bump；CHANGELOG.md 已有对应章节；工作区干净；该提交已推送并在 GitHub 托管机上
-#       跑通过 ci.yml（scripts/check_hosted_ci.sh）；本机 Go 工具链等于 .go-version。
+#       跑通过 ci.yml（scripts/check_hosted_ci.sh）；本机 Go 工具链等于 module/v3/daemon/go.mod 的 go 行（build_daemon.sh 断言）。
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

@@ -25,7 +25,7 @@ bash scripts/build_daemon.sh
 uv run --script scripts/build_module_zip.py
 ```
 
-check.sh、lint.sh（检查器、函数复杂度与文件行数上限）、WebUI、部署与打包清单测试、Go守护的格式/静态检查/单元测试（含安装与卸载脚本的约定用例）与温控策略工程研究原型回归为发布门禁，由`bash scripts/verify.sh`一次跑完（清单只在该脚本维护），最后两项生成构建产物。`build_daemon.sh`断言本机Go等于`.go-version`，交叉构建arm64静态`module/v3/xtcd`（已忽略，不入库）并读回`go version -m`核对平台、CGO关闭、无第三方依赖；构建输出在已忽略的`module/release/`。打包清单由`scripts/build_module_zip.py`的FILES_COMMON加xtcd定义17文件（CPU/GPU两张标定表、system.prop和WebUI），另默认打入`module/v3/thermal*/`四套配置层载荷，各105文件及manifest.txt，共441文件；构建前核对载荷哈希与xtcd是arm64静态ELF并打印其SHA-256。载荷绑定ROM版本，ROM升级后先重新生成再发版。研究镜像回放用例单独运行，参数与证据见`scripts/README.md`。
+check.sh、lint.sh（检查器、函数复杂度与文件行数上限）、WebUI、部署与打包清单测试、Go守护的格式/静态检查/单元测试（含安装与卸载脚本的约定用例）与温控策略工程研究原型回归为发布门禁，由`bash scripts/verify.sh`一次跑完（清单只在该脚本维护），最后两项生成构建产物。`build_daemon.sh`断言本机Go等于`module/v3/daemon/go.mod`的`go`行，交叉构建arm64静态`module/v3/xtcd`（已忽略，不入库）并读回`go version -m`核对平台、CGO关闭、无第三方依赖；构建输出在已忽略的`module/release/`。打包清单由`scripts/build_module_zip.py`的FILES_COMMON加xtcd定义17文件（CPU/GPU两张标定表、system.prop和WebUI），另默认打入`module/v3/thermal*/`四套配置层载荷，各105文件及manifest.txt，共441文件；构建前核对载荷哈希与xtcd是arm64静态ELF并打印其SHA-256。载荷绑定ROM版本，ROM升级后先重新生成再发版。研究镜像回放用例单独运行，参数与证据见`scripts/README.md`。
 
 安装钩子customize.sh只在配置不存在时复制默认文件；已有用户配置保留。研究/测试脚本不直接改安装目录；候选或正式包的原地部署按下节固定步骤执行。
 

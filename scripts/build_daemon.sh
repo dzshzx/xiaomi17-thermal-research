@@ -4,16 +4,20 @@
 # 用法:  scripts/build_daemon.sh            # 交叉构建 arm64 到 module/v3/xtcd（打包与发布用）
 #        scripts/build_daemon.sh --host <输出路径>   # 构建本机架构版本，供离线测试（WebUI 默认值）
 #
-# 工具链版本由仓根 .go-version 固定（mise.toml 与 CI 的 setup-go 同读），这里断言 go env GOVERSION 相等。
+# 工具链版本只写在 module/v3/daemon/go.mod 的 go 行（CI 的 setup-go 同读）：本机的 Go 比它旧时 go 命令自己下载并换用这一版，
+# 比它新时直接用本机那一版，这里的断言报出来。toolchain 行会成为版本的第二个来源，不接受。
 # 可重现构建：CGO_ENABLED=0、-trimpath、-buildid 置空；同一源码与同一工具链得到相同字节。
 # 构建后读回 go version -m：目标平台、CGO 关闭、没有第三方 dep 行；输出产物 SHA-256。
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-WANT="go$(tr -d '[:space:]' < .go-version)"
-HAVE="$(go env GOVERSION)"
+WANT="go$(sed -n 's/^go \([0-9][0-9.]*\)$/\1/p' module/v3/daemon/go.mod)"
+HAVE="$(cd module/v3/daemon && go env GOVERSION)"
 if [ "$HAVE" != "$WANT" ]; then
-  echo "ERR: Go 工具链 $HAVE 不等于 .go-version 固定的 $WANT"; exit 1
+  echo "ERR: Go 工具链 $HAVE 不等于 go.mod 固定的 $WANT：把 go.mod 的 go 行改成本机这一版，或设 GOTOOLCHAIN=$WANT 运行"; exit 1
+fi
+if grep -q '^toolchain' module/v3/daemon/go.mod; then
+  echo "ERR: go.mod 不应有 toolchain 行，版本只由 go 行固定"; exit 1
 fi
 
 MODE=cross; OUT=module/v3/xtcd
