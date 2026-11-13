@@ -19,7 +19,7 @@
 bash scripts/check.sh
 node scripts/test_webui_units.js
 uv run --script scripts/test_deploy_inplace.py
-(cd module/v3/daemon && gofmt -l ./cmd ./internal; go vet ./... && go test ./...)
+(cd module/v3/daemon && gofmt -l ./cmd ./internal; go vet ./... && go test -count=1 ./...)
 bash scripts/build_daemon.sh
 go -C module/v3/daemon run ./cmd/release zip
 ```

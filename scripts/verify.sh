@@ -52,7 +52,8 @@ go_fmt() (
 )
 run go_fmt go_fmt
 run go_vet sh -c 'cd module/v3/daemon && go vet ./...'
-run go_test sh -c 'cd module/v3/daemon && go test ./...'
+# -count=1：打包清单回归读的是模块目录之外的 module/v3 与 git 的文件清单，go 的测试缓存不跟踪它们，带缓存会漏报
+run go_test sh -c 'cd module/v3/daemon && go test -count=1 ./...'
 # 研究原型回归：温控策略工程；不随模块发布，不碰设备。
 run test_strategy_engineering uv run --script scripts/test_strategy_engineering.py
 echo "OK: 离线检查全部通过"
