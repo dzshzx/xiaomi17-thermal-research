@@ -17,3 +17,6 @@ scripts/eslint/node_modules/
 # v3 守护二进制：由 scripts/build_daemon.sh 构建，正式分发见 GitHub Releases
 module/v3/xtcd
 module/v3/xtcd-host
+
+# 后台虚拟屏程序的构建产物：由 scripts/webui_vd.py build 生成
+scripts/vdisplay/build/

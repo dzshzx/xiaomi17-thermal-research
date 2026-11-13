@@ -91,3 +91,24 @@ EOF
 
 真机上的模块页面也能用同一个工具操作：在管理器（SukiSU Ultra）设置里打开「WebView 调试」，把模块页面开在前台，然后在手机的 Debian 里以 root 运行 `webui_agent.py --endpoint webview tree`（它在 `/proc/net/unix` 里找 `webview_devtools_remote_<pid>` 这个抽象套接字）。连上的是真实页面：`click`、`set`、`key`、`eval` 会真的改配置，只读命令是 `targets`、`tree`、`text`、`wait`、`audit`、`shot`。这条路只用于辅助验收，不替代用户在真实页面上的验收。2026-11-13 在真机上跑通过（三页与对话框的 `audit`、读状态、截图）。两点要知道：模块页面退到后台后 WebView 被系统暂停，命令会超时，页面必须在前台；`shot` 在真机 WebView 上对带背景模糊的图层会截歪（顶栏的状态胶囊被压扁），要看真实像素用 Android 一侧的 `screencap -p`。
 
+### 后台虚拟屏
+
+模块页面退到后台就连不上，让用户一直把它留在前台又占着手机。`scripts/webui_vd.py` 在手机上建一块看不见的虚拟屏，把模块页面另开一份到上面：页面在那块屏上是「正在显示」的，用户在主屏上照常用别的应用。做法照 Eta 的虚拟屏（特权进程降到 system 身份，建受信任、自带焦点、不抢主屏焦点、输入法不弹出的虚拟屏，画面进它自己的缓冲）。
+
+```sh
+scripts/webui_vd.py start                 # 建屏并打开模块页面（管理器里要先打开过一次模块页面，之后可以退到后台）
+sudo /usr/local/bin/python3 scripts/webui_agent.py --endpoint webview audit   # 同一页面开了两份时自动取正在显示的那份
+scripts/webui_vd.py tap 266 773           # 真实触摸，坐标是页面的 CSS 像素
+scripts/webui_vd.py shot /tmp/page.png    # 虚拟屏的真实像素
+scripts/webui_vd.py stop                  # 关页面、释放虚拟屏、核对没有留下东西
+```
+
+要知道的几点：
+
+- 连上的是真实页面和真实守护，拨开关、保存都会真的写配置。验收时每一步以守护一侧的读回为准（`ctl.sh snapshot` 的配置值与两个 `conf_sha`、`engine.log`），改动经页面改回，结束后核对配置文件与开始前相同。
+- 虚拟屏上没有状态栏与手势条，安全区读数为 0；铺到状态栏下面的效果只能在主屏上看。
+- 操作后等约 1 秒再 `shot`，否则可能截到过渡动画的中间帧。
+- 管理器的页面组件名是混淆过的，打开页面用的网址带一次性令牌，工具从已打开的那份页面上抄（`dumpsys activity activities`），所以管理器里要先打开过一次；令牌不要写进记录。
+- 程序默认 30 分钟后自动释放（`start --max-seconds N` 调整），驱动脚本中途死掉也不会把虚拟屏留在系统里。
+- 这条路由 agent 操作，不等于用户在自己屏幕上的验收；发布前的确认照旧由用户给出。
+

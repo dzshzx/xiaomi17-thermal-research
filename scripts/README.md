@@ -12,6 +12,7 @@ sh scripts/lint.sh               # 检查器、函数复杂度与代码文件行
 node scripts/test_webui_units.js # WebUI 语法与 pure 段换算
 uv run --script scripts/test_deploy_inplace.py # 隔离部署与回滚
 uv run --script scripts/test_build_module_zip.py # 打包清单与 module/v3 运行文件一致
+uv run --script scripts/test_webui_vd.py # 后台虚拟屏工具的解析函数
 (cd module/v3/daemon && go vet ./... && go test ./...)   # Go 守护单元测试（本机架构；含安装与卸载脚本约定用例）
 ```
 
@@ -19,11 +20,14 @@ uv run --script scripts/test_build_module_zip.py # 打包清单与 module/v3 运
 
 | 脚本 | 用途 |
 |---|---|
-| `verify.sh` | **交付前离线检查**：check.sh、lint.sh、WebUI、原地部署与打包清单测试、Go 守护的 gofmt/go vet/go test 与温控策略工程研究原型回归，任一失败即停；每次全跑；release.sh 与 CI 都调用它，`--quiet` 只出结论 |
+| `verify.sh` | **交付前离线检查**：check.sh、lint.sh、WebUI、原地部署与打包清单测试、后台虚拟屏工具的解析函数、Go 守护的 gofmt/go vet/go test 与温控策略工程研究原型回归，任一失败即停；每次全跑；release.sh 与 CI 都调用它，`--quiet` 只出结论 |
 | `check.sh` | **仓库守卫**：拦写死节点路径 / shell 语法 / WebUI 写死版本号。CI 也跑 |
 | `lint.sh` | **检查器与上限**：Python 过 ruff check、shebang 与可执行位一致、函数圈复杂度上限 15；Shell 脚本过 shellcheck（设备端脚本按 POSIX sh 查）；Go 守护过 staticcheck 与函数认知复杂度上限 30（测试也算，不接受 `gocognit:ignore`）；页面脚本与 Node 测试脚本过 eslint 与函数圈复杂度上限 15（行内 `eslint-disable` 不生效；页面脚本另按加载顺序拼成一份查未定义与未使用的名字）；代码文件不超过 2000 行。`data/`、`references/`、`experiments/` 不查。工具经 uvx、`go run 包@版本` 与 `npm ci`（装进已忽略的 `scripts/eslint/node_modules/`）取，版本固定在脚本常量与 `scripts/eslint/package-lock.json` 里 |
 | `webui_mock_test.py` | WebUI 离线模拟页：注入模拟 KernelSU 桥接与真实命令输出，生成可操作页面与强制深色版；`?sc=` 切换充电/保护触发/配置层关闭等场景，写命令与提示记录在不显示的 `#mockcmds`、`#mocktoast`（role=log）。用法 `uv run --script scripts/webui_mock_test.py 采集目录 输出目录` |
 | `webui_agent.py` | WebUI 自动化：经 DevTools 协议读页面的无障碍树，按「角色 + 名字」点击、设值、读文字、截图，`audit` 核对无障碍约定，`script` 从标准输入批量执行。连无头 Chromium（`--endpoint tcp:主机:端口`）或真机模块页面（`--endpoint webview`，需 root 与管理器的 WebView 调试）。副作用：`click`、`set`、`key`、`eval` 真的操作页面，连真机时开关与保存会真的写配置；本身不启动浏览器、不碰模块文件。约定与示例见 docs/module-v2-webui.md「无障碍与自动化」 |
+| `webui_vd.py` | 后台虚拟屏（附属小工具）：在手机上建一块看不见、不抢主屏焦点的虚拟屏，把管理器里已打开过的模块页面另开一份到上面，之后用 `webui_agent.py --endpoint webview` 操作，用户不用把页面留在前台。命令 `build`、`start`、`status`、`shot`、`tap`、`key`、`stop`，说明见脚本开头与 docs/module-v2-webui.md「后台虚拟屏」。在手机的 Debian 里运行（经 `sudo nsenter` 到 Android 一侧）。副作用：`/data/local/tmp/eta/vd` 下放 dex、命令管道与日志；启动一个 system 身份的常驻进程（`stop` 或到时自动退出，默认 30 分钟）；在管理器进程里多开一个页面实例（`stop` 时关掉）；`build` 第一次会从 Google Maven 下载 D8（固定版本与哈希，缓存在 `~/.cache/xtc-webui-vd`）。不改模块与配置 |
+| `vdisplay/VdHold.java` | `webui_vd.py` 推到手机上的程序源码（`app_process` 启动，全部用反射，编译不需要 android.jar）；构建产物在已忽略的 `vdisplay/build/` |
+| `test_webui_vd.py` | `webui_vd.py` 里解析系统输出的纯函数用例（虚拟屏编号、页面 Intent、环境变量、屏幕尺寸）；不碰设备 |
 | `gen_webui_icons.js` | 从本地的 COUI-Kit 克隆生成 `module/v3/webroot/icons.js`（清单在脚本里，填充与描边改为 `currentColor`，遇到渐变或残留色值即失败）。用法 `node scripts/gen_webui_icons.js <COUI-Kit 目录>`；只写这一个文件。图标的权利归属见 docs/module-v2-webui.md「页面文件与视觉规范」 |
 | `deploy_inplace.sh` | 设备端原地部署模块 ZIP：模块目录是 v2 安装（有 run.sh）时拒绝；校验哈希、备份并核对、逐文件覆盖并 cmp、全部一致才重启守护；任一复制或 cmp 失败不重启，按备份逐文件回滚并核对（退出码 1），回滚未确认时退出码 2 并保留备份。改安装目录，仅在用户要求时使用。用法 `sh deploy_inplace.sh ZIP SHA256` |
 | `verify_by_scene.py`、`verify_sic.py`、`analyze_synth.py`、`compare_models.py` | 热控表与实际输出的离线比对 |
