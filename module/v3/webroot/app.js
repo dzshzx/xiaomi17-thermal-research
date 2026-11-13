@@ -73,12 +73,12 @@ function showTab(name, to){
   if (to && $(to)) $(to).scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0);
   if (name === 'ov') loadLog();
 }
-// 导航项右上角的「有未保存更改」圆点，同时写进这一项的名字
+// 导航项右上角的「有未保存更改」圆点。导航项的名字不变（自动化按名字找它），未保存状态写在说明里
 function tabDirty(name, on){
   const t = $('tab-' + name), d = t.querySelector('.dot');
   if (on && !d) { const s = document.createElement('span'); s.className = 'dot'; s.setAttribute('aria-hidden', 'true'); t.appendChild(s); }
   if (!on && d) d.remove();
-  if (on) setAttr(t, 'aria-label', TAB_NAME[name] + '，有未保存的更改'); else t.removeAttribute('aria-label');
+  if (on) setAttr(t, 'aria-describedby', 'dirtyNote'); else t.removeAttribute('aria-describedby');
 }
 
 // ==================== 开关 ====================

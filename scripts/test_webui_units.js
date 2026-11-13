@@ -112,7 +112,7 @@ const full = snapTxt + '\nst.rt_active=1\nst.p0_max=3628800\nst.p6_max=4608000\n
 const now = 1791436310;
 let h = P.heroState(P.parseSnapshot(full), now);
 assert.strictEqual(h.title, '运行中'); assert.strictEqual(h.lv, 'ok');
-assert.strictEqual(h.sub, 'CPU 上限 3.63 / 4.61 GHz，GPU 上限 1200 MHz，充电封顶 18.4 A，芯片 105°C 降频。设置均已生效。');
+assert.strictEqual(h.sub, 'CPU 上限 3.63 / 4.61 GHz，GPU 上限 1200 MHz，充电封顶 18.4 A，芯片 105°C 降频。没有待生效的设置。');
 h = P.heroState(P.parseSnapshot(full.replace('meta.conf_sha=aaa', 'meta.conf_sha=bbb')), now);
 assert.strictEqual(h.lv, 'warn'); assert(h.sub.endsWith('待生效：刚保存的设置（后台服务尚未读取）。'));
 h = P.heroState(P.parseSnapshot(full + '\nst.layer_reload=1'), now);
@@ -258,7 +258,7 @@ console.log('PASS charge card: every mode and missing readings');
   assert.strictEqual(h.title, 'CPU 上限没能写入'); assert.strictEqual(h.sub, 'CPU 已交给系统，每 2 秒重试，可在「完整日志」里查原因。');
   assert.strictEqual(HS('\nst.tj_state=guard\ncf.TJ_GUARD_REARM=95000').sub, '按 95°C 降频；降到 95.0°C 以下并保持 60 秒后恢复。');
   assert(HS('\nst.ch_mode=bypass').sub.includes('，充电放行，'));
-  assert.strictEqual(HS('\nst.rt_active=0\nst.gpu_active=0\nst.usb=0\nst.tj_state=off').sub, '温度正常，暂无限制。设置均已生效。');
+  assert.strictEqual(HS('\nst.rt_active=0\nst.gpu_active=0\nst.usb=0\nst.tj_state=off').sub, '温度正常，暂无限制。没有待生效的设置。');
   assert(HS('\nst.layer=skip:weird').sub.startsWith('weird。'));
   assert(HS('\nst.layer=skip:conflict_eclipse').sub.startsWith('检测到其他温控模块，没有接管。'));
   assert.strictEqual(HS('\nst.layer_reload=1').lv, 'warn');

@@ -342,7 +342,7 @@ function heroRunning(S, kv, L, pend){
   if (pend) waits.push('刚保存的设置（后台服务尚未读取）');
   if (L.reload) waits.push('系统温控服务重新加载');
   let sub = parts.length ? parts.join('，') + '。' : '温度正常，暂无限制。';
-  sub += waits.length ? '待生效：' + waits.join('；') + '。' : '设置均已生效。';
+  sub += waits.length ? '待生效：' + waits.join('；') + '。' : '没有待生效的设置。';
   if (L.layer.indexOf('skip:') === 0) return { lv: 'warn', title: '运行中', sub: (SKIP_WHY[L.layer.slice(5)] || L.layer.slice(5)) + '。' + sub };
   return { lv: pend || L.reload ? 'warn' : 'ok', title: '运行中', sub };
 }

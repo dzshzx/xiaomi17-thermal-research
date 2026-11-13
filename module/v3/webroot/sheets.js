@@ -101,7 +101,7 @@ function presetSheet(w){
   const dlg = openDialog({
     title: NAME[w] + '预设',
     msg: '选中后只是填进曲线，确认无误后再点「保存」。',
-    body: '<div class="plist">' + PRESETS[w].map((p, i) => '<button type="button" data-act="pick" data-i="' + i + '">' + esc(p.name) + '<span>' + esc(p.desc) + '</span></button>').join('') + '</div>',
+    body: '<div class="plist">' + PRESETS[w].map((p, i) => '<button type="button" data-act="pick" data-i="' + i + '" aria-label="' + esc('预设「' + p.name + '」：' + p.desc) + '">' + esc(p.name) + '<span>' + esc(p.desc) + '</span></button>').join('') + '</div>',
     buttons: [BTN_CANCEL]
   });
   dlg.pick = i => {

@@ -24,13 +24,14 @@
     wait                          等 main 的 aria-busy 变为 false
     audit                         核对当前画面的无障碍约定：可操作的节点都有名字，同一角色下不重名；不通过时列出问题并以 1 退出
     shot 文件.png [--full]         截图（--full 截整页）
+    key 键名                       按一下键盘（Escape、Enter、Tab、ArrowRight 等），发给当前有焦点的元素
     eval 表达式                    在页面里执行 JS 并打印结果
     viewport 宽 高 [倍率]          按手机尺寸模拟视口（CSS 像素；倍率默认 2），只对本次连接有效，配合 script 使用
     scheme light|dark             模拟浅色或深色模式，只对本次连接有效，配合 script 使用
     goto 网址                      打开另一个网址（模拟页用 ?sc= 切换场景）并等页面就绪
     script                        从标准输入逐行读上面的命令（引号规则同 shell，# 开头为注释），在同一个连接里依次执行，遇错即停
 
-副作用：click / set / eval 会真的操作页面；连的是真实模块页面时，开关与保存会真的写配置。只读命令是
+副作用：click / set / key / eval 会真的操作页面；连的是真实模块页面时，开关与保存会真的写配置。只读命令是
 targets、tree、text、wait、audit、shot。本脚本不启动浏览器，也不碰模块文件。
 """
 import base64
@@ -447,6 +448,11 @@ def run_command(page, opts, rest):
         time.sleep(0.3)
         page.wait_idle()
         print('已打开 ' + url)
+    elif cmd == 'key':
+        (key,) = need(rest, 1, 'key 键名')
+        for kind in ('keyDown', 'keyUp'):
+            page.call('Input.dispatchKeyEvent', {'type': kind, 'key': key, 'code': key})
+        print('已按键 ' + key)
     elif cmd == 'script':
         run_script(page, opts)
     else:

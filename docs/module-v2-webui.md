@@ -59,7 +59,7 @@ v3（守护改 Go，见 [daemon-v3.md](daemon-v3.md)）起 `ctl.sh` 只转发给
 
 - 能点的东西一律是 `<button>` 或原生表单控件；名字来自可见文字或 `aria-label`，同一角色下全页不重名。重复出现的控件用所属卡片做前缀，如「CPU 上限：添加一档」「GPU 上限：预设」。
 - 开关是 `role="switch"` 的按钮，`aria-checked` 表示状态，`aria-describedby` 指向它下面那行实时说明；处理中为 `aria-busy="true"`。
-- 底部导航是 `tablist` / `tab`（`aria-selected`、`aria-controls`），三页是 `tabpanel`，未显示的页带 `hidden`。导航项有未保存更改时，名字变为「性能，有未保存的更改」。
+- 底部导航是 `tablist` / `tab`（`aria-selected`、`aria-controls`），三页是 `tabpanel`，未显示的页带 `hidden`。导航项的名字固定不变；该页有未保存的更改时，它的说明（`aria-describedby`）为「有未保存的更改」。
 - 对话框是 `role="dialog"`（确认框为 `alertdialog`），`aria-modal`，名字是标题；打开时背景 `inert`（不在无障碍树里），关闭后焦点回到打开它的控件，Esc 等于取消。不使用浏览器自带的 `confirm`。校验不通过的原因写在对话框里的 `role="alert"` 段。
 - 仪表、保护行、「现在」各行都是按钮，名字把读数写全，如「电池保护：监视中，现在 38.4°C，上限 50.0°C。点按调整」。档位行的名字如「CPU 上限第 2 档：46.0°C 及以下，性能核 3.51 GHz，超大核 4.51 GHz」，当前温度所在的一档带 `aria-current`。
 - 曲线图是 `role="img"`，名字是 `pure.js` 的 `curveSummary()` 给出的文字版（档数、每档管到几度按什么、交还温度、当前落在哪一档）；图形本身 `aria-hidden`。图标一律 `aria-hidden`。
@@ -87,7 +87,7 @@ audit
 EOF
 ```
 
-命令有 `targets`、`tree`、`click`、`set`、`text`、`wait`、`audit`、`shot`、`eval`、`viewport`、`scheme`、`goto`、`script`，说明见脚本开头。`click` 先把控件滚到视口中间，确认该位置最上层的元素就是它，再发真实的鼠标事件；被保存条、导航或对话框挡住时报错，不会点到别处。
+命令有 `targets`、`tree`、`click`、`set`、`key`、`text`、`wait`、`audit`、`shot`、`eval`、`viewport`、`scheme`、`goto`、`script`，说明见脚本开头。`click` 先把控件滚到视口中间，确认该位置最上层的元素就是它，再发真实的鼠标事件；被保存条、导航或对话框挡住时报错，不会点到别处。
 
-真机上的模块页面也能用同一个工具操作：在管理器（SukiSU Ultra）设置里打开「WebView 调试」，把模块页面开在前台，然后在手机的 Debian 里以 root 运行 `webui_agent.py --endpoint webview tree`（它在 `/proc/net/unix` 里找 `webview_devtools_remote_<pid>` 这个抽象套接字）。连上的是真实页面：`click`、`set`、`eval` 会真的改配置，只读命令是 `targets`、`tree`、`text`、`wait`、`audit`、`shot`。这条路只用于辅助验收，不替代用户在真实页面上的验收；截至本节写成时这条路还没有在真机上跑通过。
+真机上的模块页面也能用同一个工具操作：在管理器（SukiSU Ultra）设置里打开「WebView 调试」，把模块页面开在前台，然后在手机的 Debian 里以 root 运行 `webui_agent.py --endpoint webview tree`（它在 `/proc/net/unix` 里找 `webview_devtools_remote_<pid>` 这个抽象套接字）。连上的是真实页面：`click`、`set`、`key`、`eval` 会真的改配置，只读命令是 `targets`、`tree`、`text`、`wait`、`audit`、`shot`。这条路只用于辅助验收，不替代用户在真实页面上的验收；截至本节写成时这条路还没有在真机上跑通过。
 
