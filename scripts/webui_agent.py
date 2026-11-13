@@ -400,63 +400,97 @@ def need(rest, n, usage):
     return rest[1:n + 1]
 
 
+# 每个命令一个函数，参数 (page, opts, rest)；rest[0] 是命令名
+def cmd_tree(page, opts, _rest):
+    print_tree(page.nodes(), opts['all'])
+
+
+def cmd_click(page, opts, rest):
+    role, name = need(rest, 2, 'click 角色 名字')
+    print('已点击 ' + describe(page.click(role, name, opts['contains'])))
+
+
+def cmd_set(page, _opts, rest):
+    role, name, value = need(rest, 3, 'set 角色 名字 值')
+    page.set_value(role, name, value)
+    print('已设值 ' + describe(page.find(role, name)))
+
+
+def cmd_text(page, opts, rest):
+    role, name = need(rest, 2, 'text 角色 名字')
+    nodes = page.nodes()
+    n = page.find(role, name, opts['contains'], nodes)
+    inner = inner_text(nodes, n)
+    print(describe(n) + (' 内容=' + inner if inner and inner != n['name'] else ''))
+
+
+def cmd_wait(page, _opts, _rest):
+    page.wait_idle()
+    print('页面已就绪')
+
+
+def cmd_audit(page, _opts, _rest):
+    count, problems = audit(page.nodes())
+    if problems:
+        raise AgentError('无障碍核对不通过：\n  ' + '\n  '.join(problems))
+    print('无障碍核对通过：' + str(count) + ' 个可操作节点都有名字且不重名')
+
+
+def cmd_shot(page, opts, rest):
+    (path,) = need(rest, 1, 'shot 文件.png')
+    page.screenshot(path, opts['full'])
+    print('已截图 ' + path)
+
+
+def cmd_eval(page, _opts, rest):
+    (expr,) = need(rest, 1, 'eval 表达式')
+    print(json.dumps(page.evaluate(expr), ensure_ascii=False))
+
+
+def cmd_viewport(page, _opts, rest):
+    width, height = need(rest, 2, 'viewport 宽 高 [倍率]')
+    page.call('Emulation.setDeviceMetricsOverride', {'width': int(width), 'height': int(height),
+              'deviceScaleFactor': float(rest[3]) if len(rest) > 3 else 2, 'mobile': True})
+    print('视口 ' + width + '×' + height)
+
+
+def cmd_scheme(page, _opts, rest):
+    (value,) = need(rest, 1, 'scheme light|dark')
+    page.call('Emulation.setEmulatedMedia', {'features': [{'name': 'prefers-color-scheme', 'value': value}]})
+    print('配色 ' + value)
+
+
+def cmd_goto(page, _opts, rest):
+    (url,) = need(rest, 1, 'goto 网址')
+    page.call('Page.navigate', {'url': url})
+    time.sleep(0.3)
+    page.wait_idle()
+    print('已打开 ' + url)
+
+
+def cmd_key(page, _opts, rest):
+    (key,) = need(rest, 1, 'key 键名')
+    for kind in ('keyDown', 'keyUp'):
+        page.call('Input.dispatchKeyEvent', {'type': kind, 'key': key, 'code': key})
+    print('已按键 ' + key)
+
+
+def cmd_script(page, opts, _rest):
+    run_script(page, opts)
+
+
+COMMANDS = {
+    'tree': cmd_tree, 'click': cmd_click, 'set': cmd_set, 'text': cmd_text, 'wait': cmd_wait, 'audit': cmd_audit,
+    'shot': cmd_shot, 'eval': cmd_eval, 'viewport': cmd_viewport, 'scheme': cmd_scheme, 'goto': cmd_goto, 'key': cmd_key,
+    'script': cmd_script,
+}
+
+
 def run_command(page, opts, rest):
-    cmd = rest[0]
-    if cmd == 'tree':
-        print_tree(page.nodes(), opts['all'])
-    elif cmd == 'click':
-        role, name = need(rest, 2, 'click 角色 名字')
-        print('已点击 ' + describe(page.click(role, name, opts['contains'])))
-    elif cmd == 'set':
-        role, name, value = need(rest, 3, 'set 角色 名字 值')
-        page.set_value(role, name, value)
-        print('已设值 ' + describe(page.find(role, name)))
-    elif cmd == 'text':
-        role, name = need(rest, 2, 'text 角色 名字')
-        nodes = page.nodes()
-        n = page.find(role, name, opts['contains'], nodes)
-        inner = inner_text(nodes, n)
-        print(describe(n) + (' 内容=' + inner if inner and inner != n['name'] else ''))
-    elif cmd == 'wait':
-        page.wait_idle()
-        print('页面已就绪')
-    elif cmd == 'audit':
-        count, problems = audit(page.nodes())
-        if problems:
-            raise AgentError('无障碍核对不通过：\n  ' + '\n  '.join(problems))
-        print('无障碍核对通过：' + str(count) + ' 个可操作节点都有名字且不重名')
-    elif cmd == 'shot':
-        (path,) = need(rest, 1, 'shot 文件.png')
-        page.screenshot(path, opts['full'])
-        print('已截图 ' + path)
-    elif cmd == 'eval':
-        (expr,) = need(rest, 1, 'eval 表达式')
-        print(json.dumps(page.evaluate(expr), ensure_ascii=False))
-    elif cmd == 'viewport':
-        if len(rest) < 3:
-            raise AgentError('用法：viewport 宽 高 [倍率]')
-        page.call('Emulation.setDeviceMetricsOverride', {'width': int(rest[1]), 'height': int(rest[2]),
-                  'deviceScaleFactor': float(rest[3]) if len(rest) > 3 else 2, 'mobile': True})
-        print('视口 ' + rest[1] + '×' + rest[2])
-    elif cmd == 'scheme':
-        (value,) = need(rest, 1, 'scheme light|dark')
-        page.call('Emulation.setEmulatedMedia', {'features': [{'name': 'prefers-color-scheme', 'value': value}]})
-        print('配色 ' + value)
-    elif cmd == 'goto':
-        (url,) = need(rest, 1, 'goto 网址')
-        page.call('Page.navigate', {'url': url})
-        time.sleep(0.3)
-        page.wait_idle()
-        print('已打开 ' + url)
-    elif cmd == 'key':
-        (key,) = need(rest, 1, 'key 键名')
-        for kind in ('keyDown', 'keyUp'):
-            page.call('Input.dispatchKeyEvent', {'type': kind, 'key': key, 'code': key})
-        print('已按键 ' + key)
-    elif cmd == 'script':
-        run_script(page, opts)
-    else:
-        raise AgentError('不认识的命令：' + cmd)
+    fn = COMMANDS.get(rest[0])
+    if not fn:
+        raise AgentError('不认识的命令：' + rest[0])
+    fn(page, opts, rest)
 
 
 def run_script(page, opts):
