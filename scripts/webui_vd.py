@@ -14,8 +14,9 @@
 
 命令：
     build              编译 VdHold.java 并转成 dex（需要 javac 与 java；第一次会从 Google Maven 下载 D8，按固定哈希校验）
-    start [--module ID] [--max-seconds N]
-                       建虚拟屏（尺寸与密度取实体屏的），把管理器里已打开过的模块页面另开一份到上面
+    start [--module ID] [--max-seconds N] [--no-bars]
+                       建虚拟屏（尺寸与密度取实体屏的），把管理器里已打开过的模块页面另开一份到上面。
+                       默认让系统在这块屏上也画状态栏（页面读到的顶部安全区与实体屏相同）；--no-bars 不画
     status             虚拟屏是否在、上面最前的页面是什么
     shot 文件.png      取虚拟屏的最近一帧（真实像素）。操作后等约 1 秒再取，否则可能截到过渡动画
     tap X Y [--px]     在虚拟屏上点一下。坐标默认是页面的 CSS 像素，--px 表示设备像素
@@ -25,7 +26,8 @@
 之后照常用 `webui_agent.py --endpoint webview ...`：同一页面开了两份时它取正在显示的那一份。
 
 副作用：在 /data/local/tmp/eta/vd 放 dex、命令管道与日志；启动一个 system 身份的常驻进程（stop 或到时自动退出）；
-在管理器进程里多开一个页面实例（stop 时关掉）。不改模块、不改配置。虚拟屏上没有状态栏与手势条，安全区读数为 0。
+在管理器进程里多开一个页面实例（stop 时关掉）。不改模块、不改配置。
+带状态栏时系统还会在这块屏上放一份桌面与壁纸（随虚拟屏一起消失）；状态栏图标是浅色的、底部手势条不占位（底部安全区读数为 0），这两点与实体屏不同。
 到时自动退出只在页面已经关掉的情况下试过；页面还开着时到点，那个任务按系统的规则会被挪到主屏，可能出现在用户面前，所以用完要 stop。
 """
 import hashlib
@@ -47,6 +49,8 @@ R8_URL = 'https://dl.google.com/android/maven2/com/android/tools/r8/' + R8_VERSI
 WORK = '/data/local/tmp/eta/vd'
 DISPLAY_NAME = 'xtc-webui-accept'
 MODULE = 'xiaomi17_charge_thermal'
+# DisplayManager.VIRTUAL_DISPLAY_FLAG_SHOULD_SHOW_SYSTEM_DECORATIONS：让系统在这块屏上也画状态栏与手势条
+FLAG_SYSTEM_DECORATIONS = 1 << 9
 # app_process 需要的环境变量：Debian 进来的 shell 里没有，从 system_server 的环境里抄
 ENV_KEYS = ('ANDROID_ROOT', 'ANDROID_DATA', 'ANDROID_ART_ROOT', 'ANDROID_I18N_ROOT', 'ANDROID_TZDATA_ROOT', 'ANDROID_STORAGE',
             'ANDROID_ASSETS', 'BOOTCLASSPATH', 'DEX2OATBOOTCLASSPATH', 'SYSTEMSERVERCLASSPATH', 'STANDALONE_SYSTEMSERVER_JARS')
@@ -207,13 +211,15 @@ def open_page(did, module):
 
 
 def cmd_start(args):
-    module, max_seconds = MODULE, 1800
+    module, max_seconds, extra = MODULE, 1800, FLAG_SYSTEM_DECORATIONS
     while args:
         flag = args.pop(0)
         if flag == '--module' and args:
             module = args.pop(0)
         elif flag == '--max-seconds' and args:
             max_seconds = int(args.pop(0))
+        elif flag == '--no-bars':
+            extra = 0
         else:
             raise VdError('不认识的参数：' + flag)
     if display_id() is not None:
@@ -230,7 +236,7 @@ def cmd_start(args):
             'cd ' + WORK + ' && rm -f ctl log out/*.png && mkfifo ctl && chmod 600 ctl && : > log')
     # 命令管道以读写方式打开：没有别的写入方时也不会读到文件尾，程序一直等命令
     runner = ('cd ' + WORK + ' && exec 3<>ctl && ' + exports + ' && export CLASSPATH=' + WORK + '/vdhold.dex && exec app_process / VdHold '
-              + str(width) + ' ' + str(height) + ' ' + str(dpi) + ' ' + str(max_seconds) + ' <&3 >>log 2>&1')
+              + str(width) + ' ' + str(height) + ' ' + str(dpi) + ' ' + str(max_seconds) + ' ' + str(extra) + ' <&3 >>log 2>&1')
     android('nohup sh -c "' + runner.replace('"', '\\"') + '" >/dev/null 2>&1 &')
     did = int(wait_log(r'^VD_READY:(\d+)$', 20).group(1))
     try:
@@ -238,6 +244,8 @@ def cmd_start(args):
     except VdError:
         release()
         raise
+    # 记下打开的是哪个页面：stop 只把它返回掉（带状态栏时这块屏上还有系统放的桌面，那个不用管，随虚拟屏一起消失）
+    android("echo '" + comp + "' > " + WORK + '/page')
     print('虚拟屏 ' + str(did) + '（' + str(width) + '×' + str(height) + '，密度 ' + str(dpi) + '），页面 ' + comp + ' 已打开；最长保留 ' + str(max_seconds) + ' 秒')
 
 
@@ -297,15 +305,17 @@ def release():
     if display_id() is not None:
         android("echo release > " + WORK + '/ctl')
         wait_log(r'^VD_RELEASED$', 10, start)
-    android('rm -f ' + WORK + '/ctl ' + WORK + '/out/*.png', check=False)
+    android('rm -f ' + WORK + '/ctl ' + WORK + '/page ' + WORK + '/out/*.png', check=False)
 
 
 def cmd_stop(_args):
     did = display_id()
     if did is not None:
-        # 先把虚拟屏上的页面逐个返回掉：留着的话，释放虚拟屏时任务会被挪到主屏
+        # 先把虚拟屏上的模块页面返回掉：留着的话，释放虚拟屏时任务会被挪到主屏
+        page = android('cat ' + WORK + '/page 2>/dev/null', check=False).strip()
         for _ in range(4):
-            if not top_activity(android('dumpsys activity activities 2>/dev/null'), did):
+            top = top_activity(android('dumpsys activity activities 2>/dev/null'), did)
+            if not top or (page and top != page):
                 break
             android('input -d ' + str(did) + ' keyevent 4')
             time.sleep(1)

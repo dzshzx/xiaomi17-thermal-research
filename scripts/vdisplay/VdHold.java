@@ -11,7 +11,7 @@ import java.nio.ByteBuffer;
  * 自带焦点、不抢主屏焦点的虚拟屏，画面进本进程的 ImageReader。
  *
  * 由 scripts/webui_vd.py 构建、推送与启动，不单独使用。
- * 用法：app_process / VdHold 宽 高 密度 [最长存活秒数，默认 1800]
+ * 用法：app_process / VdHold 宽 高 密度 [最长存活秒数，默认 1800] [附加的虚拟屏标志位，默认 0]
  * 标准输出：VD_READY:<displayId>；标准输入逐行命令：
  *   shot <png 路径>   把最近一帧存成 PNG，回 VD_SHOT:<路径> 或 VD_ERR:<原因>
  *   release           释放虚拟屏并退出（标准输入关闭也一样）
@@ -22,7 +22,7 @@ public class VdHold {
     // DisplayManager.VIRTUAL_DISPLAY_FLAG_*：与 Eta 的 TRUSTED_INTERACTIVE_FLAGS 相同
     static final int FLAGS = (1 << 0) | (1 << 3) | (1 << 6) | (1 << 10) | (1 << 11) | (1 << 12) | (1 << 13) | (1 << 14) | (1 << 16);
     static Object reader, vd, latest, handler;
-    static int width, height;
+    static int width, height, extraFlags;
 
     static Class<?> cls(String n) throws Exception { return Class.forName(n); }
 
@@ -44,6 +44,7 @@ public class VdHold {
         width = Integer.parseInt(a[0]);
         height = Integer.parseInt(a[1]);
         int dpi = Integer.parseInt(a[2]);
+        extraFlags = a.length > 4 ? Integer.decode(a[4]) : 0;
         try {
             int id = create(dpi);
             System.out.println("VD_READY:" + id);
@@ -96,7 +97,7 @@ public class VdHold {
         Class<?> cb = cls("android.hardware.display.VirtualDisplayConfig$Builder");
         Object b = cb.getConstructor(String.class, int.class, int.class, int.class).newInstance("xtc-webui-accept", width, height, dpi);
         cb.getMethod("setSurface", cls("android.view.Surface")).invoke(b, surface);
-        cb.getMethod("setFlags", int.class).invoke(b, FLAGS);
+        cb.getMethod("setFlags", int.class).invoke(b, FLAGS | extraFlags);
         Object config = call(b, "build");
 
         Class<?> dmgC = cls("android.hardware.display.DisplayManagerGlobal");
