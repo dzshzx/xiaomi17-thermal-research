@@ -12,6 +12,7 @@ sh scripts/lint.sh               # 检查器、函数复杂度与代码文件行
 node scripts/test_webui_units.js # WebUI 语法与 pure 段换算
 uv run --script scripts/test_deploy_inplace.py # 隔离部署与回滚
 uv run --script scripts/test_webui_vd.py # 后台虚拟屏工具的解析函数
+uv run --script scripts/test_load_thermal_analyze.py # LMH 负载分析脚本的 meta 解析与时间窗统计
 (cd module/v3/daemon && go vet ./... && go test -count=1 ./...)   # Go 守护单元测试（本机架构；含安装与卸载脚本约定用例）与打包清单回归
 ```
 
@@ -19,7 +20,7 @@ uv run --script scripts/test_webui_vd.py # 后台虚拟屏工具的解析函数
 
 | 脚本 | 用途 |
 |---|---|
-| `verify.sh` | **交付前离线检查**：check.sh、lint.sh、WebUI、原地部署与打包清单测试、后台虚拟屏工具的解析函数、Go 守护的 gofmt/go vet/go test 与温控策略工程研究原型回归，任一失败即停；每次全跑；release.sh 与 CI 都调用它，`--quiet` 只出结论 |
+| `verify.sh` | **交付前离线检查**：check.sh、lint.sh、WebUI、原地部署与打包清单测试、后台虚拟屏工具的解析函数、Go 守护的 gofmt/go vet/go test、温控策略工程研究原型与 LMH 负载分析脚本回归，任一失败即停；每次全跑；release.sh 与 CI 都调用它，`--quiet` 只出结论 |
 | `check.sh` | **仓库守卫**：拦写死节点路径 / shell 语法 / WebUI 写死版本号。CI 也跑 |
 | `lint.sh` | **检查器与上限**：Python 过 ruff check、shebang 与可执行位一致、函数圈复杂度上限 15；Shell 脚本过 shellcheck（设备端脚本按 POSIX sh 查）；Go 守护过 staticcheck 与函数认知复杂度上限 30（测试也算，不接受 `gocognit:ignore`）；页面脚本与 Node 测试脚本过 eslint 与函数圈复杂度上限 15（行内 `eslint-disable` 不生效；页面脚本另按加载顺序拼成一份查未定义与未使用的名字）；代码文件不超过 2000 行。`data/`、`references/`、`experiments/` 不查。工具经 uvx、`go run 包@版本` 与 `npm ci`（装进已忽略的 `scripts/eslint/node_modules/`）取，版本固定在脚本常量与 `scripts/eslint/package-lock.json` 里 |
 | `webui_mock_test.py` | WebUI 离线模拟页：注入模拟 KernelSU 桥接与真实命令输出，生成可操作页面与强制深色版；`?sc=` 切换充电/保护触发/配置层关闭等场景，写命令与提示记录在不显示的 `#mockcmds`、`#mocktoast`（role=log）。用法 `uv run --script scripts/webui_mock_test.py 采集目录 输出目录` |
@@ -113,6 +114,8 @@ uv run --script scripts/test_webui_vd.py # 后台虚拟屏工具的解析函数
 
 `load_thermal_analyze.py`：离线分析上述输出，给出稳态温度与主导传感器、LMH首次下降、三个时间窗的请求/LMH上报/PMU时钟/IPC。用法 `uv run --script scripts/load_thermal_analyze.py 根目录 步骤...`。
 
+`test_load_thermal_analyze.py`：上一项的离线用例，meta.txt 解析用合成样本与 data/load-thermal 下留档的真实步骤，时间窗统计用合成的 trace 事件、计数器与采样行；只读仓里的文件，不碰设备。
+
 `trace_lmh_limits.sh`：Android短时独立trace实例，同时观察SCMI PERF普通/快速通道的LIMITS_SET和LEVEL_SET及LMH事件；20秒后保存并清理。不修改温控配置，不制造负载。
 
 `pdp_window_trace.py`：固定PDP镜像的DVFS窗口、LLM来源6/20有界指令回放；使用合成内存，生成21个用例的路径与请求记录。用法 `uv run --script scripts/pdp_window_trace.py 固件副本 输出目录`。
@@ -147,4 +150,4 @@ uv run --script scripts/test_webui_vd.py # 后台虚拟屏工具的解析函数
 
 `replay_quickcharge_baa.py`：检查本机quickchg KO身份，执行真实BAA更新器核心后接温度门控；合成内存，显式分配/复制/释放/日志替身，不打开/dev接口。各表12项，结果不构成高温实机验收。构造参数`allocation_fail_at`可注入分配失败，命令行默认不注入。
 
-`test_strategy_engineering.py`：24项离线正反例，涵盖codec已知明文oracle/异常与GPU段作用域。用法 `PYTHONDONTWRITEBYTECODE=1 uv run --script scripts/test_strategy_engineering.py`；不操作设备控制节点。
+`test_strategy_engineering.py`：64项离线正反例，涵盖codec已知明文oracle/异常、GPU与有线充电段作用域、模块四套载荷之间正好差这两项删除、Perf资源串解析（含按留档perf-audit.json重建的1238条真实资源）与资源映射、BAA回放与留档的两份输出逐字节一致（需要已安装的aarch64-linux-gnu-objdump，缺少时这一项跳过）。用法 `PYTHONDONTWRITEBYTECODE=1 uv run --script scripts/test_strategy_engineering.py`；不操作设备控制节点。

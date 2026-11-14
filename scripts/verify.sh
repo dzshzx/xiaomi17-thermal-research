@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 交付前离线检查（均不触碰真实 sysfs）的唯一清单：仓库守卫、检查器与复杂度上限（lint.sh）、WebUI、原地部署与打包清单测试、Go 守护的格式/静态检查/单元测试与温控策略工程研究原型回归；release.sh、发布 CI（release.yml）与推送 CI（ci.yml）都调用它。
+# 交付前离线检查（均不触碰真实 sysfs）的唯一清单：仓库守卫、检查器与复杂度上限（lint.sh）、WebUI、原地部署与打包清单测试、Go 守护的格式/静态检查/单元测试、温控策略工程研究原型与 LMH 负载分析脚本回归；release.sh、发布 CI（release.yml）与推送 CI（ci.yml）都调用它。
 #
 # 用法:  bash scripts/verify.sh          # 在仓库根运行，每次全跑，输出各项完整日志
 #        bash scripts/verify.sh --quiet  # check.sh 只出结论，其余各项通过时不输出、失败时打印日志末尾
@@ -54,6 +54,7 @@ run go_fmt go_fmt
 run go_vet sh -c 'cd module/v3/daemon && go vet ./...'
 # -count=1：打包清单回归读的是模块目录之外的 module/v3 与 git 的文件清单，go 的测试缓存不跟踪它们，带缓存会漏报
 run go_test sh -c 'cd module/v3/daemon && go test -count=1 ./...'
-# 研究原型回归：温控策略工程；不随模块发布，不碰设备。
+# 研究工具回归：温控策略工程原型、LMH 负载分析；不随模块发布，不碰设备。
 run test_strategy_engineering uv run --script scripts/test_strategy_engineering.py
+run test_load_thermal_analyze uv run --script scripts/test_load_thermal_analyze.py
 echo "OK: 离线检查全部通过"
