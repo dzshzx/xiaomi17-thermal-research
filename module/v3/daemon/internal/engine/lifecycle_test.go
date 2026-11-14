@@ -10,6 +10,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/dzshzx/xiaomi17-thermal-research/module/v3/daemon/internal/conf"
 )
 
 func (f *fx) lockDir() string { return filepath.Join(f.data, "daemon.lock") }
@@ -78,7 +80,7 @@ func TestLockStale(t *testing.T) {
 	}
 }
 
-// 启动：默认配置写出（与 run_core.sh 逐字节相同）、启动日志、discover、清理废弃文件
+// 启动：配置缺失时写出模块的 config.default.conf、启动日志、discover、清理废弃文件
 func TestStartupLogs(t *testing.T) {
 	f := newFx(t, "")
 	f.mw("run.sh", "x")
@@ -86,7 +88,9 @@ func TestStartupLogs(t *testing.T) {
 	os.MkdirAll(filepath.Join(f.mod, "run_layer.sh"), 0o755) // 目录：rm -f 删不掉，不算清理
 	f.start()
 	b, _ := os.ReadFile(filepath.Join(f.data, "config.conf"))
-	eq(t, "default conf", string(b), defaultConfText)
+	eq(t, "default conf", string(b), string(moduleDefaultConf(t)))
+	// 写出的默认文件与没有配置文件时按内置默认生效的值逐项相同
+	eq(t, "default values", strings.Join(f.e.cfg.Values(), "\n"), strings.Join(conf.Load(filepath.Join(f.data, "missing.conf")).Values(), "\n"))
 	lg := f.log()
 	for _, s := range []string{
 		"[run] start v3.0.0: ENABLE=1 RT=1/51000 CH=1/1",
@@ -114,6 +118,24 @@ func TestStartupLogs(t *testing.T) {
 	if len(f.e.tabF0) != 3 || f.e.tabG0[2] != 578000000 {
 		t.Errorf("tables %v %v", f.e.tabF0, f.e.tabG0)
 	}
+}
+
+// 模块目录里没有 config.default.conf：不写配置文件，按内置默认启动；之后写入的配置照常热重载
+func TestStartupWithoutModuleDefaultConf(t *testing.T) {
+	f := newFx(t, "")
+	os.Remove(filepath.Join(f.mod, defaultConfName))
+	e := f.start()
+	p := filepath.Join(f.data, "config.conf")
+	if _, err := os.Stat(p); err == nil {
+		t.Fatal("config.conf must not be written without the module default")
+	}
+	contains(t, f.log(), "[run] start v3.0.0: ENABLE=1 RT=1/51000 CH=1/1")
+	e.Tick()
+	eq(t, "conf_sha missing", f.state()["conf_sha"], "")
+	os.WriteFile(p, []byte("RUNTIME_ENABLE=0\n"), 0o644)
+	e.Tick()
+	contains(t, f.log(), "[run] config reloaded: RT=0 CH=1")
+	eq(t, "conf_sha", f.state()["conf_sha"], shaOf(p))
 }
 
 // 节点缺失降级运行；GPU 退化到 type=kgsl；标定表缺失回退 sysfs 可用频率（降序）

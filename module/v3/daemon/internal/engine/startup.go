@@ -20,27 +20,10 @@ import (
 // obsoleteFiles 是 clean.sh 的废弃清单（v3 起守护启动时按同一清单在进程内清理）；只增不减。
 var obsoleteFiles = []string{"status.sh", "run.sh", "run_core.sh", "run_layer.sh", "webroot/style.css", "webroot/ui.js"}
 
-// defaultConfText 是 run_core.sh 在配置文件缺失时写出的内容（逐字节照搬，保证 conf_sha 与 shell 一致）。
-const defaultConfText = `# xiaomi17_charge_thermal v2.0 配置（温度 0.1°C；改完自动重载，无需重启）
-ENABLE=1
-RUNTIME_ENABLE=1
-RUNTIME_TRIGGER=51000
-RUNTIME_CURVE=420:0/0 460:3187200/4262400 500:2745600/3859200 540:2227200/3129600 570:1900800/2880000
-RUNTIME_WITHDRAW=570
-BOOST_ENABLE=1
-CHARGE_ENABLE=1
-CHARGE_CLAMP=1
-CHARGE_CURVE=400:18400 450:8000 480:5000
-FUSE_TEMP=480
-TDIE_FUSE=850
-TDIE_REARM=750
-REARM_ENABLE=1
-REARM_TEMP=430
-REARM_HOLD=120
-REASSERT=1
-`
+// defaultConfName 是模块目录里的默认配置，安装钩子 customize.sh 首装时复制的也是它。
+const defaultConfName = "config.default.conf"
 
-// Start 是 run.sh 的启动段：锁、pid、默认配置、加载、启动日志、等待节点、discover、清理废弃文件。
+// Start 是守护的启动段：锁、pid、默认配置、加载、启动日志、等待节点、discover、清理废弃文件。
 // 返回 startOK(0) 进入主循环；startOther(-1) 表示已有实例（进程退出码 0）；1 为启动失败。
 func (e *Engine) Start() int {
 	os.MkdirAll(e.env.Data, 0o755)
@@ -53,7 +36,7 @@ func (e *Engine) Start() int {
 
 	e.loadTables()
 	if !nodes.IsFile(e.confPath) {
-		os.WriteFile(e.confPath, []byte(defaultConfText), 0o644)
+		e.writeDefaultConf()
 	}
 	// 先取 mtime 再读配置：等待节点（最长约 180 秒）期间的保存会在首轮被发现并重载
 	e.confMT, e.confFound = e.confStat()
@@ -94,6 +77,14 @@ func (e *Engine) Start() int {
 		e.log("clean:" + c)
 	}
 	return startOK
+}
+
+// writeDefaultConf 在配置文件缺失时复制模块目录的 config.default.conf，WebUI 与 ctl set 都要求配置文件存在；
+// 读不到就不写，配置按内置默认（conf.Defaults）生效，与默认文件的生效值相同。
+func (e *Engine) writeDefaultConf() {
+	if b, err := os.ReadFile(e.env.ModFile(defaultConfName)); err == nil {
+		os.WriteFile(e.confPath, b, 0o644)
+	}
 }
 
 // acquireLock 是 mkdir 原子锁。不用扫描 /proc——两个实例几乎同时启动时，先启动者的 /proc 条目

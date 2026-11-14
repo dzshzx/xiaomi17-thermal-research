@@ -85,6 +85,7 @@ func newFx(t *testing.T, conf string) *fx {
 	f.mw("module.prop", "id=xiaomi17_charge_thermal\nversion=v3.0.0\nversionCode=3000\n")
 	f.mw("freq_table.conf", "F0=3000 2000 1000\nF6=3000 2000 1000\n")
 	f.mw("gpu_freq_table.conf", "G0=1200000000 1100000000 578000000\n")
+	f.mw(defaultConfName, string(moduleDefaultConf(t)))
 	os.MkdirAll(f.data, 0o755)
 	if conf != "" {
 		os.WriteFile(filepath.Join(f.data, "config.conf"), []byte(conf), 0o644)
@@ -105,6 +106,19 @@ func newFx(t *testing.T, conf string) *fx {
 	e.layerTick = func(want bool, set string) { f.ticks = append(f.ticks, "layer"); f.lastWant, f.lastSet = want, set }
 	e.tjStep = func(in layer.TJInputs) { f.ticks = append(f.ticks, "tj") }
 	return f
+}
+
+// moduleSrc 是模块源码目录 module/v3（测试读它之外的文件，go test 要带 -count=1 才不走缓存）。
+const moduleSrc = "../../.."
+
+// moduleDefaultConf 读模块源码里的 config.default.conf。
+func moduleDefaultConf(t *testing.T) []byte {
+	t.Helper()
+	b, err := os.ReadFile(filepath.Join(moduleSrc, defaultConfName))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
 }
 
 // start 跑启动段，要求进入主循环。
