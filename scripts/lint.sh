@@ -1,23 +1,24 @@
 #!/usr/bin/env sh
 # 检查器、函数复杂度与代码文件行数上限。verify.sh 调用，也可单独运行：sh scripts/lint.sh
 #
-# Python 过 ruff check（默认规则集）与函数圈复杂度上限；Shell 过 shellcheck；Go 守护过 staticcheck 与
+# Python 过 ruff check（默认规则集）与函数认知复杂度上限（complexipy）；Shell 过 shellcheck；Go 守护过 staticcheck 与
 # 函数认知复杂度上限（测试文件里的函数也算）；页面脚本与 Node 测试脚本过 eslint（推荐规则集）与函数
 # 圈复杂度上限；
 # 代码文件不超过行数上限。
 # data/、references/、experiments/ 是留档材料，不查。
-# 工具版本固定在下方常量：ruff 与 shellcheck 经 uvx 取，staticcheck 与 gocognit 经 go run 包@版本 取，不进 go.mod；
+# 工具版本固定在下方常量：ruff、complexipy 与 shellcheck 经 uvx 取，staticcheck 与 gocognit 经 go run 包@版本 取，不进 go.mod；
 # eslint 的版本固定在 scripts/eslint/package-lock.json，每次由 npm ci 装进 scripts/eslint/node_modules（已忽略）。
 # 每一步直接调用工具并原样透出它的输出，任一步非零即退出。须保持 POSIX sh 可解析（check.sh 第 2 项）。
 set -eu
 cd "$(dirname "$0")/.."
 
 RUFF_VERSION=0.17.3
+COMPLEXIPY_VERSION=8.3.0
 # PyPI 包 shellcheck-py 分发 shellcheck，该版本内置 shellcheck 0.11.0。
 SHELLCHECK_PY_VERSION=0.11.0.1
 STATICCHECK=honnef.co/go/tools/cmd/staticcheck@v0.8.2
 GOCOGNIT=github.com/uudashr/gocognit/cmd/gocognit@v1.3.0
-# Python 与 JS 函数圈复杂度、Go 函数认知复杂度、单个代码文件行数的上限。
+# Python 函数认知复杂度与 JS 函数圈复杂度、Go 函数认知复杂度、单个代码文件行数的上限。
 MAX_COMPLEXITY=15
 MAX_COGNITIVE=30
 MAX_LINES=2000
@@ -48,10 +49,10 @@ tr '\0' '\n' <"$LIST" | {
   done
   exit "$rc"
 }
-# 复杂度不认行内的 noqa，要放宽只能改这里。
-echo "== Python 函数圈复杂度不超过 $MAX_COMPLEXITY"
-xargs -0 -r uvx -q "ruff==$RUFF_VERSION" check --isolated --select C901 --ignore-noqa \
-  --config "lint.mccabe.max-complexity=$MAX_COMPLEXITY" --output-format concise -- <"$LIST"
+# --no-ignore：复杂度不认行内的 noqa: complexipy，要放宽只能改这里；缓存放仓外，不在仓里建 .complexipy_cache。
+echo "== Python 函数认知复杂度不超过 $MAX_COMPLEXITY"
+xargs -0 -r uvx -q "complexipy==$COMPLEXIPY_VERSION" --cache-dir "${XDG_CACHE_HOME:-$HOME/.cache}/complexipy" \
+  --max-complexity-allowed "$MAX_COMPLEXITY" --no-ignore --failed --plain -- <"$LIST"
 
 # 设备端脚本的 shebang 是 /system/bin/sh，shellcheck 按 POSIX sh 查。
 echo "== shellcheck"

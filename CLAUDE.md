@@ -12,7 +12,7 @@ Xiaomi 17（pudding，SM8850/canoe）的温控机制研究与 KernelSU 模块 `x
 
 ## 常用命令
 
-交付前离线检查：`bash scripts/verify.sh` 每次全跑（`--quiet` 只出结论），单项命令见 scripts/README.md。其中 `scripts/lint.sh` 拦检查器命中、函数复杂度超线（Python 与 JS 圈复杂度 15、Go 认知复杂度 30）与超过 2000 行的代码文件；复杂度不接受代码里的豁免标记。
+交付前离线检查：`bash scripts/verify.sh` 每次全跑（`--quiet` 只出结论），单项命令见 scripts/README.md。其中 `scripts/lint.sh` 拦检查器命中、函数复杂度超线（Python 认知复杂度 15、JS 圈复杂度 15、Go 认知复杂度 30）与超过 2000 行的代码文件；复杂度不接受代码里的豁免标记。
 
 - 守护的离线用例都在 Go 测试里（`cd module/v3/daemon && go test ./...`，`-run <名称>` 选用例）；Python/Node 测试脚本没有单用例选择器，整文件运行只需数秒。
 - 构建：先 `bash scripts/build_daemon.sh`（断言 Go 工具链等于 `module/v3/daemon/go.mod` 的 `go` 行，交叉构建 `module/v3/xtcd`，已忽略不入库），再 `go -C module/v3/daemon run ./cmd/release zip [--suffix <标记>]`，产物在已忽略的 `module/release/`；候选用 `--suffix` 带改动哈希，与同版本号正式包区分。
