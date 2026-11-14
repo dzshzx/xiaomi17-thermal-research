@@ -33,7 +33,7 @@
 
 ## 手机上的备份与正式包
 
-`/data/local/tmp/eta/` 下留着两个模块备份：`module-backup-20261114-180839`（v3.0.7 正式包）与 `module-backup-20261114-194322`（候选 `cogc-289b38f`），以及正式包目录 `release-v307/`、`release-v308/`。
+2026-11-14 收尾时删除了 `/data/local/tmp/eta/` 下当天的两个模块备份：`module-backup-20261114-180839`（v3.0.7 正式包）与 `module-backup-20261114-194322`（候选 `cogc-289b38f`）；本页提到的这两个路径在手机上已不存在。删除后守护仍是 PID 912、ARMED，配置 `cd1ba1af…`，boot_id 不变。要回到旧版只能走管理器刷入 GitHub Release 上的正式包。正式包目录 `release-v307/`、`release-v308/`、虚拟屏工具的 `vd/` 与顶层的 `deploy_inplace.sh` 没有动。
 
 ## 未验
 
