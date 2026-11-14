@@ -84,6 +84,10 @@ function cv(conf, k){
   if (TJ_NUM.indexOf(k) >= 0) return String(tjEff(conf)[k]);
   const v = String(conf[k] == null ? '' : conf[k]).trim();
   if (v === '') return CONF_DEFAULT[k] || '';
+  return cvNorm(k, v);
+}
+// 非空值按所属清单回落：开关只认 0/1，清零回默认，降温缓冲封顶 50；不在清单里的原样
+function cvNorm(k, v){
   const num = /^[0-9]+$/.test(v);
   if (CONF_BOOL.indexOf(k) >= 0) return (v === '0' || v === '1') ? v : CONF_DEFAULT[k];
   if (CONF_ZERO_DEFAULT.indexOf(k) >= 0) return (num && +v > 0) ? String(+v) : CONF_DEFAULT[k];
@@ -170,35 +174,57 @@ function tjOwned(tjs){
 }
 // 配置层的徽标与说明
 function layerLines(o, skip){
-  const { layer, reload, rvErr, enabled } = o;
-  o.layerBadge = reload ? { cls: 'b-warn', text: '待生效' } : layer === 'active' ? { cls: 'b-on', text: '已接管' } : layer === 'error:restore' ? { cls: 'b-warn', text: '待恢复' }
-    : rvErr ? { cls: 'b-err', text: '撤回失败' } : (skip ? { cls: 'b-warn', text: '未接管' } : { cls: 'b-off', text: '系统默认' });
-  o.layerLine = reload ? '模块已放好温控文件，系统温控服务还没确认重新加载，稍后自动重试'
-    : layer === 'active' ? '芯片降频温度由本模块设定'
-    : layer === 'error:restore' ? '模块已撤回温控文件，系统温控恢复还没确认，稍后自动重试'
-    : rvErr ? '模块没能撤回温控文件，芯片暂按 95°C 降频，30 秒后自动重试'
-    : (skip || (enabled ? '模块正在接管，稍等几秒' : '系统默认：芯片 95°C 降频'));
+  o.layerBadge = layerBadgeOf(o, skip);
+  o.layerLine = layerLineOf(o, skip);
+}
+// error:restore 要先于 rvErr（error: 开头）判断
+function layerBadgeOf({ layer, reload, rvErr }, skip){
+  if (reload) return { cls: 'b-warn', text: '待生效' };
+  if (layer === 'active') return { cls: 'b-on', text: '已接管' };
+  if (layer === 'error:restore') return { cls: 'b-warn', text: '待恢复' };
+  if (rvErr) return { cls: 'b-err', text: '撤回失败' };
+  return skip ? { cls: 'b-warn', text: '未接管' } : { cls: 'b-off', text: '系统默认' };
+}
+function layerLineOf({ layer, reload, rvErr, enabled }, skip){
+  if (reload) return '模块已放好温控文件，系统温控服务还没确认重新加载，稍后自动重试';
+  if (layer === 'active') return '芯片降频温度由本模块设定';
+  if (layer === 'error:restore') return '模块已撤回温控文件，系统温控恢复还没确认，稍后自动重试';
+  if (rvErr) return '模块没能撤回温控文件，芯片暂按 95°C 降频，30 秒后自动重试';
+  return skip || (enabled ? '模块正在接管，稍等几秒' : '系统默认：芯片 95°C 降频');
 }
 // 芯片阈值的徽标与说明
 function tjLines(o, skip){
-  const { tjs, tgt, grd } = o;
-  o.tjBadge = tjs === 'armed' ? { cls: 'b-on', text: '生效' } : tjs === 'guard' ? { cls: 'b-err', text: '保护中' }
-    : tjs === 'fuse' ? { cls: 'b-err', text: '电池保护中' } : tjs === 'fault' ? { cls: 'b-err', text: '温度读不到' } : { cls: 'b-off', text: '系统默认' };
-  o.tjLine = tjs === 'armed' ? ('模块已设定：' + fmtMC(tgt) + ' 降频，' + fmtMC(grd) + ' 触发保护')
-    : tjs === 'guard' ? '保护中：芯片按 95°C 降频，降温后恢复'
-    : tjs === 'fuse' ? '电池保护期间芯片按 95°C 降频'
-    : tjs === 'fault' ? '芯片温度读不到，按 95°C 降频，读数恢复后恢复'
-    : (skip || '系统默认：95°C');
+  o.tjBadge = tjBadgeOf(o.tjs);
+  o.tjLine = tjLineOf(o, skip);
+}
+function tjBadgeOf(tjs){
+  if (tjs === 'armed') return { cls: 'b-on', text: '生效' };
+  if (tjs === 'guard') return { cls: 'b-err', text: '保护中' };
+  if (tjs === 'fuse') return { cls: 'b-err', text: '电池保护中' };
+  if (tjs === 'fault') return { cls: 'b-err', text: '温度读不到' };
+  return { cls: 'b-off', text: '系统默认' };
+}
+function tjLineOf({ tjs, tgt, grd }, skip){
+  if (tjs === 'armed') return '模块已设定：' + fmtMC(tgt) + ' 降频，' + fmtMC(grd) + ' 触发保护';
+  if (tjs === 'guard') return '保护中：芯片按 95°C 降频，降温后恢复';
+  if (tjs === 'fuse') return '电池保护期间芯片按 95°C 降频';
+  if (tjs === 'fault') return '芯片温度读不到，按 95°C 降频，读数恢复后恢复';
+  return skip || '系统默认：95°C';
 }
 // 系统按场景压 GPU 频率的段
 function gpuStockLines(o, hasG){
   const { layer, reload, enabled, gOff, gRemoved } = o;
   const gPend = reload && (hasG || gOff);
   o.gBadge = gPend ? { cls: 'b-warn', text: '待生效' } : gRemoved ? { cls: 'b-on', text: '已取消' } : { cls: 'b-off', text: '系统默认' };
-  o.gLine = gPend ? (hasG ? '取消系统 GPU 限频还没生效，等系统温控服务重新加载' : '电池保护中，正在恢复系统 GPU 限频，等系统温控服务重新加载')
-    : gRemoved ? '系统不再按场景压低 GPU 频率（硬件自保护仍在）'
-    : (gOff && layer === 'active' ? '电池保护期间暂时恢复系统 GPU 限频'
-    : (gOff ? (enabled ? '接管未生效，系统 GPU 限频仍在' : '需先打开「接管系统温控」') : '系统照常按场景压低 GPU 频率'));
+  o.gLine = gpuStockLine(gPend, hasG, gRemoved, gOff && layer === 'active', gOff, enabled);
+}
+// held：保护期间临时换回了系统限频（打开了取消开关、配置层仍在接管）
+function gpuStockLine(gPend, hasG, gRemoved, held, gOff, enabled){
+  if (gPend) return hasG ? '取消系统 GPU 限频还没生效，等系统温控服务重新加载' : '电池保护中，正在恢复系统 GPU 限频，等系统温控服务重新加载';
+  if (gRemoved) return '系统不再按场景压低 GPU 频率（硬件自保护仍在）';
+  if (held) return '电池保护期间暂时恢复系统 GPU 限频';
+  if (gOff) return enabled ? '接管未生效，系统 GPU 限频仍在' : '需先打开「接管系统温控」';
+  return '系统照常按场景压低 GPU 频率';
 }
 // 系统按机身温度压充电的段：与 GPU 段同一套配置层
 function chgStockLines(o, hasC, kv){
@@ -206,10 +232,15 @@ function chgStockLines(o, hasC, kv){
   const tripped = (kv.mode || '').trim() === 'TRIPPED';
   const cPend = reload && (hasC || cOff);
   o.cBadge = cPend ? { cls: 'b-warn', text: '待生效' } : cRemoved ? { cls: 'b-on', text: '已取消' } : { cls: 'b-off', text: '系统默认' };
-  o.cLine = cPend ? (hasC ? '取消系统按机身温度压充电还没生效，等系统温控服务重新加载' : '保护中，正在恢复系统充电温控，等系统温控服务重新加载')
-    : cRemoved ? '系统不再按机身温度压充电；充电只受本模块曲线、保护和系统 48°C 停充约束'
-    : (cOff && layer === 'active' && tripped ? '保护期间暂时恢复系统按机身温度压充电'
-    : (cOff ? (enabled ? '接管未生效，系统充电温控仍在' : '需先打开「接管系统温控」') : '系统照常按机身温度压充电（45.5°C 起压到 1 A 以下）'));
+  o.cLine = chgStockLine(cPend, hasC, cRemoved, cOff && layer === 'active' && tripped, cOff, enabled);
+}
+// held：保护期间临时换回了系统充电温控（打开了取消开关、配置层仍在接管）
+function chgStockLine(cPend, hasC, cRemoved, held, cOff, enabled){
+  if (cPend) return hasC ? '取消系统按机身温度压充电还没生效，等系统温控服务重新加载' : '保护中，正在恢复系统充电温控，等系统温控服务重新加载';
+  if (cRemoved) return '系统不再按机身温度压充电；充电只受本模块曲线、保护和系统 48°C 停充约束';
+  if (held) return '保护期间暂时恢复系统按机身温度压充电';
+  if (cOff) return enabled ? '接管未生效，系统充电温控仍在' : '需先打开「接管系统温控」';
+  return '系统照常按机身温度压充电（45.5°C 起压到 1 A 以下）';
 }
 function layerInfo(S){
   const kv = S.st, conf = S.cf;
@@ -253,13 +284,17 @@ function chargeModRow(o, on, m, kv, conf, fresh){
   if (!on) { o.mode = 'off'; o.badge = { cls: 'b-off', text: '交给系统' }; o.mod = '模块未参与（充电曲线已关闭）'; o.short = '交给系统'; o.word = '交给系统'; }
   else if (m === 'bypass') { o.mode = 'bypass'; o.badge = { cls: 'b-on', text: '放行' };
     o.mod = '模块已放行：系统充电温控被屏蔽'; o.short = '放行'; o.word = '放行'; }
-  else if (m.indexOf('limit:') === 0) { const lim = int(m.slice(6)) || 0, band = int(kv.ch_band); o.mode = 'limit'; o.badge = { cls: 'b-on', text: '封顶 ' + chA(lim) };
-    // 曲线这一档的值比实际封顶值大：守护写入前取了较小值（充电器规格 CHARGE_CLAMP；第 1 档起点以下还看系统保护的几张票）
-    const row = band ? parseCurve2(cv(conf, 'CHARGE_CURVE'))[band - 1] : null, clamped = fresh && row && row[1] > lim;
-    o.mod = '模块已封顶 ' + chA(lim) + (band ? '（曲线第 ' + band + ' 档' + (clamped ? '为 ' + chA(row[1]) + '，按' + (band === 1 ? '充电器规格或系统保护' : '充电器规格') + '取较小值' : '') + '）' : '') + '；封顶期间系统充电温控同时参与'; o.short = chA(lim); o.word = '封顶'; }
+  else if (m.indexOf('limit:') === 0) chargeLimitRow(o, m, kv, conf, fresh);
   else if (m === 'original') { o.mode = 'original'; o.badge = { cls: 'b-off', text: '交给系统' }; o.mod = '模块未参与（曲线在这个温度段设为交给系统，或读不到电池温度）'; o.short = '交给系统'; o.word = '交给系统'; }
   else if (m === 'error') { o.mode = 'error'; o.badge = { cls: 'b-err', text: '交还失败' }; o.mod = '模块交还系统失败，请看日志'; o.short = '交还失败'; o.word = '交还失败'; }
   else { o.mode = ''; o.badge = { cls: 'b-off', text: '—' }; o.mod = '—'; o.short = '—'; o.word = '—'; }
+}
+// 模块行的封顶情形（ch_mode 为 limit:<mA>）
+function chargeLimitRow(o, m, kv, conf, fresh){
+  const lim = int(m.slice(6)) || 0, band = int(kv.ch_band); o.mode = 'limit'; o.badge = { cls: 'b-on', text: '封顶 ' + chA(lim) };
+  // 曲线这一档的值比实际封顶值大：守护写入前取了较小值（充电器规格 CHARGE_CLAMP；第 1 档起点以下还看系统保护的几张票）
+  const row = band ? parseCurve2(cv(conf, 'CHARGE_CURVE'))[band - 1] : null, clamped = fresh && row && row[1] > lim;
+  o.mod = '模块已封顶 ' + chA(lim) + (band ? '（曲线第 ' + band + ' 档' + (clamped ? '为 ' + chA(row[1]) + '，按' + (band === 1 ? '充电器规格或系统保护' : '充电器规格') + '取较小值' : '') + '）' : '') + '；封顶期间系统充电温控同时参与'; o.short = chA(lim); o.word = '封顶';
 }
 // 系统行：系统充电温控档位 + 台账生效者
 function chargeSysRow(o, S, kv){
@@ -433,15 +468,26 @@ function parseEvents(txt, max){
     const m0 = /^(\d{4})-(\d\d)-(\d\d) (\d\d:\d\d):\d\d \[run\] (.*)$/.exec(l);
     if (!m0) return;
     const msg = m0[5];
-    let ev;
-    for (const [re, f] of rules) { const m = re.exec(msg); if (m) { ev = f(m); break; } }
+    const ev = firstRule(rules, msg);
     if (ev === undefined || !ev) return;
-    const cat = /^充电(封顶|放行|交给)/.test(ev[1]) ? 'charge' : /^CPU (上限|不限制)/.test(ev[1]) ? 'cpu' : /^GPU (上限|不限制)/.test(ev[1]) ? 'gpu' : ev[0] + ev[1];
-    const e = { date: m0[2] + '-' + m0[3], time: m0[4], kind: ev[0], text: ev[1], extra: ev[2], cat };
+    const e = { date: m0[2] + '-' + m0[3], time: m0[4], kind: ev[0], text: ev[1], extra: ev[2], cat: eventCat(ev) };
     const last = out[out.length - 1];
     if (last && last.cat === e.cat) out[out.length - 1] = e; else out.push(e);
   });
   return out.reverse().slice(0, max || 10);
+}
+
+// 第一条匹配的规则给出的事件；没有规则匹配时为 undefined（规则返回 null 表示这条不显示）
+function firstRule(rules, msg){
+  for (const [re, f] of rules) { const m = re.exec(msg); if (m) return f(m); }
+  return undefined;
+}
+// 事件类别：充电、CPU、GPU 各算一类（连续的同类事件只留最新一条），其余按种类与文字
+function eventCat(ev){
+  if (/^充电(封顶|放行|交给)/.test(ev[1])) return 'charge';
+  if (/^CPU (上限|不限制)/.test(ev[1])) return 'cpu';
+  if (/^GPU (上限|不限制)/.test(ev[1])) return 'gpu';
+  return ev[0] + ev[1];
 }
 
 // ---- 档位与曲线的文字说明：页面显示的档位文字与无障碍名称同源 ----

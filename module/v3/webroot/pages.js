@@ -124,11 +124,17 @@ function renderThermo(L){
 function renderTripCells(kv, L){
   const want = L.tjs === 'armed' ? L.tgt : 95000;
   const cell = (id, v, isDtj) => {
-    const n = int(v), el = $(id);
-    setText(el, n == null ? '—' : (isDtj ? String(n) : fmtMC(n)));
-    setCls(el, (isDtj ? 'num' : 'sv num') + (n == null ? '' : ((isDtj && L.dtjBad) ? ' bad' : (L.own && n === want ? ' okc' : ''))));
+    const n = int(v), el = $(id), [text, cls] = tripCell(n, isDtj, L, want);
+    setText(el, text);
+    setCls(el, cls);
   };
   cell('c-dyntj', kv.dyntj, true); cell('c-hw', kv.hwtrip); cell('c-gt', kv.gpu_trip);
+}
+// 一格读数的 [文字, class]：dynamic_tj 显示原值、越界标红；其余显示温度，模块接管且等于 want 时标绿
+function tripCell(n, isDtj, L, want){
+  const text = n == null ? '—' : (isDtj ? String(n) : fmtMC(n));
+  const mark = n == null ? '' : ((isDtj && L.dtjBad) ? ' bad' : (L.own && n === want ? ' okc' : ''));
+  return [text, (isDtj ? 'num' : 'sv num') + mark];
 }
 function renderChipSection(kv, conf, L, gl){
   renderLayerSwitches(conf, L);

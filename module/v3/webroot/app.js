@@ -15,7 +15,7 @@ function run(cmd){
       if (done) return; done = true;
       if (timer) clearTimeout(timer);
       try { delete window[cb]; } catch (e) { /* 删不掉只是留下回调名：done 已置位，迟到的回调进 finish 直接返回 */ }
-      if (ok) resolve(val); else reject(val instanceof Error ? val : new Error(String(val)));
+      if (ok) resolve(val); else reject(asError(val));
     };
     const fromJson = raw => {
       try {
@@ -37,6 +37,8 @@ function run(cmd){
     else if (typeof ret === 'string' && ret.charAt(0) === '{') fromJson(ret);
   });
 }
+// 失败原因统一成 Error：已是 Error 的原样用，其余转成文字
+function asError(val){ return val instanceof Error ? val : new Error(String(val)); }
 // 单引号包住每个 KEY=VALUE：ctl.sh 已拒绝引号、$、反引号、反斜杠与换行，这里再过一次
 function shq(s){ if (/['"$`\\\n\r]/.test(s)) throw new Error('含非法字符'); return "'" + s + "'"; }
 // 并发规则只有一条：同一时刻只有一个 apply；snapshot 随时可读
