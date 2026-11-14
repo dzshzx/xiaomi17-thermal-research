@@ -49,10 +49,11 @@ tr '\0' '\n' <"$LIST" | {
   done
   exit "$rc"
 }
-# --no-ignore：复杂度不认行内的 noqa: complexipy，要放宽只能改这里；缓存放仓外，不在仓里建 .complexipy_cache。
+# --no-ignore 不认行内的 noqa: complexipy；--snapshot-ignore 不认基线快照 complexipy-snapshot.json；
+# --isolated 不读 pyproject.toml、complexipy.toml 里的配置。要放宽只能改 MAX_COMPLEXITY；缓存放仓外，不在仓里建 .complexipy_cache。
 echo "== Python 函数认知复杂度不超过 $MAX_COMPLEXITY"
 xargs -0 -r uvx -q "complexipy==$COMPLEXIPY_VERSION" --cache-dir "${XDG_CACHE_HOME:-$HOME/.cache}/complexipy" \
-  --max-complexity-allowed "$MAX_COMPLEXITY" --no-ignore --failed --plain -- <"$LIST"
+  --max-complexity-allowed "$MAX_COMPLEXITY" --no-ignore --snapshot-ignore --isolated --failed --plain -- <"$LIST"
 
 # 设备端脚本的 shebang 是 /system/bin/sh，shellcheck 按 POSIX sh 查。
 echo "== shellcheck"
@@ -79,9 +80,16 @@ npm ci --prefix scripts/eslint --silent --no-audit --no-fund --ignore-scripts
 tracked 'scripts/*.js' 'module/v3/webroot/*.js'
 xargs -0 -r scripts/eslint/node_modules/.bin/eslint --no-config-lookup -c scripts/eslint/eslint.config.mjs \
   --max-warnings 0 -- <"$LIST"
-# 复杂度不认代码里的豁免标记：Biome 没有让 biome-ignore 失效的开关，所以另查一遍。
 echo "== JS 函数认知复杂度不超过 15（Biome，上限在 scripts/eslint/biome.json）"
+# 只认 scripts/eslint/biome.json 这一份 Biome 配置：子目录里的 biome.json（root: false）能关掉复杂度规则或排除文件，
+# --config-path 也拦不住。
+configs=$(git ls-files -co --exclude-standard -- '*biome.json' '*biome.jsonc')
+if [ "$configs" != "scripts/eslint/biome.json" ]; then
+  echo "lint: Biome 配置只能是 scripts/eslint/biome.json，现有：$configs" >&2
+  exit 1
+fi
 xargs -0 -r scripts/eslint/node_modules/.bin/biome lint --config-path scripts/eslint/biome.json -- <"$LIST"
+# 复杂度不认代码里的豁免标记：Biome 没有让 biome-ignore 失效的开关，所以另查一遍。
 if git grep -n 'biome-ignore' -- 'scripts/*.js' 'module/v3/webroot/*.js'; then
   echo "lint: 不接受 biome-ignore 标记" >&2
   exit 1
