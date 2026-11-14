@@ -465,7 +465,7 @@ func (l *Layer) applyPayload(set, src, srcMan string, lines []string, total int)
 
 // Tick 等价于 layer_tick，主循环每轮（2 秒）调用：期望变化、配置重载（engine 清空期望）或到期时同步。
 // 到期间隔：正常 300 秒复核；撤不净、恢复未确认、服务待重载或记录写不进 30 秒（服务重启另按退避）。
-// LAYER_AGE 与 shell 一样按轮次计（每次加 2），不看墙钟。
+// LAYER_AGE 与 shell 一样按轮次计（每次加 2），不看实际时间。
 func (l *Layer) Tick(want bool, set string) {
 	l.lay.age += 2
 	retry := 300
