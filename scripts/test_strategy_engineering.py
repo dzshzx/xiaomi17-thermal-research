@@ -66,6 +66,7 @@ class Codec(unittest.TestCase):
     def test_gpu_comments_blank_lines_and_reverse(self):
         src=b'# head\n'+GPU.replace(b'polling 1000\n',b'polling 1000 # ms\n\n   \n# note\nreverse 1\n');out,r=patch(src);self.assertEqual(out,b'# head\n');self.assertEqual(r['removed'][0]['targets'],['5','8'])
     def test_block_fields_and_duplicate_keys(self):
+        last=blocks(b'[A]\nk 12')[0];self.assertEqual((last.fields,last.end),({'k':['12']},8))
         b=blocks(b'# x\n[A]\nk 1 2\n\nk 3 # c\n#only\nj\n[B] \r\nz 9\r\n');self.assertEqual([(x.name,x.fields,x.duplicate_keys) for x in b],[('A',{'k':['3'],'j':[]},['k']),('B',{'z':['9']},[])]);self.assertEqual((b[0].start,b[0].end,b[1].end),(4,31,42))
 
 BAT=b'[MONITOR-BAT]\nalgo_type monitor\nsensor VIRTUAL-SENSOR-FORMULA\ndevice battery\npolling 1000\ntrig 41000 43000\nclr 40000 42000\ntarget 1200 1515\n\n'
@@ -105,7 +106,7 @@ class PerfAudit(unittest.TestCase):
         self.assertEqual([r['kind'] for r in perf_config_audit.parse_resources('0x40000000,0,0x5fffffff,0,0x7fffffff,256,'+','.join(['1']*256))],['scalar','scalar','vector'])
         self.assertEqual(perf_config_audit.parse_resources(''),[])
     def test_bad_resource_text(self):
-        for text in [',','0x40800000,,1','0x40800000, ,1','0x3fffffff,1','0x80000000,1','0x40800000,1,5,6','0x40800000','0x60800000,0','0x60800000,257','0x60800000,3,1,2','0x40800000,1.5','0x40800000,0xg']:
+        for text in [',','0x40800000,,1','0x40800000, ,1','0x3fffffff,1','0x80000000,1','0x40800000,1,5,6','0x40800000','0x60800000,0','0x60800000,257','0x60800000,3,1,2','0x60800000,257,'+','.join(['1']*257),'0x40800000,1.5','0x40800000,0xg']:
             with self.subTest(text=text),self.assertRaises(perf_config_audit.AuditError):perf_config_audit.parse_resources(text)
     def test_captured_configs_reparse(self):
         """Rebuild each captured Resources string from the archived audit and parse it again."""
@@ -126,6 +127,12 @@ class PerfAudit(unittest.TestCase):
         for common,target in [('<R/>',good),('<R><PerfResources><Minor OpcodeValue="0"/></PerfResources></R>',good),(good,'<R/>')]:
             with self.subTest(common=common,target=target),tempfile.TemporaryDirectory() as d,self.assertRaises(perf_config_audit.AuditError):
                 perf_config_audit.resource_map(self.xml(d,'c.xml',common),self.xml(d,'t.xml',target),'canoe')
+
+class BaaChecks(unittest.TestCase):
+    def test_failed_check_raises_and_is_not_recorded(self):
+        r=replay_quickcharge_baa.Replay.__new__(replay_quickcharge_baa.Replay);r.cases=[]
+        with self.assertRaises(AssertionError):r.check('bad',False,{'v':1})
+        r.check('good',True,{'v':2});self.assertEqual(r.cases,[{'name':'good','passed':True,'details':{'v':2}}])
 
 @unittest.skipUnless(shutil.which('aarch64-linux-gnu-objdump'),'needs aarch64-linux-gnu-objdump to disassemble the pinned KO')
 class BaaReplay(unittest.TestCase):
@@ -181,7 +188,7 @@ for name,bad in [
  def test(self,src=CPU+bad+WLS):
   with self.assertRaises(ProfileError):charge_profile_candidate.patch(src)
  setattr(ChargeProfiles,'test_reject_'+name,test)
-for name,bad in [('reverse_flag',GPU+b'reverse 2\n'),('no_sections',b'algo_type monitor\n'),('non_utf8',b'[X]\n\xff\n'),('bad_trig',GPU.replace(b'trig 35000 40000',b'trig 35000 4e4')),('no_trig',GPU.replace(b'trig 35000 40000\nclr 33000 38000\ntarget 5 8',b'trig\nclr\ntarget')),('two_polls',GPU.replace(b'polling 1000',b'polling 1000 2000')),('negative_state',GPU.replace(b'target 5 8',b'target -1 8')),('missing_polling',GPU.replace(b'polling 1000\n',b''))]:
+for name,bad in [('control_char',OTHER.replace(b'trig 48000',b'trig\x0748000')+GPU),('reverse_flag',GPU+b'reverse 2\n'),('no_sections',b'algo_type monitor\n'),('non_utf8',b'[X]\n\xff\n'),('bad_trig',GPU.replace(b'trig 35000 40000',b'trig 35000 4e4')),('no_trig',GPU.replace(b'trig 35000 40000\nclr 33000 38000\ntarget 5 8',b'trig\nclr\ntarget')),('two_polls',GPU.replace(b'polling 1000',b'polling 1000 2000')),('negative_state',GPU.replace(b'target 5 8',b'target -1 8')),('missing_polling',GPU.replace(b'polling 1000\n',b''))]:
  def test(self,src=bad):
   with self.assertRaises(ProfileError):patch(src)
  setattr(Profiles,'test_reject_'+name,test)

@@ -150,4 +150,4 @@ uv run --script scripts/test_load_thermal_analyze.py # LMH 负载分析脚本的
 
 `replay_quickcharge_baa.py`：检查本机quickchg KO身份，执行真实BAA更新器核心后接温度门控；合成内存，显式分配/复制/释放/日志替身，不打开/dev接口。各表12项，结果不构成高温实机验收。构造参数`allocation_fail_at`可注入分配失败，命令行默认不注入。
 
-`test_strategy_engineering.py`：64项离线正反例，涵盖codec已知明文oracle/异常、GPU与有线充电段作用域、模块四套载荷之间正好差这两项删除、Perf资源串解析（含按留档perf-audit.json重建的1238条真实资源）与资源映射、BAA回放与留档的两份输出逐字节一致（需要已安装的aarch64-linux-gnu-objdump，缺少时这一项跳过）。用法 `PYTHONDONTWRITEBYTECODE=1 uv run --script scripts/test_strategy_engineering.py`；不操作设备控制节点。
+`test_strategy_engineering.py`：66项离线正反例，涵盖codec已知明文oracle/异常、GPU与有线充电段作用域、模块四套载荷之间正好差这两项删除、Perf资源串解析（含按留档perf-audit.json重建的1238条真实资源）与资源映射、BAA回放与留档的两份输出逐字节一致（需要已安装的aarch64-linux-gnu-objdump，缺少时这一项跳过）。用法 `PYTHONDONTWRITEBYTECODE=1 uv run --script scripts/test_strategy_engineering.py`；不操作设备控制节点。
