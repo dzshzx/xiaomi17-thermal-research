@@ -86,6 +86,12 @@ assert.strictEqual(P.chargeView(P.parseSnapshot(snapTxt.replace('st.ch_mode=limi
 assert.strictEqual(P.chargeView(P.parseSnapshot(snapTxt.replace('st.ch_mode=limit:18400', 'st.ch_mode=limit:8136').replace(/^st\.conf_sha=.*$/m, 'st.conf_sha=0000'))).mod, '模块已封顶 8.1 A（曲线第 1 档）；封顶期间系统充电温控同时参与');
 assert.strictEqual(P.chargeView(P.parseSnapshot(snapTxt + '\ncf.CHARGE_ENABLE=0')).mod, '模块未参与（充电曲线已关闭）');
 assert.strictEqual(P.chargeView(P.parseSnapshot(snapTxt.replace('st.ch_mode=limit:18400', 'st.ch_mode=error'))).badge.text, '交还失败');
+assert.strictEqual(P.chargeView(P.parseSnapshot(snapTxt.replace('st.ch_mode=limit:18400', 'st.ch_mode=limit:5000').replace('st.ch_band=1', 'st.ch_band=3'))).mod, '模块已封顶 5 A（曲线第 3 档为 6 A，按充电器规格取较小值）；封顶期间系统充电温控同时参与');
+{
+  const row = m => { const u = P.chargeView(P.parseSnapshot(snapTxt.replace('st.ch_mode=limit:18400', 'st.ch_mode=' + m))); return J([u.mode, u.badge.text, u.mod, u.short, u.word]); };
+  assert.strictEqual(row('weird'), J(['', '—', '—', '—', '—']));
+  assert.strictEqual(row('bypass'), J(['bypass', '放行', '模块已放行：系统充电温控被屏蔽', '放行', '放行']));
+}
 // 旧守护没有测量字段：不编造
 const S2 = P.parseSnapshot(snapTxt.split('\n').filter(l => !/^st\.(usb_uv|usb_ua|bat_ua|cp_vbus|cp_ibus|wtr|wctrl)=/.test(l)).join('\n'));
 const ch3 = P.chargeView(S2);
@@ -159,6 +165,8 @@ assert(L4.gLine.includes('暂时恢复系统 GPU 限频'));
 const L5 = P.layerInfo(P.parseSnapshot(full.replace('st.layer=active', 'st.layer=off').replace('st.tj_state=armed', 'st.tj_state=off').replace('st.dyntj=105000', 'st.dyntj=1105105') + '\ncf.TJ_LAYER=0'));
 assert(L5.dtjBad); assert(L5.gLine.includes('需先打开'));
 assert.strictEqual(P.layerInfo(P.parseSnapshot(full + '\nst.layer_reload=1')).layerBadge.text, '待生效');
+assert.strictEqual(L1.layerLine, '芯片降频温度由本模块设定'); assert.strictEqual(L1.gLine, '系统不再按场景压低 GPU 频率（硬件自保护仍在）');
+assert.strictEqual(L2.tjLine, '保护中：芯片按 95°C 降频，降温后恢复');
 assert.strictEqual(P.tripLabel({ tj_state: 'armed', trip_bad: '0', trip_fixes: '2' }).text, '全部生效（已改正 2 次）');
 assert.strictEqual(P.tripLabel({ tj_state: 'armed', trip_bad: '3' }).text, '3 个未生效，正在重试');
 assert.strictEqual(P.tripLabel({ tj_state: 'off' }).text, '未接管，不核对');
@@ -170,6 +178,7 @@ const Lc2 = P.layerInfo(P.parseSnapshot(full));   // nogpu only, CHG_STOCK_OFF �
 assert.strictEqual(Lc2.cBadge.text, '系统默认'); assert(!Lc2.cRemoved); assert(Lc2.cLine.includes('接管未生效'));
 const Lc3 = P.layerInfo(P.parseSnapshot(full.replace('st.mode=ARMED', 'st.mode=TRIPPED') + '\nst.trip_src=tdie'));
 assert(Lc3.cLine.includes('保护期间暂时恢复'));
+{ const St = P.parseSnapshot(full + '\nst.trip_src=tdie'); St.st.mode = ' TRIPPED\n'; assert.strictEqual(P.layerInfo(St).cLine, '保护期间暂时恢复系统按机身温度压充电'); }
 assert.strictEqual(P.layerInfo(P.parseSnapshot(full + '\ncf.CHG_STOCK_OFF=0')).cLine, '系统照常按机身温度压充电（45.5°C 起压到 1 A 以下）');
 assert.strictEqual(P.layerInfo(P.parseSnapshot(full.replace('st.layer_set=nogpu', 'st.layer_set=nochg'))).gBadge.text, '系统默认');
 const chL = P.chargeView(P.parseSnapshot(snapTxt + '\nst.layer=active\nst.layer_set=nogpu-nochg'));
@@ -278,6 +287,8 @@ assert.strictEqual(J(P.fuseVals({ TDIE_FUSE: '1250', FUSE_TEMP: '485' })), J({ b
 assert.strictEqual(P.cv({ ENABLE: '2' }, 'ENABLE'), '1');
 assert.strictEqual(P.cv({ CHARGE_HYST: '99' }, 'CHARGE_HYST'), '50');
 assert.strictEqual(P.cv({ RUNTIME_WITHDRAW: 'x' }, 'RUNTIME_WITHDRAW'), '0');
+assert.strictEqual(P.cv({ FUSE_TEMP: '1e3' }, 'FUSE_TEMP'), DEF.FUSE_TEMP); assert.strictEqual(P.cv({ FUSE_TEMP: '0' }, 'FUSE_TEMP'), DEF.FUSE_TEMP); assert.strictEqual(P.cv({ FUSE_TEMP: '0470' }, 'FUSE_TEMP'), '470');
+assert.strictEqual(P.cv({ CHARGE_CURVE: ' 400:1 ' }, 'CHARGE_CURVE'), '400:1');
 assert.strictEqual(J(P.tjEff({ TJ_TARGET: '200000', TJ_GUARD: '100' })), J({ TJ_TARGET: 105000, TJ_GUARD: 107000, TJ_GUARD_HOLD: 4, TJ_GUARD_REARM: 95000, TJ_GUARD_COOL: 60 }));
 const dch = P.draftOf('ch', { CHARGE_CURVE: '' });
 assert.strictEqual(P.ser2(dch.rows), '400:18400 450:8000 480:5000'); assert.strictEqual(dch.hyst, 10);
@@ -339,6 +350,88 @@ let saveDone;
   });
 }
 
+// ---- 桥接：截取 app.js 里真实的 run()，假的 ksu.exec 与计时器在 vm 里定义（Error 与页面同一个 realm） ----
+let bridgeDone;
+{
+  const ra = js.indexOf('function run(cmd){'), rb = js.indexOf('\nfunction shq(', ra);
+  assert(ra >= 0 && rb > ra, 'run() 截取锚点缺失');
+  // win：window 的初始值（源码）；ksu：window.ksu 的源码；fire：调用后立刻触发超时计时器。结果序列化后带回
+  const call = (ksu, cmd, opt = {}) => {
+    const c = {};
+    vm.createContext(c);
+    vm.runInContext(js.slice(ra, rb) + `
+      var window = ${opt.win || '{}'};
+      const timers = [], cleared = [];
+      function setTimeout(f, ms){ timers.push({ f, ms }); return 7; }
+      function clearTimeout(id){ cleared.push(id); }
+      window.ksu = ${ksu};
+      const left = () => Object.keys(window).filter(k => k.indexOf('ksu_cb_') === 0).length;
+      const p = run(${JSON.stringify(cmd || 'cmd')});
+      ${opt.fire ? 'timers[0].f();' : ''}
+      this.out = p.then(v => ({ ok: true, v }), e => ({ ok: false, v: e.message, err: e instanceof Error }))
+        .then(r => JSON.stringify(Object.assign(r, { left: left(), ms: timers.map(t => t.ms), cleared })));`, c);
+    return c.out.then(JSON.parse);
+  };
+  const ok = (v, extra) => Object.assign({ ok: true, v, left: 0, ms: [15000], cleared: [7] }, extra);
+  const bad = (v, extra) => Object.assign({ ok: false, v, err: true, left: 0, ms: [15000], cleared: [7] }, extra);
+  const cb = body => '{ exec(cmd, opts, name){ ' + body + ' } }';
+  const long = 'x'.repeat(70);
+  const cases = [
+    ['no ksu', call('undefined'), bad('KernelSU WebUI 接口不可用（请从 KernelSU 管理器的模块页面打开本页）', { ms: [], cleared: [] })],
+    ['exec not a function', call('{ exec: 1 }'), bad('KernelSU WebUI 接口不可用（请从 KernelSU 管理器的模块页面打开本页）', { ms: [], cleared: [] })],
+    ['callback ok', call(cb('if (opts !== "{}" || cmd !== "c1") throw new Error("args"); window[name](0, "out", "");'), 'c1'), ok('out')],
+    ['callback code "0" without stdout', call(cb('window[name]("0", undefined, "e");')), ok('')],
+    ['callback code null', call(cb('window[name](null, "o", "");')), ok('o')],
+    ['callback fail: stderr first', call(cb('window[name](1, "o", " e \\n");')), bad('e')],
+    ['callback fail: stdout when stderr empty', call(cb('window[name](2, " reason ", "");')), bad('reason')],
+    ['callback fail: exit code', call(cb('window[name](3, "", undefined);')), bad('退出码 3')],
+    ['late callback ignored', call(cb('const f = window[name]; f(0, "first", ""); f(1, "", "late");')), ok('first')],
+    ['promise json ok', call(cb('return Promise.resolve(\'{"errno":0,"stdout":"js"}\');')), ok('js')],
+    ['promise json ok without stdout', call(cb('return Promise.resolve(\'{"errno":0}\');')), ok('')],
+    ['promise json errno: stderr', call(cb('return Promise.resolve(\'{"errno":2,"stderr":" bad ","stdout":"x"}\');')), bad('bad')],
+    ['promise json errno: stdout', call(cb('return Promise.resolve(\'{"errno":2,"stdout":" why "}\');')), bad('why')],
+    ['promise json errno: exit code', call(cb('return Promise.resolve(\'{"errno":5}\');')), bad('退出码 5')],
+    ['promise plain text', call(cb('return Promise.resolve("plain");')), ok('plain')],
+    ['promise null', call(cb('return Promise.resolve(null);')), ok('')],
+    ['promise number parses as json without stdout', call(cb('return Promise.resolve(42);')), ok('')],
+    ['promise rejects with Error', call(cb('return Promise.reject(new Error("boom"));')), bad('boom')],
+    ['promise rejects with string', call(cb('return Promise.reject("raw");')), bad('raw')],
+    ['sync json string', call(cb('return \'{"errno":0,"stdout":"sync"}\';')), ok('sync')],
+    ['sync json errno', call(cb('return \'{"errno":4,"stderr":"no"}\';')), bad('no')],
+    ['exec throws', call(cb('throw new Error("thrown");')), bad('thrown')],
+    ['timeout', call(cb(''), long, { fire: true }), bad('命令超时：' + 'x'.repeat(60))],
+    ['sync non-json string waits for timeout', call(cb('return "x";'), 'c2', { fire: true }), bad('命令超时：c2')],
+    ['broken sync json waits for timeout', call(cb('return "{bad";'), 'c3', { fire: true }), bad('命令超时：c3')],
+    ['callback name cannot be deleted', call(cb('window[name](0, "kept", "");'), 'c4', { win: 'new Proxy({}, { deleteProperty(){ throw new Error("locked"); } })' }), ok('kept', { left: 1 })],
+  ];
+  bridgeDone = Promise.all(cases.map(([name, got, want]) => got.then(g => assert.deepStrictEqual(g, want, name)))).then(() => console.log('PASS bridge run(): callback, promise, json, timeout and failure paths'));
+}
+
+// ---- 降频点读数：截取 pages.js 里真实的 renderTripCells() 与 kit.js 的 setText / setCls ----
+{
+  const ta = js.indexOf('function renderTripCells(kv, L){'), tb = js.indexOf('\nfunction renderChipSection(', ta);
+  assert(ta >= 0 && tb > ta, 'renderTripCells() 截取锚点缺失');
+  const line = name => js.split('\n').find(l => l.startsWith('function ' + name + '('));
+  const tctx = {};
+  vm.createContext(tctx);
+  vm.runInContext(js.slice(a, b) + js.slice(ta, tb) + '\n' + line('setText') + '\n' + line('setCls') + `
+    let els = {};
+    function $(id){ return els[id] || (els[id] = { textContent: '', className: '' }); }
+    this.cells = (kv, L) => { els = {}; renderTripCells(kv, L); return JSON.stringify(['c-dyntj', 'c-hw', 'c-gt'].map(id => [els[id].textContent, els[id].className])); };`, tctx);
+  const cells = (kv, L) => JSON.parse(tctx.cells(kv, L));
+  assert.deepStrictEqual(cells({ dyntj: '100000', hwtrip: '100000', gpu_trip: '95000' }, { tjs: 'armed', tgt: 100000, own: true, dtjBad: false }),
+    [['100000', 'num okc'], ['100.0°C', 'sv num okc'], ['95.0°C', 'sv num']]);
+  assert.deepStrictEqual(cells({ dyntj: '120000', hwtrip: '95000' }, { tjs: 'guard', tgt: 100000, own: true, dtjBad: true }),
+    [['120000', 'num bad'], ['95.0°C', 'sv num okc'], ['—', 'sv num']]);
+  assert.deepStrictEqual(cells({ dyntj: 'x', hwtrip: '95000', gpu_trip: '0' }, { tjs: 'off', tgt: null, own: false, dtjBad: false }),
+    [['—', 'num'], ['95.0°C', 'sv num'], ['—', 'sv num']]);
+  assert.deepStrictEqual(cells({ hwtrip: '98000', gpu_trip: '98000' }, { tjs: 'armed', tgt: 98000, own: true, dtjBad: true }),
+    [['—', 'num'], ['98.0°C', 'sv num okc'], ['98.0°C', 'sv num okc']]);
+  assert.deepStrictEqual(cells({ dyntj: '95000', hwtrip: '95000' }, { tjs: 'fuse', tgt: 100000, own: true, dtjBad: false }),
+    [['95000', 'num okc'], ['95.0°C', 'sv num okc'], ['—', 'sv num']]);
+  console.log('PASS trip cells: text and highlight of every reading');
+}
+
 // ---- 曲线解析 ----
 const rows = P.parseCurveRt('480:3628800/4608000 200:3628800 500:3628800/0 520:0');
 assert.strictEqual(JSON.stringify(rows), JSON.stringify([[200, 3628800, ''], [480, 3628800, 4608000], [500, 3628800, 0], [520, 0, '']]));
@@ -362,6 +455,13 @@ assert.strictEqual(ev.length, 3);
     '2026-11-13 16:47:50 [run] boost: disabled (Prime 上限降至 4396800)'].join('\n'), 8);
   assert.strictEqual(ev.map(e => e.text).join('|'), '超大核最高两档已关闭|超大核最高两档没能关闭|超大核最高两档没能重新开启');
   assert.strictEqual(ev[2].kind, 'warn'); assert.strictEqual(ev[2].extra, '节点可能被其他软件设为只读');
+}
+{
+  // 非日志行跳过；充电、CPU、GPU 三类各自把连续的事件合成最新一条（含交给系统与不限制）
+  const ev = P.parseEvents(['不是日志行', '2026-10-09 08:00:00 [run] charge: limit:6000 (batt=400)', '2026-10-09 08:01:00 [run] charge: original',
+    '2026-10-09 08:02:00 [run] runtime: cap p0=3628800(s3) p6=4608000', '2026-10-09 08:03:00 [run] runtime: nolimit',
+    '2026-10-09 08:04:00 [run] gpu: cap 578000000', '2026-10-09 08:05:00 [run] gpu: nolimit', ''].join('\n'), 10);
+  assert.strictEqual(J(ev.map(e => [e.date, e.time, e.cat, e.text])), J([['10-09', '08:05', 'gpu', 'GPU 不限制'], ['10-09', '08:03', 'cpu', 'CPU 不限制'], ['10-09', '08:01', 'charge', '充电交给系统']]));
 }
 console.log('PASS events');
 
@@ -501,5 +601,7 @@ console.log('PASS step and curve text');
 }
 console.log('PASS page skeleton accessibility contract');
 
-// 保存链路用例是异步的：它通过后才算全部通过
-saveDone.then(() => console.log('ALL PASS'), e => { console.error(e); process.exitCode = 1; });
+// 保存链路与桥接用例是异步的：都通过后才算全部通过；有 Promise 一直不落定时进程也会以 0 退出，退出前补查
+let allPass = false;
+process.on('exit', code => { if (code === 0 && !allPass) { console.error('FAIL 异步用例没有落定'); process.exitCode = 1; } });
+Promise.all([saveDone, bridgeDone]).then(() => { allPass = true; console.log('ALL PASS'); }, e => { console.error(e); process.exitCode = 1; });

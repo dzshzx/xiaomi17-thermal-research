@@ -86,7 +86,7 @@ uv run --script scripts/test_load_thermal_analyze.py # LMH 负载分析脚本的
 
 `test_deploy_inplace.py`：在临时目录运行真实`deploy_inplace.sh`（`XTC_DEPLOY_MOD`/`XTC_DEPLOY_WORK`指向临时目录，unzip 用 Python 替身，cp 包装只注入故障），覆盖正常部署、v2 安装拒绝、哈希不符、复制后不一致、复制失败、权限设置失败、回滚也失败、重启失败（退出码 3）；改部署脚本后运行。不碰真实模块目录。
 
-`test_webui_units.js`：使用 Node 内置模块执行页面 JS 语法、换算与状态标签断言，核对 `index.html` 骨架的无障碍约定（可点击的都是有名字且不重名的按钮、开关与导航的属性、引用的 id 存在、图标清单一致），核对页面配置项清单与本机构建的 `xtcd defaults` 一致，并截取真实的草稿/保存函数配合可控桥接 Promise 测保存竞态；DOM 只用最小替身，不替代真实页面验收。
+`test_webui_units.js`：使用 Node 内置模块执行页面 JS 语法、换算与状态标签断言，核对 `index.html` 骨架的无障碍约定（可点击的都是有名字且不重名的按钮、开关与导航的属性、引用的 id 存在、图标清单一致），核对页面配置项清单与本机构建的 `xtcd defaults` 一致，并截取真实的草稿/保存函数配合可控桥接 Promise 测保存竞态，截取真实的桥接 `run()` 用假的 `ksu.exec` 与计时器测回调、Promise、JSON、超时与失败各条路径，截取降频点读数的渲染函数测文字与高亮；异步用例没有落定也算失败；DOM 只用最小替身，不替代真实页面验收。
 
 `lmh_monitor.sh`：Android 只读 LMH 采集，按 type 区分两簇热点/GPU/阈值，LMH 前后采样与分项功耗。用法 `sh lmh_monitor.sh 输出目录 样本数 间隔秒`，不生成负载。
 
