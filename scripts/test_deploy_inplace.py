@@ -92,38 +92,52 @@ def setup(t):
     return mod, work, bin_, z
 
 
+def arrange(mod, z, nested, other_id, v2):
+    """按用例改坏候选 ZIP 或模块目录。"""
+    if nested:   # 打包时多套了一层目录
+        with zipfile.ZipFile(z, 'w') as zf:
+            for k, v in NEW.items():
+                zf.writestr('xiaomi17_charge_thermal/' + k, v)
+    if other_id:   # 根目录有 xtcd，但 module.prop 属于其他模块：只靠 id 判断拦截
+        with zipfile.ZipFile(z, 'w') as zf:
+            for k, v in NEW.items():
+                zf.writestr(k, 'id=other\nversion=new\n' if k == 'module.prop' else v)
+    if v2:   # 模块目录还是 v2 的 shell 守护安装
+        (mod / 'run.sh').write_text('echo v2-run\n')
+
+
+def deploy_env(t, mod, work, bin_, fault, fault_file, when, chmod_fail, restart_fail, rm_backup):
+    return dict(os.environ, PATH=f'{bin_}:{os.environ["PATH"]}', REAL_CP=REAL_CP,
+                XTC_DEPLOY_MOD=str(mod), XTC_DEPLOY_WORK=str(work), XTC_MOD=str(mod),
+                XTC_TEST_LOG=f'{t}/ctl.log', XTC_FLAG=f'{t}/flag',
+                REAL_CHMOD=shutil.which('chmod'), XTC_CHMOD_FAIL=chmod_fail, XTC_RESTART_FAIL=restart_fail,
+                XTC_WORK=str(work), XTC_RM_BACKUP=rm_backup,
+                XTC_FAULT=fault or '', XTC_FAULT_FILE=fault_file if fault else '/nonexistent', XTC_FAULT_WHEN=when)
+
+
+def observe(t, mod, work, before, r):
+    """部署脚本跑完后的模块目录、重启记录、备份与临时目录。"""
+    after = tree(mod)
+    restarts = Path(f'{t}/ctl.log').read_text().split() if Path(f'{t}/ctl.log').exists() else []
+    backups = sorted(p.name for p in work.iterdir() if p.name.startswith('module-backup-'))
+    leftovers = sorted(p.name for p in work.iterdir() if p.name.startswith('unz-'))
+    expected_new = {k: v.encode() for k, v in NEW.items() if not k.startswith('META-INF/') and k != 'customize.sh'}
+    backup_ok = bool(backups) and tree(work / backups[0]) == before
+    return {'rc': r.returncode, 'wiped': not after, 'out': r.stdout + r.stderr, 'restarted': restarts.count('restart'),
+            'same_as_before': after == before, 'same_as_new': after == expected_new,
+            'backups': len(backups), 'backup_ok': backup_ok, 'leftovers': len(leftovers)}
+
+
 def run(name, fault=None, fault_file='ctl.sh', when='once', sha=None, chmod_fail='', restart_fail='', nested=False, rm_backup='', other_id=False, v2=False):
     with tempfile.TemporaryDirectory(prefix='xtc_deploy_') as t:
         mod, work, bin_, z = setup(t)
-        if nested:   # 打包时多套了一层目录
-            with zipfile.ZipFile(z, 'w') as zf:
-                for k, v in NEW.items():
-                    zf.writestr('xiaomi17_charge_thermal/' + k, v)
-        if other_id:   # 根目录有 xtcd，但 module.prop 属于其他模块：只靠 id 判断拦截
-            with zipfile.ZipFile(z, 'w') as zf:
-                for k, v in NEW.items():
-                    zf.writestr(k, 'id=other\nversion=new\n' if k == 'module.prop' else v)
-        if v2:   # 模块目录还是 v2 的 shell 守护安装
-            (mod / 'run.sh').write_text('echo v2-run\n')
+        arrange(mod, z, nested, other_id, v2)
         before = tree(mod)
-        env = dict(os.environ, PATH=f'{bin_}:{os.environ["PATH"]}', REAL_CP=REAL_CP,
-                   XTC_DEPLOY_MOD=str(mod), XTC_DEPLOY_WORK=str(work), XTC_MOD=str(mod),
-                   XTC_TEST_LOG=f'{t}/ctl.log', XTC_FLAG=f'{t}/flag',
-                   REAL_CHMOD=shutil.which('chmod'), XTC_CHMOD_FAIL=chmod_fail, XTC_RESTART_FAIL=restart_fail,
-                   XTC_WORK=str(work), XTC_RM_BACKUP=rm_backup,
-                   XTC_FAULT=fault or '', XTC_FAULT_FILE=fault_file if fault else '/nonexistent', XTC_FAULT_WHEN=when)
+        env = deploy_env(t, mod, work, bin_, fault, fault_file, when, chmod_fail, restart_fail, rm_backup)
         digest = sha or hashlib.sha256(z.read_bytes()).hexdigest()
         r = subprocess.run([os.environ.get('TEST_SHELL', 'sh'), str(SCRIPT), str(z), digest],
                            env=env, text=True, capture_output=True, check=False)
-        after = tree(mod)
-        restarts = Path(f'{t}/ctl.log').read_text().split() if Path(f'{t}/ctl.log').exists() else []
-        backups = sorted(p.name for p in work.iterdir() if p.name.startswith('module-backup-'))
-        leftovers = sorted(p.name for p in work.iterdir() if p.name.startswith('unz-'))
-        expected_new = {k: v.encode() for k, v in NEW.items() if not k.startswith('META-INF/') and k != 'customize.sh'}
-        backup_ok = bool(backups) and tree(work / backups[0]) == before
-        return {'rc': r.returncode, 'wiped': not after, 'out': r.stdout + r.stderr, 'restarted': restarts.count('restart'),
-                    'same_as_before': after == before, 'same_as_new': after == expected_new,
-                    'backups': len(backups), 'backup_ok': backup_ok, 'leftovers': len(leftovers)}
+        return observe(t, mod, work, before, r)
 
 
 CASES = [

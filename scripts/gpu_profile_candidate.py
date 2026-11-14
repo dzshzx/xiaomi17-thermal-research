@@ -28,39 +28,49 @@ class Block:
     fields:dict
     duplicate_keys:list
 
-def blocks(blob):
+def check_plaintext(blob):
     try:s=blob.decode('utf-8')
     except UnicodeError as e:raise ProfileError('source is not confirmed UTF-8 plaintext') from e
     if any(ord(c)<32 and c not in '\n\r\t' for c in s):raise ProfileError('source contains binary controls')
+
+def section_fields(raw):
+    """Field name -> values of one section body (header line skipped), plus repeated field names."""
+    fields={};dups=[]
+    for line in raw.decode().splitlines()[1:]:
+        clean=line.split('#',1)[0].strip()
+        if not clean:continue
+        parts=clean.split();k=parts[0]
+        if k in fields:dups.append(k)
+        fields[k]=parts[1:]
+    return fields,dups
+
+def blocks(blob):
+    check_plaintext(blob)
     headers=list(re.finditer(rb'(?m)^\[([^\]\r\n]+)\][ \t]*\r?$',blob));result=[];names=[]
     if not headers:raise ProfileError('source lacks profile sections')
     for i,h in enumerate(headers):
         end=headers[i+1].start() if i+1<len(headers) else len(blob)
-        raw=blob[h.start():end];fields={};dups=[]
-        for line in raw.decode().splitlines()[1:]:
-            clean=line.split('#',1)[0].strip()
-            if not clean:continue
-            parts=clean.split();k=parts[0]
-            if k in fields:dups.append(k)
-            fields[k]=parts[1:]
+        raw=blob[h.start():end];fields,dups=section_fields(raw)
         name=h[1].decode()
         if name in names:raise ProfileError('duplicate section '+name)
         names.append(name);result.append(Block(name,h.start(),end,raw,fields,dups))
     return result
 
 def devices(b):return '+'.join(b.fields.get('device',[])).split('+')
-def validate_gpu(b):
+GPU_FIELDS={'algo_type','sensor','device','polling','trig','clr','target','reverse'}
+def gpu_ints(b,key):
+    try:return [int(x) for x in b.fields[key]]
+    except (ValueError,KeyError) as e:raise ProfileError('invalid '+key+' in '+b.name) from e
+def validate_gpu_schema(b):
     f=b.fields
     if b.duplicate_keys:raise ProfileError('duplicate field in GPU section '+b.name)
     if f.get('algo_type')!=['monitor'] or f.get('sensor')!=['VIRTUAL-SENSOR-FORMULA']:raise ProfileError('unsupported dedicated GPU controller '+b.name)
-    allowed={'algo_type','sensor','device','polling','trig','clr','target','reverse'}
-    if set(f)-allowed:raise ProfileError('unknown dedicated GPU fields '+b.name)
-    def ints(key):
-        try:return [int(x) for x in f[key]]
-        except (ValueError,KeyError) as e:raise ProfileError('invalid '+key+' in '+b.name) from e
-    trig,clr,target=(ints(k) for k in ('trig','clr','target'))
+    if set(f)-GPU_FIELDS:raise ProfileError('unknown dedicated GPU fields '+b.name)
+def validate_gpu(b):
+    validate_gpu_schema(b);f=b.fields
+    trig,clr,target=(gpu_ints(b,k) for k in ('trig','clr','target'))
     if not trig or not len(trig)==len(clr)==len(target):raise ProfileError('GPU threshold/target length mismatch')
-    if len(f.get('polling',[]))!=1 or ints('polling')[0]<=0:raise ProfileError('invalid GPU polling')
+    if len(f.get('polling',[]))!=1 or gpu_ints(b,'polling')[0]<=0:raise ProfileError('invalid GPU polling')
     if any(v<0 or v>17 for v in target):raise ProfileError('GPU state outside inspected 0..17 table')
     if f.get('reverse',['0']) not in (['0'],['1']):raise ProfileError('invalid reverse flag')
 

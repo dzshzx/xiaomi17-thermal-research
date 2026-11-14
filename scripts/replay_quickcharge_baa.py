@@ -163,41 +163,62 @@ def gate_from(updater, gatecode, temp, previous, hys, running):
     g.set('x20',previous);g.set('x23',g.T);g.set('w22',int(not running))
     return g.run()
 
+class Replay:
+    """Fixture updates on one ATL table; each check raises on failure and records its details in cases."""
+    def __init__(self,ucode,gcode,table):
+        self.ucode,self.gcode,self.table=ucode,gcode,table
+        self.hot=next(i for i,r in enumerate(table) if int(r[0])==48);self.cold=self.hot-1;self.cases=[]
+    def create(self,ffc,cur=1000,seed=None,alloc=None):
+        """Run the updater; with seed, its hot row starts as a copy of seed's and allocations start at alloc."""
+        u=Update(self.ucode,self.table,self.hot,ffc,[(4000,cur,100)]);u.table=self.table
+        if seed is not None:
+            for i in range(72):u.mem[u.T+self.hot*72+i]=seed.mem.get(seed.T+self.hot*72+i,0)
+            u.next_alloc=alloc
+        u.run();return u
+    def check(self,name,condition,details):
+        if not condition:raise AssertionError((name,details))
+        self.cases.append({'name':name,'passed':True,'details':details})
+    def gate(self,node,temp):return gate_from(node,self.gcode,temp,self.cold,0,True)
+    def field(self,node,offset):return node.load(node.T+self.hot*72+offset,4)
+    def single_updates(self):
+        normal=self.create(False)
+        self.check('normal voltage rows do not change permission current',self.field(normal,16)==0,{'max_current':self.field(normal,16)})
+        r=self.gate(normal,480)
+        self.check('normal-only update still rejects 48C',r['return']==-1,{'gate_return':r['return']})
+        ffc=self.create(True)
+        self.check('FFC update can change shared max_current',self.field(ffc,16)==1000,{'max_current':self.field(ffc,16)})
+        r=self.gate(ffc,480)
+        self.check('FFC alone leaves normal voltage path missing',r['return']==-1,{'gate_return':r['return'],'normal_count':self.field(ffc,24)})
+        return normal,ffc
+    def combined(self):
+        both=self.create(False)
+        # Retain this updater's payload and allocator, but copy the first synthetic update's table.
+        u=self.create(True,seed=both,alloc=0x610000)
+        for temp in [480,490,550,800]:
+            r=self.gate(u,temp)
+            self.check('populating zero-current hot tail admits '+str(temp/10)+'C',r['return']==0,{'temp_deci_c':temp,'gate_return':r['return']})
+        return u
+    def bounds_kept(self,nodes):
+        table=self.table
+        for node,label in nodes:
+            original=b''.join(int(v).to_bytes(4,'little',signed=True) for row in table for v in row[:4])
+            actual=b''.join(bytes(node.mem.get(node.T+i*72+j,0) for j in range(16)) for i in range(len(table)))
+            self.check(label+' updater keeps all temperature bounds and hysteresis',actual==original,{'temperature_and_hysteresis_bytes_unchanged':actual==original})
+    def zero_restore(self,u):
+        u0=self.create(True,cur=0,seed=u,alloc=0x620000);r=self.gate(u0,490)
+        self.check('zero FCC restores deny but not original voltage memory',r['return']==-1 and self.field(u0,24)==1,{'gate_return':r['return'],'normal_count_after_restore':self.field(u0,24)})
+
 def main():
     p=argparse.ArgumentParser();p.add_argument('driver');p.add_argument('table');p.add_argument('output');args=p.parse_args()
     tablevals=pathlib.Path(args.table).read_bytes().decode().rstrip('\0').split('\0')
     table=[tablevals[i:i+9] for i in range(0,len(tablevals),9)]
     ucode=load_code(args.driver,'strategy_quickchg_smartchg_update_baa_para');gcode=load_code(args.driver,'mca_quick_charge_can_tbat_do_charge')
-    hot=next(i for i,r in enumerate(table) if int(r[0])==48);cold=hot-1;cases=[]
-    def create(ffc,cur=1000):
-        u=Update(ucode,table,hot,ffc,[(4000,cur,100)]);u.table=table;u.run();return u
-    def check(name,condition,details):
-        if not condition:raise AssertionError((name,details))
-        cases.append({'name':name,'passed':True,'details':details})
-    normal=create(False)
-    check('normal voltage rows do not change permission current',normal.load(normal.T+hot*72+16,4)==0,{'max_current':normal.load(normal.T+hot*72+16,4)})
-    r=gate_from(normal,gcode,480,cold,0,True)
-    check('normal-only update still rejects 48C',r['return']==-1,{'gate_return':r['return']})
-    ffc=create(True)
-    check('FFC update can change shared max_current',ffc.load(ffc.T+hot*72+16,4)==1000,{'max_current':ffc.load(ffc.T+hot*72+16,4)})
-    r=gate_from(ffc,gcode,480,cold,0,True)
-    check('FFC alone leaves normal voltage path missing',r['return']==-1,{'gate_return':r['return'],'normal_count':ffc.load(ffc.T+hot*72+24,4)})
-    both=create(False)
-    # Retain this updater's payload and allocator, but copy the first synthetic update's table.
-    u=Update(ucode,table,hot,True,[(4000,1000,100)]);u.table=table
-    for i in range(72):u.mem[u.T+hot*72+i]=both.mem.get(both.T+hot*72+i,0)
-    u.next_alloc=0x610000;u.run()
-    for temp in [480,490,550,800]:
-        r=gate_from(u,gcode,temp,cold,0,True)
-        check('populating zero-current hot tail admits '+str(temp/10)+'C',r['return']==0,{'temp_deci_c':temp,'gate_return':r['return']})
-    for node,label in [(normal,'normal'),(ffc,'FFC'),(u,'combined')]:
-        original=b''.join(int(v).to_bytes(4,'little',signed=True) for row in table for v in row[:4])
-        actual=b''.join(bytes(node.mem.get(node.T+i*72+j,0) for j in range(16)) for i in range(len(table)))
-        check(label+' updater keeps all temperature bounds and hysteresis',actual==original,{'temperature_and_hysteresis_bytes_unchanged':actual==original})
-    u0=Update(ucode,table,hot,True,[(4000,0,100)]);u0.table=table
-    for i in range(72):u0.mem[u0.T+hot*72+i]=u.mem.get(u.T+hot*72+i,0)
-    u0.next_alloc=0x620000;u0.run();r=gate_from(u0,gcode,490,cold,0,True)
-    check('zero FCC restores deny but not original voltage memory',r['return']==-1 and u0.load(u0.T+hot*72+24,4)==1,{'gate_return':r['return'],'normal_count_after_restore':u0.load(u0.T+hot*72+24,4)})
+    replay=Replay(ucode,gcode,table)
+    normal,ffc=replay.single_updates()
+    u=replay.combined()
+    replay.bounds_kept([(normal,'normal'),(ffc,'FFC'),(u,'combined')])
+    replay.zero_restore(u)
+    cases=replay.cases
     output={'scope':'Actual updater/gate instruction windows; synthetic memory and explicit external-call substitutes. Fixture voltage/current values are not device settings; no ioctl or mmap performed.','driver_sha256':PIN,'table_sha256':hashlib.sha256(pathlib.Path(args.table).read_bytes()).hexdigest(),'finding':'BAA interface can mutate shared max_current/voltage rows, but has no own high-temperature boundary or exact rollback guarantee. Raising the open-ended hot tail permits beyond any desired new finite cutoff; unsuitable as a standalone target-B controller.','case_count':len(cases),'cases':cases,'updater_trace':[hex(a) for a in u.path],'updater_writes':u.writes}
     pathlib.Path(args.output).write_text(json.dumps(output,ensure_ascii=False,indent=2)+'\n')
     print('BAA_GATE_REPLAY:',len(cases),'PASS; normal-only denies; combined permits open-ended hot tail; finite custom cutoff absent.')

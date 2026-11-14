@@ -63,8 +63,11 @@ def validate_sic_fcc(b):
         raise ProfileError('sic current bound outside 0..30000 mA ' + b.name)
 
 
-def patch(blob):
-    src = blocks(blob)
+WIRED = ('battery', 'thermal_fcc_override')
+
+
+def classify(src):
+    """Validated wired-charge sections to remove, and sections naming other charge devices."""
     remove = []
     kept_other_charge = []
     for b in src:
@@ -73,17 +76,27 @@ def patch(blob):
             validate_bat_monitor(b); remove.append(b)
         elif dev == ['thermal_fcc_override']:
             validate_sic_fcc(b); remove.append(b)
-        elif any(d in ('battery', 'thermal_fcc_override') for d in dev):
+        elif any(d in WIRED for d in dev):
             raise ProfileError('charge device in mixed section: ' + b.name)
         elif any(re.search(r'charg|wls|wireless', d) for d in dev):
             kept_other_charge.append(b)
+    return remove, kept_other_charge
+
+
+def cut(blob, remove):
+    """blob without the byte ranges of the given sections."""
     result = bytearray(); cursor = 0
     for b in remove:
         result.extend(blob[cursor:b.start]); cursor = b.end
     result.extend(blob[cursor:])
-    out = bytes(result)
+    return bytes(result)
+
+
+def patch(blob):
+    remove, kept_other_charge = classify(blocks(blob))
+    out = cut(blob, remove)
     for b in blocks(out) if remove else []:
-        if any(d in ('battery', 'thermal_fcc_override') for d in devices(b)):
+        if any(d in WIRED for d in devices(b)):
             raise ProfileError('charge section survived patch: ' + b.name)
     return out, {'removed': [{'section': b.name, 'device': devices(b)[0], 'algo': b.fields['algo_type'][0]} for b in remove],
                  'retained_other_charge_sections': [b.name for b in kept_other_charge]}

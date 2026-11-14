@@ -21,22 +21,26 @@ import sys
 BASE = {'lmh6': 4608000, 'lmh0': 3628800}
 
 
+def meta_line(m, line):
+    """Fold one stripped meta.txt line into m."""
+    for k in ('load_start', 'load_end', 'uptime_start'):
+        if line.startswith(k + '='):
+            m[k] = float(line.split('=')[1].split()[0])
+    if line.startswith(('label=', 'usb=')):
+        for kv in line.split():
+            if '=' in kv:
+                k, v = kv.split('=', 1); m[k] = v
+    if line.startswith('ABORT'):
+        m['abort'] = line
+    if line.startswith('uptime_end=') and 'aborted=' in line:
+        m['aborted'] = line.split('aborted=')[1].split()[0]
+
+
 def meta(d):
     m = {}
     with open(os.path.join(d, 'meta.txt')) as fh:
         for line in fh:
-            line = line.strip()
-            for k in ('load_start', 'load_end', 'uptime_start'):
-                if line.startswith(k + '='):
-                    m[k] = float(line.split('=')[1].split()[0])
-            if line.startswith(('label=', 'usb=')):
-                for kv in line.split():
-                    if '=' in kv:
-                        k, v = kv.split('=', 1); m[k] = v
-            if line.startswith('ABORT'):
-                m['abort'] = line
-            if line.startswith('uptime_end=') and 'aborted=' in line:
-                m['aborted'] = line.split('aborted=')[1].split()[0]
+            meta_line(m, line.strip())
     return m
 
 
@@ -125,23 +129,34 @@ def tw_mean(seq, a, b, initial=None):
     return acc / tot if tot else None
 
 
-def window_stats(d, m, rows, cyc, ins, ev, cpu, a, b):
-    st0 = m['uptime_start']
-    pol = 6 if cpu >= 6 else 0
-    req = tw_mean(series(ev, 'req', cpu), a, b)
-    lmh = tw_mean(series(ev, 'lmh', pol), a, b, initial=BASE['lmh6' if pol == 6 else 'lmh0'])
+def pmu_window(cyc, ins, st0, cpu, a, b):
+    """Mean PMU clock (GHz) and IPC of cpu over the counter intervals inside [a,b); None without samples."""
     # interval (t-0.1, t]; use those fully inside [a,b)
     pm = [(x.get(cpu), y.get(cpu)) for (t, x), (_, y) in zip(cyc, ins)
           if a <= st0 + t - 0.1 and st0 + t <= b and x.get(cpu)]
     clk = st.mean(p for p, _ in pm) / 1e9 if pm else None
     ipc = st.mean(i / p for p, i in pm if p) if pm else None
+    return clk, ipc
+
+
+def scaled(v, div, nd):
+    """round(v / div, nd); None when v is missing or zero."""
+    return round(v / div, nd) if v else None
+
+
+def window_stats(d, m, rows, cyc, ins, ev, cpu, a, b):
+    st0 = m['uptime_start']
+    pol = 6 if cpu >= 6 else 0
+    req = tw_mean(series(ev, 'req', cpu), a, b)
+    lmh = tw_mean(series(ev, 'lmh', pol), a, b, initial=BASE['lmh6' if pol == 6 else 'lmh0'])
+    clk, ipc = pmu_window(cyc, ins, st0, cpu, a, b)
     tj = [r['tj1_max' if pol == 6 else 'tj0_max'] for r in rows if a <= r['uptime'] < b]
     return {'win': [round(a - m['load_start'], 1), round(b - m['load_start'], 1)],
-            'req_ghz': round(req / 1e6, 3) if req else None,
-            'lmh_ghz': round(lmh / 1e6, 3) if lmh else None,
-            'pmu_ghz': round(clk, 3) if clk else None,
+            'req_ghz': scaled(req, 1e6, 3),
+            'lmh_ghz': scaled(lmh, 1e6, 3),
+            'pmu_ghz': scaled(clk, 1, 3),
             'pmu_over_req': round(clk * 1e6 / req, 3) if clk and req else None,
-            'ipc': round(ipc, 2) if ipc else None,
+            'ipc': scaled(ipc, 1, 2),
             'tj_median_c': round(st.median(tj) / 1000, 1) if tj else None}
 
 

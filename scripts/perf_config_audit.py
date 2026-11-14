@@ -26,23 +26,28 @@ def number(s):
     if not re.fullmatch(r'-?(?:0[xX][0-9a-fA-F]+|\d+)',s):raise AuditError('invalid numeric token: '+s[:40])
     return int(s,16) if 'x' in s.lower() else int(s,10)
 
+def parse_resource(values,start):
+    """One opcode resource beginning at token start; returns the row and the next token index."""
+    opcode=values[start];i=start+1
+    if not 0x40000000<=opcode<=0x7fffffff:raise AuditError('resource boundary is not a supported opcode at token '+str(start))
+    if i==len(values):raise AuditError('opcode lacks value/count')
+    value=values[i];i+=1
+    if opcode&0x20000000:
+        if not 1<=value<=256:raise AuditError('vector count out of bounded range')
+        if i+value>len(values):raise AuditError('truncated vector payload')
+        payload=values[i:i+value];i+=value
+        row={'kind':'vector','count':value,'payload':payload,'payload_semantics':'opaque'}
+    else:row={'kind':'scalar','value':value}
+    row.update({'opcode':f'0x{opcode:08x}','major':(opcode&0x1fc00000)>>22,'minor':(opcode&0xfc000)>>14,'cluster':(opcode&0xf00)>>8,'token_start':start,'token_end':i})
+    return row,i
+
 def parse_resources(text):
     raw=text.split(',')
     if raw and not raw[-1].strip():raw.pop()
     if any(not x.strip() for x in raw):raise AuditError('empty resource token')
     values=[number(s) for s in raw];result=[];i=0
     while i<len(values):
-        start=i;opcode=values[i];i+=1
-        if not 0x40000000<=opcode<=0x7fffffff:raise AuditError('resource boundary is not a supported opcode at token '+str(start))
-        if i==len(values):raise AuditError('opcode lacks value/count')
-        value=values[i];i+=1
-        if opcode&0x20000000:
-            if not 1<=value<=256:raise AuditError('vector count out of bounded range')
-            if i+value>len(values):raise AuditError('truncated vector payload')
-            payload=values[i:i+value];i+=value
-            row={'kind':'vector','count':value,'payload':payload,'payload_semantics':'opaque'}
-        else:row={'kind':'scalar','value':value}
-        row.update({'opcode':f'0x{opcode:08x}','major':(opcode&0x1fc00000)>>22,'minor':(opcode&0xfc000)>>14,'cluster':(opcode&0xf00)>>8,'token_start':start,'token_end':i})
+        row,i=parse_resource(values,i)
         result.append(row)
     return result
 
@@ -51,7 +56,8 @@ def read_xml(path):
     if len(blob)>2_000_000 or b'<!DOCTYPE' in blob.upper():raise AuditError('unsupported XML container')
     return ET.fromstring(blob)
 
-def resource_map(common,target,platform):
+def common_resources(common):
+    """(major, minor) -> attributes of each Minor in the common resource configuration."""
     root=read_xml(common);p=root.find('PerfResources')
     if p is None:raise AuditError('missing common PerfResources')
     result={};major=None
@@ -60,6 +66,10 @@ def resource_map(common,target,platform):
         elif e.tag=='Minor':
             if major is None:raise AuditError('Minor before Major')
             key=(major,number(e.attrib['OpcodeValue']));result[key]=dict(e.attrib)
+    return result
+
+def resource_map(common,target,platform):
+    result=common_resources(common)
     p=read_xml(target).find('PerfResources')
     if p is None:raise AuditError('missing target PerfResources')
     for e in p.findall('Config'):
