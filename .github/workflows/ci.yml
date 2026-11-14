@@ -58,7 +58,7 @@ jobs:
           version: '0.13.6'
           enable-cache: ${{ runner.environment == 'github-hosted' }}
 
-      # Node runs scripts/test_webui_units.js and scripts/lint.sh's eslint, which npm ci
+      # Node runs scripts/test_webui_units.js and scripts/lint.sh's eslint and Biome, which npm ci
       # installs from scripts/eslint/package-lock.json.
       - name: Set up Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0

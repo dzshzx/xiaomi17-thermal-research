@@ -3,11 +3,11 @@
 #
 # Python 过 ruff check（默认规则集）与函数认知复杂度上限（complexipy）；Shell 过 shellcheck；Go 守护过 staticcheck 与
 # 函数认知复杂度上限（测试文件里的函数也算）；页面脚本与 Node 测试脚本过 eslint（推荐规则集）与函数
-# 圈复杂度上限；
+# 认知复杂度上限（Biome）；
 # 代码文件不超过行数上限。
 # data/、references/、experiments/ 是留档材料，不查。
 # 工具版本固定在下方常量：ruff、complexipy 与 shellcheck 经 uvx 取，staticcheck 与 gocognit 经 go run 包@版本 取，不进 go.mod；
-# eslint 的版本固定在 scripts/eslint/package-lock.json，每次由 npm ci 装进 scripts/eslint/node_modules（已忽略）。
+# eslint 与 Biome 的版本固定在 scripts/eslint/package-lock.json，每次由 npm ci 装进 scripts/eslint/node_modules（已忽略）。
 # 每一步直接调用工具并原样透出它的输出，任一步非零即退出。须保持 POSIX sh 可解析（check.sh 第 2 项）。
 set -eu
 cd "$(dirname "$0")/.."
@@ -18,7 +18,7 @@ COMPLEXIPY_VERSION=8.3.0
 SHELLCHECK_PY_VERSION=0.11.0.1
 STATICCHECK=honnef.co/go/tools/cmd/staticcheck@v0.8.2
 GOCOGNIT=github.com/uudashr/gocognit/cmd/gocognit@v1.3.0
-# Python 函数认知复杂度与 JS 函数圈复杂度、Go 函数认知复杂度、单个代码文件行数的上限。
+# Python 函数认知复杂度、Go 函数认知复杂度、单个代码文件行数的上限；JS 的认知复杂度上限 15 写在 scripts/eslint/biome.json。
 MAX_COMPLEXITY=15
 MAX_COGNITIVE=30
 MAX_LINES=2000
@@ -73,12 +73,19 @@ if git grep -n 'gocognit:ignore' -- 'module/v3/daemon/*.go'; then
   exit 1
 fi
 
-# 复杂度不认行内的 eslint-disable（配置里 noInlineConfig）。
-echo "== eslint 与 JS 函数圈复杂度不超过 $MAX_COMPLEXITY"
+# eslint 不认行内的 eslint-disable（配置里 noInlineConfig）。
+echo "== eslint"
 npm ci --prefix scripts/eslint --silent --no-audit --no-fund --ignore-scripts
 tracked 'scripts/*.js' 'module/v3/webroot/*.js'
 xargs -0 -r scripts/eslint/node_modules/.bin/eslint --no-config-lookup -c scripts/eslint/eslint.config.mjs \
-  --rule "complexity: [error, $MAX_COMPLEXITY]" --max-warnings 0 -- <"$LIST"
+  --max-warnings 0 -- <"$LIST"
+# 复杂度不认代码里的豁免标记：Biome 没有让 biome-ignore 失效的开关，所以另查一遍。
+echo "== JS 函数认知复杂度不超过 15（Biome，上限在 scripts/eslint/biome.json）"
+xargs -0 -r scripts/eslint/node_modules/.bin/biome lint --config-path scripts/eslint/biome.json -- <"$LIST"
+if git grep -n 'biome-ignore' -- 'scripts/*.js' 'module/v3/webroot/*.js'; then
+  echo "lint: 不接受 biome-ignore 标记" >&2
+  exit 1
+fi
 # 页面脚本的顶层声明共享全局作用域：按 index.html 里 <script src> 的顺序拼成一份，查未定义与未使用的名字。
 echo "== eslint：页面脚本拼接后的未定义与未使用"
 sed -n 's|.*<script src="\([A-Za-z0-9_.-]*\.js\)"></script>.*|module/v3/webroot/\1|p' module/v3/webroot/index.html >"$LIST"

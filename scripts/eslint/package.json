@@ -1,8 +1,9 @@
 {
   "name": "xiaomi17-thermal-research-eslint",
   "private": true,
-  "description": "scripts/lint.sh 用的 eslint；只装在这个目录，不进模块包",
+  "description": "scripts/lint.sh 用的 eslint 与 Biome；只装在这个目录，不进模块包",
   "devDependencies": {
+    "@biomejs/biome": "2.6.6",
     "@eslint/js": "10.0.1",
     "eslint": "10.14.0",
     "globals": "17.14.0"
