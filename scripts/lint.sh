@@ -8,7 +8,7 @@
 # data/、references/、experiments/ 是留档材料，不查。
 # 工具版本固定在下方常量：ruff、complexipy 与 shellcheck 经 uvx 取，staticcheck 与 gocognit 经 go run 包@版本 取，不进 go.mod；
 # eslint 与 Biome 的版本固定在 scripts/eslint/package-lock.json，每次由 npm ci 装进 scripts/eslint/node_modules（已忽略）。
-# 每一步直接调用工具并原样透出它的输出，任一步非零即退出。须保持 POSIX sh 可解析（check.sh 第 2 项）。
+# 每一步直接调用工具并原样透出它的输出，任一步非零即退出。须保持 POSIX sh 可解析（guard.sh 第 2 项）。
 set -eu
 cd "$(dirname "$0")/.."
 

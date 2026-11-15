@@ -65,12 +65,12 @@ Xiaomi 17 的充电、CPU/GPU 温控机制研究，以及可配置、可回退�
 本地低风险检查：
 
 ```sh
-bash scripts/check.sh
+bash scripts/guard.sh
 (cd module/v3/daemon && go test ./...)
 node scripts/test_webui_units.js
 ```
 
-完整离线门禁是`bash scripts/verify.sh`。研究回放及设备实验入口见 [scripts/README.md](scripts/README.md)。文档整理不触发设备实验或发布。
+完整离线门禁是`bash scripts/verify.sh`（合入门禁入口`scripts/check.sh`即运行它）。研究回放及设备实验入口见 [scripts/README.md](scripts/README.md)。文档整理不触发设备实验或发布。
 
 ## 约束与风险
 

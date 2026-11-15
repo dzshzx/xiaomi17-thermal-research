@@ -16,7 +16,7 @@
 ## 构建与验证
 
 ```sh
-bash scripts/check.sh
+bash scripts/guard.sh
 node scripts/test_webui_units.js
 uv run --script scripts/test_deploy_inplace.py
 (cd module/v3/daemon && gofmt -l ./cmd ./internal; go vet ./... && go test -count=1 ./...)
@@ -24,7 +24,7 @@ bash scripts/build_daemon.sh
 go -C module/v3/daemon run ./cmd/release zip
 ```
 
-check.sh、lint.sh（检查器、函数复杂度与文件行数上限）、WebUI、部署与打包清单测试、Go守护的格式/静态检查/单元测试（含安装与卸载脚本的约定用例）与温控策略工程研究原型回归为发布门禁，由`bash scripts/verify.sh`一次跑完（清单只在该脚本维护），最后两项生成构建产物。`build_daemon.sh`断言本机Go等于`module/v3/daemon/go.mod`的`go`行，交叉构建arm64静态`module/v3/xtcd`（已忽略，不入库）并读回`go version -m`核对平台、CGO关闭、无第三方依赖；构建输出在已忽略的`module/release/`。打包工具是Go写的`module/v3/daemon/cmd/release`（`zip`打包，`notes`出发布说明），Go工具链由`go.mod`固定，同一提交在不同机器上打出的包逐字节相同。打包清单由它的`runFiles`加xtcd定义23文件（CPU/GPU两张标定表、system.prop和WebUI），另默认打入`module/v3/thermal*/`四套配置层载荷，各105文件及manifest.txt，共447文件；构建前核对载荷哈希与xtcd是arm64静态ELF并打印其SHA-256。载荷绑定ROM版本，ROM升级后先重新生成再发版。研究镜像回放用例单独运行，参数与证据见`scripts/README.md`。
+guard.sh、lint.sh（检查器、函数复杂度与文件行数上限）、WebUI、部署与打包清单测试、Go守护的格式/静态检查/单元测试（含安装与卸载脚本的约定用例）与温控策略工程研究原型回归为发布门禁，由`bash scripts/verify.sh`一次跑完（清单只在该脚本维护），最后两项生成构建产物。`build_daemon.sh`断言本机Go等于`module/v3/daemon/go.mod`的`go`行，交叉构建arm64静态`module/v3/xtcd`（已忽略，不入库）并读回`go version -m`核对平台、CGO关闭、无第三方依赖；构建输出在已忽略的`module/release/`。打包工具是Go写的`module/v3/daemon/cmd/release`（`zip`打包，`notes`出发布说明），Go工具链由`go.mod`固定，同一提交在不同机器上打出的包逐字节相同。打包清单由它的`runFiles`加xtcd定义23文件（CPU/GPU两张标定表、system.prop和WebUI），另默认打入`module/v3/thermal*/`四套配置层载荷，各105文件及manifest.txt，共447文件；构建前核对载荷哈希与xtcd是arm64静态ELF并打印其SHA-256。载荷绑定ROM版本，ROM升级后先重新生成再发版。研究镜像回放用例单独运行，参数与证据见`scripts/README.md`。
 
 安装钩子customize.sh只在配置不存在时复制默认文件；已有用户配置保留。研究/测试脚本不直接改安装目录；候选或正式包的原地部署按下节固定步骤执行。
 
@@ -35,7 +35,7 @@ check.sh、lint.sh（检查器、函数复杂度与文件行数上限）、WebUI
 - 推送`.github/workflows/`改动的token须带`workflow` scope，否则远端拒绝。
 - 打标签前，该提交须已在GitHub托管机上跑通过ci.yml：`gh workflow run ci.yml --ref main -f gate_runner=github-hosted`，成功后`scripts/check_hosted_ci.sh`返回0；`release.sh`（含`--dry-run`）在这一项不通过时停止。发布工作流跑在托管机上，本机与推送CI的runner都在WSL上，同一提交两边的检查结果可能不同，而标签推上去撤不回：v3.0.1的一个只在非root下运行的测试、v3.0.4的ruff可执行位规则（WSL上不执行），都是标签推送后才在托管机上失败。
 - 推送v*标签或人工workflow_dispatch可启动CI。手动触发必须填写已存在的标签，CI按`refs/tags/<tag>`检出并断言HEAD等于标签提交，再校验module.prop版本与CHANGELOG。
-- 工作流经`scripts/verify.sh`运行check.sh、lint.sh、test_webui_units.js、test_deploy_inplace.py、Go守护的gofmt/go vet/go test（含打包清单回归）与温控策略工程研究原型回归，是否成功以该标签的CI结果为准。v2.0.9至v2.0.13均由`scripts/release.sh`发布。
+- 工作流经`scripts/verify.sh`运行guard.sh、lint.sh、test_webui_units.js、test_deploy_inplace.py、Go守护的gofmt/go vet/go test（含打包清单回归）与温控策略工程研究原型回归，是否成功以该标签的CI结果为准。v2.0.9至v2.0.13均由`scripts/release.sh`发布。
 - Release已存在时，构建结果与远端资产哈希一致只更新说明；哈希不同默认失败，只有手动触发并勾选overwrite才替换资产。CI只把版本号最高的正式vX.Y.Z标签设为最新（`--latest`），其余显式`--latest=false`；本地release.sh上传分支无最高版本判断，会直接使用`--latest`，补发旧版应使用CI分支。标签输入经环境变量传入并校验字符集。
 
 ## 本地发布脚本的实际约定

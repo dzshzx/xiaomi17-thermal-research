@@ -7,7 +7,7 @@
 `verify.sh` 一次跑完的各项可单独运行（研究原型回归的命令见 `docs/strategy-engineering.md`）：
 
 ```sh
-bash scripts/check.sh            # 仓库守卫，各节全跑，--quiet 只出结论
+bash scripts/guard.sh            # 仓库守卫，各节全跑，--quiet 只出结论
 sh scripts/lint.sh               # 检查器、函数复杂度与代码文件行数上限
 node scripts/test_webui_units.js # WebUI 语法与 pure 段换算
 uv run --script scripts/test_deploy_inplace.py # 隔离部署与回滚
@@ -20,8 +20,9 @@ uv run --script scripts/test_load_thermal_analyze.py # LMH 负载分析脚本的
 
 | 脚本 | 用途 |
 |---|---|
-| `verify.sh` | **交付前离线检查**：check.sh、lint.sh、WebUI、原地部署与打包清单测试、后台虚拟屏工具的解析函数、Go 守护的 gofmt/go vet/go test、温控策略工程研究原型与 LMH 负载分析脚本回归，任一失败即停；每次全跑；release.sh 与 CI 都调用它，`--quiet` 只出结论 |
-| `check.sh` | **仓库守卫**：拦写死节点路径 / shell 语法 / WebUI 写死版本号。CI 也跑 |
+| `verify.sh` | **交付前离线检查**：guard.sh、lint.sh、WebUI、原地部署与打包清单测试、后台虚拟屏工具的解析函数、Go 守护的 gofmt/go vet/go test、温控策略工程研究原型与 LMH 负载分析脚本回归，任一失败即停；每次全跑；release.sh 与 CI 都调用它，`--quiet` 只出结论 |
+| `check.sh` | **合入门禁入口**：`wt land` 跑它，即 verify.sh |
+| `guard.sh` | **仓库守卫**：拦写死节点路径 / shell 语法 / WebUI 写死版本号。CI 也跑 |
 | `lint.sh` | **检查器与上限**：Python 过 ruff check、shebang 与可执行位一致、函数认知复杂度上限 15（complexipy，不接受 `# noqa: complexipy`、基线快照与配置文件里的放宽）；Shell 脚本过 shellcheck（设备端脚本按 POSIX sh 查）；Go 守护过 staticcheck 与函数认知复杂度上限 30（测试也算，不接受 `gocognit:ignore`）；页面脚本与 Node 测试脚本过 eslint（行内 `eslint-disable` 不生效；页面脚本另按加载顺序拼成一份查未定义与未使用的名字）与 Biome 的函数认知复杂度上限 15（上限写在 `scripts/eslint/biome.json`，不接受 `biome-ignore`，仓里不许有别的 Biome 配置）；代码文件不超过 2000 行。`data/`、`references/`、`experiments/` 不查。工具经 uvx、`go run 包@版本` 与 `npm ci`（装进已忽略的 `scripts/eslint/node_modules/`）取，版本固定在脚本常量与 `scripts/eslint/package-lock.json` 里 |
 | `webui_mock_test.py` | WebUI 离线模拟页：注入模拟 KernelSU 桥接与真实命令输出，生成可操作页面与强制深色版；`?sc=` 切换充电/保护触发/配置层关闭等场景，写命令与提示记录在不显示的 `#mockcmds`、`#mocktoast`（role=log）。用法 `uv run --script scripts/webui_mock_test.py 采集目录 输出目录` |
 | `webui_agent.py` | WebUI 自动化：经 DevTools 协议读页面的无障碍树，按「角色 + 名字」点击、设值、读文字、截图，`audit` 核对无障碍约定，`script` 从标准输入批量执行。连无头 Chromium（`--endpoint tcp:主机:端口`）或真机模块页面（`--endpoint webview`，需 root 与管理器的 WebView 调试）。副作用：`click`、`set`、`key`、`eval` 真的操作页面，连真机时开关与保存会真的写配置；本身不启动浏览器、不碰模块文件。约定与示例见 docs/module-v2-webui.md「无障碍与自动化」 |

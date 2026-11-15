@@ -1,9 +1,9 @@
 # 仓库检查
 
-`scripts/check.sh` 的检查项与判据。**每条都保护一条会静默失效的不变量**——原则是机械违规用检查拦，不靠文档劝阻。
+`scripts/guard.sh`（仓库守卫）的检查项与判据。**每条都保护一条会静默失效的不变量**——原则是机械违规用检查拦，不靠文档劝阻。
 
 ```
-scripts/check.sh            # 或 scripts/check.sh --quiet
+scripts/guard.sh            # 或 scripts/guard.sh --quiet
 ```
 
 每次全跑。
@@ -62,7 +62,7 @@ WebUI 页头曾经写死 `v2.0.5+boost`，而 `module.prop` 已经走到 `v2.0.7
 ```sh
 cp module/v3/uninstall.sh /tmp/u.bak
 sed -i 's|^V=""|V=/dev/ksm_wnuw/ngn_fsjb/business-votable/curr_max|' module/v3/uninstall.sh
-scripts/check.sh          # 应 FAIL 并指出行号
+scripts/guard.sh          # 应 FAIL 并指出行号
 cp /tmp/u.bak module/v3/uninstall.sh
 ```
 

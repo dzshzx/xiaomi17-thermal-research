@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# 交付前离线检查（均不触碰真实 sysfs）的唯一清单：仓库守卫、检查器与复杂度上限（lint.sh）、WebUI、原地部署与打包清单测试、Go 守护的格式/静态检查/单元测试、温控策略工程研究原型与 LMH 负载分析脚本回归；release.sh、发布 CI（release.yml）与推送 CI（ci.yml）都调用它。
+# 交付前离线检查（均不触碰真实 sysfs）的唯一清单：仓库守卫（guard.sh）、检查器与复杂度上限（lint.sh）、WebUI、原地部署与打包清单测试、Go 守护的格式/静态检查/单元测试、温控策略工程研究原型与 LMH 负载分析脚本回归；合入门禁入口 scripts/check.sh、release.sh、发布 CI（release.yml）与推送 CI（ci.yml）都调用它。
 #
 # 用法:  bash scripts/verify.sh          # 在仓库根运行，每次全跑，输出各项完整日志
-#        bash scripts/verify.sh --quiet  # check.sh 只出结论，其余各项通过时不输出、失败时打印日志末尾
+#        bash scripts/verify.sh --quiet  # guard.sh 只出结论，其余各项通过时不输出、失败时打印日志末尾
 #
-# 任一项失败即停止并以非零退出。须保持 POSIX sh 可解析（check.sh 第 2 项对 scripts/*.sh 跑 sh -n）。
+# 任一项失败即停止并以非零退出。须保持 POSIX sh 可解析（guard.sh 第 2 项对 scripts/*.sh 跑 sh -n）。
 set -u
 
 cd "$(dirname "$0")/.." || exit 1
@@ -34,9 +34,9 @@ run() {
 }
 
 if [ "$QUIET" = 1 ]; then
-  bash scripts/check.sh --quiet || { echo "ERR: check.sh 未通过"; exit 1; }
+  bash scripts/guard.sh --quiet || { echo "ERR: guard.sh 未通过"; exit 1; }
 else
-  run check.sh bash scripts/check.sh
+  run guard bash scripts/guard.sh
 fi
 run lint sh scripts/lint.sh
 run test_webui_units node scripts/test_webui_units.js

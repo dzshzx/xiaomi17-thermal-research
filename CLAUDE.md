@@ -24,7 +24,7 @@ Xiaomi 17（pudding，SM8850/canoe）的温控机制研究与 KernelSU 模块 `x
 
 ## 不变量
 
-- 设备节点全部动态发现：cdev 和传感器按 type，充电 votable 用 glob `/dev/*/*/business-votable/curr_max`。编号与混淆目录名每次重启都会变，写死会静默失效（check.sh 第 1 项拦截）。
+- 设备节点全部动态发现：cdev 和传感器按 type，充电 votable 用 glob `/dev/*/*/business-votable/curr_max`。编号与混淆目录名每次重启都会变，写死会静默失效（guard.sh 第 1 项拦截）。
 - 单位：CPU 频率 kHz，GPU 频率 Hz；thermal_zone/temp 为 m°C，电池 temp 与 CP tdie 为 0.1°C。
 - 标定表以 `freq_table.conf`、`gpu_freq_table.conf` 为源。共享节点释放后可被其他控制方改写。
 - 观察限流须读 force_active/force_val/effective，日志只是旁证。记录采样时间窗，区分请求值、最终策略和实测值。
