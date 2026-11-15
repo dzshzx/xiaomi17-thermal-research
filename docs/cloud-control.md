@@ -1,7 +1,6 @@
 # Xiaomi 云控（CloudControl）机制
 
-调查时间：2026-10-05。设备：Xiaomi 17（pudding），OS4.0.0.32.XPCCNXM。
-所有结论基于设备上的实际文件、二进制与数据库，不含猜测的部分已明确标注。
+调查所在系统版本：OS4.0.0.32.XPCCNXM（当前版本见根 README）。所有结论基于设备上的实际文件、二进制与数据库，推断的部分已明确标注；原始文件与数据库在 `data/cloud-control/`。
 
 ## 当前结论速览
 
@@ -23,7 +22,7 @@
 
 `CLOUD_DIRECT_CTRL_MODE=2`是调试标签内容来源的枚举，不是温控通道；反编译依据见后文同名章节。
 
-2026-10-07复核：温控四个云模块为空，mi_thermald云配置目录为空；Joyose游戏加速的明文云配置含按场景的CPU上下限命令，见文末。
+复核：温控四个云模块为空，mi_thermald云配置目录为空；Joyose游戏加速的明文云配置含按场景的CPU上下限命令，见文末。
 
 
 ## 1. 云控的两套并行体系
@@ -34,24 +33,6 @@ MIUI/HyperOS 的云控由**两个独立组件**实现，各自有 manager / 数�
 |---|---|---|
 | PowerKeeper 云控 | `com.miui.powerkeeper.cloudcontrol` | 省电/性能/温控/刷新率/后台 等策略 |
 | MQSAS 云控 | `com.miui.daemon.mqsas.cloudcontrol` | 质量分析、日志采集规则、异常上报 |
-
-涉及的类（从 `PowerKeeper.apk` 的 dex 字符串取出，**未反编译方法体**）：
-
-```
-com/miui/powerkeeper/cloudcontrol/CloudControlManager
-                            /CloudFunctionConfig
-                            /CloudUpdateReceiver
-                            /CloudUpdateJobService
-                            /CloudUpdateHideMode
-                            /HttpUtils          ← 网络请求
-                            /LocalUpdateUtils
-                            /Constants /IUseCloud /AutoRegister
-com/miui/daemon/mqsas/cloudcontrol/MQSCloudData
-                             /CloudDataParser
-                             /ICloudSyncListener
-com/miui/daemon/mqsas/policy/CloudControlRuleManager
-com/miui/daemon/hyperdevkit/control/CloudControl
-```
 
 ## 2. 下发与上报端点
 
@@ -74,14 +55,14 @@ https://port.sec.miui.com/mqsas/ffu/checkUpgrade
 
 ## 3. 云控数据的本地落点
 
-| 位置 | 内容 | 本机状态 |
-|---|---|---|
-| `/data/system/cloud_control/cloud_control_cache.json` | 窗口管理类云控缓存（版本 `20260912`） | 2908 B |
-| `/data/data/com.miui.powerkeeper/databases/cloud_configure.db` | `GlobalFeatureTable`(43 条) + `cloudAppTable`(716 条) | **lastUpdated = 2026-10-05 01:22**（开机后刷新） |
-| `/data/data/com.miui.powerkeeper/databases/user_configure.db` | `misc`(134 条) + `userTable`(527 条) | 含全部 `thermal_*` 键 |
-| `/data/data/com.miui.powerkeeper/databases/thermal.db` | `thermal_duration`(69 条) + `ThermalInfo`(0 条) | 采集侧 |
-| `/data/data/com.miui.powerkeeper/shared_prefs/cloud_data_sub_module_md5.xml` | **云控子模块清单（45 个）+ 各自 MD5** | 多数为空 |
-| `/data/mqsas/cloud/*.json` | MQSAS 侧云控规则 | 2 个文件 |
+| 位置 | 内容 |
+|---|---|
+| `/data/system/cloud_control/cloud_control_cache.json` | 窗口管理类云控缓存 |
+| `/data/data/com.miui.powerkeeper/databases/cloud_configure.db` | `GlobalFeatureTable` + `cloudAppTable`；开机后刷新 |
+| `/data/data/com.miui.powerkeeper/databases/user_configure.db` | `misc` + `userTable`，含全部 `thermal_*` 键 |
+| `/data/data/com.miui.powerkeeper/databases/thermal.db` | `thermal_duration` + `ThermalInfo`（采集侧） |
+| `/data/data/com.miui.powerkeeper/shared_prefs/cloud_data_sub_module_md5.xml` | **云控子模块清单（45 个）+ 各自 MD5** |
+| `/data/mqsas/cloud/*.json` | MQSAS 侧云控规则 |
 
 ### 3.1 云控子模块清单（关键）
 
@@ -105,33 +86,10 @@ thermal_collectors           （空）
 
 ## 4. 云控位机制：`persist.sys.perf_turbo_type`（完整解出）
 
-`/system_ext/bin/po_helper.sh`（1224 B，shell 脚本，**明文**）实现了一个"云控位派生"逻辑，
-由 init 在 `persist.sys.perf_turbo_type` 变化时触发（`perfobserve_read_cloud_bits` 服务）：
+`/system_ext/bin/po_helper.sh`（shell 脚本，明文，归档在 `data/cloud-control/po_helper.sh`）由 init 在 `persist.sys.perf_turbo_type` 变化时触发（`perfobserve_read_cloud_bits` 服务）。
 
-```sh
-v=$(getprop persist.sys.perf_turbo_type)
-if [ $(( v & 1024 )) -ne 0 ] || [ $(( v & 64 )) -ne 0 ]; then cloud=1; else cloud=0; fi   # bit10 | bit6
-if [ $(( v & 256 )) -ne 0 ]; then lab=1; else lab=0; fi                                   # bit8
-setprop sys.po.cloud_enabled "$cloud"
-setprop sys.po.lab_mode "$lab"
-```
-
-**语义：`persist.sys.perf_turbo_type` 是一个位掩码，bit10|bit6 决定云控是否开启，bit8 决定实验模式。**
-这是一个可直接观测、可枚举的云控开关载体。
-
-**本机实测：`persist.sys.perf_turbo_type = 19`**（二进制 `10011`）
-
-| 位 | 权重 | 是否置位 |
-|---|---|---|
-| bit0 | 1 | 是 |
-| bit1 | 2 | 是 |
-| bit4 | 16 | 是 |
-| bit6 | 64 | 否 |
-| bit8 | 256 | 否 |
-| bit10 | 1024 | 否 |
-
-→ `sys.po.cloud_enabled = 0`、`sys.po.lab_mode = 0`（与实测一致）。
-**即：PerfObserve 这条云控路径在本机是关闭的。**
+**语义：`persist.sys.perf_turbo_type` 是一个位掩码，bit10|bit6 决定 `sys.po.cloud_enabled`，bit8 决定 `sys.po.lab_mode`。**
+本机 `persist.sys.perf_turbo_type = 19`（bit0/1/4 置位）→ `sys.po.cloud_enabled = 0`、`sys.po.lab_mode = 0`：PerfObserve 这条云控路径在本机是关闭的。
 
 > 注：该脚本与 init.rc 内含**大段中文注释**，明确写出"云控【启动】路径 / 云控【关闭】路径"、
 > 三源聚合唤醒（M/C/J）、以及"init 的 stop 会 SIGKILL 中断 PO 服务，故关闭走进程内 graceful 处理"等设计说明。
@@ -146,7 +104,7 @@ setprop sys.po.lab_mode "$lab"
 ```
 thermal_setting_is_cloud_control          = false
 thermal_system_ipa_config_is_cloud_control = false
-thermal_setting_update_version            = OS4.0.0.32.XPCCNXM     ← ROM 版本号，而非云控版本
+thermal_setting_update_version            = <ROM 版本号>     ← 不是云控版本
 ```
 
 **含义：本机的温控设置（SS 表 / 场景文件 / IPA 参数）来自 ROM 内置，不是云端下发。**
@@ -167,17 +125,7 @@ thermal_scenario_config_enable_params = nuwa_cn;nuwa_gl;fuxi;marble
 
 ### 5.3 IEC（电池温度触发的应用管控）—— 这是充电侧那条线
 
-```
-thermal_IECtest_config_enable         = true
-thermal_IECtest_config_enable_params  = {"IECAll48Enabled":"false","IECMonitorEnabled":"true",
-    "IECKillBatteryTemp":"44","IECKillSomeBackProBatteryTemp":"44","IECKillAllBackProBatteryTemp":"44"}
-thermal_IECtest_config_enable_params2 = {"monitorSceneFunc":"101111011","IECTestScore":"4",
-    "keepIECInterval":"7200000","allowedIECBatteryAvgTemp":"300","allowedIECBatteryTemp":"300",
-    "IECScreenOffTimePeriod":"600000","IECScreenOffUpdateTime":"43200000","activityStateLevel":"14",
-    "batteryMonitorEnabled":"false","uploadForStatsEnabled":"true","uploadForStatsConfigSwitchEnabled":"true",
-    "boardSensorTempEnabled":"1","boardSensorTempValue":"40","boardSensorTempResetValue":"38",
-    "boardSensorTempUpDiffValue":"1","boardSensorTempDownDiffValue":"1"}
-```
+`user_configure.db::misc` 的 `thermal_IECtest_config_enable_params` / `_params2`（原文在库内）：
 
 - `IEC` 同时是**场景决策表里的一个监听器**（见 §6），也是电池温度阈值管控。
 - 触发温度 **44°C**（`IECKillBatteryTemp`），板级传感器阈值 40°C（回滞 38°C）。
@@ -185,12 +133,7 @@ thermal_IECtest_config_enable_params2 = {"monitorSceneFunc":"101111011","IECTest
 
 ### 5.4 BCAS（电池充电自适应）
 
-```
-bcas_group = {"bcasSwitch":true,
-  "mode_temp":"10:0:-10:-20", "mode_temp_gap":"2,2,2,2:-2,-2,-2,-2",
-  "mode_battery_level":"5,2,-10:10,5,-10:15,10,1:50,25,1:60,35,1",
-  "temp_aware_val":"9:2:1:0", "power_save_temp_mode_value":4}
-```
+`bcas_group`（`bcasSwitch:true`，含 `mode_temp`、`mode_battery_level`、`temp_aware_val` 等分档，原文在 `user_configure.db`）。
 
 dex 中的 `bcasconfig` 字段名（`mCurRealTempAwareVal` / `mUpTempModeThreshold` / `mDownTempModeThreshold`
 / `mTempModeThreshold` / `mPowerModeThreshold`）说明这是一套**基于温度与电量动态切换充电/省电模式**的机制。
@@ -221,8 +164,7 @@ setting_dto  {…}                                  ← 15855 B，决策表本�
 
 ### 6.2 场景定义 = 13 维匹配向量
 
-每条场景 = `id` + `scenario_name` + `define[13]`。取值语义（从数据分布推断）：
-`99` = 通配（不关心），`98` = 需满足/激活，其余为具体枚举值。匹配自上而下。
+每条场景 = `id` + `scenario_name` + `define[13]`。取值语义与匹配算法见后文「场景匹配算法与 `define` 语义」：0 = 通配，98/99 及其他值须精确相等，两分支都命中时取 id 较大者。
 
 ```
 id=0    normal          [0, 0, 0, 0, 0, 0, 0, 0, 0, 99, 0, 0, 0]
@@ -266,7 +208,7 @@ huanji     ← 换机类；arvr ← 仅 com.futuremark.dmandroid.application
 以及 `thermal_camera_group_activities`（767 B，扫码类 Activity）——说明 `TopActivity` 监听器
 是按**具体 Activity** 而非包名判定的。
 
-### 6.5 写入路径：它想写 `foreground_app_name`，但节点不存在
+### 6.5 写入路径
 
 PowerKeeper dex 中含完整路径：
 
@@ -280,39 +222,12 @@ PowerKeeper dex 中含完整路径：
 thermal-global-mode      thermal-switch-socket      thermal-perfd-recv-client
 ```
 
-> **更正（2026-10-05）**：下面的"闭环"推断有误——实际切场景走 **`sconfig`**，`foreground_app_name` 仅用于日志，链路**未中断**。见 `scenario-switching.md`。
-
-**闭环至此完成：**
-
-```
-PowerKeeper 判定前台组(Thermal.xml + thermal_group)
-   → 写入 /sys/class/thermal/thermal_message/foreground_app_name
-   → mi_thermald 读取该节点 → 切换场景（解密对应 thermal-*.conf）
-   → mi_thermal_interface 经 mca_smartchg_set_scene 通知 mca_smart_charge
-   → SS 表生效
-```
-
-而**该内核节点在本机不存在**（`mi_thermal_interface.ko` 的字符串表中无 `foreground_app_name`；
-DT 的 `thermal_message` 节点只定义了 `board-sensor`）→ PowerKeeper 的写入失败
-→ mi_thermald 只能打印 `foreground package read failed` → **按应用切场景整条链在本机是断的**。
-
-这与 mi_thermal_interface 依赖 mca_smart_charge、以及 `sconfig` 手动可用的现象全部自洽：
-**自动切换断了，但手动写 `sconfig` 仍可强制场景。**
+`foreground_app_name` 内核节点在本机不存在（`mi_thermal_interface.ko` 的字符串表中无此项；DT 的 `thermal_message` 节点只定义了 `board-sensor`），只用于日志；场景实际由 PowerKeeper 写 `sconfig` 切换，链路未中断（见 `scenario-switching.md`）。
 
 ## 7. 采集侧：`thermal.db::thermal_duration`
 
 CloudControl 不只是"下发"，也"上传"。`thermal.db` 的 `thermal_duration` 表记录
 **每日设备停留在各温控档位的累计时长**，每日约 10:07 写一组：
-
-| 日期 | 档数 | 合计 | 档位分布（小时） |
-|---|---|---|---|
-| 2026-09-28 | 10 | 24.07 h | 1:2.1 2:4.1 3:5.6 4:4.8 5:4.1 6:1.5 7:1.0 8:0.7 9:0.1 |
-| 2026-09-29 | 10 | 23.94 h | 0:0.7 1:6.4 2:4.1 3:4.2 4:4.0 5:2.3 6:1.1 7:0.8 8:0.3 |
-| 2026-09-30 | 10 | 24.04 h | 0:2.1 1:3.4 2:4.8 3:6.9 4:3.7 5:2.1 6:0.5 7:0.3 8:0.3 |
-| 2026-10-01 | 13 | 24.04 h | 0:3.0 1:1.9 2:4.0 3:4.1 4:3.5 5:2.7 6:2.0 7:0.8 8:1.1 9:0.8 10:0.1 11:0.1 12:0.1 |
-| 2026-10-02 | 10 | 24.07 h | 0:2.0 1:4.3 2:3.9 3:4.0 4:4.1 5:3.5 6:1.1 7:0.5 8:0.5 9:0.3 |
-| 2026-10-03 | 6 | **0.89 h** | 10:0.7 11:0.1 …（当天设备处于实验/重载状态） |
-| 2026-10-04 | 10 | 16.05 h | 0:0.4 1:3.3 2:2.5 3:1.9 4:2.6 5:3.1 6:1.1 7:0.8 8:0.5 |
 
 字段：`column0`=时间戳、`column1`=档位、`column2`=时长(ms)、`column5`=标签(均为 `other`)。
 档位即 §6 的场景 id（观察到 0–13）。
@@ -320,23 +235,7 @@ CloudControl 不只是"下发"，也"上传"。`thermal.db` 的 `thermal_duratio
 **含义**：设备把"一天里有多少时间落在哪个温控档"上报云端。这是温控行为的量化回传，
 也是云端能据此调整（若该机型在云控白名单内）的数据基础。
 
-## 8. 本机实际状态汇总（截至 2026-10-05 02:30）
-
-| 项 | 值 | 判读 |
-|---|---|---|
-| 云控配置最后更新时间 | `2026-10-05 01:22`（开机时） | 云控通道**活跃**，会定期拉取 |
-| `persist.sys.perf_turbo_type` | `19` | bit6/bit8/bit10 均 0 |
-| `sys.po.cloud_enabled` | `0` | PerfObserve 云控**关闭** |
-| `sys.po.lab_mode` | `0` | 实验模式**关闭** |
-| `thermal_setting_is_cloud_control` | `false` | 温控设置**不来自云控** |
-| `thermal_system_ipa_config_is_cloud_control` | `false` | IPA 配置**不来自云控** |
-| `thermal_setting_update_version` | `OS4.0.0.32.XPCCNXM` | 跟随 **ROM 版本** |
-| `thermal_scenario_config_enable_params` | `nuwa_cn;nuwa_gl;fuxi;marble` | 机型白名单**不含 pudding** |
-| `cloud_data_sub_module_md5` 的 4 个 thermal 模块 | 全空 | 温控云控模块**未下发** |
-| `foreground_app_name` 内核节点 | **不存在** | 自动场景切换**链路中断** |
-| `sconfig` | `-1`（未设置） | 手动强制场景可用 |
-
-**结论：本机温控完全由 ROM 内置配置驱动，云控通道虽在运行但未接管温控。**
+## 8. 云控实际生效的范围
 
 云控在本机**实际生效**的是省电/后台/刷新率一类策略（`cloud_configure.db` 中 43 条特性、
 `cloudAppTable` 716 条应用策略、以及已下发的 `PerfTurbo`/`fps_group_config`/`doze_whitelist_apps` 等模块），
@@ -344,23 +243,17 @@ CloudControl 不只是"下发"，也"上传"。`thermal.db` 的 `thermal_duratio
 
 ## 9. 未解 / 待验证
 
-1. **`setting_dto` 的 `define` 取值语义**：`98` / `99` 之外的**具体数值**如何与监听器状态对应，
-   未从代码确认（本节据数据分布推断 99=通配、98=需激活）。需反编译 `CloudFunctionConfig` 或
-   `ThermalScenarioValue` 才可定论。
-2. **PowerKeeper 是否真的尝试写 `foreground_app_name`**：dexe 里有该路径字符串，
-   但未确认调用点与触发条件（可能受 §8 的白名单门控）。
-3. **`CLOUD_DIRECT_CTRL_MODE`**：dex 中存在该常量，疑为"云端直接下发控制值"通道，未解。
-4. **`processors` 中 969 / 960 / 914 / 1602 等编号** 的含义未逐一对应到场景名。
-5. 云控白名单（`..._enable_params`）中的代号是**机型**还是**区域+机型**组合，未确证。
+1. **PowerKeeper 是否真的尝试写 `foreground_app_name`**：dexe 里有该路径字符串，
+   但未确认调用点与触发条件（可能受白名单门控）。
+2. **`processors` 中 969 / 960 / 914 / 1602 等编号** 的含义未逐一对应到场景名。
+3. 云控白名单（`..._enable_params`）中的代号是**机型**还是**区域+机型**组合，未确证。
 
-> 本次调查全程只读：未修改任何云控配置、未写 `sconfig`、未改任何数据库。
-> 归档产物见 `data/cloud-control/`。
 
 ---
 
-# 场景匹配算法与 `define` 语义（2026-10-05，反编译确认）
+# 场景匹配算法与 `define` 语义（反编译确认）
 
-上一节 §9.1 把 `define` 取值语义标为"推断"。本节用 **MT 的 smali 读取**（权威解码）确认了算法与语义。
+本节用 **MT 的 smali 读取**（权威解码）确认了算法与语义。
 
 > 工具注记：先用自写的 dexutil 包装器读，`describe()` 把 `const/4` 的操作数渲染错了
 > （字节 `12 02` 被读成 "v0, 2"，实际是 "v2, 0"），据此推出的"key=1 回退分支"是**错的**。
@@ -419,8 +312,6 @@ return Math.max(r1, r2)
 
 ## 4. `CLOUD_DIRECT_CTRL_MODE` 已定性：与温控无关
 
-上一节把它列为"疑为云端直接下发控制值的通道"（§9.3）。反编译后**假设不成立**：
-
 它是 `Lcom/miui/powerkeeper/statemachine/DebugLabelSetting` 的一个 **`private final int`**，
 构造器里赋值为 **2**，与 `SECRET_CODE_CTRL_MODE`(1)、`DEFAULT_CTRL_MODE`(0) 并列；
 同类的还有 `CLOUD_DIRECT_VALUE_MAX_LENGTH = 0x18`(24)。
@@ -433,7 +324,7 @@ return Math.max(r1, r2)
 
 ---
 
-## 2026-10-07复核：温控仍无云下发，游戏加速的CPU上下限为明文云配置
+## 复核：温控仍无云下发，游戏加速的CPU上下限为明文云配置
 
 证据见[data/cloud-control/20261007](../data/cloud-control/20261007/README.md)。全程只读。
 
@@ -445,7 +336,7 @@ return Math.max(r1, r2)
 
 ### 2. Joyose游戏加速
 
-- `teg_config.db`中的booster_config（版本2026042801）为明文JSON，不需要解密。`teg_config_pref.xml`记录最近一次拉取为2026-10-06 13:45，更新间隔字段为780。`SmartP.db`中另有2026090401版本，但其booster_config为延迟加载，库内没有场景命令。
+- `teg_config.db`中的booster_config（版本2026042801）为明文JSON，不需要解密。`teg_config_pref.xml`的更新间隔字段为780。`SmartP.db`中另有2026090401版本，但其booster_config为延迟加载，库内没有场景命令。
 - 场景命令中的`glk#`串含CPU上下限，`MA`/`MM`的两个数依次对应cluster0和cluster6（`clusterList=[0,6]`）。共提取143条，涉及默认配置及31组按游戏/游戏类别的覆盖。
 - 默认前台场景（scene 10001）：进入时`MA=2745600,1958400`，结束时`MA=3513600,4185600`、`MM=384000,768000`。
 - 本页之外记录过MSM请求中Prime 4185600、cluster0 2745600等取值，这两个默认值与之相同，是这些请求来源的候选。尚未在打开/退出游戏时同时观察MSM请求，未作归因。

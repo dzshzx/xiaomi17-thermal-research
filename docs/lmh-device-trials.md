@@ -1,29 +1,14 @@
-# LMH 真机对照：负载阶梯、阈值放松与 dynTj 持有（2026-10-07）
+# LMH 真机对照：负载阶梯、阈值放松与 dynTj 持有
 
 > 本页是[LMH 机制复核](lmh-mechanism.md)的分篇；当前结论速览、上报链与动态 Tj 总览见该页。
 
-## 负载阶梯、固定频率与dynTj真机对照（2026-10-07）
+## 负载阶梯、固定频率与dynTj真机对照
 
 证据见[data/load-thermal/20261007](../data/load-thermal/20261007/README.md)。主数据12步全程未接USB，各步开始时电池38.1–41.9°C，模块ARMED且不限两簇上限。PMU时钟取每100ms的cpu-cycles增量；凉态及固定频率未限频时它与请求之比为0.99–1.00，可作为实际时钟的计量。`scaling_cur_freq`与`cpuinfo_cur_freq`在本机读回调度请求，不反映这里观测到的降低。
 
-### 1. 观测结果
+### 1. 观测口径
 
-| 步骤 | 负载 | 条件 | 稳态温度 | 后8秒请求 | LMH上报 | PMU时钟 | PMU/请求 |
-|---|---|---|---:|---:|---:|---:|---:|
-| e1-p7-spin | Prime单核空循环 | 默认 | 91.1°C | 3.96GHz | 3.98GHz | 2.99GHz | 0.76 |
-| e1r-p7-spin | 同上，最后复测 | 默认 | 90.3°C | 3.65GHz | 3.67GHz | 2.62GHz | 0.72 |
-| e1-p67-spin | Prime双核空循环 | 默认 | 91.5°C | 3.61GHz | 3.85GHz | 2.64GHz | 0.73 |
-| e1-p67-sha | Prime双核sha256 | 默认 | 89.9°C | 4.25GHz | 4.25GHz | 3.86GHz | 0.91 |
-| e2-p7-f2438 | 单核空循环 | 固定2.438GHz | 78.7°C | 2.438GHz | 不限 | 2.437GHz | 1.00 |
-| e2-p7-f3130 | 单核空循环 | 固定3.13GHz | 89.9°C | 3.13GHz | 3.76GHz | 2.91GHz | 0.93 |
-| e2-p7-f3648 | 单核空循环 | 固定3.648GHz | 89.9°C | 3.648GHz | 3.73GHz | 2.79GHz | 0.77 |
-| e2-p67sha-f3130 | 双核sha256 | 固定3.13GHz | 77.2°C | 3.13GHz | 不限 | 3.13GHz | 1.00 |
-| e3-p7-dt90 | 单核空循环 | dynTj 90°C | 86.9°C | 3.62GHz | 3.83GHz | 2.57GHz | 0.71 |
-| e3-p7-dt85 | 单核空循环 | dynTj 85°C | 82.2°C | 3.56GHz | 3.81GHz | 2.50GHz | 0.70 |
-| e3-p67sha-dt90 | 双核sha256 | dynTj 90°C | 85.7°C | 4.09GHz | 4.09GHz | 3.47GHz | 0.85 |
-| e3-p67sha-dt85 | 双核sha256 | dynTj 85°C | 81.8°C | 3.96GHz | 3.99GHz | 3.11GHz | 0.78 |
-
-稳态温度为Prime簇（cpu-1-*与cpullc-1-*）传感器最大值在后8秒的中位数；12步的主导传感器都是cpu-1-1-1。空循环IPC约6.6，sha256约1.65。
+各步读数（请求、LMH上报、PMU时钟、稳态温度）见`data/load-thermal/20261007/summary.json`与`steps.csv`。稳态温度为Prime簇（cpu-1-*与cpullc-1-*）传感器最大值在后8秒的中位数；12步的主导传感器都是cpu-1-1-1。空循环IPC约6.6，sha256约1.65。
 
 ### 2. 已确认的事实
 
@@ -44,15 +29,14 @@
 ### 4. 方法与已知问题
 
 - 工具：`scripts/lmh_step.sh`单步采集，`scripts/lmh_matrix.sh`按步降温后调度，`scripts/load_thermal_analyze.py`离线分析。写入只在实验2（policy6的min=max）和实验3（dynTj，允许范围80000–95000）中进行，异常退出时也执行恢复；电池达45°C、USB接入或任一CPU传感器达97°C时中止该步并停止矩阵。
-- `scaling_min_freq`和`scaling_max_freq`读回的是全部QoS客户的聚合值。首版恢复逻辑把读回值当作本工具原请求，曾把policy6的min请求留在1017600；已人工更正并改为整组开始前捕获一次恢复目标，详见证据目录README。
-- 同日首轮5步在充电中开始，后段模块电池保险丝跳闸，原厂表把两簇上限压到约1.1–1.27GHz；该轮只用于验证PMU计量，摘要保留为`round1-summary.json`。
+- `scaling_min_freq`和`scaling_max_freq`读回的是全部QoS客户的聚合值。把读回值当作本工具原请求做恢复，会把policy6的min请求留在1017600；恢复目标要在整组开始前捕获一次。
 
 ### 5. 下一步
 
 - 放松方向的关键问题是：dynTj高于95°C时稳态温度是否继续平移、可持续时钟能增加多少，以及隐藏节流在更高温度下是否另有上限。这需要写入高于出厂值的阈值，单独评估风险后再测。
 - 逐核心来源的运行值、来源20的raw与实际时钟的时序对齐，仍是确认T/R分离的直接证据。
 
-## 热阈值放松与dynTj传播链（2026-10-07）
+## 热阈值放松与dynTj传播链
 
 证据见[data/load-thermal/20261007-relax](../data/load-thermal/20261007-relax/README.md)。条件与前一节相同：未接USB，模块ARMED，normal场景；每档20秒，按“基线、各档交错、基线复测”排序。
 
@@ -70,26 +54,7 @@ dyntj轮的`d100-sha`、`d105-sha`两步，dynamic_tj读回目标值而cpu-hw-tr
 
 ### 2. 稳态温度与可持续时钟
 
-单核空循环（spin，CPU7）：
-
-| 阈值 | 写入方式 | 稳态温度 | 后8秒PMU时钟 | LMH上报 | PMU/请求 |
-|---|---|---:|---:|---:|---:|
-| 95°C | 基线（两轮4次） | 91.1°C | 2.85–3.00GHz | 3.94–3.98GHz | 0.75–0.76 |
-| 97°C | dynTj | 93.0°C | 3.02GHz | 3.98GHz | 0.76 |
-| 100°C | dynTj / 直写 | 95.7 / 95.7°C | 3.14 / 3.01GHz | 4.01 / 3.98GHz | 0.79 / 0.76 |
-| 103°C | dynTj / 直写 | 98.4 / 98.4°C | 3.11 / 3.22GHz | 4.01 / 4.04GHz | 0.78 / 0.80 |
-| 105°C | dynTj / 直写 | 102.7 / 102.7°C | 3.33 / 3.23GHz | 3.66 / 3.65GHz | 0.91 / 0.89 |
-
-双核sha256（CPU6、7），只列传播有效的步：
-
-| 阈值 | 写入方式 | 稳态温度 | 后8秒PMU时钟 | 同轮基线均值 | 负载期峰值 |
-|---|---|---:|---:|---:|---:|
-| 97°C | dynTj | 92.3°C | 3.43GHz | 3.53GHz | 96.1°C |
-| 100°C | 直写 | 95.3°C | 3.49GHz | 3.03GHz | 98.9°C |
-| 103°C | dynTj / 直写 | 97.7 / 97.7°C | 3.75 / 3.74GHz | 3.53 / 3.03GHz | 101.2 / 101.2°C |
-| 105°C | 直写 | 102.3°C | 3.55GHz | 3.03GHz | 106.2°C |
-
-稳态温度为Prime簇传感器最大值的后8秒中位数，所有步的主导传感器仍是cpu-1-1-1。负载期峰值取两簇全部传感器，sha步的峰值多在未加载的第0簇cpu-0-4-1。
+单核空循环（spin，CPU7）与双核sha256（CPU6、7）各档读数见`data/load-thermal/20261007-relax/summary-dyntj.json`、`summary-hwtrip.json`与`steps.csv`。稳态温度为Prime簇传感器最大值的后8秒中位数，所有步的主导传感器仍是cpu-1-1-1。负载期峰值取两簇全部传感器，sha步的峰值多在未加载的第0簇cpu-0-4-1。
 
 ### 3. 已确认的事实
 
@@ -111,7 +76,7 @@ dyntj轮的`d100-sha`、`d105-sha`两步，dynamic_tj读回目标值而cpu-hw-tr
 - 从数据看，100–103°C是收益与温度较均衡的区间；105°C增益不再按比例增加，且相邻簇更易越过105°C。
 - 若在模块中实现，应作为默认关闭的选项：按簇设阈值，并配合Tj保险丝与恢复逻辑。不同场景下的覆盖规律、长时间负载以及充电时的表现需要在实现前补测。
 
-## cpu-hw-trip保持方案实测（2026-10-07）
+## cpu-hw-trip保持方案实测
 
 证据见[data/trip-guard/20261007](../data/trip-guard/20261007/README.md)。目标为两个cpu-hw-trip统一105000，不写dynTj、GPU与NSP trip，不运行负载。
 
@@ -121,10 +86,10 @@ kprobe同时记录写路径与读路径（`trip_point_temp_show`、`thermal_dyna
 
 1. 只有dynTj目标值变化时才下发。下发前读17个trip，只写与目标不同的；进入相机（目标105000）时两个CPU trip已是105000，未被写。
 2. 下发后约2秒复读两个CPU trip。值一致则停止；不一致则重写，并继续每约2秒复查。
-3. 立即对抗的守护（v1）在退出相机后与它每约2秒互相改写，2分钟内52次。
-4. 退避6秒后再写一次（v2），它的复查已结束，重写后保持。
+3. 立即对抗写回会在退出相机后与它每约2秒互相改写（2分钟内52次）。
+4. 退避6秒后再写一次，它的复查已结束，重写后保持。
 5. mi_thermald重启时，新进程读取全部trip后下发一次95000，行为与场景切换相同。
-6. 熄屏/亮屏、插拔USB、sconfig在视频与normal之间切换，且dynTj目标不变时，没有任何写入；v2最后约6分钟的kprobe中只有本工具的写入。
+6. 熄屏/亮屏、插拔USB、sconfig在视频与normal之间切换，且dynTj目标不变时，没有任何写入。
 
 | 事件 | 覆写 | 退避6秒后 |
 |---|---|---|
@@ -140,10 +105,10 @@ kprobe同时记录写路径与读路径（`trip_point_temp_show`、`thermal_dyna
 - 只覆盖了上述事件，其他场景（游戏、4K、充电专用场景等）及长时间运行仍需观察。等待时间依赖mi_thermald约2秒的复查周期，该周期来自本机观测，不是代码常量。
 - 打开相机时CPU传感器曾瞬时达到104.7°C（该次中止线设为104°C）；此前直写105000的双核负载中，未加载簇有样本达106.2°C。统一105000时应另设独立的Tj保险：传感器持续超过设定值即恢复出厂阈值。
 
-## 配置层持有dynTj与-13来源（2026-10-07）
+## 配置层持有dynTj与-13来源
 
-**删段即停写。** 各场景配置里控制dynTj的monitor段段名不同（如`4K-MONITOR-DYNAMIC-TTJ`），共同特征是`device=dynamic_ttj`。`scripts/dyntj_strip_candidate.py`离线解密`/odm/etc`的105个配置、删除所有此类段并按原编码重新加密，放入`/data/vendor/thermal/config`后重启mi_thermald：手动写入105000，场景切换、进出相机、重启mi_thermald都不再被改回。模块v2.0.9把这套配置作为“温控配置层”，由守护持有dynTj并以独立芯片过热保护兜底，实现约定见[module-v2.md](module-v2.md)第2e节，真机验收见`data/releases/v2.0.9/`。
+**删段即停写。** 各场景配置里控制dynTj的monitor段段名不同（如`4K-MONITOR-DYNAMIC-TTJ`），共同特征是`device=dynamic_ttj`。`scripts/dyntj_strip_candidate.py`离线解密`/odm/etc`的105个配置、删除所有此类段并按原编码重新加密，放入`/data/vendor/thermal/config`后重启mi_thermald：手动写入105000，场景切换、进出相机、重启mi_thermald都不再被改回。模块把这套配置作为“温控配置层”，由守护持有dynTj并以独立芯片过热保护兜底，实现约定见[module-v2.md](module-v2.md)第2e节，真机验收见`data/releases/v2.0.9/`。
 
 **-13的来源。** `cpu-hw-trip-*`的`trip_point_0_temp`写入经`qcom_dynamic_hw_set_trip_temp`调用QCOM SCMI vendor协议`set_param(ph, {cluster_id, temp}, "dyntj", OL_TJ_THRESHOLD)`，返回负值时原样传回（设备`qti_dynamic_hw_trip.ko`反汇编与参考源码一致）。Linux SCMI核心把`SCMI_ERR_ACCESS`映射为-EACCES（-13），`SCMI_ERR_RANGE`为-ERANGE（-34，超过105000时的返回），忙为-EBUSY（-16）。因此-13是CPUCP固件拒绝本次设置，不是Linux文件权限。已有的5次-13集中在退出/打开相机、一轮互写中的第二个簇和开机初始化附近，其余200余次写入（含间隔0.1秒的连续写）均成功，不是简单限频；固件内的拒绝条件未逆向。
 
-**影响。** mi_thermald下发被拒后不会重试，被拒的簇会停在旧值而dynTj读回已是新值。v2.0.9之后的候选逐个读回17个trip，不一致持续6秒由模块直写。证据见`data/tj-eacces/20261007/`与`data/tj-layer-acceptance/20261007/`。
+**影响。** mi_thermald下发被拒后不会重试，被拒的簇会停在旧值而dynTj读回已是新值。模块逐个读回17个trip，不一致持续6秒由模块直写。证据见`data/tj-eacces/20261007/`与`data/tj-layer-acceptance/20261007/`。

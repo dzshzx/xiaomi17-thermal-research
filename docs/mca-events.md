@@ -1,4 +1,4 @@
-# mca 事件总线（block/val）完整路由表（2026-10-05）
+# mca 事件总线（block/val）完整路由表
 
 本文记录`mca_event`的block 0–9分发机制、发送者与订阅者。
 
@@ -61,17 +61,8 @@ mca_event_block_notify(int block /*w0*/, unsigned long val /*x1*/, void *data /*
 **所以 block 6 的 "val=62" 并不是"事件类型 62"，而是这个通道的固定标识。**
 其余 block 的 val 则各不相同（1–4 个取值），是真正的多事件通道。
 
-## 4. 参数提取与解析器修正记录
+## 4. 参数提取
 
-本表第一版**有两处错误**，均已修正：
+提取脚本：`scripts/mca_events.py`（输入是存放 `.ko` 的目录）。
 
-| 错误 | 现象 | 根因 |
-|---|---|---|
-| 出现 `block=32 / val=4` | `mca_wireless_revchg` 被记为 block 32 | 该调用是 `mov w0, wzr`（寄存器形式），初版解析器只匹配 `mov w0, #imm`，于是继续向前误取了别的 `mov w0, #0x20` |
-| 首轮修正后结果为 0 条 | 全部调用都提取不到 | `objdump`输出按正则拆成4组后，第4组已不含助记符，新匹配模式却仍包含`mov\s+` |
-
-**教训**：从反汇编提取参数时，
-① 必须同时处理 `mov wN, #imm` 与 `mov wN, wzr`（及 `mov wN, wM` 的未知情形）；
-② 解析器必须先用已知样本自检（本次用 `pw('w1, #0x4',1)` 一行即可发现第二个 bug）。
-
-修正后的脚本：`scripts/mca_events.py`。
+从反汇编提取参数时，`mov wN, #imm` 与 `mov wN, wzr` 都要处理（漏掉 wzr 会向前误取别的赋值）；解析器先用已知样本自检再跑全量。

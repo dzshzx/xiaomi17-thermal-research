@@ -1,14 +1,12 @@
-# 日常降频侦察：场景机制、sconfig 与全场景遍历（2026-10-05）
+# 日常降频侦察：场景机制、sconfig 与全场景遍历
 
-> 本页是[日常 CPU/GPU 降频侦察](daily-thermal.md)的后三段研究记录，从原文同名各段原样移出；当前结论速览与前三段（机制、启动采集、策略表明文）见原文。
+> 本页是[日常 CPU/GPU 降频侦察](daily-thermal.md)的后三段；当前结论速览与前三段（机制、启动采集、策略表明文）见原文。
 
-# 场景（Scene）机制：已查清（2026-10-05 02:00）
-
-回答"场景怎么切换"。
+# 场景（Scene）机制
 
 ## 1. 场景由索引编号，映射表是明文可解的
 
-存在两级映射，均为**加密文件 + 运行时解密**，但 MT 的转换工作区已把三张表解开（见 `data/thermal-config/`）：
+存在两级映射，均为**加密文件 + 运行时解密**，三张表的解密文本在 `data/thermal-config/*.decrypted.conf`：
 
 | 表 | 位置 | 作用 | 解出后 |
 |---|---|---|---|
@@ -62,7 +60,7 @@
 3. `/data/vendor/thermal/decrypt.txt`（当前激活场景的明文）为 **6762 字节**，按填充规律其密文应为 `round_up(6762,16) = 6768`；
 4. **全设备 `/odm/etc/` 中唯一的 6768 字节场景文件就是 `thermal-normal.conf`** —— 逐一核对过尺寸分布。
 
-即：**当前跑的是"normal"基础场景**。且 `decrypt.txt` 的 mtime 为 01:21（本次开机时刻），此后未变。
+即：默认跑的是"normal"基础场景。
 
 关于 `ro.thermal.iec.enable=true`：基础表确有 `[200:thermal-iec-normal.conf]` 等条目，但 **`/odm/etc/` 下不存在任何 `thermal-iec-*.conf` 文件**，故 IEC 变体实际不可用；尺寸证据同样指向 normal。
 
@@ -85,41 +83,25 @@ scene_app / scene_info                                     ← 配置项
 
 - **`foreground_app_name` 节点在本机不存在**（实际 40 个 `thermal_message` 节点中无此项），且内核模块
   `mi_thermal_interface.ko` 的字符串里**完全没有** foreground/perapp/therm_log —— 节点表由设备树生成
-  （`of_parse_thermal_message`），本机 DT 未配置该特性。
-- 因此 mi_thermald 走的是 "foreground package read failed" 分支。
-  > **更正（2026-10-05）**：这不代表"切场景机制不生效"。场景实际由 **`sconfig`** 驱动，该节点存在且 PowerKeeper 正在写入（实测 sconfig 随前台应用变化）。`foreground_app_name` 仅用于**写日志**。详见 `scenario-switching.md`。
-  `scene_app` / `scene_info` 也不在已解出的三张表中，应属未启用的配置项。
+  （`of_parse_thermal_message`），本机 DT 未配置该特性。mi_thermald 因此走 "foreground package read failed" 分支，`foreground_app_name` 只用于写日志。
+- 场景实际由 **`sconfig`** 驱动，PowerKeeper 随前台应用写入它，详见 `scenario-switching.md`。`scene_app` / `scene_info` 不在已解出的三张表中，应属未启用的配置项。
 - 场景切换本身带**停留时长与切换计数**（`config_track` 的 `(%ds + %ds)` 与 `switch_count`），
   说明设计上是有滞回、防抖动的。
-- `sconfig` 节点存在但值为 `-1`（未设置）；它是 mi_thermald 读取的场景相关节点之一。
-
-**结论（后被修正）：自动切换在本机不可用，未观测到切换。**
-> 更正：本节只说明「自动按应用切换」不可用；**手动强制场景的开关是存在的**（`sconfig`），见后文《场景切换开关找到了：`sconfig`》。
 
 ## 6. 这对"日常性能"意味着什么（重要）
 
-不同场景的 SS 表差异**极大**，同一个 CPU 在不同场景下的天花板完全不同：
+不同场景的 SS 表差异**极大**，同一个 CPU 在不同场景下的天花板完全不同（各场景天花板见后文全场景遍历，样例见 `data/thermal-config/scene-sample-NAVIGATION.conf`、`scene-sample-CLASS0.conf`）。
 
-| 场景 | SS-CPU0 最凉档（p0 上限） | SS-CPU6 最凉档 |
-|---|---|---|
-| normal（当前） | 2745600 | 2668800 |
-| NAVIGATION | **1900800** | 1747200 |
-| CLASS0 | **1670400** | 2112000 |
-
-（样例见 `data/thermal-config/scene-sample-NAVIGATION.conf`、`scene-sample-CLASS0.conf`）
-
-也就是说：这套系统的设计意图是**按使用场景给性能设天花板**，而且某些场景的天花板低得惊人
-（导航 1.9GHz、class0 1.67GHz）。本机因为场景切换未启用，一直吃的是 normal 那一档
-（已低于硬件上限 3628800 / 4396800），而不是更低的导航/class0 档。
+这套系统的设计意图是**按使用场景给性能设天花板**，而且某些场景的天花板低得惊人（导航 1.9GHz、class0 1.67GHz）；normal 也已低于硬件上限 3628800 / 4396800。
 
 这也修正了对"降频"的直觉：日常性能的台阶**不是**来自温度触发，而是来自
 "设备当前认为你在干什么"；温度只是在选定场景的表内做微调。
 
 ---
 
-# 场景切换开关找到了：`sconfig`（2026-10-05 02:05）
+# 场景切换开关：`sconfig`
 
-上一节结论"本机场景固定为 normal、切换未启用"需要**重要修正**：自动切换确实不可用，但**存在一个手动强制场景的官方运行时开关**。
+自动按前台包名切换不可用，但存在一个手动强制场景的官方运行时开关。
 
 ## 1. `sconfig` 就是场景索引
 
@@ -135,15 +117,13 @@ scene_app / scene_info                                     ← 配置项
 | **7**（class0） | `thermal-class0.conf` | `40416d36…` | 4432 | — | 1670400 |
 | **10**（navigation） | `thermal-navigation.conf` | `86699ef0…` | 3569 | — | 1324800 |
 
-两处交叉验证成立：
-- 各 md5 与归档样例文件名中的哈希**逐位一致**（`NAVIGATION_86699ef0…`、`CLASS0_40416d36…`）；
-- 生效的 p0 上限与该场景 SS 表首档吻合（navigation 表首档 1900800，实测被压到 1324800 属温度再降档）。
+各 md5 与 `data/thermal-config/` 归档样例文件名中的哈希一致；navigation 表首档 1900800，实测 1324800 是温度再降档。
+
 
 ## 2. `-1` 的语义（易踩坑）
 
 原始值 `-1` 表示"**未设置**"，而不是"恢复默认"。实测：在 nolimits 状态下写 `-1`，配置**保持不变**（仍是 nolimits）。
-要回到默认必须**显式写 0**。本次实验按 `0 → -1` 两步还原，已逐项核对回开机基线
-（`decrypt.txt` md5 `1a43c120…` / 6762 字节 / 33 段 / p0 2745600）。
+要回到默认必须**显式写 0**。
 
 ## 3. nolimits 场景长什么样（厂商的"无限制"模式）
 
@@ -191,22 +171,16 @@ echo 6  > /sys/class/thermal/thermal_message/sconfig   # nolimits（放开 CPU �
 GPU/modem/充电/亮度 等各项限制，不只是 CPU。且 nolimits 之上仍有两层保护：
 51°C 的 CPU 兜底、以及 LMH 硬件压力路径（`[SS-LMH_CPU6]`）。
 
-## 6. 本次实验的写入与还原（留档）
-
-- 写入序列：`sconfig = 10 → 7 → 6 → -1 → 0 → -1`；每次写入后 `decrypt.txt` 均随之改变。
-- 最终状态与开机基线**完全一致**：`sconfig=-1`、`decrypt.txt` md5 `1a43c120…`、6762 字节、33 段、p0=2745600。
-- 全为运行时开关，未修改任何文件；重启亦会恢复默认。
-
 ---
 
-# 全场景遍历：126 个索引的实测天花板（2026-10-05 02:10）
+# 全场景遍历：126 个索引的实测天花板
 
 用 `sconfig` 逐个写入并读取解密结果，遍历了基础表全部 126 个索引，得到**本机实际可用的场景全表**。
 原始数据：`data/thermal-config/scene-index-map.txt`；脚本：`scripts/scan_scenes2.sh`。
 
 ## 1. 只有 22 个索引有效，其余 104 个回落 normal
 
-**104 个索引回落到 `thermal-normal.conf`**（判据：解密结果 md5 = `1a43c120…`、6762 字节、33 段）。
+**104 个索引回落到 `thermal-normal.conf`**（判据：解密结果 md5 = `1a43c1202dab6045e4ee37e14263e823`、6762 字节、33 段）。
 原因：基础表列出了 `unfold`（折叠屏）、`iec`、`demo` 等变体，但**本机 `/odm/etc/` 下并无对应文件**
 （pudding 是直板机；`iec` 变体文件此前也确认不存在）。回落是静默的——写进去不报错，只是拿到 normal。
 
@@ -266,11 +240,3 @@ GPU/modem/充电/亮度 等各项限制，不只是 CPU。且 nolimits 之上仍
 其语义是"**51°C 以下完全不限频**，51°C 才压到 537600"，而不是"天花板 537600"。
 用本表口径读它会产生**相反的理解**——所以单列说明。nolimits 是唯一突破 normal 天花板的场景，
 因为它的实现方式是**删除整张阶梯表**，而不是把档位调高。
-
-## 5. 本次遍历的写入与还原
-
-- 写入：对 126 个索引依次 `echo <idx> > sconfig`，每次等待 1.2 秒后读取解密结果。
-- 结尾自动执行 `echo 0` 然后 `echo -1`。
-- 最终核对：`sconfig=-1`、`decrypt.txt` md5 `1a43c1202dab6045e4ee37e14263e823`、6762 字节、33 段、
-  p0=2745600 —— **与开机基线完全一致**。
-- 全程仅写 `sconfig` 这一个运行时节点，未修改任何文件。

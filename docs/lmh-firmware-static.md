@@ -2,7 +2,7 @@
 
 > 本页是[LMH 机制复核](lmh-mechanism.md)的分篇；当前结论速览、上报链与动态 Tj 总览见该页。
 
-## 固件侧只读侦察：PDP 与 CPUCP（2026-10-05）
+## 固件侧只读侦察：PDP 与 CPUCP
 
 本节使用本机活动槽 _a 的只读分区副本及 live DTB，未写分区、日志开关或控制参数。原始固件只保留在设备临时工作区，不入库；证据摘要和 SHA-256 存 data/lmh-mechanism/firmware/。
 
@@ -27,7 +27,7 @@ CPUCP 副本另有 dyntj、LLMH、LMPST_HYST、DRAM Tj、CORE TEMP EWMA 等字�
 
 ### 可观测入口
 
-debugfs 实际挂在 /dev 下随机目录，旧文“未挂载”错误。读取 available_modules 得到 LOG_CPUEVENTS、LOG_MPAM、LOG_STM；pdp_log/pdp0 与 pdp1 下有 log_enabled。
+debugfs 挂在 /dev 下随机目录（不是未挂载）。读取 available_modules 得到 LOG_CPUEVENTS、LOG_MPAM、LOG_STM；pdp_log/pdp0 与 pdp1 下有 log_enabled。
 cpucp_log.c将日志接入cpucp/pdp0/pdp1 trace event。本机相关trace enable为0，观察阶段保持关闭，取得的是日志接口信息。
 
 ### 下一步边界
@@ -226,7 +226,7 @@ OL/IL寄存器字段的一手说明尚缺，已确认结论以本机固件和来
 
 ### 补齐观测盲点
 
-旧scripts/lmh_monitor.sh遗漏QMX；现新增qmx0/qmx1分组，原始值逐项记录，最大值以独立列追加，保留原CPU/LLC最大值定义，避免混淆。
+scripts/lmh_monitor.sh含qmx0/qmx1分组，原始值逐项记录，最大值以独立列追加，CPU/LLC最大值定义不含QMX。
 
 本机只读试采4轮存data/lmh-mechanism/qmx-probe/，本轮没有生成负载，但设备并非经验证的空闲状态：内部热点出现明显变化。末轮两簇热点86.8/89.6°C，cpu_therm约50.2°C；同轮LMH6前读4396800、后读4608000。此结果直接验证前后双读可以捕捉采样窗口内变化，也再次说明cpu_therm不等于内部热点；不能据单个样本断言触发阈值。
 

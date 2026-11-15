@@ -5,7 +5,7 @@
 
 ## 当前结论速览
 
-模块含可选GPU曲线（默认关闭）。578MHz上限和零档已真机验证（分别6/6命中），显示数字由用户确认；详见[safety-audit.md](safety-audit.md)。下面的25秒未回写等结果是特定观测窗口，模块每轮重写；其他控制方是否压住最终上限需单独检查。
+模块含可选GPU曲线（默认关闭）。578MHz上限和零档已真机验证（分别6/6命中），详见[safety-audit.md](safety-audit.md)。下面的25秒未回写等结果是特定观测窗口，模块每轮重写；其他控制方是否压住最终上限需单独检查。
 
 
 - GPU 频率上限由**冷却设备**决定，有两路且等价叠加：`type=gpu`（内核 `qti_devfreq_cdev.c`）
@@ -22,7 +22,7 @@
 - **场景层比温度层更狠**：`cgame` 场景把上限**固定**在 461MHz（`trig 15000` 恒真），
   `navigation` 固定在 646MHz，`class0`（浏览器等）固定在 902MHz。这几个才是游戏里真正吃到的上限。
 
-## 2026-10-06共享节点复核
+## 共享节点复核
 
 持续观察中的36个GPU较低上限样本，全部在附近原厂MONITOR-GPU/CLASS0等日志中找到同state决策；mi_thermald持type=gpu节点可读写FD。此节点由qti_devfreq_cdev的一条QoS请求和单个cur_state承载，模块与原厂共用它，不是每个写入者独立占一条请求。它强支持原厂场景输出与模块重写之间的短暂状态改写，逐次write/setter调用仍待闭环。
 
@@ -34,8 +34,8 @@
 
 | 冷却设备 | type | 来源 | 施加方式 |
 |---|---|---|---|
-| `cooling_device36`（编号每次开机变） | `gpu` | 内核 `drivers/thermal/qcom/qti_devfreq_cdev.c` | `dev_pm_qos_update_request(DEV_PM_QOS_MAX_FREQUENCY, freq_table[state])` |
-| `cooling_device34`（编号每次开机变） | `kgsl` | 专有 kgsl 驱动（不在开源仓库） | 同上语义，叠加 |
+| type=gpu 冷却设备（编号每次开机变） | `gpu` | 内核 `drivers/thermal/qcom/qti_devfreq_cdev.c` | `dev_pm_qos_update_request(DEV_PM_QOS_MAX_FREQUENCY, freq_table[state])` |
+| type=kgsl 冷却设备（编号每次开机变） | `kgsl` | 专有 kgsl 驱动（不在开源仓库） | 同上语义，叠加 |
 
 源码依据（`qti_devfreq_cdev.c`，popsicle-w-oss 分支）：
 
@@ -61,11 +61,7 @@ qcom,devfreq-cdev {
 即：**冷却设备 `state` -> `freq_table[state]` -> GPU 的 `DEV_PM_QOS_MAX_FREQUENCY` 请求**。
 `freq_table` 取自 GPU 的 OPP 表（降序），所以 `state` 越大频率越低。
 
-### 实测 state 对照（冷却设备 -> 真实上限）
-
-| state | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `max_gpuclk` (MHz) | 1200 | 1100 | 1050 | 1000 | 902 | 826 | 726 | 646 | 578 | 500 | 461 | 422 | 382 | 342 | 282 | 222 | 191 | 160 |
+state 与频率的 18 档对照以 `module/v3/gpu_freq_table.conf` 为源（state 0 = 1200MHz … state 17 = 160MHz，逐档实测核对）。
 
 - 两个冷却设备写哪一个都生效，**结果是较严者**：先写 `gpu=7`（646）再写 `kgsl=5`（826），上限停在 646。
 - 直接写 kgsl 的 `thermal_pwrlevel` **无效**（被冷却设备的 QoS 请求压过），只能走冷却设备或 `max_gpuclk`。
@@ -73,16 +69,7 @@ qcom,devfreq-cdev {
 
 ## 原厂策略（normal 场景，`/data/vendor/thermal/decrypt.txt`）
 
-```
-[MONITOR-GPU]
-algo_type   monitor
-sensor      VIRTUAL-SENSOR-FORMULA     # 与 CPU 侧同一个五方位体感
-device      gpu
-polling     1000
-trig        35000 37000 40000 45000 47000 50000
-clr         33000 35000 38000 43000 45000 48000
-target      5     6     8     11    13    15
-```
+`[MONITOR-GPU]` 段（原文见 `data/thermal-config/decrypt_20261005.txt`）以五方位体感为传感器，polling 1000，trig 35/37/40/45/47/50°C、clr 各低 2°C，target 是冷却设备档位：
 
 | 体感(°C) | 35 | 37 | 40 | 45 | 47 | 50 |
 |---|---|---|---|---|---|---|
@@ -129,20 +116,13 @@ target      5     6     8     11    13    15
 
 ### 2. 上限 binding 与否取决于热状态（关键，也是本轮最大的实验难点）
 
-| 实验 | 体感 | 施加上限 | 负载 | gpuclk 结果 | 读数 |
-|---|---|---|---|---|---|
-| A | 39.7°C | 放开 1200MHz | 20 路合成 + 3 路编码 | 峰值 826 / 众数 826 MHz | 负载**想要** 826MHz |
-| B | 43.6°C | 578MHz | 同上（标称） | 峰值 382 / 众数 160 MHz | 同标称负载只要 382 |
-| C | 45°C | 1200 -> 578 -> 1200 -> 422 | 同上 | avg/peak = 229/282、240/342、270/342、202/222 | **上限全程不 binding** |
+实验读数见 `data/gpu-probe/`（`runA_*`、`runB_*` 与阶梯改上限的 `step_test.txt`）。
 
-- **A 是"原厂上限确实会限频"的间接证据**：凉爽态下负载想要 826MHz，而原厂在该温度
-  （`target 8`）只给 578MHz -> 会把负载压住。注意这是**推断**：A 那一次上限是被放开的，
-  没有同温直接对照。
-- **B/C 说明高温态上限不 binding**：同一份标称负载只想要 <=382MHz，给 1200 也用不上。
+- **凉爽态（体感 39.7°C）放开上限时，负载想要 826MHz**，而原厂在该温度（`target 8`）只给 578MHz -> 会把负载压住。这是**推断**：那一次上限是被放开的，没有同温直接对照。
+- **高温态（43.6–45°C）上限不 binding**：同一份标称负载只想要 <=382MHz，给 1200 也用不上。
   原因是**全系统先慢下来**——CPU 侧降频、编解码与内存带宽竞争，负载生成能力先掉，
   GPU 需求随之下降。所以"越热越没需求"。
-- **实验难点（如实记录）**：顺序对照被温度漂移污染 —— B 的起始体温已被 A 抬到 43.6°C，
-  两段负载强度不可比。C 是"同一负载内阶梯改上限"的干净设计，但只能在已经慢下来的 45°C 跑。
+- **实验难点**：顺序对照会被温度漂移污染（前一段负载把起始体温抬高，两段负载强度不可比）；同一负载内阶梯改上限的设计干净，但只能在已经慢下来的高温跑。
   **要拿到直接的 binding 证据，需要先让设备凉下来**（静置降温），再在同一段负载内切换上限；
   或者改用真实游戏做负载。
 
@@ -183,21 +163,7 @@ target      5     6     8     11    13    15
 
 ## 工具：`scripts/gpu_load.sh`
 
-设备端执行（需 root）。纯 Android 原生负载，无 WebGL、不占前台：
-
-```sh
-sh scripts/gpu_load.sh -s 40 -n 20 -r 3          # 重载 40 秒，只采样
-sh scripts/gpu_load.sh -s 40 -n 20 -r 3 -c 0     # 同上，并把 GPU 上限放开到 1200MHz
-sh scripts/gpu_load.sh -s 40 -n 20 -r 3 -c 8     # 同上，上限固定在 578MHz（对照组）
-```
-
-- `-n` 路 `screencap`（GPU 合成/读回）+ `-r` 路 `screenrecord`（GPU 合成 + Adreno 硬编）；
-- `-c STATE` 期间覆盖 `type=gpu` 冷却设备的 `cur_state`，**退出自动还原**（trap）;
-- 节点全部按 `type`/特征动态解析，不写死编号（编号每次开机都会变）；
-- 证据是 **`gpu_clock_stats` 起止差值**（每档累计 jiffies），不是瞬时读数 ——
-  瞬时 `gpuclk` 会漏掉跑过的高档位；
-- 输出：`/data/local/tmp/thermal_work/gpu/gpu_load_<时间戳>.{log,csv}`。
-- 本轮原始证据已归档 `data/gpu-probe/`（含被淘汰的对照组与原因）。
+用法、负载原语与证据口径见脚本头注释；原始证据归档在 `data/gpu-probe/`（含被淘汰的对照组与原因）。
 
 注意：别用 `pkill -f` 之类**子串**匹配去清理它（会误杀自己的 shell）；
 脚本内部用 `pkill -x`（精确进程名）。若进程被 `kill -9`，trap 不会执行，
@@ -205,11 +171,9 @@ sh scripts/gpu_load.sh -s 40 -n 20 -r 3 -c 8     # 同上，上限固定在 578M
 
 ## 待办与判断
 
-1. **是否纳入模块**：GPU 侧机制清楚、杠杆可用、写入可持续，技术上是可行的；
-   但收益面窄（只对游戏/图形密集应用有意义），且与 CPU 侧共享体感公式。
-   建议：**先做成可选开关**（默认关），与 CPU 曲线解耦。
+1. **纳入方式**：收益面窄（只对游戏/图形密集应用有意义），且与 CPU 侧共享体感公式，所以模块里是可选开关（默认关，`GPU_ENABLE=0`），与 CPU 曲线解耦。
 2. **必须覆盖场景固定值**：`cgame`(461MHz)/`navigation`(646MHz)/`class0`(902MHz) 才是游戏里的真实天花板，
    模块若只按温度施加，会被场景表压得更低 —— 这与 CPU 侧"场景决定台阶"是同一问题。
 3. **未实测**：真实游戏下的对照（本次用原生合成负载代替）。需要一个能持续跑高 GPU 占用的应用。
    更关键的是**先降温再做同温对照**：本轮顺序对照被温度漂移污染，只在 45°C 拿到干净结论。
-4. **未做**：KGSL 直投 IB 负载（风险见上）；GPU 侧迟滞（原厂有 trig/clr，模块侧仍无）。
+4. **未做**：KGSL 直投 IB 负载（风险见上）。
