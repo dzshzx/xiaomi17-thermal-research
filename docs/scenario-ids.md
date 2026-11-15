@@ -1,4 +1,4 @@
-# 场景 id 空间、监听器状态值与 processors（2026-10-05）
+# 场景 id 空间、监听器状态值与 processors
 
 本文记录`processors`场景编号族与`define`监听器状态值（如`SpecialForeground_4=2`）的语义。
 
@@ -120,12 +120,6 @@ init(Map groups) {
 
 未在表中的包名由 `elementChanged` 兜底为 **97**（实测 smali：`const/16 p3, 0x61` → `getOrDefault(pkg, 97)`）。
 
-> **一处自我更正**：初稿此处写作"兜底 99"。那是被自写解码器的 bug 误导的——
-> 该脚本把 `const/16` 的**寄存器字节**当成了字面量（dexutil 的 `insn['raw']` 是**字节列表**，
-> 而 `const/16 AA vvvv` 的字面量在 `raw[2] | raw[3]<<8`，不在 `raw[1]`）。
-> 由此得出的"98/99 不是代码常量"也是**错的**——它们确实是代码字面量。
-> 修正后重扫，结果与运行时 dump 一致。
-
 **语义解读**：这不是"是否在前台"的二值判断，而是按**负载特征给前台应用分级**——
 1 王者 / 2 主流社交 / 3 直播 / 4 重载游戏 / 5 重载电商短视频 / 6 浏览器。
 数值越大并不代表越"重"，只表示归类不同；SS 表可据此为不同类别选不同档位。
@@ -164,9 +158,9 @@ dumpsys activity service com.miui.powerkeeper/.thermal.ThermalService
 3. `ScenarioCollectorUtils` / `CollectorManager.isCompoundScenarioCollector`（复合场景采集）
    仅在 `CallSwitchProcessor.mapToThermalId` 中被引用，未深入。
 
-## 6. 监听器状态值的哨兵约定（修正后重扫）
+## 6. 监听器状态值的哨兵约定
 
-用**修正过的**字面量扫描器（`scripts/find_const3.py`）遍历 `thermal/listener/` 全部方法，
+用字面量扫描器（`scripts/find_const3.py`）遍历 `thermal/listener/` 全部方法，
 三个哨兵值的归属如下：
 
 | 值 | 含义 | 使用的监听器（节选） |
@@ -196,18 +190,6 @@ SpecialForeground_4 : 2   ← 已知（微信 = 2）
 注意区分：`ElementListener.<init>` 里也有 97，那是**初始状态**（尚未收到任何事件时的占位），
 与"未知"同源。
 
-## 7. 工具更正记录
+## 7. 读 smali 常量的工具边界
 
-本轮修正了一个自写工具的 bug，留档以免重蹈：
-
-| 项 | 错误 | 正确 |
-|---|---|---|
-| `insn['raw']` 语义 | 当成 16-bit code units | 是**字节列表**（dexutil 实现） |
-| `const/16` 字面量位置 | `raw[1]`（实为寄存器 AA） | `raw[2] \| raw[3]<<8` |
-| `const/4` 字面量位置 | `raw[1] >> 4` | `raw[1] & 0xF` |
-
-后果：早期扫描得出"98/99 不是代码常量"的错误结论。
-**正确做法**（见 SKILL 的 O1）：用 MT 的 `dex_strings` / smali 读取作为权威，
-自写解析只用于交叉验证，且必须用已知样本自检。
-
-修正后的扫描器：`scripts/find_const3.py`。
+用 MT 的 `dex_strings` / smali 读取作为权威，自写解析只用于交叉验证，且必须先用已知样本自检：dexutil 的 `insn['raw']` 是字节列表，字面量位置见 `scripts/find_const3.py` 头注释；按 16-bit code unit 去读会把寄存器字节当成字面量，曾因此误判 97/98/99 不是代码常量。`find_const3.py` 依赖 Eta 环境里 apk-reverse skill 的 `dexutil.py`，只能在手机端运行。

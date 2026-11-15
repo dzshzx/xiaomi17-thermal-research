@@ -1,4 +1,4 @@
-# 场景决策空间全表（2026-10-05）
+# 场景决策空间全表
 
 把 179 条场景定义离线复算成完整对照表，并回答"哪些场景真的会出现"。
 
@@ -25,16 +25,7 @@
 `data/scenario-table/scenario_table.txt`（179 行）——每条给出
 `id | 场景名 | define[13] | 人类可读的约束`。
 
-节选：
-
-```
-id   场景名                          define                                约束
-0    normal                         0,0,0,0,0,0,0,0,0,99,0,0,0            DemoPhoneMishow=99
-1    huanji                         1,0,98,99,0,0,0,0,99,99,0,99,0       FG=1 Screen=98 Sat=99 IEC=99 …
-6    nolimits                       4,0,98,99,0,0,0,0,99,99,0,99,0       FG=4 Screen=98 …
-7    class0                         5,0,98,99,0,0,0,99,99,99,0,99,0      FG=5 Screen=98 PowerMode=99 …
-10   navigation                     11,0,98,99,0,0,0,99,99,99,0,99,0     FG=11 Screen=98 …
-```
+同一个 id 可以有多条 define（如 id 7 有两条），每条单独参与匹配。
 
 ## 3. 各监听器的取值域（出现在 define 中的值）
 
@@ -101,10 +92,10 @@ IEC 相关的那一族在当前固件里是**死配置**。
 
 ## 5. 复现
 
+输入是 `data/cloud-control/powerkeeper_Thermal.xml`（即 `setting_dto` 所在文件）。`scenario_space.py` 与 `scenario_reachable.py` 固定读当前目录的 `Thermal.xml`，先把输入复制成这个名字再在该目录运行；`scenario_matrix.py` 收路径参数。
+
 ```bash
 uv run --script scripts/scenario_matrix.py Thermal.xml    # 导出完整对照表 + 校验
 uv run --script scripts/scenario_space.py                 # 等价性验证（20 万样本）
 uv run --script scripts/scenario_reachable.py             # 可达集与遮蔽归因
 ```
-
-输入：`data/cloud-control/powerkeeper_Thermal.xml`（即 `setting_dto` 所在文件）。

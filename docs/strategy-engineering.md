@@ -1,17 +1,17 @@
 # 温控策略工程原型：有限许可、配置归属与Perf资源
 
-核对日期：2026-10-06，UTC+08:00。研究基线为提交0672dc7、模块v2.0.8。用户目标是将快充温度许可纳入自定义策略，并协调CPU/GPU额外软件限制。本文记录该日期的离线工具、配置候选与实验范围；采集期间现场配置和控制节点保持不变。模块当前行为见[module-v2.md](module-v2.md)，验收状态见[safety-audit.md](safety-audit.md)。
+研究基线为2026-10-06的模块v2.0.8。研究目标是将快充温度许可纳入自定义策略，并协调CPU/GPU额外软件限制。本文记录离线工具、配置候选与它们的边界。模块当前行为见[module-v2.md](module-v2.md)，验收状态见[safety-audit.md](safety-audit.md)。
 
 ## 离线原型与验证
 
 | 方向 | 已完成 | 仍待实际部署验证 |
 |---|---|---|
 | 充电许可 | 找到BAA运行更新到快充温度段的回调链，执行本机更新器+门控的24项合成回放 | 有限温度边界、并发/故障撤回、真实CP退出/恢复 |
-| GPU归属 | 匹配本机编码路径；生成105文件离线候选，移除102个专用GPU段，保留32个混合保护段 | 守护加载、按开关/withdraw切换、异常恢复；混合保护继续具备限制权 |
+| GPU归属 | 匹配本机编码路径；生成105文件离线候选，移除102个专用GPU段，保留32个混合保护段 | 已由模块配置层实现（`GPU_STOCK_OFF`、`thermal-nogpu*/`载荷，见module-v2.md 2e节） |
 | CPU性能 | 解码137个平台相关配置、1106个标量与132个变长资源；生成4个UI提示的最小MAX删除候选 | 本机配置选择/缓存、上层客户端和setter闭环；其他Hint/SCMI仍单列 |
-| 回归 | 新工具43项正反例通过，原有安全/WebUI回归保持 | 离线通过不替代硬件验收 |
+| 回归 | `scripts/test_strategy_engineering.py`（随verify.sh运行） | 离线通过不替代硬件验收 |
 
-证据：[data/strategy-engineering/20261006](../data/strategy-engineering/20261006/README.md)。完整输入、解码配置和候选文件保留设备`/data/local/tmp/thermal_work/strategy-engineering-20261006/`。
+证据：[data/strategy-engineering/20261006](../data/strategy-engineering/20261006/README.md)。完整输入、解码配置和候选文件只在设备`/data/local/tmp/thermal_work/strategy-engineering-20261006/`。
 
 ## 1. 充电：已找到能修改许可的运行更新链，但缺有限截止
 
@@ -48,7 +48,7 @@ quickchg `.data+0x3e0`重定位到`.text+0xacec`；quickchg probe在0x1384注册
 
 更新前后所有温度上下界和迟滞字段逐字节一致。上述“允许”只指这一个温度门控，不代表充电状态机、JEITA、CP硬件及其他保护也允许。
 
-**工程结论**：BAA回调是确实能触及许可的入口，但直接给原有开放热端填电流会形成开口许可；没有有限截止、自动失效和精确恢复，不能作为独立目标B控制器。现有Shell守护定时归零也不足以证明其异常退出后仍可靠撤回。
+**工程结论**：BAA回调是确实能触及许可的入口，但直接给原有开放热端填电流会形成开口许可；没有有限截止、自动失效和精确恢复，不能作为独立目标B控制器。守护定时归零也不足以证明其异常退出后仍可靠撤回。
 
 后续做过有限许可规范与故障回放、影子表生命周期审查和接入覆盖矩阵三个研究原型（结论见[safety-audit.md](safety-audit.md)第8项；脚本、数据与文档已删，只在Git历史中）。当前工程门槛为原厂读写者覆盖、可协作内核接口与真实撤回/恢复验证；新的快充许可边界单独确认。
 
@@ -75,16 +75,7 @@ quickchg `.data+0x3e0`重定位到`.text+0xacec`；quickchg probe在0x1384注册
 
 **32个混合保护段保持完整**，包括BAT_SOC/TEMP_AWARE下gpu+cpu等多设备限制。候选协调日常GPU专用输出，混合保护段与独立GPU请求继续保留限制权。schema重复、未知字段、错误档位/阈值长度等会拒绝生成，准备阶段失败时不发布输出目录。
 
-### 仍需实现的运行约定
-
-静态候选不能直接常驻安装：
-
-1. GPU_ENABLE关闭、模块关闭、withdraw、故障时先恢复原厂profile和可验证加载，再撤销模块持有。
-2. 启用时确认原厂专用GPU段已停止输出，再建立模块cap；保留混合保护/独立kgsl/GMU约束。
-3. 源ROM/ELF身份变化时拒绝沿用旧候选，配置生成/加载失败交还原厂。
-4. 守护异常退出、两个控制器并发、重启等需独立恢复与验收，不能只信trap或挂载成功。
-
-本轮候选只有配置文件和manifest，没有安装器、热重载或异常恢复胶水，没有放入手机模块目录，也没有生成可刷ZIP。
+这一删段规则后来由`scripts/dyntj_strip_candidate.py --strip-gpu`复用（调用`gpu_profile_candidate.py`的`patch()`），进入模块配置层；开关、ROM身份校验与异常恢复的现行约定见[module-v2.md](module-v2.md) 2e节。
 
 ## 3. CPU：变长资源解析及最小UI配置候选
 
@@ -119,5 +110,3 @@ uv run --script scripts/perf_ui_cap_candidate.py perfboostselection.xml副本 �
 ```
 
 命令输入均为副本或只读源，输出目录必须新建并与输入分离。本机原厂ELF已按SHA-256固定，OTA后不能靠修改PIN绕过身份审查。BAA回放还依赖已安装的AArch64 objdump；编解码依赖已安装的OpenSSL。
-
-策略工程原型已提交并推送为524e250，有限许可隔离工程为5f8efd7；影子表生命周期工程随表述审查及知识收尾按用户授权归档，提交身份以Git记录为准。研究产物均为离线阶段，实际内核适配与停机/恢复验证继续按[safety-audit.md](safety-audit.md)推进。线上模块及配置保持正式部署身份，四项监控的时间点核验见data/knowledge-closeout/20261006/。

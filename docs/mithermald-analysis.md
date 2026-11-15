@@ -1,4 +1,4 @@
-# mi_thermald 二进制分析（2026-10-05 02:20）
+# mi_thermald 二进制分析
 
 对象：`/system/vendor/bin/mi_thermald`（860232 字节，AArch64 PIE，**已 strip**）。
 从`.gnu_debugdata`恢复了227个函数符号，并分析趋势/预测与QoS决策算法。
@@ -11,38 +11,15 @@
   置信度 = R²×100；阈值 ±200/±1000 mC/s → 5 个类别。
 - **预测输入是系统属性** `vendor.thermal.predict_temp`（`%d,%d,%d,%d`），**本机为空**
   → 永远 fallback（取 `thermal_zone0` 当前值 ×4）→ 趋势恒 STABLE。
-- 趋势机制服务于 `qos_mode=0`；本机 `qos_mode=1` 走 `calculate_qos_level_phase1`，不查趋势。
+- 趋势机制服务于 `qos_mode=0`；本机 `qos_mode=1` 走 `calculate_qos_level_phase1`，不查趋势，因输入节点缺失恒返回 0（根因见 [qos-consumer.md](qos-consumer.md)「QoS 等级恒为 0 的根因」）。本机日常 CPU 限频的实际作用者是 SS 表（`decrypt.txt` 的 `[SS-CPU0]`/`[SS-CPU6]`），QoS/趋势/预测这一整套在链路上闲置。
 - **QoS 决策**：查表 `[temp_min, temp_max, headroom_min, headroom_max, qos_level]`，20B/条。
 - **`qos_level` 语义 = 限流强度**（0=不限、3=最强），与配置文件注释字面相反。
 
-**待验证**：QoS 决策所用温度源（`.bss` 全局 `0xd0d9c`，另一线程维护）未定位到具体传感器。
+## 1. 符号恢复
 
+二进制无 `.symtab`，但保留了 `.gnu_debugdata`（XZ 压缩的迷你调试段），解压后得到含 227 个函数符号（名+地址+大小）的 ELF。提取用 `scripts/extract_debugdata.py`，导出符号表用 `scripts/dump_symbols.py`，产物在 `references/disassembly/mi_thermald.symbols`。本机 PIE 的 `.text`/`.rodata`/`.data` 虚拟地址 == 文件偏移，故 `objdump` 可直接按符号地址反汇编。
 
-## 1. 符号恢复（方法）
-
-二进制无 `.symtab`，但保留了 `.gnu_debugdata`（3016 字节）——这是 **XZ 压缩的迷你调试段**。
-解压后得到 10448 字节的 ELF，含 **227 个函数符号**（名+地址+大小）。
-
-```
-# 提取（脚本 scripts/extract_debugdata.py）
-.gnu_debugdata (3016B, 头 fd377a585a00 = XZ) --lzma--> mi_thermald.debug (10448B)
-# 导出符号表（scripts/dump_symbols.py）
-地址    大小   名称
-0xc0114  416  calculate_temperature_trend
-0xbfe88  504  calculate_qos_level_by_temp_and_trend_predict
-0xbfcf8  400  calculate_qos_level_by_temp_and_trend
-0xbf9b4  836  calculate_qos_level_phase1
-0xc2474  380  poll_and_update_predict
-0xc1b80 1660  handle_qos_message_thread
-0xa94dc 2500  headroom_sensor_init
-0xa9ea0 3016  update_headroom_level
-...
-```
-
-产物：`references/disassembly/mi_thermald.symbols`（完整 227 项）。
-本机 PIE 的 `.text`/`.rodata`/`.data` **虚拟地址 == 文件偏移**，故 `objdump` 可直接按符号地址反汇编。
-
-## 2. 趋势算法（已完整解出）
+## 2. 趋势算法
 
 `calculate_temperature_trend(y0, y1, y2, y3)` → 写回 3 个全局量：`slope`、`confidence`、`trend_category`。
 
@@ -77,7 +54,7 @@ confidence = (int)(R² × 100)
 类别名与编号的对应是通过**引用日志字符串的分支**确认的（每个名称串只在对应分支被引用），
 例如 `c201c: add x1, x1, #0x4cf` → `0x84cf` = `"Trend RISING_FAST …"`，位于 `trend==2` 分支。
 
-## 3. 关键发现：预测的输入是一个系统属性，而它在本机为空
+## 3. 预测的输入是一个系统属性，它在本机为空
 
 `poll_and_update_predict()` 反汇编要点：
 
@@ -92,33 +69,13 @@ sscanf(buf, "%d,%d,%d,%d", &v1,&v2,&v3,&v4)      // 必须解析出 4 个整数
 最后调用 calculate_temperature_trend(v1,v2,v3,v4)
 ```
 
-**设备实测结果：**
+合法区间要求 `v ∈ [-50000, -34320)`（32 位有符号解释下即为"把温度取负后落在 (34.3, 50.0]°C"），默认值 0 因此天然被拒。
 
-| 属性 | 值 |
-|---|---|
-| `vendor.thermal.predict_temp` | **（空，未设置）** |
-| `ro.boot.hwversion` | `2.9.0` |
-| `thermal_zone0/type` | `cpullc-0-0`（fallback 读的就是它） |
+本机 `vendor.thermal.predict_temp` 为空，`thermal_zone0/type` = `cpullc-0-0`（fallback 读的就是它）。属性为空 → `property_get` 返回默认 `"0,0,0,0"` → 四个 0 必判越界 → 永远走 fallback：四个采样点 = 当前 zone0 温度 → 斜率恒为 0、方差 0 → 趋势恒为 STABLE，置信度 100%。这条趋势链只被模式 0 使用，本机模式 1 不读它。
 
-属性为空 → `property_get` 返回默认 `"0,0,0,0"` → 四个 0 必判越界（`0+50000 ≥ 15681`）
-→ **永远走 fallback**：四个采样点 = 当前 zone0 温度 → 斜率恒为 0、方差 0
-→ **趋势恒为 STABLE，置信度 100%**。
+## 4. QoS 决策链（模式 0）
 
-> **更正（2026-10-05）**：本段表述不准确。温度趋势机制服务于 **`qos_mode=0`** 的
-> `calculate_qos_level_by_temp_and_trend`；而本机 `qos_mode=1` 实际走的是
-> **`calculate_qos_level_phase1`**，它读 `mi_thermal_qos_alpha_*` 节点、**不使用趋势**。
-> 详见 `qos-consumer.md` 末节《QoS 等级恒为 0 的根因》。
-
-~~**结论：本机 `qos_mode=1`（Predict 模式）实际退化为"纯温度查表"**~~，趋势预测机制没有输入，
-其设计中的"升温提前限流"能力未被使用。这也回答了此前列为"未解"的预测算法问题——
-算法本身已解出，但本机未启用。
-
-关于越界判据：合法区间要求 `v ∈ [-50000, -34320)`（32 位有符号解释下即为
-"把温度取负后落在 (34.3, 50.0]°C"）。默认值 0 因此天然被拒——这是拒识默认值的正常手段。
-
-## 4. QoS 决策链（已解出）
-
-`handle_qos_message_thread` 每个 tick 的流程：
+`handle_qos_message_thread` 在模式 0 下每个 tick 的流程：
 
 ```
 temp_c = temp_milli / 1000          // 除 1000：magic 0x10624DD3，即 (x*0x10624DD3)>>38
@@ -143,7 +100,7 @@ else 按趋势微调 result:
 ```
 与 `thermal-qos-parameters` 文件里的 `45 -1 -6 6 3` 等行**逐字段吻合**。
 
-## 5. 重要语义修正：qos_level 是"限流强度"，不是"性能档"
+## 5. qos_level 是"限流强度"，不是"性能档"
 
 配置文件的注释写着 `0: Lowest performance / 3: Highest performance`，但从规则表本身看**恰好相反**：
 
@@ -162,8 +119,6 @@ else 按趋势微调 result:
 > **`qos_level` 的实际语义是"限流强度"：0 = 不限制，3 = 最强限制。**
 > 配置注释中的 performance 描述会误导（若按"允许的性能档"理解才与注释相容，但字面相反）。
 
-这解释了 §4 中"升温却提高 qos"的直觉冲突——不是矛盾，而是等级方向与注释相反。
-
 ## 6. 顺带确认的两件事
 
 - **`ro.boot.hwversion = 2.9.0`**：不在 `thermal-region-map.conf` 的键里
@@ -176,34 +131,7 @@ else 按趋势微调 result:
   `persist.vendor.thermal.shutdown.bcl=true`、`persist.vendor.tracking.dfs=true`、
   `vendor.sys.thermal.data.path=/data/vendor/thermal/`。
 
-## 7. 未解 / 待验证
+## 7. 未解
 
-1. **QoS 用的温度来自哪个传感器**：`handle_qos_message_thread` 从 `.bss` 全局 `0xd0d9c` 读取，
-   由另一线程更新，未定位其传感器来源（`poll_and_update_predict` 的 fallback 用的是 `thermal_zone0 = cpullc-0-0`）。
-2. **`mi_thermal_qos_level` 的消费者**：开源内核部分无该节点的引用；当前无进程持有它。
-   因此"QoS 等级实际影响什么"未确认。
-3. **QoS 是否真正生效**：本机 `mi_thermal_qos_level` 恒为 0，而按规则表在 43°C 时应为 3
-   ——要么其温度源比 zone0 凉得多，要么该机制在本机未被驱动。**需实测验证**。
-
-### 7.3 补充观测（02:20）
-
-45 秒监视中 `mi_thermal_qos_level` 恒为 0，同期：
-
-| 传感器 | 读数 |
-|---|---|
-| `thermal_zone0`（cpullc-0-0） | 38.4 – 41.8 °C |
-| `quiet_therm` | 34.9 – 35.2 °C |
-| `board_sensor_temp` | 33.6 °C |
-| `battery` | 33.7 – 34.0 °C |
-| **`ambient_sensor_temp` = ABT-SENSOR** | **5.1 °C**（thermal.dump 中记作 `ambient_temp 6278`） |
-
-`thermal-qos-parameters` 的**最低温度档是 25 °C**（`25 28 …`）。若 QoS 采用的是 ambient/ABT 这一路，
-则其读数（约 5–6 °C）**永远低于规则表下限 → 永不命中任何规则 → 等级恒为 0**，
-与实测完全一致。
-
-> 这仍是**假设**：§7.1 已说明 QoS 的温度来自另一个线程维护的 `.bss` 全局量，未定位其传感器。
-> 但"存在一路读数远低于规则表下限" + "等级恒为 0" 两点是实测的，
-> 二者共同指向 **QoS 机制在本机实际上不起作用**。
-
-如果该结论成立，那么本机日常 CPU 限频的**唯一实际作用者就是 SS 表**（`decrypt.txt` 的
-`[SS-CPU0]`/`[SS-CPU6]`），QoS/趋势/预测这一整套在链路上是闲置的。
+- QoS 所用温度（`.bss` 全局 `0xd0d9c`）的来源已缩小到 `board_sensor_*` 三者之一，具体字段未确认，见 [qos-consumer.md](qos-consumer.md)「仍未解」。
+- `ambient_sensor_temp`（ABT-SENSOR）读数约 5–6 °C，低于 `thermal-qos-parameters` 最低温度档 25 °C。它是否是 QoS 温度源未证实；QoS 等级恒为 0 的根因是 phase1 输入节点缺失，与它无关。

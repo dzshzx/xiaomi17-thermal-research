@@ -1,4 +1,4 @@
-# 场景切换链路：源码与运行时验证（2026-10-05）
+# 场景切换链路：源码与运行时验证
 
 本文记录PowerKeeper经`sconfig`驱动mi_thermald场景切换的链路与运行证据。
 
@@ -20,16 +20,7 @@
 99 = 要求空闲、97 = 未知/不适用；两者都命中时取 **id 较大**者。
 
 
-## 0. 控制通道与运行时证据
-
-自动场景切换的运行证据（见 §2、§3）：
-
-1. PowerKeeper的`ThermalService`正在运行，13个监听器全部注册；
-2. `SwitchProcessor.writeThermalId()`通过`sconfig`写入场景id；
-3. 设备观测到`sconfig`从7变为0，与`dumpsys`报告的场景号一致。
-
-`ThermalLogManager`（混淆类`Lu/r;`）使用`foreground_app_name`记录日志，失败日志为
-`powerSingle changed, write to thermal log fg app file failed!`。日志通道与`sconfig`控制通道分别处理；场景切换的证据来自后者。
+`foreground_app_name` 写日志失败时的日志为 `powerSingle changed, write to thermal log fg app file failed!`，它与 `sconfig` 控制通道分别处理。
 
 ## 1. 完整链路（已验证）
 
@@ -53,20 +44,7 @@ PowerKeeper 的 `ThermalService`（TAG `ThermalLogService`）支持 dumpsys，�
 dumpsys activity service com.miui.powerkeeper/.thermal.ThermalService
 ```
 
-输出（节选）：
-
-```
-<<< Current Scenario >>>
-current ScenarioName: 0
-Element list :
-    ForegroundGroup : 15      TopActivity : 97        Screen : 99
-    SatelliteCall : 99        Camera : 99             FloatWindow_2 : 99
-    SpecialForeground_4 : 2   PowerMode : 99          IEC : 99
-    DemoPhoneMishow : 99      LowTempCharge : 0       SPTM_2 : 99
-    ReverseChargeState : 99
-```
-
-`Element list` 的 13 项与 `setting_dto` 的 listeners **顺序完全一致**：
+输出里 `Element list` 的 13 项与 `setting_dto` 的 listeners **顺序完全一致**：
 
 | # | 监听器 | 实现类 |
 |---|---|---|
@@ -84,8 +62,7 @@ Element list :
 | 11 | SPTM_2 | SPTMListener2 |
 | 12 | ReverseChargeState | ReverseChargeStateListener |
 
-**这直接证实了 define 语义的推导**：`Screen : 99`（灭屏/不适用）、`Camera : 99`（空闲）、
-`IEC : 99`（无外部电源）—— **99 = 空闲/不适用**；`SpecialForeground_4 : 2` 是具体状态值。
+dump 读数证实 define 语义：`Screen : 99`（灭屏）、`Camera : 99`（空闲）、`IEC : 99`（无外部电源）即 99 = 空闲/不适用。
 
 ## 3. 匹配实测：define 向量与真实状态逐项吻合
 
@@ -109,20 +86,9 @@ Element list :
 
 完整映射归档：`data/cloud-control/thermal_group_map.txt`（397 条）。
 
-### 3.2 观测到的两次匹配
+### 3.2 匹配实测
 
-| 观测 | 实际状态 | 命中场景 | 依据 |
-|---|---|---|---|
-| 03:16 | FG=**15**、Screen=**98** | `id=7` = `class0~videochatOrCamera` | define `[15,0,98,99,…]` 精确匹配 |
-| 03:19 | FG=15、Screen=**99** | `id=0` = `normal` | 无精确匹配 → 走 key-0 通配分支 |
-
-同期 `sconfig` 读数：**7 → 0**，与场景 id 一致。
-
-**这条对照同时验证了三件事：**
-
-1. define 向量的精确匹配语义（FG=15 且 Screen=98 → id 7）；
-2. `0` 是通配符（FG=15 + Screen=99 无精确命中时回落 normal）；
-3. `SwitchProcessor` 确实把场景 id 写进了 `sconfig`。
+FG=15、Screen=98 时命中 `id=7`（`class0~videochatOrCamera`，define `[15,0,98,99,…]` 精确匹配）；灭屏后 FG=15、Screen=99 无精确匹配，回落 `id=0`（normal），同期 `sconfig` 从 7 变为 0。这同时验证了 define 精确匹配、`0` 为通配、`SwitchProcessor` 把场景 id 写进 `sconfig`。
 
 ## 4. 对"日常降频"结论的影响
 
@@ -131,11 +97,11 @@ Element list :
 - 场景**会**随前台应用自动切换，CPU 天花板随之变化；
 - 前台应用和监听器状态共同影响场景选择，场景切换是动态过程；
 - 但 `sconfig` 只是 mi_thermald 的**输入**，最终限频仍由该场景的 SS 表执行；
-- QoS/Predict 链路在本机仍闲置（`vendor.thermal.predict_temp` 为空，见 `mithermald-analysis.md`）。
+- QoS/Predict 链路在本机闲置（QoS 等级恒为 0，根因见 `qos-consumer.md`）。
 
 ## 5. 附带发现：两个此前未编目的热控参与者
 
-排查过程中在 logcat 发现，二者均运行于 **system_server**（不属于 PowerKeeper）：
+logcat 里可见，二者均运行于 **system_server**（不属于 PowerKeeper）：
 
 | 组件 | 位置 | 行为 |
 |---|---|---|
@@ -162,30 +128,9 @@ thermal_cgame_qq_intent_enabled           true
 thermal_cgame_wechat_intent_enabled       true
 ```
 
-## 7. 端到端实时验证（03:25 观测）
+## 7. 端到端验证
 
-在排查过程中，设备**自行**完成了一次完整的场景切换，留下了全程可核对的一次观测：
-
-| 观测项 | 值 | 对照 |
-|---|---|---|
-| `sconfig` | **11** | 基础表索引 11 |
-| `decrypt.txt` 首段 | **`[VIDEO-SS-CPU0]`** | 索引 11 → `thermal-video.conf` |
-| `decrypt.txt` 段数 / 大小 | 21 段 / **4473 字节** | 与 §3 遍历记录 `11\|VIDEO-SS-CPU0\|4473\|21\|1900800\|2112000` **逐项一致** |
-| 表 `SS-CPU0` 首档 | **1900800** | = 实测 `policy0/scaling_max_freq` |
-| 表 `SS-CPU6` 首档 | **2112000** | = 实测 `policy6/scaling_max_freq` |
-
-```
-sconfig=11   p0=1900800   p6=2112000
-[VIDEO-SS-CPU0] target 首档 1900800   [VIDEO-SS-CPU6] target 首档 2112000
-```
-
-**这是链路的最强证据**：一个**非我方干预**的、由系统自身驱动的场景切换，其
-`sconfig` 值、被解密的场景文件身份（首段名 + 段数 + 字节数）、以及 SS 表首档，
-**全部与实测频率逐位吻合**。
-
-同时它证明：场景**确实会随使用自动变化**（此前观测到 7→0，本次为 11），
-因此 CPU 天花板是**动态**的。归档样本：`data/thermal-config/scene-sample-VIDEO.conf`
-（md5 `448a12e6a5ea7adac9855547bf1cfa83`，4473 字节）。
+系统自行切到 video 场景（非干预）时，`sconfig`=11，`decrypt.txt` 首段为 `[VIDEO-SS-CPU0]`、21 段、4473 字节（即 `thermal-video.conf`），SS-CPU0/SS-CPU6 首档 1900800/2112000 与实测 `policy0`/`policy6` 的 `scaling_max_freq` 逐位吻合。场景会随使用自动变化，CPU 天花板是动态的。归档样本：`data/thermal-config/scene-sample-VIDEO.conf`。
 
 ### 7.1 三个场景的天花板对照（实测）
 
