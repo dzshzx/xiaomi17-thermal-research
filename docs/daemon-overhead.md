@@ -14,6 +14,8 @@
 
 - 不以延长保护检查周期换取开销下降。
 - Toybox 的 `sha256sum -c` 不处理 stdin 却返回 0（Linux 测试不暴露，手机上篡改用例才失败）；手机 shell 里校验要显式 `-c -` 并核对完整的「文件: OK」输出。
+- 读 `/sys/power/wakeup_count` 会阻塞到下一次唤醒事件，采集脚本不要读它。
+- 手机 mksh 上一次外部命令（date、stat、mv、cut 等）约 3–8 ms CPU，命令替换调用 shell 函数约 0.4–1.2 ms，内建读取接近 0（微基准见 `data/daemon-overhead/20261020/bench2-output.txt` 与 `data/field-review/20261020/`）。
 
 ## 相关记录
 

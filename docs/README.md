@@ -1,6 +1,6 @@
 # 文档索引
 
-项目交付状态见根README；候选验收见[safety-audit.md](safety-audit.md)，LMH机制见[lmh-mechanism.md](lmh-mechanism.md)。
+当前模块版本见`module/v3/module.prop`；候选验收见[safety-audit.md](safety-audit.md)，LMH机制见[lmh-mechanism.md](lmh-mechanism.md)。
 
 ## 阅读规则
 
@@ -49,7 +49,7 @@
 | [scene-coexistence.md](scene-coexistence.md) | 历史取证与共存边界 | CPU请求会叠加；历史关闭/重启记录及boost残留 |
 | [experiments.md](experiments.md) | 实验结论 | A/D/E充电受控实验的结论、红线与回滚、数据位置 |
 
-[archive/](archive/)保留早期计划、交接和侦察原文，用于查实验来源；它不是部署操作入口。
+v1.0.0–v2.0.6 的更新日志见[archive/changelog-v1.0.0-v2.0.6.md](archive/changelog-v1.0.0-v2.0.6.md)。
 
 ## 建议顺序
 
@@ -61,4 +61,4 @@
 
 ## 发布与收尾凭证
 
-线上发布与部署身份见`data/releases/<线上版本>/`（当前版本见根README）；历次知识收尾见`data/knowledge-closeout/`。旧版发布与收尾是历史证据，不代替当前状态；采样是否运行需实时查证。
+线上发布与部署身份见`data/releases/<线上版本>/`（当前版本见`module/v3/module.prop`）。旧版发布是历史证据，不代替当前状态；采样是否运行需实时查证。

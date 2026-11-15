@@ -20,6 +20,7 @@
 - regulator 电流限制：`/sys/class/regulator/*/current_limit` 一个都没有（0 个暴露）。
 - `/proc/kallsyms` 里的 `set_lmh_mitigation` 属 **`[leds_qcom_flash]`**（手电筒 LED 驱动），与 CPU 的 LMH 无关——名字撞车。
 - 限值名册原始数据在 `data/lmh/`（`lmh0.txt`、`lmh6.txt`）。
+- 日常操作偶发卡顿时，模块的CPU/GPU请求全程满上限：冷启动应用时芯片到105°C，LMH约2秒把大核压到最低3129600后恢复，属芯片自保护；Prime的scaling_max低于最高档时来自其他QoS客户（含MSM 4185600请求），不是模块曲线（`data/lag-check/20261007/`）。
 
 ## 分辨"LMH"与"某个工具钉档位"的判据
 
@@ -63,7 +64,7 @@ DECLARE_RESTRICTED_HOOK(android_rvh_scmi_limit_notify_cb,
 | 注册便捷宏 | 头文件提供 `register_trace_android_rvh_scmi_limit_notify_cb(probe, data)` |
 | 设备内核头 | `/sys/kernel/kheaders.tar.xz` **存在**（4.3MB）→ 可编译模块 |
 | `insmod` | 可用；`modules_disabled=0` |
-| `CONFIG_MODULE_SIG_FORCE` | 未设置（`archive/PLAN.md`、[module-runtime-observation.md](module-runtime-observation.md)） |
+| `CONFIG_MODULE_SIG_FORCE` | 未设置（[module-runtime-observation.md](module-runtime-observation.md)） |
 
 这条内核钩子路线不做。依据：
 

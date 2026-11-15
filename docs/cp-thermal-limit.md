@@ -20,6 +20,7 @@ WebUI允许CP die输入到125°C；守护对正整数没有同等上限/关系�
 | 有线 CP 芯片 | **SC8585**（`sc8585_master@6e`，驱动 `sc8581.ko`） | DT + 驱动字符串 |
 | 有线 CP 自身的 OTP | **没有可配阈值**，驱动只读 ADC 上报 tdie | `sc8581.ko` 只有 `sc8581_get_tdie` / `ops_cp_get_tdie`，无 set_otp |
 | 无线 CP 芯片 | SC96281（`sc96281@33`），**有** `set otp`，日志含 `OTP 125` | `sc96281_charger.ko` |
+| 有线 CP 的 tdie 读数与过热事件 | `sc8581` 的 `ops_cp_get_tdie` 读 ADC 命令 0x27/0x28，输出 = 字节 × 5（0.1°C）；`sc8531`/`sc8581` 的 TSHUT 字符串只出现在寄存器 dump 里（状态位）；`mca_charge_mievent` 有 `CpTdieHot`、`masterTdie`、`slaveTdie` 事件 | `references/disassembly/` 的 sc8531、sc8581、mca_charge_mievent 副本 |
 
 ## 温度单位
 

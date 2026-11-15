@@ -1,6 +1,6 @@
 # 充电温控：机制与结论
 
-> 本文是充电侧的结论汇总，原始过程记录见 `archive/HANDOFF.md`（接手文档）与 `archive/C1_recon_20261004.md`（逐条侦察笔记）。
+> 本文是充电侧的结论汇总。
 
 ## 当前结论速览
 
@@ -13,6 +13,10 @@
 ## 1. 边界
 
 研究范围不做 dtbo/内核镜像改动。
+
+被否定的两条抬阈值路线：刷 dtbo 改阈值（刷错可能变砖，并与 OTA 冲突）；自制内核模块挂钩（要匹配源码与 modversions，崩溃即内核 panic；符号 CRC 问题见 [module-runtime-observation.md](module-runtime-observation.md)）。
+
+高电量段提速不采用直接抬电压、强制保持FFC、覆盖终止判断、回退新电池循环档、清零循环数：现有证据不能证明它们对这块电池可接受。先定位smart_fv的写入者与FFC退出条件，发现非必要限制时，在保留原厂电压、温度、老化边界的前提下离线回放并写明失败恢复，再出候选。
 
 ## 2. 充电链路结构
 
@@ -29,6 +33,8 @@ mi_thermald：经 cooling device（type=battery，编号每次开机变）参与
 ```
 
 数据流（实测吻合）：`W_TL 跳档 → wired_ctrl_limit 变化 → ichg_limit 被压 → Vbus 从 17–18V 回落到 9V → 电荷泵退出 → 功率崩落`。灭屏静置约 30% 起充时，电池 41.4°C 附近 W_TL 0→14、Vbus 17.7→9.35V、电荷泵停用，输入功率从约 50W 崩落到约 4W（`data/charge_trace.csv`）。
+
+`mca_strategy_func_set_config` 在 `mca_business_charger_comp` 里只有一个调用点：写 `/sys/class/power_supply/usb/input_current_limit`（该 psy 唯一可写的属性）进入 `usb_psy_set_prop`，以 id=0 调到 `mca_strategy_buckchg` 的 set_config。后者只对少数离散值（约 100/500/900mA 等）做状态通知与记录，不是可调限流的杠杆；这条路不能在保留保护的前提下软调充电电流（反汇编，`references/disassembly/` 的 bc_comp、buckchg 副本）。快充（id=1）的 set_config 槽为空，见 [strategy-engineering.md](strategy-engineering.md)。
 
 ## 3. wired_thermal 限流表（15 级 × 10 列，mA）
 
@@ -51,11 +57,19 @@ mi_thermald：经 cooling device（type=battery，编号每次开机变）参与
 
 结论：亮屏限流 1–2A 是**设计内的用户态策略**，不是故障；"充电慢"的体感来自亮屏使用。信号链：panel 事件 → smart_charge / buckchg / fg_comp / thermal_interface（各自 panel 回调）→ mi_thermald 综合（屏幕 + 温度）→ 写 cooling device。
 
+快充目标电流可在 dmesg 的 `mca_quick_charge` 「ibat:」行读到（档 14 时 1000mA，档 0 时 10307mA）；屏幕状态读 `thermal_message/screen_state`（0 灭屏/doze，1 亮屏）。
+
+本模块未装、第三方定制温控v6.2 danger模式在场时（原厂充电兜底），电池43°C起内核thermal客户在`curr_max`台账投4928mA，电池端功率约9–17W；模块接管时同温度档为17–45W。同温度档熄屏比亮屏多约2–7W。这两轮SOC在48–69%，不是严格A/B，不能外推到80%以上（数据与两轮条件见`data/charge-compare/20261007/`）。
+
 ## 5. JEITA 与电池规格余量
 
 - JEITA 层同时存在本机表与 gbl 表；温度带含 23-35 / 35-40 / 40-48 / 48-55 / ≥55（gbl 版为 23-38 / 38-43 / 43-48）；**≥48°C 降档、≥55°C 停充**。
 - 源码↔设备核对：`jeita_para` 结构一致、10 处差异（全部为 vterm 低 10mV）；`jeita_para_ffc` 4 处、gbl 版 9 处，差异方向一致 → 源码可作结构与语义参考，**数值以设备实测为准**。报告见 `references/SRC_vs_DEVICE*.txt`。
 - 电池规格（明文 BAA 表）允许 40-48°C 档快充（17600 → 12400 → 12204 → 10170 → 8136 mA 阶梯），而实际 41°C 附近就被压流 → **存在可利用余量**。
+- 余量的代价是电池寿命：40°C 以上大电流充电会加速析锂与容量衰减。
+- 高电量收流（显示电量83–90%，电池约42°C）是快充末段的电压闭环：电池电压触到末行目标4490mV后，适配器请求每次退200mV，电流随之回落，电池端功率由约21W降到14.7W。没有生效的“到80%锁瓦数”规则：现场smart_charge/soc_limit未启用、smart_night=0、live DT `qc_taper_soc_thr=100`（没有采到79→80%跨界样本）。模块的18400mA force覆盖了JEITA的8136mA投票，收流与该投票无关。
+- 末行目标是当前ROM的BAA循环档配置减smart_fv：本机BM6G/ATL/pack_vendor 3、377次循环落在301–800档，40–48°C下FFC末行4510mV、normal末行4450mV，各减smart_fv 20mV即现场的4490/4430mV。`/data/vendor/batteryantiaging/`下的`BAA_config_final.json`、`BAA_battSpec.csv`是旧缓存，比ROM高10mV，不是现役表。
+- 约91%时快充策略由FFC段换到normal段（stage 9→3，低端电流2644→339mA），随即stop_charging退出CP、转buck约7W。触发FFC退出的条件未查明，不能当成固定91%阈值。反汇编地址、live DT表值与BAA解码方法见`data/charge-soc/20261010/README.md`。
 
 ## 6. 两个"移除热控"开关（核心答复）
 
@@ -70,6 +84,8 @@ mi_thermald：经 cooling device（type=battery，编号每次开机变）参与
 | 建议 | **实验与日常使用首选** | 仅作了解，不建议实际使用 |
 
 其他命令：`debug_ctrl` 接受 `double85` / `remove_temp_limit` / `soc_limit`（2 参）/ `memory_test`；`property` 节点才是 `name=value` 格式。
+
+charger 分区 1MiB，只有头部有数据（magic `0x20240725`、version 2），字段全为 0：`debug_ctrl` 的持久化机制在本机没有用过。
 
 **反汇编证据**（`mca_charger_thermal.ko`，`handle_limit` 两分支）：
 - `remove_req == 0`（正常）：按 W_TL 行值逐路投票，`en = (值 ≠ 0)`；
@@ -87,9 +103,13 @@ mi_thermald：经 cooling device（type=battery，编号每次开机变）参与
 
 1. JEITA `max_current`(=4000) 与 CP 路径实测 11A 电池电流的关系未闭合（buck 与 CP 两套 JEITA 的分工）。
 2. `"max current duration too long"` 与 110s 监视窗口对持续高功率的长期影响（策略降级 vs 温度降档）。
-3. 其他运行时策略入口 `mca_strategy_func_set_config` 未探索；`/sys/class/xm_power/charger/strategy_pbb/*` 在充电时也不存在（`archive/C1_recon_20261004.md`）。
+3. 运行时策略入口 `mca_strategy_func_set_config` 不是可调限流的杠杆（见 §2 末段）；`/sys/class/xm_power/charger/strategy_pbb/*` 在充电时也不存在。
 4. die 90°C 低 SOC 补测（可选）。
 5. dtbo / 内核镜像路线（真正抬阈值）：BL 已解锁使其"可行但高风险"，未推进。
+6. JEITA 节点带 `has-global-batt-para`，本机表与 gbl 表实际用哪套未闭合。
+7. 内核开了 `CONFIG_DYNAMIC_DEBUG_CORE`，可经 debugfs 打开 mca 驱动的动态日志（未试）。
+8. smart_fv=20mV的写入者与FFC退出的实时触发条件未确认。要回答“是否在80%切一刀”，需另采同一充电会话75–85%的UISOC/RSOC、电池电压、阶段、投票与适配器请求。
+9. debugfs 顶层 `thermal/config`（0600）读返回 I/O error，疑似写口，创建者未查。
 
 ## 9. 已知更正（避免重蹈）
 
@@ -98,3 +118,4 @@ mi_thermald：经 cooling device（type=battery，编号每次开机变）参与
 3. "`debug_ctrl` 用 `=` 写入" → 错：是 `%s %d` 空格格式。
 4. "BL 锁定" → 错：实际已解锁（`/proc/bootconfig` = orange）。
 5. "改开关后重启一定恢复" → 仅对开关 A 成立；开关 B 会持久化。
+6. `ro.boot.*` 显示 green/locked 是其他模块的属性伪装（resetprop 改不到 `/proc/bootconfig`），BL 与校验状态以 `/proc/bootconfig` 为准。

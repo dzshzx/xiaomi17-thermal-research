@@ -35,7 +35,7 @@ Scene 各档的 `@cpu_freqs_max`（p0 / p6）是按应用/档位给的静态值�
 | performance | 2496000 / 3129600 | 2496000 / 3648000 |
 | fast | 2899200 / 3648000 | 2745600 / 4089600 |
 
-动态档位开启时普通应用默认的 balance 档（2496000/2880000）比模块曲线更保守，min 永远取它。Scene 写 `scaling_min_freq` 而模块从不写，所以 min 值变化可用来判断 Scene 是否在写。
+动态档位开启时普通应用默认的 balance 档（2496000/2880000）比模块曲线更保守，min 永远取它。Scene 写 `scaling_min_freq` 而模块从不写，所以 min 值变化可用来判断 Scene 是否在写。动态档位随电源状态切换、不随负载切换：熄屏（Dozing）后由 balance 切到 powersave（p0min 降到 537600），保持亮屏时满载 60 秒仍是 balance（两组 0.5 秒采样见 `data/scene-probe/dynamic/`）。
 
 `profile.json` 是跨机型模板，本机不存在的节点（写不进、静默无效）：`/sys/module/perfmgr/parameters/perfmgr_enable`、`/sys/module/migt/parameters/glk_disable`、`/proc/game_opt/disable_cpufreq_limit`。所以 Scene 的 `limiter_off`/`limiter_on`、`common_app` 的 perfmgr 部分在本机是空动作，不要把 Scene 面板显示的参数当成已生效。`/proc/sys/walt/sched_boost` 存在。
 

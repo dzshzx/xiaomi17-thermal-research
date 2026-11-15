@@ -26,7 +26,9 @@
 
 持续观察中的36个GPU较低上限样本，全部在附近原厂MONITOR-GPU/CLASS0等日志中找到同state决策；mi_thermald持type=gpu节点可读写FD。此节点由qti_devfreq_cdev的一条QoS请求和单个cur_state承载，模块与原厂共用它，不是每个写入者独立占一条请求。它强支持原厂场景输出与模块重写之间的短暂状态改写，逐次write/setter调用仍待闭环。
 
-本机probe将OPP Hz按ceil除1000构建内部表，DEV_PM_QOS请求为kHz；外部max_gpuclk及模块曲线为Hz。Perf另有GMU max_freq_mhz入口，当前-1，不能据该入口存在归因本次回落。指令、时间关联及单位见[module-runtime-observation.md](module-runtime-observation.md)末尾控制节点章节。
+本机probe将OPP Hz按ceil除1000构建内部表，DEV_PM_QOS请求为kHz；外部max_gpuclk及模块曲线为Hz。Perf另有GMU max_freq_mhz入口，当前-1，不能据该入口存在归因本次回落。指令、时间关联及单位见[module-runtime-observation.md](module-runtime-observation.md)「GPU：同一个冷却设备状态被两方使用」。
+
+配置层保留原厂GPU段时，日常操作中原厂CLASS0-MONITOR-GPU段每秒把同一GPU冷却设备写到4/11档（902/422MHz），模块约2.5秒后改回；这是`GPU_STOCK_OFF`去掉专用GPU段的起因（0.5秒采样见`data/lag-check/20261007/`）。
 
 ## 机制（源码 + 实测互证）
 

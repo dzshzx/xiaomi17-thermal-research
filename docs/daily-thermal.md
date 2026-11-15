@@ -1,6 +1,6 @@
 # 日常 CPU/GPU 降频侦察
 
-> 方法：只读侦察 + 少量可回滚写值实验（均已还原）。原始笔记见 `archive/daily_thermal_recon.md`。
+> 方法：只读侦察 + 少量可回滚写值实验（均已还原）。
 
 ## 当前结论速览
 
@@ -41,6 +41,7 @@
 3. mi_thermald 自身把同一 request 更新为 3628800 时读数亦不变 → 存在**第二绑定约束**（或驱动聚合语义）。
 4. 屏幕开关（Dozing→Awake→Dozing）不影响该上限。
 5. 其他可写节点盘点：`cpu_nolimit_temp`（ROM 默认 49500）、`boost`、`special_cpu_limit`(10)、`temp_aware`(10)、`sconfig`(0)、`dynamic_tj`、`xpu_upper_level_limit`、`screen_state`、`usb_online`、modem/wifi/voice/torch 等。
+6. `cpu_limits` 默认不可写，手工写值前要先 `chmod 666`（OS4.0.0.32 时的状态，未在现行 ROM 复核）。
 
 ## 3. 持有者排查
 
