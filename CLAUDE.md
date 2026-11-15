@@ -37,7 +37,7 @@ Xiaomi 17（pudding，SM8850/canoe）的温控机制研究与 KernelSU 模块 `x
 本项目同时在两处开发，共用 GitHub origin 的 main：
 
 - **手机端 Eta**（Android 系统级 Agent，github.com/Mangi-11/Eta）：有 Android root shell，另有 proot 里的 Debian 环境，工作目录 `/workspace`，本仓库克隆在 `/workspace/repos/xiaomi17-thermal-research`。用户在 Eta 里配置的共享文件夹出现在 `/workspace/mounts/<名称>`（每个子目录对应一个 Android 目录）；Android 侧不识别 `/workspace`。设备采集、原地部署与硬件实验都在 Eta 那一端执行。
-- **本机（WSL，Claude Code）**：没有共享挂载。这里做离线开发、测试、构建候选包和文档；需要上手机的步骤默认写成仓库脚本或候选 ZIP，并写明命令、副作用和读回项，交给用户或 Eta 执行。用户要求本机直接操作时，经 tailnet 用 SSH 登录手机上的 Debian：`ssh xiaomi-17-debian`（不需要 Eta 配合，也不开 adb 的 TCP 端口）。模块目录、`ctl.sh`、`deploy_inplace.sh` 都在 Android 一侧，Debian 里看不到 `/data/adb`；以 root 进 Android 一侧、传文件、端口与开机脚本的做法见 fleet-state `docs/runbooks/network/headscale-tailnet.md` 的 xiaomi-17-debian 一段，别名与授权的密钥见 `docs/runbooks/identity-and-access/ssh.md`。
+- **本机（WSL，Claude Code）**：没有共享挂载。这里做离线开发、测试、构建候选包和文档；需要上手机的步骤默认写成仓库脚本或候选 ZIP，并写明命令、副作用和读回项，交给用户或 Eta 执行。用户要求本机直接操作时，经 tailnet 用 SSH 登录手机上的 Debian：`ssh xiaomi-17-debian`（不需要 Eta 配合，也不开 adb 的 TCP 端口）。模块目录、`ctl.sh`、`deploy_inplace.sh` 都在 Android 一侧，Debian 里看不到 `/data/adb`；登录后以 root 进 Android 一侧：`sudo nsenter -t 1 -m -r -w -- /system/bin/sh -c '<命令>'`；传文件、端口与开机脚本见 fleet-state `docs/runbooks/network/headscale-tailnet.md`「Tailnet Nodes (roster)」一节里 xiaomi-17-debian 的引用块，别名与授权的密钥见 `docs/runbooks/identity-and-access/ssh.md`。
 - Eta 直接提交并推送 main，提交身份可能是 `eta <eta@local>`。开工前先 `git fetch` 核对 origin/main；与本地有分歧时先汇报，保留 Eta 一侧的提交。
 - Eta 不会自动加载仓库里的说明文件；项目规则只写在本文件与 `module/v3/CLAUDE.md`。
 - 文档里的「获准记忆」指 Eta 在手机上的长期记忆（MEMORY.md），本机写不到。需要同步记忆时，在汇报里列出具体条目，由用户在 Eta 里更新。

@@ -70,7 +70,7 @@ bash scripts/guard.sh
 node scripts/test_webui_units.js
 ```
 
-完整离线门禁是`bash scripts/verify.sh`（合入门禁入口`scripts/check.sh`即运行它）。研究回放及设备实验入口见 [scripts/README.md](scripts/README.md)。文档整理不触发设备实验或发布。
+门禁：`bash scripts/check.sh`（即 `scripts/verify.sh`）。研究回放及设备实验入口见 [scripts/README.md](scripts/README.md)。文档整理不触发设备实验或发布。
 
 ## 约束与风险
 
