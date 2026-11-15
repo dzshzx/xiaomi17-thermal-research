@@ -39,4 +39,4 @@
 
 ## 采集工具与副作用
 
-`/data/local/tmp/eta/charge_gate_observe.sh`每秒读取电池、USB、CP、votable和模块状态，每10秒保存quick_charge与CP属性快照；`cpu_clamp_observe.sh`每0.5秒读取LMH上报、policy上下限、MSM请求和分簇热点；另用`dmesg -w`过滤跟随。三者只读，19:12已停止。两个脚本写死了本次启动的votable随机路径、`thermal_zone67/75/69/83`和`cooling_device30/31`，重启后会静默读错，因此只作为本次采集记录保留在设备上，不登记为scripts/下的可复用工具；复用前需改为按type和glob动态发现。只读定位时曾临时把`kptr_restrict`设为0读取符号地址，读取后立即恢复为2。dtbo/vendor_boot只用dd读出，没有写任何分区。
+`charge_gate_observe.sh`每秒读取电池、USB、CP、votable和模块状态，每10秒保存quick_charge与CP属性快照；`cpu_clamp_observe.sh`每0.5秒读取LMH上报、policy上下限、MSM请求和分簇热点；另用`dmesg -w`过滤跟随。三者只读。两个脚本写死了本次启动的votable随机路径、`thermal_zone67/75/69/83`和`cooling_device30/31`，重启后会静默读错，所以没有登记为scripts/下的可复用工具；`charge_gate_observe.sh`已从设备工作区删除，`notes.md`里的设备路径已失效。只读定位时曾临时把`kptr_restrict`设为0读取符号地址，读取后立即恢复为2。dtbo/vendor_boot只用dd读出，没有写任何分区。

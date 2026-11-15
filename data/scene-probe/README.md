@@ -10,9 +10,7 @@ Scene 版本 9.3.8（versionCode 920260712），包名 `com.omarea.vtools`。
 | `_Games.json` | 游戏（`*`）在各档下的 `@cpu_freqs_max`/`@cpu_freqs_min`/`@target_loads`/FAS 目标 |
 | `before_scene-off.txt` / `after_scene-off.txt` | 关闭动态档位前 / 重启后的核验记录 |
 | `live-*.txt` | 开启状态下的档位指纹实测 |
-| `dynamic/` | 档位动态性对照实验（保屏 vs 熄屏、静置 vs 满载）与结论 |
+| `dynamic/` | 档位动态性对照实验（保屏 vs 熄屏、静置 vs 满载） |
 | `_Apps.json` | 普通应用在各档下的 active/inactive 参数 |
 
-配置文件读取路径（Debian 共享挂载）：
-`/workspace/mounts/data/data/com.omarea.vtools/files/{profile,_Games,_Apps}.json`
-
+三个 json 来自应用数据目录 `files/` 下的同名文件（读取方法见仓根 CLAUDE.md「设备事实」）。

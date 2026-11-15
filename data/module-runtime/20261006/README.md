@@ -31,17 +31,7 @@
 - 旧采集：`/data/local/tmp/eta/module-monitor-20261006-014455/samples.log`。
 - 新采集：`/data/local/tmp/thermal_work/module-observation-20261006-020651/`，包含完整CSV、所有详情、逐传感器读数、MSM请求、MCA充电日志、ROM thermal.dump和驱动原始副本。
 - 仓库仅保存阶段摘要、异常行、充电事件窗口与必要指令证据。原始输入未删除。
-
-原10秒采集`dm_878623ca`已按一小时计划完成，结果留在设备供追溯。持续任务为完整采集`dm_ea21cd15`、MSM请求`dm_3ccb895c`、充电日志`dm_8af5b51d`及perflock增量`dm_255efc47`；2026-10-06 17:44核对存活及新样本，见data/knowledge-closeout/20261006/。它们持续到明确停止、进程退出或重启；任务ID不作为跨重启身份。
-
-## 工具与副作用
-
-- `scripts/module_observe.sh`：睡眠2秒，约每5轮及CPU异常转换时写详细证据；按type动态发现，仅读节点和已存在日志，输出到新的证据目录。
-- `scripts/perf_requests_observe.sh`：睡眠1秒读取MSM性能请求、最终策略、LMH前后限值；写到已创建的证据目录。
-- `scripts/charge_ring_observe.sh`：睡眠2秒读取默认已启用的MCA充电日志；不改log_enable/log_level，不开启trace。当前缓冲采样不是完整事件流。
-- `scripts/module_incident_detect.py`：离线读取旧格式日志；返回1代表观察到症状，返回0代表本数据没有检出，不能解释成模块全部通过验收。
-
-这三项持续采集只写自己的输出文件，不对CPU、GPU、充电、模块配置或追踪控制节点写入。约每小时另开输出文件，不自动删除原始证据；应持续留意存储空间。
+- 采集工具是 `scripts/module_observe.sh`、`perf_requests_observe.sh`、`charge_ring_observe.sh` 与离线的 `module_incident_detect.py`（`detector-*` 为其输出）；当时的持续采集任务已随手机重启结束。
 
 ## 14:15后续复核
 
@@ -49,4 +39,4 @@
 
 ## 控制节点复核
 
-[control-paths/](control-paths/README.md)保存快充门控20项指令回放、GPU共享节点36条ROM决策关联、Perf配置/客户端提示与MSM时间关联及输入哈希。原持续采集未停止，新增只读perflock增量任务，不启用trace或修改控制参数。
+[control-paths/](control-paths/README.md)保存快充门控20项指令回放、GPU共享节点36条ROM决策关联、Perf配置/客户端提示与MSM时间关联及输入哈希。

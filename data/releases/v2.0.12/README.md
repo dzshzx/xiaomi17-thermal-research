@@ -1,29 +1,8 @@
 # v2.0.12 发布与验收证据（2026-10-08）
 
-## 交付身份
-
-- 验收候选：`xiaomi17_charge_thermal_v2.0.11_issue1-b8fe5ca.zip`（b8fe5ca 构建），SHA-256 `910c4199dbf9c32781f5763e088bc8298a1e87e4878fe91f57ada23153dbd388`，224 文件。11:38 用 `scripts/deploy_inplace.sh` 原地部署，部署前备份在设备 `/data/local/tmp/eta/module-backup-20261008-113844`（v2.0.11 正式）。
-- 正式提交与标签：`17e858bae798cdb595c7dc3d0382434658217532`（v2.0.12），相对 b8fe5ca 只改 module.prop 版本号与 CHANGELOG。CI 37730601109 成功，GitHub latest，非草稿、非预发布。
-- 资产 `xiaomi17_charge_thermal_v2.0.12.zip`，962573 字节，224 文件，SHA-256 `3630a5325947cf8b1ebcd2e8939666b3eb8a955ce376308940bf05352013a61b`；重新下载与本地构建逐字节一致。与 b8fe5ca 候选逐文件比对只有 module.prop 不同。
-- 11:55 原地部署正式包（未重启手机）：copied=223 bad=0，返回 0；部署前备份 `module-backup-20261008-115458`（b8fe5ca 候选）。读回 223 文件一致、无多余文件、customize.sh 已删除；守护以 v2.0.12 启动。
-- 用户配置 SHA-256 `2775cd10…` 部署前后一致（10-08 00:27 用户自改的版本）。
-
-## 文件
+正式资产 `xiaomi17_charge_thermal_v2.0.12.zip`（SHA-256 `3630a5325947cf8b1ebcd2e8939666b3eb8a955ce376308940bf05352013a61b`，与 GitHub Release 的 digest 相同），tag v2.0.12 → 17e858b。变更见 CHANGELOG v2.0.12。v2 shell 守护，原地部署，未重启手机。
 
 | 文件 | 内容 |
 |---|---|
 | `engine-excerpt.txt` | 11:38 候选启动、WebUI 验收两次热重载、11:55 正式包启动到 13:04 的守护日志 |
-| `stale-observe/` | 状态更新间隔一小时只读观察的输出（summary、progress、gaps）及 SHA256SUMS；脚本 `scripts/stale_observe.sh` |
-
-## 结论
-
-1. **启动与接管**：候选与正式包启动后 layer=active/nogpu，dynamic_tj 与 17 个降频点为 105000，trip_bad=0，tj_sensor=ok；CPU 上限 p0=3628800、p6=4608000，GPU 1200MHz，按用户曲线生效。layer.manifest 207 行且无重复。
-2. **WebUI（用户在 SukiSU 模块页面）**：总览顶部状态与芯片、CPU、GPU、充电四张卡显示与 state.txt 一致；过热保护五行上限与配置一致；“过热保护 → 调整”不改值直接保存，提示“已保存：电池 48.5°C，充电芯片 125°C”；CPU、GPU、充电曲线页显示与配置一致。
-3. **保存链路**：用户在充电页改降温缓冲后保存、再改回保存，守护 11:41:46 与 11:41:56 两次热重载，配置文件回到 `2775cd10…`。
-4. **状态过期阈值（30 秒）**：11:39:47–12:42:03 每秒读 state.txt 的 ts_epoch，3600 样本，最大间隔 19 秒，超过 15 秒 5 次（4 次为 11:55 部署重启，1 次 16 秒），超过 30 秒 0 次。观察期间跨越正式包部署。
-
-## 未覆盖
-
-- F3–F6、R3/R4 等故障路径只在离线与手机临时目录覆盖，未在真实节点注入。
-- 部署脚本的回滚路径未在真实模块目录上触发。
-- 状态间隔观察只覆盖未充电、日常使用的一小时，未覆盖高负载与配置层撤下/重载的长轮次。
+| `stale-observe/` | 状态更新间隔一小时只读观察（`scripts/stale_observe.sh` 的 summary、progress、gaps 及 SHA256SUMS）：11:39:47–12:42:03 每秒读 ts_epoch，3600 样本最大间隔 19 秒，超过 30 秒 0 次，是页面「状态过期」30 秒阈值的依据；只覆盖未充电、日常使用，跨越一次正式包部署重启 |
