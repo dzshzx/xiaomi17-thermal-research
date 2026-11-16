@@ -12,7 +12,7 @@
 # 覆盖正在运行的 xtcd 二进制：cp -f 会先截断再写入，内核对运行中的程序文件返回 ETXTBSY；
 # 为此 xtcd 先复制到同目录临时名再 mv 覆盖（新 inode，旧进程继续用旧 inode）。
 # 不改用户配置；部署后由调用者读回 state.txt 与 engine.log。
-# XTC_DEPLOY_MOD / XTC_DEPLOY_WORK 仅供离线测试（scripts/test_deploy_inplace.py）指向临时目录。
+# XTC_DEPLOY_MOD / XTC_DEPLOY_WORK 仅供离线测试（tools/internal/deploytest）指向临时目录。
 Z="$1"; S="$2"
 M=${XTC_DEPLOY_MOD:-/data/adb/modules/xiaomi17_charge_thermal}
 W=${XTC_DEPLOY_WORK:-/data/local/tmp/eta}

@@ -1,8 +1,8 @@
 #!/usr/bin/env sh
 # 检查器、函数复杂度与代码文件行数上限。verify.sh 调用，也可单独运行：sh scripts/lint.sh
 #
-# Python 过 ruff check（默认规则集）与函数认知复杂度上限（complexipy）；Shell 过 shellcheck；Go 守护过 staticcheck 与
-# 函数认知复杂度上限（测试文件里的函数也算）；页面脚本与 Node 测试脚本过 eslint（推荐规则集）与函数
+# Python 过 ruff check（默认规则集）与函数认知复杂度上限（complexipy）；Shell 过 shellcheck；两个 Go 模块（module/v3/daemon、tools）
+# 过 staticcheck 与函数认知复杂度上限（测试文件里的函数也算）；页面脚本与 Node 测试脚本过 eslint（推荐规则集）与函数
 # 认知复杂度上限（Biome）；
 # 代码文件不超过行数上限。
 # data/、references/、experiments/ 是留档材料，不查。
@@ -60,16 +60,18 @@ echo "== shellcheck"
 tracked '*.sh'
 xargs -0 -r uvx -q --from "shellcheck-py==$SHELLCHECK_PY_VERSION" shellcheck -- <"$LIST"
 
-echo "== Go 守护：staticcheck 与函数认知复杂度不超过 $MAX_COGNITIVE"
-(
-  cd module/v3/daemon
-  # 先查本机模块缓存，缓存里没有再走原来的代理。
-  proxy="file://$(go env GOMODCACHE)/cache/download,$(go env GOPROXY)"
-  GOPROXY="$proxy" go run "$STATICCHECK" ./...
-  GOPROXY="$proxy" go run "$GOCOGNIT" -over "$MAX_COGNITIVE" .
-)
+for mod in module/v3/daemon tools; do
+  echo "== Go（$mod）：staticcheck 与函数认知复杂度不超过 $MAX_COGNITIVE"
+  (
+    cd "$mod"
+    # 先查本机模块缓存，缓存里没有再走原来的代理。
+    proxy="file://$(go env GOMODCACHE)/cache/download,$(go env GOPROXY)"
+    GOPROXY="$proxy" go run "$STATICCHECK" ./...
+    GOPROXY="$proxy" go run "$GOCOGNIT" -over "$MAX_COGNITIVE" .
+  )
+done
 # 复杂度不认代码里的豁免标记：gocognit 自己会跳过带标记的函数，所以另查一遍。
-if git grep -n 'gocognit:ignore' -- 'module/v3/daemon/*.go'; then
+if git grep -n 'gocognit:ignore' -- 'module/v3/daemon/*.go' 'tools/*.go'; then
   echo "lint: 不接受 gocognit:ignore 标记" >&2
   exit 1
 fi

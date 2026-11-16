@@ -10,10 +10,8 @@
 bash scripts/guard.sh            # 仓库守卫，各节全跑，--quiet 只出结论
 sh scripts/lint.sh               # 检查器、函数复杂度与代码文件行数上限
 node scripts/test_webui_units.js # WebUI 语法与 pure 段换算
-uv run --script scripts/test_deploy_inplace.py # 隔离部署与回滚
-uv run --script scripts/test_webui_vd.py # 后台虚拟屏工具的解析函数
-uv run --script scripts/test_load_thermal_analyze.py # LMH 负载分析脚本的 meta 解析与时间窗统计
 (cd module/v3/daemon && go vet ./... && go test -count=1 ./...)   # Go 守护单元测试（本机架构；含安装与卸载脚本约定用例）与打包清单回归
+(cd tools && go vet ./... && go test -count=1 ./...)   # 研究与 WebUI 工具：原地部署、策略工程原型、LMH 负载分析、WebUI 工具（-run 选包内用例，如 -run TestDeployInplace）
 ```
 
 守护开销的一次性隔离工具登记在[data/daemon-overhead/20261012](../data/daemon-overhead/20261012/README.md)：只写实验目录，真实节点模式只读，不启动或操作正在运行的守护；依赖的 shell 版 v2 源码已删除，只能在删除前的 Git 提交上复现。
@@ -22,13 +20,13 @@ uv run --script scripts/test_load_thermal_analyze.py # LMH 负载分析脚本的
 |---|---|
 | `verify.sh` | **交付前离线检查**的唯一清单，任一失败即停；合入门禁、推送 CI（ci.yml）与发版工作流（release.yml）都调用它 |
 | `check.sh` | **合入门禁入口**：`wt land` 跑它，即 verify.sh |
+| `python-allowlist.txt` | **Python 允许清单**：仓里留下的 Python 只能是这里列出的文件或目录前缀下的文件（`data/` 整个目录，加上 scripts/ 下冻结的一次性脚本），verify.sh 的 `python_allowlist` 一项核对。这些脚本冻结不动；新工具用 Go 写成 xtctool 的子命令，删掉脚本时同时去掉清单里那一行 |
 | `guard.sh` | **仓库守卫**：拦写死节点路径 / shell 语法 / WebUI 写死版本号。CI 也跑 |
 | `lint.sh` | **检查器与上限**：ruff、shellcheck、staticcheck、eslint 与各语言的函数认知复杂度上限（不接受 `# noqa: complexipy`、`gocognit:ignore`、`biome-ignore`、行内 `eslint-disable`，仓里不许有别的 Biome 配置）；代码文件行数上限；`data/`、`references/`、`experiments/` 不查。工具版本固定在脚本常量与 `scripts/eslint/package-lock.json` |
-| `webui_mock_test.py` | WebUI 离线模拟页：注入模拟 KernelSU 桥接与真实命令输出，生成可操作页面与强制深色版；`?sc=` 切换场景，写命令与提示记录在不显示的 `#mockcmds`、`#mocktoast`（role=log） |
-| `webui_agent.py` | WebUI 自动化：经 DevTools 协议读页面的无障碍树，按「角色 + 名字」点击、设值、读文字、截图，`audit` 核对无障碍约定，`script` 从标准输入批量执行。连无头 Chromium（`--endpoint tcp:主机:端口`）或真机模块页面（`--endpoint webview`，需 root 与管理器的 WebView 调试）。副作用：`click`、`set`、`key`、`eval` 真的操作页面，连真机时开关与保存会真的写配置；本身不启动浏览器、不碰模块文件。约定与示例见 docs/module-v2-webui.md「无障碍与自动化」 |
-| `webui_vd.py` | 后台虚拟屏（附属小工具）：在手机上建一块看不见、不抢主屏焦点的虚拟屏，把管理器里已打开过的模块页面另开一份到上面，之后用 `webui_agent.py --endpoint webview` 操作。在手机的 Debian 里运行（经 `sudo nsenter` 到 Android 一侧），说明见脚本开头与 docs/module-v2-webui.md「后台虚拟屏」。副作用：`/data/local/tmp/eta/vd` 下放 dex、命令管道与日志；启动一个 system 身份的常驻进程（`stop` 或到时自动退出，默认 30 分钟）；在管理器进程里多开一个页面实例（`stop` 时关掉）；带状态栏时系统在这块屏上放一份桌面与壁纸（随虚拟屏消失）；`build` 第一次会从 Google Maven 下载 D8（固定版本与哈希，缓存在 `~/.cache/xtc-webui-vd`）。不改模块与配置 |
-| `vdisplay/VdHold.java` | `webui_vd.py` 推到手机上的程序源码；构建产物在已忽略的 `vdisplay/build/` |
-| `test_webui_vd.py` | `webui_vd.py` 里解析系统输出的纯函数用例；不碰设备 |
+| `xtctool webui-mock` | WebUI 离线模拟页：注入模拟 KernelSU 桥接与真实命令输出，生成可操作页面与强制深色版；`?sc=` 切换场景，写命令与提示记录在不显示的 `#mockcmds`、`#mocktoast`（role=log） |
+| `xtctool webui-agent` | WebUI 自动化：经 DevTools 协议读页面的无障碍树，按「角色 + 名字」点击、设值、读文字、截图，`audit` 核对无障碍约定，`script` 从标准输入批量执行。连无头 Chromium（`--endpoint tcp:主机:端口`）或真机模块页面（`--endpoint webview`，需 root 与管理器的 WebView 调试）。副作用：`click`、`set`、`key`、`eval` 真的操作页面，连真机时开关与保存会真的写配置；本身不启动浏览器、不碰模块文件。约定与示例见 docs/module-v2-webui.md「无障碍与自动化」 |
+| `xtctool webui-vd` | 后台虚拟屏（附属小工具）：在手机上建一块看不见、不抢主屏焦点的虚拟屏，把管理器里已打开过的模块页面另开一份到上面，之后用 `xtctool webui-agent --endpoint webview` 操作。在手机 Debian 的仓库 checkout 里运行（经 `sudo nsenter` 到 Android 一侧），说明见 `xtctool webui-vd --help` 与 docs/module-v2-webui.md「后台虚拟屏」。副作用：`/data/local/tmp/eta/vd` 下放 dex、命令管道与日志；启动一个 system 身份的常驻进程（`stop` 或到时自动退出，默认 30 分钟）；在管理器进程里多开一个页面实例（`stop` 时关掉）；带状态栏时系统在这块屏上放一份桌面与壁纸（随虚拟屏消失）；`build` 第一次会从 Google Maven 下载 D8（固定版本与哈希，缓存在 `~/.cache/xtc-webui-vd`）。不改模块与配置 |
+| `vdisplay/VdHold.java` | `xtctool webui-vd` 推到手机上的程序源码；构建产物在已忽略的 `vdisplay/build/` |
 | `gen_webui_icons.js` | 从本地的 COUI-Kit 克隆生成 `module/v3/webroot/icons.js`；只写这一个文件。图标的权利归属见 docs/module-v2-webui.md「视觉规格」 |
 | `deploy_inplace.sh` | 设备端原地部署模块 ZIP（校验、备份、逐文件覆盖并核对，失败按备份回滚）。改安装目录，仅在用户要求时使用 |
 | `verify_by_scene.py`、`verify_sic.py`、`analyze_synth.py`、`compare_models.py`、`analyze2.py` | 热控表与实际输出的离线比对（`analyze2.py`：各物理传感器对体感温度的贡献、表到实测逐点验证） |
@@ -87,7 +85,7 @@ uv run --script scripts/test_load_thermal_analyze.py # LMH 负载分析脚本的
 
 守护状态机、配置层、芯片保护、ctl 与安装/卸载脚本的离线用例都在 `module/v3/daemon` 的 Go 测试里（与 shell 版用例的对应见 docs/daemon-v3.md「测试与对拍」）。
 
-`test_deploy_inplace.py`：在临时目录运行真实`deploy_inplace.sh`，覆盖正常部署、拒绝、校验与复制失败、回滚失败、重启失败各路径；改部署脚本后运行。不碰真实模块目录。
+`tools/internal/deploytest`：Go 测试在临时目录经子进程运行真实`deploy_inplace.sh`，覆盖正常部署、拒绝、校验与复制失败、回滚失败、重启失败各路径；改部署脚本后运行 `go -C tools test -count=1 ./internal/deploytest`。不碰真实模块目录（`XTC_DATA`、`XTC_MODDIR` 指向临时目录）。
 
 `test_webui_units.js`：使用 Node 内置模块执行页面 JS 语法、换算与状态标签断言，核对 `index.html` 骨架的无障碍约定、页面配置项清单与本机构建的 `xtcd defaults` 一致，截取真实的保存与桥接函数测竞态、回调与超时；DOM 只用最小替身，不替代真实页面验收。
 
@@ -113,13 +111,11 @@ uv run --script scripts/test_load_thermal_analyze.py # LMH 负载分析脚本的
 
 `charge_band_summary.py`：把上述 samples.csv 按电池温度1°C档与亮/熄屏汇总电池端功率中位数，输出JSON。
 
-`dyntj_strip_candidate.py`：离线生成配置层载荷。读固定SHA-256的mi_thermald ELF与`/odm/etc`原厂配置（ELF变了会拒绝运行，须先按safety-audit第10项对新ELF重新审查编解码），删除每个文件中`device=dynamic_ttj`的monitor段，其余字节保留，按原codec重新加密并校验往返。不安装、不重启mi_thermald。正式载荷存于`module/v3/thermal/`，`--strip-gpu`输出存`thermal-nogpu/`，`--strip-charge`输出存`thermal-nochg/`，两项同时启用的输出存`thermal-nogpu-nochg/`；`go -C module/v3/daemon run ./cmd/release zip`默认打入这四套并逐文件核对manifest哈希，`--thermal-payload*`可换成其他目录做候选。ROM升级导致`/odm/etc`哈希变化时需重新生成并替换四个目录。
+`xtctool dyntj-strip`：离线生成配置层载荷。读固定SHA-256的mi_thermald ELF与`/odm/etc`原厂配置（ELF变了会拒绝运行，须先按safety-audit第10项对新ELF重新审查编解码），删除每个文件中`device=dynamic_ttj`的monitor段，其余字节保留，按原codec重新加密并校验往返。不安装、不重启mi_thermald。正式载荷存于`module/v3/thermal/`，`--strip-gpu`输出存`thermal-nogpu/`，`--strip-charge`输出存`thermal-nochg/`，两项同时启用的输出存`thermal-nogpu-nochg/`；用法 `go -C tools run ./cmd/xtctool dyntj-strip 原厂ELF ODM目录 新输出目录 [--strip-gpu] [--strip-charge]`。`go -C module/v3/daemon run ./cmd/release zip`默认打入这四套并逐文件核对manifest哈希，`--thermal-payload*`可换成其他目录做候选。ROM升级导致`/odm/etc`哈希变化时需重新生成并替换四个目录。
 
-`charge_profile_candidate.py`：离线生成去掉 mi_thermald 有线充电节流段的配置候选，只删已核验的段；不安装、不改设备。
+有线充电节流段的删除（`--strip-charge`）只删已核验 schema 的 monitor/device=battery 与 sic/device=thermal_fcc_override 段，其余无线、BCL 等混合段逐字节保留；代码在 `tools/internal/thermalcfg`。
 
-`load_thermal_analyze.py`：离线分析上述输出，给出稳态温度与主导传感器、LMH首次下降、三个时间窗的请求/LMH上报/PMU时钟/IPC。
-
-`test_load_thermal_analyze.py`：上一项的离线用例；只读仓里的文件，不碰设备。
+`xtctool load-thermal`：离线分析上述输出，给出稳态温度与主导传感器、LMH首次下降、三个时间窗的请求/LMH上报/PMU时钟/IPC。用法 `go -C tools run ./cmd/xtctool load-thermal 根目录 步骤目录...`，JSON 写到标准输出。离线用例在 `tools/internal/loadthermal`，只读仓里的文件，不碰设备。
 
 `trace_lmh_limits.sh`：Android短时独立trace实例，同时观察SCMI PERF普通/快速通道的LIMITS_SET和LEVEL_SET及LMH事件；20秒后保存并清理。不修改温控配置，不制造负载。
 
@@ -139,20 +135,22 @@ uv run --script scripts/test_load_thermal_analyze.py # LMH 负载分析脚本的
 
 `module_incident_detect.py`：离线读取旧10秒module-monitor日志，检测目标之外的CPU上限及低净电池电流；返回1表示已观察到症状，0表示本数据未检出，不能用来证明因果或完整验收通过。
 
-`replay_quickcharge_gate.py`：对固定SHA-256本机quickchg KO的温度门控核心做有界AArch64指令执行，读取捕获的NUL分隔温度表，使用合成驱动内存/显式读温度、日志、FG调用替身；各表10项断言。用法 `uv run --script scripts/replay_quickcharge_gate.py KO副本 温度表副本 输出.json`，需要已安装的aarch64-linux-gnu-objdump。不读写实时节点，不代替高温硬件验收。
+`xtctool quickcharge-gate`：对固定SHA-256本机quickchg KO的温度门控核心做有界AArch64指令执行，读取捕获的NUL分隔温度表，使用合成驱动内存/显式读温度、日志、FG调用替身；各表10项断言。用法 `go -C tools run ./cmd/xtctool quickcharge-gate KO副本 温度表副本 输出.json`，需要已安装的aarch64-linux-gnu-objdump。不读写实时节点，不代替高温硬件验收。
 
 `perflock_records_observe.sh`：Android持续只读增量采集系统已有`/proc/perflock_records`，睡眠20秒，不开启记录/trace、不改属性，原文时间为UTC。输出到已存在的新证据目录；每小时新文件，环覆盖/重置时标记可能缺口。停止或重启结束，不自动删除历史。
 
 ## 策略工程原型（离线）
 
-`xiaomi_thermal_codec.py`：读取固定SHA-256原厂mi_thermald ELF作为数据，重建white-box解包并使用已安装OpenSSL；同时严格核对legacy和明文源，映射控制文件按原字节保留。输出到新目录，派生材料不打印/写文件；不执行vendor ELF，不改属性。
+以下 `xtctool` 子命令都在 `tools/`（Go 模块，不随模块发布），从仓库 checkout 里用 `go -C tools run ./cmd/xtctool <子命令> ...` 运行，相对路径按敲命令时所在目录解析。
 
-`gpu_profile_candidate.py`：只移除已核验schema的专用GPU monitor段，所有混合保护段和其它明文原始字节保留；可用本机codec生成分离的加密配置候选。不安装/挂载/重载，没有开关/退出恢复胶水。
+`xtctool codec`：读取固定SHA-256原厂mi_thermald ELF作为数据，重建white-box解包，AES-CBC用Go标准库；同时严格核对legacy和明文源，映射控制文件按原字节保留。输出到新目录，派生材料不打印/写文件；不执行vendor ELF，不改属性。
 
-`perf_config_audit.py`：审计捕获XML的标量与变长payload，映射节点并按显式logical/physical cluster绑定与捕获频表预测。只写JSON报告，opaque payload不猜语义。
+`xtctool gpu-profile`：只移除已核验schema的专用GPU monitor段，所有混合保护段和其它明文原始字节保留；可用本机codec生成分离的加密配置候选。不安装/挂载/重载，没有开关/退出恢复胶水。
 
-`perf_ui_cap_candidate.py`：在分离目录生成4个精确Canoe 0x11a0 UI提示的MAX删除候选，保留MIN/GPU/调度等资源与其它XML语义；不替换配置或重启服务。
+`xtctool perf-audit`：审计捕获XML的标量与变长payload，映射节点并按显式logical/physical cluster绑定与捕获频表预测。只写JSON报告，opaque payload不猜语义。
 
-`replay_quickcharge_baa.py`：检查本机quickchg KO身份，执行真实BAA更新器核心后接温度门控；合成内存，显式分配/复制/释放/日志替身，不打开/dev接口。各表12项，结果不构成高温实机验收。构造参数`allocation_fail_at`可注入分配失败，命令行默认不注入。
+`xtctool perf-ui-cap`：在分离目录生成4个精确Canoe 0x11a0 UI提示的MAX删除候选，保留MIN/GPU/调度等资源与其它XML语义；不替换配置或重启服务。
 
-`test_strategy_engineering.py`：66项离线正反例，涵盖codec已知明文oracle/异常、GPU与有线充电段作用域、模块四套载荷之间正好差这两项删除、Perf资源串解析（含按留档perf-audit.json重建的1238条真实资源）与资源映射、BAA回放与留档的两份输出逐字节一致（需要已安装的aarch64-linux-gnu-objdump，缺少时这一项跳过）。用法 `PYTHONDONTWRITEBYTECODE=1 uv run --script scripts/test_strategy_engineering.py`；不操作设备控制节点。
+`xtctool quickcharge-baa`：检查本机quickchg KO身份，执行真实BAA更新器核心后接温度门控；合成内存，显式分配/复制/释放/日志替身，不打开/dev接口。各表12项，结果不构成高温实机验收。更新器的`allocationFailAt`可注入分配失败，命令行不注入。
+
+离线正反例在 `tools/internal/thermalcfg`、`perfaudit`、`quickcharge` 三个包的 Go 测试里（66 项，子测试名沿用原用例名）：codec已知明文oracle/异常、GPU与有线充电段作用域、模块四套载荷之间正好差这两项删除、Perf资源串解析（含按留档perf-audit.json重建的1238条真实资源）与资源映射、合成Perf XML快照的审计与UI候选逐字节金样、BAA回放与留档的两份输出逐字节一致（需要已安装的aarch64-linux-gnu-objdump，缺少时这一项跳过）。用法 `go -C tools test -count=1 ./internal/thermalcfg ./internal/perfaudit ./internal/quickcharge`；不操作设备控制节点。

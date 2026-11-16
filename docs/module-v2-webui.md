@@ -23,7 +23,7 @@
 
 曲线卡片的「预设」只把模板填进草稿，保存后才写配置，不会改动已保存的现场配置。三组预设（CPU、GPU、充电）的数值必须取自标定表或电流可选项，温度升序，交还温度高于末档，充电末档在 48°C 前交给系统；「激进」在任何温度下都不比同组其他会交还的预设更紧（`test_webui_units.js` 逐 0.1°C 检查）。GPU 激进不从 40°C 起：那是日常待机温度，会反复封顶。预设数值在 `pure.js`。
 
-WebUI 依赖 KernelSU 注入的 `window.ksu`，在普通浏览器里读不到真实状态、也写不了真实配置。离线验证分三层：`scripts/test_webui_units.js` 验 JS 语法、推导层与页面骨架的无障碍约定；`scripts/webui_mock_test.py` 生成带模拟桥接、可切换场景的页面（含 `applyfail`、`lag`、`stale`、`dead` 等故障场景）；`scripts/webui_agent.py` 在无头浏览器里按「角色 + 名字」操作这张模拟页，核对发出的写命令与无障碍树。
+WebUI 依赖 KernelSU 注入的 `window.ksu`，在普通浏览器里读不到真实状态、也写不了真实配置。离线验证分三层：`scripts/test_webui_units.js` 验 JS 语法、推导层与页面骨架的无障碍约定；`xtctool webui-mock` 生成带模拟桥接、可切换场景的页面（含 `applyfail`、`lag`、`stale`、`dead` 等故障场景）；`xtctool webui-agent` 在无头浏览器里按「角色 + 名字」操作这张模拟页，核对发出的写命令与无障碍树。
 **凡动 WebUI 的改动，必须由用户在真实模块页面验收通过才允许发版。**
 
 ## 页面文件
@@ -51,7 +51,7 @@ WebUI 依赖 KernelSU 注入的 `window.ksu`，在普通浏览器里读不到真
 
 ## 无障碍与自动化
 
-页面要能被读屏使用，也要能被 agent 不看截图直接操作和验收，所以无障碍树就是页面的操作接口。约定如下，`index.html` 里写死的部分由 `test_webui_units.js` 静态核对，脚本生成的部分由 `webui_agent.py audit` 在浏览器里核对：
+页面要能被读屏使用，也要能被 agent 不看截图直接操作和验收，所以无障碍树就是页面的操作接口。约定如下，`index.html` 里写死的部分由 `test_webui_units.js` 静态核对，脚本生成的部分由 `xtctool webui-agent audit` 在浏览器里核对：
 
 - 能点的东西一律是 `<button>` 或原生表单控件；名字来自可见文字或 `aria-label`，同一角色下全页不重名。重复出现的控件用所属卡片做前缀，如「CPU 上限：添加一档」「GPU 上限：预设」。
 - 开关是 `role="switch"` 的按钮，`aria-checked` 表示状态，`aria-describedby` 指向它下面那行实时说明；处理中为 `aria-busy="true"`。
@@ -64,13 +64,13 @@ WebUI 依赖 KernelSU 注入的 `window.ksu`，在普通浏览器里读不到真
 - 提示写进 `#toast`（`role="status"`），同时追加到不显示的 `#oplog`（`role="log"`），提示消失后仍能读到结果。读不到模块状态时 `#errbox`（`role="alert"`）出现。
 - 渲染只在内容变化时改 DOM（`setHtml` / `setText` / `setAttr`），5 秒一次的刷新不会让已取得的节点失效，也不打断焦点。
 
-自动化工具 `scripts/webui_agent.py` 的命令、连接目标与副作用见脚本开头。离线用法：
+自动化工具是 `xtctool webui-agent`（源码在 `tools/internal/webuiagent`），命令、连接目标与副作用见 `xtctool webui-agent --help`。离线用法（在仓库根运行）：
 
 ```bash
 # 离线：模拟页 + 无头 Chromium
-uv run --script scripts/webui_mock_test.py <采集目录> <输出目录>
-chromium --headless --no-sandbox --remote-debugging-port=9222 "file://<输出目录>/index.html" &
-uv run --script scripts/webui_agent.py --endpoint tcp:127.0.0.1:9222 script <<'EOF'
+go -C tools run ./cmd/xtctool webui-mock <采集目录> <输出目录>
+chrome-headless-shell --no-sandbox --remote-debugging-port=9222 "file://<输出目录>/index.html" &
+go -C tools run ./cmd/xtctool webui-agent --endpoint tcp:127.0.0.1:9222 script <<'EOF'
 viewport 393 852 3
 click tab 性能
 click button "CPU 上限第 2 档" --contains
@@ -83,23 +83,23 @@ audit
 EOF
 ```
 
-真机上的模块页面也能用同一个工具操作：在管理器（SukiSU Ultra）设置里打开「WebView 调试」，把模块页面开在前台，然后在手机的 Debian 里以 root 运行 `webui_agent.py --endpoint webview tree`。连上的是真实页面，`click`、`set`、`key`、`eval` 会真的改配置。这条路只用于辅助验收，不替代用户在真实页面上的验收。两点要知道：模块页面退到后台后 WebView 被系统暂停，命令会超时，页面必须在前台（或用下面的后台虚拟屏）；`shot` 在真机 WebView 上对带背景模糊的图层会截歪（顶栏的状态胶囊被压扁），要看真实像素用 Android 一侧的 `screencap -p`。
+真机上的模块页面也能用同一个工具操作：在管理器（SukiSU Ultra）设置里打开「WebView 调试」，把模块页面开在前台，然后在手机的 Debian 里以 root 运行 `xtctool webui-agent --endpoint webview tree`。手机上的 xtctool 在手机 Debian 的仓库 checkout 里构建：`go -C tools build -o /usr/local/bin/xtctool ./cmd/xtctool`；那里没有 Go 时在本机交叉编译 `GOOS=linux GOARCH=arm64 go -C tools build -o /tmp/xtctool-arm64 ./cmd/xtctool` 再传过去。连上的是真实页面，`click`、`set`、`key`、`eval` 会真的改配置。这条路只用于辅助验收，不替代用户在真实页面上的验收。两点要知道：模块页面退到后台后 WebView 被系统暂停，命令会超时，页面必须在前台（或用下面的后台虚拟屏）；`shot` 在真机 WebView 上对带背景模糊的图层会截歪（顶栏的状态胶囊被压扁），要看真实像素用 Android 一侧的 `screencap -p`。
 
 ### 后台虚拟屏
 
-`scripts/webui_vd.py` 在手机上建一块看不见的虚拟屏，把模块页面另开一份到上面，用户在主屏上照常用别的应用。命令、副作用与它和实体屏的差异见脚本开头。
+`xtctool webui-vd`（源码在 `tools/internal/webuivd`）在手机上建一块看不见的虚拟屏，把模块页面另开一份到上面，用户在主屏上照常用别的应用。命令、副作用与它和实体屏的差异见 `xtctool webui-vd --help`。在手机 Debian 的仓库 checkout 里运行（`build` 要找到 `scripts/vdisplay/VdHold.java`）。
 
 ```sh
-scripts/webui_vd.py start                 # 建屏（带状态栏）并打开模块页面（管理器里要先打开过一次模块页面，之后可以退到后台）
-sudo /usr/local/bin/python3 scripts/webui_agent.py --endpoint webview audit   # 同一页面开了两份时自动取正在显示的那份
-scripts/webui_vd.py tap 266 773           # 真实触摸，坐标是页面的 CSS 像素
-scripts/webui_vd.py shot /tmp/page.png    # 虚拟屏的真实像素
-scripts/webui_vd.py stop                  # 关页面、释放虚拟屏、核对没有留下东西
+xtctool webui-vd start                    # 建屏（带状态栏）并打开模块页面（管理器里要先打开过一次模块页面，之后可以退到后台）
+sudo xtctool webui-agent --endpoint webview audit   # 同一页面开了两份时自动取正在显示的那份
+xtctool webui-vd tap 266 773              # 真实触摸，坐标是页面的 CSS 像素
+xtctool webui-vd shot /tmp/page.png       # 虚拟屏的真实像素
+xtctool webui-vd stop                     # 关页面、释放虚拟屏、核对没有留下东西
 ```
 
 要知道的几点：
 
 - 连上的是真实页面和真实守护，拨开关、保存都会真的写配置。验收时每一步以守护一侧的读回为准（`ctl.sh snapshot` 的配置值与两个 `conf_sha`、`engine.log`），改动经页面改回，结束后核对配置文件与开始前相同。页面保存时会把配置里原本缺省的项按默认值写成显式的一行（见过 `GPU_HYST=20`、`CHG_STOCK_OFF=1`），经页面改回后哈希仍对不上；先确认只多出这几行、值都等于默认，再从配置文件里去掉。
-- 带状态栏时页面是从桌面放大进场的，进场期间窗口接收触摸的区域跟着缩放，点下去会偏；`start` 等这个区域铺满并稳定后才返回。出过一次点偏的触摸关掉了「CPU 上限」开关，所以哪怕只是试工具，结束后也要核对配置文件的哈希与 `engine.log` 里有没有多出来的 `config reloaded`。页面这时可能还在读第一次数据，核对前先跑一条 `webui_agent.py ... wait`。
+- 带状态栏时页面是从桌面放大进场的，进场期间窗口接收触摸的区域跟着缩放，点下去会偏；`start` 等这个区域铺满并稳定后才返回。出过一次点偏的触摸关掉了「CPU 上限」开关，所以哪怕只是试工具，结束后也要核对配置文件的哈希与 `engine.log` 里有没有多出来的 `config reloaded`。页面这时可能还在读第一次数据，核对前先跑一条 `xtctool webui-agent ... wait`。
 - 打开页面用的网址带令牌，令牌不要写进记录。
 - 这条路由 agent 操作，不等于用户在自己屏幕上的验收；发布前的确认照旧由用户给出。

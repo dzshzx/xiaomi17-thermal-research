@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<ResourceConfigs><PerfResources>
+  <Major OpcodeValue="0x2"/>
+  <Minor OpcodeValue="0x0" Node="/sys/min" Supported="yes"/>
+  <Minor OpcodeValue="0x1" Node="/sys/max"/>
+  <Major OpcodeValue="0x3"/>
+  <Minor OpcodeValue="0x0" Node="/sys/sched"/>
+  <Minor OpcodeValue="0x1" Node="/sys/unsup" Supported="no"/>
+</PerfResources></ResourceConfigs>

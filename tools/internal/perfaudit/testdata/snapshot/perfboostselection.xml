@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- selection header -->
+<HintConfigs>
+  <!-- ui hints -->
+  <PerfBoost note="a &amp; b &lt;c&gt; &quot;q&quot;"	tab="x&#10;y">
+    <Config Id="0x11a0" Type="1" Target="canoe" Resources="0x40800000, 1200, 0x40804000, 2400, 0x40804200, 2400, 0x41800000, 5" />
+    <Config Id="0x11a0" Type="2" Target="canoe" Resources="0x40804000,2400,0x40804200,2400"/>
+    <Config Id="0x11a0" Type="10" Target="canoe" Resources="0x40804200, 1, 0x60c00200, 2, 7, 8, 0x40804000, 1,"/>
+    <Config Id="0x11a0" Type="11" Target="canoe" Resources="0x40804000,9,0x40804200,9"><![CDATA[x < y]]>text &amp; more</Config>
+    <Config Id="0x11a0" Type="3" Target="canoe" Resources="0x40804000,9"/>
+    <Config Id="0x1081" Type="1" Target="sun" Resources="0x40804000,9"/>
+  </PerfBoost>
+  <Empty></Empty>
+</HintConfigs>
+<!-- trailer -->

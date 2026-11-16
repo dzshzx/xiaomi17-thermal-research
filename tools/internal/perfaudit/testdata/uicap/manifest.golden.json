@@ -1,0 +1,125 @@
+{
+  "scope": "Offline scoped XML candidate; XML serialization may normalize whitespace, unrelated element/attribute/resource semantics checked; no active Perf reload or node change",
+  "source_sha256": "74e06ed089f4a20169bf6be4258dbfa472fbbacce971fa5fedd815f87e384afa",
+  "candidate_sha256": "f21cb8167931ea2bce74ae7d03af2cdde566b6efa88623ad4188626280fc0473",
+  "hint_count": 4,
+  "removed_max_resource_count": 8,
+  "changes": [
+    {
+      "id": "0x11a0",
+      "type": "1",
+      "target": "canoe",
+      "removed": [
+        {
+          "kind": "scalar",
+          "value": 2400,
+          "opcode": "0x40804000",
+          "major": 2,
+          "minor": 1,
+          "cluster": 0,
+          "token_start": 2,
+          "token_end": 4
+        },
+        {
+          "kind": "scalar",
+          "value": 2400,
+          "opcode": "0x40804200",
+          "major": 2,
+          "minor": 1,
+          "cluster": 2,
+          "token_start": 4,
+          "token_end": 6
+        }
+      ],
+      "resources_before": "0x40800000, 1200, 0x40804000, 2400, 0x40804200, 2400, 0x41800000, 5",
+      "resources_after": "0x40800000, 1200, 0x41800000, 5"
+    },
+    {
+      "id": "0x11a0",
+      "type": "2",
+      "target": "canoe",
+      "removed": [
+        {
+          "kind": "scalar",
+          "value": 2400,
+          "opcode": "0x40804000",
+          "major": 2,
+          "minor": 1,
+          "cluster": 0,
+          "token_start": 0,
+          "token_end": 2
+        },
+        {
+          "kind": "scalar",
+          "value": 2400,
+          "opcode": "0x40804200",
+          "major": 2,
+          "minor": 1,
+          "cluster": 2,
+          "token_start": 2,
+          "token_end": 4
+        }
+      ],
+      "resources_before": "0x40804000,2400,0x40804200,2400",
+      "resources_after": ""
+    },
+    {
+      "id": "0x11a0",
+      "type": "10",
+      "target": "canoe",
+      "removed": [
+        {
+          "kind": "scalar",
+          "value": 1,
+          "opcode": "0x40804200",
+          "major": 2,
+          "minor": 1,
+          "cluster": 2,
+          "token_start": 0,
+          "token_end": 2
+        },
+        {
+          "kind": "scalar",
+          "value": 1,
+          "opcode": "0x40804000",
+          "major": 2,
+          "minor": 1,
+          "cluster": 0,
+          "token_start": 6,
+          "token_end": 8
+        }
+      ],
+      "resources_before": "0x40804200, 1, 0x60c00200, 2, 7, 8, 0x40804000, 1,",
+      "resources_after": "0x60c00200, 2, 7, 8"
+    },
+    {
+      "id": "0x11a0",
+      "type": "11",
+      "target": "canoe",
+      "removed": [
+        {
+          "kind": "scalar",
+          "value": 9,
+          "opcode": "0x40804000",
+          "major": 2,
+          "minor": 1,
+          "cluster": 0,
+          "token_start": 0,
+          "token_end": 2
+        },
+        {
+          "kind": "scalar",
+          "value": 9,
+          "opcode": "0x40804200",
+          "major": 2,
+          "minor": 1,
+          "cluster": 2,
+          "token_start": 2,
+          "token_end": 4
+        }
+      ],
+      "resources_before": "0x40804000,9,0x40804200,9",
+      "resources_after": ""
+    }
+  ]
+}

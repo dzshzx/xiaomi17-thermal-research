@@ -86,7 +86,7 @@ strategy_class_fg_ops_get_temperature（0.1°C）
 
 ### 门控回放
 
-`scripts/replay_quickcharge_gate.py`核对原始KO SHA-256后，从实际AArch64指令窗口0x83a4执行到返回清理前0x84c0，使用合成驱动结构/温度表内存，不写真实节点、不执行完整充电状态机。两张ATL表结果相同：
+`xtctool quickcharge-gate`核对原始KO SHA-256后，从实际AArch64指令窗口0x83a4执行到返回清理前0x84c0，使用合成驱动结构/温度表内存，不写真实节点、不执行完整充电状态机。两张ATL表结果相同：
 
 | 条件 | 回放结果 |
 |---|---|

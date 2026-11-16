@@ -9,7 +9,7 @@
 | 充电许可 | 找到BAA运行更新到快充温度段的回调链，执行本机更新器+门控的24项合成回放 | 有限温度边界、并发/故障撤回、真实CP退出/恢复 |
 | GPU归属 | 匹配本机编码路径；生成105文件离线候选，移除102个专用GPU段，保留32个混合保护段 | 已由模块配置层实现（`GPU_STOCK_OFF`、`thermal-nogpu*/`载荷，见module-v2.md 2e节） |
 | CPU性能 | 解码137个平台相关配置、1106个标量与132个变长资源；生成4个UI提示的最小MAX删除候选 | 本机配置选择/缓存、上层客户端和setter闭环；其他Hint/SCMI仍单列 |
-| 回归 | `scripts/test_strategy_engineering.py`（随verify.sh运行） | 离线通过不替代硬件验收 |
+| 回归 | `tools/`里`thermalcfg`、`perfaudit`、`quickcharge`三个包的Go测试（随verify.sh运行） | 离线通过不替代硬件验收 |
 
 证据：[data/strategy-engineering/20261006](../data/strategy-engineering/20261006/README.md)。完整输入、解码配置和候选文件只在设备`/data/local/tmp/thermal_work/strategy-engineering-20261006/`。
 
@@ -36,7 +36,7 @@ quickchg `.data+0x3e0`重定位到`.text+0xacec`；quickchg probe在0x1384注册
 
 ### 本机真实指令的组合回放
 
-`scripts/replay_quickcharge_baa.py`检查KO SHA-256后执行真实更新器的0xad1c–0xb0dc核心和已有温度门控；使用合成驱动结构/表/输入、显式内存分配/复制/释放/日志替身。普通表和global ATL表各12项通过，测试电流/电压只用于算法夹具。
+`xtctool quickcharge-baa`检查KO SHA-256后执行真实更新器的0xad1c–0xb0dc核心和已有温度门控；使用合成驱动结构/表/输入、显式内存分配/复制/释放/日志替身。普通表和global ATL表各12项通过，测试电流/电压只用于算法夹具。
 
 | 合成修改 | 48°C温度门控结果 | 原因 |
 |---|---|---|
@@ -58,7 +58,7 @@ quickchg `.data+0x3e0`重定位到`.text+0xacec`；quickchg probe在0x1384注册
 
 社区常见固定材料（legacy字面量`thermalopenssl.h`）的AES-CBC解密对本机thermal-normal.conf校验失败。本机`persist.vendor.aes_whitebox.encrypt=true`；mi_thermald的decrypt_plain先使用其内置white-box表解包配置材料，再以结果进入AES-CBC配置路径。
 
-`scripts/xiaomi_thermal_codec.py`读取固定SHA-256原厂ELF作为数据，重建9轮双查表、逆行置换、尾轮和零IV包裹解码。实际源ELF及符号/调用窗口都已归档。它不执行原厂程序，不改系统属性，也不创建thermal-decrypt标记；派生材料不打印或写到文件。
+`xtctool codec`读取固定SHA-256原厂ELF作为数据，重建9轮双查表、逆行置换、尾轮和零IV包裹解码。实际源ELF及符号/调用窗口都已归档。它不执行原厂程序，不改系统属性，也不创建thermal-decrypt标记；派生材料不打印或写到文件。
 
 105个源文件分类：
 
@@ -71,17 +71,17 @@ quickchg `.data+0x3e0`重定位到`.text+0xacec`；quickchg probe在0x1384注册
 
 ### 离线候选只处理专用GPU输出
 
-`scripts/gpu_profile_candidate.py`只移除经schema校验的`algo_type monitor`、`device gpu`、`sensor VIRTUAL-SENSOR-FORMULA`专用段，随后以每个原文件已验证的编码重建候选。105文件中102文件变化、102个专用段移除；所有剩余明文段的原始字节保持一致，未变化/控制文件直接保留原字节。候选再次解码与预期明文一致。
+`xtctool gpu-profile`只移除经schema校验的`algo_type monitor`、`device gpu`、`sensor VIRTUAL-SENSOR-FORMULA`专用段，随后以每个原文件已验证的编码重建候选。105文件中102文件变化、102个专用段移除；所有剩余明文段的原始字节保持一致，未变化/控制文件直接保留原字节。候选再次解码与预期明文一致。
 
 **32个混合保护段保持完整**，包括BAT_SOC/TEMP_AWARE下gpu+cpu等多设备限制。候选协调日常GPU专用输出，混合保护段与独立GPU请求继续保留限制权。schema重复、未知字段、错误档位/阈值长度等会拒绝生成，准备阶段失败时不发布输出目录。
 
-这一删段规则后来由`scripts/dyntj_strip_candidate.py --strip-gpu`复用（调用`gpu_profile_candidate.py`的`patch()`），进入模块配置层；开关、ROM身份校验与异常恢复的现行约定见[module-v2.md](module-v2.md) 2e节。
+这一删段规则后来由`xtctool dyntj-strip --strip-gpu`复用（同一个`thermalcfg.PatchGPU`），进入模块配置层；开关、ROM身份校验与异常恢复的现行约定见[module-v2.md](module-v2.md) 2e节。
 
 ## 3. CPU：变长资源解析及最小UI配置候选
 
 ### 可审计解码工具
 
-`scripts/perf_config_audit.py`以明确的XML/平台/频表为输入：
+`xtctool perf-audit`以明确的XML/平台/频表为输入：
 
 - 区分标量opcode/value和带长度的扩展payload；132个变长资源保留为不猜语义的opaque数组。
 - 从common+target资源配置解析本机节点，按Target过滤；每项保存token范围和原始值。
@@ -94,19 +94,19 @@ quickchg `.data+0x3e0`重定位到`.text+0xacec`；quickchg probe在0x1384注册
 
 ### 最小UI MAX删除候选
 
-`scripts/perf_ui_cap_candidate.py`只针对`Target=canoe`、Hint0x11a0、Type1/2/10/11，删去每个提示的两条CPU MAX资源，总共8条；CPU MIN、GPU、调度资源和其他Hint结构/属性不变。XML序列化可能改变排版，验证按元素、属性和完整资源语义进行，序列化排版属于字节格式差异。
+`xtctool perf-ui-cap`只针对`Target=canoe`、Hint0x11a0、Type1/2/10/11，删去每个提示的两条CPU MAX资源，总共8条；CPU MIN、GPU、调度资源和其他Hint结构/属性不变。XML序列化可能改变排版，验证按元素、属性和完整资源语义进行，序列化排版属于字节格式差异。
 
 这是隔离的性能配置候选，不是解除所有Perf上限。Prime单独4.1856GHz、其它Hint和SCMI限值仍需要分别归因；配置选择/优先级、实际daemon缓存、重新加载及调用链未实机验收。没有替换vendor配置、重启Perf服务或写MSM节点。
 
 ## 复现与交付检查
 
 ```sh
-PYTHONDONTWRITEBYTECODE=1 uv run --script scripts/test_strategy_engineering.py
-uv run --script scripts/replay_quickcharge_baa.py 原厂quickchg_KO副本 ATL表副本 新输出.json
-uv run --script scripts/xiaomi_thermal_codec.py 原厂mi_thermald_ELF 原始配置目录 新解码目录
-uv run --script scripts/gpu_profile_candidate.py 已确认明文目录 新候选目录 --encoded-sources 原始配置目录 --codec-elf 原厂ELF
-uv run --script scripts/perf_config_audit.py XML快照目录 --logical-clusters 0:0,2:1 --freq0 p0普通频表 --freq6 p6普通频表 --output 新输出.json
-uv run --script scripts/perf_ui_cap_candidate.py perfboostselection.xml副本 新候选目录
+go -C tools test -count=1 ./internal/thermalcfg ./internal/perfaudit ./internal/quickcharge
+go -C tools run ./cmd/xtctool quickcharge-baa 原厂quickchg_KO副本 ATL表副本 新输出.json
+go -C tools run ./cmd/xtctool codec 原厂mi_thermald_ELF 原始配置目录 新解码目录
+go -C tools run ./cmd/xtctool gpu-profile 已确认明文目录 新候选目录 --encoded-sources 原始配置目录 --codec-elf 原厂ELF
+go -C tools run ./cmd/xtctool perf-audit XML快照目录 --logical-clusters 0:0,2:1 --freq0 p0普通频表 --freq6 p6普通频表 --output 新输出.json
+go -C tools run ./cmd/xtctool perf-ui-cap perfboostselection.xml副本 新候选目录
 ```
 
-命令输入均为副本或只读源，输出目录必须新建并与输入分离。本机原厂ELF已按SHA-256固定，OTA后不能靠修改PIN绕过身份审查。BAA回放还依赖已安装的AArch64 objdump；编解码依赖已安装的OpenSSL。
+命令输入均为副本或只读源，输出目录必须新建并与输入分离。本机原厂ELF已按SHA-256固定，OTA后不能靠修改PIN绕过身份审查。BAA回放还依赖已安装的AArch64 objdump。

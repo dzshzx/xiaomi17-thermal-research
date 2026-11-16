@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- target -->
+<TargetConfig>
+  <Config><TargetInfo Target="sun" SocIds="1"/><ClustersInfo Id="0" NumCores="4" Type="little"/></Config>
+  <Config>
+    <TargetInfo Target="canoe" SocIds="660,661,743"/>
+    <ClustersInfo Id="1" NumCores="2" Type="prime"/>
+    <ClustersInfo Id="0" NumCores="6" Type="big"/>
+  </Config>
+</TargetConfig>

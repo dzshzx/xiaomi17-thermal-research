@@ -31,7 +31,7 @@ var runFiles = []string{
 const daemonBinary = "xtcd"
 
 // payloadDirs 是配置层载荷在包内的目录，按包内顺序：完整载荷在前，其余变体都要求同时有完整载荷。
-// 载荷是 dyntj_strip_candidate.py 的输出（含 manifest.json），默认取 module/v3 下的同名目录。
+// 载荷是 xtctool dyntj-strip（tools/）的输出（含 manifest.json），默认取 module/v3 下的同名目录。
 var payloadDirs = []string{"thermal", "thermal-nogpu", "thermal-nochg", "thermal-nogpu-nochg"}
 
 var suffixRule = regexp.MustCompile(`^[A-Za-z0-9.-]+$`)

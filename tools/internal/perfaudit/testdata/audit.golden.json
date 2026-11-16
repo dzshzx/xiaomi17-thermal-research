@@ -1,0 +1,632 @@
+{
+  "scope": "Offline XML grammar and captured-frequency predictions, no node actions; vector payloads deliberately kept opaque until resource semantics verified",
+  "platform": {
+    "platform": "canoe",
+    "soc_ids": "660,661,743",
+    "clusters": [
+      {
+        "id": 0,
+        "type": "big",
+        "cpus": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "id": 1,
+        "type": "prime",
+        "cpus": [
+          6,
+          7
+        ]
+      }
+    ]
+  },
+  "logical_to_physical_binding": {
+    "0": 0,
+    "2": 1
+  },
+  "binding_scope": "Explicit analyst input for captured target; not a live Perf cache or native mapper readback",
+  "input_sha256": {
+    "targetconfig.xml": "3abb2c5f70af92acde50bb20d7b0e32f29048925bc7a4401520370c7868dfc2d",
+    "commonresourceconfigs.xml": "5fc0004bf02f2fe06986bcbd1451f10ede992883ad1da517ee659922c6ae5c01",
+    "targetresourceconfigs.xml": "c5dfe1b00b62e9f720bcd841fa2a4657670a2844869bfd53dd0fdc55eb653280",
+    "perfboostsconfig.xml": "df331092da4c077db9b1899ae69793f60730111312746c9842015ddbd2078c6b",
+    "perfboostselection.xml": "700b1b629616c9fd44577cbadab4644a1a38bcf91d9bd09ba7cc6d996c124ef9"
+  },
+  "frequency_table_sha256": {
+    "0": "59e1dd3513b88b1147d8176540122ce0eb8e3ac9e1ed89a4cb7787c29c46dc8e",
+    "1": "0d271be013b052f00a06b186f42e195fbc51b4c6fec2c2eb6dc7aea295fcebe1"
+  },
+  "counts": {
+    "selected_configs": 7,
+    "scalar": 16,
+    "vector": 2,
+    "legacy_cpu_records": 13
+  },
+  "configs": [
+    {
+      "source_file": "perfboostsconfig.xml",
+      "metadata": {
+        "Id": "0x1081",
+        "Type": "1",
+        "Enable": "true",
+        "Timeout": "0",
+        "Target": "canoe"
+      },
+      "resources": [
+        {
+          "kind": "scalar",
+          "value": 1200,
+          "opcode": "0x40800000",
+          "major": 2,
+          "minor": 0,
+          "cluster": 0,
+          "token_start": 0,
+          "token_end": 2,
+          "mapping": {
+            "OpcodeValue": "0x0",
+            "Node": "/sys/min",
+            "Supported": "yes"
+          },
+          "supported": true,
+          "physical_cluster": 0,
+          "cpus": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "frequency_prediction": {
+            "input_unit": "legacy MHz",
+            "requested_khz": 1200000,
+            "predicted_khz": 1200000,
+            "rule": "first available >= request, capped to last ordinary frequency",
+            "over_ordinary_table": false,
+            "scope": "ordinary captured list; boost/cache/sentinel handling not a live proof"
+          }
+        },
+        {
+          "kind": "scalar",
+          "value": 2400,
+          "opcode": "0x40804000",
+          "major": 2,
+          "minor": 1,
+          "cluster": 0,
+          "token_start": 2,
+          "token_end": 4,
+          "mapping": {
+            "OpcodeValue": "0x1",
+            "Node": "/sys/max-canoe",
+            "MajorValue": "0x2",
+            "MinorValue": "0x1",
+            "Target": "sun, canoe"
+          },
+          "supported": true,
+          "physical_cluster": 0,
+          "cpus": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "frequency_prediction": {
+            "input_unit": "legacy MHz",
+            "requested_khz": 2400000,
+            "predicted_khz": 2400000,
+            "rule": "first available >= request, capped to last ordinary frequency",
+            "over_ordinary_table": false,
+            "scope": "ordinary captured list; boost/cache/sentinel handling not a live proof"
+          }
+        },
+        {
+          "kind": "scalar",
+          "value": -1,
+          "opcode": "0x40804200",
+          "major": 2,
+          "minor": 1,
+          "cluster": 2,
+          "token_start": 4,
+          "token_end": 6,
+          "mapping": {
+            "OpcodeValue": "0x1",
+            "Node": "/sys/max-canoe",
+            "MajorValue": "0x2",
+            "MinorValue": "0x1",
+            "Target": "sun, canoe"
+          },
+          "supported": true,
+          "physical_cluster": 1,
+          "cpus": [
+            6,
+            7
+          ],
+          "frequency_prediction": {
+            "prediction": "release/negative encoding requires runtime semantic verification",
+            "raw": -1
+          }
+        },
+        {
+          "kind": "scalar",
+          "value": 5,
+          "opcode": "0x41800000",
+          "major": 6,
+          "minor": 0,
+          "cluster": 0,
+          "token_start": 6,
+          "token_end": 8,
+          "mapping": {},
+          "supported": false
+        }
+      ]
+    },
+    {
+      "source_file": "perfboostsconfig.xml",
+      "metadata": {
+        "Id": "0x1083",
+        "Type": "3"
+      },
+      "resources": [
+        {
+          "kind": "vector",
+          "count": 3,
+          "payload": [
+            1,
+            2,
+            3
+          ],
+          "payload_semantics": "opaque",
+          "opcode": "0x60c00200",
+          "major": 3,
+          "minor": 0,
+          "cluster": 2,
+          "token_start": 0,
+          "token_end": 5,
+          "mapping": {
+            "OpcodeValue": "0x0",
+            "Node": "/sys/sched"
+          },
+          "supported": true
+        },
+        {
+          "kind": "scalar",
+          "value": 7,
+          "opcode": "0x40c04100",
+          "major": 3,
+          "minor": 1,
+          "cluster": 1,
+          "token_start": 5,
+          "token_end": 7,
+          "mapping": {
+            "OpcodeValue": "0x1",
+            "Node": "/sys/unsup",
+            "Supported": "no"
+          },
+          "supported": false
+        }
+      ]
+    },
+    {
+      "source_file": "perfboostselection.xml",
+      "metadata": {
+        "Id": "0x11a0",
+        "Type": "1",
+        "Target": "canoe"
+      },
+      "resources": [
+        {
+          "kind": "scalar",
+          "value": 1200,
+          "opcode": "0x40800000",
+          "major": 2,
+          "minor": 0,
+          "cluster": 0,
+          "token_start": 0,
+          "token_end": 2,
+          "mapping": {
+            "OpcodeValue": "0x0",
+            "Node": "/sys/min",
+            "Supported": "yes"
+          },
+          "supported": true,
+          "physical_cluster": 0,
+          "cpus": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "frequency_prediction": {
+            "input_unit": "legacy MHz",
+            "requested_khz": 1200000,
+            "predicted_khz": 1200000,
+            "rule": "first available >= request, capped to last ordinary frequency",
+            "over_ordinary_table": false,
+            "scope": "ordinary captured list; boost/cache/sentinel handling not a live proof"
+          }
+        },
+        {
+          "kind": "scalar",
+          "value": 2400,
+          "opcode": "0x40804000",
+          "major": 2,
+          "minor": 1,
+          "cluster": 0,
+          "token_start": 2,
+          "token_end": 4,
+          "mapping": {
+            "OpcodeValue": "0x1",
+            "Node": "/sys/max-canoe",
+            "MajorValue": "0x2",
+            "MinorValue": "0x1",
+            "Target": "sun, canoe"
+          },
+          "supported": true,
+          "physical_cluster": 0,
+          "cpus": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "frequency_prediction": {
+            "input_unit": "legacy MHz",
+            "requested_khz": 2400000,
+            "predicted_khz": 2400000,
+            "rule": "first available >= request, capped to last ordinary frequency",
+            "over_ordinary_table": false,
+            "scope": "ordinary captured list; boost/cache/sentinel handling not a live proof"
+          }
+        },
+        {
+          "kind": "scalar",
+          "value": 2400,
+          "opcode": "0x40804200",
+          "major": 2,
+          "minor": 1,
+          "cluster": 2,
+          "token_start": 4,
+          "token_end": 6,
+          "mapping": {
+            "OpcodeValue": "0x1",
+            "Node": "/sys/max-canoe",
+            "MajorValue": "0x2",
+            "MinorValue": "0x1",
+            "Target": "sun, canoe"
+          },
+          "supported": true,
+          "physical_cluster": 1,
+          "cpus": [
+            6,
+            7
+          ],
+          "frequency_prediction": {
+            "input_unit": "legacy MHz",
+            "requested_khz": 2400000,
+            "predicted_khz": 4608000,
+            "rule": "first available >= request, capped to last ordinary frequency",
+            "over_ordinary_table": false,
+            "scope": "ordinary captured list; boost/cache/sentinel handling not a live proof"
+          }
+        },
+        {
+          "kind": "scalar",
+          "value": 5,
+          "opcode": "0x41800000",
+          "major": 6,
+          "minor": 0,
+          "cluster": 0,
+          "token_start": 6,
+          "token_end": 8,
+          "mapping": {},
+          "supported": false
+        }
+      ]
+    },
+    {
+      "source_file": "perfboostselection.xml",
+      "metadata": {
+        "Id": "0x11a0",
+        "Type": "2",
+        "Target": "canoe"
+      },
+      "resources": [
+        {
+          "kind": "scalar",
+          "value": 2400,
+          "opcode": "0x40804000",
+          "major": 2,
+          "minor": 1,
+          "cluster": 0,
+          "token_start": 0,
+          "token_end": 2,
+          "mapping": {
+            "OpcodeValue": "0x1",
+            "Node": "/sys/max-canoe",
+            "MajorValue": "0x2",
+            "MinorValue": "0x1",
+            "Target": "sun, canoe"
+          },
+          "supported": true,
+          "physical_cluster": 0,
+          "cpus": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "frequency_prediction": {
+            "input_unit": "legacy MHz",
+            "requested_khz": 2400000,
+            "predicted_khz": 2400000,
+            "rule": "first available >= request, capped to last ordinary frequency",
+            "over_ordinary_table": false,
+            "scope": "ordinary captured list; boost/cache/sentinel handling not a live proof"
+          }
+        },
+        {
+          "kind": "scalar",
+          "value": 2400,
+          "opcode": "0x40804200",
+          "major": 2,
+          "minor": 1,
+          "cluster": 2,
+          "token_start": 2,
+          "token_end": 4,
+          "mapping": {
+            "OpcodeValue": "0x1",
+            "Node": "/sys/max-canoe",
+            "MajorValue": "0x2",
+            "MinorValue": "0x1",
+            "Target": "sun, canoe"
+          },
+          "supported": true,
+          "physical_cluster": 1,
+          "cpus": [
+            6,
+            7
+          ],
+          "frequency_prediction": {
+            "input_unit": "legacy MHz",
+            "requested_khz": 2400000,
+            "predicted_khz": 4608000,
+            "rule": "first available >= request, capped to last ordinary frequency",
+            "over_ordinary_table": false,
+            "scope": "ordinary captured list; boost/cache/sentinel handling not a live proof"
+          }
+        }
+      ]
+    },
+    {
+      "source_file": "perfboostselection.xml",
+      "metadata": {
+        "Id": "0x11a0",
+        "Type": "10",
+        "Target": "canoe"
+      },
+      "resources": [
+        {
+          "kind": "scalar",
+          "value": 1,
+          "opcode": "0x40804200",
+          "major": 2,
+          "minor": 1,
+          "cluster": 2,
+          "token_start": 0,
+          "token_end": 2,
+          "mapping": {
+            "OpcodeValue": "0x1",
+            "Node": "/sys/max-canoe",
+            "MajorValue": "0x2",
+            "MinorValue": "0x1",
+            "Target": "sun, canoe"
+          },
+          "supported": true,
+          "physical_cluster": 1,
+          "cpus": [
+            6,
+            7
+          ],
+          "frequency_prediction": {
+            "input_unit": "legacy MHz",
+            "requested_khz": 1000,
+            "predicted_khz": 400000,
+            "rule": "first available >= request, capped to last ordinary frequency",
+            "over_ordinary_table": false,
+            "scope": "ordinary captured list; boost/cache/sentinel handling not a live proof"
+          }
+        },
+        {
+          "kind": "vector",
+          "count": 2,
+          "payload": [
+            7,
+            8
+          ],
+          "payload_semantics": "opaque",
+          "opcode": "0x60c00200",
+          "major": 3,
+          "minor": 0,
+          "cluster": 2,
+          "token_start": 2,
+          "token_end": 6,
+          "mapping": {
+            "OpcodeValue": "0x0",
+            "Node": "/sys/sched"
+          },
+          "supported": true
+        },
+        {
+          "kind": "scalar",
+          "value": 1,
+          "opcode": "0x40804000",
+          "major": 2,
+          "minor": 1,
+          "cluster": 0,
+          "token_start": 6,
+          "token_end": 8,
+          "mapping": {
+            "OpcodeValue": "0x1",
+            "Node": "/sys/max-canoe",
+            "MajorValue": "0x2",
+            "MinorValue": "0x1",
+            "Target": "sun, canoe"
+          },
+          "supported": true,
+          "physical_cluster": 0,
+          "cpus": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "frequency_prediction": {
+            "input_unit": "legacy MHz",
+            "requested_khz": 1000,
+            "predicted_khz": 300000,
+            "rule": "first available >= request, capped to last ordinary frequency",
+            "over_ordinary_table": false,
+            "scope": "ordinary captured list; boost/cache/sentinel handling not a live proof"
+          }
+        }
+      ]
+    },
+    {
+      "source_file": "perfboostselection.xml",
+      "metadata": {
+        "Id": "0x11a0",
+        "Type": "11",
+        "Target": "canoe"
+      },
+      "resources": [
+        {
+          "kind": "scalar",
+          "value": 9,
+          "opcode": "0x40804000",
+          "major": 2,
+          "minor": 1,
+          "cluster": 0,
+          "token_start": 0,
+          "token_end": 2,
+          "mapping": {
+            "OpcodeValue": "0x1",
+            "Node": "/sys/max-canoe",
+            "MajorValue": "0x2",
+            "MinorValue": "0x1",
+            "Target": "sun, canoe"
+          },
+          "supported": true,
+          "physical_cluster": 0,
+          "cpus": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "frequency_prediction": {
+            "input_unit": "legacy MHz",
+            "requested_khz": 9000,
+            "predicted_khz": 300000,
+            "rule": "first available >= request, capped to last ordinary frequency",
+            "over_ordinary_table": false,
+            "scope": "ordinary captured list; boost/cache/sentinel handling not a live proof"
+          }
+        },
+        {
+          "kind": "scalar",
+          "value": 9,
+          "opcode": "0x40804200",
+          "major": 2,
+          "minor": 1,
+          "cluster": 2,
+          "token_start": 2,
+          "token_end": 4,
+          "mapping": {
+            "OpcodeValue": "0x1",
+            "Node": "/sys/max-canoe",
+            "MajorValue": "0x2",
+            "MinorValue": "0x1",
+            "Target": "sun, canoe"
+          },
+          "supported": true,
+          "physical_cluster": 1,
+          "cpus": [
+            6,
+            7
+          ],
+          "frequency_prediction": {
+            "input_unit": "legacy MHz",
+            "requested_khz": 9000,
+            "predicted_khz": 400000,
+            "rule": "first available >= request, capped to last ordinary frequency",
+            "over_ordinary_table": false,
+            "scope": "ordinary captured list; boost/cache/sentinel handling not a live proof"
+          }
+        }
+      ]
+    },
+    {
+      "source_file": "perfboostselection.xml",
+      "metadata": {
+        "Id": "0x11a0",
+        "Type": "3",
+        "Target": "canoe"
+      },
+      "resources": [
+        {
+          "kind": "scalar",
+          "value": 9,
+          "opcode": "0x40804000",
+          "major": 2,
+          "minor": 1,
+          "cluster": 0,
+          "token_start": 0,
+          "token_end": 2,
+          "mapping": {
+            "OpcodeValue": "0x1",
+            "Node": "/sys/max-canoe",
+            "MajorValue": "0x2",
+            "MinorValue": "0x1",
+            "Target": "sun, canoe"
+          },
+          "supported": true,
+          "physical_cluster": 0,
+          "cpus": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "frequency_prediction": {
+            "input_unit": "legacy MHz",
+            "requested_khz": 9000,
+            "predicted_khz": 300000,
+            "rule": "first available >= request, capped to last ordinary frequency",
+            "over_ordinary_table": false,
+            "scope": "ordinary captured list; boost/cache/sentinel handling not a live proof"
+          }
+        }
+      ]
+    }
+  ]
+}

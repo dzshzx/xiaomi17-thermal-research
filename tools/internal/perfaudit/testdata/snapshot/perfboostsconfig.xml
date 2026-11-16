@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<BoostConfigs><PerfBoost>
+  <Config Id="0x1081" Type="1" Enable="true" Timeout="0" Target="canoe" Resources="0x40800000, 1200, 0x40804000,2400,0x40804200,-1,0x41800000,5"/>
+  <Config Id="0x1082" Type="2" Target="sun" Resources="0x40804000,1000"/>
+  <Config Id="0x1083" Type="3" Resources="0x60c00200,3,1,2,3,0x40C04100,7,"/>
+  <Config Id="0x1084" Type="4" Target="canoe" Note="no resources"/>
+</PerfBoost></BoostConfigs>

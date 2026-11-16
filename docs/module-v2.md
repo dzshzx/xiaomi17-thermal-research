@@ -94,7 +94,7 @@
 
 mi_thermald 只在 dynTj 目标变化或自身重启时把 dynamic_tj 下发到 17 个 trip（CPU 两个 hw trip、gpuss-0..10 与 nsphmx-0..3 的 trip2），而目标值来自各场景配置里 `device=dynamic_ttj` 的 monitor 段（段名各异）。删除这些段后 mi_thermald 不再改写 dynamic_tj，模块写入的值在场景切换、进出相机与 mi_thermald 重启后都保持。机制证据见 [lmh-mechanism.md](lmh-mechanism.md)。
 
-- **载荷**：`scripts/dyntj_strip_candidate.py` 离线生成四套载荷（base/nogpu/nochg/nogpu-nochg），`--strip-gpu` 另删专用 GPU 段，保留 BCL 等混合段；放置前核对 `/odm/etc` 哈希与 manifest，目录内有他人文件或其他温控模块时跳过、不覆盖。
+- **载荷**：`xtctool dyntj-strip` 离线生成四套载荷（base/nogpu/nochg/nogpu-nochg），`--strip-gpu` 另删专用 GPU 段，保留 BCL 等混合段；放置前核对 `/odm/etc` 哈希与 manifest，目录内有他人文件或其他温控模块时跳过、不覆盖。
 - **降频点核对**：持有期间逐个读回各 trip，dynamic_tj 已是期望值而某个 trip 不同时由模块直写。原因是固件偶发拒绝 mi_thermald 的下发（-13），见 [lmh-device-trials.md](lmh-device-trials.md)“配置层持有dynTj与-13来源”。
 - **持有与保护**：持续时长基于`/proc/uptime`计算，但实际检测和动作仍需等到下一次循环评估；不能据此宣称响应不受阻塞影响。CPU 固件拒绝高于 105000 的值（ret=-34），GPU/NPU trip 无此上限。
 - **ROM 绑定**：载荷由 OS4.0.0.32.XPCCNXM 的 `/odm/etc` 生成并入库，运行时只比对 `/odm/etc` 哈希。系统升级到 OS4.0.4.0 后 `/odm/etc` 105 个文件未变，载荷仍被接受；`/odm/etc` 变化后会跳过，需要重新生成、替换 `module/v3/thermal*/` 后发新包。生成工具固定 mi_thermald ELF 的 SHA-256，OS4.0.4.0 的 ELF 已不同、工具会拒绝运行，处理规则见 `scripts/xiaomi_thermal_codec.py` 固定值处注释与 safety-audit 第 10 项。

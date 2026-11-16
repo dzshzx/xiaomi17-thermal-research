@@ -1,0 +1,43 @@
+# 仓里允许留下的 Python 文件：一行一个路径，以 / 结尾的是目录前缀；# 开头为注释。
+# scripts/verify.sh 的 python_allowlist 一项核对 git ls-files '*.py' 正好落在这里列出的范围内，
+# 且每一行都还对得上至少一个文件。新工具用 Go 写进 tools/（xtctool 的子命令）。
+#
+# data/：按日期归档的证据目录里的研究脚本，冻结不动。
+data/
+# scripts/ 下的一次性分析与反汇编脚本，冻结不动（用法见 scripts/README.md）。
+scripts/analyze2.py
+scripts/analyze_synth.py
+scripts/charge_band_summary.py
+scripts/cipher_probe.py
+scripts/compare_models.py
+scripts/db_inspect.py
+scripts/db_read.py
+scripts/db_read2.py
+scripts/db_read3.py
+scripts/db_thermal_keys.py
+scripts/dex_hosts.py
+scripts/dex_thermal.py
+scripts/dex_thermal2.py
+scripts/dex_urls.py
+scripts/dump_symbols.py
+scripts/elf_analysis.py
+scripts/extract_debugdata.py
+scripts/find_const3.py
+scripts/find_strings.py
+scripts/fn_of.py
+scripts/map_tsens.py
+scripts/mca_blocks.py
+scripts/mca_events.py
+scripts/module_incident_detect.py
+scripts/parse_thermalxml.py
+scripts/pdp_evidence.py
+scripts/pdp_plm_trace.py
+scripts/pdp_window_trace.py
+scripts/read_strs.py
+scripts/scan_dex.py
+scripts/scenario_matrix.py
+scripts/scenario_reachable.py
+scripts/scenario_space.py
+scripts/seq.py
+scripts/verify_by_scene.py
+scripts/verify_sic.py

@@ -18,5 +18,5 @@ scripts/eslint/node_modules/
 module/v3/xtcd
 module/v3/xtcd-host
 
-# 后台虚拟屏程序的构建产物：由 scripts/webui_vd.py build 生成
+# 后台虚拟屏程序的构建产物：由 xtctool webui-vd build 生成
 scripts/vdisplay/build/

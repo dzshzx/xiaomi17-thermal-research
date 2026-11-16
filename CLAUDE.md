@@ -14,7 +14,7 @@
 
 门禁：`bash scripts/check.sh`，单项命令见 scripts/README.md。复杂度超线时拆函数，不接受任何豁免，上限见 `scripts/lint.sh`。
 
-- 守护的离线用例都在 Go 测试里（`cd module/v3/daemon && go test ./...`，`-run <名称>` 选用例）；Python/Node 测试脚本没有单用例选择器，整文件运行只需数秒。
+- 守护的离线用例都在 Go 测试里（`cd module/v3/daemon && go test ./...`，`-run <名称>` 选用例）；研究与 WebUI 工具（xtctool）及原地部署的用例在 `tools/` 的 Go 测试里（`cd tools && go test -count=1 ./...`）；Node 测试脚本没有单用例选择器，整文件运行只需数秒。仓里不再新增 Python，留下的只有 `scripts/python-allowlist.txt` 列出的冻结脚本。
 - 构建与打包见 module/v3/CLAUDE.md；候选包的版本是占位的 `v0.0.0-dev`，用 `--suffix` 带改动哈希。
 - 只改文档、源码未变时沿用对应发布的回归凭证。
 

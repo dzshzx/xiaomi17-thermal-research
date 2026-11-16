@@ -1,0 +1,4 @@
+<ResourceConfigs><PerfResources>
+  <Config MajorValue="0x2" MinorValue="0x1" Node="/sys/max-canoe" Target="sun, canoe"/>
+  <Config MajorValue="0x4" MinorValue="0x0" Node="/gpu"/>
+</PerfResources></ResourceConfigs>
