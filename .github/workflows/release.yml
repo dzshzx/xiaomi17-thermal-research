@@ -2,6 +2,8 @@ name: Release
 
 # 唯一的发版入口：gh workflow run release.yml --ref main -f bump=patch
 #   dry_run=true 只跑门禁、构建并核对，在运行摘要里打印将要发布的版本、源提交与资产 sha256，不打 tag、不发布；任意分支可跑。
+#   门禁、构建与打包（build）默认跑在本机 runner（与 ci.yml 相同，CI_RUNNER 可改）；本机 runner 不在线时加
+#   -f hosted_gate=true 改到 GitHub 托管机。打 tag 与发布（publish）总在托管机上，只用 build 传来的包。
 # 版本 = 最高的纯 vX.Y.Z tag 按 bump 升一档；versionCode = major×1000 + minor×100 + patch。两者只写进包里的
 # module.prop，不提交回仓库（cmd/release 的 version 与 zip --version）。
 # 失败的运行不留 tag：打 tag 之后发布失败会撤掉这个 tag。修好后用同一个 bump 重跑。
@@ -18,6 +20,10 @@ on:
         description: '只构建与核对，不打 tag、不发布'
         type: boolean
         default: false
+      hosted_gate:
+        description: '门禁与构建改到 GitHub 托管机（本机 runner 不在线时用）'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -28,9 +34,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  release:
-    runs-on: ubuntu-latest
+  build:
+    runs-on: ${{ inputs.hosted_gate && 'ubuntu-latest' || fromJSON(vars.CI_RUNNER || '["self-hosted","nerv"]') }}
     timeout-minutes: 30
+    outputs:
+      tag: ${{ steps.ver.outputs.tag }}
+      commit: ${{ steps.ver.outputs.commit }}
     steps:
       - name: 正式发版只在默认分支
         if: ${{ !inputs.dry_run }}
@@ -40,6 +49,9 @@ jobs:
         run: |
           [ "$REF" = "refs/heads/$DEFAULT" ] || { echo "ERR: 正式发版只能在 $DEFAULT 上运行（这次是 $REF）；别的分支用 dry_run=true"; exit 1; }
 
+      - name: 每个 job 用新的 HOME
+        run: mkdir -p "$RUNNER_TEMP/home" && echo "HOME=$RUNNER_TEMP/home" >> "$GITHUB_ENV"
+
       - name: 检出代码
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -48,17 +60,12 @@ jobs:
           fetch-tags: true
           persist-credentials: false
 
-      # 以下四个工具与 ci.yml 相同：门禁在这台托管机上完整跑一遍
+      # 以下工具与 ci.yml 相同；Actions 缓存只在托管机上用，本机 runner 用自己 home 里的下载缓存
       - name: 安装 uv
         uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           version: '0.13.6'
-          enable-cache: true
-
-      - name: 安装 Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: '3.12'
+          enable-cache: ${{ runner.environment == 'github-hosted' }}
 
       - name: 安装 Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -136,7 +143,7 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
-          go -C module/v3/daemon run ./cmd/release notes ${PREV:+--since "$PREV"} "$TAG" > "$RUNNER_TEMP/notes.md"
+          go -C module/v3/daemon run ./cmd/release notes ${PREV:+--since "$PREV"} "$TAG" > module/release/notes.md
           {
             if [ "$DRY_RUN" = true ]; then echo "## dry_run：将要发布 $TAG"; else echo "## 发布 $TAG"; fi
             echo
@@ -148,29 +155,60 @@ jobs:
             echo
             echo "### Release 正文"
             echo
-            cat "$RUNNER_TEMP/notes.md"
+            cat module/release/notes.md
           } >> "$GITHUB_STEP_SUMMARY"
-          cat "$RUNNER_TEMP/notes.md"
+          cat module/release/notes.md
+
+      - name: 上传发布用的文件
+        if: ${{ !inputs.dry_run }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: |
+            ${{ steps.pack.outputs.zip }}
+            ${{ steps.pack.outputs.zip }}.sha256
+            module/release/notes.md
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 检出发版提交
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.build.outputs.commit }}
+          persist-credentials: false
+
+      - name: 取 build 的包
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: ${{ runner.temp }}/release
 
       - name: 打 tag 并发布
-        if: ${{ !inputs.dry_run }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-          TAG: ${{ steps.ver.outputs.tag }}
-          COMMIT: ${{ steps.ver.outputs.commit }}
-          ZIP: ${{ steps.pack.outputs.zip }}
+          TAG: ${{ needs.build.outputs.tag }}
+          COMMIT: ${{ needs.build.outputs.commit }}
         run: |
           set -euo pipefail
+          cd "$RUNNER_TEMP/release"
+          ZIP="xiaomi17_charge_thermal_$TAG.zip"
+          sha256sum -c "$ZIP.sha256"
           AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
           echo "::add-mask::$AUTH"
-          push() { git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" push origin "$@"; }
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+          push() { git -C "$GITHUB_WORKSPACE" -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" push origin "$@"; }
+          git -C "$GITHUB_WORKSPACE" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
             tag -a "$TAG" -m "$TAG" "$COMMIT"
           push "refs/tags/$TAG"
           echo "OK: 已推送附注 tag $TAG -> $COMMIT"
           if ! gh release create "$TAG" "$ZIP" "$ZIP.sha256" --verify-tag --title "$TAG" \
-              --notes-file "$RUNNER_TEMP/notes.md" --latest; then
+              --notes-file notes.md --latest; then
             echo "ERR: 发布失败，撤掉本次的 Release 与 tag，修好后用同一个 bump 重跑"
             gh release delete "$TAG" --yes || true
             push --delete "refs/tags/$TAG" || echo "ERR: tag $TAG 没撤掉，需手工删除后再重跑"

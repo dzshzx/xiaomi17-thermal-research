@@ -19,10 +19,10 @@
 
 ## 发版
 
-- 触发（用户确认发布之后）：`gh workflow run release.yml --ref main -f bump=patch`。`bump`取`patch`、`minor`、`major`：minor（用户能感知的新能力）与major（含0.x→1.0）须维护者先确认；内部重构、目录搬迁、删兼容层不算破坏性，用patch。
+- 触发（用户确认发布之后）：先看本机runner是否在线：`gh api repos/dzshzx/xiaomi17-thermal-research/actions/runners --jq '.runners[] | .name+" "+.status'`。`online`时运行`gh workflow run release.yml --ref main -f bump=patch`，门禁与构建跑在本机runner上（约2分钟）；不在线才加`-f hosted_gate=true`，改到GitHub托管机（慢很多）。`bump`取`patch`、`minor`、`major`：minor（用户能感知的新能力）与major（含0.x→1.0）须维护者先确认；内部重构、目录搬迁、删兼容层不算破坏性，用patch。
 - 试跑：加`-f dry_run=true`，任意分支可跑。它跑完整门禁、构建并核对版本，在运行摘要里打印将要发布的版本、源提交和两个资产的sha256，不打tag、不发布。
 - 版本号：所有纯`vX.Y.Z` tag（三段数字，无前后缀）中最高的那个，按`bump`升一档。versionCode = major×1000 + minor×100 + patch，历次发布都合这个公式（v2.0.14为2014，v3.0.8为3008）；minor不超过9、patch不超过99，超出时工作流拒绝发版，须先改公式（`module/v3/daemon/cmd/release/version.go`）并保证新值仍大于已发的值。版本号与versionCode只写进包里的module.prop，不提交回仓库。
-- 工作流（`.github/workflows/release.yml`，GitHub托管机）依次：正式发版只在main；跑`scripts/verify.sh`全部门禁；算版本，main头提交已带纯vX.Y.Z tag时拒绝（这个提交已发过版）；构建xtcd并核对它出自本提交；带新版本打包并核对包里module.prop的version与versionCode；生成发布说明；全过后在该提交打附注tag、推送，建Release（ZIP与`.sha256`，设为最新）。
+- 工作流（`.github/workflows/release.yml`）分两段。build在本机runner（与ci.yml同一个，`hosted_gate=true`时在托管机）上依次：正式发版只在main；跑`scripts/verify.sh`全部门禁；算版本，main头提交已带纯vX.Y.Z tag时拒绝（这个提交已发过版）；构建xtcd并核对它出自本提交；带新版本打包并核对包里module.prop的version与versionCode；生成发布说明。dry_run到此结束。publish总在托管机上，只用build传来的包：复核`.sha256`后在该提交打附注tag、推送，建Release（ZIP与`.sha256`，设为最新）。门禁全过才打tag，所以本机与托管机检查结果不同只会让这次运行失败，不会废掉版本号。
 - Release正文由`go -C module/v3/daemon run ./cmd/release notes --since <上一版tag> <tag>`生成：`source_commit`、上一版tag以来改到`module/v3/`的提交标题、安装包名与versionCode。逐版说明只在Release正文里，仓库不预写也不补写；要让用户看到的改动在提交标题里写清楚。CHANGELOG.md只留v3.0.8及更早的记录。
 - 出错：任何一步失败都不留tag（发布那一步失败时工作流撤掉刚推的tag）；修好后合入main，用同一个bump重跑。已发布的tag不移动、不删除、不复用；发错了向前修，发下一个patch。
 - 推送`.github/workflows/`改动的token须带`workflow` scope，否则远端拒绝。
