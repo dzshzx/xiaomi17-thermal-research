@@ -1,0 +1,4 @@
+# 误报：webuivd 测试夹具里 KernelSU WebUI 启动 Intent 的一次性 token，与已推送的 scripts/test_webui_vd.py（dcb2929）同值，不是凭据
+ada08f834bc3895ea7c0f1bff19f173b07b437c7:tools/internal/webuivd/webuivd_test.go:password-assignment:19
+ada08f834bc3895ea7c0f1bff19f173b07b437c7:tools/internal/webuivd/webuivd_test.go:password-assignment:65
+ada08f834bc3895ea7c0f1bff19f173b07b437c7:tools/internal/webuivd/webuivd_test.go:password-assignment:100
