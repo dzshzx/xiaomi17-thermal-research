@@ -64,8 +64,23 @@ func firstField(s string) (string, error) {
 }
 
 // Meta is meta.txt of a step directory: load_start, load_end and
-// uptime_start as numbers, every other value as text.
-type Meta map[string]any
+// uptime_start in Num, every other value in Text. A key is in one of the two,
+// whichever line wrote it last: a k=v on a label= or usb= line can write a
+// number key as text.
+type Meta struct {
+	Num  map[string]float64
+	Text map[string]string
+}
+
+func (m Meta) setNum(k string, v float64) {
+	m.Num[k] = v
+	delete(m.Text, k)
+}
+
+func (m Meta) setText(k, v string) {
+	m.Text[k] = v
+	delete(m.Num, k)
+}
 
 // metaLine folds one trimmed meta.txt line into m.
 func metaLine(m Meta, line string) error {
@@ -77,26 +92,28 @@ func metaLine(m Meta, line string) error {
 		if err != nil {
 			return err
 		}
-		if m[k], err = parseFloat(v); err != nil {
+		f, err := parseFloat(v)
+		if err != nil {
 			return err
 		}
+		m.setNum(k, f)
 	}
 	if strings.HasPrefix(line, "label=") || strings.HasPrefix(line, "usb=") {
 		for _, kv := range strings.Fields(line) {
 			if k, v, ok := strings.Cut(kv, "="); ok {
-				m[k] = v
+				m.setText(k, v)
 			}
 		}
 	}
 	if strings.HasPrefix(line, "ABORT") {
-		m["abort"] = line
+		m.setText("abort", line)
 	}
 	if strings.HasPrefix(line, "uptime_end=") && strings.Contains(line, "aborted=") {
 		v, err := firstField(strings.Split(line, "aborted=")[1])
 		if err != nil {
 			return err
 		}
-		m["aborted"] = v
+		m.setText("aborted", v)
 	}
 	return nil
 }
@@ -105,12 +122,12 @@ func metaLine(m Meta, line string) error {
 func ReadMeta(d string) (Meta, error) {
 	ls, err := lines(filepath.Join(d, "meta.txt"))
 	if err != nil {
-		return nil, err
+		return Meta{}, err
 	}
-	m := Meta{}
+	m := Meta{Num: map[string]float64{}, Text: map[string]string{}}
 	for _, l := range ls {
 		if err := metaLine(m, strings.TrimSpace(l)); err != nil {
-			return nil, err
+			return Meta{}, err
 		}
 	}
 	return m, nil
@@ -118,28 +135,13 @@ func ReadMeta(d string) (Meta, error) {
 
 // Float returns a number field.
 func (m Meta) Float(k string) (float64, error) {
-	v, ok := m[k]
-	if !ok {
-		return 0, fmt.Errorf("meta.txt has no %s", k)
+	if f, ok := m.Num[k]; ok {
+		return f, nil
 	}
-	f, ok := v.(float64)
-	if !ok {
+	if _, ok := m.Text[k]; ok {
 		return 0, fmt.Errorf("meta.txt %s is not a number", k)
 	}
-	return f, nil
-}
-
-// text returns a text field; ok is false when it is missing.
-func (m Meta) text(k string) (s string, ok bool, err error) {
-	v, ok := m[k]
-	if !ok {
-		return "", false, nil
-	}
-	s, isText := v.(string)
-	if !isText {
-		return "", true, fmt.Errorf("meta.txt %s is not text", k)
-	}
-	return s, true, nil
+	return 0, fmt.Errorf("meta.txt has no %s", k)
 }
 
 // fast reads fast.csv: the header and the rows whose every field is a number.
@@ -557,9 +559,9 @@ func dyntjReadback(s Summary, hdr []string, m Meta, load []Row) error {
 		return nil
 	}
 	s["dyntj_readback_frac_target"] = nil
-	str, ok, err := m.text("dyntj")
-	if err != nil || !ok || str == "none" {
-		return err
+	str, ok := m.Text["dyntj"]
+	if !ok || str == "none" {
+		return nil
 	}
 	tgt, err := parseFloat(str)
 	if err != nil {
@@ -617,9 +619,7 @@ func loadEnd(m Meta, t0 float64) (float64, error) {
 		return 0, err
 	}
 	limit := 1e9
-	if s, ok, err := m.text("load_s"); err != nil {
-		return 0, err
-	} else if ok {
+	if s, ok := m.Text["load_s"]; ok {
 		if limit, err = parseFloat(s); err != nil {
 			return 0, err
 		}
@@ -628,7 +628,7 @@ func loadEnd(m Meta, t0 float64) (float64, error) {
 }
 
 func cpuList(m Meta) ([]int, error) {
-	s, ok := m["cpus"].(string)
+	s, ok := m.Text["cpus"]
 	if !ok {
 		return nil, errors.New("meta.txt has no cpus")
 	}
@@ -716,7 +716,11 @@ func Summarize(d string) (Summary, error) {
 	}
 	s := Summary{}
 	for _, k := range metaKeys {
-		s[k] = m[k]
+		if v, ok := m.Text[k]; ok {
+			s[k] = v
+		} else {
+			s[k] = nil
+		}
 	}
 	s["samples"] = len(w.Rows)
 	s["load_s"] = round(t1-t0, 2)

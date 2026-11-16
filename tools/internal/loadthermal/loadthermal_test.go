@@ -66,7 +66,19 @@ func parse(t *testing.T, text string) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return jsonOf(m)
+	return metaJSON(m)
+}
+
+// metaJSON is m as one JSON object: numbers and text side by side.
+func metaJSON(m Meta) string {
+	all := map[string]any{}
+	for k, v := range m.Num {
+		all[k] = v
+	}
+	for k, v := range m.Text {
+		all[k] = v
+	}
+	return jsonOf(all)
 }
 
 func jsonOf(v any) string {
@@ -104,12 +116,30 @@ func TestMeta(t *testing.T) {
 	t.Run("test_uptime_end_without_aborted", func(t *testing.T) {
 		want(t, parse(t, "uptime_end=140.0 1\nload_end=5 x\n"), `{"load_end": 5.0}`)
 	})
+	t.Run("test_last_line_decides_number_or_text", func(t *testing.T) {
+		d := t.TempDir()
+		text := "label=x load_end=late\nload_start=1\nload_end=2\nusb=0 load_start=early\n"
+		if err := os.WriteFile(filepath.Join(d, "meta.txt"), []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		m, err := ReadMeta(d)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want(t, metaJSON(m), `{"label": "x", "usb": "0", "load_start": "early", "load_end": 2.0}`)
+		if _, err := m.Float("load_start"); err == nil || err.Error() != "meta.txt load_start is not a number" {
+			t.Errorf("load_start: %v", err)
+		}
+		if _, err := m.Float("uptime_start"); err == nil || err.Error() != "meta.txt has no uptime_start" {
+			t.Errorf("uptime_start: %v", err)
+		}
+	})
 	t.Run("test_archived_step", func(t *testing.T) {
 		m, err := ReadMeta(filepath.Join(root, "data/load-thermal/20261007-relax/steps-dyntj/d100-p7"))
 		if err != nil {
 			t.Fatal(err)
 		}
-		want(t, jsonOf(m), `{"label": "d100-p7", "cpus": "7", "kind": "spin", "load_s": "20", "pre_s": "3", "post_s": "10", `+
+		want(t, metaJSON(m), `{"label": "d100-p7", "cpus": "7", "kind": "spin", "load_s": "20", "pre_s": "3", "post_s": "10", `+
 			`"sampler_cpu": "5", "fixf": "none", "dyntj": "100000", "abort_tj": "102000", "abort_batt": "450", `+
 			`"usb": "0", "batt_temp": "387", "cap": "52", "status": "Discharging", `+
 			`"uptime_start": 88627.27, "load_start": 88631.32, "load_end": 88657.59, "aborted": "0"}`)
@@ -128,7 +158,7 @@ func TestMeta(t *testing.T) {
 				t.Fatal(p, err)
 			}
 			us, ls, le := metaFloatOf(t, m, "uptime_start"), metaFloatOf(t, m, "load_start"), metaFloatOf(t, m, "load_end")
-			label := m["label"]
+			label := m.Text["label"]
 			if !(us < ls && ls < le) || label != filepath.Base(filepath.Dir(p)) {
 				t.Errorf("%s: bounds %v %v %v label %v", p, us, ls, le, label)
 			}
