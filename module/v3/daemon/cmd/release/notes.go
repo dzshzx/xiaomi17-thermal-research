@@ -61,18 +61,3 @@ func changes(since, log string) string {
 	}
 	return from + "改到模块源码（" + shipped + "/）的提交：\n\n" + log
 }
-
-// property 取 module.prop 里第一条非空的 `key=值`；没有时为空串。
-func property(prop []byte, key string) string {
-	for _, line := range lines(prop) {
-		value, isKey := strings.CutPrefix(strings.TrimSpace(line), key+"=")
-		if isKey && value != "" {
-			return value
-		}
-	}
-	return ""
-}
-
-func lines(text []byte) []string {
-	return strings.Split(strings.ReplaceAll(string(text), "\r\n", "\n"), "\n")
-}

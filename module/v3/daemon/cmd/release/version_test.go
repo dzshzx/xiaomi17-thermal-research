@@ -117,10 +117,37 @@ func TestVersionCommandPrintsTheNextRelease(t *testing.T) {
 	if got := tr.ok("version", "--bump", "minor"); !strings.HasPrefix(got, "previous=v3.0.8\nversion=3.1.0\ntag=v3.1.0\nversion_code=3100\n") {
 		t.Errorf("minor：%q", got)
 	}
-	// HEAD 已带纯 tag：照常算出下一版，同时报出 head_tag，由发版工作流决定是否拒绝
+}
+
+// HEAD 已带纯 tag（上次打了 tag 但没发完）：沿用这个版本、不再升档，基线是比它低的最高纯 tag；
+// 是否已经发布由发版工作流查 Release 决定。
+func TestVersionCommandResumesTheTagOnHead(t *testing.T) {
+	tr := newTree(t)
+	tr.gitInit()
+	tr.git("tag", "v3.0.8")
+	tr.commit("fix: 下一处")
 	tr.git("tag", "-a", "-m", "v3.0.9", "v3.0.9")
-	if got := tr.ok("version", "--bump", "major"); got != "previous=v3.0.9\nversion=4.0.0\ntag=v4.0.0\nversion_code=4000\nhead_tag=v3.0.9\n" {
-		t.Errorf("HEAD 带 tag：%q", got)
+	tr.git("tag", "v3.0.9-rc1")
+	want := "previous=v3.0.8\nversion=3.0.9\ntag=v3.0.9\nversion_code=3009\nhead_tag=v3.0.9\n"
+	for _, kind := range []string{"patch", "major"} {
+		if got := tr.ok("version", "--bump", kind); got != want {
+			t.Errorf("%s：得到 %q，应为 %q", kind, got, want)
+		}
+	}
+	// 别的提交上有更高的 tag 也不影响：基线只取低于 HEAD 版本的
+	tr.git("tag", "v9.0.0", "HEAD~1")
+	if got := tr.ok("version"); got != want {
+		t.Errorf("有更高的 tag：%q", got)
+	}
+	// 第一版就停在 HEAD 上：没有基线
+	first := newTree(t)
+	first.gitInit()
+	first.git("tag", "v0.0.1")
+	if got := first.ok("version"); got != "previous=\nversion=0.0.1\ntag=v0.0.1\nversion_code=1\nhead_tag=v0.0.1\n" {
+		t.Errorf("第一版续跑：%q", got)
+	}
+	if code, _, stderr := first.run("version", "--bump", "huge"); code != 2 {
+		t.Errorf("续跑时档位照样校验：退出 %d，%q", code, stderr)
 	}
 }
 
@@ -145,27 +172,11 @@ func TestVersionCommandRefusals(t *testing.T) {
 	}
 }
 
-func TestStampRewritesOnlyTheVersionLines(t *testing.T) {
-	prop := "id=x\nname=温控\nversion=v0.0.0-dev\nversionCode=0\nauthor=a\n"
-	got, err := stamp([]byte(prop), semver{3, 0, 9})
-	if want := "id=x\nname=温控\nversion=v3.0.9\nversionCode=3009\nauthor=a\n"; err != nil || string(got) != want {
-		t.Errorf("得到 %q（%v），应为 %q", got, err, want)
-	}
-	for _, missing := range []string{"id=x\nversionCode=0\n", "id=x\nversion=v0\nversionCodes=1\n"} {
-		if _, err := stamp([]byte(missing), semver{3, 0, 9}); err == nil || !strings.Contains(err.Error(), "module.prop 缺少") {
-			t.Errorf("%q 应报缺行：%v", missing, err)
-		}
-	}
-	if _, err := stamp([]byte(prop), semver{3, 0, 100}); err == nil {
-		t.Error("超出公式范围的版本不应写进 module.prop")
-	}
-}
-
 // --version 只改包里的 module.prop 与文件名，仓库里的 module.prop 不动。
 func TestPackWithVersionStampsThePackageOnly(t *testing.T) {
 	tr := newTree(t)
 	tr.write("module/v3/module.prop", "id=x\nversion=v0.0.0-dev\nversionCode=0\n")
-	tr.ok("zip", "--no-build", "--version", "v3.0.9", "--suffix", "abc")
+	out := tr.ok("zip", "--no-build", "--version", "v3.0.9", "--suffix", "abc")
 	name := "xiaomi17_charge_thermal_v3.0.9_abc.zip"
 	if got := tr.zips(); len(got) != 1 || got[0] != name {
 		t.Fatalf("产物是 %v，应为 %s", got, name)
@@ -176,6 +187,9 @@ func TestPackWithVersionStampsThePackageOnly(t *testing.T) {
 				t.Errorf("包里的 module.prop 是 %q", got)
 			}
 		}
+	}
+	if !strings.Contains(out, "OK: 包里 module.prop 是 version=v3.0.9 versionCode=3009\n") {
+		t.Errorf("没有打印读回结果：%q", out)
 	}
 	if raw, _ := os.ReadFile(tr.path("module/v3/module.prop")); string(raw) != "id=x\nversion=v0.0.0-dev\nversionCode=0\n" {
 		t.Errorf("仓库里的 module.prop 被改成了 %q", raw)

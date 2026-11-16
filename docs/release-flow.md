@@ -22,9 +22,11 @@
 - 触发（用户确认发布之后）：先看本机runner是否在线：`gh api repos/dzshzx/xiaomi17-thermal-research/actions/runners --jq '.runners[] | .name+" "+.status'`。`online`时运行`gh workflow run release.yml --ref main -f bump=patch`，门禁与构建跑在本机runner上（约2分钟）；不在线才加`-f hosted_gate=true`，改到GitHub托管机（慢很多）。`bump`取`patch`、`minor`、`major`：minor（用户能感知的新能力）与major（含0.x→1.0）须维护者先确认；内部重构、目录搬迁、删兼容层不算破坏性，用patch。
 - 试跑：加`-f dry_run=true`，任意分支可跑。它跑完整门禁、构建并核对版本，在运行摘要里打印将要发布的版本、源提交和两个资产的sha256，不打tag、不发布。
 - 版本号：所有纯`vX.Y.Z` tag（三段数字，无前后缀）中最高的那个，按`bump`升一档。versionCode = major×1000 + minor×100 + patch，历次发布都合这个公式（v2.0.14为2014，v3.0.8为3008）；minor不超过9、patch不超过99，超出时工作流拒绝发版，须先改公式（`module/v3/daemon/cmd/release/version.go`）并保证新值仍大于已发的值。版本号与versionCode只写进包里的module.prop，不提交回仓库。
-- 工作流（`.github/workflows/release.yml`）分两段。build在本机runner（与ci.yml同一个，`hosted_gate=true`时在托管机）上依次：正式发版只在main；跑`scripts/verify.sh`全部门禁；算版本，main头提交已带纯vX.Y.Z tag时拒绝（这个提交已发过版）；构建xtcd并核对它出自本提交；带新版本打包并核对包里module.prop的version与versionCode；生成发布说明。dry_run到此结束。publish总在托管机上，只用build传来的包：复核`.sha256`后在该提交打附注tag、推送，建Release（ZIP与`.sha256`，设为最新）。门禁全过才打tag，所以本机与托管机检查结果不同只会让这次运行失败，不会废掉版本号。
+- 工作流（`.github/workflows/release.yml`）分两段。build在本机runner（与ci.yml同一个，`hosted_gate=true`时在托管机）上依次：正式发版只在main；算版本并查是否已发过版；门禁；构建xtcd并核对它出自本提交；带新版本打包（`release zip --version`写好包后读回包里module.prop的version与versionCode核对）；生成发布说明。dry_run到此结束。publish总在托管机上，只用build传来的包：复核`.sha256`后删掉同名的旧草稿、建含ZIP与`.sha256`的草稿、经API在该提交打附注tag（tag已指向本提交就跳过，指向别的提交就失败）、把草稿转正并设为最新。门禁全过才打tag，所以本机与托管机检查结果不同只会让这次运行失败，不会废掉版本号。
+- 已发过版：main头提交带着纯vX.Y.Z tag，且同名Release已发布（不是草稿），正式发版在算版本那一步就失败。头提交只有tag、没有已发布的Release时，是上次发版打了tag但没发完：沿用这个版本续跑（不按bump升档），跳过打tag，继续发布。
+- 门禁：同一提交在main上的push CI（ci.yml）已成功就直接复用；正在跑就等它结束，成功才复用；没有、失败、取消或还在排队就照常跑`scripts/verify.sh`全部门禁（本机只有一台runner，排队中的CI可能正等着发版占用的这台，所以不等）。别的分支上的dry_run总是自己跑门禁。
 - Release正文由`go -C module/v3/daemon run ./cmd/release notes --since <上一版tag> <tag>`生成：`source_commit`、上一版tag以来改到`module/v3/`的提交标题、安装包名与versionCode。逐版说明只在Release正文里，仓库不预写也不补写；要让用户看到的改动在提交标题里写清楚。CHANGELOG.md只留v3.0.8及更早的记录。
-- 出错：任何一步失败都不留tag（发布那一步失败时工作流撤掉刚推的tag）；修好后合入main，用同一个bump重跑。已发布的tag不移动、不删除、不复用；发错了向前修，发下一个patch。
+- 出错：任何一步失败的恢复办法都只有一条：修好后合入main，用同一条触发命令重跑，不用手工删tag、删草稿或补发。打tag之前失败不留tag；打tag之后失败，重跑时按上一条续跑。已发布的tag不移动、不删除、不复用；发错了向前修，发下一个patch。
 - 推送`.github/workflows/`改动的token须带`workflow` scope，否则远端拒绝。
 
 同一提交、同一版本在本机（WSL与手机上的Debian）与托管机上打出的ZIP逐字节相同（v3.0.6–v3.0.8核对过）：在tag提交上运行`bash scripts/build_daemon.sh`与`go -C module/v3/daemon run ./cmd/release zip --no-build --version X.Y.Z`可复现正式包。

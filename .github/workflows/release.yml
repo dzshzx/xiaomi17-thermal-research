@@ -6,7 +6,9 @@ name: Release
 #   -f hosted_gate=true 改到 GitHub 托管机。打 tag 与发布（publish）总在托管机上，只用 build 传来的包。
 # 版本 = 最高的纯 vX.Y.Z tag 按 bump 升一档；versionCode = major×1000 + minor×100 + patch。两者只写进包里的
 # module.prop，不提交回仓库（cmd/release 的 version 与 zip --version）。
-# 失败的运行不留 tag：打 tag 之后发布失败会撤掉这个 tag。修好后用同一个 bump 重跑。
+# 头提交已带纯 vX.Y.Z tag 时：同名 Release 已发布就是已发过版，拒绝；没有就沿用这个版本续跑上次没做完的发布。
+# 门禁：同一提交在 main 上的 push CI（ci.yml）已成功就复用，正在跑就等它结束再按结论定，否则照常跑 verify.sh。
+# 发布顺序：删同名旧草稿 → 建草稿 → 经 API 打附注 tag（已指向本提交就跳过）→ 转正。任何失败都修好后用同一条命令重跑。
 
 on:
   workflow_dispatch:
@@ -26,7 +28,7 @@ on:
         default: false
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   # 两次发版同时跑会算出同一个版本：排队，不取消
@@ -37,6 +39,9 @@ jobs:
   build:
     runs-on: ${{ inputs.hosted_gate && 'ubuntu-latest' || fromJSON(vars.CI_RUNNER || '["self-hosted","nerv"]') }}
     timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read   # 门禁复用要读 ci.yml 的运行结果
     outputs:
       tag: ${{ steps.ver.outputs.tag }}
       commit: ${{ steps.ver.outputs.commit }}
@@ -60,18 +65,6 @@ jobs:
           fetch-tags: true
           persist-credentials: false
 
-      # 以下工具与 ci.yml 相同；Actions 缓存只在托管机上用，本机 runner 用自己 home 里的下载缓存
-      - name: 安装 uv
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
-        with:
-          version: '0.13.6'
-          enable-cache: ${{ runner.environment == 'github-hosted' }}
-
-      - name: 安装 Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: '24.22.2'
-
       - name: 安装 Go
         # 版本只认 module/v3/daemon/go.mod 的 go 行（scripts/build_daemon.sh 同读，并断言 go env GOVERSION 相等）
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
@@ -79,14 +72,13 @@ jobs:
           go-version-file: module/v3/daemon/go.mod
           cache: false
 
-      - name: 完整门禁
-        run: bash scripts/verify.sh
-
-      - name: 算版本
+      - name: 算版本，查是否已发过版
         id: ver
         env:
           BUMP: ${{ inputs.bump }}
           DRY_RUN: ${{ inputs.dry_run }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           go -C module/v3/daemon run ./cmd/release version --bump "$BUMP" > "$RUNNER_TEMP/version.txt"
@@ -94,13 +86,69 @@ jobs:
           cat "$RUNNER_TEMP/version.txt" >> "$GITHUB_OUTPUT"
           echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           HEAD_TAG="$(sed -n 's/^head_tag=//p' "$RUNNER_TEMP/version.txt")"
-          if [ -n "$HEAD_TAG" ]; then
-            if [ "$DRY_RUN" = true ]; then
-              echo "::warning::这个提交已发过版（$HEAD_TAG），正式发版会在这一步失败"
-            else
-              echo "ERR: 这个提交已发过版（$HEAD_TAG）；有新提交后再发"; exit 1
-            fi
+          [ -n "$HEAD_TAG" ] || exit 0
+          export HEAD_TAG
+          PUBLISHED="$(gh release list --limit 1000 --json tagName,isDraft \
+            --jq 'any(.[]; .tagName == env.HEAD_TAG and (.isDraft | not))')"
+          if [ "$PUBLISHED" != true ]; then
+            echo "::notice::头提交已带 $HEAD_TAG，但没有已发布的同名 Release：沿用这个版本续跑，不再按 bump 升档"
+          elif [ "$DRY_RUN" = true ]; then
+            echo "::warning::这个提交已发过版（$HEAD_TAG），正式发版会在这一步失败"
+          else
+            echo "ERR: 这个提交已发过版（$HEAD_TAG）；有新提交后再发"; exit 1
           fi
+
+      - name: 能否复用 push CI 的门禁
+        id: gate
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          REF: ${{ github.ref }}
+          DEFAULT: ${{ github.event.repository.default_branch }}
+          COMMIT: ${{ steps.ver.outputs.commit }}
+        run: |
+          set -euo pipefail
+          RUN=""
+          if [ "$REF" = "refs/heads/$DEFAULT" ]; then
+            RUN="$(gh run list --workflow ci.yml --branch "$DEFAULT" --event push --commit "$COMMIT" --limit 1 \
+              --json databaseId,status --jq '.[] | "\(.databaseId) \(.status)"')"
+          fi
+          CONCLUSION=""
+          if [ -n "$RUN" ]; then
+            read -r ID STATUS <<<"$RUN"
+            # 只等正在跑的：本机只有一台 runner，排队中的 CI 可能正等着本作业占用的这台，等它会互相卡住
+            if [ "$STATUS" = in_progress ]; then
+              echo "push CI 运行 $ID 正在跑，等它结束"
+              gh run watch "$ID" --interval 15 > /dev/null || true
+            fi
+            CONCLUSION="$(gh run view "$ID" --json conclusion --jq .conclusion)"
+            RUN="https://github.com/$GH_REPO/actions/runs/$ID"
+          fi
+          if [ "$CONCLUSION" = success ]; then
+            echo "复用 push CI 的门禁：$RUN"
+            echo "reuse=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "照常跑门禁：${RUN:-没有这个提交在 $DEFAULT 上的 push CI}${CONCLUSION:+（结论 $CONCLUSION）}"
+            echo "reuse=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # 以下两个工具只有门禁用，版本与 ci.yml 相同；Actions 缓存只在托管机上用，本机 runner 用自己 home 里的下载缓存
+      - name: 安装 uv
+        if: ${{ steps.gate.outputs.reuse != 'true' }}
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: '0.13.6'
+          enable-cache: ${{ runner.environment == 'github-hosted' }}
+
+      - name: 安装 Node
+        if: ${{ steps.gate.outputs.reuse != 'true' }}
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.22.2'
+
+      - name: 完整门禁
+        if: ${{ steps.gate.outputs.reuse != 'true' }}
+        run: bash scripts/verify.sh
 
       - name: 构建守护二进制
         # 纯 Go 静态 arm64，可重现；脚本读回 go version -m 核对目标平台、CGO 关闭与无第三方依赖
@@ -119,15 +167,11 @@ jobs:
         id: pack
         env:
           V: ${{ steps.ver.outputs.version }}
-          CODE: ${{ steps.ver.outputs.version_code }}
         run: |
           set -euo pipefail
+          # --version 写好包后自己读回包里的 module.prop，核对 version 与 versionCode
           go -C module/v3/daemon run ./cmd/release zip --no-build --version "$V"
           ZIP="module/release/xiaomi17_charge_thermal_v$V.zip"
-          PROP="$(unzip -p "$ZIP" module.prop)"
-          printf '%s\n' "$PROP" | grep -qx "version=v$V" || { echo "ERR: 包里 module.prop 的 version 不是 v$V"; exit 1; }
-          printf '%s\n' "$PROP" | grep -qx "versionCode=$CODE" || { echo "ERR: 包里 module.prop 的 versionCode 不是 $CODE"; exit 1; }
-          echo "OK: 包里 version=v$V versionCode=$CODE"
           # 版本只进包，不改仓库里的文件
           [ -z "$(git status --porcelain)" ] || { echo "ERR: 构建改动了仓库文件"; git status --short; exit 1; }
           ( cd module/release && sha256sum "$(basename "$ZIP")" > "$(basename "$ZIP").sha256" )
@@ -176,13 +220,9 @@ jobs:
     if: ${{ !inputs.dry_run }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write
     steps:
-      - name: 检出发版提交
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ needs.build.outputs.commit }}
-          persist-credentials: false
-
       - name: 取 build 的包
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -200,19 +240,29 @@ jobs:
           cd "$RUNNER_TEMP/release"
           ZIP="xiaomi17_charge_thermal_$TAG.zip"
           sha256sum -c "$ZIP.sha256"
-          AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
-          echo "::add-mask::$AUTH"
-          push() { git -C "$GITHUB_WORKSPACE" -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" push origin "$@"; }
-          git -C "$GITHUB_WORKSPACE" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-            tag -a "$TAG" -m "$TAG" "$COMMIT"
-          push "refs/tags/$TAG"
-          echo "OK: 已推送附注 tag $TAG -> $COMMIT"
-          if ! gh release create "$TAG" "$ZIP" "$ZIP.sha256" --verify-tag --title "$TAG" \
-              --notes-file notes.md --latest; then
-            echo "ERR: 发布失败，撤掉本次的 Release 与 tag，修好后用同一个 bump 重跑"
-            gh release delete "$TAG" --yes || true
-            push --delete "refs/tags/$TAG" || echo "ERR: tag $TAG 没撤掉，需手工删除后再重跑"
-            exit 1
+          # 1. 删掉同名的旧草稿（上次没发完留下的；草稿没有 tag，外部看不到）
+          for ID in $(gh api "repos/$GH_REPO/releases" --paginate --jq '.[] | select(.draft and .tag_name == env.TAG) | .id'); do
+            gh api -X DELETE "repos/$GH_REPO/releases/$ID"
+            echo "删掉旧草稿 $ID"
+          done
+          # 2. 建含全部资产的草稿
+          gh release create "$TAG" "$ZIP" "$ZIP.sha256" --draft --target "$COMMIT" --title "$TAG" --notes-file notes.md
+          # 3. 经 API 打附注 tag：已存在且指向本提交就跳过，指向别的提交就失败
+          REF="$(gh api "repos/$GH_REPO/git/matching-refs/tags/$TAG" \
+            --jq '.[] | select(.ref == "refs/tags/" + env.TAG) | .object.type + " " + .object.sha')"
+          if [ -z "$REF" ]; then
+            SHA="$(gh api "repos/$GH_REPO/git/tags" -f tag="$TAG" -f message="$TAG" -f object="$COMMIT" -f type=commit \
+              -f 'tagger[name]=github-actions[bot]' -f 'tagger[email]=41898282+github-actions[bot]@users.noreply.github.com' \
+              --jq .sha)"
+            gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/$TAG" -f sha="$SHA" --silent
+            echo "OK: 已打附注 tag $TAG -> $COMMIT"
+          else
+            read -r TYPE SHA <<<"$REF"
+            if [ "$TYPE" = tag ]; then SHA="$(gh api "repos/$GH_REPO/git/tags/$SHA" --jq .object.sha)"; fi
+            [ "$SHA" = "$COMMIT" ] || { echo "ERR: tag $TAG 已存在，指向 $SHA，不是本次的 $COMMIT"; exit 1; }
+            echo "tag $TAG 已指向本提交，跳过打 tag"
           fi
-          gh release view "$TAG" --json tagName,isLatest,assets \
-            --template '{{.tagName}} latest={{.isLatest}}{{"\n"}}{{range .assets}}  {{.name}} ({{.size}} bytes){{"\n"}}{{end}}'
+          # 4. 转正并设为最新
+          gh release edit "$TAG" --draft=false --verify-tag --latest
+          gh release view "$TAG" --json tagName,isDraft,isLatest,assets \
+            --template '{{.tagName}} draft={{.isDraft}} latest={{.isLatest}}{{"\n"}}{{range .assets}}  {{.name}} ({{.size}} bytes){{"\n"}}{{end}}'

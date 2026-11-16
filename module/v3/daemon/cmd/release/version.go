@@ -2,7 +2,6 @@ package main
 
 import (
 	"bytes"
-	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -84,8 +83,10 @@ func (v semver) code() (int, error) {
 	return v.major*1000 + v.minor*100 + v.patch, nil
 }
 
-// next 打印下一版的版本信息，每行一个 key=value，可直接追加到 $GITHUB_OUTPUT：
-// previous（基线 tag，没有时为空）、version、tag、version_code，以及 head_tag（HEAD 已带的纯 vX.Y.Z tag，没有时为空）。
+// next 打印这次要发的版本，每行一个 key=value，可直接追加到 $GITHUB_OUTPUT：previous（基线 tag，没有时为空）、
+// version、tag、version_code，以及 head_tag（HEAD 已带的纯 vX.Y.Z tag，没有时为空）。
+// HEAD 没带纯 tag 时在最高的纯 tag 上按 --bump 升一档；带着时沿用它（上次发版打了 tag 但没发完，续跑），
+// 基线是比它低的最高纯 tag。HEAD 的版本是否已经发布由发版工作流查 GitHub Release 决定。
 func next(root string, args []string, stdout io.Writer) error {
 	flags := flag.NewFlagSet("release version", flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
@@ -100,12 +101,11 @@ func next(root string, args []string, stdout io.Writer) error {
 	if err != nil {
 		return err
 	}
-	base, found := highest(strings.Fields(tags))
-	previous := ""
-	if found {
-		previous = base.tag()
+	headTags, err := git(root, "tag", "--points-at", "HEAD")
+	if err != nil {
+		return err
 	}
-	v, err := base.bump(*kind)
+	previous, v, resume, err := plan(strings.Fields(tags), strings.Fields(headTags), *kind)
 	if err != nil {
 		return err
 	}
@@ -113,40 +113,40 @@ func next(root string, args []string, stdout io.Writer) error {
 	if err != nil {
 		return err
 	}
-	headTags, err := git(root, "tag", "--points-at", "HEAD")
-	if err != nil {
-		return err
-	}
 	headTag := ""
-	if top, ok := highest(strings.Fields(headTags)); ok {
-		headTag = top.tag()
+	if resume {
+		headTag = v.tag()
 	}
 	_, err = fmt.Fprintf(stdout, "previous=%s\nversion=%s\ntag=%s\nversion_code=%d\nhead_tag=%s\n",
 		previous, v, v.tag(), code, headTag)
 	return err
 }
 
-// stamp 把 module.prop 的 version 与 versionCode 两行换成 v 的值，其余各行原样保留；缺任何一行都报错。
-func stamp(prop []byte, v semver) ([]byte, error) {
-	code, err := v.code()
-	if err != nil {
-		return nil, err
+// plan 定这次的版本与基线 tag；resume 为真表示沿用 HEAD 已带的纯 tag。
+func plan(tags, headTags []string, kind string) (previous string, v semver, resume bool, err error) {
+	if head, ok := highest(headTags); ok {
+		return below(tags, head), head, true, nil
 	}
-	values := map[string]string{"version": v.tag(), "versionCode": strconv.Itoa(code)}
-	all := lines(prop)
-	for i, line := range all {
-		key, _, isProp := strings.Cut(strings.TrimSpace(line), "=")
-		if value, wanted := values[key]; isProp && wanted {
-			all[i] = key + "=" + value
-			delete(values, key)
+	base, found := highest(tags)
+	if found {
+		previous = base.tag()
+	}
+	v, err = base.bump(kind)
+	return previous, v, false, err
+}
+
+// below 是 tags 里低于 v 的最高纯 tag；没有时为空串。
+func below(tags []string, v semver) string {
+	var lower []string
+	for _, tag := range tags {
+		if t, ok := parseTag(strings.TrimSpace(tag)); ok && t.less(v) {
+			lower = append(lower, tag)
 		}
 	}
-	for _, key := range []string{"version", "versionCode"} {
-		if _, missing := values[key]; missing {
-			return nil, errors.New("module.prop 缺少 " + key + " 行")
-		}
+	if top, found := highest(lower); found {
+		return top.tag()
 	}
-	return []byte(strings.Join(all, "\n")), nil
+	return ""
 }
 
 // git 在仓根运行 git，返回标准输出；失败时带上标准错误。

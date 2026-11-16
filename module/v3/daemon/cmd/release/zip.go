@@ -49,8 +49,8 @@ type entry struct {
 }
 
 // pack 把 module/v3 打成 module/release/xiaomi17_charge_thermal_v<版本>[_<标记>].zip。给了 --version 时，包里
-// module.prop 的 version 与 versionCode 换成这个版本与按公式算出的 versionCode（仓库里的文件不动）；
-// 没给时照搬仓库里的 module.prop（开发占位版本）。
+// module.prop 的 version 与 versionCode 换成这个版本与按公式算出的 versionCode（仓库里的文件不动），写好后从
+// 包里读回核对；没给时照搬仓库里的 module.prop（开发占位版本）。
 // build 重新构建 xtcd（--no-build 时不调用）；打包前核对 xtcd 是 arm64 静态 ELF 并打印它的 SHA-256，
 // 逐文件核对载荷与 manifest 的 output_sha256，不一致即中止。
 func pack(root string, args []string, stdout io.Writer, build func() error) error {
@@ -113,7 +113,24 @@ func pack(root string, args []string, stdout io.Writer, build func() error) erro
 	for _, e := range entries {
 		fmt.Fprintf(stdout, "  %-24s %6d\n", e.name, len(e.data))
 	}
-	return nil
+	if stamped == nil {
+		return nil
+	}
+	return readBack(out, version, stdout)
+}
+
+// readBack 从写好的包里读回 module.prop，核对版本与 versionCode 是 --version 给的那一版。
+func readBack(out, version string, stdout io.Writer) error {
+	v, err := parseVersion(version)
+	if err != nil {
+		return err
+	}
+	if err := checkStamped(out, v); err != nil {
+		return err
+	}
+	code, err := v.code()
+	fmt.Fprintf(stdout, "OK: 包里 module.prop 是 version=%s versionCode=%d\n", v.tag(), code)
+	return err
 }
 
 // packVersion 定包的版本：给了 release 时是它，并返回写好版本的 module.prop；没给时取仓库里 module.prop 的

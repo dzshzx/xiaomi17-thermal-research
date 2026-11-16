@@ -2,43 +2,25 @@
 # 交付前离线检查（均不触碰真实 sysfs）的唯一清单：仓库守卫（guard.sh）、Python 允许清单、检查器与复杂度上限（lint.sh）、WebUI、Go 守护（module/v3/daemon）
 # 与研究工具（tools/：原地部署、温控策略工程原型、LMH 负载分析、WebUI 工具）的版本断言、格式、静态检查与测试；合入门禁入口 scripts/check.sh、发版工作流（release.yml）与推送 CI（ci.yml）都调用它。
 #
-# 用法:  bash scripts/verify.sh          # 在仓库根运行，每次全跑，输出各项完整日志
-#        bash scripts/verify.sh --quiet  # guard.sh 只出结论，其余各项通过时不输出、失败时打印日志末尾
+# 用法:  bash scripts/verify.sh   # 在仓库根运行，每次全跑，输出各项完整日志
 #
 # 任一项失败即停止并以非零退出。须保持 POSIX sh 可解析（guard.sh 第 2 项对 scripts/*.sh 跑 sh -n）。
 set -u
 
 cd "$(dirname "$0")/.." || exit 1
-QUIET=0
-for arg in "$@"; do
-  case "$arg" in
-    --quiet) QUIET=1 ;;
-    *) echo "用法: bash scripts/verify.sh [--quiet]" >&2; exit 2 ;;
-  esac
-done
-LOGDIR="$(mktemp -d)" || exit 1
-trap 'rm -rf "$LOGDIR"' EXIT
+[ $# -eq 0 ] || { echo "用法: bash scripts/verify.sh" >&2; exit 2; }
 
 # run <名称> <命令...>
 run() {
   name="$1"
   shift
-  if [ "$QUIET" = 1 ]; then
-    "$@" >"$LOGDIR/$name.log" 2>&1 && return 0
-    tail -n 40 "$LOGDIR/$name.log"
-  else
-    printf '\n== %s\n' "$name"
-    "$@" && return 0
-  fi
+  printf '\n== %s\n' "$name"
+  "$@" && return 0
   echo "ERR: $name 未通过"
   exit 1
 }
 
-if [ "$QUIET" = 1 ]; then
-  bash scripts/guard.sh --quiet || { echo "ERR: guard.sh 未通过"; exit 1; }
-else
-  run guard bash scripts/guard.sh
-fi
+run guard bash scripts/guard.sh
 # 仓里留下的 Python 只能是 scripts/python-allowlist.txt 列出的文件或目录前缀（以 / 结尾）下的文件；
 # 清单的每一行都要还对得上至少一个文件，删掉的脚本同时从清单里去掉。新工具用 Go 写进 tools/。
 python_allowlist() {
