@@ -1,36 +1,37 @@
 # 安装、验证与发布流程
 
-逐版发布方式与身份见`data/releases/<版本>/README.md`。
+各版的资产身份、部署记录与未验项见`data/releases/<版本>/README.md`。
 
 ## 发布门槛
 
 1. 在工作区修复并完成适用的离线检查；修改WebUI后做真实模块页面验收。
-2. 生成名称含候选标识/哈希的ZIP，放手机Download，由用户刷入或按用户要求原地部署（见“安装与回退”）；既有配置保留。
+2. 构建候选ZIP（见“候选包”），放手机Download，由用户刷入或按用户要求原地部署（见“安装与回退”）；既有配置保留。
 3. 完成约定的设备验收，并由用户确认发布。
-4. 再更新module.prop、CHANGELOG，审查任务diff后提交；正式包以GitHub Release为分发源。
+4. 候选所在的改动合入main后触发发版（见“发版”）；正式包以GitHub Release为分发源。
 
-同一版本标记可能对应正式包与候选：交付与回归记录应包含SHA-256，不能靠版本字样判断内容。
+## 候选包
+
+仓库里的`module/v3/module.prop`是开发占位值`version=v0.0.0-dev`、`versionCode=0`，本地构建都带这个版本：候选包文件名是`xiaomi17_charge_thermal_v0.0.0-dev_<标记>.zip`，装上后`ctl.sh version`与页面显示`v0.0.0-dev`。标记用`--suffix`带改动哈希：`go -C module/v3/daemon run ./cmd/release zip --suffix <标记>`。正式版本号只由发版工作流写进包里，显示`v0.0.0-dev`的就是候选或本地构建。交付与回归记录仍写SHA-256，不靠版本字样判断内容。
 
 ## 构建与验证
 
 发布门禁的清单只在`scripts/verify.sh`；构建与打包命令见`module/v3/CLAUDE.md`。载荷绑定ROM版本，ROM升级后先重新生成再发版。研究/测试脚本不直接改安装目录；候选或正式包的原地部署按“安装与回退”执行。
 
-## 版本与CI路径
+## 发版
 
-- version/versionCode以module/v3/module.prop为源；versionCode必须单调递增。v3.0.0使用3000（v3.0.x从3001起），v2.0.14使用2014，历史v2.0.0..v2.0.13对应2000..2013。
+- 触发（用户确认发布之后）：`gh workflow run release.yml --ref main -f bump=patch`。`bump`取`patch`、`minor`、`major`：minor（用户能感知的新能力）与major（含0.x→1.0）须维护者先确认；内部重构、目录搬迁、删兼容层不算破坏性，用patch。
+- 试跑：加`-f dry_run=true`，任意分支可跑。它跑完整门禁、构建并核对版本，在运行摘要里打印将要发布的版本、源提交和两个资产的sha256，不打tag、不发布。
+- 版本号：所有纯`vX.Y.Z` tag（三段数字，无前后缀）中最高的那个，按`bump`升一档。versionCode = major×1000 + minor×100 + patch，历次发布都合这个公式（v2.0.14为2014，v3.0.8为3008）；minor不超过9、patch不超过99，超出时工作流拒绝发版，须先改公式（`module/v3/daemon/cmd/release/version.go`）并保证新值仍大于已发的值。版本号与versionCode只写进包里的module.prop，不提交回仓库。
+- 工作流（`.github/workflows/release.yml`，GitHub托管机）依次：正式发版只在main；跑`scripts/verify.sh`全部门禁；算版本，main头提交已带纯vX.Y.Z tag时拒绝（这个提交已发过版）；构建xtcd并核对它出自本提交；带新版本打包并核对包里module.prop的version与versionCode；生成发布说明；全过后在该提交打附注tag、推送，建Release（ZIP与`.sha256`，设为最新）。
+- Release正文由`go -C module/v3/daemon run ./cmd/release notes --since <上一版tag> <tag>`生成：`source_commit`、上一版tag以来改到`module/v3/`的提交标题、安装包名与versionCode。逐版说明只在Release正文里，仓库不预写也不补写；要让用户看到的改动在提交标题里写清楚。CHANGELOG.md只留v3.0.8及更早的记录。
+- 出错：任何一步失败都不留tag（发布那一步失败时工作流撤掉刚推的tag）；修好后合入main，用同一个bump重跑。已发布的tag不移动、不删除、不复用；发错了向前修，发下一个patch。
 - 推送`.github/workflows/`改动的token须带`workflow` scope，否则远端拒绝。
-- 打标签前，该提交须已在GitHub托管机上跑通过ci.yml：`gh workflow run ci.yml --ref main -f gate_runner=github-hosted`，成功后`scripts/check_hosted_ci.sh`返回0；`release.sh`（含`--dry-run`）在这一项不通过时停止。发布工作流跑在托管机上，本机与推送CI的runner都在WSL上，同一提交两边的检查结果可能不同（只在非root下运行的测试、WSL上不执行的ruff可执行位规则都出过这种事），而标签推上去撤不回。
-- 本地release.sh上传时直接使用`--latest`、不判断是否最高版本；补发旧版应使用CI分支（推送标签或手动触发，CI只把最高的vX.Y.Z设为最新）。
 
-## 本地发布脚本的实际约定
+同一提交、同一版本在本机（WSL与手机上的Debian）与托管机上打出的ZIP逐字节相同（v3.0.6–v3.0.8核对过）：在tag提交上运行`bash scripts/build_daemon.sh`与`go -C module/v3/daemon run ./cmd/release zip --no-build --version X.Y.Z`可复现正式包。
 
-`scripts/release.sh`的前置条件以脚本头注释与实现为准（CHANGELOG章节、工作区干净、在main且不落后、托管机ci.yml已通过、标签本地与远端都不存在）。
+## 部署正式包前的核对
 
-脚本不自动提交工作区变更，且完整流程不是幂等重跑：标签已存在会在前置检查停止。若推送或上传中途失败，应先核对本地标签、远端main/tag、CI与Release资产，再决定恢复步骤；不要承诺失败时远端一定未改变。
-
-`--dry-run`跳过tag/push/Release操作，但会fetch并写本地构建产物；不是完全零副作用，也会受托管机预检与既有标签检查约束。
-
-本机（WSL与手机上的Debian）构建的ZIP与托管机按同一标签重建的逐字节相同（v3.0.6–v3.0.8核对过，发布工作流日志里记着两边的哈希）。
+下载Release ZIP与`.sha256`，核对下载哈希、Release正文的`source_commit`、ZIP文件表，以及与已验收候选的差异：正常只差module.prop（版本号）和xtcd里写进的提交号。正式包有未验收的运行逻辑差异时停止部署。
 
 ## 安装与回退
 
@@ -40,12 +41,6 @@
 - 回滚：管理器刷入事先验证的包并重启；恢复前核对配置格式兼容性。v1.0源码已从仓库删除，只在Git历史中。从v3回退到v2（shell版，用GitHub上的v2.0.14正式包）只走刷包加重启：现行`deploy_inplace.sh`拒收不带xtcd的ZIP，而v2的ctl.sh认不出xtcd进程，用旧版部署脚本原地回退会让新旧两个守护并存。
 - 禁用模块或卸载后重启，撤销守护持有并回到内核默认；启用状态下重启会再次应用保留配置。
 - uninstall.sh与TERM cleanup不同。退出路径的现有实测范围以验收台账为准，异常/强制终止不得当作已证明恢复。
-
-## 仅使用GitHub线上构建的分支
-
-用户指定线上构建时，完成上述离线检查、版本更新和任务范围提交后，先在GitHub托管机上跑一遍ci.yml（见“版本与CI路径”），再在干净的发布工作副本执行`release.sh --dry-run`，它通过后才创建标签。主工作区中无关的未跟踪研究资料保留原位，发布副本只包含该提交，不用清场或全量暂存来绕过检查。
-
-随后从同一提交创建版本标签，依次推送main和标签，让GitHub Release工作流完成构建、校验和与资产上传；此分支不运行本地Release上传步骤。确认该标签的CI成功、headSha等于标签提交，读取发布步骤及资产上传者，再下载Release ZIP和.sha256。核对下载哈希、本地同提交构建、ZIP文件表和与已验收候选的差异。正式包有未验收的运行逻辑差异时停止部署。
 
 ## 整目录原子替换（用户明确要求时）
 

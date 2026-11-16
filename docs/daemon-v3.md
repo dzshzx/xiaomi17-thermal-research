@@ -60,7 +60,7 @@
 
 候选包由 `scripts/build_daemon.sh` 加 `go -C module/v3/daemon run ./cmd/release zip --suffix v3-<提交哈希>` 构建，文件名与 SHA-256 一起交付；部署走 `scripts/deploy_inplace.sh <zip> <sha256>`（不重启手机）或由用户在 KernelSU 管理器刷入。回退见 [release-flow.md](release-flow.md)「安装与回退」。
 
-1. 守护存活与身份：`sh <模块目录>/ctl.sh version` 与 `module/v3/module.prop` 一致；`sh ctl.sh alive` 有 PID；`cat /proc/<pid>/cmdline` 的 argv[0] 是模块目录下的 xtcd 绝对路径；`ls /proc/<pid>/task | wc -l` 读回线程数。
+1. 守护存活与身份：`sh <模块目录>/ctl.sh version` 与所装包的版本一致（候选是 `v0.0.0-dev`）；`sh ctl.sh alive` 有 PID；`cat /proc/<pid>/cmdline` 的 argv[0] 是模块目录下的 xtcd 绝对路径；`ls /proc/<pid>/task | wc -l` 读回线程数。
 2. 开销读回（票面要求）：`measure.sh <pid> 120` 的单核百分比与状态更新最大间隔；用 `data/daemon-overhead/20261020/trace_replay.sh` 的 tracefs 临时实例方法对真实守护记录 120 秒内 sched_process_fork 次数（目标 0，mi_thermald 重启除外）。
 3. 启动日志：engine.log 的 start、discover（missing=0）、TJ_LAYER 行、layer applied、dynamic_tj 95000 -> 105000、armed；state.txt 的 layer=active、layer_set、tj_state=armed、trip_bad=0。
 4. 配置层放置与撤下：`ctl.sh tj-off` 后两轮内 layer=off、/data/vendor/thermal/config 只剩他人文件、dynamic_tj=95000、mi_thermald PID 变化；`tj-on` 后恢复 active。

@@ -1,10 +1,13 @@
 // release 是发布用的构建工具，只在开发机与 CI 上运行，不进模块包。
 //
-//	release zip [--suffix 标记] [--no-build] [--thermal-payload 目录] [--thermal-payload-nogpu 目录]
+//	release version [--bump patch|minor|major]
+//	    按最高的纯 vX.Y.Z tag 升一档，打印下一版的版本、tag 与 versionCode（version.go）
+//	release zip [--version X.Y.Z] [--suffix 标记] [--no-build] [--thermal-payload 目录] [--thermal-payload-nogpu 目录]
 //	            [--thermal-payload-nochg 目录] [--thermal-payload-nogpu-nochg 目录]
-//	    把 module/v3 打成 KernelSU/Magisk 可刷入的 zip，产物在 module/release/（zip.go）
-//	release notes <tag>
-//	    从 CHANGELOG.md 抽取该版本的发布说明并追加安装包信息，写到标准输出（notes.go）
+//	    把 module/v3 打成 KernelSU/Magisk 可刷入的 zip，产物在 module/release/；--version 把版本与 versionCode
+//	    写进包里的 module.prop，不给时是仓库里的开发占位版本（zip.go）
+//	release notes [--since 上一版tag] <tag>
+//	    生成该版本的发布说明（源提交、上一版以来改到 module/v3/ 的提交、安装包信息），写到标准输出（notes.go）
 //
 // 在仓库里任何目录都能运行：`go -C module/v3/daemon run ./cmd/release zip`。仓根取当前目录往上第一个
 // 含 module/v3/module.prop 的目录；命令行里的相对路径按仓根解析。
@@ -19,7 +22,7 @@ import (
 	"path/filepath"
 )
 
-const usage = "用法: release zip [--suffix 标记] [--no-build] [--thermal-payload 目录 ...] | release notes <tag>"
+const usage = "用法: release version [--bump patch|minor|major] | release zip [--version X.Y.Z] [--suffix 标记] [--no-build] [--thermal-payload 目录 ...] | release notes [--since 上一版tag] <tag>"
 
 // usageError 是命令行写法的错误，退出码 2；其余错误退出码 1。
 type usageError string
@@ -58,6 +61,8 @@ func dispatch(dir string, args []string, stdout, stderr io.Writer) error {
 	switch args[0] {
 	case "zip":
 		return pack(root, args[1:], stdout, func() error { return buildDaemon(root, stderr) })
+	case "version":
+		return next(root, args[1:], stdout)
 	case "notes":
 		return notes(root, args[1:], stdout)
 	}

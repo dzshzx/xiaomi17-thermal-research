@@ -1,52 +1,66 @@
 name: Release
 
-# 触发方式：
-#   1. 推送 v* 标签 —— 使用该标签作为发布版本（正常路径）
-#   2. 手动 workflow_dispatch —— 必须填已存在的标签；按该标签检出构建（不是触发分支的 HEAD）
-#
-# 重跑：Release 已存在时，构建结果与远端资产哈希一致才更新说明；哈希不同默认失败，
-# 只有手动触发并勾选 overwrite 才替换资产。只有版本号最高的标签才标为最新。
+# 唯一的发版入口：gh workflow run release.yml --ref main -f bump=patch
+#   dry_run=true 只跑门禁、构建并核对，在运行摘要里打印将要发布的版本、源提交与资产 sha256，不打 tag、不发布；任意分支可跑。
+# 版本 = 最高的纯 vX.Y.Z tag 按 bump 升一档；versionCode = major×1000 + minor×100 + patch。两者只写进包里的
+# module.prop，不提交回仓库（cmd/release 的 version 与 zip --version）。
+# 失败的运行不留 tag：打 tag 之后发布失败会撤掉这个 tag。修好后用同一个 bump 重跑。
 
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
     inputs:
-      tag:
-        description: '要发布的已存在标签（如 v2.0.1）'
-        required: true
-      overwrite:
-        description: '远端资产与本次构建哈希不同时仍然替换（同版本覆盖，慎用）'
+      bump:
+        description: '升级档位（minor、major 须维护者先确认）'
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+      dry_run:
+        description: '只构建与核对，不打 tag、不发布'
         type: boolean
-        required: false
         default: false
 
 permissions:
   contents: write
 
+concurrency:
+  # 两次发版同时跑会算出同一个版本：排队，不取消
+  group: release
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
+      - name: 正式发版只在默认分支
+        if: ${{ !inputs.dry_run }}
+        env:
+          REF: ${{ github.ref }}
+          DEFAULT: ${{ github.event.repository.default_branch }}
+        run: |
+          [ "$REF" = "refs/heads/$DEFAULT" ] || { echo "ERR: 正式发版只能在 $DEFAULT 上运行（这次是 $REF）；别的分支用 dry_run=true"; exit 1; }
+
       - name: 检出代码
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # 全部历史与 tag：算版本要看全部 tag，发布说明要看上一版以来的提交，xtcd 的 vcs.revision 要读 git
           fetch-depth: 0
-          # 手动触发按标签检出；推送标签时 github.ref 本身就是该标签
-          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.tag) || github.ref }}
+          fetch-tags: true
           persist-credentials: false
+
+      # 以下四个工具与 ci.yml 相同：门禁在这台托管机上完整跑一遍
+      - name: 安装 uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: '0.13.6'
+          enable-cache: true
 
       - name: 安装 Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
 
-      - name: 安装 uv
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
-
       - name: 安装 Node
-        # scripts/test_webui_units.js 与 scripts/lint.sh 的 eslint、Biome 用，版本与 ci.yml 相同
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24.22.2'
@@ -58,60 +72,34 @@ jobs:
           go-version-file: module/v3/daemon/go.mod
           cache: false
 
-      - name: 仓库守卫检查
-        # 离线检查，清单在 scripts/verify.sh（release.sh 与合入前门禁共用）
+      - name: 完整门禁
         run: bash scripts/verify.sh
 
-      - name: 确定版本并校验一致性
+      - name: 算版本
         id: ver
         env:
-          EVENT: ${{ github.event_name }}
-          INPUT_TAG: ${{ inputs.tag }}
-          REF_NAME: ${{ github.ref_name }}
+          BUMP: ${{ inputs.bump }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
-
-          if [ "$EVENT" = "workflow_dispatch" ]; then TAG="$INPUT_TAG"; else TAG="$REF_NAME"; fi
-          case "$TAG" in v[0-9]*) ;; *) echo "ERR: 标签格式非法: $TAG"; exit 1 ;; esac
-          case "$TAG" in *[!A-Za-z0-9._-]*) echo "ERR: 标签含非法字符: $TAG"; exit 1 ;; esac
-
-          # 构建的必须正是标签指向的提交
-          git rev-parse -q --verify "refs/tags/$TAG" >/dev/null || { echo "ERR: 标签 $TAG 不存在"; exit 1; }
-          TAG_C="$(git rev-parse "refs/tags/$TAG^{commit}")"; HEAD_C="$(git rev-parse HEAD)"
-          if [ "$TAG_C" != "$HEAD_C" ]; then
-            echo "ERR: 检出的提交 $HEAD_C 不是标签 $TAG 指向的 $TAG_C"; exit 1
+          go -C module/v3/daemon run ./cmd/release version --bump "$BUMP" > "$RUNNER_TEMP/version.txt"
+          cat "$RUNNER_TEMP/version.txt"
+          cat "$RUNNER_TEMP/version.txt" >> "$GITHUB_OUTPUT"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          HEAD_TAG="$(sed -n 's/^head_tag=//p' "$RUNNER_TEMP/version.txt")"
+          if [ -n "$HEAD_TAG" ]; then
+            if [ "$DRY_RUN" = true ]; then
+              echo "::warning::这个提交已发过版（$HEAD_TAG），正式发版会在这一步失败"
+            else
+              echo "ERR: 这个提交已发过版（$HEAD_TAG）；有新提交后再发"; exit 1
+            fi
           fi
-
-          PROP_V="$(sed -n 's/^version=//p' module/v3/module.prop | head -1)"
-          PROP_V="${PROP_V#v}"
-          V="${TAG#v}"
-
-          echo "触发方式: $EVENT  标签: $TAG ($TAG_C)  module.prop: $PROP_V"
-
-          # 一致性校验：标签版本必须与 module.prop 一致，避免打出错配的包
-          if [ "$V" != "$PROP_V" ]; then
-            echo "ERR: 标签版本 ($V) 与 module/v3/module.prop ($PROP_V) 不一致"
-            echo "     请先改 module.prop 的 version 再打标签"
-            exit 1
-          fi
-
-          echo "version=$V" >> "$GITHUB_OUTPUT"
-          echo "tag=$TAG"   >> "$GITHUB_OUTPUT"
-          echo "OK: $TAG (versionCode=$(sed -n 's/^versionCode=//p' module/v3/module.prop | head -1))"
-
-      - name: 校验 CHANGELOG 有对应章节
-        run: |
-          set -euo pipefail
-          TAG="${{ steps.ver.outputs.tag }}"
-          grep -q "^## \[$TAG\]" CHANGELOG.md || {
-            echo "ERR: CHANGELOG.md 缺少 '## [$TAG]' 章节"; exit 1; }
-          echo "OK: CHANGELOG 有 $TAG 章节"
 
       - name: 构建守护二进制
         # 纯 Go 静态 arm64，可重现；脚本读回 go version -m 核对目标平台、CGO 关闭与无第三方依赖
         run: bash scripts/build_daemon.sh
 
-      - name: 核对二进制出自本标签提交
+      - name: 核对二进制出自本次提交
         run: |
           set -euo pipefail
           REV="$(go version -m module/v3/xtcd | sed -n 's/^\tbuild\tvcs.revision=//p')"
@@ -120,88 +108,73 @@ jobs:
           [ "$REV" = "$(git rev-parse HEAD)" ] || { echo "ERR: 二进制的 vcs.revision 不是本次检出的提交"; exit 1; }
           [ "$MOD" = false ] || { echo "ERR: 二进制在脏工作区构建"; exit 1; }
 
-      - name: 打包模块
-        # v3.0.7 及更早的标签没有 Go 打包工具：手动重跑这些标签时用标签自带的 Python 脚本，产物才与已发布的资产相同
-        run: |
-          set -euo pipefail
-          if [ -d module/v3/daemon/cmd/release ]; then
-            go -C module/v3/daemon run ./cmd/release zip
-          else
-            uv run --script scripts/build_module_zip.py
-          fi
-
-      - name: 生成校验和
-        run: |
-          set -euo pipefail
-          cd module/release
-          # 必须用显式文件名：目录里同时存在历史版本的 .zip 与 .zip.sha256，
-          # 用 glob 做重定向目标会因展开出多个名字而报 "ambiguous redirect"
-          ZIP="xiaomi17_charge_thermal_v${{ steps.ver.outputs.version }}.zip"
-          sha256sum "$ZIP" > "$ZIP.sha256"
-          echo "--- 校验和 ---"
-          cat "$ZIP.sha256"
-
-      - name: 生成发布说明
+      - name: 打包并核对包里的版本
+        id: pack
         env:
-          TAG: ${{ steps.ver.outputs.tag }}
+          V: ${{ steps.ver.outputs.version }}
+          CODE: ${{ steps.ver.outputs.version_code }}
         run: |
           set -euo pipefail
-          if [ -d module/v3/daemon/cmd/release ]; then
-            go -C module/v3/daemon run ./cmd/release notes "$TAG" > /tmp/notes.md
-          else
-            uv run --script scripts/release_notes.py "$TAG" > /tmp/notes.md
-          fi
+          go -C module/v3/daemon run ./cmd/release zip --no-build --version "$V"
+          ZIP="module/release/xiaomi17_charge_thermal_v$V.zip"
+          PROP="$(unzip -p "$ZIP" module.prop)"
+          printf '%s\n' "$PROP" | grep -qx "version=v$V" || { echo "ERR: 包里 module.prop 的 version 不是 v$V"; exit 1; }
+          printf '%s\n' "$PROP" | grep -qx "versionCode=$CODE" || { echo "ERR: 包里 module.prop 的 versionCode 不是 $CODE"; exit 1; }
+          echo "OK: 包里 version=v$V versionCode=$CODE"
+          # 版本只进包，不改仓库里的文件
+          [ -z "$(git status --porcelain)" ] || { echo "ERR: 构建改动了仓库文件"; git status --short; exit 1; }
+          ( cd module/release && sha256sum "$(basename "$ZIP")" > "$(basename "$ZIP").sha256" )
+          echo "zip=$ZIP" >> "$GITHUB_OUTPUT"
 
-      - name: 发布 / 更新 Release
+      - name: 生成发布说明与运行摘要
+        env:
+          PREV: ${{ steps.ver.outputs.previous }}
+          TAG: ${{ steps.ver.outputs.tag }}
+          CODE: ${{ steps.ver.outputs.version_code }}
+          COMMIT: ${{ steps.ver.outputs.commit }}
+          ZIP: ${{ steps.pack.outputs.zip }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          go -C module/v3/daemon run ./cmd/release notes ${PREV:+--since "$PREV"} "$TAG" > "$RUNNER_TEMP/notes.md"
+          {
+            if [ "$DRY_RUN" = true ]; then echo "## dry_run：将要发布 $TAG"; else echo "## 发布 $TAG"; fi
+            echo
+            echo "- 版本：\`$TAG\`（versionCode \`$CODE\`，基线 \`${PREV:-无}\`）"
+            echo "- 源提交：\`$COMMIT\`"
+            for F in "$ZIP" "$ZIP.sha256"; do
+              echo "- \`$(basename "$F")\`：sha256 \`$(sha256sum "$F" | cut -d' ' -f1)\`"
+            done
+            echo
+            echo "### Release 正文"
+            echo
+            cat "$RUNNER_TEMP/notes.md"
+          } >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/notes.md"
+
+      - name: 打 tag 并发布
+        if: ${{ !inputs.dry_run }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ steps.ver.outputs.tag }}
-          V: ${{ steps.ver.outputs.version }}
-          OVERWRITE: ${{ github.event_name == 'workflow_dispatch' && inputs.overwrite && '1' || '0' }}
+          COMMIT: ${{ steps.ver.outputs.commit }}
+          ZIP: ${{ steps.pack.outputs.zip }}
         run: |
           set -euo pipefail
-          ZIP="module/release/xiaomi17_charge_thermal_v${V}.zip"
-          # 只有版本号最高的正式版标签（vX.Y.Z）才标为最新：重跑旧标签不能把旧版本顶成最新；
-          # 预发布标签（如 v2.1.0-rc1）不参与比较，sort -V 会把它排在 v2.1.0 之后
-          TOP="$(git tag -l 'v*' | { grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || true; } | sort -V | tail -1)"
-          if [ "$TOP" = "$TAG" ]; then LATEST=--latest; else LATEST=--latest=false; fi
-          echo "最高正式版标签: ${TOP:-无}  本次: $TAG  -> $LATEST"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG 已存在"
-            # 先按名字列出远端资产：资产存在但下载失败要报错退出，不能当成「没有资产」去覆盖
-            ASSETS="$(gh release view "$TAG" --json assets --jq '.assets[].name')"
-            UP=()
-            for F in "$ZIP" "$ZIP.sha256"; do
-              N="$(basename "$F")"
-              NEW="$(sha256sum "$F" | cut -d' ' -f1)"
-              if printf '%s\n' "$ASSETS" | grep -qxF -- "$N"; then
-                rm -f "/tmp/remote/$N"
-                gh release download "$TAG" -p "$N" -D /tmp/remote --clobber || {
-                  echo "ERR: 远端有资产 $N 但下载失败，无法比对，停止发布"; exit 1; }
-                OLD="$(sha256sum "/tmp/remote/$N" | cut -d' ' -f1)"
-                echo "$N 远端: $OLD  本次构建: $NEW"
-                if [ "$OLD" != "$NEW" ]; then
-                  if [ "$OVERWRITE" != 1 ]; then
-                    echo "ERR: 远端已发布资产 $N 与本次构建不同；同版本覆盖需手动触发并勾选 overwrite"; exit 1
-                  fi
-                  UP+=("$F")
-                fi
-              else
-                echo "$N 远端: 无  本次构建: $NEW（补传）"
-                UP+=("$F")
-              fi
-            done
-            # 两个资产都比对完才上传：任一资产被拒绝时另一个也不动
-            if [ "${#UP[@]}" -gt 0 ]; then
-              gh release upload "$TAG" "${UP[@]}" --clobber
-            fi
-            # --draft=false：标签曾被删除时 GitHub 会把已发布 Release 转为草稿，草稿不能设为最新（HTTP 422）
-            gh release edit "$TAG" --draft=false --notes-file /tmp/notes.md "$LATEST"
-          else
-            echo "创建 Release $TAG"
-            gh release create "$TAG" "$ZIP" "$ZIP.sha256" \
-              --title "$TAG" --notes-file /tmp/notes.md "$LATEST"
+          AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$AUTH"
+          push() { git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" push origin "$@"; }
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            tag -a "$TAG" -m "$TAG" "$COMMIT"
+          push "refs/tags/$TAG"
+          echo "OK: 已推送附注 tag $TAG -> $COMMIT"
+          if ! gh release create "$TAG" "$ZIP" "$ZIP.sha256" --verify-tag --title "$TAG" \
+              --notes-file "$RUNNER_TEMP/notes.md" --latest; then
+            echo "ERR: 发布失败，撤掉本次的 Release 与 tag，修好后用同一个 bump 重跑"
+            gh release delete "$TAG" --yes || true
+            push --delete "refs/tags/$TAG" || echo "ERR: tag $TAG 没撤掉，需手工删除后再重跑"
+            exit 1
           fi
-          gh release view "$TAG" --json tagName,assets \
-            --template '{{.tagName}}{{"\n"}}{{range .assets}}  {{.name}} ({{.size}} bytes){{"\n"}}{{end}}'
+          gh release view "$TAG" --json tagName,isLatest,assets \
+            --template '{{.tagName}} latest={{.isLatest}}{{"\n"}}{{range .assets}}  {{.name}} ({{.size}} bytes){{"\n"}}{{end}}'

@@ -20,7 +20,7 @@ uv run --script scripts/test_load_thermal_analyze.py # LMH 负载分析脚本的
 
 | 脚本 | 用途 |
 |---|---|
-| `verify.sh` | **交付前离线检查**的唯一清单，任一失败即停；release.sh 与 CI 都调用它 |
+| `verify.sh` | **交付前离线检查**的唯一清单，任一失败即停；合入门禁、推送 CI（ci.yml）与发版工作流（release.yml）都调用它 |
 | `check.sh` | **合入门禁入口**：`wt land` 跑它，即 verify.sh |
 | `guard.sh` | **仓库守卫**：拦写死节点路径 / shell 语法 / WebUI 写死版本号。CI 也跑 |
 | `lint.sh` | **检查器与上限**：ruff、shellcheck、staticcheck、eslint 与各语言的函数认知复杂度上限（不接受 `# noqa: complexipy`、`gocognit:ignore`、`biome-ignore`、行内 `eslint-disable`，仓里不许有别的 Biome 配置）；代码文件行数上限；`data/`、`references/`、`experiments/` 不查。工具版本固定在脚本常量与 `scripts/eslint/package-lock.json` |
@@ -37,11 +37,10 @@ uv run --script scripts/test_load_thermal_analyze.py # LMH 负载分析脚本的
 
 | 脚本 | 用途 |
 |---|---|
-| `release.sh` | 发布流程入口，会推标签、建 GitHub Release；前置条件见脚本开头，`--dry-run` 仍 fetch/构建，见docs/release-flow.md |
-| `check_hosted_ci.sh` | 当前提交（或给定提交）有没有在GitHub托管机上跑通过ci.yml；release.sh打标签前调用 |
 | `build_daemon.sh` | 构建 v3 守护二进制 `module/v3/xtcd`；`--host <路径>` 出本机架构版供离线测试。产物已忽略不入库 |
-| `go -C module/v3/daemon run ./cmd/release zip` | 打包 module/v3 为模块 zip，写 `module/release/`；参数见 `module/v3/daemon/cmd/release/main.go` 包注释 |
-| `go -C module/v3/daemon run ./cmd/release notes <tag>` | 从 CHANGELOG 抽取版本章节生成发布说明，写到标准输出 |
+| `go -C module/v3/daemon run ./cmd/release zip` | 打包 module/v3 为模块 zip，写 `module/release/`；`--version X.Y.Z` 把版本写进包里的 module.prop（不改仓库文件），参数见 `module/v3/daemon/cmd/release/main.go` 包注释 |
+| `go -C module/v3/daemon run ./cmd/release version [--bump patch]` | 按最高的纯 vX.Y.Z tag 算下一版，打印版本、tag、versionCode 与 HEAD 已带的版本 tag；只读 git |
+| `go -C module/v3/daemon run ./cmd/release notes [--since <上一版tag>] <tag>` | 生成 Release 正文（源提交、上一版以来改到 module/v3/ 的提交、安装包信息），写到标准输出；只读 git |
 | `module/v3/daemon/cmd/release` 的 `go test` | 打包清单回归：断言 ZIP 条目正好是 `git ls-files module/v3` 推出的运行文件；不构建 xtcd，不写 module/release/。随守护的 `go test` 运行，要带 `-count=1`：它读模块目录之外的文件，测试缓存不跟踪 |
 
 ## 采集（设备端）

@@ -1,60 +1,65 @@
 package main
 
 import (
+	"flag"
 	"fmt"
 	"io"
-	"os"
-	"path/filepath"
 	"strings"
 )
 
-// notes 打印一个版本的发布说明：CHANGELOG.md 里该版本的章节，后面接安装包名、校验和文件名与 versionCode。
-// 本地 release.sh 与发布工作流共用。
+// shipped 是随包发布的源码目录：发布说明列出改到它的提交。
+const shipped = "module/v3"
+
+// notes 打印一个版本的发布说明（GitHub Release 正文）：源提交、上一版以来改到 module/v3/ 的提交标题，
+// 后面接安装包名、校验和文件名与 versionCode。版本说明只在这里生成，仓库里没有逐版的更新日志要预写或补写。
 func notes(root string, args []string, stdout io.Writer) error {
-	if len(args) != 1 {
-		return usageError("用法: release notes <tag>")
+	const use = "用法: release notes [--since 上一版tag] <tag>"
+	flags := flag.NewFlagSet("release notes", flag.ContinueOnError)
+	flags.SetOutput(io.Discard)
+	since := flags.String("since", "", "")
+	if err := flags.Parse(args); err != nil || flags.NArg() != 1 {
+		return usageError(use)
 	}
-	tag := args[0]
-	if !strings.HasPrefix(tag, "v") {
-		tag = "v" + tag
+	v, err := parseVersion(flags.Arg(0))
+	if err != nil {
+		return usageError(err.Error())
 	}
-	changelog, err := os.ReadFile(filepath.Join(root, "CHANGELOG.md"))
+	code, err := v.code()
 	if err != nil {
 		return err
 	}
-	body, found := section(lines(changelog), tag)
-	if !found {
-		return fmt.Errorf("ERR: CHANGELOG.md 中找不到 %s 章节", tag)
-	}
-	prop, err := os.ReadFile(filepath.Join(root, "module", "v3", "module.prop"))
+	head, err := git(root, "rev-parse", "--verify", "HEAD^{commit}")
 	if err != nil {
 		return err
 	}
-	zipName := "xiaomi17_charge_thermal_" + tag + ".zip"
-	out := strings.TrimSpace(body) + "\n\n---\n\n" +
+	span := "HEAD"
+	if *since != "" {
+		span = *since + "..HEAD"
+	}
+	log, err := git(root, "log", "--no-merges", "--format=- %s（%h）", span, "--", shipped)
+	if err != nil {
+		return err
+	}
+	zipName := "xiaomi17_charge_thermal_" + v.tag() + ".zip"
+	out := "source_commit: `" + strings.TrimSpace(head) + "`\n\n" +
+		changes(*since, strings.TrimSpace(log)) + "\n\n---\n\n" +
 		"**安装包**：`" + zipName + "`（KernelSU / Magisk 通用，管理器 → 模块 → 从存储安装）\n\n" +
 		"**校验和**：见 `" + zipName + ".sha256`\n\n" +
-		"**版本**：`versionCode=" + property(prop, "versionCode") + "`"
+		"**版本**：`versionCode=" + fmt.Sprint(code) + "`"
 	_, err = fmt.Fprintln(stdout, out)
 	return err
 }
 
-// section 取 `## [tag]` 标题之后、下一个 `## [` 标题之前的各行。
-func section(all []string, tag string) (string, bool) {
-	for i, line := range all {
-		if !strings.HasPrefix(line, "## ["+tag+"]") {
-			continue
-		}
-		rest := all[i+1:]
-		for end, line := range rest {
-			if strings.HasPrefix(line, "## [") {
-				rest = rest[:end]
-				break
-			}
-		}
-		return strings.Join(rest, "\n"), true
+// changes 是正文里的改动一节。
+func changes(since, log string) string {
+	from := "上一版 " + since + " 以来"
+	if since == "" {
+		from = "历来"
 	}
-	return "", false
+	if log == "" {
+		return from + "没有改到模块源码（" + shipped + "/）的提交。"
+	}
+	return from + "改到模块源码（" + shipped + "/）的提交：\n\n" + log
 }
 
 // property 取 module.prop 里第一条非空的 `key=值`；没有时为空串。

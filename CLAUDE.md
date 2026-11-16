@@ -2,7 +2,7 @@
 
 ## 项目与权威入口
 
-当前模块版本看 `module/v3/module.prop`，系统版本与研究入口读 README，按 docs/README.md 定位主题。
+当前模块版本看最新的 GitHub Release（最高的 `vX.Y.Z` tag；仓库里 `module/v3/module.prop` 是开发占位值 `v0.0.0-dev`），系统版本与研究入口读 README，按 docs/README.md 定位主题。
 
 - 模块行为与验收：docs/module-v2.md、docs/safety-audit.md（候选验收与开放问题的唯一清单）。
 - LMH 研究：docs/lmh-mechanism.md。发布步骤：docs/release-flow.md。
@@ -15,7 +15,7 @@
 门禁：`bash scripts/check.sh`，单项命令见 scripts/README.md。复杂度超线时拆函数，不接受任何豁免，上限见 `scripts/lint.sh`。
 
 - 守护的离线用例都在 Go 测试里（`cd module/v3/daemon && go test ./...`，`-run <名称>` 选用例）；Python/Node 测试脚本没有单用例选择器，整文件运行只需数秒。
-- 构建与打包见 module/v3/CLAUDE.md；候选包用 `--suffix` 带改动哈希，与同版本号正式包区分。
+- 构建与打包见 module/v3/CLAUDE.md；候选包的版本是占位的 `v0.0.0-dev`，用 `--suffix` 带改动哈希。
 - 只改文档、源码未变时沿用对应发布的回归凭证。
 
 ## 模块源码
@@ -53,7 +53,7 @@
 - 清场须完整汇报后经用户明确确认。
 - LMH 研究用只读证据或离线回放；硬件参数写入、施加负载、固件日志与 trace 观测分别说明并取得授权。
 - 交付顺序：隔离验证 → 候选 ZIP（文件名带改动哈希）→ 用户刷入，或按用户要求原地部署（`scripts/deploy_inplace.sh`，不重启手机；步骤与失败回滚见 docs/release-flow.md「安装与回退」）。
-- 用户要求线上构建或原子替换时，按 docs/release-flow.md 的对应分支执行。
+- 用户要求整目录原子替换时，按 docs/release-flow.md 的对应一节执行。
 - 真实 WebUI 改动需用户在模块页面验收；页面显示正确不等于保存链路通过。
-- 升版本（`module/v3/module.prop`，versionCode 单调递增）、打 tag、发 Release 都在用户确认后进行。打 tag 前该提交须已在 GitHub 托管机上跑通过 ci.yml，触发与核对命令见 docs/release-flow.md「版本与CI路径」；`scripts/release.sh` 的前置条件与 `--dry-run` 的副作用见同文件「本地发布脚本的实际约定」。
+- 发版在用户确认后进行，唯一入口：`gh workflow run release.yml --ref main -f bump=patch`（`-f dry_run=true` 只试跑，不打 tag、不发布）。版本号与 versionCode 由工作流按 tag 算出、只写进包里，不手改；minor、major 须维护者先确认。门禁、版本公式与出错后怎么办见 docs/release-flow.md「发版」。
 - 修改当下状态摘要时同步 README、docs/README.md 专题索引和获准记忆（见上文 Eta 一节）。

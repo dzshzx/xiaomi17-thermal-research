@@ -5,7 +5,7 @@ Xiaomi 17 的充电、CPU/GPU 温控机制研究，以及可配置、可回退�
 
 ## 当前版本
 
-模块版本见 `module/v3/module.prop`，正式分发以 GitHub Releases 为准；各版的资产身份、与已验收候选的关系和未验项在 `data/releases/<版本>/README.md`。候选验收与开放项以 [safety-audit.md](docs/safety-audit.md) 为准。
+模块版本与正式分发都以 GitHub Releases 为准（仓库里 `module/v3/module.prop` 是开发占位值）；各版的资产身份、与已验收候选的关系和未验项在 `data/releases/<版本>/README.md`。候选验收与开放项以 [safety-audit.md](docs/safety-audit.md) 为准。
 
 ## 模块能力
 

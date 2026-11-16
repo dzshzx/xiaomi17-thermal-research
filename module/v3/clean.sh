@@ -9,7 +9,7 @@
 #   3. ctl.sh clean —— 手动即时清理
 #
 # 维护约定：某文件被新版本取代后，把文件名加入 OBSOLETE_FILES，
-# 并在 CHANGELOG 对应版本里注明"移除 X（由 Y 取代）"。清单只增不减。
+# 并在提交说明里注明"移除 X（由 Y 取代）"。清单只增不减。
 #
 # 注意：只删本清单内明确列出的文件，不做"删除所有不在 zip 里的文件"这类扫描——
 # 模块目录还可能存在 KernelSU 自身的合法文件（disable / skip_mount / sepolicy.rule 等）。

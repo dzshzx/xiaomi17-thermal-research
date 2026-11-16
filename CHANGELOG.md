@@ -2,6 +2,8 @@
 
 本项目版本号对应 KernelSU 模块版本；每个 release 附可刷入 zip。
 
+本文件的记录到 v3.0.8 为止。之后各版的说明是 GitHub Release 正文，由发版工作流按上一版以来改到 `module/v3/` 的提交生成，见 [docs/release-flow.md](docs/release-flow.md)「发版」。
+
 v2.0.6 及更早版本（v1.0.0–v2.0.6）的记录存档在 [docs/archive/changelog-v1.0.0-v2.0.6.md](docs/archive/changelog-v1.0.0-v2.0.6.md)。
 
 ## [v3.0.8] — 2026-11-14

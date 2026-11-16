@@ -11,8 +11,7 @@ on:
   # A manual run checks a commit on demand, on the local runner or, with
   # gate_runner=github-hosted, on a clean GitHub-hosted machine like the one
   # release.yml builds on: gh workflow run ci.yml -f gate_runner=github-hosted.
-  # scripts/release.sh stops unless the commit has a successful hosted run
-  # (scripts/check_hosted_ci.sh).
+  # release.yml runs the same checks itself before it tags.
   workflow_dispatch:
     inputs:
       gate_runner:

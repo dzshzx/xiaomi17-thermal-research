@@ -48,7 +48,9 @@ type entry struct {
 	data []byte
 }
 
-// pack 把 module/v3 打成 module/release/xiaomi17_charge_thermal_v<版本>[_<标记>].zip。
+// pack 把 module/v3 打成 module/release/xiaomi17_charge_thermal_v<版本>[_<标记>].zip。给了 --version 时，包里
+// module.prop 的 version 与 versionCode 换成这个版本与按公式算出的 versionCode（仓库里的文件不动）；
+// 没给时照搬仓库里的 module.prop（开发占位版本）。
 // build 重新构建 xtcd（--no-build 时不调用）；打包前核对 xtcd 是 arm64 静态 ELF 并打印它的 SHA-256，
 // 逐文件核对载荷与 manifest 的 output_sha256，不一致即中止。
 func pack(root string, args []string, stdout io.Writer, build func() error) error {
@@ -59,6 +61,7 @@ func pack(root string, args []string, stdout io.Writer, build func() error) erro
 		payloads[name] = flags.String(strings.Replace(name, "thermal", "thermal-payload", 1), "", "")
 	}
 	suffix := flags.String("suffix", "", "")
+	release := flags.String("version", "", "")
 	noBuild := flags.Bool("no-build", false, "")
 	if err := flags.Parse(args); err != nil {
 		return usageError(err.Error() + "\n" + usage)
@@ -67,7 +70,7 @@ func pack(root string, args []string, stdout io.Writer, build func() error) erro
 		return usageError("多余的参数: " + strings.Join(flags.Args(), " ") + "\n" + usage)
 	}
 	src := filepath.Join(root, "module", "v3")
-	version, err := moduleVersion(src)
+	version, stamped, err := packVersion(src, *release)
 	if err != nil {
 		return err
 	}
@@ -91,6 +94,9 @@ func pack(root string, args []string, stdout io.Writer, build func() error) erro
 	if err != nil {
 		return err
 	}
+	if stamped != nil {
+		replaceData(entries, "module.prop", stamped)
+	}
 	entries = append(entries, extra...)
 	packed, err := writeZip(entries)
 	if err != nil {
@@ -110,6 +116,25 @@ func pack(root string, args []string, stdout io.Writer, build func() error) erro
 	return nil
 }
 
+// packVersion 定包的版本：给了 release 时是它，并返回写好版本的 module.prop；没给时取仓库里 module.prop 的
+// version，第二个返回值为 nil。
+func packVersion(src, release string) (string, []byte, error) {
+	if release == "" {
+		version, err := moduleVersion(src)
+		return version, nil, err
+	}
+	v, err := parseVersion(release)
+	if err != nil {
+		return "", nil, usageError(err.Error())
+	}
+	prop, err := os.ReadFile(filepath.Join(src, "module.prop"))
+	if err != nil {
+		return "", nil, err
+	}
+	stamped, err := stamp(prop, v)
+	return v.String(), stamped, err
+}
+
 // moduleVersion 取 module.prop 的 version，去掉开头的 v；没有这一行时是 0.0.0。
 func moduleVersion(src string) (string, error) {
 	prop, err := os.ReadFile(filepath.Join(src, "module.prop"))
@@ -120,6 +145,15 @@ func moduleVersion(src string) (string, error) {
 		return strings.TrimLeft(version, "v"), nil
 	}
 	return "0.0.0", nil
+}
+
+// replaceData 把名为 name 的条目内容换成 data。
+func replaceData(entries []entry, name string, data []byte) {
+	for i := range entries {
+		if entries[i].name == name {
+			entries[i].data = data
+		}
+	}
 }
 
 // moduleEntries 读守护二进制与运行文件：.sh 与 xtcd 是 755，其余 644。

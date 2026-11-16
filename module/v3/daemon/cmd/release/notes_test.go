@@ -5,106 +5,71 @@ import (
 	"testing"
 )
 
-const changelog = `# 更新日志
-
-说明文字。
-
-## [v1.2.3] — 2026-11-13
-
-### 修复
-
-- 第一条
-- 第二条
-
-## [v1.2.2] — 2026-11-12（未发布）
-
-- 上一版
-
-## [v1.2] — 更早
-
-- 最后一节
-
-`
-
-const tail = "\n\n---\n\n" +
-	"**安装包**：`xiaomi17_charge_thermal_v@.zip`（KernelSU / Magisk 通用，管理器 → 模块 → 从存储安装）\n\n" +
-	"**校验和**：见 `xiaomi17_charge_thermal_v@.zip.sha256`\n\n" +
-	"**版本**：`versionCode=1203`\n"
-
-func TestNotesAreTheVersionsSectionAndThePackageFacts(t *testing.T) {
-	cases := []struct{ name, tag, changelog, body string }{
-		{"带 v 的 tag", "v1.2.3", changelog, "### 修复\n\n- 第一条\n- 第二条"},
-		{"不带 v 的 tag", "1.2.3", changelog, "### 修复\n\n- 第一条\n- 第二条"},
-		{"中间一节", "v1.2.2", changelog, "- 上一版"},
-		{"最后一节到文件末尾", "v1.2", changelog, "- 最后一节"},
-		{"CRLF 换行", "v1.2.3", strings.ReplaceAll(changelog, "\n", "\r\n"), "### 修复\n\n- 第一条\n- 第二条"},
-		{"下一节的标题不是版本号", "v0.2", changelog + "## [v0.2]\n\n- 这一节\n\n## [未发布]\n\n- 不属于这一节\n", "- 这一节"},
-		{"空章节", "v0.1", changelog + "## [v0.1]\n## [v0.0]\n", ""},
-		{"同名标题取第一个", "v1.2.3", changelog + "## [v1.2.3]\n\n- 重复\n", "### 修复\n\n- 第一条\n- 第二条"},
-	}
-	for _, c := range cases {
-		t.Run(c.name, func(t *testing.T) {
-			tr := newTree(t)
-			tr.write("CHANGELOG.md", c.changelog)
-			want := c.body + strings.ReplaceAll(tail, "@", strings.TrimPrefix(c.tag, "v"))
-			if got := tr.ok("notes", c.tag); got != want {
-				t.Errorf("发布说明不符\n得到：%q\n期望：%q", got, want)
-			}
-		})
-	}
+// tail 是发布说明里安装包信息的一段，@ 换成版本。
+func tail(version, code string) string {
+	return "\n\n---\n\n" +
+		"**安装包**：`xiaomi17_charge_thermal_v" + version + ".zip`（KernelSU / Magisk 通用，管理器 → 模块 → 从存储安装）\n\n" +
+		"**校验和**：见 `xiaomi17_charge_thermal_v" + version + ".zip.sha256`\n\n" +
+		"**版本**：`versionCode=" + code + "`\n"
 }
 
-func TestNotesReadTheRepositoryNotTheWorkingDirectory(t *testing.T) {
+// 正文列出上一版以来改到 module/v3/ 的提交，不列只改别处的提交与合并提交。
+func TestNotesListTheCommitsThatTouchTheModule(t *testing.T) {
 	tr := newTree(t)
-	tr.write("CHANGELOG.md", changelog)
-	tr.write("module/v3/daemon/CHANGELOG.md", "## [v1.2.2]\n\n- 不是这一份\n")
-	code, stdout, stderr := tr.runIn("module/v3/daemon", "notes", "v1.2.2")
-	if code != 0 || !strings.HasPrefix(stdout, "- 上一版\n") {
-		t.Errorf("退出 %d，标准输出 %q，标准错误 %q", code, stdout, stderr)
+	tr.gitInit()
+	tr.git("tag", "-a", "-m", "v3.0.8", "v3.0.8")
+	tr.write("docs/a.md", "说明\n")
+	tr.commit("docs: 只改文档")
+	tr.write("module/v3/service.sh", "changed\n")
+	fix := tr.commit("fix(daemon): 修一处")
+	tr.write("module/v3/webroot/main.js", "changed\n")
+	ui := tr.commit("feat(webui): 加一项")
+	head := tr.git("rev-parse", "HEAD")
+	want := "source_commit: `" + head + "`\n\n上一版 v3.0.8 以来改到模块源码（module/v3/）的提交：\n\n" +
+		"- feat(webui): 加一项（" + ui + "）\n- fix(daemon): 修一处（" + fix + "）" + tail("3.0.9", "3009")
+	if got := tr.ok("notes", "--since", "v3.0.8", "v3.0.9"); got != want {
+		t.Errorf("发布说明不符\n得到：%q\n期望：%q", got, want)
+	}
+	// 不带 v 也行；在子目录里运行读的是仓根
+	if code, got, stderr := tr.runIn("module/v3/daemon", "notes", "--since", "v3.0.8", "3.0.9"); code != 0 || got != want {
+		t.Errorf("子目录里运行：退出 %d，%q，%q", code, got, stderr)
+	}
+	// 没有 --since 时列出全部改到模块的提交（第一版的提交也算）
+	if got := tr.ok("notes", "v0.0.1"); !strings.Contains(got, "历来改到模块源码（module/v3/）的提交：\n\n- feat(webui)") ||
+		!strings.Contains(got, "- feat: 第一版（") || strings.Contains(got, "只改文档") {
+		t.Errorf("没有 --since：%q", got)
 	}
 }
 
-func TestNotesTakeTheFirstVersionCodeOfModuleProp(t *testing.T) {
-	cases := []struct{ name, prop, want string }{
-		{"前后有空白", "version=v1\n  versionCode= 77 \r\nversionCode=88\n", "versionCode= 77`\n"},
-		{"空值的那行跳过", "versionCode=\nversionCode=88\n", "versionCode=88`\n"},
-		{"没有这一行", "version=v1\nversionCodes=9\n", "versionCode=`\n"},
-	}
-	for _, c := range cases {
-		t.Run(c.name, func(t *testing.T) {
-			tr := newTree(t)
-			tr.write("CHANGELOG.md", changelog)
-			tr.write("module/v3/module.prop", c.prop)
-			if got := tr.ok("notes", "v1.2.3"); !strings.HasSuffix(got, "**版本**：`"+c.want) {
-				t.Errorf("版本行不符：%q", got)
-			}
-		})
+func TestNotesSayWhenTheModuleIsUnchanged(t *testing.T) {
+	tr := newTree(t)
+	tr.gitInit()
+	tr.git("tag", "v3.0.8")
+	tr.write("docs/a.md", "说明\n")
+	tr.commit("docs: 只改文档")
+	got := tr.ok("notes", "--since", "v3.0.8", "v3.0.9")
+	if !strings.Contains(got, "\n\n上一版 v3.0.8 以来没有改到模块源码（module/v3/）的提交。"+tail("3.0.9", "3009")) {
+		t.Errorf("发布说明不符：%q", got)
 	}
 }
 
 func TestNotesRefusals(t *testing.T) {
+	tr := newTree(t)
+	tr.gitInit()
 	cases := []struct {
 		name   string
 		args   []string
-		break_ func(tree)
 		code   int
 		stderr string
 	}{
-		{"没有这个版本", []string{"v9.9.9"}, nil, 1, "ERR: CHANGELOG.md 中找不到 v9.9.9 章节\n"},
-		{"只是某个版本号的前缀", []string{"v1"}, nil, 1, "ERR: CHANGELOG.md 中找不到 v1 章节\n"},
-		{"tag 按字面比，不当正则", []string{"v1.2.[23]"}, nil, 1, "ERR: CHANGELOG.md 中找不到 v1.2.[23] 章节\n"},
-		{"标题不在行首", []string{"v0.5"}, func(tr tree) { tr.write("CHANGELOG.md", changelog+" ## [v0.5]\n") }, 1, "ERR: CHANGELOG.md 中找不到 v0.5 章节\n"},
-		{"没给 tag", nil, nil, 2, "用法: release notes <tag>\n"},
-		{"多给了参数", []string{"v1.2.3", "v1.2.2"}, nil, 2, "用法: release notes <tag>\n"},
-		{"没有 CHANGELOG.md", []string{"v1.2.3"}, func(tr tree) { tr.remove("CHANGELOG.md") }, 1, "CHANGELOG.md"},
+		{"没给 tag", nil, 2, "用法: release notes"},
+		{"多给了参数", []string{"v1.2.3", "v1.2.2"}, 2, "用法: release notes"},
+		{"tag 不是纯 vX.Y.Z", []string{"v1.2"}, 2, "版本须是 X.Y.Z"},
+		{"超出 versionCode 公式", []string{"v1.2.100"}, 1, "超出 versionCode 公式的范围"},
+		{"上一版 tag 不存在", []string{"--since", "v9.9.9", "v9.9.10"}, 1, "git log"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			tr := newTree(t)
-			tr.write("CHANGELOG.md", changelog)
-			if c.break_ != nil {
-				c.break_(tr)
-			}
 			code, stdout, stderr := tr.run(append([]string{"notes"}, c.args...)...)
 			if code != c.code || stdout != "" || !strings.Contains(stderr, c.stderr) {
 				t.Errorf("退出 %d，标准输出 %q，标准错误 %q；期望退出 %d、标准错误含 %q", code, stdout, stderr, c.code, c.stderr)
