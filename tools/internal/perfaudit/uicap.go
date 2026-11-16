@@ -11,7 +11,6 @@ import (
 	"strings"
 
 	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/cli"
-	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/pycompat"
 )
 
 // The UI candidate removes, from exactly the canoe UI hint 0x11a0 of types
@@ -43,7 +42,7 @@ func sameSemantics(a, b *Resource) bool {
 func withoutTokens(original string, remove []*Resource) string {
 	var tokens []string
 	for _, x := range strings.Split(original, ",") {
-		if s := pycompat.Strip(x); s != "" {
+		if s := strings.TrimSpace(x); s != "" {
 			tokens = append(tokens, s)
 		}
 	}
@@ -62,19 +61,22 @@ func withoutTokens(original string, remove []*Resource) string {
 	return strings.Join(kept, ", ")
 }
 
-func optString(e *element, name string) any {
-	if v, ok := e.Get(name); ok {
-		return v
-	}
-	return nil
+// uiChange is one edited UI hint.
+type uiChange struct {
+	ID              *string     `json:"id"`
+	Type            *string     `json:"type"`
+	Target          *string     `json:"target"`
+	Removed         []*Resource `json:"removed"`
+	ResourcesBefore string      `json:"resources_before"`
+	ResourcesAfter  string      `json:"resources_after"`
 }
 
 // stripUIMax drops the two CPU MAX scalars (2,1) on clusters 0 and 2 from one UI hint.
-func stripUIMax(e *element) (*pycompat.Obj, int64, error) {
+func stripUIMax(e *element) (uiChange, int64, error) {
 	original := e.GetOr("Resources", "")
 	rows, err := ParseResources(original)
 	if err != nil {
-		return nil, 0, err
+		return uiChange{}, 0, err
 	}
 	var remove, kept []*Resource
 	clusters := map[int64]bool{}
@@ -87,27 +89,22 @@ func stripUIMax(e *element) (*pycompat.Obj, int64, error) {
 		}
 	}
 	if len(remove) != 2 || len(clusters) != 2 || !clusters[0] || !clusters[2] {
-		return nil, 0, auditErr("UI MAX shape mismatch; candidate refused")
+		return uiChange{}, 0, auditErr("UI MAX shape mismatch; candidate refused")
 	}
 	updated := withoutTokens(original, remove)
 	actual, err := ParseResources(updated)
 	if err != nil {
-		return nil, 0, err
+		return uiChange{}, 0, err
 	}
 	if !slices.EqualFunc(actual, kept, sameSemantics) {
-		return nil, 0, auditErr("retained resource changed")
+		return uiChange{}, 0, auditErr("retained resource changed")
 	}
 	e.Set("Resources", updated)
-	removed := []any{}
-	for _, r := range remove {
-		removed = append(removed, r.Obj())
-	}
 	typ, _ := Number(e.GetOr("Type", "0"))
-	return pycompat.NewObj("id", optString(e, "Id"), "type", optString(e, "Type"), "target", optString(e, "Target"),
-		"removed", removed, "resources_before", original, "resources_after", updated), typ, nil
+	return uiChange{optAttr(e, "Id"), optAttr(e, "Type"), optAttr(e, "Target"), remove, original, updated}, typ, nil
 }
 
-func editTree(blob []byte) ([]byte, []*pycompat.Obj, error) {
+func editTree(blob []byte) ([]byte, []uiChange, error) {
 	if bytes.Contains(bytes.ToUpper(blob), []byte("<!DOCTYPE")) {
 		return nil, nil, auditErr("unsupported XML declaration")
 	}
@@ -115,7 +112,7 @@ func editTree(blob []byte) ([]byte, []*pycompat.Obj, error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	var changes []*pycompat.Obj
+	var changes []uiChange
 	types := map[int64]bool{}
 	for _, e := range root.Iter("Config") {
 		hint, err := isUIHint(e)
@@ -149,8 +146,8 @@ func allTypes(types map[int64]bool) bool {
 
 func attrs(e *element) map[string]string {
 	m := map[string]string{}
-	for _, kv := range e.attrList() {
-		m[kv[0]] = kv[1]
+	for _, a := range e.Attrs {
+		m[a.Name.Local] = a.Value
 	}
 	return m
 }
@@ -221,14 +218,20 @@ func RunUICap(args []string, stdout io.Writer) error {
 	}
 	removed := 0
 	for _, c := range changes {
-		v, _ := c.Get("removed")
-		removed += len(v.([]any))
+		removed += len(c.Removed)
 	}
-	report := pycompat.NewObj(
-		"scope", "Offline scoped XML candidate; XML serialization may normalize whitespace, unrelated element/attribute/resource semantics checked; no active Perf reload or node change",
-		"source_sha256", sha(blob), "candidate_sha256", sha(result), "hint_count", len(changes),
-		"removed_max_resource_count", removed, "changes", changes)
-	if err := pycompat.WriteJSONFile(filepath.Join(dst, "manifest.json"), report, "  "); err != nil {
+	report := struct {
+		Scope           string     `json:"scope"`
+		SourceSHA256    string     `json:"source_sha256"`
+		CandidateSHA256 string     `json:"candidate_sha256"`
+		HintCount       int        `json:"hint_count"`
+		RemovedMax      int        `json:"removed_max_resource_count"`
+		Changes         []uiChange `json:"changes"`
+	}{
+		"Offline scoped XML candidate; XML serialization may normalize whitespace, unrelated element/attribute/resource semantics checked; no active Perf reload or node change",
+		sha(blob), sha(result), len(changes), removed, changes,
+	}
+	if err := cli.WriteJSONFile(filepath.Join(dst, "manifest.json"), report, "  "); err != nil {
 		return err
 	}
 	fmt.Fprintln(stdout, "PERF_UI_CANDIDATE_PASS:", len(changes), "UI hints,", removed, "MAX resources removed, other resources preserved")

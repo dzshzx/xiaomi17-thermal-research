@@ -10,14 +10,13 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"os"
 	"regexp"
 	"sort"
 	"strconv"
 	"strings"
-
-	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/pycompat"
 )
 
 // AuditError is a malformed or unsupported input.
@@ -32,7 +31,7 @@ var numberRE = regexp.MustCompile(`^-?(?:0[xX][0-9a-fA-F]+|[0-9]+)$`)
 // Number parses a decimal or 0x-prefixed numeric token (surrounding
 // whitespace allowed). Values beyond int64 saturate.
 func Number(s string) (int64, error) {
-	t := pycompat.Strip(s)
+	t := strings.TrimSpace(s)
 	if !numberRE.MatchString(t) {
 		r := []rune(t)
 		return 0, auditErr("invalid numeric token: %s", string(r[:min(40, len(r))]))
@@ -55,36 +54,50 @@ type Resource struct {
 	Opcode                string
 	Major, Minor, Cluster int64
 	TokenStart, TokenEnd  int
-	extra                 *pycompat.Obj
+	// ann is what the audit adds: the resource mapping and, for the legacy
+	// CPU frequency resources, the frequency prediction.
+	ann *annotation
 }
 
-// Obj is the resource as the reports write it.
-func (r *Resource) Obj() *pycompat.Obj {
-	o := pycompat.NewObj("kind", r.Kind)
+// annotation is the audit's view of one resource.
+type annotation struct {
+	Mapping   map[string]string `json:"mapping"`
+	Supported bool              `json:"supported"`
+	// Set when the logical cluster has no explicit binding.
+	ResolutionScope string `json:"resolution_scope,omitempty"`
+	// Set when it has one.
+	PhysicalCluster     *int64  `json:"physical_cluster,omitempty"`
+	CPUs                []int64 `json:"cpus,omitzero"`
+	FrequencyPrediction any     `json:"frequency_prediction,omitempty"`
+}
+
+// resourceJSON is a resource as the reports write it: value for a scalar,
+// count and payload for a vector, then the opcode fields and the annotation.
+type resourceJSON struct {
+	Kind             string  `json:"kind"`
+	Value            *int64  `json:"value,omitempty"`
+	Count            *int64  `json:"count,omitempty"`
+	Payload          []int64 `json:"payload,omitzero"`
+	PayloadSemantics string  `json:"payload_semantics,omitempty"`
+	Opcode           string  `json:"opcode"`
+	Major            int64   `json:"major"`
+	Minor            int64   `json:"minor"`
+	Cluster          int64   `json:"cluster"`
+	TokenStart       int     `json:"token_start"`
+	TokenEnd         int     `json:"token_end"`
+	*annotation
+}
+
+// MarshalJSON writes the resource as the reports write it.
+func (r *Resource) MarshalJSON() ([]byte, error) {
+	j := resourceJSON{Kind: r.Kind, Opcode: r.Opcode, Major: r.Major, Minor: r.Minor, Cluster: r.Cluster,
+		TokenStart: r.TokenStart, TokenEnd: r.TokenEnd, annotation: r.ann}
 	if r.Kind == "scalar" {
-		o.Set("value", r.Value)
+		j.Value = &r.Value
 	} else {
-		o.Set("count", r.Count)
-		o.Set("payload", r.Payload)
-		o.Set("payload_semantics", "opaque")
+		j.Count, j.Payload, j.PayloadSemantics = &r.Count, r.Payload, "opaque"
 	}
-	for _, kv := range [][2]any{{"opcode", r.Opcode}, {"major", r.Major}, {"minor", r.Minor}, {"cluster", r.Cluster}, {"token_start", r.TokenStart}, {"token_end", r.TokenEnd}} {
-		o.Set(kv[0].(string), kv[1])
-	}
-	if r.extra != nil {
-		for _, k := range r.extra.Keys() {
-			v, _ := r.extra.Get(k)
-			o.Set(k, v)
-		}
-	}
-	return o
-}
-
-func (r *Resource) set(k string, v any) {
-	if r.extra == nil {
-		r.extra = pycompat.NewObj()
-	}
-	r.extra.Set(k, v)
+	return json.Marshal(j)
 }
 
 func parseResource(values []int64, start int) (*Resource, int, error) {
@@ -119,12 +132,12 @@ func parseResource(values []int64, start int) (*Resource, int, error) {
 // empty token is allowed.
 func ParseResources(text string) ([]*Resource, error) {
 	raw := strings.Split(text, ",")
-	if pycompat.Strip(raw[len(raw)-1]) == "" {
+	if strings.TrimSpace(raw[len(raw)-1]) == "" {
 		raw = raw[:len(raw)-1]
 	}
 	values := make([]int64, 0, len(raw))
 	for _, x := range raw {
-		if pycompat.Strip(x) == "" {
+		if strings.TrimSpace(x) == "" {
 			return nil, auditErr("empty resource token")
 		}
 	}
@@ -160,25 +173,21 @@ func readXML(path string) (*element, error) {
 
 type resKey struct{ major, minor int64 }
 
-// resourceMap is (major, minor) -> attributes, in insertion order.
-type resourceMap struct {
-	keys  []resKey
-	attrs map[resKey]*pycompat.Obj
-}
+// resourceMap maps (major, minor) to the merged attributes of the resource.
+type resourceMap map[resKey]map[string]string
 
-func (m *resourceMap) entry(k resKey) *pycompat.Obj {
-	if o, ok := m.attrs[k]; ok {
+func (m resourceMap) entry(k resKey) map[string]string {
+	if o, ok := m[k]; ok {
 		return o
 	}
-	o := pycompat.NewObj()
-	m.keys = append(m.keys, k)
-	m.attrs[k] = o
+	o := map[string]string{}
+	m[k] = o
 	return o
 }
 
-func update(o *pycompat.Obj, e *element) {
-	for _, kv := range e.attrList() {
-		o.Set(kv[0], kv[1])
+func update(o map[string]string, e *element) {
+	for _, a := range e.Attrs {
+		o[a.Name.Local] = a.Value
 	}
 }
 
@@ -190,7 +199,7 @@ func attrNumber(e *element, name string) (int64, error) {
 	return Number(v)
 }
 
-func commonResources(path string) (*resourceMap, error) {
+func commonResources(path string) (resourceMap, error) {
 	root, err := readXML(path)
 	if err != nil {
 		return nil, err
@@ -199,7 +208,7 @@ func commonResources(path string) (*resourceMap, error) {
 	if p == nil {
 		return nil, auditErr("missing common PerfResources")
 	}
-	m := &resourceMap{attrs: map[resKey]*pycompat.Obj{}}
+	m := resourceMap{}
 	var major *int64
 	for _, e := range p.Children {
 		switch e.Tag {
@@ -217,13 +226,9 @@ func commonResources(path string) (*resourceMap, error) {
 			if err != nil {
 				return nil, err
 			}
-			k := resKey{*major, minor}
-			o := pycompat.NewObj()
+			o := map[string]string{}
 			update(o, e)
-			if _, ok := m.attrs[k]; !ok {
-				m.keys = append(m.keys, k)
-			}
-			m.attrs[k] = o
+			m[resKey{*major, minor}] = o
 		}
 	}
 	return m, nil
@@ -232,7 +237,7 @@ func commonResources(path string) (*resourceMap, error) {
 func targetNames(e *element) []string {
 	var names []string
 	for _, x := range strings.Split(e.GetOr("Target", ""), ",") {
-		if s := pycompat.Strip(x); s != "" {
+		if s := strings.TrimSpace(x); s != "" {
 			names = append(names, s)
 		}
 	}
@@ -254,7 +259,7 @@ func targetsInclude(e *element, platform string) bool {
 
 // buildResourceMap merges the common resources with the target overrides
 // that apply to platform.
-func buildResourceMap(common, target, platform string) (*resourceMap, error) {
+func buildResourceMap(common, target, platform string) (resourceMap, error) {
 	m, err := commonResources(common)
 	if err != nil {
 		return nil, err
@@ -285,28 +290,21 @@ func buildResourceMap(common, target, platform string) (*resourceMap, error) {
 }
 
 type cluster struct {
-	id   int64
-	typ  any
-	cpus []int64
+	ID   int64   `json:"id"`
+	Type *string `json:"type"`
+	CPUs []int64 `json:"cpus"`
 }
 
 type platformInfo struct {
-	platform string
-	socIDs   any
-	clusters []cluster
+	Platform string    `json:"platform"`
+	SocIDs   *string   `json:"soc_ids"`
+	Clusters []cluster `json:"clusters"`
 }
 
-func (p platformInfo) obj() *pycompat.Obj {
-	cs := []any{}
-	for _, c := range p.clusters {
-		cs = append(cs, pycompat.NewObj("id", c.id, "type", c.typ, "cpus", c.cpus))
-	}
-	return pycompat.NewObj("platform", p.platform, "soc_ids", p.socIDs, "clusters", cs)
-}
-
-func optAttr(e *element, name string) any {
+// optAttr is an attribute value, nil when absent.
+func optAttr(e *element, name string) *string {
 	if v, ok := e.Get(name); ok {
-		return v
+		return &v
 	}
 	return nil
 }
@@ -325,7 +323,7 @@ func clustersOf(config *element) ([]cluster, error) {
 		items = append(items, item{id: id, e: e})
 	}
 	sort.SliceStable(items, func(i, j int) bool { return items[i].id < items[j].id })
-	var out []cluster
+	out := []cluster{}
 	base := int64(0)
 	for _, it := range items {
 		n, err := attrNumber(it.e, "NumCores")
@@ -336,7 +334,7 @@ func clustersOf(config *element) ([]cluster, error) {
 		for c := base; c < base+n; c++ {
 			cpus = append(cpus, c)
 		}
-		out = append(out, cluster{id: it.id, typ: optAttr(it.e, "Type"), cpus: cpus})
+		out = append(out, cluster{ID: it.id, Type: optAttr(it.e, "Type"), CPUs: cpus})
 		base += n
 	}
 	return out, nil
@@ -360,7 +358,7 @@ func targetInfo(path, platform string) (platformInfo, error) {
 		if err != nil {
 			return platformInfo{}, err
 		}
-		found = append(found, platformInfo{platform: platform, socIDs: optAttr(info, "SocIds"), clusters: cs})
+		found = append(found, platformInfo{Platform: platform, SocIDs: optAttr(info, "SocIds"), Clusters: cs})
 	}
 	if len(found) != 1 {
 		return platformInfo{}, auditErr("target must resolve uniquely")
@@ -374,7 +372,7 @@ func frequencies(path string) ([]int64, error) {
 		return nil, err
 	}
 	var values []int64
-	for _, x := range pycompat.Fields(string(b)) {
+	for _, x := range strings.Fields(string(b)) {
 		v, err := Number(x)
 		if err != nil {
 			return nil, err
@@ -393,17 +391,33 @@ func frequencies(path string) ([]int64, error) {
 	return values, nil
 }
 
-func legacyPrediction(value int64, table []int64) *pycompat.Obj {
+// negativeRequest is the prediction of a negative legacy value.
+type negativeRequest struct {
+	Prediction string `json:"prediction"`
+	Raw        int64  `json:"raw"`
+}
+
+// frequencyPrediction is the predicted frequency of a legacy MHz request.
+type frequencyPrediction struct {
+	InputUnit         string `json:"input_unit"`
+	RequestedKHz      int64  `json:"requested_khz"`
+	PredictedKHz      int64  `json:"predicted_khz"`
+	Rule              string `json:"rule"`
+	OverOrdinaryTable bool   `json:"over_ordinary_table"`
+	Scope             string `json:"scope"`
+}
+
+func legacyPrediction(value int64, table []int64) any {
 	if value < 0 {
-		return pycompat.NewObj("prediction", "release/negative encoding requires runtime semantic verification", "raw", value)
+		return negativeRequest{"release/negative encoding requires runtime semantic verification", value}
 	}
 	requested := value * 1000
 	i := sort.Search(len(table), func(j int) bool { return table[j] >= requested })
-	return pycompat.NewObj("input_unit", "legacy MHz", "requested_khz", requested,
-		"predicted_khz", table[min(i, len(table)-1)],
-		"rule", "first available >= request, capped to last ordinary frequency",
-		"over_ordinary_table", i == len(table),
-		"scope", "ordinary captured list; boost/cache/sentinel handling not a live proof")
+	return frequencyPrediction{
+		InputUnit: "legacy MHz", RequestedKHz: requested, PredictedKHz: table[min(i, len(table)-1)],
+		Rule: "first available >= request, capped to last ordinary frequency", OverOrdinaryTable: i == len(table),
+		Scope: "ordinary captured list; boost/cache/sentinel handling not a live proof",
+	}
 }
 
 func sha(b []byte) string {

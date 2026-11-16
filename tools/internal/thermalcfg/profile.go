@@ -7,10 +7,9 @@ import (
 	"fmt"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"unicode/utf8"
-
-	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/pycompat"
 )
 
 // ProfileError is a profile that fails a schema check; no candidate is written.
@@ -48,15 +47,15 @@ func checkPlaintext(blob []byte) error {
 	return nil
 }
 
-// sectionFields parses one section body (the header line is skipped); text
-// after # is a comment.
+// sectionFields parses one section body (the header line is skipped); LF,
+// CR LF and a lone CR end a line, and text after # is a comment.
 func sectionFields(raw []byte) (map[string][]string, []string) {
 	fields := map[string][]string{}
 	var dups []string
-	lines := pycompat.SplitLines(string(raw))
+	lines := strings.FieldsFunc(string(raw), func(r rune) bool { return r == '\n' || r == '\r' })
 	for _, line := range lines[min(1, len(lines)):] {
 		clean, _, _ := strings.Cut(line, "#")
-		parts := pycompat.Fields(clean)
+		parts := strings.Fields(clean)
 		if len(parts) == 0 {
 			continue
 		}
@@ -109,7 +108,7 @@ func ints(b Block, key string) ([]int64, error) {
 	}
 	out := make([]int64, 0, len(vals))
 	for _, v := range vals {
-		n, err := pycompat.ParseInt(v)
+		n, err := strconv.ParseInt(v, 10, 64)
 		if err != nil {
 			return nil, profileErr("invalid %s in %s", key, b.Name)
 		}
@@ -214,14 +213,15 @@ func validateGPU(b Block) error {
 
 // GPURemoved is one removed dedicated GPU monitor.
 type GPURemoved struct {
-	Section, SHA256 string
-	Targets         []string
+	Section string   `json:"section"`
+	SHA256  string   `json:"sha256"`
+	Targets []string `json:"targets"`
 }
 
 // GPUMixed is a retained section that names gpu among other devices.
 type GPUMixed struct {
-	Section string
-	Devices []string
+	Section string   `json:"section"`
+	Devices []string `json:"devices"`
 }
 
 // GPUReport describes one GPU patch.
@@ -229,20 +229,6 @@ type GPUReport struct {
 	Removed               []GPURemoved
 	RetainedMixed         []GPUMixed
 	RemainingSectionCount int
-}
-
-// Obj is the report as the manifest writes it.
-func (r GPUReport) Obj() *pycompat.Obj {
-	removed := []any{}
-	for _, x := range r.Removed {
-		removed = append(removed, pycompat.NewObj("section", x.Section, "sha256", x.SHA256, "targets", x.Targets))
-	}
-	mixed := []any{}
-	for _, x := range r.RetainedMixed {
-		mixed = append(mixed, pycompat.NewObj("section", x.Section, "devices", x.Devices))
-	}
-	return pycompat.NewObj("removed", removed, "retained_mixed_gpu_sections", mixed,
-		"non_gpu_sections_byte_identical", true, "remaining_section_count", r.RemainingSectionCount)
 }
 
 // PatchGPU removes the validated monitor/device=gpu sections and keeps every
@@ -282,7 +268,7 @@ func PatchGPU(blob []byte) ([]byte, GPUReport, error) {
 			return nil, GPUReport{}, profileErr("dedicated GPU writer still present")
 		}
 	}
-	rep := GPUReport{RemainingSectionCount: len(after)}
+	rep := GPUReport{Removed: []GPURemoved{}, RetainedMixed: []GPUMixed{}, RemainingSectionCount: len(after)}
 	for _, b := range remove {
 		rep.Removed = append(rep.Removed, GPURemoved{Section: b.Name, SHA256: sha(b.Raw), Targets: b.Fields["target"]})
 	}

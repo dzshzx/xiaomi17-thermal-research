@@ -9,9 +9,9 @@ import (
 	"strings"
 )
 
-// element is an XML element tree in the shape of Python's ElementTree: text
-// before the first child, tail after the element, attributes in document
-// order. A comment is an element with comment set and its text in Text.
+// element is an XML element tree: text before the first child, tail after
+// the element, attributes in document order. A comment is an element with
+// comment set and its text in Text.
 type element struct {
 	Tag      string
 	Attrs    []xml.Attr
@@ -85,15 +85,6 @@ func (e *element) Iter(tag string) []*element {
 		}
 	}
 	walk(e)
-	return out
-}
-
-// attrMap is the attributes as an ordered object.
-func (e *element) attrList() [][2]string {
-	out := make([][2]string, len(e.Attrs))
-	for i, a := range e.Attrs {
-		out[i] = [2]string{a.Name.Local, a.Value}
-	}
 	return out
 }
 
@@ -175,8 +166,10 @@ var (
 		"\r", "&#13;", "\n", "&#10;", "\t", "&#09;")
 )
 
-// serialize writes root like Python's ET.tostring(root, encoding='utf-8',
-// xml_declaration=True).
+// serialize writes root after an XML declaration with single quotes:
+// attributes in document order with &, <, >, ", CR, LF and tab escaped,
+// text and tails with &, < and > escaped, comments as they were, and an
+// element without text or children as <Tag />.
 func serialize(root *element) []byte {
 	var b bytes.Buffer
 	b.WriteString("<?xml version='1.0' encoding='utf-8'?>\n")

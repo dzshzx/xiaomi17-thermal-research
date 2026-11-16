@@ -5,15 +5,13 @@ import (
 	"fmt"
 	"math/bits"
 	"strings"
-
-	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/pycompat"
 )
 
 // update runs the BAA updater on synthetic memory. Fixture currents are
 // algorithm inputs, not approved charging settings or device values.
 type update struct {
 	*gate
-	table            [][]string
+	table            []tableRow
 	nextAlloc        uint64
 	writes           [][3]uint64
 	frees            []uint64
@@ -23,7 +21,7 @@ type update struct {
 
 const payload = 0x500000
 
-func newUpdate(code map[uint64]insn, table [][]string, index int, ffc bool, rows [][3]uint64, allocationFailAt int) *update {
+func newUpdate(code map[uint64]insn, table []tableRow, index int, ffc bool, rows [][3]uint64, allocationFailAt int) *update {
 	g := newGate(code, table, 480, len(table)-2, 0, true)
 	g.sxtw = true
 	u := &update{gate: g, table: table, nextAlloc: 0x600000, allocationFailAt: allocationFailAt}
@@ -48,8 +46,7 @@ func newUpdate(code map[uint64]insn, table [][]string, index int, ffc bool, rows
 
 var errGuard = errors.New("driver guard rejected synthetic payload")
 
-func (u *update) run() (err error) {
-	defer recoverErr(&err)
+func (u *update) run() error {
 	pc := uint64(0xad1c)
 	for steps := 0; steps < 4000; steps++ {
 		if pc == 0xb0dc {
@@ -59,8 +56,12 @@ func (u *update) run() (err error) {
 			return errGuard
 		}
 		u.path = append(u.path, pc)
+		var err error
 		if pc, err = u.step(pc); err != nil {
 			return err
+		}
+		if u.err != nil {
+			return u.err
 		}
 	}
 	return errors.New("updater instruction budget exhausted")
@@ -89,7 +90,7 @@ func (u *update) step(pc uint64) (uint64, error) {
 	next := pc + 4
 	if strings.HasPrefix(in.op, "b.") {
 		if u.condition(in.op[2:]) {
-			return branchTarget(in.arg), nil
+			return u.branchTarget(in.arg), nil
 		}
 		return next, nil
 	}
@@ -101,7 +102,7 @@ func (u *update) step(pc uint64) (uint64, error) {
 }
 
 func (u *update) call(_ string, _ []string, arg string, next uint64) uint64 {
-	switch name := callee(arg); name {
+	switch name := u.callee(arg); name {
 	case "__mca_log_info", "__mca_log_err", "__mca_log_debug":
 		u.set("w0", val{})
 	case "memcpy":
@@ -112,7 +113,7 @@ func (u *update) call(_ string, _ []string, arg string, next uint64) uint64 {
 		u.frees = append(u.frees, u.get("x0").u)
 		u.set("x0", val{})
 	default:
-		panic(fmt.Errorf("unsubstituted call %s", name))
+		u.fail("unsubstituted call %s", name)
 	}
 	return next
 }
@@ -120,7 +121,8 @@ func (u *update) call(_ string, _ []string, arg string, next uint64) uint64 {
 func (u *update) memcpy() {
 	dst, src, n := u.get("x0").u, u.get("x1").u, u.get("x2").u
 	if n > 96 {
-		panic(errors.New("copy budget"))
+		u.fail("copy budget")
+		return
 	}
 	b := make([]uint64, n)
 	for i := range b {
@@ -135,7 +137,8 @@ func (u *update) memcpy() {
 func (u *update) kmalloc() {
 	n := u.get("x0").u
 	if n < 1 || n > 96 {
-		panic(errors.New("allocation fixture out of scope"))
+		u.fail("allocation fixture out of scope")
+		return
 	}
 	u.allocations++
 	if u.allocations == u.allocationFailAt {
@@ -245,20 +248,22 @@ func (u *update) and(_ string, a []string, _ string, next uint64) uint64 {
 
 func (u *update) cbz(op string, a []string, _ string, next uint64) uint64 {
 	if (u.get(a[0]).u == 0) == (op == "cbz") {
-		return branchTarget(a[1])
+		return u.branchTarget(a[1])
 	}
 	return next
 }
 
 func (u *update) tbz(op string, a []string, _ string, next uint64) uint64 {
-	on := u.get(a[0]).u&(1<<immediate(a[1][1:]).u) != 0
+	on := u.get(a[0]).u&(1<<u.immediate(a[1][1:]).u) != 0
 	if on == (op == "tbnz") {
-		return branchTarget(a[2])
+		return u.branchTarget(a[2])
 	}
 	return next
 }
 
-func (u *update) branch(_ string, _ []string, arg string, _ uint64) uint64 { return branchTarget(arg) }
+func (u *update) branch(_ string, _ []string, arg string, _ uint64) uint64 {
+	return u.branchTarget(arg)
+}
 
 func (u *update) nop(_ string, _ []string, _ string, next uint64) uint64 { return next }
 
@@ -283,11 +288,12 @@ func (u *update) condition(c string) bool {
 	case "cs":
 		return !x.less(y)
 	}
-	panic(fmt.Errorf("condition %s", c))
+	u.fail("condition %s", c)
+	return false
 }
 
 // gateFrom runs the gate on a copy of the updater's memory.
-func gateFrom(up *update, code map[uint64]insn, temp int64, previous int, hys int64, running bool) (*pycompat.Obj, error) {
+func gateFrom(up *update, code map[uint64]insn, temp int64, previous int, hys int64, running bool) (gateResult, error) {
 	g := newGate(code, up.table, temp, previous, hys, running)
 	// All copied memory is synthetic; preserve updater's new voltage tables.
 	g.mem = make(map[uint64]byte, len(up.mem))

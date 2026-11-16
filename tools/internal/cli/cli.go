@@ -1,9 +1,12 @@
-// Package cli holds the argument and path helpers the xtctool subcommands share.
+// Package cli holds the argument, path and JSON output helpers the xtctool
+// subcommands share.
 package cli
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"slices"
@@ -52,7 +55,7 @@ func Parse(args []string, want int, valued, flags []string) (Args, error) {
 }
 
 // Resolve makes path absolute and resolves symlinks in its longest existing
-// prefix, like Python's Path.resolve() on a path that may not exist yet.
+// prefix, so it also works for a path that does not exist yet.
 func Resolve(path string) (string, error) {
 	abs, err := filepath.Abs(path)
 	if err != nil {
@@ -147,4 +150,23 @@ func FindUp(rel string) (string, error) {
 		}
 		dir = parent
 	}
+}
+
+// WriteJSON writes v as JSON and a newline, each level indented by indent
+// ("" writes it on one line), without escaping <, > and &.
+func WriteJSON(w io.Writer, v any, indent string) error {
+	e := json.NewEncoder(w)
+	e.SetEscapeHTML(false)
+	e.SetIndent("", indent)
+	return e.Encode(v)
+}
+
+// WriteJSONFile writes v to path with WriteJSON.
+func WriteJSONFile(path string, v any, indent string) error {
+	f, err := os.Create(path)
+	if err != nil {
+		return err
+	}
+	err = WriteJSON(f, v, indent)
+	return errors.Join(err, f.Close())
 }

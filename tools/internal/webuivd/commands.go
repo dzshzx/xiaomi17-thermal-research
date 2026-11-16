@@ -19,7 +19,6 @@ import (
 	"unicode"
 
 	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/cli"
-	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/pycompat"
 )
 
 // Usage is the command help.
@@ -360,11 +359,11 @@ func parseStart(args []string) (startOptions, error) {
 		case flag == "--module" && len(args) > 0:
 			o.module, args = args[0], args[1:]
 		case flag == "--max-seconds" && len(args) > 0:
-			n, err := pycompat.ParseInt(args[0])
+			n, err := strconv.Atoi(strings.TrimSpace(args[0]))
 			if err != nil {
 				return o, err
 			}
-			o.maxSeconds, args = int(n), args[1:]
+			o.maxSeconds, args = n, args[1:]
 		case flag == "--no-bars":
 			o.extra = 0
 		default:
@@ -543,7 +542,7 @@ func cmdTap(args []string, stdout io.Writer) error {
 	}
 	var xy [2]int
 	for i, n := range nums {
-		f, err := pycompat.ParseFloat(n)
+		f, err := strconv.ParseFloat(strings.TrimSpace(n), 64)
 		if err != nil {
 			return err
 		}
@@ -604,7 +603,7 @@ func release() error {
 // backOutPage backs the module page out of the virtual display: left there,
 // releasing the display would move its task to the main display.
 func backOutPage(did int, stdout io.Writer) error {
-	page := pycompat.Strip(quiet("cat " + work + "/page 2>/dev/null"))
+	page := strings.TrimSpace(quiet("cat " + work + "/page 2>/dev/null"))
 	for range 4 {
 		acts, err := activities()
 		if err != nil {

@@ -2,6 +2,7 @@ package webuiagent
 
 import (
 	"bufio"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -16,7 +17,6 @@ import (
 	"github.com/chromedp/cdproto/page"
 
 	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/cli"
-	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/pycompat"
 )
 
 // Usage is the command help.
@@ -45,7 +45,7 @@ const Usage = `webui-agent：WebUI 自动化，经 Chrome DevTools 协议读页�
     viewport 宽 高 [倍率]          按手机尺寸模拟视口（CSS 像素；倍率默认 2），只对本次连接有效，配合 script 使用
     scheme light|dark             模拟浅色或深色模式，只对本次连接有效，配合 script 使用
     goto 网址                      打开另一个网址（模拟页用 ?sc= 切换场景）并等页面就绪
-    script                        从标准输入逐行读上面的命令（引号规则同 shell，# 开头为注释），在同一个连接里依次执行，遇错即停
+    script                        从标准输入逐行读上面的命令（一行一条命令，引号规则同 shell，# 开头为注释；不展开 $ 与反引号，; | & < > ( ) 要放进引号），在同一个连接里依次执行，遇错即停
 
 副作用：click / set / key / eval 会真的操作页面；连的是真实模块页面时，开关与保存会真的写配置。只读命令是
 targets、tree、text、wait、audit、shot。本命令不启动浏览器，也不碰模块文件。`
@@ -59,7 +59,7 @@ var (
 
 func domID(n Node) string {
 	if n.DOM == 0 {
-		return "None"
+		return "未知"
 	}
 	return strconv.FormatInt(n.DOM, 10)
 }
@@ -72,7 +72,7 @@ func audit(nodes []Node) (int, []string) {
 	seen := map[[2]string]int{}
 	count := 0
 	for _, n := range nodes {
-		if slices.Contains(namedRoles, n.Role) && pycompat.Strip(n.Name) == "" {
+		if slices.Contains(namedRoles, n.Role) && strings.TrimSpace(n.Name) == "" {
 			problems = append(problems, n.Role+" 没有名字（DOM 节点 "+domID(n)+"）")
 		}
 		if !slices.Contains(interactiveRoles, n.Role) {
@@ -87,7 +87,7 @@ func audit(nodes []Node) (int, []string) {
 	}
 	for _, rn := range order {
 		role, name, _ := strings.Cut(rn, "\x00")
-		if c := seen[[2]string{role, name}]; c > 1 && pycompat.Strip(name) != "" {
+		if c := seen[[2]string{role, name}]; c > 1 && strings.TrimSpace(name) != "" {
 			problems = append(problems, role+" 「"+name+"」有 "+strconv.Itoa(c)+" 个")
 		}
 	}
@@ -96,25 +96,40 @@ func audit(nodes []Node) (int, []string) {
 
 // ==================== output ====================
 
+// text is a decoded value as describe prints it: a string as is, anything
+// else as JSON.
+func text(v any) string {
+	if s, ok := v.(string); ok {
+		return s
+	}
+	b, err := json.Marshal(v)
+	if err != nil {
+		return fmt.Sprint(v)
+	}
+	return string(b)
+}
+
 func describe(n Node) string {
 	s := n.Role + " 「" + n.Name + "」"
 	if n.Value != "" && n.Value != nil {
-		s += " 值=" + pycompat.Str(n.Value)
+		s += " 值=" + text(n.Value)
 	}
 	if vt, ok := n.ValueText.(string); ok && vt != "" {
 		s += " 读数=" + vt
-	} else if !ok && !pycompat.IsFalsyJSON(n.ValueText) {
-		s += " 读数=" + pycompat.Str(n.ValueText)
+	} else if !ok && isSet(n.ValueText) {
+		s += " 读数=" + text(n.ValueText)
 	}
 	if n.Desc != "" {
 		s += " 说明=" + n.Desc
 	}
-	for _, k := range n.State.Keys() {
-		v, _ := n.State.Get(k)
-		if v == true || v == "true" {
+	for _, k := range stateProps {
+		v, ok := n.State[k]
+		switch {
+		case !ok:
+		case v == true || v == "true":
 			s += " " + k
-		} else {
-			s += " " + k + "=" + pycompat.Str(v)
+		default:
+			s += " " + k + "=" + text(v)
 		}
 	}
 	return s
@@ -136,7 +151,7 @@ func innerText(nodes []Node, top Node) string {
 	var walk func(Node)
 	walk = func(n Node) {
 		if n.Role == "StaticText" {
-			if t := pycompat.Strip(n.Name); t != "" {
+			if t := strings.TrimSpace(n.Name); t != "" {
 				out = append(out, t)
 			}
 		}
@@ -158,7 +173,7 @@ func printTree(w io.Writer, nodes []Node, all bool) {
 	}
 	hidden := func(n Node, above string) bool {
 		if n.Role == "StaticText" {
-			return strings.Contains(above, pycompat.Strip(n.Name))
+			return strings.Contains(above, strings.TrimSpace(n.Name))
 		}
 		return slices.Contains([]string{"generic", "none", "GenericContainer"}, n.Role) && n.Name == ""
 	}
@@ -343,7 +358,10 @@ func cmdEval(e env, rest []string) error {
 	if err != nil {
 		return err
 	}
-	return pycompat.WriteJSON(e.out, v, "")
+	if v == nil {
+		v = json.RawMessage("null")
+	}
+	return cli.WriteJSON(e.out, v, "")
 }
 
 func cmdViewport(e env, rest []string) error {
@@ -351,12 +369,11 @@ func cmdViewport(e env, rest []string) error {
 	if err != nil {
 		return err
 	}
-	w, err1 := pycompat.ParseInt(a[0])
-	h, err2 := pycompat.ParseInt(a[1])
-	var scale any = 2
-	var err3 error
+	w, err1 := strconv.Atoi(strings.TrimSpace(a[0]))
+	h, err2 := strconv.Atoi(strings.TrimSpace(a[1]))
+	scale, err3 := 2.0, error(nil)
 	if len(rest) > 3 {
-		scale, err3 = pycompat.ParseFloat(rest[3])
+		scale, err3 = strconv.ParseFloat(strings.TrimSpace(rest[3]), 64)
 	}
 	if err := errors.Join(err1, err2, err3); err != nil {
 		return err
@@ -428,7 +445,7 @@ func cmdScript(e env, _ []string) error {
 }
 
 func scriptLine(e env, line string) error {
-	words, err := shlexSplit(line)
+	words, err := splitWords(line)
 	if err != nil {
 		return err
 	}
@@ -439,7 +456,7 @@ func scriptLine(e env, line string) error {
 	if len(rest) > 0 && rest[0] == "script" {
 		return agentErr("script 里不能再嵌套 script")
 	}
-	fmt.Fprintln(e.out, "> "+pycompat.Strip(line))
+	fmt.Fprintln(e.out, "> "+strings.TrimSpace(line))
 	o := e.o
 	o.contains, o.all, o.full = lo.contains, lo.all, lo.full
 	return runCommand(env{e.p, o, e.out, e.in}, rest)

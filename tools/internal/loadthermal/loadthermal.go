@@ -13,124 +13,136 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
 
-	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/pycompat"
+	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/cli"
 )
 
 // Base is the unthrottled LMH limit of each policy.
 var Base = map[string]float64{"lmh6": 4608000, "lmh0": 3628800}
 
-// stepError is a malformed step directory; Summarize reports it as an error.
-type stepError struct{ msg string }
-
-func (e stepError) Error() string { return e.msg }
-
-func fail(format string, a ...any) { panic(stepError{fmt.Sprintf(format, a...)}) }
-
 // Row is one fast.csv sample by column name.
 type Row map[string]float64
 
-// Col returns a column of the row; a missing column is an error.
-func (r Row) Col(k string) float64 {
-	v, ok := r[k]
-	if !ok {
-		fail("fast.csv has no column %s", k)
-	}
-	return v
-}
+// requiredColumns are the fast.csv columns a summary reads whenever the step
+// has samples (lmh_step.sh writes them in both layouts).
+var requiredColumns = []string{"uptime", "tj0_max", "tj1_max", "lmh0", "lmh6"}
 
-// lines reads a text file as Python's text mode iterates it: universal
-// newlines, each line without its newline.
+// lines reads a text file as lines, each with its newline; CR LF and a lone
+// CR count as newlines.
 func lines(path string) ([]string, error) {
 	b, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err
 	}
 	s := strings.ReplaceAll(strings.ReplaceAll(string(b), "\r\n", "\n"), "\r", "\n")
-	out := strings.SplitAfter(s, "\n")
-	if out[len(out)-1] == "" {
-		out = out[:len(out)-1]
-	}
-	return out, nil
+	return slices.Collect(strings.Lines(s)), nil
 }
 
-func pyFloat(s string) float64 {
-	f, err := pycompat.ParseFloat(s)
-	if err != nil {
-		fail("%v", err)
+// optionalLines is lines of a file that may be missing (nil then).
+func optionalLines(path string) ([]string, error) {
+	ls, err := lines(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, nil
 	}
-	return f
+	return ls, err
 }
 
-func firstField(s string) string {
-	f := pycompat.Fields(s)
+func parseFloat(s string) (float64, error) {
+	return strconv.ParseFloat(strings.TrimSpace(s), 64)
+}
+
+func firstField(s string) (string, error) {
+	f := strings.Fields(s)
 	if len(f) == 0 {
-		fail("empty value in %q", s)
+		return "", fmt.Errorf("empty value in %q", s)
 	}
-	return f[0]
+	return f[0], nil
 }
 
-// metaLine folds one stripped meta.txt line into m.
-func metaLine(m *pycompat.Obj, line string) {
+// Meta is meta.txt of a step directory: load_start, load_end and
+// uptime_start as numbers, every other value as text.
+type Meta map[string]any
+
+// metaLine folds one trimmed meta.txt line into m.
+func metaLine(m Meta, line string) error {
 	for _, k := range []string{"load_start", "load_end", "uptime_start"} {
-		if strings.HasPrefix(line, k+"=") {
-			m.Set(k, pyFloat(firstField(strings.Split(line, "=")[1])))
+		if !strings.HasPrefix(line, k+"=") {
+			continue
+		}
+		v, err := firstField(strings.Split(line, "=")[1])
+		if err != nil {
+			return err
+		}
+		if m[k], err = parseFloat(v); err != nil {
+			return err
 		}
 	}
 	if strings.HasPrefix(line, "label=") || strings.HasPrefix(line, "usb=") {
-		for _, kv := range pycompat.Fields(line) {
+		for _, kv := range strings.Fields(line) {
 			if k, v, ok := strings.Cut(kv, "="); ok {
-				m.Set(k, v)
+				m[k] = v
 			}
 		}
 	}
 	if strings.HasPrefix(line, "ABORT") {
-		m.Set("abort", line)
+		m["abort"] = line
 	}
 	if strings.HasPrefix(line, "uptime_end=") && strings.Contains(line, "aborted=") {
-		m.Set("aborted", firstField(strings.Split(line, "aborted=")[1]))
+		v, err := firstField(strings.Split(line, "aborted=")[1])
+		if err != nil {
+			return err
+		}
+		m["aborted"] = v
 	}
+	return nil
 }
 
-// Meta parses meta.txt of a step directory.
-func Meta(d string) (m *pycompat.Obj, err error) {
-	defer recoverStep(&err)
+// ReadMeta parses meta.txt of a step directory.
+func ReadMeta(d string) (Meta, error) {
 	ls, err := lines(filepath.Join(d, "meta.txt"))
 	if err != nil {
 		return nil, err
 	}
-	m = pycompat.NewObj()
+	m := Meta{}
 	for _, l := range ls {
-		metaLine(m, pycompat.Strip(l))
+		if err := metaLine(m, strings.TrimSpace(l)); err != nil {
+			return nil, err
+		}
 	}
 	return m, nil
 }
 
-func recoverStep(err *error) {
-	if r := recover(); r != nil {
-		e, ok := r.(stepError)
-		if !ok {
-			panic(r)
-		}
-		*err = e
-	}
-}
-
-func metaFloat(m *pycompat.Obj, k string) float64 {
-	v, ok := m.Get(k)
+// Float returns a number field.
+func (m Meta) Float(k string) (float64, error) {
+	v, ok := m[k]
 	if !ok {
-		fail("meta.txt has no %s", k)
+		return 0, fmt.Errorf("meta.txt has no %s", k)
 	}
 	f, ok := v.(float64)
 	if !ok {
-		fail("meta.txt %s is not a number", k)
+		return 0, fmt.Errorf("meta.txt %s is not a number", k)
 	}
-	return f
+	return f, nil
 }
 
+// text returns a text field; ok is false when it is missing.
+func (m Meta) text(k string) (s string, ok bool, err error) {
+	v, ok := m[k]
+	if !ok {
+		return "", false, nil
+	}
+	s, isText := v.(string)
+	if !isText {
+		return "", true, fmt.Errorf("meta.txt %s is not text", k)
+	}
+	return s, true, nil
+}
+
+// fast reads fast.csv: the header and the rows whose every field is a number.
 func fast(d string) ([]string, []Row, error) {
 	ls, err := lines(filepath.Join(d, "fast.csv"))
 	if err != nil {
@@ -139,17 +151,17 @@ func fast(d string) ([]string, []Row, error) {
 	if len(ls) == 0 {
 		return []string{""}, nil, nil
 	}
-	hdr := strings.Split(pycompat.Strip(ls[0]), ",")
+	hdr := strings.Split(strings.TrimSpace(ls[0]), ",")
 	var rows []Row
 	for _, l := range ls[1:] {
-		p := strings.Split(pycompat.Strip(l), ",")
+		p := strings.Split(strings.TrimSpace(l), ",")
 		if len(p) != len(hdr) {
 			continue
 		}
 		r := Row{}
 		ok := true
 		for i, h := range hdr {
-			v, err := pycompat.ParseFloat(p[i])
+			v, err := parseFloat(p[i])
 			if err != nil {
 				ok = false
 				break
@@ -158,6 +170,13 @@ func fast(d string) ([]string, []Row, error) {
 		}
 		if ok {
 			rows = append(rows, r)
+		}
+	}
+	if len(rows) > 0 {
+		for _, k := range requiredColumns {
+			if !slices.Contains(hdr, k) {
+				return nil, nil, fmt.Errorf("fast.csv has no column %s", k)
+			}
 		}
 	}
 	return hdr, rows, nil
@@ -174,12 +193,10 @@ var totalRE = regexp.MustCompile(`^Total test time: ([\d.]+)`)
 
 // counters reads simpleperf --interval output, which is cumulative, as
 // per-interval rates.
-func counters(d, event string) []Sample {
-	ls, err := lines(filepath.Join(d, "cycles.txt"))
-	if errors.Is(err, os.ErrNotExist) {
-		return nil
-	} else if err != nil {
-		fail("%v", err)
+func counters(d, event string) ([]Sample, error) {
+	ls, err := optionalLines(filepath.Join(d, "cycles.txt"))
+	if err != nil {
+		return nil, err
 	}
 	pat := regexp.MustCompile(`^\s*(\d+)\s+([\d,]+)\s+` + regexp.QuoteMeta(event) + `\b`)
 	type block struct {
@@ -195,7 +212,11 @@ func counters(d, event string) []Sample {
 			cur[cpu] = n
 		}
 		if m := totalRE.FindStringSubmatch(l); m != nil {
-			blocks = append(blocks, block{pyFloat(m[1]), cur})
+			t, err := parseFloat(m[1])
+			if err != nil {
+				return nil, err
+			}
+			blocks = append(blocks, block{t, cur})
 			cur = map[int]int64{}
 		}
 	}
@@ -211,7 +232,7 @@ func counters(d, event string) []Sample {
 		}
 		pt, pc = b.t, b.c
 	}
-	return out
+	return out, nil
 }
 
 // Event is one trace line: time, tracepoint and arguments.
@@ -222,23 +243,27 @@ type Event struct {
 
 var traceRE = regexp.MustCompile(`\s(\d+\.\d+): (\w+): (.*)$`)
 
-func trace(d string) []Event {
-	ls, err := lines(filepath.Join(d, "trace.txt"))
-	if errors.Is(err, os.ErrNotExist) {
-		return nil
-	} else if err != nil {
-		fail("%v", err)
+func trace(d string) ([]Event, error) {
+	ls, err := optionalLines(filepath.Join(d, "trace.txt"))
+	if err != nil {
+		return nil, err
 	}
 	var ev []Event
 	for _, l := range ls {
 		if strings.HasPrefix(l, "#") {
 			continue
 		}
-		if m := traceRE.FindStringSubmatch(strings.TrimSuffix(l, "\n")); m != nil {
-			ev = append(ev, Event{pyFloat(m[1]), m[2], m[3]})
+		m := traceRE.FindStringSubmatch(strings.TrimSuffix(l, "\n"))
+		if m == nil {
+			continue
 		}
+		t, err := parseFloat(m[1])
+		if err != nil {
+			return nil, err
+		}
+		ev = append(ev, Event{t, m[2], m[3]})
 	}
-	return ev
+	return ev, nil
 }
 
 var (
@@ -306,7 +331,7 @@ func twMean(seq []point, a, b float64, initial *float64) *float64 {
 
 // pmuWindow is the mean PMU clock (GHz) and IPC of cpu over the counter
 // intervals (t-0.1, t] inside [a,b); nil without samples.
-func pmuWindow(cyc, ins []Sample, st0 float64, cpu int, a, b float64) (*float64, *float64) {
+func pmuWindow(cyc, ins []Sample, st0 float64, cpu int, a, b float64) (clk, ipc *float64, err error) {
 	var clks, ipcs []float64
 	for i := 0; i < len(cyc) && i < len(ins); i++ {
 		t := cyc[i].T
@@ -316,39 +341,51 @@ func pmuWindow(cyc, ins []Sample, st0 float64, cpu int, a, b float64) (*float64,
 		}
 		in, ok := ins[i].Rates[cpu]
 		if !ok {
-			fail("instructions interval %d has no cpu %d", i, cpu)
+			return nil, nil, fmt.Errorf("instructions interval %d has no cpu %d", i, cpu)
 		}
 		clks = append(clks, p)
 		ipcs = append(ipcs, in/p)
 	}
 	if len(clks) == 0 {
-		return nil, nil
+		return nil, nil, nil
 	}
-	clk := pycompat.Mean(clks) / 1e9
-	ipc := pycompat.Mean(ipcs)
-	return &clk, &ipc
+	c, n := mean(clks)/1e9, mean(ipcs)
+	return &c, &n, nil
 }
 
-// scaled is round(v/div, nd); nil when v is missing or zero.
-func scaled(v *float64, div float64, nd int) any {
+// scaled is v/div rounded to nd decimals; nil when v is missing or zero.
+func scaled(v *float64, div float64, nd int) *float64 {
 	if v == nil || *v == 0 {
 		return nil
 	}
-	return pycompat.Round(*v/div, nd)
+	r := round(*v/div, nd)
+	return &r
 }
 
-// Window are the inputs of the window statistics of one step.
+// Window are the inputs of the window statistics of one step: uptime_start
+// and load_start from meta.txt, the fast.csv rows, counters and trace events.
 type Window struct {
-	Meta   *pycompat.Obj
-	Rows   []Row
-	Cycles []Sample
-	Instr  []Sample
-	Events []Event
+	UptimeStart, LoadStart float64
+	Rows                   []Row
+	Cycles                 []Sample
+	Instr                  []Sample
+	Events                 []Event
+}
+
+// Stats are the statistics of one CPU over one window; a nil field has no
+// value there.
+type Stats struct {
+	Win        [2]float64 `json:"win"`
+	ReqGHz     *float64   `json:"req_ghz"`
+	LMHGHz     *float64   `json:"lmh_ghz"`
+	PMUGHz     *float64   `json:"pmu_ghz"`
+	PMUOverReq *float64   `json:"pmu_over_req"`
+	IPC        *float64   `json:"ipc"`
+	TjMedianC  *float64   `json:"tj_median_c"`
 }
 
 // Stats are the statistics of one CPU over [a,b).
-func (w Window) Stats(cpu int, a, b float64) *pycompat.Obj {
-	st0 := metaFloat(w.Meta, "uptime_start")
+func (w Window) Stats(cpu int, a, b float64) (Stats, error) {
 	pol, lmhKey, tjKey := 0, "lmh0", "tj0_max"
 	if cpu >= 6 {
 		pol, lmhKey, tjKey = 6, "lmh6", "tj1_max"
@@ -356,64 +393,80 @@ func (w Window) Stats(cpu int, a, b float64) *pycompat.Obj {
 	req := twMean(series(w.Events, "req", cpu), a, b, nil)
 	base := Base[lmhKey]
 	lmh := twMean(series(w.Events, "lmh", pol), a, b, &base)
-	clk, ipc := pmuWindow(w.Cycles, w.Instr, st0, cpu, a, b)
+	clk, ipc, err := pmuWindow(w.Cycles, w.Instr, w.UptimeStart, cpu, a, b)
+	if err != nil {
+		return Stats{}, err
+	}
 	var tj []float64
 	for _, r := range w.Rows {
-		if u := r.Col("uptime"); a <= u && u < b {
-			tj = append(tj, r.Col(tjKey))
+		if u := r["uptime"]; a <= u && u < b {
+			tj = append(tj, r[tjKey])
 		}
 	}
-	ls := metaFloat(w.Meta, "load_start")
-	var over, tjMed any
+	s := Stats{
+		Win:    [2]float64{round(a-w.LoadStart, 1), round(b-w.LoadStart, 1)},
+		ReqGHz: scaled(req, 1e6, 3), LMHGHz: scaled(lmh, 1e6, 3), PMUGHz: scaled(clk, 1, 3), IPC: scaled(ipc, 1, 2),
+	}
 	if clk != nil && *clk != 0 && req != nil && *req != 0 {
-		over = pycompat.Round(*clk*1e6 / *req, 3)
+		over := round(*clk*1e6 / *req, 3)
+		s.PMUOverReq = &over
 	}
 	if len(tj) > 0 {
-		tjMed = pycompat.Round(pycompat.Median(tj)/1000, 1)
+		med := round(median(tj)/1000, 1)
+		s.TjMedianC = &med
 	}
-	return pycompat.NewObj("win", []float64{pycompat.Round(a-ls, 1), pycompat.Round(b-ls, 1)},
-		"req_ghz", scaled(req, 1e6, 3), "lmh_ghz", scaled(lmh, 1e6, 3), "pmu_ghz", scaled(clk, 1, 3),
-		"pmu_over_req", over, "ipc", scaled(ipc, 1, 2), "tj_median_c", tjMed)
+	return s, nil
 }
 
 func column(rows []Row, k string) []float64 {
 	out := make([]float64, len(rows))
 	for i, r := range rows {
-		out[i] = r.Col(k)
+		out[i] = r[k]
 	}
 	return out
 }
 
-func lmhDropAndTail(s *pycompat.Obj, rows, tail []Row, t0 float64) {
+// Summary is the JSON summary of one step; which keys it has depends on the
+// layout and on what the step recorded.
+type Summary map[string]any
+
+// firstDrop is the first sample at or after load start below the base limit.
+type firstDrop struct {
+	DtS   float64 `json:"dt_s"`
+	Limit float64 `json:"limit"`
+	TjC   float64 `json:"tj_c"`
+}
+
+func lmhDropAndTail(s Summary, rows, tail []Row, t0 float64) {
 	for _, kt := range [][2]string{{"lmh6", "tj1_max"}, {"lmh0", "tj0_max"}} {
 		key, tj := kt[0], kt[1]
-		var first any
+		var first *firstDrop
 		for _, r := range rows {
-			if r.Col("uptime") >= t0 && r.Col(key) < Base[key] {
-				first = pycompat.NewObj("dt_s", pycompat.Round(r.Col("uptime")-t0, 3), "limit", r.Col(key), "tj_c", r.Col(tj)/1000)
+			if r["uptime"] >= t0 && r[key] < Base[key] {
+				first = &firstDrop{round(r["uptime"]-t0, 3), r[key], r[tj] / 1000}
 				break
 			}
 		}
-		s.Set(key+"_first_drop", first)
+		s[key+"_first_drop"] = first
 		if len(tail) > 0 {
-			s.Set(key+"_tail_median", pycompat.Median(column(tail, key)))
+			s[key+"_tail_median"] = median(column(tail, key))
 			temps := column(tail, tj)
-			s.Set(tj+"_tail_median_c", pycompat.Round(pycompat.Median(temps)/1000, 1))
+			s[tj+"_tail_median_c"] = round(median(temps)/1000, 1)
 			sort.Float64s(temps)
-			s.Set(tj+"_tail_p90_c", pycompat.Round(temps[int(math.Floor(0.9*float64(len(tail))))]/1000, 1))
+			s[tj+"_tail_p90_c"] = round(temps[int(math.Floor(0.9*float64(len(tail))))]/1000, 1)
 		}
 	}
 }
 
 func rowMax(r Row, sensors []string) float64 {
-	m := r.Col(sensors[0])
+	m := r[sensors[0]]
 	for _, h := range sensors[1:] {
-		m = math.Max(m, r.Col(h))
+		m = math.Max(m, r[h])
 	}
 	return m
 }
 
-func loadPeak(s *pycompat.Obj, sensors []string, load []Row, t0 float64) {
+func loadPeak(s Summary, sensors []string, load []Row, t0 float64) {
 	pk := load[0]
 	for _, r := range load[1:] {
 		if rowMax(r, sensors) > rowMax(pk, sensors) {
@@ -422,28 +475,28 @@ func loadPeak(s *pycompat.Obj, sensors []string, load []Row, t0 float64) {
 	}
 	ph := sensors[0]
 	for _, h := range sensors[1:] {
-		if pk.Col(h) > pk.Col(ph) {
+		if pk[h] > pk[ph] {
 			ph = h
 		}
 	}
-	s.Set("load_peak_sensor", []any{ph, pk.Col(ph) / 1000, pycompat.Round(pk.Col("uptime")-t0, 2)})
+	s["load_peak_sensor"] = []any{ph, pk[ph] / 1000, round(pk["uptime"]-t0, 2)}
 	n := 0
 	for _, r := range load {
 		if rowMax(r, sensors) >= 105000 {
 			n++
 		}
 	}
-	s.Set("load_samples_ge_105c", n)
+	s["load_samples_ge_105c"] = n
 }
 
-func tailLeaders(s *pycompat.Obj, sensors []string, tail []Row) {
+func tailLeaders(s Summary, sensors []string, tail []Row) error {
 	type kv struct {
 		h string
 		v float64
 	}
 	med := make([]kv, len(sensors))
 	for i, h := range sensors {
-		med[i] = kv{h, pycompat.Median(column(tail, h)) / 1000}
+		med[i] = kv{h, median(column(tail, h)) / 1000}
 	}
 	var order []string
 	lead := map[string]int{}
@@ -451,12 +504,12 @@ func tailLeaders(s *pycompat.Obj, sensors []string, tail []Row) {
 		for _, grp := range []string{"cpu-1-", "cpu-0-"} {
 			var best string
 			for _, h := range sensors {
-				if (strings.HasPrefix(h, grp) || strings.HasPrefix(h, "cpullc-"+grp[4:5])) && (best == "" || r.Col(h) > r.Col(best)) {
+				if (strings.HasPrefix(h, grp) || strings.HasPrefix(h, "cpullc-"+grp[4:5])) && (best == "" || r[h] > r[best]) {
 					best = h
 				}
 			}
 			if best == "" {
-				fail("no %s sensors", grp)
+				return fmt.Errorf("no %s sensors", grp)
 			}
 			if _, ok := lead[best]; !ok {
 				order = append(order, best)
@@ -465,7 +518,7 @@ func tailLeaders(s *pycompat.Obj, sensors []string, tail []Row) {
 		}
 	}
 	for i := range med {
-		med[i].v = pycompat.Round(med[i].v, 1)
+		med[i].v = round(med[i].v, 1)
 	}
 	sort.SliceStable(med, func(i, j int) bool { return med[i].v > med[j].v })
 	top := []any{}
@@ -477,21 +530,13 @@ func tailLeaders(s *pycompat.Obj, sensors []string, tail []Row) {
 	for _, h := range order[:min(6, len(order))] {
 		counts = append(counts, []any{h, lead[h]})
 	}
-	s.Set("sensor_tail_median_top", top)
-	s.Set("sensor_tail_leader_counts", counts)
-}
-
-func contains(hdr []string, k string) bool {
-	for _, h := range hdr {
-		if h == k {
-			return true
-		}
-	}
-	return false
+	s["sensor_tail_median_top"] = top
+	s["sensor_tail_leader_counts"] = counts
+	return nil
 }
 
 // sensorLeaders adds the per-sensor leaders of the load and tail windows (v2 layout only).
-func sensorLeaders(s *pycompat.Obj, hdr []string, load, tail []Row, t0 float64) {
+func sensorLeaders(s Summary, hdr []string, load, tail []Row, t0 float64) error {
 	var sensors []string
 	for _, h := range hdr {
 		if strings.HasPrefix(h, "cpu-") || strings.HasPrefix(h, "cpullc-") {
@@ -502,42 +547,41 @@ func sensorLeaders(s *pycompat.Obj, hdr []string, load, tail []Row, t0 float64) 
 		loadPeak(s, sensors, load, t0)
 	}
 	if len(sensors) > 0 && len(tail) > 0 {
-		tailLeaders(s, sensors, tail)
+		return tailLeaders(s, sensors, tail)
 	}
+	return nil
 }
 
-func dyntjReadback(s *pycompat.Obj, hdr []string, m *pycompat.Obj, load []Row) {
-	if !contains(hdr, "dyntj") || len(load) == 0 {
-		return
+func dyntjReadback(s Summary, hdr []string, m Meta, load []Row) error {
+	if !slices.Contains(hdr, "dyntj") || len(load) == 0 {
+		return nil
 	}
-	s.Set("dyntj_readback_frac_target", nil)
-	v, ok := m.Get("dyntj")
-	if !ok || v == "none" {
-		return
+	s["dyntj_readback_frac_target"] = nil
+	str, ok, err := m.text("dyntj")
+	if err != nil || !ok || str == "none" {
+		return err
 	}
-	str, isStr := v.(string)
-	if !isStr {
-		fail("meta.txt dyntj is not text")
+	tgt, err := parseFloat(str)
+	if err != nil {
+		return err
 	}
-	tgt := pyFloat(str)
 	n := 0
 	for _, r := range load {
-		if r.Col("dyntj") == tgt {
+		if r["dyntj"] == tgt {
 			n++
 		}
 	}
-	s.Set("dyntj_readback_frac_target", pycompat.Round(float64(n)/float64(len(load)), 3))
+	s["dyntj_readback_frac_target"] = round(float64(n)/float64(len(load)), 3)
+	return nil
 }
 
-func holdRewrites(s *pycompat.Obj, d string) {
-	b, err := os.ReadFile(filepath.Join(d, "hold.log"))
+func holdRewrites(s Summary, d string) error {
+	ls, err := lines(filepath.Join(d, "hold.log"))
 	if errors.Is(err, os.ErrNotExist) {
-		return
+		return nil
 	} else if err != nil {
-		fail("%v", err)
+		return err
 	}
-	text := strings.ReplaceAll(strings.ReplaceAll(string(b), "\r\n", "\n"), "\r", "\n")
-	ls := pycompat.SplitLines(text)
 	for _, k := range []string{"dyntj", "policy6", "hwtrip"} {
 		n := 0
 		for _, l := range ls {
@@ -545,113 +589,154 @@ func holdRewrites(s *pycompat.Obj, d string) {
 				n++
 			}
 		}
-		s.Set("hold_rewrites_"+k, n)
+		s["hold_rewrites_"+k] = n
 	}
+	return nil
 }
 
-func releaseTimes(s *pycompat.Obj, rows []Row, t1 float64) {
+func releaseTimes(s Summary, rows []Row, t1 float64) {
 	for _, key := range []string{"lmh6", "lmh0"} {
-		var dt any
+		var dt *float64
 		for _, r := range rows {
-			if r.Col("uptime") >= t1 && r.Col(key) >= Base[key] {
-				dt = pycompat.Round(r.Col("uptime")-t1, 3)
+			if r["uptime"] >= t1 && r[key] >= Base[key] {
+				v := round(r["uptime"]-t1, 3)
+				dt = &v
 				break
 			}
 		}
-		s.Set(key+"_release_dt_s", dt)
+		s[key+"_release_dt_s"] = dt
 	}
 }
 
-func metaGet(m *pycompat.Obj, k string) any {
-	v, _ := m.Get(k)
-	return v
-}
-
-func loadEnd(m *pycompat.Obj, t0 float64) float64 {
+// loadEnd is load_end, capped at load_start + load_s: loads stop via
+// `timeout load_s`, and the recorded load_end can be later because the
+// control loop finishes its own iterations first.
+func loadEnd(m Meta, t0 float64) (float64, error) {
+	end, err := m.Float("load_end")
+	if err != nil {
+		return 0, err
+	}
 	limit := 1e9
-	if v, ok := m.Get("load_s"); ok {
-		s, isStr := v.(string)
-		if !isStr {
-			fail("meta.txt load_s is not text")
+	if s, ok, err := m.text("load_s"); err != nil {
+		return 0, err
+	} else if ok {
+		if limit, err = parseFloat(s); err != nil {
+			return 0, err
 		}
-		limit = pyFloat(s)
 	}
-	return math.Min(metaFloat(m, "load_end"), t0+limit)
+	return math.Min(end, t0+limit), nil
 }
 
-func cpuList(m *pycompat.Obj) []int {
-	v, _ := m.Get("cpus")
-	s, ok := v.(string)
+func cpuList(m Meta) ([]int, error) {
+	s, ok := m["cpus"].(string)
 	if !ok {
-		fail("meta.txt has no cpus")
+		return nil, errors.New("meta.txt has no cpus")
 	}
 	var cpus []int
 	for _, c := range strings.Split(s, ",") {
-		n, err := pycompat.ParseInt(c)
+		n, err := strconv.Atoi(strings.TrimSpace(c))
 		if err != nil {
-			fail("%v", err)
+			return nil, err
 		}
-		cpus = append(cpus, int(n))
+		cpus = append(cpus, n)
 	}
-	return cpus
+	return cpus, nil
 }
 
-func (w Window) cpuWindows(cpus []int, t0, t1 float64) *pycompat.Obj {
-	out := pycompat.NewObj()
+func (w Window) cpuWindows(cpus []int, t0, t1 float64) (map[string][]Stats, error) {
+	out := map[string][]Stats{}
 	for _, c := range cpus {
 		if c != 0 && c != 6 && c != 7 {
 			continue
 		}
-		var stats []any
+		var stats []Stats
 		for _, ab := range [][2]float64{{t0 + 0.2, t0 + 1.2}, {t0 + 1.2, t0 + 4.0}, {t1 - 8, t1}} {
-			stats = append(stats, w.Stats(c, ab[0], ab[1]))
+			st, err := w.Stats(c, ab[0], ab[1])
+			if err != nil {
+				return nil, err
+			}
+			stats = append(stats, st)
 		}
-		out.Set(strconv.Itoa(c), stats)
+		out[strconv.Itoa(c)] = stats
 	}
-	return out
+	return out, nil
 }
 
+// readWindow reads what the window statistics of a step directory use, and
+// the fast.csv header.
+func readWindow(d string, m Meta) (w Window, hdr []string, err error) {
+	if w.UptimeStart, err = m.Float("uptime_start"); err != nil {
+		return w, nil, err
+	}
+	if w.LoadStart, err = m.Float("load_start"); err != nil {
+		return w, nil, err
+	}
+	if hdr, w.Rows, err = fast(d); err != nil {
+		return w, nil, err
+	}
+	if w.Cycles, err = counters(d, "cpu-cycles"); err != nil {
+		return w, nil, err
+	}
+	if w.Instr, err = counters(d, "instructions"); err != nil {
+		return w, nil, err
+	}
+	w.Events, err = trace(d)
+	return w, hdr, err
+}
+
+var metaKeys = []string{"label", "cpus", "kind", "fixf", "dyntj", "hwtrip", "abort_tj", "usb", "batt_temp", "aborted", "abort"}
+
 // Summarize summarizes one step directory.
-func Summarize(d string) (s *pycompat.Obj, err error) {
-	defer recoverStep(&err)
-	m, err := Meta(d)
+func Summarize(d string) (Summary, error) {
+	m, err := ReadMeta(d)
 	if err != nil {
 		return nil, err
 	}
-	hdr, rows, err := fast(d)
+	w, hdr, err := readWindow(d, m)
 	if err != nil {
 		return nil, err
 	}
-	// loads stop via `timeout load_s`; the recorded load_end can be later
-	// because the control loop finishes its own iterations first
-	t0 := metaFloat(m, "load_start")
-	t1 := loadEnd(m, t0)
-	cpus := cpuList(m)
-	w := Window{Meta: m, Rows: rows, Cycles: counters(d, "cpu-cycles"), Instr: counters(d, "instructions"), Events: trace(d)}
+	t0 := w.LoadStart
+	t1, err := loadEnd(m, t0)
+	if err != nil {
+		return nil, err
+	}
+	cpus, err := cpuList(m)
+	if err != nil {
+		return nil, err
+	}
 	var load, tail []Row
-	for _, r := range rows {
-		if u := r.Col("uptime"); t0 <= u && u < t1 {
+	for _, r := range w.Rows {
+		if u := r["uptime"]; t0 <= u && u < t1 {
 			load = append(load, r)
 			if u >= t1-8 {
 				tail = append(tail, r)
 			}
 		}
 	}
-	s = pycompat.NewObj()
-	for _, k := range []string{"label", "cpus", "kind", "fixf", "dyntj", "hwtrip", "abort_tj", "usb", "batt_temp", "aborted", "abort"} {
-		s.Set(k, metaGet(m, k))
+	s := Summary{}
+	for _, k := range metaKeys {
+		s[k] = m[k]
 	}
-	s.Set("samples", len(rows))
-	s.Set("load_s", pycompat.Round(t1-t0, 2))
-	lmhDropAndTail(s, rows, tail, t0)
-	sensorLeaders(s, hdr, load, tail, t0)
-	dyntjReadback(s, hdr, m, load)
-	if contains(hdr, "p6_max") && len(tail) > 0 {
-		s.Set("p6_max_tail_median", pycompat.Median(column(tail, "p6_max")))
+	s["samples"] = len(w.Rows)
+	s["load_s"] = round(t1-t0, 2)
+	lmhDropAndTail(s, w.Rows, tail, t0)
+	if err := sensorLeaders(s, hdr, load, tail, t0); err != nil {
+		return nil, err
 	}
-	holdRewrites(s, d)
-	s.Set("windows", w.cpuWindows(cpus, t0, t1))
-	releaseTimes(s, rows, t1)
+	if err := dyntjReadback(s, hdr, m, load); err != nil {
+		return nil, err
+	}
+	if slices.Contains(hdr, "p6_max") && len(tail) > 0 {
+		s["p6_max_tail_median"] = median(column(tail, "p6_max"))
+	}
+	if err := holdRewrites(s, d); err != nil {
+		return nil, err
+	}
+	if s["windows"], err = w.cpuWindows(cpus, t0, t1); err != nil {
+		return nil, err
+	}
+	releaseTimes(s, w.Rows, t1)
 	return s, nil
 }
 
@@ -661,7 +746,7 @@ func Run(args []string, stdout io.Writer) error {
 	if len(args) < 1 {
 		return errors.New("usage: load-thermal ROOT STEP [STEP ...]")
 	}
-	out := []any{}
+	out := []Summary{}
 	for _, n := range args[1:] {
 		d := n
 		if !filepath.IsAbs(n) {
@@ -673,5 +758,5 @@ func Run(args []string, stdout io.Writer) error {
 		}
 		out = append(out, s)
 	}
-	return pycompat.WriteJSON(stdout, out, " ")
+	return cli.WriteJSON(stdout, out, " ")
 }

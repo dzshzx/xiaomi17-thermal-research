@@ -21,8 +21,6 @@ import (
 	"slices"
 	"strconv"
 	"strings"
-
-	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/pycompat"
 )
 
 // Pin is the SHA-256 of the only quick-charge KO the replay was checked against.
@@ -76,8 +74,11 @@ type gate struct {
 	r     map[string]uint64
 	mem   map[uint64]byte
 	path  []uint64
-	calls []any
+	calls []gateCall
 	cmp   cmpState
+	// err is the first operand or call the replay could not execute; the
+	// run stops after the instruction that set it.
+	err error
 	// sxtw lets a shift operand sign-extend a word (the updater needs it).
 	sxtw bool
 	// record, when set, sees every memory write.
@@ -91,22 +92,19 @@ const (
 	addrS = 0x300000
 )
 
-func row(table [][]string, i int) []string {
+// tableRow is the part of a temperature table row the replay uses: the
+// temperature bounds and hysteresis (0..3) and the maximum current (4).
+type tableRow [5]int64
+
+// row is table[i]; a negative i counts from the end.
+func row(table []tableRow, i int) tableRow {
 	if i < 0 {
 		i += len(table)
 	}
 	return table[i]
 }
 
-func atoi(s string) int64 {
-	n, err := pycompat.ParseInt(s)
-	if err != nil {
-		panic(fmt.Errorf("table value %q: %w", s, err))
-	}
-	return n
-}
-
-func newGate(code map[uint64]insn, table [][]string, temp int64, previous int, hys int64, running bool) *gate {
+func newGate(code map[uint64]insn, table []tableRow, temp int64, previous int, hys int64, running bool) *gate {
 	g := &gate{code: code, temp: temp, r: map[string]uint64{}, mem: map[uint64]byte{}, cmp: cmpState{width: 64}}
 	g.set("sp", unsigned(addrS))
 	g.set("x19", unsigned(addrD))
@@ -117,16 +115,16 @@ func newGate(code map[uint64]insn, table [][]string, temp int64, previous int, h
 	g.put(addrD+2336, addrT, 8)
 	g.put(addrD+2816, uint64(previous), 4)
 	g.put(addrD+2580, uint64(hys), 4)
-	g.put(addrD+2716, uint64(atoi(row(table, previous)[4])), 4)
+	g.put(addrD+2716, uint64(row(table, previous)[4]), 4)
 	g.put(addrD+2568, 0, 4)
 	for i, rw := range table {
 		base := uint64(addrT + i*72)
 		for j := range 5 {
-			g.put(base+uint64(j*4), uint64(atoi(rw[j])), 4)
+			g.put(base+uint64(j*4), uint64(rw[j]), 4)
 		}
 		// Minimal usable normal volt table, no FFC; the volt contents aren't read here.
 		v := uint64(0)
-		if atoi(rw[4]) != 0 {
+		if rw[4] != 0 {
 			v = 0x400000
 		}
 		g.put(base+24, v, 4)
@@ -141,9 +139,16 @@ func b2u(b bool) uint64 {
 	return 0
 }
 
+// fail records the first error of the run.
+func (g *gate) fail(format string, a ...any) {
+	if g.err == nil {
+		g.err = fmt.Errorf(format, a...)
+	}
+}
+
 func (g *gate) get(k string) val {
 	if strings.HasPrefix(k, "#") {
-		return immediate(k[1:])
+		return g.immediate(k[1:])
 	}
 	switch {
 	case k == "xzr" || k == "wzr":
@@ -154,8 +159,9 @@ func (g *gate) get(k string) val {
 	return unsigned(g.r[k])
 }
 
-// immediate parses an operand literal like Python's int(s, 0).
-func immediate(s string) val {
+// immediate parses an operand literal: optional sign, then decimal or
+// 0x-prefixed hexadecimal digits.
+func (g *gate) immediate(s string) val {
 	neg := strings.HasPrefix(s, "-")
 	t := strings.TrimPrefix(strings.TrimPrefix(s, "-"), "+")
 	base := 10
@@ -164,7 +170,8 @@ func immediate(s string) val {
 	}
 	u, err := strconv.ParseUint(t, base, 64)
 	if err != nil {
-		panic(fmt.Errorf("immediate %q: %w", s, err))
+		g.fail("immediate %q: %w", s, err)
+		return val{}
 	}
 	if neg && u != 0 {
 		return val{u: -u, neg: true}
@@ -204,7 +211,8 @@ var addressRE = regexp.MustCompile(`^\[([^]]+)\](!?)$`)
 func (g *gate) address(s string) uint64 {
 	m := addressRE.FindStringSubmatch(s)
 	if m == nil {
-		panic(fmt.Errorf("address operand %q", s))
+		g.fail("address operand %q", s)
+		return 0
 	}
 	parts := operands(m[1])
 	v := g.get(parts[0]).u
@@ -227,9 +235,10 @@ func (g *gate) shift(v val, s string) val {
 	}
 	f := strings.Fields(s)
 	if len(f) != 2 {
-		panic(fmt.Errorf("shift %q", s))
+		g.fail("shift %q", s)
+		return v
 	}
-	n := immediate(strings.TrimLeft(f[1], "#")).u
+	n := g.immediate(strings.TrimLeft(f[1], "#")).u
 	switch f[0] {
 	case "lsl":
 		return unsigned(v.u << n)
@@ -238,7 +247,8 @@ func (g *gate) shift(v val, s string) val {
 	case "asr":
 		return signedVal(int64(v.u) >> n)
 	}
-	panic(fmt.Errorf("shift %q", s))
+	g.fail("shift %q", s)
+	return v
 }
 
 // operands splits an operand list on the commas outside brackets.
@@ -272,24 +282,26 @@ func insideBrackets(rest string) bool {
 	return false
 }
 
-func branchTarget(s string) uint64 {
+func (g *gate) branchTarget(s string) uint64 {
 	f := strings.Fields(s)
 	if len(f) == 0 {
-		panic(fmt.Errorf("branch target %q", s))
+		g.fail("branch target %q", s)
+		return 0
 	}
 	u, err := strconv.ParseUint(f[0], 16, 64)
 	if err != nil {
-		panic(fmt.Errorf("branch target %q: %w", s, err))
+		g.fail("branch target %q: %w", s, err)
 	}
 	return u
 }
 
 var calleeRE = regexp.MustCompile(`<([^>]+)>`)
 
-func callee(arg string) string {
+func (g *gate) callee(arg string) string {
 	m := calleeRE.FindStringSubmatch(arg)
 	if m == nil {
-		panic(fmt.Errorf("call without symbol: %q", arg))
+		g.fail("call without symbol: %q", arg)
+		return ""
 	}
 	return m[1]
 }
@@ -327,9 +339,8 @@ var gateOps = map[string]gateOp{
 	"b": (*gate).opB, "b.": (*gate).opBCond, "cbz": (*gate).opCbz, "cbnz": (*gate).opCbz, "tbz": (*gate).opTbz, "tbnz": (*gate).opTbz,
 }
 
-// run executes the gate window and returns its result object.
-func (g *gate) run() (res *pycompat.Obj, err error) {
-	defer recoverErr(&err)
+// run executes the gate window and returns its result.
+func (g *gate) run() (gateResult, error) {
 	pc := uint64(0x83a4)
 	for range 600 {
 		if pc == 0x84c0 {
@@ -338,7 +349,7 @@ func (g *gate) run() (res *pycompat.Obj, err error) {
 		g.path = append(g.path, pc)
 		in, ok := g.code[pc]
 		if !ok {
-			return nil, fmt.Errorf("no instruction at %#x", pc)
+			return gateResult{}, fmt.Errorf("no instruction at %#x", pc)
 		}
 		key := in.op
 		if strings.HasPrefix(key, "b.") {
@@ -346,25 +357,19 @@ func (g *gate) run() (res *pycompat.Obj, err error) {
 		}
 		h := gateOps[key]
 		if h == nil {
-			return nil, fmt.Errorf("unsupported %#x %s %s", pc, in.op, in.arg)
+			return gateResult{}, fmt.Errorf("unsupported %#x %s %s", pc, in.op, in.arg)
 		}
-		if target, jump := h(g, in.op, in.arg, splitArg(in.arg)); jump {
+		target, jump := h(g, in.op, in.arg, splitArg(in.arg))
+		if g.err != nil {
+			return gateResult{}, g.err
+		}
+		if jump {
 			pc = target
 		} else {
 			pc += 4
 		}
 	}
-	return nil, errors.New("budget exceeded")
-}
-
-func recoverErr(err *error) {
-	if r := recover(); r != nil {
-		if e, ok := r.(error); ok {
-			*err = e
-			return
-		}
-		*err = fmt.Errorf("%v", r)
-	}
+	return gateResult{}, errors.New("budget exceeded")
 }
 
 func hexList(xs []uint64) []string {
@@ -375,26 +380,46 @@ func hexList(xs []uint64) []string {
 	return out
 }
 
-func (g *gate) result() *pycompat.Obj {
+// gateCall is one call of the FG fast-charge substitute.
+type gateCall struct {
+	Name  string `json:"name"`
+	Value uint64 `json:"value"`
+}
+
+// gateResult is the state the gate window leaves: its return value, the
+// temperature it read, the new table index and hysteresis direction, the
+// executed addresses and the substituted fast-charge calls.
+type gateResult struct {
+	Return          int64      `json:"return"`
+	DegreesC        int64      `json:"degrees_c"`
+	NewIndex        int64      `json:"new_index"`
+	NewHysDirection uint64     `json:"new_hys_direction"`
+	Addresses       []string   `json:"addresses"`
+	Calls           []gateCall `json:"calls"`
+}
+
+func (g *gate) result() gateResult {
 	calls := g.calls
 	if calls == nil {
-		calls = []any{}
+		calls = []gateCall{}
 	}
-	return pycompat.NewObj("return", signed(g.get("w0").u, 32), "degrees_c", signed(g.load(addrS+4, 4), 32),
-		"new_index", signed(g.load(addrD+2816, 4), 32), "new_hys_direction", g.load(addrD+2580, 4),
-		"addresses", hexList(g.path), "calls", calls)
+	return gateResult{
+		Return: signed(g.get("w0").u, 32), DegreesC: signed(g.load(addrS+4, 4), 32),
+		NewIndex: signed(g.load(addrD+2816, 4), 32), NewHysDirection: g.load(addrD+2580, 4),
+		Addresses: hexList(g.path), Calls: calls,
+	}
 }
 
 func (g *gate) opBL(_, arg string, _ []string) (uint64, bool) {
 	// Explicit substitutes for the external calls; anything else is out of scope.
-	switch name := callee(arg); name {
+	switch name := g.callee(arg); name {
 	case "strategy_class_fg_ops_get_temperature":
 		g.put(g.get("x0").u, uint64(g.temp), 4)
 	case "strategy_class_fg_set_fastcharge":
-		g.calls = append(g.calls, pycompat.NewObj("name", name, "value", g.get("w0").u))
+		g.calls = append(g.calls, gateCall{name, g.get("w0").u})
 	case "__mca_log_info", "__mca_log_err":
 	default:
-		panic(fmt.Errorf("unsubstituted call %s", name))
+		g.fail("unsubstituted call %s", name)
 	}
 	g.set("w0", val{})
 	return 0, false
@@ -414,18 +439,10 @@ func (g *gate) opMovk(_, _ string, a []string) (uint64, bool) {
 	sh := uint64(0)
 	if len(a) > 2 {
 		_, n, _ := strings.Cut(a[2], "#")
-		sh = uint64(pyInt(n))
+		sh = g.immediate(strings.TrimSpace(n)).u
 	}
 	g.set(a[0], unsigned(g.get(a[0]).u&^(0xffff<<sh)|g.get(a[1]).u<<sh))
 	return 0, false
-}
-
-func pyInt(s string) int64 {
-	n, err := pycompat.ParseInt(s)
-	if err != nil {
-		panic(err)
-	}
-	return n
 }
 
 func (g *gate) arith(op string, a []string) (left, v val) {
@@ -513,7 +530,7 @@ func (g *gate) opShift(op, _ string, a []string) (uint64, bool) {
 	return 0, false
 }
 
-func (g *gate) opB(_, arg string, _ []string) (uint64, bool) { return branchTarget(arg), true }
+func (g *gate) opB(_, arg string, _ []string) (uint64, bool) { return g.branchTarget(arg), true }
 
 func (g *gate) opBCond(op, arg string, _ []string) (uint64, bool) {
 	x, y := signed(g.cmp.x.u, g.cmp.width), signed(g.cmp.y.u, g.cmp.width)
@@ -530,19 +547,19 @@ func (g *gate) opBCond(op, arg string, _ []string) (uint64, bool) {
 	case "le":
 		ok = x <= y
 	default:
-		panic(fmt.Errorf("condition %s", op))
+		g.fail("condition %s", op)
 	}
-	return branchTarget(arg), ok
+	return g.branchTarget(arg), ok
 }
 
 func (g *gate) opCbz(op, _ string, a []string) (uint64, bool) {
-	return branchTarget(a[1]), (g.get(a[0]).u == 0) == (op == "cbz")
+	return g.branchTarget(a[1]), (g.get(a[0]).u == 0) == (op == "cbz")
 }
 
 func (g *gate) opTbz(op, _ string, a []string) (uint64, bool) {
-	bit := immediate(a[1][1:]).u
+	bit := g.immediate(a[1][1:]).u
 	on := g.get(a[0]).u&(1<<bit) != 0
-	return branchTarget(a[2]), on == (op == "tbnz")
+	return g.branchTarget(a[2]), on == (op == "tbnz")
 }
 
 // ---- inputs ----
@@ -622,27 +639,36 @@ func reversedEqual(a, b []byte) bool {
 	return true
 }
 
-// readTable reads a captured NUL-separated temperature table into rows of nine.
-func readTable(path string) ([][]string, string, error) {
+// readTable reads a captured NUL-separated temperature table of rows of
+// nine values, of which the replay uses the first five, and its SHA-256.
+func readTable(path string) ([]tableRow, string, error) {
 	b, err := os.ReadFile(path)
 	if err != nil {
 		return nil, "", err
 	}
 	vals := strings.Split(strings.TrimRight(string(b), "\x00"), "\x00")
-	var table [][]string
+	var table []tableRow
 	for i := 0; i < len(vals); i += 9 {
-		table = append(table, vals[i:min(i+9, len(vals))])
+		var rw tableRow
+		for j := range rw {
+			if i+j >= len(vals) {
+				return nil, "", fmt.Errorf("table row %d has %d values", i/9, len(vals)-i)
+			}
+			if rw[j], err = strconv.ParseInt(strings.TrimSpace(vals[i+j]), 10, 64); err != nil {
+				return nil, "", fmt.Errorf("table value %q: %w", vals[i+j], err)
+			}
+		}
+		table = append(table, rw)
 	}
 	sum := sha256.Sum256(b)
 	return table, hex.EncodeToString(sum[:]), nil
 }
 
-func hotIndex(table [][]string) (int, error) {
+// hotIndex is the index of the 48 C row.
+func hotIndex(table []tableRow) (int, error) {
 	for i, t := range table {
-		if n, err := pycompat.ParseInt(t[0]); err == nil && n == 48 {
+		if t[0] == 48 {
 			return i, nil
-		} else if err != nil {
-			return 0, err
 		}
 	}
 	return 0, errors.New("table has no 48 C row")

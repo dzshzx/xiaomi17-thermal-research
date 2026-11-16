@@ -6,30 +6,17 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"strconv"
 	"strings"
 
 	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/cli"
-	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/pycompat"
 )
 
-// bindings maps logical clusters to physical ones, in input order.
-type bindings struct {
-	keys []int64
-	m    map[int64]int64
-}
-
-func (b bindings) obj() *pycompat.Obj {
-	o := pycompat.NewObj()
-	for _, k := range b.keys {
-		o.Set(strconv.FormatInt(k, 10), b.m[k])
-	}
-	return o
-}
+// bindings maps logical clusters to physical ones.
+type bindings map[int64]int64
 
 // parseBindings reads explicit logical:physical bindings such as 0:0,2:1.
 func parseBindings(text string, tables map[int64][]int64) (bindings, error) {
-	b := bindings{m: map[int64]int64{}}
+	b := bindings{}
 	for _, token := range strings.Split(text, ",") {
 		if token == "" {
 			continue
@@ -46,27 +33,27 @@ func parseBindings(text string, tables map[int64][]int64) (bindings, error) {
 		if err != nil {
 			return b, err
 		}
-		_, dup := b.m[k]
+		_, dup := b[k]
 		if _, ok := tables[v]; dup || !ok {
 			return b, auditErr("invalid explicit cluster binding")
 		}
-		b.keys = append(b.keys, k)
-		b.m[k] = v
+		b[k] = v
 	}
 	return b, nil
 }
 
 var legacyCPUFreq = []resKey{{2, 0}, {2, 1}}
 
-type counts struct{ selected, scalar, vector, legacy int }
-
-func (c counts) obj() *pycompat.Obj {
-	return pycompat.NewObj("selected_configs", c.selected, "scalar", c.scalar, "vector", c.vector, "legacy_cpu_records", c.legacy)
+type counts struct {
+	Selected int `json:"selected_configs"`
+	Scalar   int `json:"scalar"`
+	Vector   int `json:"vector"`
+	Legacy   int `json:"legacy_cpu_records"`
 }
 
 type auditState struct {
 	platform string
-	mapping  *resourceMap
+	mapping  resourceMap
 	bindings bindings
 	info     platformInfo
 	tables   map[int64][]int64
@@ -74,17 +61,17 @@ type auditState struct {
 }
 
 func (s *auditState) predictLegacyCPU(r *Resource) error {
-	physical, ok := s.bindings.m[r.Cluster]
+	physical, ok := s.bindings[r.Cluster]
 	if !ok {
-		r.set("resolution_scope", "logical cluster lacks explicit captured-device binding; prediction withheld")
+		r.ann.ResolutionScope = "logical cluster lacks explicit captured-device binding; prediction withheld"
 		return nil
 	}
-	for _, c := range s.info.clusters {
-		if c.id == physical {
-			r.set("physical_cluster", physical)
-			r.set("cpus", c.cpus)
-			r.set("frequency_prediction", legacyPrediction(r.Value, s.tables[physical]))
-			s.counts.legacy++
+	for _, c := range s.info.Clusters {
+		if c.ID == physical {
+			r.ann.PhysicalCluster = &physical
+			r.ann.CPUs = c.CPUs
+			r.ann.FrequencyPrediction = legacyPrediction(r.Value, s.tables[physical])
+			s.counts.Legacy++
 			return nil
 		}
 	}
@@ -93,29 +80,32 @@ func (s *auditState) predictLegacyCPU(r *Resource) error {
 
 func (s *auditState) annotate(r *Resource) error {
 	if r.Kind == "scalar" {
-		s.counts.scalar++
+		s.counts.Scalar++
 	} else {
-		s.counts.vector++
+		s.counts.Vector++
 	}
 	k := resKey{r.Major, r.Minor}
-	cfg, ok := s.mapping.attrs[k]
+	cfg, ok := s.mapping[k]
 	if !ok {
-		cfg = pycompat.NewObj()
+		cfg = map[string]string{}
 	}
-	supported := ok && cfg.Len() > 0
-	if v, has := cfg.Get("Supported"); has && v == "no" {
-		supported = false
-	}
-	r.set("mapping", cfg)
-	r.set("supported", supported)
+	supported := len(cfg) > 0 && cfg["Supported"] != "no"
+	r.ann = &annotation{Mapping: cfg, Supported: supported}
 	if r.Kind == "scalar" && supported && (k == legacyCPUFreq[0] || k == legacyCPUFreq[1]) {
 		return s.predictLegacyCPU(r)
 	}
 	return nil
 }
 
-func (s *auditState) collect(sources []string) ([]any, error) {
-	records := []any{}
+// configRecord is one selected Config element of a source file.
+type configRecord struct {
+	SourceFile string            `json:"source_file"`
+	Metadata   map[string]string `json:"metadata"`
+	Resources  []*Resource       `json:"resources"`
+}
+
+func (s *auditState) collect(sources []string) ([]configRecord, error) {
+	records := []configRecord{}
 	for _, source := range sources {
 		root, err := readXML(source)
 		if err != nil {
@@ -130,21 +120,19 @@ func (s *auditState) collect(sources []string) ([]any, error) {
 			if err != nil {
 				return nil, err
 			}
-			meta := pycompat.NewObj()
-			for _, kv := range e.attrList() {
-				if kv[0] != "Resources" {
-					meta.Set(kv[0], kv[1])
+			meta := map[string]string{}
+			for _, a := range e.Attrs {
+				if a.Name.Local != "Resources" {
+					meta[a.Name.Local] = a.Value
 				}
 			}
-			objs := []any{}
 			for _, r := range rs {
 				if err := s.annotate(r); err != nil {
 					return nil, err
 				}
-				objs = append(objs, r.Obj())
 			}
-			records = append(records, pycompat.NewObj("source_file", filepath.Base(source), "metadata", meta, "resources", objs))
-			s.counts.selected++
+			records = append(records, configRecord{filepath.Base(source), meta, rs})
+			s.counts.Selected++
 		}
 	}
 	return records, nil
@@ -160,16 +148,28 @@ func fileSHA(path string) (string, error) {
 	return sha(b), nil
 }
 
-func hashes(paths []string, keys []string) (*pycompat.Obj, error) {
-	o := pycompat.NewObj()
+func hashes(paths []string, keys []string) (map[string]string, error) {
+	o := map[string]string{}
 	for i, p := range paths {
 		h, err := fileSHA(p)
 		if err != nil {
 			return nil, err
 		}
-		o.Set(keys[i], h)
+		o[keys[i]] = h
 	}
 	return o, nil
+}
+
+// auditReport is the perf-audit JSON report.
+type auditReport struct {
+	Scope                string            `json:"scope"`
+	Platform             platformInfo      `json:"platform"`
+	Binding              bindings          `json:"logical_to_physical_binding"`
+	BindingScope         string            `json:"binding_scope"`
+	InputSHA256          map[string]string `json:"input_sha256"`
+	FrequencyTableSHA256 map[string]string `json:"frequency_table_sha256"`
+	Counts               counts            `json:"counts"`
+	Configs              []configRecord    `json:"configs"`
 }
 
 func loadAudit(a cli.Args) (*auditState, []string, error) {
@@ -226,23 +226,24 @@ func RunAudit(args []string, stdout io.Writer) error {
 	if err != nil {
 		return err
 	}
-	output := pycompat.NewObj(
-		"scope", "Offline XML grammar and captured-frequency predictions, no node actions; vector payloads deliberately kept opaque until resource semantics verified",
-		"platform", s.info.obj(), "logical_to_physical_binding", s.bindings.obj(),
-		"binding_scope", "Explicit analyst input for captured target; not a live Perf cache or native mapper readback",
-		"input_sha256", inputs, "frequency_table_sha256", freqs, "counts", s.counts.obj(), "configs", records)
+	output := auditReport{
+		Scope:    "Offline XML grammar and captured-frequency predictions, no node actions; vector payloads deliberately kept opaque until resource semantics verified",
+		Platform: s.info, Binding: s.bindings,
+		BindingScope: "Explicit analyst input for captured target; not a live Perf cache or native mapper readback",
+		InputSHA256:  inputs, FrequencyTableSHA256: freqs, Counts: s.counts, Configs: records,
+	}
 	f, err := os.OpenFile(a.Values["output"], os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
 	if err != nil {
 		return err
 	}
-	if err := pycompat.WriteJSON(f, output, "  "); err != nil {
+	if err := cli.WriteJSON(f, output, "  "); err != nil {
 		f.Close()
 		return err
 	}
 	if err := f.Close(); err != nil {
 		return err
 	}
-	counts, err := json.Marshal(s.counts.obj())
+	counts, err := json.Marshal(s.counts)
 	fmt.Fprintln(stdout, "PERF_AUDIT_PASS:", string(counts), "platform", s.platform)
 	return err
 }

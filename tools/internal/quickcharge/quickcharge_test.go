@@ -10,10 +10,9 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
-
-	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/pycompat"
 )
 
 var root = func() string { r, _ := filepath.Abs("../../.."); return r }()
@@ -22,10 +21,10 @@ func TestBaaChecks(t *testing.T) {
 	t.Run("test_failed_check_raises_and_is_not_recorded", func(t *testing.T) {
 		r := &replay{}
 		var ce *CheckError
-		if err := r.check("bad", false, pycompat.NewObj("v", 1)); !errors.As(err, &ce) {
+		if err := r.check("bad", false, map[string]any{"v": 1}); !errors.As(err, &ce) {
 			t.Fatalf("want CheckError, got %v", err)
 		}
-		if err := r.check("good", true, pycompat.NewObj("v", 2)); err != nil {
+		if err := r.check("good", true, map[string]any{"v": 2}); err != nil {
 			t.Fatal(err)
 		}
 		if got, _ := json.Marshal(r.cases); string(got) != `[{"name":"good","passed":true,"details":{"v":2}}]` {
@@ -52,7 +51,8 @@ func TestBaaReplay(t *testing.T) {
 			}
 			got, _ := os.ReadFile(out)
 			want, _ := os.ReadFile(filepath.Join(root, "data/strategy-engineering/20261006/baa-"+table+"-replay.json"))
-			if !pycompat.SameJSON(got, want) {
+			var x, y any
+			if json.Unmarshal(got, &x) != nil || json.Unmarshal(want, &y) != nil || !reflect.DeepEqual(x, y) {
 				t.Errorf("%s: output differs from the archived replay", table)
 			}
 			if !strings.Contains(log.String(), "BAA_GATE_REPLAY: 12 PASS") {

@@ -31,7 +31,6 @@ import (
 	"unicode/utf8"
 
 	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/cli"
-	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/pycompat"
 )
 
 // mock is the injected bridge script; __OUT__ becomes the captured outputs.
@@ -98,8 +97,8 @@ func inlineAssets(page string) (string, error) {
 	return html, ferr
 }
 
-func captured(work string) (*pycompat.Obj, error) {
-	out := pycompat.NewObj()
+func captured(work string) (map[string]string, error) {
+	out := map[string]string{}
 	for _, k := range keys {
 		text, err := readText(filepath.Join(work, k+".txt"))
 		if errors.Is(err, os.ErrNotExist) {
@@ -108,7 +107,7 @@ func captured(work string) (*pycompat.Obj, error) {
 		if err != nil {
 			return nil, err
 		}
-		out.Set(k, text)
+		out[k] = text
 	}
 	return out, nil
 }

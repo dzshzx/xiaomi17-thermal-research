@@ -64,8 +64,8 @@ jobs:
         with:
           node-version: '24.22.2'
 
-      # The daemon has no third-party modules; tools/ fetches its few (chromedp and
-      # cdproto, pinned in tools/go.sum) each run, so nothing is cached. tools/go.mod
+      # The daemon has no third-party modules; tools/ fetches its few (chromedp, cdproto
+      # and mvdan.cc/sh, pinned in tools/go.sum) each run, so nothing is cached. tools/go.mod
       # has the same go line, and scripts/verify.sh asserts both against go env GOVERSION.
       # setup-go keeps its default token input (this job's read-only token, used
       # only to read the Go version manifest).

@@ -4,11 +4,14 @@ package perfaudit
 // Subtest names are the case names of the strategy-engineering regression.
 
 import (
+	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -21,11 +24,7 @@ const (
 )
 
 func dumps(rs []*Resource) string {
-	objs := make([]any, len(rs))
-	for i, r := range rs {
-		objs[i] = r.Obj()
-	}
-	b, _ := json.Marshal(objs)
+	b, _ := json.Marshal(rs)
 	return string(b)
 }
 
@@ -55,10 +54,13 @@ func xmlFile(t *testing.T, dir, name, text string) string {
 	return p
 }
 
-func mapString(m *resourceMap) string {
+func mapString(m resourceMap) string {
+	keys := slices.SortedFunc(maps.Keys(m), func(a, b resKey) int {
+		return cmp.Or(cmp.Compare(a.major, b.major), cmp.Compare(a.minor, b.minor))
+	})
 	var parts []string
-	for _, k := range m.keys {
-		b, _ := json.Marshal(m.attrs[k])
+	for _, k := range keys {
+		b, _ := json.Marshal(m[k])
 		parts = append(parts, fmt.Sprintf("(%d, %d): %s", k.major, k.minor, b))
 	}
 	return "{" + strings.Join(parts, ", ") + "}"
@@ -154,9 +156,9 @@ func testResourceMap(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := `{(2, 0): {"OpcodeValue":"0x0","Node":"/a","Supported":"yes"}, ` +
-		`(2, 1): {"OpcodeValue":"1","Node":"/b-canoe","MajorValue":"0x2","MinorValue":"0x1","Target":"sun, canoe"}, ` +
-		`(3, 0): {"OpcodeValue":"0x0","Node":"/c","MajorValue":"0x3","MinorValue":"0x0","Supported":"no"}, ` +
+	want := `{(2, 0): {"Node":"/a","OpcodeValue":"0x0","Supported":"yes"}, ` +
+		`(2, 1): {"MajorValue":"0x2","MinorValue":"0x1","Node":"/b-canoe","OpcodeValue":"1","Target":"sun, canoe"}, ` +
+		`(3, 0): {"MajorValue":"0x3","MinorValue":"0x0","Node":"/c","OpcodeValue":"0x0","Supported":"no"}, ` +
 		`(4, 0): {"MajorValue":"0x4","MinorValue":"0x0","Node":"/d","Target":" , "}}`
 	if got := mapString(m); got != want {
 		t.Fatalf("got %s", got)

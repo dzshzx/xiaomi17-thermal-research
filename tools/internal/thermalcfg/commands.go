@@ -8,7 +8,6 @@ import (
 	"path/filepath"
 
 	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/cli"
-	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/pycompat"
 )
 
 // newOutput resolves src and dst and refuses a dst that exists or lies in src.
@@ -34,6 +33,15 @@ func refuseSymlink(path string, mk func(string, ...any) error) error {
 	return nil
 }
 
+// codecRecord is the codec-manifest.json entry of one file.
+type codecRecord struct {
+	Name              string `json:"name"`
+	SourceSHA256      string `json:"source_sha256"`
+	PlainSHA256       string `json:"plain_sha256"`
+	Codec             string `json:"codec"`
+	OriginalRoundtrip bool   `json:"original_roundtrip"`
+}
+
 // RunCodec decodes every thermal*.conf of a source directory into a new
 // directory with codec-manifest.json.
 // Usage: codec ELF SOURCE_DIR NEW_OUTPUT_DIR
@@ -55,7 +63,7 @@ func RunCodec(args []string, stdout io.Writer) error {
 		return err
 	}
 	files := map[string][]byte{}
-	recs := []any{}
+	recs := []codecRecord{}
 	for _, name := range names {
 		path := filepath.Join(src, name)
 		if err := refuseSymlink(path, codecErr); err != nil {
@@ -72,7 +80,7 @@ func RunCodec(args []string, stdout io.Writer) error {
 			}
 		}
 		files[name] = plain
-		recs = append(recs, pycompat.NewObj("name", name, "source_sha256", sha(b), "plain_sha256", sha(plain), "codec", kind, "original_roundtrip", true))
+		recs = append(recs, codecRecord{name, sha(b), sha(plain), kind, true})
 	}
 	if len(names) == 0 {
 		return codecErr("no source config files")
@@ -80,10 +88,16 @@ func RunCodec(args []string, stdout io.Writer) error {
 	if err := cli.WriteNew(dst, files, names); err != nil {
 		return err
 	}
-	report := pycompat.NewObj(
-		"scope", "Offline pinned-ELF table reconstruction and full-byte source roundtrip; no vendor binary execution or active configuration change",
-		"elf_sha256", CodecPin, "file_count", len(names), "files", recs)
-	if err := pycompat.WriteJSONFile(filepath.Join(dst, "codec-manifest.json"), report, "  "); err != nil {
+	report := struct {
+		Scope     string        `json:"scope"`
+		ELFSHA256 string        `json:"elf_sha256"`
+		FileCount int           `json:"file_count"`
+		Files     []codecRecord `json:"files"`
+	}{
+		"Offline pinned-ELF table reconstruction and full-byte source roundtrip; no vendor binary execution or active configuration change",
+		CodecPin, len(names), recs,
+	}
+	if err := cli.WriteJSONFile(filepath.Join(dst, "codec-manifest.json"), report, "  "); err != nil {
 		return err
 	}
 	fmt.Fprintln(stdout, "THERMAL_CODEC_PASS:", len(names), "files, exact original round-trip for encrypted sources")
@@ -125,9 +139,27 @@ func (in gpuInput) encodeCandidate(original, b, out []byte, control bool) ([]byt
 	return publish, kind, nil
 }
 
+// gpuRecord is the manifest entry of one file: the removal report (a map
+// file is copied and reports nothing removed), the plaintext hashes and, when
+// the candidate is re-encoded, the codec and encoded hashes.
+type gpuRecord struct {
+	Removed                     []GPURemoved `json:"removed"`
+	RetainedMixed               []GPUMixed   `json:"retained_mixed_gpu_sections"`
+	NonGPUSectionsByteIdentical bool         `json:"non_gpu_sections_byte_identical"`
+	ControlFileByteIdentical    bool         `json:"control_file_byte_identical,omitempty"`
+	RemainingSectionCount       *int         `json:"remaining_section_count,omitempty"`
+	File                        string       `json:"file"`
+	PlaintextSourceSHA256       string       `json:"plaintext_source_sha256"`
+	PlaintextCandidateSHA256    string       `json:"plaintext_candidate_sha256"`
+	Codec                       string       `json:"codec,omitempty"`
+	SourceSHA256                string       `json:"source_sha256,omitempty"`
+	CandidateSHA256             string       `json:"candidate_sha256,omitempty"`
+	CandidateRoundtripVerified  bool         `json:"candidate_roundtrip_verified,omitempty"`
+}
+
 type gpuFile struct {
 	out     []byte
-	rec     *pycompat.Obj
+	rec     *gpuRecord
 	removed int
 	mixed   int
 }
@@ -143,20 +175,18 @@ func (in gpuInput) prepare(dir, name string) (gpuFile, error) {
 	}
 	control := IsControlFile(name)
 	out, f := b, gpuFile{}
-	var rec *pycompat.Obj
+	rec := &gpuRecord{Removed: []GPURemoved{}, RetainedMixed: []GPUMixed{}, NonGPUSectionsByteIdentical: true}
 	if control {
-		rec = pycompat.NewObj("removed", []any{}, "retained_mixed_gpu_sections", []any{},
-			"non_gpu_sections_byte_identical", true, "control_file_byte_identical", true)
+		rec.ControlFileByteIdentical = true
 	} else {
 		var rep GPUReport
 		if out, rep, err = PatchGPU(b); err != nil {
 			return gpuFile{}, err
 		}
-		rec, f.removed, f.mixed = rep.Obj(), len(rep.Removed), len(rep.RetainedMixed)
+		rec.Removed, rec.RetainedMixed, rec.RemainingSectionCount = rep.Removed, rep.RetainedMixed, &rep.RemainingSectionCount
+		f.removed, f.mixed = len(rep.Removed), len(rep.RetainedMixed)
 	}
-	rec.Set("file", name)
-	rec.Set("plaintext_source_sha256", sha(b))
-	rec.Set("plaintext_candidate_sha256", sha(out))
+	rec.File, rec.PlaintextSourceSHA256, rec.PlaintextCandidateSHA256 = name, sha(b), sha(out)
 	f.out, f.rec = out, rec
 	if in.codec == nil {
 		return f, nil
@@ -169,10 +199,7 @@ func (in gpuInput) prepare(dir, name string) (gpuFile, error) {
 	if err != nil {
 		return gpuFile{}, err
 	}
-	rec.Set("codec", kind)
-	rec.Set("source_sha256", sha(original))
-	rec.Set("candidate_sha256", sha(publish))
-	rec.Set("candidate_roundtrip_verified", true)
+	rec.Codec, rec.SourceSHA256, rec.CandidateSHA256, rec.CandidateRoundtripVerified = kind, sha(original), sha(publish), true
 	f.out = publish
 	return f, nil
 }
@@ -233,7 +260,7 @@ func RunGPUProfile(args []string, stdout io.Writer) error {
 	if len(names) == 0 {
 		return profileErr("no input profiles")
 	}
-	files, profiles := map[string][]byte{}, []any{}
+	files, profiles := map[string][]byte{}, []*gpuRecord{}
 	removed, mixed := 0, 0
 	for _, name := range names {
 		f, err := in.prepare(src, name)
@@ -248,11 +275,18 @@ func RunGPUProfile(args []string, stdout io.Writer) error {
 	if err := cli.WriteNew(dst, files, names); err != nil {
 		return err
 	}
-	report := pycompat.NewObj(
-		"scope", "OFFLINE configuration candidate only; no installer, runtime ownership switching or reload/rollback integration. Dedicated composite GPU monitor removed; mixed safety GPU writers retained.",
-		"encoded", in.codec != nil, "input_profiles", len(names), "removed_dedicated_sections", removed,
-		"retained_mixed_gpu_sections", mixed, "profiles", profiles)
-	if err := pycompat.WriteJSONFile(filepath.Join(dst, "manifest.json"), report, "  "); err != nil {
+	report := struct {
+		Scope           string       `json:"scope"`
+		Encoded         bool         `json:"encoded"`
+		InputProfiles   int          `json:"input_profiles"`
+		RemovedSections int          `json:"removed_dedicated_sections"`
+		RetainedMixed   int          `json:"retained_mixed_gpu_sections"`
+		Profiles        []*gpuRecord `json:"profiles"`
+	}{
+		"OFFLINE configuration candidate only; no installer, runtime ownership switching or reload/rollback integration. Dedicated composite GPU monitor removed; mixed safety GPU writers retained.",
+		in.codec != nil, len(names), removed, mixed, profiles,
+	}
+	if err := cli.WriteJSONFile(filepath.Join(dst, "manifest.json"), report, "  "); err != nil {
 		return err
 	}
 	fmt.Fprintln(stdout, "GPU_OFFLINE_CANDIDATE_PASS:", len(names), "profiles;", removed, "dedicated sections;", mixed, "mixed safety sections retained")
@@ -283,7 +317,7 @@ func RunDynTJ(args []string, stdout io.Writer) error {
 	if err != nil {
 		return err
 	}
-	files, recs := map[string][]byte{}, []*pycompat.Obj{}
+	files, recs := map[string][]byte{}, []*dyntjRecord{}
 	for _, name := range names {
 		f, err := codec.dyntjFile(src, name, o)
 		if err != nil {
@@ -299,12 +333,11 @@ func RunDynTJ(args []string, stdout io.Writer) error {
 		return err
 	}
 	m := dyntjManifest(codec, o, recs)
-	if err := pycompat.WriteJSONFile(filepath.Join(dst, "manifest.json"), m, " "); err != nil {
+	if err := cli.WriteJSONFile(filepath.Join(dst, "manifest.json"), m, " "); err != nil {
 		return err
 	}
-	get := func(k string) any { v, _ := m.Get(k); return v }
-	fmt.Fprintln(stdout, "DYNTJ_STRIP_PASS:", get("file_count"), "files,", get("changed_count"), "changed, targets", reprStrings(get("removed_targets").([]string)),
-		"| gpu removed", get("removed_gpu_sections"), "mixed kept", get("retained_mixed_gpu_sections"),
-		"| charge removed", get("removed_charge_sections"), "other charge kept", get("retained_other_charge_sections"))
+	fmt.Fprintln(stdout, "DYNTJ_STRIP_PASS:", m.FileCount, "files,", m.ChangedCount, "changed, targets", m.RemovedTargets,
+		"| gpu removed", m.RemovedGPUSections, "mixed kept", m.RetainedMixedGPUSections,
+		"| charge removed", m.RemovedChargeSections, "other charge kept", m.RetainedOtherChargeSections)
 	return nil
 }

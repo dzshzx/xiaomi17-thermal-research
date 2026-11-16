@@ -1,6 +1,7 @@
 package webuiagent
 
 import (
+	"bytes"
 	"encoding/base64"
 	"encoding/json"
 	"os"
@@ -14,8 +15,6 @@ import (
 	"github.com/chromedp/cdproto/input"
 	"github.com/chromedp/cdproto/page"
 	"github.com/chromedp/cdproto/runtime"
-
-	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/pycompat"
 )
 
 var (
@@ -68,8 +67,9 @@ func openPage(endpointSpec, match string) (*Page, error) {
 
 func (p *Page) close() { p.s.close() }
 
-// evaluate runs an expression in the page and returns its value as decoded JSON.
-func (p *Page) evaluate(expr string) (any, error) {
+// evaluate runs an expression in the page and returns its value as JSON
+// (nil for undefined).
+func (p *Page) evaluate(expr string) (json.RawMessage, error) {
 	var r struct {
 		Result struct {
 			Value json.RawMessage `json:"value"`
@@ -84,33 +84,48 @@ func (p *Page) evaluate(expr string) (any, error) {
 	if r.ExceptionDetails != nil {
 		return nil, agentErr("页面里的 JS 抛出：" + r.ExceptionDetails.Text)
 	}
-	if len(r.Result.Value) == 0 {
-		return nil, nil
-	}
-	return pycompat.Decode(r.Result.Value)
+	return r.Result.Value, nil
 }
 
-// Node is one accessibility node that is not ignored.
+// Node is one accessibility node that is not ignored. State holds the
+// properties of stateProps that are set (see isSet).
 type Node struct {
 	ID, Parent string
 	Role, Name string
 	Value      any
 	Desc       string
-	State      *pycompat.Obj
+	State      map[string]any
 	ValueText  any
 	DOM        int64
 }
 
-// axValue is the decoded value of an AX value; def when absent.
+// axValue is the decoded value of an AX value (numbers as json.Number); def
+// when absent.
 func axValue(v *accessibility.Value, def any) any {
 	if v == nil || len(v.Value) == 0 {
 		return def
 	}
-	x, err := pycompat.Decode(v.Value)
-	if err != nil {
+	d := json.NewDecoder(bytes.NewReader(v.Value))
+	d.UseNumber()
+	var x any
+	if err := d.Decode(&x); err != nil {
 		return def
 	}
 	return x
+}
+
+// isSet reports a property value other than null, false and numeric zero.
+func isSet(v any) bool {
+	switch x := v.(type) {
+	case nil:
+		return false
+	case bool:
+		return x
+	case json.Number:
+		f, err := x.Float64()
+		return err != nil || f != 0
+	}
+	return true
 }
 
 func axString(v *accessibility.Value) string {
@@ -118,15 +133,15 @@ func axString(v *accessibility.Value) string {
 	return s
 }
 
-func nodeState(n *accessibility.Node) (*pycompat.Obj, any) {
+func nodeState(n *accessibility.Node) (map[string]any, any) {
 	props := map[string]any{}
 	for _, pr := range n.Properties {
 		props[string(pr.Name)] = axValue(pr.Value, nil)
 	}
-	state := pycompat.NewObj()
+	state := map[string]any{}
 	for _, k := range stateProps {
-		if v, ok := props[k]; ok && !pycompat.IsFalsyJSON(v) && v != "false" {
-			state.Set(k, v)
+		if v, ok := props[k]; ok && isSet(v) && v != "false" {
+			state[k] = v
 		}
 	}
 	vt, ok := props["valuetext"]
@@ -249,7 +264,7 @@ func (p *Page) click(role, name string, contains bool) (Node, error) {
 	if err != nil {
 		return n, err
 	}
-	if v, ok := n.State.Get("disabled"); ok && !pycompat.IsFalsyJSON(v) && v != "" {
+	if v, ok := n.State["disabled"]; ok && v != "" {
 		return n, agentErr(role + " 「" + n.Name + "」是停用状态")
 	}
 	obj, err := p.resolve(n)
@@ -293,7 +308,7 @@ func (p *Page) waitIdle(timeout time.Duration) error {
 		if err != nil {
 			return err
 		}
-		if v == "false" {
+		if string(v) == `"false"` {
 			return nil
 		}
 		time.Sleep(100 * time.Millisecond)

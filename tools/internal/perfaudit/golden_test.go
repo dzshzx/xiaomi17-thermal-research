@@ -1,19 +1,25 @@
 package perfaudit
 
 // Command-level goldens: synthetic Perf XML snapshots (comments, entities,
-// CDATA, CR LF and literal whitespace in attribute values) and the outputs
-// the earlier implementation wrote for them: XML byte for byte, JSON by value.
+// CDATA, CR LF and literal whitespace in attribute values) and their expected
+// outputs: XML byte for byte, JSON by value.
 
 import (
 	"bytes"
+	"encoding/json"
 	"io"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
-
-	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/pycompat"
 )
+
+// sameJSON reports whether two JSON documents hold the same values.
+func sameJSON(a, b []byte) bool {
+	var x, y any
+	return json.Unmarshal(a, &x) == nil && json.Unmarshal(b, &y) == nil && reflect.DeepEqual(x, y)
+}
 
 func same(t *testing.T, got, golden string) {
 	t.Helper()
@@ -21,7 +27,7 @@ func same(t *testing.T, got, golden string) {
 	b, err2 := os.ReadFile(golden)
 	eq := bytes.Equal(a, b)
 	if strings.HasSuffix(golden, ".json") {
-		eq = pycompat.SameJSON(a, b)
+		eq = sameJSON(a, b)
 	}
 	if err1 != nil || err2 != nil || !eq {
 		t.Errorf("%s differs from %s (%v %v)", got, golden, err1, err2)

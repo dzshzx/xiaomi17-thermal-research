@@ -2,16 +2,15 @@ package loadthermal
 
 // Offline cases of the load analysis: meta.txt parsing (a synthetic sample
 // and the archived real steps) and the statistics of one window. No device
-// is touched. Subtest names are the case names of the earlier regression.
+// is touched.
 
 import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"reflect"
 	"sort"
 	"testing"
-
-	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/pycompat"
 )
 
 var root = func() string { r, _ := filepath.Abs("../../.."); return r }()
@@ -54,7 +53,7 @@ var (
 		{"uptime": 112.0, "tj1_max": 90000, "tj0_max": 60000}, {"uptime": 112.5, "tj1_max": 85000, "tj0_max": 70000},
 		{"uptime": 113.0, "tj1_max": 99000, "tj0_max": 99000},
 	}
-	window = Window{Meta: pycompat.NewObj("uptime_start", 100.0, "load_start", 110.0), Rows: rows, Cycles: cycles, Instr: instructions, Events: events}
+	window = Window{UptimeStart: 100, LoadStart: 110, Rows: rows, Cycles: cycles, Instr: instructions, Events: events}
 )
 
 func parse(t *testing.T, text string) string {
@@ -63,7 +62,7 @@ func parse(t *testing.T, text string) string {
 	if err := os.WriteFile(filepath.Join(d, "meta.txt"), []byte(text), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	m, err := Meta(d)
+	m, err := ReadMeta(d)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -81,17 +80,17 @@ func jsonOf(v any) string {
 // want compares two JSON documents by value.
 func want(t *testing.T, got, want string) {
 	t.Helper()
-	if !pycompat.SameJSON([]byte(got), []byte(want)) {
+	var x, y any
+	if json.Unmarshal([]byte(got), &x) != nil || json.Unmarshal([]byte(want), &y) != nil || !reflect.DeepEqual(x, y) {
 		t.Fatalf("got  %s\nwant %s", got, want)
 	}
 }
 
-func metaFloatOf(t *testing.T, m *pycompat.Obj, k string) float64 {
+func metaFloatOf(t *testing.T, m Meta, k string) float64 {
 	t.Helper()
-	v, ok := m.Get(k)
-	f, isFloat := v.(float64)
-	if !ok || !isFloat {
-		t.Fatalf("%s missing or not a number: %v", k, v)
+	f, err := m.Float(k)
+	if err != nil {
+		t.Fatal(err)
 	}
 	return f
 }
@@ -106,7 +105,7 @@ func TestMeta(t *testing.T) {
 		want(t, parse(t, "uptime_end=140.0 1\nload_end=5 x\n"), `{"load_end": 5.0}`)
 	})
 	t.Run("test_archived_step", func(t *testing.T) {
-		m, err := Meta(filepath.Join(root, "data/load-thermal/20261007-relax/steps-dyntj/d100-p7"))
+		m, err := ReadMeta(filepath.Join(root, "data/load-thermal/20261007-relax/steps-dyntj/d100-p7"))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -124,12 +123,12 @@ func TestMeta(t *testing.T) {
 			t.Fatalf("only %d archived steps", len(steps))
 		}
 		for _, p := range steps {
-			m, err := Meta(filepath.Dir(p))
+			m, err := ReadMeta(filepath.Dir(p))
 			if err != nil {
 				t.Fatal(p, err)
 			}
 			us, ls, le := metaFloatOf(t, m, "uptime_start"), metaFloatOf(t, m, "load_start"), metaFloatOf(t, m, "load_end")
-			label, _ := m.Get("label")
+			label := m["label"]
 			if !(us < ls && ls < le) || label != filepath.Base(filepath.Dir(p)) {
 				t.Errorf("%s: bounds %v %v %v label %v", p, us, ls, le, label)
 			}
@@ -137,7 +136,13 @@ func TestMeta(t *testing.T) {
 	})
 }
 
-func stats(cpu int, a, b float64) string { return jsonOf(window.Stats(cpu, a, b)) }
+func stats(cpu int, a, b float64) string {
+	s, err := window.Stats(cpu, a, b)
+	if err != nil {
+		panic(err)
+	}
+	return jsonOf(s)
+}
 
 func TestWindowStats(t *testing.T) {
 	t.Run("test_big_core", func(t *testing.T) {
@@ -161,4 +166,16 @@ func TestWindowStats(t *testing.T) {
 func TestScaled(t *testing.T) {
 	v, z := 3141592.0, 0.0
 	want(t, jsonOf([]any{scaled(&v, 1e6, 3), scaled(&v, 1, 0), scaled(&z, 1, 3), scaled(nil, 1, 3)}), `[3.142, 3141592.0, null, null]`)
+}
+
+func TestNumbers(t *testing.T) {
+	if round(2.675, 2) != 2.67 || round(0.125, 2) != 0.12 || round(4.1515, 3) != 4.152 {
+		t.Error("round")
+	}
+	if mean([]float64{0.1, 0.2, 0.3}) != 0.2 {
+		t.Errorf("mean is not exact: %v", mean([]float64{0.1, 0.2, 0.3}))
+	}
+	if median([]float64{3, 1, 2}) != 2 || median([]float64{4, 1, 2, 3}) != 2.5 {
+		t.Error("median")
+	}
 }

@@ -17,9 +17,8 @@ import (
 	"os"
 	"slices"
 	"strings"
+	"unicode"
 	"unicode/utf8"
-
-	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/pycompat"
 )
 
 // CodecPin is the SHA-256 of the only mi_thermald ELF the table offsets below
@@ -211,7 +210,7 @@ func hasControl(s []byte) bool {
 // back to exactly the input.
 func (c *Codec) Decode(data []byte) ([]byte, string, error) {
 	if utf8.Valid(data) {
-		text := strings.TrimLeftFunc(string(data), pycompat.IsSpace)
+		text := strings.TrimLeftFunc(string(data), unicode.IsSpace)
 		if (strings.HasPrefix(text, "[") || strings.HasPrefix(text, "#")) && !hasControl(data) {
 			return data, KindPlaintext, nil
 		}
