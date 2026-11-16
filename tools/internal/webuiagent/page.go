@@ -88,7 +88,7 @@ func (p *Page) evaluate(expr string) (json.RawMessage, error) {
 }
 
 // Node is one accessibility node that is not ignored. State holds the
-// properties of stateProps that are set (see isSet).
+// properties of stateProps that are on (see isSet).
 type Node struct {
 	ID, Parent string
 	Role, Name string
@@ -114,7 +114,8 @@ func axValue(v *accessibility.Value, def any) any {
 	return x
 }
 
-// isSet reports a property value other than null, false and numeric zero.
+// isSet reports a property value that is on: anything but null, false,
+// numeric zero, "false" and "".
 func isSet(v any) bool {
 	switch x := v.(type) {
 	case nil:
@@ -124,6 +125,8 @@ func isSet(v any) bool {
 	case json.Number:
 		f, err := x.Float64()
 		return err != nil || f != 0
+	case string:
+		return x != "false" && x != ""
 	}
 	return true
 }
@@ -140,7 +143,7 @@ func nodeState(n *accessibility.Node) (map[string]any, any) {
 	}
 	state := map[string]any{}
 	for _, k := range stateProps {
-		if v, ok := props[k]; ok && isSet(v) && v != "false" {
+		if v, ok := props[k]; ok && isSet(v) {
 			state[k] = v
 		}
 	}
@@ -264,7 +267,7 @@ func (p *Page) click(role, name string, contains bool) (Node, error) {
 	if err != nil {
 		return n, err
 	}
-	if v, ok := n.State["disabled"]; ok && v != "" {
+	if _, ok := n.State["disabled"]; ok {
 		return n, agentErr(role + " 「" + n.Name + "」是停用状态")
 	}
 	obj, err := p.resolve(n)
