@@ -340,10 +340,10 @@ func cmdEval(e env, rest []string) error {
 		return err
 	}
 	v, err := e.p.evaluate(a[0])
-	if err == nil {
-		fmt.Fprintln(e.out, pycompat.Dumps(v, -1, false))
+	if err != nil {
+		return err
 	}
-	return err
+	return pycompat.WriteJSON(e.out, v, "")
 }
 
 func cmdViewport(e env, rest []string) error {

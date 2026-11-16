@@ -1,6 +1,7 @@
 package perfaudit
 
 import (
+	"encoding/json"
 	"fmt"
 	"io"
 	"os"
@@ -234,13 +235,14 @@ func RunAudit(args []string, stdout io.Writer) error {
 	if err != nil {
 		return err
 	}
-	if _, err := f.WriteString(pycompat.Dumps(output, 2, false) + "\n"); err != nil {
+	if err := pycompat.WriteJSON(f, output, "  "); err != nil {
 		f.Close()
 		return err
 	}
 	if err := f.Close(); err != nil {
 		return err
 	}
-	fmt.Fprintln(stdout, "PERF_AUDIT_PASS:", pycompat.Dumps(s.counts.obj(), -1, true), "platform", s.platform)
-	return nil
+	counts, err := json.Marshal(s.counts.obj())
+	fmt.Fprintln(stdout, "PERF_AUDIT_PASS:", string(counts), "platform", s.platform)
+	return err
 }

@@ -56,16 +56,15 @@ go_fmt() (
   out=$("$root/bin/gofmt" -l "$@") || exit 1
   test -z "$out" || { echo "$out"; exit 1; }
 )
+# 门禁里的 go test 一律带 -count=1，不用测试缓存。
 # 守护：本机架构的单元测试，含安装与卸载脚本的约定用例；真机行为另按验收台账。
 run go_version go_version module/v3/daemon
 run go_fmt go_fmt module/v3/daemon ./cmd ./internal
 run go_vet sh -c 'cd module/v3/daemon && go vet ./...'
-# -count=1：打包清单回归读的是模块目录之外的 module/v3 与 git 的文件清单，go 的测试缓存不跟踪它们，带缓存会漏报
 run go_test sh -c 'cd module/v3/daemon && go test -count=1 ./...'
 # 研究工具：原地部署脚本、温控策略工程原型、LMH 负载分析与 WebUI 工具的测试；不碰设备。
 run tools_version go_version tools
 run tools_fmt go_fmt tools ./cmd ./internal
 run tools_vet sh -c 'cd tools && go vet ./...'
-# -count=1：测试经子进程跑 scripts/deploy_inplace.sh，并读 module/v3、references/、data/ 下模块目录之外的文件，测试缓存不跟踪它们
 run tools_test sh -c 'cd tools && go test -count=1 ./...'
 echo "OK: 离线检查全部通过"

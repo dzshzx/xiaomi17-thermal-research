@@ -1,18 +1,16 @@
 // Package pycompat holds the value rules the research tools share with their
-// archived outputs: JSON written the way Python's json.dumps writes it (key
-// order, separators, float repr, escaping), and Python's rules for parsing
-// numbers, rounding, splitting lines and fields, and exact means.
+// archived outputs: JSON objects that keep key order, and Python's rules for
+// rounding, splitting lines and fields, and exact means.
 package pycompat
 
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
-	"math"
-	"math/big"
+	"io"
+	"os"
 	"reflect"
-	"strconv"
-	"strings"
 )
 
 // Obj is a JSON object that keeps insertion order, like a Python dict.
@@ -51,197 +49,63 @@ func (o *Obj) Keys() []string { return o.keys }
 // Len is the number of keys.
 func (o *Obj) Len() int { return len(o.keys) }
 
-// Dumps encodes v like json.dumps(v, indent=indent, ensure_ascii=ascii); indent
-// below 0 means no indent (separators ", " and ": ").
-func Dumps(v any, indent int, ascii bool) string {
-	e := encoder{indent: indent, ascii: ascii}
-	e.value(v, 0)
-	return e.b.String()
-}
-
-type encoder struct {
-	b      bytes.Buffer
-	indent int
-	ascii  bool
-}
-
-func (e *encoder) newline(depth int) {
-	if e.indent >= 0 {
-		e.b.WriteByte('\n')
-		e.b.WriteString(strings.Repeat(" ", e.indent*depth))
-	}
-}
-
-func (e *encoder) sep() {
-	if e.indent >= 0 {
-		e.b.WriteByte(',')
-	} else {
-		e.b.WriteString(", ")
-	}
-}
-
-func (e *encoder) value(v any, depth int) {
-	switch x := v.(type) {
-	case nil:
-		e.b.WriteString("null")
-	case bool:
-		e.b.WriteString(strconv.FormatBool(x))
-	case string:
-		e.b.WriteString(QuoteString(x, e.ascii))
-	case float64:
-		e.b.WriteString(jsonFloat(x))
-	case json.Number:
-		e.b.WriteString(numberLiteral(x))
-	case *big.Int:
-		e.b.WriteString(x.String())
-	case *Obj:
-		e.object(x, depth)
-	default:
-		e.reflectValue(v, depth)
-	}
-}
-
-func (e *encoder) reflectValue(v any, depth int) {
-	rv := reflect.ValueOf(v)
-	switch rv.Kind() {
-	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
-		e.b.WriteString(strconv.FormatInt(rv.Int(), 10))
-	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
-		e.b.WriteString(strconv.FormatUint(rv.Uint(), 10))
-	case reflect.Float32, reflect.Float64:
-		e.b.WriteString(jsonFloat(rv.Float()))
-	case reflect.String:
-		e.b.WriteString(QuoteString(rv.String(), e.ascii))
-	case reflect.Bool:
-		e.b.WriteString(strconv.FormatBool(rv.Bool()))
-	case reflect.Pointer:
-		if rv.IsNil() {
-			e.b.WriteString("null")
-			return
-		}
-		e.value(rv.Elem().Interface(), depth)
-	case reflect.Slice, reflect.Array:
-		if rv.Kind() == reflect.Slice && rv.IsNil() {
-			e.b.WriteString("[]")
-			return
-		}
-		e.array(rv, depth)
-	default:
-		panic(fmt.Sprintf("pycompat: cannot encode %T", v))
-	}
-}
-
-func (e *encoder) array(rv reflect.Value, depth int) {
-	if rv.Len() == 0 {
-		e.b.WriteString("[]")
-		return
-	}
-	e.b.WriteByte('[')
-	for i := range rv.Len() {
-		if i > 0 {
-			e.sep()
-		}
-		e.newline(depth + 1)
-		e.value(rv.Index(i).Interface(), depth+1)
-	}
-	e.newline(depth)
-	e.b.WriteByte(']')
-}
-
-func (e *encoder) object(o *Obj, depth int) {
-	if o == nil {
-		e.b.WriteString("null")
-		return
-	}
-	if o.Len() == 0 {
-		e.b.WriteString("{}")
-		return
-	}
-	e.b.WriteByte('{')
+// MarshalJSON encodes the object with its keys in insertion order.
+func (o *Obj) MarshalJSON() ([]byte, error) {
+	b := []byte{'{'}
 	for i, k := range o.keys {
 		if i > 0 {
-			e.sep()
+			b = append(b, ',')
 		}
-		e.newline(depth + 1)
-		e.b.WriteString(QuoteString(k, e.ascii))
-		e.b.WriteString(": ")
-		e.value(o.vals[k], depth+1)
-	}
-	e.newline(depth)
-	e.b.WriteByte('}')
-}
-
-// QuoteString quotes s like Python's json module; ascii also escapes every
-// character outside space..~ as \uXXXX (surrogate pairs above the BMP).
-func QuoteString(s string, ascii bool) string {
-	var b strings.Builder
-	b.WriteByte('"')
-	for _, r := range s {
-		switch r {
-		case '"':
-			b.WriteString(`\"`)
-		case '\\':
-			b.WriteString(`\\`)
-		case '\n':
-			b.WriteString(`\n`)
-		case '\r':
-			b.WriteString(`\r`)
-		case '\t':
-			b.WriteString(`\t`)
-		case '\b':
-			b.WriteString(`\b`)
-		case '\f':
-			b.WriteString(`\f`)
-		default:
-			writeRune(&b, r, ascii)
+		kb, err := marshal(k)
+		if err != nil {
+			return nil, err
 		}
-	}
-	b.WriteByte('"')
-	return b.String()
-}
-
-func writeRune(b *strings.Builder, r rune, ascii bool) {
-	switch {
-	case r < 0x20 || (ascii && r > 0x7e && r <= 0xffff):
-		fmt.Fprintf(b, `\u%04x`, r)
-	case ascii && r > 0xffff:
-		r -= 0x10000
-		fmt.Fprintf(b, `\u%04x\u%04x`, 0xd800|(r>>10), 0xdc00|(r&0x3ff))
-	default:
-		b.WriteRune(r)
-	}
-}
-
-func jsonFloat(f float64) string {
-	switch {
-	case math.IsNaN(f):
-		return "NaN"
-	case math.IsInf(f, 1):
-		return "Infinity"
-	case math.IsInf(f, -1):
-		return "-Infinity"
-	}
-	return FloatRepr(f)
-}
-
-// numberLiteral writes a JSON number the way Python's json.loads then
-// json.dumps would: integer literals as integers, the rest as float repr.
-func numberLiteral(n json.Number) string {
-	s := string(n)
-	if !strings.ContainsAny(s, ".eE") {
-		if i, ok := new(big.Int).SetString(s, 10); ok {
-			return i.String()
+		vb, err := marshal(o.vals[k])
+		if err != nil {
+			return nil, err
 		}
+		b = append(append(append(b, kb...), ':'), vb...)
 	}
-	f, err := strconv.ParseFloat(s, 64)
-	if err != nil && !isRange(err) {
-		return s
+	return append(b, '}'), nil
+}
+
+// marshal is json.Marshal without escaping <, > and &; the caller's encoder
+// escapes them again when it is set to.
+func marshal(v any) ([]byte, error) {
+	var b bytes.Buffer
+	e := json.NewEncoder(&b)
+	e.SetEscapeHTML(false)
+	err := e.Encode(v)
+	return bytes.TrimSuffix(b.Bytes(), []byte("\n")), err
+}
+
+// WriteJSON writes v as JSON and a newline, each level indented by indent
+// ("" writes it on one line), without escaping <, > and &.
+func WriteJSON(w io.Writer, v any, indent string) error {
+	e := json.NewEncoder(w)
+	e.SetEscapeHTML(false)
+	e.SetIndent("", indent)
+	return e.Encode(v)
+}
+
+// WriteJSONFile writes v to path with WriteJSON.
+func WriteJSONFile(path string, v any, indent string) error {
+	f, err := os.Create(path)
+	if err != nil {
+		return err
 	}
-	return jsonFloat(f)
+	err = WriteJSON(f, v, indent)
+	return errors.Join(err, f.Close())
+}
+
+// SameJSON reports whether two JSON documents hold the same values.
+func SameJSON(a, b []byte) bool {
+	var x, y any
+	return json.Unmarshal(a, &x) == nil && json.Unmarshal(b, &y) == nil && reflect.DeepEqual(x, y)
 }
 
 // Decode parses JSON keeping object key order (*Obj) and number literals
-// (json.Number), as Python's json.loads keeps them for a later dumps.
+// (json.Number).
 func Decode(data []byte) (any, error) {
 	d := json.NewDecoder(bytes.NewReader(data))
 	d.UseNumber()
@@ -305,11 +169,13 @@ func Str(v any) string {
 	case string:
 		return x
 	case json.Number:
-		return numberLiteral(x)
-	case float64:
-		return FloatRepr(x)
+		return x.String()
 	}
-	return Dumps(v, -1, false)
+	b, err := marshal(v)
+	if err != nil {
+		return fmt.Sprint(v)
+	}
+	return string(b)
 }
 
 // IsFalsyJSON reports a decoded value Python treats as equal to False or

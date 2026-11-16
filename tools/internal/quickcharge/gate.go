@@ -18,6 +18,7 @@ import (
 	"os"
 	"os/exec"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -558,11 +559,15 @@ func textSection(blob []byte) ([]byte, error) {
 	return s.Data()
 }
 
-var objdumpRE = regexp.MustCompile(`^\s*([0-9a-f]+):\s+([0-9a-f]{8})\s+(\S+)\s*(.*)`)
+var (
+	objdumpRE  = regexp.MustCompile(`^\s*([0-9a-f]+):\s+([0-9a-f]{8})\s+(\S+)\s*(.*)`)
+	functionRE = regexp.MustCompile(`^[0-9a-f]+ <(.+)>:$`)
+)
 
-// loadCode disassembles one function of the pinned KO with objdump and checks
-// every instruction word against the .text bytes.
-func loadCode(path, function string) (map[uint64]insn, error) {
+// loadCode disassembles the pinned KO once with objdump and returns the
+// instructions of each named function, in order, every instruction word
+// checked against the .text bytes.
+func loadCode(path string, functions ...string) ([]map[uint64]insn, error) {
 	blob, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err
@@ -574,14 +579,23 @@ func loadCode(path, function string) (map[uint64]insn, error) {
 	if err != nil {
 		return nil, err
 	}
-	out, err := exec.Command("aarch64-linux-gnu-objdump", "-dr", "--disassemble="+function, path).Output()
+	out, err := exec.Command("aarch64-linux-gnu-objdump", "-dr", path).Output()
 	if err != nil {
 		return nil, fmt.Errorf("aarch64-linux-gnu-objdump: %w", err)
 	}
-	code := map[uint64]insn{}
+	codes := make([]map[uint64]insn, len(functions))
+	var code map[uint64]insn
 	for _, line := range strings.Split(string(out), "\n") {
+		if m := functionRE.FindStringSubmatch(line); m != nil {
+			code = nil
+			if i := slices.Index(functions, m[1]); i >= 0 {
+				codes[i] = map[uint64]insn{}
+				code = codes[i]
+			}
+			continue
+		}
 		m := objdumpRE.FindStringSubmatch(line)
-		if m == nil {
+		if m == nil || code == nil {
 			continue
 		}
 		a, _ := strconv.ParseUint(m[1], 16, 64)
@@ -591,7 +605,12 @@ func loadCode(path, function string) (map[uint64]insn, error) {
 		}
 		code[a] = insn{m[3], m[4]}
 	}
-	return code, nil
+	for i, c := range codes {
+		if c == nil {
+			return nil, fmt.Errorf("no function %s in the disassembly", functions[i])
+		}
+	}
+	return codes, nil
 }
 
 func reversedEqual(a, b []byte) bool {

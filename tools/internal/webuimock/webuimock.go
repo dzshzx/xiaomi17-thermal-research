@@ -20,6 +20,7 @@ package webuimock
 
 import (
 	_ "embed"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -138,7 +139,11 @@ func Run(args []string, stdout io.Writer) error {
 		return err
 	}
 	html = strings.Replace(html, "</style>", "*{transition:none!important;animation:none!important}</style>", 1)
-	html = strings.Replace(html, "<body>", "<body>"+strings.ReplaceAll(mock, "__OUT__", pycompat.Dumps(out, -1, true)), 1)
+	outJSON, err := json.Marshal(out)
+	if err != nil {
+		return err
+	}
+	html = strings.Replace(html, "<body>", "<body>"+strings.ReplaceAll(mock, "__OUT__", string(outJSON)), 1)
 	if err := os.MkdirAll(outDir, 0o755); err != nil {
 		return err
 	}

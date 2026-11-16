@@ -1,62 +1,59 @@
 package pycompat
 
 import (
+	"bytes"
+	"encoding/json"
 	"math"
+	"strings"
 	"testing"
 )
 
-func TestFloatRepr(t *testing.T) {
-	for f, want := range map[float64]string{
-		0: "0.0", 1: "1.0", 1.5: "1.5", 1e16: "1e+16", 1234567890123456: "1234567890123456.0",
-		0.0001: "0.0001", 0.00001: "1e-05", 1.5e-7: "1.5e-07", 4.152: "4.152", 4608000: "4608000.0",
-		-2.5: "-2.5", 1e22: "1e+22", 123456789012345680: "1.2345678901234568e+17", 0.30000000000000004: "0.30000000000000004",
-	} {
-		if got := FloatRepr(f); got != want {
-			t.Errorf("FloatRepr(%v) = %q, want %q", f, got, want)
-		}
+func TestObjJSON(t *testing.T) {
+	o := NewObj("b", 1, "a", []any{1.5, "é<\n", nil, true}, "e", NewObj(), "l", []int{}, "n", (*Obj)(nil))
+	o.Set("b", 2)
+	var buf bytes.Buffer
+	if err := WriteJSON(&buf, o, "  "); err != nil {
+		t.Fatal(err)
 	}
-	if got := FloatRepr(math.Copysign(0, -1)); got != "-0.0" {
-		t.Errorf("negative zero: %q", got)
+	if got, want := buf.String(), "{\n  \"b\": 2,\n  \"a\": [\n    1.5,\n    \"é<\\n\",\n    null,\n    true\n  ],\n  \"e\": {},\n  \"l\": [],\n  \"n\": null\n}\n"; got != want {
+		t.Errorf("indent:\n%s\nwant\n%s", got, want)
 	}
-}
-
-func TestDumps(t *testing.T) {
-	o := NewObj("b", 1, "a", []any{1.0, "é\n", nil, true}, "e", NewObj(), "l", []int{})
-	if got, want := Dumps(o, 2, false), "{\n  \"b\": 1,\n  \"a\": [\n    1.0,\n    \"é\\n\",\n    null,\n    true\n  ],\n  \"e\": {},\n  \"l\": []\n}"; got != want {
-		t.Errorf("indent 2:\n%s\nwant\n%s", got, want)
+	// json.Marshal escapes < even inside an Obj; WriteJSON above does not.
+	if got, _ := json.Marshal(o); bytes.ContainsRune(got, '<') || !SameJSON(got, buf.Bytes()) {
+		t.Errorf("json.Marshal: %s", got)
 	}
-	if got, want := Dumps(o, -1, true), "{\"b\": 1, \"a\": [1.0, \"\\u00e9\\n\", null, true], \"e\": {}, \"l\": []}"; got != want {
-		t.Errorf("compact ascii: %q", got)
+	if _, err := json.Marshal(NewObj("x", NewObj("y", math.NaN()))); err == nil || !strings.Contains(err.Error(), "NaN") {
+		t.Errorf("NaN: %v", err)
 	}
-	if got := Dumps("😀\x7f", -1, true); got != "\"\\ud83d\\ude00\\u007f\"" {
-		t.Errorf("surrogates: %q", got)
-	}
-	v, err := Decode([]byte(`{"z": 1, "a": [2.50, -0, 1e400]}`))
+	v, err := Decode([]byte(`{"z": 1, "a": [2.50, -0]}`))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := Dumps(v, -1, false); got != `{"z": 1, "a": [2.5, 0, Infinity]}` {
+	if got, _ := json.Marshal(v); string(got) != `{"z":1,"a":[2.50,-0]}` {
 		t.Errorf("decode round trip: %s", got)
+	}
+	if !SameJSON([]byte(`{"a": [1.0, "x"], "b": null}`), []byte(`{"b":null,"a":[1,"x"]}`)) || SameJSON([]byte(`[1]`), []byte(`[1.5]`)) {
+		t.Error("SameJSON")
 	}
 }
 
 func TestParse(t *testing.T) {
-	for s, want := range map[string]int64{"12": 12, " -3 ": -3, "+7": 7, "1_000": 1000, "١٢": 12, "𝟗": 9, "99999999999999999999": math.MaxInt64} {
+	for s, want := range map[string]int64{"12": 12, " -3\n": -3, "+7": 7} {
 		if got, err := ParseInt(s); err != nil || got != want {
 			t.Errorf("ParseInt(%q) = %d, %v", s, got, err)
 		}
 	}
-	for _, s := range []string{"", "1.5", "4e4", "_1", "1__0", "0x10", "12x", "-"} {
+	for _, s := range []string{"", "1.5", "4e4", "1_000", "0x10", "12x", "-", "١٢", "99999999999999999999"} {
 		if _, err := ParseInt(s); err == nil {
 			t.Errorf("ParseInt(%q) accepted", s)
 		}
 	}
-	for s, want := range map[string]float64{" 1.5": 1.5, "1_0.5": 10.5, "-inf": math.Inf(-1), "1e400": math.Inf(1), "88627.27": 88627.27} {
+	for s, want := range map[string]float64{" 1.5": 1.5, "-inf": math.Inf(-1), "88627.27\n": 88627.27, "4e4": 40000} {
 		if got, err := ParseFloat(s); err != nil || got != want {
 			t.Errorf("ParseFloat(%q) = %v, %v", s, got, err)
 		}
 	}
-	for _, s := range []string{"0x1p3", "abc", "1__0", ""} {
+	for _, s := range []string{"abc", "0x", ""} {
 		if _, err := ParseFloat(s); err == nil {
 			t.Errorf("ParseFloat(%q) accepted", s)
 		}

@@ -108,7 +108,7 @@ func newFx(t *testing.T, conf string) *fx {
 	return f
 }
 
-// moduleSrc 是模块源码目录 module/v3（测试读它之外的文件，go test 要带 -count=1 才不走缓存）。
+// moduleSrc 是模块源码目录 module/v3。
 const moduleSrc = "../../.."
 
 // moduleDefaultConf 读模块源码里的 config.default.conf。

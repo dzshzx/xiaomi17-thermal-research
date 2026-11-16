@@ -673,6 +673,5 @@ func Run(args []string, stdout io.Writer) error {
 		}
 		out = append(out, s)
 	}
-	fmt.Fprintln(stdout, pycompat.Dumps(out, 1, false))
-	return nil
+	return pycompat.WriteJSON(stdout, out, " ")
 }

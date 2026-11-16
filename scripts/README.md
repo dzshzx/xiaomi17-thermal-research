@@ -39,7 +39,7 @@ node scripts/test_webui_units.js # WebUI 语法与 pure 段换算
 | `go -C module/v3/daemon run ./cmd/release zip` | 打包 module/v3 为模块 zip，写 `module/release/`；`--version X.Y.Z` 把版本写进包里的 module.prop 并读回核对（不改仓库文件），参数见 `module/v3/daemon/cmd/release/main.go` 包注释 |
 | `go -C module/v3/daemon run ./cmd/release version [--bump patch]` | 按最高的纯 vX.Y.Z tag 算下一版，HEAD 已带纯 tag 时沿用它（续跑没发完的版本），打印版本、tag、versionCode、基线与 HEAD 的版本 tag；只读 git |
 | `go -C module/v3/daemon run ./cmd/release notes [--since <上一版tag>] <tag>` | 生成 Release 正文（源提交、上一版以来改到 module/v3/ 的提交、安装包信息），写到标准输出；只读 git |
-| `module/v3/daemon/cmd/release` 的 `go test` | 打包清单回归：断言 ZIP 条目正好是 `git ls-files module/v3` 推出的运行文件；不构建 xtcd，不写 module/release/。随守护的 `go test` 运行，要带 `-count=1`：它读模块目录之外的文件，测试缓存不跟踪 |
+| `module/v3/daemon/cmd/release` 的 `go test` | 打包清单回归：断言 ZIP 条目正好是 `git ls-files module/v3` 推出的运行文件；不构建 xtcd，不写 module/release/。随守护的 `go test` 运行 |
 
 ## 采集（设备端）
 
@@ -153,4 +153,4 @@ node scripts/test_webui_units.js # WebUI 语法与 pure 段换算
 
 `xtctool quickcharge-baa`：检查本机quickchg KO身份，执行真实BAA更新器核心后接温度门控；合成内存，显式分配/复制/释放/日志替身，不打开/dev接口。各表12项，结果不构成高温实机验收。更新器的`allocationFailAt`可注入分配失败，命令行不注入。
 
-离线正反例在 `tools/internal/thermalcfg`、`perfaudit`、`quickcharge` 三个包的 Go 测试里（66 项，子测试名沿用原用例名）：codec已知明文oracle/异常、GPU与有线充电段作用域、模块四套载荷之间正好差这两项删除、Perf资源串解析（含按留档perf-audit.json重建的1238条真实资源）与资源映射、合成Perf XML快照的审计与UI候选逐字节金样、BAA回放与留档的两份输出逐字节一致（需要已安装的aarch64-linux-gnu-objdump，缺少时这一项跳过）。用法 `go -C tools test -count=1 ./internal/thermalcfg ./internal/perfaudit ./internal/quickcharge`；不操作设备控制节点。
+离线正反例在 `tools/internal/thermalcfg`、`perfaudit`、`quickcharge` 三个包的 Go 测试里（66 项，子测试名沿用原用例名）：codec已知明文oracle/异常、GPU与有线充电段作用域、模块四套载荷之间正好差这两项删除、Perf资源串解析（含按留档perf-audit.json重建的1238条真实资源）与资源映射、合成Perf XML快照的审计与UI候选金样（XML逐字节、JSON按值）、BAA回放与留档的两份输出按值一致（需要已安装的aarch64-linux-gnu-objdump，缺少时这一项跳过）。用法 `go -C tools test -count=1 ./internal/thermalcfg ./internal/perfaudit ./internal/quickcharge`；不操作设备控制节点。

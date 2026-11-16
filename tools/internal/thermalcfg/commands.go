@@ -34,10 +34,6 @@ func refuseSymlink(path string, mk func(string, ...any) error) error {
 	return nil
 }
 
-func writeJSON(path string, v any, indent int) error {
-	return os.WriteFile(path, []byte(pycompat.Dumps(v, indent, false)+"\n"), 0o644)
-}
-
 // RunCodec decodes every thermal*.conf of a source directory into a new
 // directory with codec-manifest.json.
 // Usage: codec ELF SOURCE_DIR NEW_OUTPUT_DIR
@@ -87,7 +83,7 @@ func RunCodec(args []string, stdout io.Writer) error {
 	report := pycompat.NewObj(
 		"scope", "Offline pinned-ELF table reconstruction and full-byte source roundtrip; no vendor binary execution or active configuration change",
 		"elf_sha256", CodecPin, "file_count", len(names), "files", recs)
-	if err := writeJSON(filepath.Join(dst, "codec-manifest.json"), report, 2); err != nil {
+	if err := pycompat.WriteJSONFile(filepath.Join(dst, "codec-manifest.json"), report, "  "); err != nil {
 		return err
 	}
 	fmt.Fprintln(stdout, "THERMAL_CODEC_PASS:", len(names), "files, exact original round-trip for encrypted sources")
@@ -256,7 +252,7 @@ func RunGPUProfile(args []string, stdout io.Writer) error {
 		"scope", "OFFLINE configuration candidate only; no installer, runtime ownership switching or reload/rollback integration. Dedicated composite GPU monitor removed; mixed safety GPU writers retained.",
 		"encoded", in.codec != nil, "input_profiles", len(names), "removed_dedicated_sections", removed,
 		"retained_mixed_gpu_sections", mixed, "profiles", profiles)
-	if err := writeJSON(filepath.Join(dst, "manifest.json"), report, 2); err != nil {
+	if err := pycompat.WriteJSONFile(filepath.Join(dst, "manifest.json"), report, "  "); err != nil {
 		return err
 	}
 	fmt.Fprintln(stdout, "GPU_OFFLINE_CANDIDATE_PASS:", len(names), "profiles;", removed, "dedicated sections;", mixed, "mixed safety sections retained")
@@ -303,7 +299,7 @@ func RunDynTJ(args []string, stdout io.Writer) error {
 		return err
 	}
 	m := dyntjManifest(codec, o, recs)
-	if err := writeJSON(filepath.Join(dst, "manifest.json"), m, 1); err != nil {
+	if err := pycompat.WriteJSONFile(filepath.Join(dst, "manifest.json"), m, " "); err != nil {
 		return err
 	}
 	get := func(k string) any { v, _ := m.Get(k); return v }

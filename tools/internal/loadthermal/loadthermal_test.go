@@ -5,6 +5,7 @@ package loadthermal
 // is touched. Subtest names are the case names of the earlier regression.
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"sort"
@@ -66,12 +67,21 @@ func parse(t *testing.T, text string) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return pycompat.Dumps(m, -1, false)
+	return jsonOf(m)
 }
 
+func jsonOf(v any) string {
+	b, err := json.Marshal(v)
+	if err != nil {
+		panic(err)
+	}
+	return string(b)
+}
+
+// want compares two JSON documents by value.
 func want(t *testing.T, got, want string) {
 	t.Helper()
-	if got != want {
+	if !pycompat.SameJSON([]byte(got), []byte(want)) {
 		t.Fatalf("got  %s\nwant %s", got, want)
 	}
 }
@@ -100,7 +110,7 @@ func TestMeta(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		want(t, pycompat.Dumps(m, -1, false), `{"label": "d100-p7", "cpus": "7", "kind": "spin", "load_s": "20", "pre_s": "3", "post_s": "10", `+
+		want(t, jsonOf(m), `{"label": "d100-p7", "cpus": "7", "kind": "spin", "load_s": "20", "pre_s": "3", "post_s": "10", `+
 			`"sampler_cpu": "5", "fixf": "none", "dyntj": "100000", "abort_tj": "102000", "abort_batt": "450", `+
 			`"usb": "0", "batt_temp": "387", "cap": "52", "status": "Discharging", `+
 			`"uptime_start": 88627.27, "load_start": 88631.32, "load_end": 88657.59, "aborted": "0"}`)
@@ -127,7 +137,7 @@ func TestMeta(t *testing.T) {
 	})
 }
 
-func stats(cpu int, a, b float64) string { return pycompat.Dumps(window.Stats(cpu, a, b), -1, false) }
+func stats(cpu int, a, b float64) string { return jsonOf(window.Stats(cpu, a, b)) }
 
 func TestWindowStats(t *testing.T) {
 	t.Run("test_big_core", func(t *testing.T) {
@@ -150,5 +160,5 @@ func TestWindowStats(t *testing.T) {
 // Values are rounded half to even at the given digits, as the archived summaries are.
 func TestScaled(t *testing.T) {
 	v, z := 3141592.0, 0.0
-	want(t, pycompat.Dumps([]any{scaled(&v, 1e6, 3), scaled(&v, 1, 0), scaled(&z, 1, 3), scaled(nil, 1, 3)}, -1, false), `[3.142, 3141592.0, null, null]`)
+	want(t, jsonOf([]any{scaled(&v, 1e6, 3), scaled(&v, 1, 0), scaled(&z, 1, 3), scaled(nil, 1, 3)}), `[3.142, 3141592.0, null, null]`)
 }

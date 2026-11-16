@@ -11,8 +11,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/pycompat"
 )
 
 var root = func() string { r, _ := filepath.Abs("../../.."); return r }()
@@ -27,7 +25,8 @@ func dumps(rs []*Resource) string {
 	for i, r := range rs {
 		objs[i] = r.Obj()
 	}
-	return pycompat.Dumps(objs, -1, false)
+	b, _ := json.Marshal(objs)
+	return string(b)
 }
 
 func wantAuditErr(t *testing.T, err error) {
@@ -59,7 +58,8 @@ func xmlFile(t *testing.T, dir, name, text string) string {
 func mapString(m *resourceMap) string {
 	var parts []string
 	for _, k := range m.keys {
-		parts = append(parts, fmt.Sprintf("(%d, %d): %s", k.major, k.minor, pycompat.Dumps(m.attrs[k], -1, false)))
+		b, _ := json.Marshal(m.attrs[k])
+		parts = append(parts, fmt.Sprintf("(%d, %d): %s", k.major, k.minor, b))
 	}
 	return "{" + strings.Join(parts, ", ") + "}"
 }
@@ -80,9 +80,9 @@ type archivedResource struct {
 
 func testScalarAndVectorTokens(t *testing.T) {
 	got := dumps(mustParse(t, " 0x40804100, 1324 ,0x60c00200,2,7,0x8,0x40C00000,-1,"))
-	want := `[{"kind": "scalar", "value": 1324, "opcode": "0x40804100", "major": 2, "minor": 1, "cluster": 1, "token_start": 0, "token_end": 2}, ` +
-		`{"kind": "vector", "count": 2, "payload": [7, 8], "payload_semantics": "opaque", "opcode": "0x60c00200", "major": 3, "minor": 0, "cluster": 2, "token_start": 2, "token_end": 6}, ` +
-		`{"kind": "scalar", "value": -1, "opcode": "0x40c00000", "major": 3, "minor": 0, "cluster": 0, "token_start": 6, "token_end": 8}]`
+	want := `[{"kind":"scalar","value":1324,"opcode":"0x40804100","major":2,"minor":1,"cluster":1,"token_start":0,"token_end":2},` +
+		`{"kind":"vector","count":2,"payload":[7,8],"payload_semantics":"opaque","opcode":"0x60c00200","major":3,"minor":0,"cluster":2,"token_start":2,"token_end":6},` +
+		`{"kind":"scalar","value":-1,"opcode":"0x40c00000","major":3,"minor":0,"cluster":0,"token_start":6,"token_end":8}]`
 	if got != want {
 		t.Fatalf("got %s", got)
 	}
@@ -138,7 +138,7 @@ func testCapturedConfigsReparse(t *testing.T) {
 			g := got[i]
 			if g.Kind != r.Kind || g.Value != r.Value || g.Count != r.Count || fmt.Sprint(g.Payload) != fmt.Sprint(r.Payload) ||
 				g.Opcode != r.Opcode || g.Major != r.Major || g.Minor != r.Minor || g.Cluster != r.Cluster || g.TokenStart != r.Start || g.TokenEnd != r.End {
-				t.Fatalf("resource %d: got %s want %+v", i, pycompat.Dumps(g.Obj(), -1, false), r)
+				t.Fatalf("resource %d: got %v want %+v", i, *g, r)
 			}
 		}
 		n += len(got)
@@ -154,10 +154,10 @@ func testResourceMap(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := `{(2, 0): {"OpcodeValue": "0x0", "Node": "/a", "Supported": "yes"}, ` +
-		`(2, 1): {"OpcodeValue": "1", "Node": "/b-canoe", "MajorValue": "0x2", "MinorValue": "0x1", "Target": "sun, canoe"}, ` +
-		`(3, 0): {"OpcodeValue": "0x0", "Node": "/c", "MajorValue": "0x3", "MinorValue": "0x0", "Supported": "no"}, ` +
-		`(4, 0): {"MajorValue": "0x4", "MinorValue": "0x0", "Node": "/d", "Target": " , "}}`
+	want := `{(2, 0): {"OpcodeValue":"0x0","Node":"/a","Supported":"yes"}, ` +
+		`(2, 1): {"OpcodeValue":"1","Node":"/b-canoe","MajorValue":"0x2","MinorValue":"0x1","Target":"sun, canoe"}, ` +
+		`(3, 0): {"OpcodeValue":"0x0","Node":"/c","MajorValue":"0x3","MinorValue":"0x0","Supported":"no"}, ` +
+		`(4, 0): {"MajorValue":"0x4","MinorValue":"0x0","Node":"/d","Target":" , "}}`
 	if got := mapString(m); got != want {
 		t.Fatalf("got %s", got)
 	}

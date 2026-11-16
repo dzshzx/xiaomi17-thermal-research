@@ -2,21 +2,28 @@ package perfaudit
 
 // Command-level goldens: synthetic Perf XML snapshots (comments, entities,
 // CDATA, CR LF and literal whitespace in attribute values) and the outputs
-// the earlier implementation wrote for them, byte for byte.
+// the earlier implementation wrote for them: XML byte for byte, JSON by value.
 
 import (
 	"bytes"
 	"io"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
+
+	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/pycompat"
 )
 
 func same(t *testing.T, got, golden string) {
 	t.Helper()
 	a, err1 := os.ReadFile(got)
 	b, err2 := os.ReadFile(golden)
-	if err1 != nil || err2 != nil || !bytes.Equal(a, b) {
+	eq := bytes.Equal(a, b)
+	if strings.HasSuffix(golden, ".json") {
+		eq = pycompat.SameJSON(a, b)
+	}
+	if err1 != nil || err2 != nil || !eq {
 		t.Errorf("%s differs from %s (%v %v)", got, golden, err1, err2)
 	}
 }
@@ -29,7 +36,7 @@ func TestAuditGolden(t *testing.T) {
 		t.Fatal(err)
 	}
 	same(t, out, "testdata/audit.golden.json")
-	if want := `PERF_AUDIT_PASS: {"selected_configs": 7, "scalar": 16, "vector": 2, "legacy_cpu_records": 13} platform canoe` + "\n"; log.String() != want {
+	if want := `PERF_AUDIT_PASS: {"selected_configs":7,"scalar":16,"vector":2,"legacy_cpu_records":13} platform canoe` + "\n"; log.String() != want {
 		t.Errorf("log %q", log.String())
 	}
 	if err := RunAudit([]string{"testdata/snapshot", "--freq0", "testdata/freq0.txt", "--freq6", "testdata/freq6.txt", "--output", out}, io.Discard); err == nil {

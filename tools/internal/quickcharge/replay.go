@@ -3,10 +3,10 @@ package quickcharge
 import (
 	"bytes"
 	"encoding/binary"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
-	"os"
 
 	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/cli"
 	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/pycompat"
@@ -19,7 +19,8 @@ type CheckError struct {
 }
 
 func (e *CheckError) Error() string {
-	return fmt.Sprintf("check failed: %s %s", e.Name, pycompat.Dumps(e.Details, -1, false))
+	details, _ := json.Marshal(e.Details)
+	return fmt.Sprintf("check failed: %s %s", e.Name, details)
 }
 
 // replay runs fixture updates on one ATL table; each check fails the run and
@@ -127,7 +128,7 @@ func (s *steps) combined() *update {
 	u := s.create(true, 1000, both, 0x610000)
 	for _, temp := range []int64{480, 490, 550, 800} {
 		g := s.gate(u, temp)
-		s.check("populating zero-current hot tail admits "+pycompat.FloatRepr(float64(temp)/10)+"C", g == 0, "temp_deci_c", temp, "gate_return", g)
+		s.check(fmt.Sprintf("populating zero-current hot tail admits %.1fC", float64(temp)/10), g == 0, "temp_deci_c", temp, "gate_return", g)
 	}
 	return u
 }
@@ -161,10 +162,6 @@ func (s *steps) zeroRestore(u *update) {
 	s.check("zero FCC restores deny but not original voltage memory", g == -1 && n == 1, "gate_return", g, "normal_count_after_restore", n)
 }
 
-func writeOutput(path string, v *pycompat.Obj) error {
-	return os.WriteFile(path, []byte(pycompat.Dumps(v, 2, false)+"\n"), 0o644)
-}
-
 func parseReplayArgs(args []string) (cli.Args, [][]string, string, error) {
 	a, err := cli.Parse(args, 3, nil, nil)
 	if err != nil {
@@ -182,15 +179,11 @@ func RunBAA(args []string, stdout io.Writer) (err error) {
 	if err != nil {
 		return err
 	}
-	ucode, err := loadCode(a.Pos[0], "strategy_quickchg_smartchg_update_baa_para")
+	codes, err := loadCode(a.Pos[0], "strategy_quickchg_smartchg_update_baa_para", "mca_quick_charge_can_tbat_do_charge")
 	if err != nil {
 		return err
 	}
-	gcode, err := loadCode(a.Pos[0], "mca_quick_charge_can_tbat_do_charge")
-	if err != nil {
-		return err
-	}
-	r, err := newReplay(ucode, gcode, table)
+	r, err := newReplay(codes[0], codes[1], table)
 	if err != nil {
 		return err
 	}
@@ -212,7 +205,7 @@ func RunBAA(args []string, stdout io.Writer) (err error) {
 		"driver_sha256", Pin, "table_sha256", tableSHA,
 		"finding", "BAA interface can mutate shared max_current/voltage rows, but has no own high-temperature boundary or exact rollback guarantee. Raising the open-ended hot tail permits beyond any desired new finite cutoff; unsuitable as a standalone target-B controller.",
 		"case_count", len(r.cases), "cases", r.cases, "updater_trace", hexList(u.path), "updater_writes", writes)
-	if err := writeOutput(a.Pos[2], out); err != nil {
+	if err := pycompat.WriteJSONFile(a.Pos[2], out, "  "); err != nil {
 		return err
 	}
 	fmt.Fprintln(stdout, "BAA_GATE_REPLAY:", len(r.cases), "PASS; normal-only denies; combined permits open-ended hot tail; finite custom cutoff absent.")
@@ -239,10 +232,11 @@ func RunGate(args []string, stdout io.Writer) (err error) {
 	if err != nil {
 		return err
 	}
-	code, err := loadCode(a.Pos[0], "mca_quick_charge_can_tbat_do_charge")
+	codes, err := loadCode(a.Pos[0], "mca_quick_charge_can_tbat_do_charge")
 	if err != nil {
 		return err
 	}
+	code := codes[0]
 	hot, err := hotIndex(table)
 	if err != nil {
 		return err
@@ -262,14 +256,15 @@ func RunGate(args []string, stdout io.Writer) (err error) {
 			r.Set(kv[0].(string), kv[1])
 		}
 		if ret != c.expected {
-			return errors.New("gate case failed: " + pycompat.Dumps(r, -1, false))
+			b, _ := json.Marshal(r)
+			return errors.New("gate case failed: " + string(b))
 		}
 		cases = append(cases, r)
 	}
 	out := pycompat.NewObj("driver_sha256", Pin, "table_sha256", tableSHA,
 		"scope", "Actual captured AArch64 instruction flow, synthetic driver/table memory, explicit external call substitutes; starts after prologue and ends before epilogue; not live state, not full monitor or hardware safety test.",
 		"start", "0x83a4", "end_before", "0x84c0", "case_count", len(cases), "cases", cases)
-	if err := writeOutput(a.Pos[2], out); err != nil {
+	if err := pycompat.WriteJSONFile(a.Pos[2], out, "  "); err != nil {
 		return err
 	}
 	fmt.Fprintln(stdout, "GATE_INSTRUCTION_REPLAY:", len(cases), "PASS; 480 rejects; hot-hysteresis 460 rejects, 459 accepts.")

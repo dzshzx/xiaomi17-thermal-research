@@ -5,6 +5,7 @@ package quickcharge
 
 import (
 	"bytes"
+	"encoding/json"
 	"errors"
 	"os"
 	"os/exec"
@@ -27,7 +28,7 @@ func TestBaaChecks(t *testing.T) {
 		if err := r.check("good", true, pycompat.NewObj("v", 2)); err != nil {
 			t.Fatal(err)
 		}
-		if got := pycompat.Dumps(r.cases, -1, false); got != `[{"name": "good", "passed": true, "details": {"v": 2}}]` {
+		if got, _ := json.Marshal(r.cases); string(got) != `[{"name":"good","passed":true,"details":{"v":2}}]` {
 			t.Fatalf("cases: %s", got)
 		}
 	})
@@ -51,12 +52,16 @@ func TestBaaReplay(t *testing.T) {
 			}
 			got, _ := os.ReadFile(out)
 			want, _ := os.ReadFile(filepath.Join(root, "data/strategy-engineering/20261006/baa-"+table+"-replay.json"))
-			if !bytes.Equal(got, want) {
+			if !pycompat.SameJSON(got, want) {
 				t.Errorf("%s: output differs from the archived replay", table)
 			}
 			if !strings.Contains(log.String(), "BAA_GATE_REPLAY: 12 PASS") {
 				t.Errorf("%s: log %q", table, log.String())
 			}
+		}
+		ko := filepath.Join(root, "references/disassembly/mca_strategy_quickchg.analysis.ko")
+		if _, err := loadCode(ko, "mca_quick_charge_can_tbat_do_charge", "no_such_function"); err == nil {
+			t.Error("a function missing from the disassembly was accepted")
 		}
 	})
 }

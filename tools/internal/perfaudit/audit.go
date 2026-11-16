@@ -11,11 +11,10 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
-	"math"
-	"math/big"
 	"os"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/pycompat"
@@ -28,7 +27,7 @@ func (e *AuditError) Error() string { return e.Msg }
 
 func auditErr(format string, a ...any) error { return &AuditError{Msg: fmt.Sprintf(format, a...)} }
 
-var numberRE = regexp.MustCompile(`^-?(?:0[xX][0-9a-fA-F]+|\p{Nd}+)$`)
+var numberRE = regexp.MustCompile(`^-?(?:0[xX][0-9a-fA-F]+|[0-9]+)$`)
 
 // Number parses a decimal or 0x-prefixed numeric token (surrounding
 // whitespace allowed). Values beyond int64 saturate.
@@ -38,21 +37,13 @@ func Number(s string) (int64, error) {
 		r := []rune(t)
 		return 0, auditErr("invalid numeric token: %s", string(r[:min(40, len(r))]))
 	}
-	if !strings.ContainsAny(t, "xX") {
-		return pycompat.ParseInt(t)
+	digits, base := t, 10
+	if i := strings.IndexAny(t, "xX"); i > 0 {
+		digits, base = t[:i-1]+t[i+1:], 16
 	}
-	neg := strings.HasPrefix(t, "-")
-	n, _ := new(big.Int).SetString(strings.TrimPrefix(t, "-")[2:], 16)
-	if neg {
-		n.Neg(n)
-	}
-	switch {
-	case n.IsInt64():
-		return n.Int64(), nil
-	case neg:
-		return math.MinInt64, nil
-	}
-	return math.MaxInt64, nil
+	// Out of range, ParseInt returns the int64 bound of the value's sign.
+	n, _ := strconv.ParseInt(digits, base, 64)
+	return n, nil
 }
 
 // Resource is one opcode resource of a Resources string.

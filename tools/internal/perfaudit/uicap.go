@@ -228,7 +228,7 @@ func RunUICap(args []string, stdout io.Writer) error {
 		"scope", "Offline scoped XML candidate; XML serialization may normalize whitespace, unrelated element/attribute/resource semantics checked; no active Perf reload or node change",
 		"source_sha256", sha(blob), "candidate_sha256", sha(result), "hint_count", len(changes),
 		"removed_max_resource_count", removed, "changes", changes)
-	if err := os.WriteFile(filepath.Join(dst, "manifest.json"), []byte(pycompat.Dumps(report, 2, false)+"\n"), 0o644); err != nil {
+	if err := pycompat.WriteJSONFile(filepath.Join(dst, "manifest.json"), report, "  "); err != nil {
 		return err
 	}
 	fmt.Fprintln(stdout, "PERF_UI_CANDIDATE_PASS:", len(changes), "UI hints,", removed, "MAX resources removed, other resources preserved")
