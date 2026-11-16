@@ -70,7 +70,7 @@ func unquote(b *strings.Builder, p syntax.WordPart) bool {
 
 // unescape writes s with each backslash removed that escapes the following
 // character: any character when special is empty (outside quotes), else only
-// one of special. A backslash before a newline joins the lines.
+// one of special.
 func unescape(b *strings.Builder, s, special string) {
 	for i := 0; i < len(s); i++ {
 		if s[i] != '\\' || i+1 == len(s) {
@@ -78,8 +78,6 @@ func unescape(b *strings.Builder, s, special string) {
 			continue
 		}
 		switch next := s[i+1]; {
-		case next == '\n':
-			i++
 		case special == "" || strings.IndexByte(special, next) >= 0:
 			i++
 			b.WriteByte(next)
