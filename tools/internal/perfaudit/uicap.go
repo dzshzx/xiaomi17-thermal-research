@@ -144,14 +144,6 @@ func allTypes(types map[int64]bool) bool {
 	return true
 }
 
-func attrs(e *element) map[string]string {
-	m := map[string]string{}
-	for _, a := range e.Attrs {
-		m[a.Name.Local] = a.Value
-	}
-	return m
-}
-
 // checkUnrelated compares every element and attribute except the edited
 // Resources strings of the UI hints.
 func checkUnrelated(blob, result []byte) error {

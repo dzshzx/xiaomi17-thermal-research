@@ -50,6 +50,15 @@ func (e *element) Set(name, value string) {
 	e.Attrs = append(e.Attrs, xml.Attr{Name: xml.Name{Local: name}, Value: value})
 }
 
+// attrs returns the attributes by local name; a later duplicate wins.
+func attrs(e *element) map[string]string {
+	m := map[string]string{}
+	for _, a := range e.Attrs {
+		m[a.Name.Local] = a.Value
+	}
+	return m
+}
+
 // Find returns the first direct child with the tag.
 func (e *element) Find(tag string) *element {
 	for _, c := range e.Children {

@@ -120,12 +120,8 @@ func (s *auditState) collect(sources []string) ([]configRecord, error) {
 			if err != nil {
 				return nil, err
 			}
-			meta := map[string]string{}
-			for _, a := range e.Attrs {
-				if a.Name.Local != "Resources" {
-					meta[a.Name.Local] = a.Value
-				}
-			}
+			meta := attrs(e)
+			delete(meta, "Resources")
 			for _, r := range rs {
 				if err := s.annotate(r); err != nil {
 					return nil, err

@@ -12,6 +12,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"regexp"
 	"sort"
@@ -185,12 +186,6 @@ func (m resourceMap) entry(k resKey) map[string]string {
 	return o
 }
 
-func update(o map[string]string, e *element) {
-	for _, a := range e.Attrs {
-		o[a.Name.Local] = a.Value
-	}
-}
-
 func attrNumber(e *element, name string) (int64, error) {
 	v, ok := e.Get(name)
 	if !ok {
@@ -226,9 +221,7 @@ func commonResources(path string) (resourceMap, error) {
 			if err != nil {
 				return nil, err
 			}
-			o := map[string]string{}
-			update(o, e)
-			m[resKey{*major, minor}] = o
+			m[resKey{*major, minor}] = attrs(e)
 		}
 	}
 	return m, nil
@@ -284,7 +277,7 @@ func buildResourceMap(common, target, platform string) (resourceMap, error) {
 		if err != nil {
 			return nil, err
 		}
-		update(m.entry(resKey{major, minor}), e)
+		maps.Copy(m.entry(resKey{major, minor}), attrs(e))
 	}
 	return m, nil
 }
