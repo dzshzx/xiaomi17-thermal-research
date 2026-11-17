@@ -17,7 +17,7 @@
 
 ## 1. 符号恢复
 
-二进制无 `.symtab`，但保留了 `.gnu_debugdata`（XZ 压缩的迷你调试段），解压后得到含 227 个函数符号（名+地址+大小）的 ELF。提取用 `scripts/extract_debugdata.py`，导出符号表用 `scripts/dump_symbols.py`，产物在 `references/disassembly/mi_thermald.symbols`。本机 PIE 的 `.text`/`.rodata`/`.data` 虚拟地址 == 文件偏移，故 `objdump` 可直接按符号地址反汇编。
+二进制无 `.symtab`，但保留了 `.gnu_debugdata`（XZ 压缩的迷你调试段），解压后得到含 227 个函数符号（名+地址+大小）的 ELF。提取用 `scripts/frozen/extract_debugdata.py`，导出符号表用 `scripts/frozen/dump_symbols.py`，产物在 `references/disassembly/mi_thermald.symbols`。本机 PIE 的 `.text`/`.rodata`/`.data` 虚拟地址 == 文件偏移，故 `objdump` 可直接按符号地址反汇编。
 
 ## 2. 趋势算法
 

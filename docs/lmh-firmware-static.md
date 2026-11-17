@@ -92,7 +92,7 @@ IL Tj 配置分支调用另一函数 0x20002a00，和上述 OL setter 不同。
 
 ## LLM -> PLM -> SCMI 通知：指令级链路
 
-本节基于 SHA-256=44dc25da055c6f2bec7a34463a48f748fcdcc8292a2f5d99cd9a2f0d5b626360 的活动槽 PDP 镜像，未开启固件日志、未写 MMIO、未改配置。复现脚本 scripts/pdp_evidence.py 按镜像哈希拒绝错版地址；输出位于 data/lmh-mechanism/firmware/chain/。
+本节基于 SHA-256=44dc25da055c6f2bec7a34463a48f748fcdcc8292a2f5d99cd9a2f0d5b626360 的活动槽 PDP 镜像，未开启固件日志、未写 MMIO、未改配置。复现脚本 scripts/frozen/pdp_evidence.py 按镜像哈希拒绝错版地址；输出位于 data/lmh-mechanism/firmware/chain/。
 
 ### 1. LLM 状态不是读取 Linux cpu_therm
 
@@ -222,7 +222,7 @@ OL/IL寄存器字段的一手说明尚缺，已确认结论以本机固件和来
 | TSENS2 | cpullc-1-*、qmx-1-* | 2+5 |
 | TSENS3 | cpu-1-* | 4 |
 
-映射由scripts/map_tsens.py解析保存的live DTB得出，结果data/lmh-mechanism/firmware/tsens-map.json；对应固件窗口为tsens-init.asm.txt。这证明PDP存在与这些控制器相联系的控制代码，不证明LLM使用组内全部传感器、不证明其聚合方式为取最大，也不能把SROT控制写入当成已经找到了温度数据读取路径。
+映射由scripts/frozen/map_tsens.py解析保存的live DTB得出，结果data/lmh-mechanism/firmware/tsens-map.json；对应固件窗口为tsens-init.asm.txt。这证明PDP存在与这些控制器相联系的控制代码，不证明LLM使用组内全部传感器、不证明其聚合方式为取最大，也不能把SROT控制写入当成已经找到了温度数据读取路径。
 
 ### 补齐观测盲点
 

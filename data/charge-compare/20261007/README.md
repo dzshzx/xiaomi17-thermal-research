@@ -1,6 +1,6 @@
 # 充电功率对比：原厂兜底与模块接管（2026-10-07）
 
-结论见 [charging-thermal.md](../../../docs/charging-thermal.md) 第 4 节。两轮均为只读记录（`scripts/charge_only_observe.sh`，1 秒采样），不施加负载；功率为电池端 |ibat|×vbat。`summary.json` 由 `scripts/charge_band_summary.py` 生成，只计 status=Charging 的样本，按电池温度 1°C 档与亮/熄屏分组。
+结论见 [charging-thermal.md](../../../docs/charging-thermal.md) 第 4 节。两轮均为只读记录（`scripts/charge_only_observe.sh`，1 秒采样），不施加负载；功率为电池端 |ibat|×vbat。`summary.json` 由 `scripts/frozen/charge_band_summary.py` 生成，只计 status=Charging 的样本，按电池温度 1°C 档与亮/熄屏分组。
 
 ## 两轮条件
 

@@ -31,7 +31,7 @@
 - 旧采集：`/data/local/tmp/eta/module-monitor-20261006-014455/samples.log`。
 - 新采集：`/data/local/tmp/thermal_work/module-observation-20261006-020651/`，包含完整CSV、所有详情、逐传感器读数、MSM请求、MCA充电日志、ROM thermal.dump和驱动原始副本。
 - 仓库仅保存阶段摘要、异常行、充电事件窗口与必要指令证据。原始输入未删除。
-- 采集工具是 `scripts/module_observe.sh`、`perf_requests_observe.sh`、`charge_ring_observe.sh` 与离线的 `module_incident_detect.py`（`detector-*` 为其输出）；当时的持续采集任务已随手机重启结束。
+- 采集工具是 `scripts/module_observe.sh`、`perf_requests_observe.sh`、`charge_ring_observe.sh` 与离线的 `scripts/frozen/module_incident_detect.py`（`detector-*` 为其输出）；当时的持续采集任务已随手机重启结束。
 
 ## 14:15后续复核
 

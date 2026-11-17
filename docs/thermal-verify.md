@@ -21,7 +21,7 @@
 
 ## 1. 方法
 
-用 `scripts/capture_scenes.sh` 逐个切 `sconfig` 采集 17 个场景的完整策略表（`data/thermal-config/scenes/`），再取 `thermal.dump`（mi_thermald 实时决策日志）逐样本比对表的预测与实际输出。normal 场景段名无前缀（`SS-CPU0`），其它场景带前缀（`VIDEO-SS-CPU0`）。命中率见速览，逐段结果用 `scripts/compare_models.py` 重算。
+用 `scripts/capture_scenes.sh` 逐个切 `sconfig` 采集 17 个场景的完整策略表（`data/thermal-config/scenes/`），再取 `thermal.dump`（mi_thermald 实时决策日志）逐样本比对表的预测与实际输出。normal 场景段名无前缀（`SS-CPU0`），其它场景带前缀（`VIDEO-SS-CPU0`）。命中率见速览，逐段结果用 `scripts/frozen/compare_models.py` 重算。
 
 ## 3. 结论
 
@@ -66,8 +66,8 @@ monitor 段的 `target` 是**冷却设备档位**（GPU 档位 5/6/8/11/13/15，
 
 ```
 sh scripts/capture_scenes.sh        # 采集 17 个场景表（会切 sconfig，结束自动还原）
-uv run --script scripts/compare_models.py   # 双模型对比
-uv run --script scripts/seq.py MONITOR-GPU  # 看单段原始序列
+uv run --script scripts/frozen/compare_models.py   # 双模型对比
+uv run --script scripts/frozen/seq.py MONITOR-GPU  # 看单段原始序列
 ```
 
 ## 5. SIC 段（PID 型）
@@ -207,6 +207,6 @@ SIC-BAT 是**第二条与温度相关的充电限流通道**，与 `mca_charger_
 ## 11. 复现
 
 ```
-uv run --script scripts/verify_sic.py      # SIC 段的 trig vs clr 模型对比
-uv run --script scripts/seq.py SIC-BAT     # 单段 (时间, 温度, 输出) 序列
+uv run --script scripts/frozen/verify_sic.py      # SIC 段的 trig vs clr 模型对比
+uv run --script scripts/frozen/seq.py SIC-BAT     # 单段 (时间, 温度, 输出) 序列
 ```

@@ -11,7 +11,7 @@
 > 兼容 = 该 define 的每一维要么是 `0`（通配），要么等于状态的对应维。
 
 树结构只是这个语义的高效实现。这条描述让整个场景系统可以离线精确复算
-（脚本 `scripts/scenario_matrix.py`、`scripts/scenario_space.py`）。
+（脚本 `scripts/frozen/scenario_matrix.py`、`scripts/frozen/scenario_space.py`）。
 
 校验（对照 dumpsys 实测）：
 
@@ -95,7 +95,7 @@ IEC 相关的那一族在当前固件里是**死配置**。
 输入是 `data/cloud-control/powerkeeper_Thermal.xml`（即 `setting_dto` 所在文件）。`scenario_space.py` 与 `scenario_reachable.py` 固定读当前目录的 `Thermal.xml`，先把输入复制成这个名字再在该目录运行；`scenario_matrix.py` 收路径参数。
 
 ```bash
-uv run --script scripts/scenario_matrix.py Thermal.xml    # 导出完整对照表 + 校验
-uv run --script scripts/scenario_space.py                 # 等价性验证（20 万样本）
-uv run --script scripts/scenario_reachable.py             # 可达集与遮蔽归因
+uv run --script scripts/frozen/scenario_matrix.py Thermal.xml    # 导出完整对照表 + 校验
+uv run --script scripts/frozen/scenario_space.py                 # 等价性验证（20 万样本）
+uv run --script scripts/frozen/scenario_reachable.py             # 可达集与遮蔽归因
 ```

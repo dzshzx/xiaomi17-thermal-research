@@ -4,7 +4,7 @@
 
 ## DVFS 档位窗口与来源 6 的状态机
 
-本节证据来自固定 SHA-256 的 PDP 镜像。反汇编、固件字符串与离线指令回放保存在 `data/lmh-mechanism/firmware/dvfs-window/`；生成脚本为 `scripts/pdp_window_trace.py`。
+本节证据来自固定 SHA-256 的 PDP 镜像。反汇编、固件字符串与离线指令回放保存在 `data/lmh-mechanism/firmware/dvfs-window/`；生成脚本为 `scripts/frozen/pdp_window_trace.py`。
 
 ### 字段与映射函数
 
@@ -94,7 +94,7 @@ Linux现有LMH统计对应第4层上报结果。它本身不能区分来源6的�
 
 ## PLM 的上报限值、直接执行目标与协议读回
 
-固定镜像的请求表、两次汇总和通知门控经逐指令回放验证。本节进一步细化来源3、6、20如何作用于不同输出。证据目录 `data/lmh-mechanism/firmware/plm-selection/`，复现工具 `scripts/pdp_plm_trace.py`。
+固定镜像的请求表、两次汇总和通知门控经逐指令回放验证。本节进一步细化来源3、6、20如何作用于不同输出。证据目录 `data/lmh-mechanism/firmware/plm-selection/`，复现工具 `scripts/frozen/pdp_plm_trace.py`。
 
 ### 1. 三组请求的不同用途
 

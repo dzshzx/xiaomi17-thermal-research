@@ -63,6 +63,6 @@ mca_event_block_notify(int block /*w0*/, unsigned long val /*x1*/, void *data /*
 
 ## 4. 参数提取
 
-提取脚本：`scripts/mca_events.py`（输入是存放 `.ko` 的目录）。
+提取脚本：`scripts/frozen/mca_events.py`（输入是存放 `.ko` 的目录）。
 
 从反汇编提取参数时，`mov wN, #imm` 与 `mov wN, wzr` 都要处理（漏掉 wzr 会向前误取别的赋值）；解析器先用已知样本自检再跑全量。

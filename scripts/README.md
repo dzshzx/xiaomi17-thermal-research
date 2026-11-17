@@ -70,7 +70,7 @@ node scripts/test_webui_units.js # WebUI 语法与 pure 段换算
 
 ## 实验（历史）
 
-`scripts/expA_guardian*.sh`，以及 `experiments/expD/expD_orchestrator.sh`、`experiments/expE/expE_orchestrator.sh` —— A/D/E 三组受控实验的守护与编排脚本。结果见 `experiments/` 与 `docs/experiments.md`。
+`scripts/frozen/expA_guardian_v05.sh`，以及 `experiments/expD/expD_orchestrator.sh`、`experiments/expE/expE_orchestrator.sh` —— A/D/E 三组受控实验的守护与编排脚本。结果见 `experiments/` 与 `docs/experiments.md`。
 
 ## 开机（设备端）
 
@@ -92,7 +92,7 @@ node scripts/test_webui_units.js # WebUI 语法与 pure 段换算
 
 `pdp_evidence.py`：对固定SHA-256的PDP固件副本生成有界Thumb反汇编，并检查通知头/回调指针；不读取或写入运行时MMIO。参数：固件副本、输出目录。
 
-`map_tsens.py`：只读解析保存的live DTB，输出TSENS控制器、thermal-sensors引用与传感器编号映射。用法：`uv run --script scripts/map_tsens.py live.dtb 输出.json`。
+`map_tsens.py`：只读解析保存的live DTB，输出TSENS控制器、thermal-sensors引用与传感器编号映射。用法：`uv run --script scripts/frozen/map_tsens.py live.dtb 输出.json`。
 
 `lmh_step.sh`：Android单步负载采集。绑核生成spin或sha负载，约40Hz记录两簇逐传感器温度、LMH上报、policy上下限与请求、dynTj，独立ftrace实例记录限值与请求事件，simpleperf记录每核cycles与instructions。可选`FIXF`固定policy6频率；`DYNTJ`保持dynTj，或`HWTRIP`直写cpu-hw-trip-0/1（二者互斥，80000–105000）；步结束及异常退出时恢复。安全检查为40Hz：电池45°C、USB接入或CPU传感器达到97°C中止，阈值高于95°C时中止线为目标+2°C、最高106°C。
 
@@ -118,9 +118,9 @@ node scripts/test_webui_units.js # WebUI 语法与 pure 段换算
 
 `trace_lmh_limits.sh`：Android短时独立trace实例，同时观察SCMI PERF普通/快速通道的LIMITS_SET和LEVEL_SET及LMH事件；20秒后保存并清理。不修改温控配置，不制造负载。
 
-`pdp_window_trace.py`：固定PDP镜像的DVFS窗口、LLM来源6/20有界指令回放；使用合成内存，生成21个用例的路径与请求记录。用法 `uv run --script scripts/pdp_window_trace.py 固件副本 输出目录`。
+`pdp_window_trace.py`：固定PDP镜像的DVFS窗口、LLM来源6/20有界指令回放；使用合成内存，生成21个用例的路径与请求记录。用法 `uv run --script scripts/frozen/pdp_window_trace.py 固件副本 输出目录`。
 
-`pdp_plm_trace.py`：固定PDP镜像的PLM请求、两路汇总、通知门控和普通LEVEL_GET有界回放；含140项定向/固定种子组合检查，依赖`pdp_window_trace.py`解释器。用法 `uv run --script scripts/pdp_plm_trace.py 固件副本 输出目录`。
+`pdp_plm_trace.py`：固定PDP镜像的PLM请求、两路汇总、通知门控和普通LEVEL_GET有界回放；含140项定向/固定种子组合检查，依赖`pdp_window_trace.py`解释器。用法 `uv run --script scripts/frozen/pdp_plm_trace.py 固件副本 输出目录`。
 
 ## 模块连续运行观察
 

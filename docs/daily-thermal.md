@@ -225,7 +225,7 @@ trig/target  25000→2668800  34000→2438400  37000→1862400  39000→1497600 
 
 五个方位的权重与补偿见 `module/v3/daemon/internal/body/body.go`（取自原厂 normal 场景）。
 
-用 `thermal.dump` 的 100 个真实样本反推 `math=0` 的语义（可用 `scripts/analyze_synth.py` 对 `data/thermal-config/thermal.dump.sample.txt` 重算），四种假设的误差：
+用 `thermal.dump` 的 100 个真实样本反推 `math=0` 的语义（可用 `scripts/frozen/analyze_synth.py` 对 `data/thermal-config/thermal.dump.sample.txt` 重算），四种假设的误差：
 
 | 假设 | 平均误差 | RMSE |
 |---|---|---|
