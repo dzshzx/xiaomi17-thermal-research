@@ -7,7 +7,7 @@ name: Release
 # 版本 = 最高的纯 vX.Y.Z tag 按 bump 升一档；versionCode = major×1000 + minor×100 + patch。两者只写进包里的
 # module.prop，不提交回仓库（cmd/release 的 version 与 zip --version）。
 # 头提交已带纯 vX.Y.Z tag 时：同名 Release 已发布就是已发过版，拒绝；没有就沿用这个版本续跑上次没做完的发布。
-# 门禁：同一提交在 main 上的 push CI（ci.yml）已成功就复用，正在跑就等它结束再按结论定，否则照常跑 check.sh。
+# 门禁：wt land 合入的提交已在合入时过了门禁（commit status wt-land/gate），不再跑；查不到这条状态就照常跑 check.sh。
 # 发布顺序：删同名旧草稿 → 建草稿 → 经 API 打附注 tag（已指向本提交就跳过）→ 转正。任何失败都修好后用同一条命令重跑。
 
 on:
@@ -41,7 +41,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
-      actions: read   # 门禁复用要读 ci.yml 的运行结果
+      statuses: read   # 读 wt land 记在提交上的门禁状态
     outputs:
       tag: ${{ steps.ver.outputs.tag }}
       commit: ${{ steps.ver.outputs.commit }}
@@ -98,38 +98,21 @@ jobs:
             echo "ERR: 这个提交已发过版（$HEAD_TAG）；有新提交后再发"; exit 1
           fi
 
-      - name: 能否复用 push CI 的门禁
+      # wt land 推送前在这个提交上跑过门禁，并记成 commit status wt-land/gate（只认仓库所有者写的）
+      - name: 合入时是否已过门禁
         id: gate
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
-          REF: ${{ github.ref }}
-          DEFAULT: ${{ github.event.repository.default_branch }}
           COMMIT: ${{ steps.ver.outputs.commit }}
         run: |
           set -euo pipefail
-          RUN=""
-          if [ "$REF" = "refs/heads/$DEFAULT" ]; then
-            RUN="$(gh run list --workflow ci.yml --branch "$DEFAULT" --event push --commit "$COMMIT" --limit 1 \
-              --json databaseId,status --jq '.[] | "\(.databaseId) \(.status)"')"
-          fi
-          CONCLUSION=""
-          if [ -n "$RUN" ]; then
-            read -r ID STATUS <<<"$RUN"
-            # 只等正在跑的：本机只有一台 runner，排队中的 CI 可能正等着本作业占用的这台，等它会互相卡住
-            if [ "$STATUS" = in_progress ]; then
-              echo "push CI 运行 $ID 正在跑，等它结束"
-              gh run watch "$ID" --interval 15 > /dev/null || true
-            fi
-            CONCLUSION="$(gh run view "$ID" --json conclusion --jq .conclusion)"
-            RUN="https://github.com/$GH_REPO/actions/runs/$ID"
-          fi
-          if [ "$CONCLUSION" = success ]; then
-            echo "复用 push CI 的门禁：$RUN"
+          STATE="$(gh api "repos/$GITHUB_REPOSITORY/commits/$COMMIT/statuses?per_page=100" \
+            --jq '[.[] | select(.context == "wt-land/gate" and .creator.login == env.GITHUB_REPOSITORY_OWNER)][0].state // ""')" || STATE=""
+          if [ "$STATE" = success ]; then
+            echo "wt land 已在 $COMMIT 上跑过门禁，这里不重跑"
             echo "reuse=true" >> "$GITHUB_OUTPUT"
           else
-            echo "照常跑门禁：${RUN:-没有这个提交在 $DEFAULT 上的 push CI}${CONCLUSION:+（结论 $CONCLUSION）}"
-            echo "reuse=false" >> "$GITHUB_OUTPUT"
+            echo "照常跑门禁：$COMMIT 上没有 wt-land/gate 状态"
           fi
 
       # 以下两个工具只有门禁用，版本与 ci.yml 相同；Actions 缓存只在托管机上用，本机 runner 用自己 home 里的下载缓存
