@@ -50,7 +50,10 @@ func TestBaaReplay(t *testing.T) {
 				t.Fatal(table, err)
 			}
 			got, _ := os.ReadFile(out)
-			want, _ := os.ReadFile(filepath.Join(root, "data/strategy-engineering/20261006/baa-"+table+"-replay.json"))
+			want, err := os.ReadFile(filepath.Join(root, "data/strategy-engineering/20261006/baa-"+table+"-replay.json"))
+			if err != nil {
+				t.Fatal(table, err)
+			}
 			var x, y any
 			if json.Unmarshal(got, &x) != nil || json.Unmarshal(want, &y) != nil || !reflect.DeepEqual(x, y) {
 				t.Errorf("%s: output differs from the archived replay", table)

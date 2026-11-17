@@ -145,12 +145,13 @@ func TestMeta(t *testing.T) {
 			`"uptime_start": 88627.27, "load_start": 88631.32, "load_end": 88657.59, "aborted": "0"}`)
 	})
 	t.Run("test_every_archived_step_has_window_bounds", func(t *testing.T) {
-		steps, err := filepath.Glob(filepath.Join(root, "data/load-thermal/*/steps*/*/meta.txt"))
+		pattern := filepath.Join(root, "data/load-thermal/*/steps*/*/meta.txt")
+		steps, err := filepath.Glob(pattern)
 		if err != nil {
 			t.Fatal(err)
 		}
 		if len(steps) <= 20 {
-			t.Fatalf("only %d archived steps", len(steps))
+			t.Fatalf("only %d archived steps match %s", len(steps), pattern)
 		}
 		for _, p := range steps {
 			m, err := ReadMeta(filepath.Dir(p))
