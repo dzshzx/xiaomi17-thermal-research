@@ -193,7 +193,7 @@ SIC-BAT 是**第二条与温度相关的充电限流通道**，与 `mca_charger_
 | 通道 | 机制 | 输出 | 是否被模块影响 |
 |---|---|---|---|
 | `wired_thermal`（`mca_charger_thermal`） | 15 档固定电流表 → 10 路投票 | `wired_ctrl_limit` | **是**（`wired_thermal_remove` 撤销其投票） |
-| **`SIC-BAT`（`mi_thermald`）** | PID + 温度钳位表 | `sic_output` → `thermal_fcc_override`(=`wired_chg_curr`) | 不受 `wired_thermal_remove` 影响；模块 `CHG_STOCK_OFF=1` 时由配置层删掉这些段（见 module-v2.md 3b 节） |
+| **`SIC-BAT`（`mi_thermald`）** | PID + 温度钳位表 | `sic_output` → `thermal_fcc_override`(=`wired_chg_curr`) | 不受 `wired_thermal_remove` 影响；模块 `CHG_STOCK_OFF=1` 时由配置层删掉这些段（见 module.md 3b 节） |
 
 `wired_thermal_remove` 只撤销 `mca_charger_thermal` 的投票，不影响 `mi_thermald` 的 SIC 通道；SIC 通道要靠删配置段才能去掉。
 

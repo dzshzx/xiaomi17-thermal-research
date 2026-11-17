@@ -4,7 +4,7 @@
 
 设备树和已分析驱动中的`die_temp_max=125`是充电策略参数；达到它的分支进行限流。这个参数不能单独证明有线CP的物理耐受极限或硬件OTP阈值。
 
-WebUI允许CP die输入到125°C；守护对正整数没有同等上限/关系校验，这是一项待完善的参数约定。默认85°C和用户配置属于不同层次，详见[module-v2.md](module-v2.md)与[safety-audit.md](safety-audit.md)。
+WebUI允许CP die输入到125°C；守护对正整数没有同等上限/关系校验，这是一项待完善的参数约定。默认85°C和用户配置属于不同层次，详见[module.md](module.md)与[safety-audit.md](safety-audit.md)。
 
 有线SC8585与无线SC96281证据分别保留；无线驱动的OTP字符串不能代替有线器件证明。后续结论以器件一手资料或独立控制路径证据为准。
 

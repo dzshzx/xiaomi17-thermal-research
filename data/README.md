@@ -6,9 +6,9 @@
 
 | 目录 | 内容 | 对应文档 |
 |---|---|---|
-| `boot-verify/` | **开机自启验证证据**（两次重启的采样日志与读法） | `docs/module-v2.md` |
+| `boot-verify/` | **开机自启验证证据**（两次重启的采样日志与读法） | `docs/module.md` |
 | `boot/` | 2026-10-05 01:20 重启的启动采集：freq_qos 事件、p0/p6 采样、冷却设备映射 | `docs/daily-thermal.md` |
-| `calibration/` | 冷却设备 state↔频率 权威标定原始输出；`force_val` 标定记录 | `docs/module-v2.md` |
+| `calibration/` | 冷却设备 state↔频率 权威标定原始输出；`force_val` 标定记录 | `docs/module.md` |
 | `charge-votable/` | 48 个 votable 的客户端 (en, v) 与 effective 快照 | `docs/charging-voter.md` |
 | `cloud-control/` | PowerKeeper 场景决策表、云控子模块清单、`po_helper.sh`、sqlite 副本、ThermalService dump、397 条组映射 | `docs/cloud-control.md` |
 | `disassembly/` | `mca-modules/` 下的 `mca_event.ko`、`mca_smart_charge.ko` 设备副本 | `docs/mca-events.md` |
@@ -49,8 +49,8 @@
 | `releases/v3.0.7/` | WebUI重写（ColorOS风格三页、无障碍节点）：资产身份、与已验收候选的差异、未验项（真实页面走过的保存范围） | CHANGELOG.md、docs/release-flow.md |
 | `releases/v3.0.6/` | 两句ctl报错的用词调整（功能不变）：资产身份与未验项 | CHANGELOG.md、docs/release-flow.md |
 | `releases/v3.0.5/` | 守护与WebUI函数拆分（功能不变）：资产身份、与候选关系 | CHANGELOG.md、docs/release-flow.md |
-| `releases/v3.0.3/` | CPU/GPU曲线每档温度改为上界：资产身份、与候选关系 | CHANGELOG.md、docs/module-v2.md |
-| `releases/v3.0.2/` | 充电曲线每档温度改为上界：资产身份、与候选关系 | CHANGELOG.md、docs/module-v2.md |
+| `releases/v3.0.3/` | CPU/GPU曲线每档温度改为上界：资产身份、与候选关系 | CHANGELOG.md、docs/module.md |
+| `releases/v3.0.2/` | 充电曲线每档温度改为上界：资产身份、与候选关系 | CHANGELOG.md、docs/module.md |
 | `releases/v3.0.0/` | Go守护xtcd首个正式版：资产身份、与已验收候选的逐字节关系 | docs/daemon-v3.md、docs/safety-audit.md |
 | `releases/v2.0.14/` | 低开销维护版本：资产身份、整目录原子替换的证据与安装后读数 | docs/daemon-overhead.md、docs/release-flow.md |
 | `releases/v2.0.13/` | v2.0.13 发布与安装：资产身份、首次经管理器安装需重启 | docs/safety-audit.md |

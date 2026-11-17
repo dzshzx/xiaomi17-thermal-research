@@ -42,7 +42,7 @@ Scene 各档的 `@cpu_freqs_max`（p0 / p6）是按应用/档位给的静态值�
 ## 跨工具残留与争用
 
 - `cpu_nolimit_temp`：Scene `powercfg.sh` 里 `hide_value $t_message/cpu_nolimit_temp 49500` 也写这个节点，模块写 51000 并按轮次盖住它，mi_thermald 偶尔读到 49500。这是实测到的两家争用同一节点。
-- `boost`：`profile.json` 的 `schemes.powersave.call` 把 `/sys/devices/system/cpu/cpufreq/boost` 写 0，其他档不恢复；留下 0 时 Prime 最高两档不可达。模块启用 boost 时每轮校核写回 1（module-v2.md 2b 节）。
+- `boost`：`profile.json` 的 `schemes.powersave.call` 把 `/sys/devices/system/cpu/cpufreq/boost` 写 0，其他档不恢复；留下 0 时 Prime 最高两档不可达。模块启用 boost 时每轮校核写回 1（module.md 2b 节）。
 - 动态档位开启、模块未到接手温度时，负载下 p6 上限会被反复压到 2668800、偶尔 2438400（约每 2 秒变一次），静置时不变。这两个值不在 Scene 任何配置文件里，2668800 恰等于原厂 SS-CPU6 表最凉档天花板。写入者是 mi_thermald 回压（因 `cpu_nolimit_temp` 被争用）还是 Scene FAS（`manifest.json` 声明 `"fas": true`）未区分，需要改变状态的实验。
 - 关闭动态档位并重启后，两簇 `scaling_max_freq` 回到硬件上限 3628800/4608000、boost 回 1、`sched_boost` 回 0，模块独占 CPU 上限的决定权。
 - 重启前后若有余热，电池保险丝可能触发，re-arm 要等电池降到 `REARM_TEMP` 以下并持续 `REARM_HOLD`，重载后需要几分钟，期间整机跑在原厂限制下。

@@ -1,6 +1,6 @@
 /* COUI 风格的设计变量与通用组件：分组卡片、列表行、开关、滑块、按钮、对话框、底部导航。
    尺寸、颜色与动效参数按 COUI-Kit（https://github.com/ItosEO/COUI-Kit，MPL-2.0）的 Compose 源码里的数值重新写成 CSS，
-   没有复制它的代码；数值出处见 docs/module-v2-webui.md「视觉规格」。页面专用的样式在 app.css。
+   没有复制它的代码；数值出处见 docs/webui.md「视觉规格」。页面专用的样式在 app.css。
    深色规则必须写成 @media (prefers-color-scheme:dark)：xtctool webui-mock 按这段原文生成强制深色页。 */
 :root{
   color-scheme:light dark;

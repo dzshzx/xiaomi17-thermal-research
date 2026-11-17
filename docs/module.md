@@ -129,4 +129,4 @@ MIUI 刷新率策略（system_server，miui-services.jar `com.miui.server.mirim.
 
 ## 4. WebUI（KernelSU 内置，不开端口）
 
-读写约定与页面结构见[module-v2-webui.md](module-v2-webui.md)。
+读写约定与页面结构见[webui.md](webui.md)。

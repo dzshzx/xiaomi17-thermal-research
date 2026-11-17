@@ -12,8 +12,8 @@
 
 | 文档 | 状态 | 内容 |
 |---|---|---|
-| [module-v2.md](module-v2.md) | 当前实现 | 配置单位、运行/充电/GPU、配置层与芯片降频温度及桥接约定 |
-| [module-v2-webui.md](module-v2-webui.md) | 当前实现 | WebUI与ctl.sh的snapshot/apply/defaults读写约定、生效判定、页面结构与预设规则 |
+| [module.md](module.md) | 当前实现 | 配置单位、运行/充电/GPU、配置层与芯片降频温度及桥接约定 |
+| [webui.md](webui.md) | 当前实现 | WebUI与ctl.sh的snapshot/apply/defaults读写约定、生效判定、页面结构与预设规则 |
 | [safety-audit.md](safety-audit.md) | 部分开放项 | 工程开放项的唯一清单、发布验收的范围与真机事实 |
 | [daemon-v3.md](daemon-v3.md) | 当前实现（方案与决定） | 守护 Go 二进制 xtcd 的用户决定、相对 v2 的行为变化与依据、非等价之处、真机验收清单 |
 | [daemon-overhead.md](daemon-overhead.md) | 测量口径 | 守护开销的测量口径、电量对照前提与设备上的坑；v2 优化数字在 data/daemon-overhead/ |
@@ -53,7 +53,7 @@ v1.0.0–v2.0.6 的更新日志见[archive/changelog-v1.0.0-v2.0.6.md](archive/c
 
 ## 建议顺序
 
-- 模块：README -> safety-audit -> daemon-v3 -> module-v2 -> release-flow。
+- 模块：README -> safety-audit -> daemon-v3 -> module -> release-flow。
 - 限频归因：control-map -> daily-thermal / gpu-thermal -> lmh-mechanism。
 - 充电：charging-thermal -> charging-voter -> experiments。
 - 研究证据：[data/README.md](../data/README.md)、[MANIFEST.md](../MANIFEST.md)。

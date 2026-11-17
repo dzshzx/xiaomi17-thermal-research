@@ -107,7 +107,7 @@ kprobe同时记录写路径与读路径（`trip_point_temp_show`、`thermal_dyna
 
 ## 配置层持有dynTj与-13来源
 
-**删段即停写。** 各场景配置里控制dynTj的monitor段段名不同（如`4K-MONITOR-DYNAMIC-TTJ`），共同特征是`device=dynamic_ttj`。`xtctool dyntj-strip`离线解密`/odm/etc`的105个配置、删除所有此类段并按原编码重新加密，放入`/data/vendor/thermal/config`后重启mi_thermald：手动写入105000，场景切换、进出相机、重启mi_thermald都不再被改回。模块把这套配置作为“温控配置层”，由守护持有dynTj并以独立芯片过热保护兜底，实现约定见[module-v2.md](module-v2.md)第2e节，真机验收见`data/releases/v2.0.9/`。
+**删段即停写。** 各场景配置里控制dynTj的monitor段段名不同（如`4K-MONITOR-DYNAMIC-TTJ`），共同特征是`device=dynamic_ttj`。`xtctool dyntj-strip`离线解密`/odm/etc`的105个配置、删除所有此类段并按原编码重新加密，放入`/data/vendor/thermal/config`后重启mi_thermald：手动写入105000，场景切换、进出相机、重启mi_thermald都不再被改回。模块把这套配置作为“温控配置层”，由守护持有dynTj并以独立芯片过热保护兜底，实现约定见[module.md](module.md)第2e节，真机验收见`data/releases/v2.0.9/`。
 
 **-13的来源。** `cpu-hw-trip-*`的`trip_point_0_temp`写入经`qcom_dynamic_hw_set_trip_temp`调用QCOM SCMI vendor协议`set_param(ph, {cluster_id, temp}, "dyntj", OL_TJ_THRESHOLD)`，返回负值时原样传回（设备`qti_dynamic_hw_trip.ko`反汇编与参考源码一致）。Linux SCMI核心把`SCMI_ERR_ACCESS`映射为-EACCES（-13），`SCMI_ERR_RANGE`为-ERANGE（-34，超过105000时的返回），忙为-EBUSY（-16）。因此-13是CPUCP固件拒绝本次设置，不是Linux文件权限。已有的5次-13集中在退出/打开相机、一轮互写中的第二个簇和开机初始化附近，其余200余次写入（含间隔0.1秒的连续写）均成功，不是简单限频；固件内的拒绝条件未逆向。
 

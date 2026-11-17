@@ -22,7 +22,7 @@ import (
 // Usage is the command help.
 const Usage = `webui-agent：WebUI 自动化，经 Chrome DevTools 协议读页面的无障碍树，按「角色 + 名字」操作控件、读文字、截图。
 
-给 agent 与验收脚本用。页面的无障碍约定见 docs/module-v2-webui.md「无障碍与自动化」：
+给 agent 与验收脚本用。页面的无障碍约定见 docs/webui.md「无障碍与自动化」：
 能点的都是 button / switch / tab / slider / spinbutton，名字全页不重复；main 的 aria-busy 为 false 表示页面已填好。
 
 连接目标（--endpoint）：

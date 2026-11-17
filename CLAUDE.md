@@ -4,7 +4,7 @@
 
 当前模块版本看最新的 GitHub Release（最高的 `vX.Y.Z` tag；仓库里 `module/v3/module.prop` 是开发占位值 `v0.0.0-dev`），系统版本与研究入口读 README，按 docs/README.md 定位主题。
 
-- 模块行为与验收：docs/module-v2.md、docs/safety-audit.md（候选验收与开放问题的唯一清单）。
+- 模块行为与验收：docs/module.md、docs/safety-audit.md（候选验收与开放问题的唯一清单）。
 - LMH 研究：docs/lmh-mechanism.md。发布步骤：docs/release-flow.md。
 - 正式包与部署身份见 data/releases/<线上版本>/；当前 Git 与工作区状态操作前重新核对。
 - 带「当前结论速览」的研究文档先读速览，再按需读证据章节；历史段带日期，不能当作当前行为。

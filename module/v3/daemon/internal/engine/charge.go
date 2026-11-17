@@ -147,7 +147,7 @@ func (e *Engine) adapterVote() (int64, bool) { return e.voteOf("adapter") }
 
 // protectVotes 是首档以下才钳位的系统保护投票。force_active=1 会让台账忽略全部投票（docs/charging-voter.md）；
 // 充电曲线在首档温度以下也按首档封顶，这一段由电池温度保护（JEITA，低温限流）与过流保护决定上限，所以模块尊重它们。
-// 首档及以上维持既有决定：曲线值高于这些投票时以曲线为准（docs/module-v2.md，issue #1 C1）。
+// 首档及以上维持既有决定：曲线值高于这些投票时以曲线为准（docs/module.md，issue #1 C1）。
 var protectVotes = []string{"jeita", "sw_ocp"}
 
 // clampLimit 把曲线值钳到充电器投票（CHARGE_CLAMP=1）；电池温度低于首档时再钳到系统保护投票。

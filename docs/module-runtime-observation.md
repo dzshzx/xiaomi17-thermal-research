@@ -2,7 +2,7 @@
 
 ## 当前结论速览
 
-观察时间为2026-10-06（Asia/Shanghai），模块v2.0.8运行中，只读采样、读取已启用的充电日志，并对设备驱动副本反汇编。证据入口：[本轮数据](../data/module-runtime/20261006/README.md)、[48°C门控跨越](../data/charge-gate/20261006/README.md)。模块约定见[module-v2.md](module-v2.md)，独立上限与SCMI边界见[lmh-mechanism.md](lmh-mechanism.md)，投票类型见[charging-voter.md](charging-voter.md)。
+观察时间为2026-10-06（Asia/Shanghai），模块v2.0.8运行中，只读采样、读取已启用的充电日志，并对设备驱动副本反汇编。证据入口：[本轮数据](../data/module-runtime/20261006/README.md)、[48°C门控跨越](../data/charge-gate/20261006/README.md)。模块约定见[module.md](module.md)，独立上限与SCMI边界见[lmh-mechanism.md](lmh-mechanism.md)，投票类型见[charging-voter.md](charging-voter.md)。
 
 1. Prime的4.1856GHz短时上限至少出现两种观测链：MSM性能接口提交4.1856GHz而LMH仍报4.608GHz；另一些片段MSM请求撤回而LMH本身报4.1856GHz。相同档位不能代表同一来源。
 2. 2.7456/4.3968GHz双簇组合来自MSM性能接口，上游是厂商UI性能提示（canoe Hint 0x11a0）经Perf服务提交，不是热降频。

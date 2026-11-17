@@ -530,7 +530,7 @@ console.log('PASS presets');
 }
 console.log('PASS step and curve text');
 
-// ---- 页面骨架的无障碍约定（docs/module-v2-webui.md「无障碍与自动化」）：只查 index.html 里写死的部分， ----
+// ---- 页面骨架的无障碍约定（docs/webui.md「无障碍与自动化」）：只查 index.html 里写死的部分， ----
 // ---- 脚本生成的部分（档位、保护行、对话框）由 xtctool webui-agent audit 在浏览器里查 ----
 {
   const tags = Array.from(html.matchAll(/<([a-z0-9]+)((?:\s+[a-z-]+(?:="[^"]*")?)*)\s*>/g), m => {

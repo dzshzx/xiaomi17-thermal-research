@@ -1,6 +1,6 @@
 # WebUI 读写约定与页面结构
 
-配置项语义、默认值与状态字段见[module-v2.md](module-v2.md)，验收见[safety-audit.md](safety-audit.md)。
+配置项语义、默认值与状态字段见[module.md](module.md)，验收见[safety-audit.md](safety-audit.md)。
 
 ## 读写约定
 

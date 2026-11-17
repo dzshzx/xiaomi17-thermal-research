@@ -2,7 +2,7 @@
 // protocol: it reads the page's accessibility tree, operates controls by
 // role and name, reads text and takes screenshots. It is for agents and
 // acceptance scripts; the page's accessibility conventions are in
-// docs/module-v2-webui.md「无障碍与自动化」.
+// docs/webui.md「无障碍与自动化」.
 //
 // The websocket transport is chromedp's remote package and the protocol
 // types come from cdproto; the session talks to one page target directly,

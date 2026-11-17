@@ -1,13 +1,13 @@
 # 温控策略工程原型：有限许可、配置归属与Perf资源
 
-研究基线为2026-10-06的模块v2.0.8。研究目标是将快充温度许可纳入自定义策略，并协调CPU/GPU额外软件限制。本文记录离线工具、配置候选与它们的边界。模块当前行为见[module-v2.md](module-v2.md)，验收状态见[safety-audit.md](safety-audit.md)。
+研究基线为2026-10-06的模块v2.0.8。研究目标是将快充温度许可纳入自定义策略，并协调CPU/GPU额外软件限制。本文记录离线工具、配置候选与它们的边界。模块当前行为见[module.md](module.md)，验收状态见[safety-audit.md](safety-audit.md)。
 
 ## 离线原型与验证
 
 | 方向 | 已完成 | 仍待实际部署验证 |
 |---|---|---|
 | 充电许可 | 找到BAA运行更新到快充温度段的回调链，执行本机更新器+门控的24项合成回放 | 有限温度边界、并发/故障撤回、真实CP退出/恢复 |
-| GPU归属 | 匹配本机编码路径；生成105文件离线候选，移除102个专用GPU段，保留32个混合保护段 | 已由模块配置层实现（`GPU_STOCK_OFF`、`thermal-nogpu*/`载荷，见module-v2.md 2e节） |
+| GPU归属 | 匹配本机编码路径；生成105文件离线候选，移除102个专用GPU段，保留32个混合保护段 | 已由模块配置层实现（`GPU_STOCK_OFF`、`thermal-nogpu*/`载荷，见module.md 2e节） |
 | CPU性能 | 解码137个平台相关配置、1106个标量与132个变长资源；生成4个UI提示的最小MAX删除候选 | 本机配置选择/缓存、上层客户端和setter闭环；其他Hint/SCMI仍单列 |
 | 回归 | `tools/`里`thermalcfg`、`perfaudit`、`quickcharge`三个包的Go测试（随门禁check.sh运行） | 离线通过不替代硬件验收 |
 
@@ -75,7 +75,7 @@ quickchg `.data+0x3e0`重定位到`.text+0xacec`；quickchg probe在0x1384注册
 
 **32个混合保护段保持完整**，包括BAT_SOC/TEMP_AWARE下gpu+cpu等多设备限制。候选协调日常GPU专用输出，混合保护段与独立GPU请求继续保留限制权。schema重复、未知字段、错误档位/阈值长度等会拒绝生成，准备阶段失败时不发布输出目录。
 
-这一删段规则后来由`xtctool dyntj-strip --strip-gpu`复用（同一个`thermalcfg.PatchGPU`），进入模块配置层；开关、ROM身份校验与异常恢复的现行约定见[module-v2.md](module-v2.md) 2e节。
+这一删段规则后来由`xtctool dyntj-strip --strip-gpu`复用（同一个`thermalcfg.PatchGPU`），进入模块配置层；开关、ROM身份校验与异常恢复的现行约定见[module.md](module.md) 2e节。
 
 ## 3. CPU：变长资源解析及最小UI配置候选
 
