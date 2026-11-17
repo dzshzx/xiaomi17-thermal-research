@@ -17,9 +17,6 @@ import (
 	"github.com/dzshzx/xiaomi17-thermal-research/module/v3/daemon/internal/procs"
 )
 
-// obsoleteFiles 是 clean.sh 的废弃清单（v3 起守护启动时按同一清单在进程内清理）；只增不减。
-var obsoleteFiles = []string{"status.sh", "run.sh", "run_core.sh", "run_layer.sh", "webroot/style.css", "webroot/ui.js"}
-
 // defaultConfName 是模块目录里的默认配置，安装钩子 customize.sh 首装时复制的也是它。
 const defaultConfName = "config.default.conf"
 
@@ -207,7 +204,7 @@ func (e *Engine) discover() bool {
 // cleanObsolete 等价于 clean.sh：只删清单内的文件，输出 "cleaned: a b"；没删任何文件为空。
 func (e *Engine) cleanObsolete() string {
 	removed := ""
-	for _, f := range obsoleteFiles {
+	for _, f := range paths.ObsoleteFiles {
 		p := e.env.ModFile(f)
 		st, err := os.Lstat(p)
 		if err != nil || st.IsDir() { // rm -f 删不掉目录

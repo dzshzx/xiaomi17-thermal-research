@@ -49,6 +49,11 @@ const (
 	DefaultLayerPeer = "/data/adb/modules/Eclipse"
 )
 
+// ObsoleteFiles 是模块目录里已知的废弃文件，与 module/v3/clean.sh 的 OBSOLETE_FILES 相同（paths_test.go 核对）；
+// 守护启动时（engine）与 ctl clean 都按它清理。只删清单内明确列出的文件：模块目录还可能存在
+// KernelSU 自身的合法文件（disable / skip_mount / sepolicy.rule 等）。清单只增不减。
+var ObsoleteFiles = []string{"status.sh", "run.sh", "run_core.sh", "run_layer.sh", "webroot/style.css", "webroot/ui.js"}
+
 // Env 是一次运行的目录约定。
 type Env struct {
 	Sysroot string // XTC_SYSROOT：绝对路径前缀，空表示真机
