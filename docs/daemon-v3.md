@@ -74,4 +74,4 @@
 12. 退出清理：`kill -TERM <pid>` 后 nolimit=0、force_active=0、WTR=0、boost=1（节点被外部设为只读时除外）、dynamic_tj=95000、锁目录删除、日志有 exit 行；`kill -9` 后 `ctl.sh restart` 起新守护并接管过期的锁，放宽由新守护重新持有。restart 只在守护不响应 TERM、被它强杀之后才撤销放宽，守护已经不在时不撤销。
 13. 时间戳：engine.log 与 state.txt 的 ts 为本地时间（与 `date` 一致）。
 14. 第 4–7 项：开机或台账未就绪时 layer_set 为 nogpu、日志有「保留原厂充电段（充电台账不可用）」，台账出现后换回 nogpu-nochg；台账缺失期间 `limit failed` 只有一条；未接电且电池在限流档时 dmesg 没有守护线程的 WTR 写入；boost 被设为只读时日志是「改回 1 失败」而不是 `corrected`。
-15. 测试隔离（第 8 项）：在 Eta 的 Debian 里跑 `scripts/verify.sh` 前后，手机 `pidof mi_thermald` 不变，dmesg 无新的 `ctl.restart`。
+15. 测试隔离（第 8 项）：在 Eta 的 Debian 里跑 `scripts/check.sh` 前后，手机 `pidof mi_thermald` 不变，dmesg 无新的 `ctl.restart`。

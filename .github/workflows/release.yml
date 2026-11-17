@@ -7,7 +7,7 @@ name: Release
 # 版本 = 最高的纯 vX.Y.Z tag 按 bump 升一档；versionCode = major×1000 + minor×100 + patch。两者只写进包里的
 # module.prop，不提交回仓库（cmd/release 的 version 与 zip --version）。
 # 头提交已带纯 vX.Y.Z tag 时：同名 Release 已发布就是已发过版，拒绝；没有就沿用这个版本续跑上次没做完的发布。
-# 门禁：同一提交在 main 上的 push CI（ci.yml）已成功就复用，正在跑就等它结束再按结论定，否则照常跑 verify.sh。
+# 门禁：同一提交在 main 上的 push CI（ci.yml）已成功就复用，正在跑就等它结束再按结论定，否则照常跑 check.sh。
 # 发布顺序：删同名旧草稿 → 建草稿 → 经 API 打附注 tag（已指向本提交就跳过）→ 转正。任何失败都修好后用同一条命令重跑。
 
 on:
@@ -148,7 +148,7 @@ jobs:
 
       - name: 完整门禁
         if: ${{ steps.gate.outputs.reuse != 'true' }}
-        run: bash scripts/verify.sh
+        run: bash scripts/check.sh
 
       - name: 构建守护二进制
         # 纯 Go 静态 arm64，可重现；脚本读回 go version -m 核对目标平台、CGO 关闭与无第三方依赖

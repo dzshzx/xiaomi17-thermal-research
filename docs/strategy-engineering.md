@@ -9,7 +9,7 @@
 | 充电许可 | 找到BAA运行更新到快充温度段的回调链，执行本机更新器+门控的24项合成回放 | 有限温度边界、并发/故障撤回、真实CP退出/恢复 |
 | GPU归属 | 匹配本机编码路径；生成105文件离线候选，移除102个专用GPU段，保留32个混合保护段 | 已由模块配置层实现（`GPU_STOCK_OFF`、`thermal-nogpu*/`载荷，见module-v2.md 2e节） |
 | CPU性能 | 解码137个平台相关配置、1106个标量与132个变长资源；生成4个UI提示的最小MAX删除候选 | 本机配置选择/缓存、上层客户端和setter闭环；其他Hint/SCMI仍单列 |
-| 回归 | `tools/`里`thermalcfg`、`perfaudit`、`quickcharge`三个包的Go测试（随verify.sh运行） | 离线通过不替代硬件验收 |
+| 回归 | `tools/`里`thermalcfg`、`perfaudit`、`quickcharge`三个包的Go测试（随门禁check.sh运行） | 离线通过不替代硬件验收 |
 
 证据：[data/strategy-engineering/20261006](../data/strategy-engineering/20261006/README.md)。完整输入、解码配置和候选文件只在设备`/data/local/tmp/thermal_work/strategy-engineering-20261006/`。
 

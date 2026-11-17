@@ -1,5 +1,5 @@
 # 仓里允许留下的 Python 文件：一行一个路径，以 / 结尾的是目录前缀；# 开头为注释。
-# scripts/verify.sh 的 python_allowlist 一项核对 git ls-files '*.py' 正好落在这里列出的范围内，
+# scripts/check.sh 的 python_allowlist 一项核对 git ls-files '*.py' 正好落在这里列出的范围内，
 # 且每一行都还对得上至少一个文件。新工具用 Go 写进 tools/（xtctool 的子命令）。
 #
 # data/：按日期归档的证据目录里的研究脚本，冻结不动。

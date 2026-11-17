@@ -4,7 +4,7 @@
 
 ## 检查与测试
 
-`verify.sh` 一次跑完的各项可单独运行（研究原型回归的命令见 `docs/strategy-engineering.md`）：
+门禁 `check.sh` 一次跑完的各项可单独运行（研究原型回归的命令见 `docs/strategy-engineering.md`）：
 
 ```sh
 bash scripts/guard.sh            # 仓库守卫，各节全跑，--quiet 只出结论
@@ -18,9 +18,8 @@ node scripts/test_webui_units.js # WebUI 语法与 pure 段换算
 
 | 脚本 | 用途 |
 |---|---|
-| `verify.sh` | **交付前离线检查**的唯一清单，任一失败即停；合入门禁、推送 CI（ci.yml）与发版工作流（release.yml）都调用它 |
-| `check.sh` | **合入门禁入口**：`wt land` 跑它，即 verify.sh |
-| `python-allowlist.txt` | **Python 允许清单**：仓里留下的 Python 只能是这里列出的文件或目录前缀下的文件（`data/` 整个目录，加上 scripts/ 下冻结的一次性脚本），verify.sh 的 `python_allowlist` 一项核对。这些脚本冻结不动；新工具用 Go 写成 xtctool 的子命令，删掉脚本时同时去掉清单里那一行 |
+| `check.sh` | **门禁**：交付前离线检查的唯一清单，任一失败即停；合入（`wt land`）、推送 CI（ci.yml）与发版工作流（release.yml）都调用它 |
+| `python-allowlist.txt` | **Python 允许清单**：仓里留下的 Python 只能是这里列出的文件或目录前缀下的文件（`data/` 整个目录，加上 scripts/ 下冻结的一次性脚本），check.sh 的 `python_allowlist` 一项核对。这些脚本冻结不动；新工具用 Go 写成 xtctool 的子命令，删掉脚本时同时去掉清单里那一行 |
 | `guard.sh` | **仓库守卫**：拦写死节点路径 / shell 语法 / WebUI 写死版本号。CI 也跑 |
 | `lint.sh` | **检查器与上限**：ruff、shellcheck、staticcheck、eslint 与各语言的函数认知复杂度上限（不接受 `# noqa: complexipy`、`gocognit:ignore`、`biome-ignore`、行内 `eslint-disable`，仓里不许有别的 Biome 配置）；代码文件行数上限；`data/`、`references/`、`experiments/` 不查。工具版本固定在脚本常量与 `scripts/eslint/package-lock.json` |
 | `xtctool webui-mock` | WebUI 离线模拟页：注入模拟 KernelSU 桥接与真实命令输出，生成可操作页面与强制深色版；`?sc=` 切换场景，写命令与提示记录在不显示的 `#mockcmds`、`#mocktoast`（role=log） |

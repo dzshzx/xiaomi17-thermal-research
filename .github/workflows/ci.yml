@@ -1,6 +1,6 @@
 name: CI
 
-# Every main push runs scripts/verify.sh (the offline delivery checks: the
+# Every main push runs scripts/check.sh (the offline delivery checks: the
 # scripts/guard.sh sections, the linters and size limits in scripts/lint.sh, plus
 # the module, daemon and research tests, none of which touch a device) once on
 # the local runner. Device acceptance stays manual;
@@ -66,7 +66,7 @@ jobs:
 
       # The daemon has no third-party modules; tools/ fetches its few (chromedp, cdproto
       # and mvdan.cc/sh, pinned in tools/go.sum) each run, so nothing is cached. tools/go.mod
-      # has the same go line, and scripts/verify.sh asserts both against go env GOVERSION.
+      # has the same go line, and scripts/check.sh asserts both against go env GOVERSION.
       # setup-go keeps its default token input (this job's read-only token, used
       # only to read the Go version manifest).
       - name: Set up Go
@@ -76,4 +76,4 @@ jobs:
           cache: false
 
       - name: Offline checks
-        run: bash scripts/verify.sh
+        run: bash scripts/check.sh
