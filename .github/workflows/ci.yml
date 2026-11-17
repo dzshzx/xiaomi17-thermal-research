@@ -1,13 +1,18 @@
 name: CI
 
-# Every main push runs scripts/check.sh (the offline delivery checks: the
-# scripts/guard.sh sections, the linters and size limits in scripts/lint.sh, plus
-# the module, daemon and research tests, none of which touch a device) once on
-# the local runner. Device acceptance stays manual;
-# releases stay in release.yml.
+# scripts/check.sh (the offline delivery checks: the scripts/guard.sh sections, the
+# linters and size limits in scripts/lint.sh, plus the module, daemon and research
+# tests, none of which touch a device) runs once per commit. wt land runs it before
+# it pushes and records the pass as the commit status wt-land/gate; a main push that
+# carries the status skips the checks here. Every other push, a manual run and the
+# daily run do them on the local runner, in the runner account's clean environment.
+# Device acceptance stays manual; releases stay in release.yml.
 on:
   push:
     branches: [main]
+  schedule:
+    # 03:47 Asia/Shanghai.
+    - cron: '47 19 * * *'
   # A manual run checks a commit on demand, on the local runner or, with
   # gate_runner=github-hosted, on a clean GitHub-hosted machine like the one
   # release.yml builds on: gh workflow run ci.yml -f gate_runner=github-hosted.
@@ -34,11 +39,48 @@ concurrency:
   queue: max
 
 jobs:
-  check:
+  land:
     # A manual run picks the runner with gate_runner (ubuntu-latest, the image
     # release.yml uses). CI_RUNNER (repository variable, JSON) overrides the
     # local runner label; '"ubuntu-26.04"' moves push CI to GitHub-hosted while
     # the runner is down.
+    runs-on: ${{ inputs.gate_runner == 'github-hosted' && 'ubuntu-latest' || fromJSON(vars.CI_RUNNER || '["self-hosted","nerv"]') }}
+    timeout-minutes: 5
+    permissions:
+      statuses: read
+    outputs:
+      passed: ${{ steps.status.outputs.passed }}
+    steps:
+      # Only a status the repository owner wrote counts. wt land writes it right after the push
+      # that starts this run, so the lookup waits for it a few seconds. The token goes to curl on
+      # standard input, not argv.
+      - name: Look for the wt-land/gate status of this commit
+        id: status
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          passed=false
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            for _ in 1 2 3 4; do
+              state=$(curl -fsS --max-time 20 -K - \
+                "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/statuses?per_page=100" \
+                <<<"header = \"Authorization: Bearer $GH_TOKEN\"" |
+                jq -r --arg owner "$GITHUB_REPOSITORY_OWNER" \
+                  '[.[] | select(.context == "wt-land/gate" and .creator.login == $owner)][0].state // ""') || state=
+              if [ "$state" = success ]; then
+                passed=true
+                break
+              fi
+              sleep 3
+            done
+          fi
+          if [ "$passed" = true ]; then echo "wt land 已在这个提交上跑过门禁，这里不重跑"; else echo "照常跑门禁"; fi
+          echo "passed=$passed" >>"$GITHUB_OUTPUT"
+
+  check:
+    needs: land
+    if: ${{ needs.land.outputs.passed != 'true' }}
     runs-on: ${{ inputs.gate_runner == 'github-hosted' && 'ubuntu-latest' || fromJSON(vars.CI_RUNNER || '["self-hosted","nerv"]') }}
     timeout-minutes: 20
     steps:
