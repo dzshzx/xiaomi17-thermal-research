@@ -4,40 +4,5 @@
 #
 # data/：按日期归档的证据目录里的研究脚本，冻结不动。
 data/
-# scripts/ 下的一次性分析与反汇编脚本，冻结不动（用法见 scripts/README.md）。
-scripts/frozen/analyze2.py
-scripts/frozen/analyze_synth.py
-scripts/frozen/charge_band_summary.py
-scripts/frozen/cipher_probe.py
-scripts/frozen/compare_models.py
-scripts/frozen/db_inspect.py
-scripts/frozen/db_read.py
-scripts/frozen/db_read2.py
-scripts/frozen/db_read3.py
-scripts/frozen/db_thermal_keys.py
-scripts/frozen/dex_hosts.py
-scripts/frozen/dex_thermal.py
-scripts/frozen/dex_thermal2.py
-scripts/frozen/dex_urls.py
-scripts/frozen/dump_symbols.py
-scripts/frozen/elf_analysis.py
-scripts/frozen/extract_debugdata.py
-scripts/frozen/find_const3.py
-scripts/frozen/find_strings.py
-scripts/frozen/fn_of.py
-scripts/frozen/map_tsens.py
-scripts/frozen/mca_blocks.py
-scripts/frozen/mca_events.py
-scripts/frozen/module_incident_detect.py
-scripts/frozen/parse_thermalxml.py
-scripts/frozen/pdp_evidence.py
-scripts/frozen/pdp_plm_trace.py
-scripts/frozen/pdp_window_trace.py
-scripts/frozen/read_strs.py
-scripts/frozen/scan_dex.py
-scripts/frozen/scenario_matrix.py
-scripts/frozen/scenario_reachable.py
-scripts/frozen/scenario_space.py
-scripts/frozen/seq.py
-scripts/frozen/verify_by_scene.py
-scripts/frozen/verify_sic.py
+# scripts/frozen/：一次性分析与反汇编脚本，冻结不动（用法见 scripts/README.md「冻结件」）。
+scripts/frozen/

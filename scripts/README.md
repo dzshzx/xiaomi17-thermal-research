@@ -19,16 +19,15 @@ node scripts/test_webui_units.js # WebUI 语法与 pure 段换算
 | 脚本 | 用途 |
 |---|---|
 | `check.sh` | **门禁**：交付前离线检查的唯一清单，任一失败即停；合入（`wt land`）、推送 CI（ci.yml）与发版工作流（release.yml）都调用它 |
-| `python-allowlist.txt` | **Python 允许清单**：仓里留下的 Python 只能是这里列出的文件或目录前缀下的文件（`data/` 整个目录，加上 scripts/ 下冻结的一次性脚本），check.sh 的 `python_allowlist` 一项核对。这些脚本冻结不动；新工具用 Go 写成 xtctool 的子命令，删掉脚本时同时去掉清单里那一行 |
+| `python-allowlist.txt` | **Python 允许清单**：仓里留下的 Python 只能是这里列出的文件或目录前缀下的文件（`data/` 与 `scripts/frozen/` 两个目录），check.sh 的 `python_allowlist` 一项核对。这些脚本冻结不动；新工具用 Go 写成 xtctool 的子命令 |
 | `guard.sh` | **仓库守卫**：拦写死节点路径 / shell 语法 / WebUI 写死版本号。CI 也跑 |
-| `lint.sh` | **检查器与上限**：ruff、shellcheck、staticcheck、eslint 与各语言的函数认知复杂度上限（不接受 `# noqa: complexipy`、`gocognit:ignore`、`biome-ignore`、行内 `eslint-disable`，仓里不许有别的 Biome 配置）；代码文件行数上限；`data/`、`references/`、`experiments/` 不查。工具版本固定在脚本常量与 `scripts/eslint/package-lock.json` |
+| `lint.sh` | **检查器与上限**：ruff、shellcheck、staticcheck、eslint 与各语言的函数认知复杂度上限（不接受 `# noqa: complexipy`、`gocognit:ignore`、`biome-ignore`、行内 `eslint-disable`，仓里不许有别的 Biome 配置）；代码文件行数上限；`data/`、`references/`、`experiments/`、`scripts/frozen/` 不查。工具版本固定在脚本常量与 `scripts/eslint/package-lock.json` |
 | `xtctool webui-mock` | WebUI 离线模拟页：注入模拟 KernelSU 桥接与真实命令输出，生成可操作页面与强制深色版；`?sc=` 切换场景，写命令与提示记录在不显示的 `#mockcmds`、`#mocktoast`（role=log） |
 | `xtctool webui-agent` | WebUI 自动化：经 DevTools 协议读页面的无障碍树，按「角色 + 名字」点击、设值、读文字、截图，`audit` 核对无障碍约定，`script` 从标准输入批量执行。连无头 Chromium（`--endpoint tcp:主机:端口`）或真机模块页面（`--endpoint webview`，需 root 与管理器的 WebView 调试）。副作用：`click`、`set`、`key`、`eval` 真的操作页面，连真机时开关与保存会真的写配置；本身不启动浏览器、不碰模块文件。约定与示例见 docs/webui.md「无障碍与自动化」 |
 | `xtctool webui-vd` | 后台虚拟屏（附属小工具）：在手机上建一块看不见、不抢主屏焦点的虚拟屏，把管理器里已打开过的模块页面另开一份到上面，之后用 `xtctool webui-agent --endpoint webview` 操作。在手机 Debian 的仓库 checkout 里运行（经 `sudo nsenter` 到 Android 一侧），说明见 `xtctool webui-vd --help` 与 docs/webui.md「后台虚拟屏」。副作用：`/data/local/tmp/eta/vd` 下放 dex、命令管道与日志；启动一个 system 身份的常驻进程（`stop` 或到时自动退出，默认 30 分钟）；在管理器进程里多开一个页面实例（`stop` 时关掉）；带状态栏时系统在这块屏上放一份桌面与壁纸（随虚拟屏消失）；`build` 第一次会从 Google Maven 下载 D8（固定版本与哈希，缓存在 `~/.cache/xtc-webui-vd`）。不改模块与配置 |
 | `vdisplay/VdHold.java` | `xtctool webui-vd` 推到手机上的程序源码；构建产物在已忽略的 `vdisplay/build/` |
 | `gen_webui_icons.js` | 从本地的 COUI-Kit 克隆生成 `module/v3/webroot/icons.js`；只写这一个文件。图标的权利归属见 docs/webui.md「视觉规格」 |
 | `deploy_inplace.sh` | 设备端原地部署模块 ZIP（校验、备份、逐文件覆盖并核对，失败按备份回滚）。改安装目录，仅在用户要求时使用 |
-| `verify_by_scene.py`、`verify_sic.py`、`analyze_synth.py`、`compare_models.py`、`analyze2.py` | 热控表与实际输出的离线比对（`analyze2.py`：各物理传感器对体感温度的贡献、表到实测逐点验证） |
 
 ## 发布
 
@@ -59,22 +58,26 @@ node scripts/test_webui_units.js # WebUI 语法与 pure 段换算
 | `cdef_map.sh` | 冷却设备 state ↔ 实际频率 的权威标定 |
 | `calib_forceval.sh` | votable `force_val` 语义标定（**需低 SOC 才有区分度**） |
 
-## 反汇编与分析
+## 冻结件（`frozen/`）
 
-`elf_analysis.py`、`dump_symbols.py`、`extract_debugdata.py`、`mca_events.py`、
-`mca_blocks.py`、`scan_dex.py`、`dex_*.py`、`db_*.py`、`read_*.py`、`find_*.py`、
-`fn_of.py`、`seq.py`、`cipher_probe.py`、`parse_thermalxml.py`、`scenario_*.py`、
-`*.awk`
+一次性研究脚本与快照，冻结不改：不新增、不修改，`lint.sh` 不查；Python 都在允许清单的 `scripts/frozen/` 一行下。新工具用 Go 写成 xtctool 的子命令。
 
-本机反汇编 vendor 模块用 `references/disassembly/*.analysis.ko`（如 `aarch64-linux-gnu-objdump`）。手机端可用 MT 管理器 MCP 的原生 ELF 分析：把 `.ko` 作为 `lib/arm64-v8a/*.so` 条目放进一个 APK 工作区，再用 `mt_apk_native_inspect`、`disassemble`、`xref` 查符号与反汇编。
+- 热控表与实际输出的离线比对：`verify_by_scene.py`、`verify_sic.py`、`analyze_synth.py`、`compare_models.py`、`analyze2.py`（`analyze2.py`：各物理传感器对体感温度的贡献、表到实测逐点验证），用法见 docs/thermal-verify.md。
+- 反汇编与分析：`elf_analysis.py`、`dump_symbols.py`、`extract_debugdata.py`、`mca_events.py`、`mca_blocks.py`、`scan_dex.py`、`dex_*.py`、`db_*.py`、`read_*.py`、`find_*.py`、`fn_of.py`、`seq.py`、`cipher_probe.py`、`parse_thermalxml.py`、`scenario_*.py`、`*.awk`。本机反汇编 vendor 模块用 `references/disassembly/*.analysis.ko`（如 `aarch64-linux-gnu-objdump`）。手机端可用 MT 管理器 MCP 的原生 ELF 分析：把 `.ko` 作为 `lib/arm64-v8a/*.so` 条目放进一个 APK 工作区，再用 `mt_apk_native_inspect`、`disassemble`、`xref` 查符号与反汇编。
+- 实验（历史）：`expA_guardian_v05.sh`，与 `experiments/expD/expD_orchestrator.sh`、`experiments/expE/expE_orchestrator.sh` 同为 A/D/E 三组受控实验的守护与编排脚本。结果见 `experiments/` 与 `docs/experiments.md`。
+- 开机（设备端）：`boot/` —— 开机采集脚本，以及装机模块的配置与运行日志快照（来源见 MANIFEST.md）。
 
-## 实验（历史）
+`pdp_evidence.py`：对固定SHA-256的PDP固件副本生成有界Thumb反汇编，并检查通知头/回调指针；不读取或写入运行时MMIO。参数：固件副本、输出目录。
 
-`scripts/frozen/expA_guardian_v05.sh`，以及 `experiments/expD/expD_orchestrator.sh`、`experiments/expE/expE_orchestrator.sh` —— A/D/E 三组受控实验的守护与编排脚本。结果见 `experiments/` 与 `docs/experiments.md`。
+`map_tsens.py`：只读解析保存的live DTB，输出TSENS控制器、thermal-sensors引用与传感器编号映射。用法：`uv run --script scripts/frozen/map_tsens.py live.dtb 输出.json`。
 
-## 开机（设备端）
+`pdp_window_trace.py`：固定PDP镜像的DVFS窗口、LLM来源6/20有界指令回放；使用合成内存，生成21个用例的路径与请求记录。用法 `uv run --script scripts/frozen/pdp_window_trace.py 固件副本 输出目录`。
 
-`boot/` —— 开机采集脚本，以及装机模块的配置与运行日志快照。
+`pdp_plm_trace.py`：固定PDP镜像的PLM请求、两路汇总、通知门控和普通LEVEL_GET有界回放；含140项定向/固定种子组合检查，依赖`pdp_window_trace.py`解释器。用法 `uv run --script scripts/frozen/pdp_plm_trace.py 固件副本 输出目录`。
+
+`charge_band_summary.py`：把 `charge_only_observe.sh` 的 samples.csv 按电池温度1°C档与亮/熄屏汇总电池端功率中位数，输出JSON。用法 `uv run --script scripts/frozen/charge_band_summary.py samples.csv [samples.csv ...]`（脚本开头注释里的路径仍是 `scripts/`）。
+
+`module_incident_detect.py`：离线读取旧10秒module-monitor日志，检测目标之外的CPU上限及低净电池电流；返回1表示已观察到症状，0表示本数据未检出，不能用来证明因果或完整验收通过。
 
 ---
 
@@ -90,10 +93,6 @@ node scripts/test_webui_units.js # WebUI 语法与 pure 段换算
 
 `lmh_monitor.sh`：Android 只读 LMH 采集，按 type 区分两簇热点/GPU/阈值，LMH 前后采样与分项功耗，不生成负载。
 
-`pdp_evidence.py`：对固定SHA-256的PDP固件副本生成有界Thumb反汇编，并检查通知头/回调指针；不读取或写入运行时MMIO。参数：固件副本、输出目录。
-
-`map_tsens.py`：只读解析保存的live DTB，输出TSENS控制器、thermal-sensors引用与传感器编号映射。用法：`uv run --script scripts/frozen/map_tsens.py live.dtb 输出.json`。
-
 `lmh_step.sh`：Android单步负载采集。绑核生成spin或sha负载，约40Hz记录两簇逐传感器温度、LMH上报、policy上下限与请求、dynTj，独立ftrace实例记录限值与请求事件，simpleperf记录每核cycles与instructions。可选`FIXF`固定policy6频率；`DYNTJ`保持dynTj，或`HWTRIP`直写cpu-hw-trip-0/1（二者互斥，80000–105000）；步结束及异常退出时恢复。安全检查为40Hz：电池45°C、USB接入或CPU传感器达到97°C中止，阈值高于95°C时中止线为目标+2°C、最高106°C。
 
 `trip_kprobe.sh`：Android只读kprobe，挂在dynamic_tj store、`thermal_zone_set_trip_temp`和`qcom_dynamic_hw_set_trip_temp`（含返回值）上，记录谁在何时写入哪个温度；`start reads`另挂`trip_point_temp_show`与dynamic_tj show读路径。用法 `sh trip_kprobe.sh start [reads]`，结束时 `sh trip_kprobe.sh stop 输出文件`，stop会删除探针和实例。
@@ -108,8 +107,6 @@ node scripts/test_webui_units.js # WebUI 语法与 pure 段换算
 
 `stale_observe.sh`：只读观察state.txt的ts_epoch与当前时间之差，检验WebUI 30秒过期阈值在真机长轮次下是否误报。
 
-`charge_band_summary.py`：把上述 samples.csv 按电池温度1°C档与亮/熄屏汇总电池端功率中位数，输出JSON。
-
 `xtctool dyntj-strip`：离线生成配置层载荷。读固定SHA-256的mi_thermald ELF与`/odm/etc`原厂配置（ELF变了会拒绝运行，须先按safety-audit第10项对新ELF重新审查编解码），删除每个文件中`device=dynamic_ttj`的monitor段，其余字节保留，按原codec重新加密并校验往返。不安装、不重启mi_thermald。正式载荷存于`module/v3/thermal/`，`--strip-gpu`输出存`thermal-nogpu/`，`--strip-charge`输出存`thermal-nochg/`，两项同时启用的输出存`thermal-nogpu-nochg/`；用法 `go -C tools run ./cmd/xtctool dyntj-strip 原厂ELF ODM目录 新输出目录 [--strip-gpu] [--strip-charge]`。`go -C module/v3/daemon run ./cmd/release zip`默认打入这四套并逐文件核对manifest哈希，`--thermal-payload*`可换成其他目录做候选。ROM升级导致`/odm/etc`哈希变化时需重新生成并替换四个目录。
 
 有线充电节流段的删除（`--strip-charge`）只删已核验 schema 的 monitor/device=battery 与 sic/device=thermal_fcc_override 段，其余无线、BCL 等混合段逐字节保留；代码在 `tools/internal/thermalcfg`。
@@ -117,10 +114,6 @@ node scripts/test_webui_units.js # WebUI 语法与 pure 段换算
 `xtctool load-thermal`：离线分析上述输出，给出稳态温度与主导传感器、LMH首次下降、三个时间窗的请求/LMH上报/PMU时钟/IPC。用法 `go -C tools run ./cmd/xtctool load-thermal 根目录 步骤目录...`，JSON 写到标准输出。离线用例在 `tools/internal/loadthermal`，只读仓里的文件，不碰设备。
 
 `trace_lmh_limits.sh`：Android短时独立trace实例，同时观察SCMI PERF普通/快速通道的LIMITS_SET和LEVEL_SET及LMH事件；20秒后保存并清理。不修改温控配置，不制造负载。
-
-`pdp_window_trace.py`：固定PDP镜像的DVFS窗口、LLM来源6/20有界指令回放；使用合成内存，生成21个用例的路径与请求记录。用法 `uv run --script scripts/frozen/pdp_window_trace.py 固件副本 输出目录`。
-
-`pdp_plm_trace.py`：固定PDP镜像的PLM请求、两路汇总、通知门控和普通LEVEL_GET有界回放；含140项定向/固定种子组合检查，依赖`pdp_window_trace.py`解释器。用法 `uv run --script scripts/frozen/pdp_plm_trace.py 固件副本 输出目录`。
 
 ## 模块连续运行观察
 
@@ -131,8 +124,6 @@ node scripts/test_webui_units.js # WebUI 语法与 pure 段换算
 `charge_ring_observe.sh`：在已创建的证据目录读取默认已启用的MCA充电缓冲和charge_info，睡眠2秒；不修改日志开关/等级。缓冲抽样不是完整事件流。
 
 上述采集持续到停止、进程退出或重启，不自动删除证据。应留意存储占用。
-
-`module_incident_detect.py`：离线读取旧10秒module-monitor日志，检测目标之外的CPU上限及低净电池电流；返回1表示已观察到症状，0表示本数据未检出，不能用来证明因果或完整验收通过。
 
 `xtctool quickcharge-gate`：对固定SHA-256本机quickchg KO的温度门控核心做有界AArch64指令执行，读取捕获的NUL分隔温度表，使用合成驱动内存/显式读温度、日志、FG调用替身；各表10项断言。用法 `go -C tools run ./cmd/xtctool quickcharge-gate KO副本 温度表副本 输出.json`，需要已安装的aarch64-linux-gnu-objdump。不读写实时节点，不代替高温硬件验收。
 

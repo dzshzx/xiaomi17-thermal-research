@@ -5,7 +5,7 @@
 # 过 staticcheck 与函数认知复杂度上限（测试文件里的函数也算）；页面脚本与 Node 测试脚本过 eslint（推荐规则集）与函数
 # 认知复杂度上限（Biome）；
 # 代码文件不超过行数上限。
-# data/、references/、experiments/ 是留档材料，不查。
+# data/、references/、experiments/ 是留档材料，scripts/frozen/ 是冻结的一次性研究脚本，都不查。
 # 工具版本固定在下方常量：ruff、complexipy 与 shellcheck 经 uvx 取，staticcheck 与 gocognit 经 go run 包@版本 取，不进 go.mod；
 # eslint 与 Biome 的版本固定在 scripts/eslint/package-lock.json，每次由 npm ci 装进 scripts/eslint/node_modules（已忽略）。
 # 每一步直接调用工具并原样透出它的输出，任一步非零即退出。须保持 POSIX sh 可解析（guard.sh 第 2 项）。
@@ -29,7 +29,7 @@ trap 'rm -f "$LIST" "$PAGE"' EXIT
 # tracked <pathspec...>：把匹配的文件名（NUL 分隔）写进 $LIST；git 失败时随 set -e 退出。
 tracked() {
   git ls-files -z --cached --others --exclude-standard -- "$@" \
-    ':(exclude)data/**' ':(exclude)references/**' ':(exclude)experiments/**' >"$LIST"
+    ':(exclude)data/**' ':(exclude)references/**' ':(exclude)experiments/**' ':(exclude)scripts/frozen/**' >"$LIST"
 }
 
 echo "== ruff check"
