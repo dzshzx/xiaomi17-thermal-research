@@ -6,22 +6,16 @@
 # 认知复杂度上限（Biome）；
 # 代码文件不超过行数上限。
 # data/、references/、experiments/ 是留档材料，scripts/frozen/ 是冻结的一次性研究脚本，都不查。
-# 工具版本固定在下方常量：ruff、complexipy 与 shellcheck 经 uvx 取，staticcheck 与 gocognit 经 go run 包@版本 取，不进 go.mod；
+# 工具版本与上限固定在 scripts/gatelib.sh：ruff、complexipy 与 shellcheck 经 uvx 取，staticcheck 与 gocognit 经 go run 包@版本 取，不进 go.mod；
 # eslint 与 Biome 的版本固定在 scripts/eslint/package-lock.json，每次由 npm ci 装进 scripts/eslint/node_modules（已忽略）。
 # 每一步直接调用工具并原样透出它的输出，任一步非零即退出。须保持 POSIX sh 可解析（guard.sh 第 2 项）。
 set -eu
 cd "$(dirname "$0")/.."
 
-RUFF_VERSION=0.17.3
-COMPLEXIPY_VERSION=8.3.0
-# PyPI 包 shellcheck-py 分发 shellcheck，该版本内置 shellcheck 0.11.0。
-SHELLCHECK_PY_VERSION=0.11.0.1
-STATICCHECK=honnef.co/go/tools/cmd/staticcheck@v0.8.2
-GOCOGNIT=github.com/uudashr/gocognit/cmd/gocognit@v1.3.0
-# Python 函数认知复杂度、Go 函数认知复杂度、单个代码文件行数的上限；JS 的认知复杂度上限 15 写在 scripts/eslint/biome.json。
-MAX_COMPLEXITY=15
-MAX_COGNITIVE=30
-MAX_LINES=2000
+# Python 函数认知复杂度（MAX_COMPLEXITY）、Go 函数认知复杂度（MAX_COGNITIVE）、单个代码文件行数（MAX_LINES）的上限在
+# scripts/gatelib.sh；JS 的认知复杂度上限 15 写在 scripts/eslint/biome.json。
+# shellcheck source=scripts/gatelib.sh
+. scripts/gatelib.sh
 
 LIST=$(mktemp)
 PAGE=$(mktemp)
@@ -64,17 +58,13 @@ for mod in module/v3/daemon tools; do
   echo "== Go（$mod）：staticcheck 与函数认知复杂度不超过 $MAX_COGNITIVE"
   (
     cd "$mod"
-    # 先查本机模块缓存，缓存里没有再走原来的代理。
-    proxy="file://$(go env GOMODCACHE)/cache/download,$(go env GOPROXY)"
-    GOPROXY="$proxy" go run "$STATICCHECK" ./...
-    GOPROXY="$proxy" go run "$GOCOGNIT" -over "$MAX_COGNITIVE" .
+    # gate_go_run 先查本机模块缓存，缓存里没有再走原来的代理。
+    gate_go_run "$STATICCHECK" ./...
+    gate_go_run "$GOCOGNIT" -over "$MAX_COGNITIVE" .
   )
 done
 # 复杂度不认代码里的豁免标记：gocognit 自己会跳过带标记的函数，所以另查一遍。
-if git grep -n 'gocognit:ignore' -- 'module/v3/daemon/*.go' 'tools/*.go'; then
-  echo "lint: 不接受 gocognit:ignore 标记" >&2
-  exit 1
-fi
+gate_no_marker 'gocognit:ignore' 'module/v3/daemon/*.go' 'tools/*.go'
 
 # eslint 不认行内的 eslint-disable（配置里 noInlineConfig）。
 echo "== eslint"
@@ -92,10 +82,7 @@ if [ "$configs" != "scripts/eslint/biome.json" ]; then
 fi
 xargs -0 -r scripts/eslint/node_modules/.bin/biome lint --config-path scripts/eslint/biome.json -- <"$LIST"
 # 复杂度不认代码里的豁免标记：Biome 没有让 biome-ignore 失效的开关，所以另查一遍。
-if git grep -n 'biome-ignore' -- 'scripts/*.js' 'module/v3/webroot/*.js'; then
-  echo "lint: 不接受 biome-ignore 标记" >&2
-  exit 1
-fi
+gate_no_marker 'biome-ignore' 'scripts/*.js' 'module/v3/webroot/*.js'
 # 页面脚本的顶层声明共享全局作用域：按 index.html 里 <script src> 的顺序拼成一份，查未定义与未使用的名字。
 echo "== eslint：页面脚本拼接后的未定义与未使用"
 sed -n 's|.*<script src="\([A-Za-z0-9_.-]*\.js\)"></script>.*|module/v3/webroot/\1|p' module/v3/webroot/index.html >"$LIST"
