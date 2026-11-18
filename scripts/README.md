@@ -69,6 +69,7 @@ node scripts/test_webui_units.js # WebUI 语法与 pure 段换算
 
 - 热控表与实际输出的离线比对：`compare_models.py`、`seq.py`、`verify_sic.py`，用法见 docs/thermal-verify.md；`analyze_synth.py` 见 docs/daily-thermal.md。
 - 反汇编与分析：`extract_debugdata.py`、`dump_symbols.py`（docs/mithermald-analysis.md）、`mca_events.py`（docs/mca-events.md）、`find_const3.py`（docs/scenario-ids.md）、`scenario_*.py`（docs/scenario-matrix.md）。本机反汇编 vendor 模块用 `references/disassembly/*.analysis.ko`（如 `aarch64-linux-gnu-objdump`）。手机端可用 MT 管理器 MCP 的原生 ELF 分析：把 `.ko` 作为 `lib/arm64-v8a/*.so` 条目放进一个 APK 工作区，再用 `mt_apk_native_inspect`、`disassemble`、`xref` 查符号与反汇编。
+- 受控实验（设备端，放在 `experiments/` 下）：`experiments/expD/expD_orchestrator.sh`、`experiments/expE/expE_orchestrator.sh` 是 D/E 两组充电受控实验的编排脚本（等 USB 上线、起负载、建 `arm_trigger` 让守护写 `wired_thermal_remove=1`、等红线还原后收尾）。写开关的守护脚本在 Git 历史 a5d880b:scripts/frozen/expA_guardian_v05.sh。结果见各自目录的 `EXP_*_RESULT.md` 与 docs/experiments.md。
 - 开机（设备端）：`boot/` —— 开机采集脚本，以及装机模块的配置与运行日志快照（来源见 MANIFEST.md）。
 
 `pdp_evidence.py`：对固定SHA-256的PDP固件副本生成有界Thumb反汇编，并检查通知头/回调指针；不读取或写入运行时MMIO。参数：固件副本、输出目录。
