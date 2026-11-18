@@ -2,10 +2,15 @@
 # 只读：真实守护在一段时间内的CPU（自身+已回收子进程，CLK_TCK=100）与状态文件更新间隔。
 # 用法：measure.sh <PID> <秒数>；每秒用内建read读一次state.txt的ts_epoch，不启动外部命令。
 P=$1; DUR=${2:-120}; S=/data/adb/xiaomi_charge_thermal/state.txt
-ticks() { read -r _s < /proc/$P/stat; set -- ${_s#*) }; T=$(( ${12} + ${13} + ${14} + ${15} )); }
+ticks() {
+  read -r _s < "/proc/$P/stat"
+  # shellcheck disable=SC2086 # 要按空白拆开 stat 的各字段
+  set -- ${_s#*) }
+  T=$(( ${12} + ${13} + ${14} + ${15} ))
+}
 up() { read -r U _r < /proc/uptime; }
 ts() { E=""; while IFS= read -r l; do case "$l" in ts_epoch=*) E=${l#ts_epoch=}; break;; esac; done < "$S"; }
-ticks; T0=$T; up; U0=$U; ts; last=$E; prev=$E; maxgap=0; n=0
+ticks; T0=$T; up; U0=$U; ts; prev=$E; maxgap=0; n=0
 i=0
 while [ $i -lt "$DUR" ]; do
   sleep 1; i=$((i+1))
