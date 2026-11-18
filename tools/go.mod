@@ -1,11 +1,11 @@
 module github.com/dzshzx/xiaomi17-thermal-research/tools
 
-go 1.27.3
+go 1.27.4
 
 require (
-	github.com/chromedp/cdproto v0.159.0
-	github.com/chromedp/chromedp v0.23.0
+	github.com/chromedp/cdproto v0.160.3
+	github.com/chromedp/chromedp v0.23.1
 	mvdan.cc/sh/v3 v3.14.1
 )
 
-require github.com/go-json-experiment/json v0.0.0-20260213210345-44df1a37e875 // indirect
+require github.com/go-json-experiment/json v1.27.2 // indirect
