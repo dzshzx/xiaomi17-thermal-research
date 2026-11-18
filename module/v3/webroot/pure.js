@@ -66,7 +66,7 @@ function parseDefaults(txt){
   (txt || '').split('\n').forEach(l => { const i = l.indexOf('='); if (i > 0) d[l.slice(0, i).trim()] = l.slice(i + 1).trim(); });
   return d;
 }
-// 芯片阈值的生效值：与 run.sh tj_conf_check 同一回落规则
+// 芯片阈值的生效值：与守护 internal/conf 的 tjCheck 同一回落规则
 function tjEff(conf){
   const n = k => { const v = String(conf[k] == null ? '' : conf[k]).trim();
     return v === '' ? parseInt(CONF_DEFAULT[k], 10) : (/^[0-9]+$/.test(v) ? parseInt(v, 10) : 0); };
@@ -79,7 +79,7 @@ function tjEff(conf){
   if (!(c >= 2)) c = 60;
   return { TJ_TARGET: t, TJ_GUARD: g, TJ_GUARD_HOLD: h, TJ_GUARD_REARM: r, TJ_GUARD_COOL: c };
 }
-// 生效值：与 run.sh load_conf 同一回落规则
+// 生效值：与守护 internal/conf 的 FromRaw 同一回落规则
 function cv(conf, k){
   if (TJ_NUM.indexOf(k) >= 0) return String(tjEff(conf)[k]);
   const v = String(conf[k] == null ? '' : conf[k]).trim();

@@ -1,7 +1,8 @@
 // Package ctl 实现 `xtcd ctl <命令>`：WebUI、终端与 action.sh 的共用入口，
 // 对应 shell 版 ctl.sh 的全部命令（status、snapshot、apply、defaults、list、get、set、各开关、
 // freqs、log、alive、version、restart、clean）。命令集、用法文本、输出文案与退出码逐字照抄
-// module/v2/ctl.sh：WebUI 与 scripts/test_webui_units.js 按这些文案判断成功失败。
+// shell 版 ctl.sh（在 Git 历史 e1ea330^:module/v2/ctl.sh）：WebUI 与 scripts/test_webui_units.js
+// 按这些文案判断成功失败。
 package ctl
 
 import (
