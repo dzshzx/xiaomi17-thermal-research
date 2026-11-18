@@ -23,7 +23,7 @@ const a = js.indexOf('// ==== pure:begin ===='), b = js.indexOf('// ==== pure:en
 assert(a >= 0 && b > a, 'pure block markers missing');
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(js.slice(a, b) + '\nthis.api = { parseSnapshot, parseDefaults, setDefaults: d => { CONF_DEFAULT = d; }, cv, tjEff, draftOf, draftKv, fuseVals, parseCurveRt, serRt, parseCurve2, ser2, normRows, upperStep, pending, stateStale, liveBlock, layerInfo, tripLabel, chargeView, firstStepLine, heroState, chipCard, cpuCard, gpuCard, saveText, parseEvents, cpuMHz, gpuMHz, chA, CONF_KEYS, STATE_STALE_S, PRESETS, CH_MA, NAME, primeOf, stepParts, stepPlain, curveSummary };', ctx);
+vm.runInContext(js.slice(a, b) + '\nthis.api = { parseSnapshot, parseDefaults, setDefaults: d => { CONF_DEFAULT = d; }, cv, draftOf, draftKv, fuseVals, parseCurveRt, serRt, parseCurve2, ser2, normRows, upperStep, pending, stateStale, liveBlock, layerInfo, tripLabel, chargeView, firstStepLine, heroState, chipCard, cpuCard, gpuCard, saveText, parseEvents, cpuMHz, gpuMHz, chA, CONF_KEYS, STATE_STALE_S, PRESETS, CH_MA, NAME, primeOf, stepParts, stepPlain, curveSummary };', ctx);
 const P = ctx.api;
 
 // ---- 默认值：页面运行时从 ctl defaults 取（v3 由守护二进制 xtcd 给出）；离线构建本机架构的 xtcd 取同一份 ----
@@ -280,37 +280,32 @@ console.log('PASS charge card: every mode and missing readings');
 }
 console.log('PASS hero state: every warning and running text');
 
-// ---- 生效值与守护（internal/conf）回落规则一致 ----
-assert.strictEqual(J(P.fuseVals({ TDIE_FUSE: '', FUSE_TEMP: '' })), J({ b: 48, d: 85 }));
-assert.strictEqual(J(P.fuseVals({ TDIE_FUSE: '0', FUSE_TEMP: 'x' })), J({ b: 48, d: 85 }));
+// ---- 生效值：与守护共用一张用例表（Go 侧 internal/conf 的 conf_test.go 读同一份），回落规则只在表里写一次 ----
+// js_skip 列出页面不读、cv 原样返回的配置项，只由 Go 侧核对。
+const EFF = JSON.parse(fs.readFileSync(path.join(MODDIR, 'daemon/internal/conf/testdata/effective_cases.json'), 'utf8'));
+let effN = 0;
+for (const c of EFF.cases) {
+  for (const k of Object.keys(c.eff)) {
+    if (k in EFF.js_skip) continue;
+    assert.strictEqual(P.cv(c.raw, k), c.eff[k], c.note + '：' + k + '，原始值 ' + JSON.stringify(c.raw));
+    effN++;
+  }
+}
+assert(effN > 0, '用例表没有页面要比对的项');
+console.log('PASS effective values match shared case table (' + effN + ' checks)');
+
+// ---- 页面自己的部分：快照值的首尾空白、保护温度换算、草稿序列化 ----
 assert.strictEqual(J(P.fuseVals({ TDIE_FUSE: '1250', FUSE_TEMP: '485' })), J({ b: 48.5, d: 125 }));
-assert.strictEqual(P.cv({ ENABLE: '2' }, 'ENABLE'), '1');
-assert.strictEqual(P.cv({ CHARGE_HYST: '99' }, 'CHARGE_HYST'), '50');
-assert.strictEqual(P.cv({ RUNTIME_WITHDRAW: 'x' }, 'RUNTIME_WITHDRAW'), '0');
-assert.strictEqual(P.cv({ FUSE_TEMP: '1e3' }, 'FUSE_TEMP'), DEF.FUSE_TEMP); assert.strictEqual(P.cv({ FUSE_TEMP: '0' }, 'FUSE_TEMP'), DEF.FUSE_TEMP); assert.strictEqual(P.cv({ FUSE_TEMP: '0470' }, 'FUSE_TEMP'), '470');
 assert.strictEqual(P.cv({ CHARGE_CURVE: ' 400:1 ' }, 'CHARGE_CURVE'), '400:1');
-assert.strictEqual(J(P.tjEff({ TJ_TARGET: '200000', TJ_GUARD: '100' })), J({ TJ_TARGET: 105000, TJ_GUARD: 107000, TJ_GUARD_HOLD: 4, TJ_GUARD_REARM: 95000, TJ_GUARD_COOL: 60 }));
 const dch = P.draftOf('ch', { CHARGE_CURVE: '' });
 assert.strictEqual(P.ser2(dch.rows), '400:18400 450:8000 480:5000'); assert.strictEqual(dch.hyst, 10);
 assert.strictEqual(P.serRt(P.draftOf('rt', {}).rows), DEF.RUNTIME_CURVE);
 assert.strictEqual(J(P.draftKv('ch', { rows: [[200, 18400], [430, 18400]], hyst: 40 })), J({ CHARGE_CURVE: '200:18400 430:18400', CHARGE_HYST: '40' }));
 assert.strictEqual(J(P.draftKv('rt', { rows: [[200, 3628800, 4608000]], wd: 0, hyst: 20 })), J({ RUNTIME_CURVE: '200:3628800/4608000', RUNTIME_WITHDRAW: '0', RUNTIME_HYST: '20' }));
 assert.strictEqual(J(P.draftKv('gpu', { rows: [], wd: 580, hyst: 0 })), J({ GPU_CURVE: '', GPU_WITHDRAW: '580', GPU_HYST: '0' }));
-console.log('PASS effective values and draft serialization');
+console.log('PASS draft serialization');
 
-// ---- CPU / GPU 曲线的降温缓冲：生效值规则同 CHARGE_HYST（数字封顶 50，否则回默认） ----
-for (const k of ['RUNTIME_HYST', 'GPU_HYST']) {
-  assert.strictEqual(P.cv({}, k), '20', k + ' 缺省取默认');
-  assert.strictEqual(P.cv({ [k]: '' }, k), '20', k + ' 空值取默认');
-  assert.strictEqual(P.cv({ [k]: '0' }, k), '0', k + ' 0 本身有效');
-  assert.strictEqual(P.cv({ [k]: '35' }, k), '35');
-  assert.strictEqual(P.cv({ [k]: '007' }, k), '7');
-  assert.strictEqual(P.cv({ [k]: '50' }, k), '50');
-  assert.strictEqual(P.cv({ [k]: '99' }, k), '50', k + ' 封顶 50');
-  assert.strictEqual(P.cv({ [k]: 'x' }, k), '20', k + ' 非数字回默认');
-  assert.strictEqual(P.cv({ [k]: '-5' }, k), '20', k + ' 负数回默认');
-}
-// 草稿往返：配置 -> 草稿 -> apply 参数，两项原样带回
+// ---- CPU / GPU 曲线的降温缓冲：草稿往返（配置 -> 草稿 -> apply 参数），两项原样带回 ----
 const confH = { RUNTIME_CURVE: '420:3187200/4262400 500:2227200', RUNTIME_WITHDRAW: '570', RUNTIME_HYST: '35', GPU_CURVE: '480:578000000', GPU_WITHDRAW: '0', GPU_HYST: '5' };
 const drt = P.draftOf('rt', confH), dgp = P.draftOf('gpu', confH);
 assert.strictEqual(drt.hyst, 35); assert.strictEqual(dgp.hyst, 5);
@@ -318,7 +313,7 @@ assert.strictEqual(J(P.draftKv('rt', drt)), J({ RUNTIME_CURVE: '420:3187200/4262
 assert.strictEqual(J(P.draftKv('gpu', dgp)), J({ GPU_CURVE: '480:578000000', GPU_WITHDRAW: '0', GPU_HYST: '5' }));
 assert.strictEqual(P.draftOf('rt', {}).hyst, 20); assert.strictEqual(P.draftOf('gpu', { GPU_HYST: '80' }).hyst, 50);
 assert.strictEqual(P.draftKv('rt', P.draftOf('rt', {})).RUNTIME_HYST, '20');
-console.log('PASS runtime / gpu cooling buffer values and draft round trip');
+console.log('PASS runtime / gpu cooling buffer draft round trip');
 
 let saveDone;
 // ---- 保存链路：截取 app.js 里真实的 save()，三条草稿合成一次 apply，CPU/GPU 的降温缓冲随草稿写入 ----

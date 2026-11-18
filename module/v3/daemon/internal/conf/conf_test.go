@@ -1,8 +1,10 @@
 package conf
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -36,20 +38,12 @@ func TestDefaultsAndKeys(t *testing.T) {
 	}
 }
 
+// 文件解析规则（ReadRaw）：注释、行尾注释、\r、键名两侧空白、空值不覆盖、未知项与非 键=值 行跳过。
+// 值的回落规则在 testdata/effective_cases.json，见 TestEffectiveCases。
 func TestParseRules(t *testing.T) {
-	c := load(t, "# 注释\n FUSE_TEMP = 500 # 行尾注释\r\nENABLE=\nENABLE=0\nGPU_ENABLE=yes\nCHARGE_HYST=0080\nRUNTIME_HYST=99\nGPU_HYST=x\nREARM_HOLD=abc\nRUNTIME_WITHDRAW=0\nTJ_TARGET=120000\nTJ_GUARD=100\nTJ_GUARD_REARM=1\nTJ_GUARD_HOLD=1\nTJ_CURVE=80000:1000000 a\nTJ_CURVE_HYST=20000\nUNKNOWN=1\nRUNTIME_CURVE=500:1000/2000\nnotakv\n")
-	if c.FuseTemp != 500 || c.Enable != 0 || c.GPUEnable != 0 || c.ChargeHyst != 50 || c.RuntimeHyst != 50 || c.GPUHyst != 20 {
-		t.Errorf("basic rules: %+v", c)
-	}
-	if c.RearmHold != 120 || c.RuntimeWithdraw != 0 || c.RuntimeCurve != "500:1000/2000" {
-		t.Errorf("num rules: %+v", c)
-	}
-	if c.TJTarget != 105000 || c.TJGuard != 107000 || c.TJGuardRearm != 95000 || c.TJGuardHold != 4 || c.TJCurve != "" || c.TJCurveHyst != 10000 {
-		t.Errorf("tj rules: %+v", c)
-	}
-	c = load(t, "TJ_TARGET=90000\nTJ_GUARD=200000\nTJ_GUARD_REARM=95000\n")
-	if c.TJGuard != 92000 || c.TJGuardRearm != 90000 {
-		t.Errorf("guard fallback: guard=%d rearm=%d", c.TJGuard, c.TJGuardRearm)
+	c := load(t, "# 注释\n FUSE_TEMP = 500 # 行尾注释\r\nENABLE=\nENABLE=0\nUNKNOWN=1\nRUNTIME_CURVE=500:1000/2000 # 注释\nnotakv\n")
+	if c.FuseTemp != 500 || c.Enable != 0 || c.RuntimeCurve != "500:1000/2000" {
+		t.Errorf("parse rules: %+v", c)
 	}
 	// 最后一行没有换行也要读；同名配置项取最后一个非空值
 	c = load(t, "FUSE_TEMP=490\nFUSE_TEMP=\nFUSE_TEMP=495")
@@ -62,15 +56,70 @@ func TestParseRules(t *testing.T) {
 	}
 }
 
-// 芯片阈值组：范围内的值逐项读入；非数字按 0 交给 tjCheck 回落，TJ_CURVE_HYST 非数字回 3000
-func TestParseTJGroup(t *testing.T) {
-	c := load(t, "TJ_TARGET=95000\nTJ_GUARD=100000\nTJ_GUARD_HOLD=10\nTJ_GUARD_REARM=90000\nTJ_GUARD_COOL=30\nTJ_CURVE_HYST=5000\n")
-	if c.TJTarget != 95000 || c.TJGuard != 100000 || c.TJGuardHold != 10 || c.TJGuardRearm != 90000 || c.TJGuardCool != 30 || c.TJCurveHyst != 5000 {
-		t.Errorf("in range: %+v", c)
+// effTable 是 testdata/effective_cases.json：守护（FromRaw）与页面（pure.js 的 cv，
+// scripts/test_webui_units.js）共用的「原始值 → 生效值」用例。
+type effTable struct {
+	JSSkip map[string]string `json:"js_skip"`
+	Cases  []struct {
+		Note string            `json:"note"`
+		Raw  map[string]string `json:"raw"`
+		Eff  map[string]string `json:"eff"`
+	} `json:"cases"`
+}
+
+func readEffTable(t *testing.T) effTable {
+	t.Helper()
+	b, err := os.ReadFile(filepath.Join("testdata", "effective_cases.json"))
+	if err != nil {
+		t.Fatal(err)
 	}
-	c = load(t, "TJ_CURVE_HYST=x\nTJ_GUARD_HOLD=x\nTJ_GUARD_COOL=x\n")
-	if c.TJCurveHyst != 3000 || c.TJGuardHold != 4 || c.TJGuardCool != 60 {
-		t.Errorf("non-numeric: hyst=%d hold=%d cool=%d", c.TJCurveHyst, c.TJGuardHold, c.TJGuardCool)
+	var tab effTable
+	if err := json.Unmarshal(b, &tab); err != nil {
+		t.Fatal(err)
+	}
+	return tab
+}
+
+// 原始值写成配置文件后经 Load 读回，逐项核对生效值。
+// 原始值须是 snapshot 给页面的样子（已去首尾空白、没有 #），两边才是同一输入。
+func TestEffectiveCases(t *testing.T) {
+	for _, c := range readEffTable(t).Cases {
+		var sb strings.Builder
+		for k, v := range c.Raw {
+			if v != trimWS(v) || strings.Contains(v, "#") {
+				t.Errorf("%s: %s 的原始值 %q 不是 snapshot 给页面的样子", c.Note, k, v)
+			}
+			sb.WriteString(k + "=" + v + "\n")
+		}
+		got := load(t, sb.String()).values()
+		for k, want := range c.Eff {
+			if got[k] != want {
+				t.Errorf("%s: %s = %q, want %q", c.Note, k, got[k], want)
+			}
+		}
+	}
+}
+
+// 每个配置项至少有一行既给原始值又核对生效值；页面不比对的项须是已知项并写明原因。
+func TestEffectiveCasesCoverKeys(t *testing.T) {
+	tab := readEffTable(t)
+	covered := map[string]bool{}
+	for _, c := range tab.Cases {
+		for k := range c.Raw {
+			if _, ok := c.Eff[k]; ok {
+				covered[k] = true
+			}
+		}
+	}
+	for _, k := range Keys {
+		if !covered[k] {
+			t.Errorf("用例表没有给 %s 原始值并核对生效值的行", k)
+		}
+	}
+	for k, why := range tab.JSSkip {
+		if !IsKey(k) || why == "" {
+			t.Errorf("js_skip 的 %s 须是已知配置项并写明原因", k)
+		}
 	}
 }
 
