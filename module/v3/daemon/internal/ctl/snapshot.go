@@ -13,7 +13,9 @@ import (
 	"github.com/dzshzx/xiaomi17-thermal-research/module/v3/daemon/internal/paths"
 )
 
-// snapshot 一次打印守护存活、版本、状态、生效配置、配置哈希与频率表（WebUI 用）。
+// snapshot 一次打印守护存活、版本、状态、配置哈希、配置文件里的原始值（cf.*，conf.ReadRaw 的结果，
+// 缺项或空值打印为空，不做回落）与频率表（WebUI 用）。生效值由页面按 internal/conf 的回落规则自己算，
+// 两边按 internal/conf/testdata/effective_cases.json 核对。
 func (c *ctx) snapshot() {
 	if p, ok := findDaemon(c.e); ok {
 		c.println("meta.alive=1")
