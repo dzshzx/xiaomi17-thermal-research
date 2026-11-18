@@ -159,6 +159,7 @@ func Load(path string) Config {
 }
 
 // FromRaw 把原始键值套到默认值上，再逐项校验回落。
+// c 从 Defaults() 开始、每项只写一次，所以「回默认」就是不改 *dst，默认值只在 Defaults 一处。
 func FromRaw(r Raw) Config {
 	c := Defaults()
 	if !r.Found {
@@ -167,23 +168,23 @@ func FromRaw(r Raw) Config {
 	}
 	g := func(k string) (string, bool) { v := r.Get(k); return v, v != "" }
 	// 布尔开关：非 0/1 回默认
-	boolKey := func(k string, dst *int64, def int64) {
+	boolKey := func(k string, dst *int64) {
 		if v, ok := g(k); ok {
-			*dst = parseBool(v, def)
+			*dst = parseBool(v, *dst)
 		}
 	}
-	boolKey("ENABLE", &c.Enable, 1)
-	boolKey("RUNTIME_ENABLE", &c.RuntimeEnable, 1)
-	boolKey("CHARGE_ENABLE", &c.ChargeEnable, 1)
-	boolKey("CHARGE_CLAMP", &c.ChargeClamp, 1)
-	boolKey("REARM_ENABLE", &c.RearmEnable, 1)
-	boolKey("REASSERT", &c.Reassert, 1)
-	boolKey("BOOST_ENABLE", &c.BoostEnable, 1)
-	boolKey("GPU_ENABLE", &c.GPUEnable, 0)
-	boolKey("TJ_LAYER", &c.TJLayer, 1)
-	boolKey("GPU_STOCK_OFF", &c.GPUStockOff, 1)
-	boolKey("CHG_STOCK_OFF", &c.CHGStockOff, 1)
-	boolKey("FUSE_CPU_KEEP", &c.FuseCPUKeep, 1)
+	boolKey("ENABLE", &c.Enable)
+	boolKey("RUNTIME_ENABLE", &c.RuntimeEnable)
+	boolKey("CHARGE_ENABLE", &c.ChargeEnable)
+	boolKey("CHARGE_CLAMP", &c.ChargeClamp)
+	boolKey("REARM_ENABLE", &c.RearmEnable)
+	boolKey("REASSERT", &c.Reassert)
+	boolKey("BOOST_ENABLE", &c.BoostEnable)
+	boolKey("GPU_ENABLE", &c.GPUEnable)
+	boolKey("TJ_LAYER", &c.TJLayer)
+	boolKey("GPU_STOCK_OFF", &c.GPUStockOff)
+	boolKey("CHG_STOCK_OFF", &c.CHGStockOff)
+	boolKey("FUSE_CPU_KEEP", &c.FuseCPUKeep)
 	if v, ok := g("RUNTIME_CURVE"); ok {
 		c.RuntimeCurve = v
 	}
@@ -197,42 +198,39 @@ func FromRaw(r Raw) Config {
 		c.TJCurve = v
 	}
 	// 回差：非数字回默认，封顶 50
-	hyst := func(k string, dst *int64, def, cap int64) {
+	hyst := func(k string, dst *int64) {
 		if v, ok := g(k); ok {
-			n, ok := parseUint(v)
-			if !ok {
-				n = def
+			if n, ok := parseUint(v); ok {
+				*dst = n
 			}
-			if n > cap {
-				n = cap
-			}
-			*dst = n
+			*dst = min(*dst, 50)
 		}
 	}
-	hyst("CHARGE_HYST", &c.ChargeHyst, 10, 50)
-	hyst("RUNTIME_HYST", &c.RuntimeHyst, 20, 50)
-	hyst("GPU_HYST", &c.GPUHyst, 20, 50)
-	// 非负整数：非数字算 0，0 再回默认（RUNTIME_WITHDRAW、GPU_WITHDRAW 的 0 本身有意义）
-	num := func(k string, dst *int64, zeroDef int64) {
+	hyst("CHARGE_HYST", &c.ChargeHyst)
+	hyst("RUNTIME_HYST", &c.RuntimeHyst)
+	hyst("GPU_HYST", &c.GPUHyst)
+	// 正整数：非数字或 0 回默认
+	pos := func(k string, dst *int64) {
 		if v, ok := g(k); ok {
-			n, ok := parseUint(v)
-			if !ok {
-				n = 0
+			if n, ok := parseUint(v); ok && n > 0 {
+				*dst = n
 			}
-			if n == 0 {
-				n = zeroDef
-			}
-			*dst = n
 		}
 	}
-	num("RUNTIME_TRIGGER", &c.RuntimeTrigger, 51000)
-	num("RUNTIME_WITHDRAW", &c.RuntimeWithdraw, 0)
-	num("FUSE_TEMP", &c.FuseTemp, 480)
-	num("TDIE_FUSE", &c.TdieFuse, 850)
-	num("TDIE_REARM", &c.TdieRearm, 750)
-	num("REARM_TEMP", &c.RearmTemp, 430)
-	num("REARM_HOLD", &c.RearmHold, 120)
-	num("GPU_WITHDRAW", &c.GPUWithdraw, 0)
+	pos("RUNTIME_TRIGGER", &c.RuntimeTrigger)
+	pos("FUSE_TEMP", &c.FuseTemp)
+	pos("TDIE_FUSE", &c.TdieFuse)
+	pos("TDIE_REARM", &c.TdieRearm)
+	pos("REARM_TEMP", &c.RearmTemp)
+	pos("REARM_HOLD", &c.RearmHold)
+	// 交给系统的温度：0 本身有意义（不交给系统），非数字也算 0；只有缺项或空值才取默认
+	withdraw := func(k string, dst *int64) {
+		if v, ok := g(k); ok {
+			*dst, _ = parseUint(v)
+		}
+	}
+	withdraw("RUNTIME_WITHDRAW", &c.RuntimeWithdraw)
+	withdraw("GPU_WITHDRAW", &c.GPUWithdraw)
 	c.tjFromRaw(g)
 	c.tjCheck()
 	return c
@@ -250,12 +248,11 @@ func (c *Config) tjFromRaw(g func(string) (string, bool)) {
 			*dst = n
 		}
 	}
+	// TJ_CURVE_HYST 非数字回默认（封顶在 tjCheck）
 	if v, ok := g("TJ_CURVE_HYST"); ok {
-		n, ok := parseUint(v)
-		if !ok {
-			n = 3000
+		if n, ok := parseUint(v); ok {
+			c.TJCurveHyst = n
 		}
-		c.TJCurveHyst = n
 	}
 	tjn("TJ_TARGET", &c.TJTarget)
 	tjn("TJ_GUARD", &c.TJGuard)
