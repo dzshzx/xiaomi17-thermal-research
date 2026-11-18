@@ -7,7 +7,7 @@
 门禁 `check.sh` 一次跑完的各项可单独运行（研究原型回归的命令见 `docs/strategy-engineering.md`）：
 
 ```sh
-bash scripts/guard.sh            # 仓库守卫，各节全跑，--quiet 只出结论
+bash scripts/guard.sh            # 仓库守卫，各节全跑
 sh scripts/lint.sh               # 检查器、函数复杂度与代码文件行数上限
 node scripts/test_webui_units.js # WebUI 语法与 pure 段换算
 (cd module/v3/daemon && go vet ./... && go test -count=1 ./...)   # Go 守护单元测试（本机架构；含安装与卸载脚本约定用例）与打包清单回归

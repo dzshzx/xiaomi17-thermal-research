@@ -2,25 +2,17 @@
 # 仓库守卫检查 —— 机械拦住会导致静默失效的那几类违规。
 #
 # 用法:  scripts/guard.sh          # 在仓库根运行，各节全跑
-#        scripts/guard.sh --quiet  # 只输出结论
 #
 # 每条检查都保护一条**会静默失效的不变量**，由来见 docs/repo-checks.md；节号为 1、2、9（文档按「第 N 项」引用）。
 # 设计原则：只加机械可判的检查——依赖措辞的判断会时灵时不灵，最终被忽略。
 set -uo pipefail
 
 cd "$(dirname "$0")/.." || exit 1
-QUIET=0
-for arg in "$@"; do
-  case "$arg" in
-    --quiet) QUIET=1 ;;
-    *) echo "用法: scripts/guard.sh [--quiet]" >&2; exit 2 ;;
-  esac
-done
 
 FAIL=0
-pass() { [ "$QUIET" = 1 ] || printf '  ok   %s\n' "$1"; }
+pass() { printf '  ok   %s\n' "$1"; }
 fail() { printf '  FAIL %s\n' "$1"; FAIL=$((FAIL+1)); }
-section() { [ "$QUIET" = 1 ] || printf '\n== %s ==\n' "$1"; }
+section() { printf '\n== %s ==\n' "$1"; }
 
 # ---------------------------------------------------------------- 1
 # 设备节点路径必须动态解析：编号与路径每次重启都可能变化，写死会**静默失效**
