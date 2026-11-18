@@ -169,8 +169,11 @@ func FromRaw(r Raw) Config {
 	g := func(k string) (string, bool) { v := r.Get(k); return v, v != "" }
 	// 布尔开关：非 0/1 回默认
 	boolKey := func(k string, dst *int64) {
-		if v, ok := g(k); ok {
-			*dst = parseBool(v, *dst)
+		switch r.Get(k) {
+		case "0":
+			*dst = 0
+		case "1":
+			*dst = 1
 		}
 	}
 	boolKey("ENABLE", &c.Enable)
@@ -223,42 +226,28 @@ func FromRaw(r Raw) Config {
 	pos("TDIE_REARM", &c.TdieRearm)
 	pos("REARM_TEMP", &c.RearmTemp)
 	pos("REARM_HOLD", &c.RearmHold)
-	// 交给系统的温度：0 本身有意义（不交给系统），非数字也算 0；只有缺项或空值才取默认
-	withdraw := func(k string, dst *int64) {
+	// 非数字算 0，只有缺项或空值才取默认：交给系统的温度（0 本身有意义，不交给系统）
+	// 和芯片阈值组（范围关系由 tjCheck 回落）
+	zero := func(k string, dst *int64) {
 		if v, ok := g(k); ok {
 			*dst, _ = parseUint(v)
 		}
 	}
-	withdraw("RUNTIME_WITHDRAW", &c.RuntimeWithdraw)
-	withdraw("GPU_WITHDRAW", &c.GPUWithdraw)
-	c.tjFromRaw(g)
-	c.tjCheck()
-	return c
-}
-
-// tjFromRaw 读芯片阈值组的原始值，范围关系留给 tjCheck。
-func (c *Config) tjFromRaw(g func(string) (string, bool)) {
-	// 芯片阈值组：先取原始值（非数字算 0），再由 tjCheck 按范围关系回落
-	tjn := func(k string, dst *int64) {
-		if v, ok := g(k); ok {
-			n, ok := parseUint(v)
-			if !ok {
-				n = 0
-			}
-			*dst = n
-		}
-	}
+	zero("RUNTIME_WITHDRAW", &c.RuntimeWithdraw)
+	zero("GPU_WITHDRAW", &c.GPUWithdraw)
+	zero("TJ_TARGET", &c.TJTarget)
+	zero("TJ_GUARD", &c.TJGuard)
+	zero("TJ_GUARD_HOLD", &c.TJGuardHold)
+	zero("TJ_GUARD_REARM", &c.TJGuardRearm)
+	zero("TJ_GUARD_COOL", &c.TJGuardCool)
 	// TJ_CURVE_HYST 非数字回默认（封顶在 tjCheck）
 	if v, ok := g("TJ_CURVE_HYST"); ok {
 		if n, ok := parseUint(v); ok {
 			c.TJCurveHyst = n
 		}
 	}
-	tjn("TJ_TARGET", &c.TJTarget)
-	tjn("TJ_GUARD", &c.TJGuard)
-	tjn("TJ_GUARD_HOLD", &c.TJGuardHold)
-	tjn("TJ_GUARD_REARM", &c.TJGuardRearm)
-	tjn("TJ_GUARD_COOL", &c.TJGuardCool)
+	c.tjCheck()
+	return c
 }
 
 // tjCheck 等价于 shell 的 tj_conf_check：非法值回落默认；保险须高于目标、恢复门槛须低于保险。
@@ -287,16 +276,6 @@ func (c *Config) tjCheck() {
 	if c.TJGuardCool < 2 {
 		c.TJGuardCool = 60
 	}
-}
-
-func parseBool(v string, def int64) int64 {
-	switch v {
-	case "0":
-		return 0
-	case "1":
-		return 1
-	}
-	return def
 }
 
 // parseUint 解析全数字串（允许前导零）；空、含非数字或超出 int64 返回 false。
