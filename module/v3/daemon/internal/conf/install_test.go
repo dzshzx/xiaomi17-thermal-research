@@ -27,7 +27,7 @@ func install(t *testing.T, existing string) (string, string) {
 	if err := os.MkdirAll(mod, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	for _, f := range []string{"customize.sh", "config.default.conf", "clean.sh"} {
+	for _, f := range []string{"customize.sh", "config.default.conf"} {
 		b, err := os.ReadFile(filepath.Join(modSrc, f))
 		if err != nil {
 			t.Fatal(err)

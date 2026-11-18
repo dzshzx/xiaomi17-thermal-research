@@ -399,7 +399,7 @@ func propValue(path, key string) string {
 	return ""
 }
 
-// clean 等价于 `sh clean.sh "$MODDIR"` 的输出：有删除时为 "cleaned: a b"，否则为空。
+// clean 按 paths.ObsoleteFiles 清理模块目录：有删除时为 "cleaned: a b"，否则为空。
 func clean(modDir string) string {
 	removed := ""
 	for _, f := range paths.ObsoleteFiles {

@@ -22,7 +22,7 @@ import (
 // （zip_test.go 用 git ls-files 独立推出期望清单，漏加会变红）。
 var runFiles = []string{
 	"module.prop", "service.sh", "action.sh", "uninstall.sh",
-	"ctl.sh", "clean.sh", "customize.sh", "config.default.conf",
+	"ctl.sh", "customize.sh", "config.default.conf",
 	"freq_table.conf", "gpu_freq_table.conf", "system.prop",
 	"webroot/index.html", "webroot/coui.css", "webroot/app.css", "webroot/pure.js", "webroot/icons.js", "webroot/kit.js",
 	"webroot/app.js", "webroot/charts.js", "webroot/pages.js", "webroot/sheets.js", "webroot/main.js",

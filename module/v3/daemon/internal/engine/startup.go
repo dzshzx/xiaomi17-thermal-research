@@ -201,7 +201,7 @@ func (e *Engine) discover() bool {
 	return rv == 0
 }
 
-// cleanObsolete 等价于 clean.sh：只删清单内的文件，输出 "cleaned: a b"；没删任何文件为空。
+// cleanObsolete 按 paths.ObsoleteFiles 只删清单内的文件，输出 "cleaned: a b"；没删任何文件为空。
 func (e *Engine) cleanObsolete() string {
 	removed := ""
 	for _, f := range paths.ObsoleteFiles {
