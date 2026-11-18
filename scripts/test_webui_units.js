@@ -292,6 +292,11 @@ for (const c of EFF.cases) {
   }
 }
 assert(effN > 0, '用例表没有页面要比对的项');
+// 空配置：每一项的生效值就是守护的默认值（DEF 取自 xtcd defaults），不在表里再抄一遍
+for (const k of P.CONF_KEYS) {
+  if (k in EFF.js_skip) continue;
+  assert.strictEqual(P.cv({}, k), DEF[k], '空配置：' + k);
+}
 console.log('PASS effective values match shared case table (' + effN + ' checks)');
 
 // ---- 页面自己的部分：快照值的首尾空白、保护温度换算、草稿序列化 ----

@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 )
 
@@ -35,6 +34,10 @@ func TestDefaultsAndKeys(t *testing.T) {
 	c := Load(filepath.Join(t.TempDir(), "none"))
 	if c != d {
 		t.Errorf("missing file must give defaults: %+v", c)
+	}
+	// 文件存在但没有任何配置项：同样是默认值
+	if c := load(t, ""); c != d {
+		t.Errorf("empty file must give defaults: %+v", c)
 	}
 }
 
@@ -80,18 +83,10 @@ func readEffTable(t *testing.T) effTable {
 	return tab
 }
 
-// 原始值写成配置文件后经 Load 读回，逐项核对生效值。
-// 原始值须是 snapshot 给页面的样子（已去首尾空白、没有 #），两边才是同一输入。
+// 逐条用例核对生效值。原始值直接交给 FromRaw，和页面拿到的是同一份输入。
 func TestEffectiveCases(t *testing.T) {
 	for _, c := range readEffTable(t).Cases {
-		var sb strings.Builder
-		for k, v := range c.Raw {
-			if v != trimWS(v) || strings.Contains(v, "#") {
-				t.Errorf("%s: %s 的原始值 %q 不是 snapshot 给页面的样子", c.Note, k, v)
-			}
-			sb.WriteString(k + "=" + v + "\n")
-		}
-		got := load(t, sb.String()).values()
+		got := FromRaw(Raw{Found: true, m: c.Raw}).values()
 		for k, want := range c.Eff {
 			if got[k] != want {
 				t.Errorf("%s: %s = %q, want %q", c.Note, k, got[k], want)
