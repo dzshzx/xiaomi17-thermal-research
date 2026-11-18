@@ -105,7 +105,7 @@ func (e *Engine) acquireLock() bool {
 				e.appendLog(e.stamp() + " [run] another instance alive (pid=" + lpid + "); exit")
 				return false
 			}
-			e.appendLog(e.stamp() + " [run] stale lock (pid=" + lpid + " is not run.sh); taking over")
+			e.appendLog(e.stamp() + " [run] stale lock (pid=" + lpid + " is not the xtcd daemon); taking over")
 		}
 	}
 	os.RemoveAll(e.lockDir)

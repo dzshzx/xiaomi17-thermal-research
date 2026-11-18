@@ -65,7 +65,7 @@ func TestLockStale(t *testing.T) {
 		}
 		f.fakeProc(4243, argv...)
 		f.start()
-		contains(t, f.log(), "[run] stale lock (pid=4243 is not run.sh); taking over")
+		contains(t, f.log(), "[run] stale lock (pid=4243 is not the xtcd daemon); taking over")
 		eq(t, "lock pid", readTrim(filepath.Join(f.lockDir(), "pid")), strconv.Itoa(os.Getpid()))
 	}
 	// 锁里的 PID 已不存在：静默接管；pid 文件为空时等待（测试模式不睡）后接管
