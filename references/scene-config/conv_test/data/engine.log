@@ -1,5 +1,0 @@
-2026-10-04 19:25:56 [run] start: ENABLE=1 FUSE=480 REARM=1/430/10s REASSERT=1
-2026-10-04 19:25:56 [run] armed: node=1
-2026-10-04 19:26:06 [run] fuse trip: 490 >= 480; node=0 (protection restored)
-2026-10-04 19:26:16 [run] re-arm: 420 <= 430 held 10s; node=1
-2026-10-04 19:26:26 [run] reassert: '0' -> 1

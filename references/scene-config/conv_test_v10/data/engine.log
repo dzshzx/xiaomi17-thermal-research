@@ -1,7 +1,0 @@
-2026-10-04 21:55:09 [run] start: ENABLE=1 FUSE=480 TDIE=850/750 REARM=1/430/10s REASSERT=1
-2026-10-04 21:55:09 [run] armed: node=1
-2026-10-04 21:55:19 [run] fuse trip: tdie 860>=850; node=0 (protection restored)
-2026-10-04 21:55:34 [run] re-arm: batt=400 tdie=700 held 10s; node=1
-2026-10-04 21:55:39 [run] fuse trip: batt 490>=480; node=0 (protection restored)
-2026-10-04 21:55:54 [run] re-arm: batt=400 tdie=600 held 10s; node=1
-2026-10-04 21:56:09 [run] reassert: '0' -> 1

@@ -1,9 +1,0 @@
-{
-  "zip_sha256": "20bf52fabcdaf7d74e1d569e07f7b62cd237170c770eaa8e2b4404c77291c193",
-  "files": 437,
-  "bytes": 1760277,
-  "candidate_diff": [
-    "module.prop"
-  ],
-  "run_sha256": "f6562e70366a46d5b37ac7cdbf3e878df3cc7ba15df1100d92338a46fc34a494"
-}

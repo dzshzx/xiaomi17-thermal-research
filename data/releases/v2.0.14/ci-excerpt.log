@@ -1,8 +1,0 @@
-release	仓库守卫检查	2026-10-12T06:00:16.4090254Z [36;1muv run --locked --script scripts/test_daemon_overhead.py[0m
-release	仓库守卫检查	2026-10-12T06:00:26.7688886Z SUMMARY: 114 PASS, 0 FAIL
-release	仓库守卫检查	2026-10-12T06:00:34.1945008Z SUMMARY: 94 PASS, 0 FAIL
-release	仓库守卫检查	2026-10-12T06:00:34.3740399Z ALL PASS
-release	仓库守卫检查	2026-10-12T06:00:35.1758206Z SUMMARY: 11 PASS, 0 FAIL
-release	仓库守卫检查	2026-10-12T06:00:36.8933376Z SUMMARY 59/59
-release	生成校验和	2026-10-12T06:00:37.1119949Z 20bf52fabcdaf7d74e1d569e07f7b62cd237170c770eaa8e2b4404c77291c193  xiaomi17_charge_thermal_v2.0.14.zip
-release	发布 / 更新 Release	2026-10-12T06:00:37.8707246Z 创建 Release v2.0.14

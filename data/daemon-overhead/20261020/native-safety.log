@@ -1,2 +1,0 @@
-mksh: PASS=108 FAIL=0 failures=0
-busybox ash: PASS=108 FAIL=0 failures=0

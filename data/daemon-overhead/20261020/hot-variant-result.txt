@@ -1,4 +1,0 @@
-2026-10-20 约20:27，/system/bin/sh hot_variant.sh（两份完整回放夹具同样加热后各跑5轮）
-compared=609 fail=1 stderr=0
-唯一差异：候选夹具多出 data/daemon.lock/conf.ref（配置变更检测的参考文件，设计如此）；609个共同文件逐字节一致（state.txt 不比 ts/ts_epoch）。
-候选状态摘录：body=464 rt_desc=p0:2745600 p6:3859200 cdev0=7 cdev1=8 gpu_desc=cap 1000000000(s3) gpu_cdev=3 ch_mode=limit:6000 ch_band=1 batt=445 force_active=1 force_val=6000
