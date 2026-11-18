@@ -8,6 +8,7 @@ package paths
 import (
 	"os"
 	"path/filepath"
+	"strings"
 )
 
 // 固定节点（不带 sysroot 前缀，用 Env.Sys 取实际路径）。
@@ -52,6 +53,32 @@ const (
 // ObsoleteFiles 是模块目录里已知的废弃文件，守护启动时（engine）与 ctl clean 都按它清理。只删清单内明确列出的文件：
 // 模块目录还可能存在 KernelSU 自身的合法文件（disable / skip_mount / sepolicy.rule 等）。清单只增不减。
 var ObsoleteFiles = []string{"status.sh", "run.sh", "run_core.sh", "run_layer.sh", "webroot/style.css", "webroot/ui.js", "clean.sh"}
+
+// CleanObsolete 删掉模块目录里 ObsoleteFiles 列出的文件，有删除时返回 "cleaned: a b"（按清单顺序），否则为空。
+// 按 Lstat 判断：悬空的符号链接也删，目录一律不删。
+func CleanObsolete(modDir string) string {
+	removed := removeFiles(modDir, ObsoleteFiles)
+	if len(removed) == 0 {
+		return ""
+	}
+	return "cleaned: " + strings.Join(removed, " ")
+}
+
+// removeFiles 按 names 的顺序删除 dir 下的文件，返回删掉的名字；不存在的与目录跳过。
+func removeFiles(dir string, names []string) []string {
+	var removed []string
+	for _, f := range names {
+		p := filepath.Join(dir, f)
+		st, err := os.Lstat(p)
+		if err != nil || st.IsDir() {
+			continue
+		}
+		if os.Remove(p) == nil {
+			removed = append(removed, f)
+		}
+	}
+	return removed
+}
 
 // Env 是一次运行的目录约定。
 type Env struct {

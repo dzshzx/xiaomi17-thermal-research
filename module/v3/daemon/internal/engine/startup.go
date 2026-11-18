@@ -70,7 +70,7 @@ func (e *Engine) Start() int {
 	e.l.DiscoverTJ()
 	e.l.LogStart()
 	// 清理历史版本遗留文件（原地升级路径不经过管理器，需自行兜底）
-	if c := e.cleanObsolete(); c != "" {
+	if c := paths.CleanObsolete(e.env.ModDir); c != "" {
 		e.log("clean:" + c)
 	}
 	return startOK
@@ -199,25 +199,6 @@ func (e *Engine) discover() bool {
 	e.Logf("discover: pa1=%s ct=%s pa2=%s qt=%s wt=%s bt=%s cu=%s l0=%s l1=%s gpu=%s vote=%s missing=%d",
 		e.zPA1, e.zCT, e.zPA2, e.zQT, e.zWT, e.zBT, e.zCU, e.cdL0, e.cdL1, or(e.cdGPU, "MISSING"), or(e.vote, "MISSING"), rv)
 	return rv == 0
-}
-
-// cleanObsolete 按 paths.ObsoleteFiles 只删清单内的文件，输出 "cleaned: a b"；没删任何文件为空。
-func (e *Engine) cleanObsolete() string {
-	removed := ""
-	for _, f := range paths.ObsoleteFiles {
-		p := e.env.ModFile(f)
-		st, err := os.Lstat(p)
-		if err != nil || st.IsDir() { // rm -f 删不掉目录
-			continue
-		}
-		if os.Remove(p) == nil {
-			removed += " " + f
-		}
-	}
-	if removed == "" {
-		return ""
-	}
-	return "cleaned:" + removed
 }
 
 // cleanup 是退出清理：冷却设备只在本模块持有时归零——已交还、未开启或从未接管时它们归原厂，不能把原厂限频清掉。

@@ -165,7 +165,7 @@ func Run(e paths.Env, args []string, stdout, stderr io.Writer) int {
 	case "tj-target", "tj-guard":
 		return c.tjValue(cmd, arg(0))
 	case "clean":
-		if out := clean(c.e.ModDir); out != "" {
+		if out := paths.CleanObsolete(c.e.ModDir); out != "" {
 			c.println("已清理:" + out)
 		} else {
 			c.println("无遗留文件")
@@ -397,24 +397,6 @@ func propValue(path, key string) string {
 		}
 	}
 	return ""
-}
-
-// clean 按 paths.ObsoleteFiles 清理模块目录：有删除时为 "cleaned: a b"，否则为空。
-func clean(modDir string) string {
-	removed := ""
-	for _, f := range paths.ObsoleteFiles {
-		p := modDir + "/" + f
-		if _, err := os.Stat(p); err != nil { // [ -e ] 跟随符号链接
-			continue
-		}
-		if err := os.Remove(p); err == nil {
-			removed += " " + f
-		}
-	}
-	if removed == "" {
-		return ""
-	}
-	return "cleaned:" + removed
 }
 
 func allDigits(s string) bool {
