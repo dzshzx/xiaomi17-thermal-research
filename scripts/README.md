@@ -132,8 +132,6 @@ node scripts/test_webui_units.js # WebUI 语法与 pure 段换算
 
 `measure.sh`：Android只读，按PID读真实守护一段时间内的CPU（自身加已回收子进程，CLK_TCK=100）与state.txt的`ts_epoch`更新间隔，每秒用内建read读一次`/data/adb/xiaomi_charge_thermal/state.txt`，不启动外部命令。用法 `sh measure.sh <PID> [秒数，默认120]`，输出单核百分比与状态更新最大间隔。用于docs/daemon-v3.md真机验收第2项。
 
-`trace_replay.sh`：Android临时tracefs实例（`/sys/kernel/tracing/instances/eta_fork2`）记录一个进程树的sched_process_fork/exec/exit，结束即关事件、删除实例。被追踪的命令固定为`/data/local/tmp/eta/overhead2-20261020/full-<baseline|candidate>.sh <轮数> 0`，`trace-<v>.txt`与`trace-<v>.meta`写在同一目录；这些回放副本属于v2 shell守护的隔离回放，现在没有对应输入，docs/daemon-v3.md真机验收第2项按它的建实例、开关事件与清理步骤对真实守护计数。会开trace，不写温控节点。
-
 `xtctool quickcharge-gate`：对固定SHA-256本机quickchg KO的温度门控核心做有界AArch64指令执行，读取捕获的NUL分隔温度表，使用合成驱动内存/显式读温度、日志、FG调用替身；各表10项断言。用法 `go -C tools run ./cmd/xtctool quickcharge-gate KO副本 温度表副本 输出.json`，需要已安装的aarch64-linux-gnu-objdump。不读写实时节点，不代替高温硬件验收。
 
 `perflock_records_observe.sh`：Android持续只读增量采集系统已有`/proc/perflock_records`，睡眠20秒，不开启记录/trace、不改属性，原文时间为UTC。输出到已存在的新证据目录；每小时新文件，环覆盖/重置时标记可能缺口。停止或重启结束，不自动删除历史。
