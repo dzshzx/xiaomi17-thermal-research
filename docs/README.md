@@ -48,8 +48,6 @@
 | [scene-coexistence.md](scene-coexistence.md) | 历史取证与共存边界 | CPU请求会叠加；历史关闭/重启记录及boost残留 |
 | [experiments.md](experiments.md) | 实验结论 | A/D/E充电受控实验的结论、红线与回滚、数据位置 |
 
-v1.0.0–v2.0.6 的更新日志见[archive/changelog-v1.0.0-v2.0.6.md](archive/changelog-v1.0.0-v2.0.6.md)。
-
 ## 建议顺序
 
 - 模块：README -> safety-audit -> daemon-v3 -> module -> release-flow。

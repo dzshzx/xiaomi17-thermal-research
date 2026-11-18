@@ -6,7 +6,6 @@
 
 | 目录 | 内容 | 对应文档 |
 |---|---|---|
-| `boot-verify/` | **开机自启验证证据**（两次重启的采样日志与读法） | `docs/module.md` |
 | `boot/` | 2026-10-05 01:20 重启的启动采集：freq_qos 事件、p0/p6 采样、冷却设备映射 | `docs/daily-thermal.md` |
 | `calibration/` | 冷却设备 state↔频率 权威标定原始输出；`force_val` 标定记录 | `docs/module.md` |
 | `charge-votable/` | 48 个 votable 的客户端 (en, v) 与 effective 快照 | `docs/charging-voter.md` |
@@ -24,22 +23,20 @@
 | 目录 | 内容 | 权威说明 |
 |---|---|---|
 | `nekobox-wakelock/20261012/` | 本机1.4.2-mod-8 APK身份、选定唤醒设置键、锁/CPU观察及只读核验；未切换或重载 | docs/nekobox-wakelock.md |
-| `field-review/20261020/` | 整机挂起失败与放电分摊、守护fork/exec开销构成、充电台账可用性、两次自然高温保险丝间隔、生成工具身份 | 本目录README、docs/safety-audit.md第9、10项 |
+| `field-review/20261020/` | 整机挂起失败与放电分摊、mksh微基准、充电台账可用性、生成工具身份 | 本目录README、docs/safety-audit.md第9、10项 |
 | `charge-soc/20261010/` | 高电量充电收流：83–91%实测、快充末段电压闭环与FFC退出、BAA只读解码与现场电压互证；未改充电参数 | docs/charging-thermal.md、本目录README |
 | `scene-probe/` | Scene配置、节点与关闭/重启取证 | docs/scene-coexistence.md |
-| `module-runtime/20261006/` | 正式部署核验、MSM/SCMI限频、48°C快充门控与持续观察阶段证据 | docs/module-runtime-observation.md |
+| `module-runtime/20261006/` | MSM/SCMI限频、48°C快充门控与持续观察阶段证据 | docs/module-runtime-observation.md |
 | `community-research/20261006/` | 10个原始社区项目、选读源文件哈希、充电持久化路径静态补查 | docs/community-research.md |
 | `community-research/20261007-peer-module/` | 用户提供的第三方模块定制温控v6.2静态分析：文件哈希、ELF符号/字符串、常量等值与解密校验 | docs/community-research.md |
 | `strategy-engineering/20261006/` | BAA许可24项回放、GPU/Perf候选manifest、105文件编解码及43项回归 | docs/strategy-engineering.md |
 | `charge-gate/20261006/` | 48°C门控三次真机退出、同会话回差与重插清零、在用ATL表核对、运行时改表与dtbo两条路线的只读可行性 | docs/module-runtime-observation.md |
-| `charge-acceptance/` | 候选真机验收：限流、开关、GPU、退出及用户负载 | docs/safety-audit.md |
 | `lmh-mechanism/` | 源码/固件静态、回放、传感器映射与20秒trace基线 | docs/lmh-mechanism.md |
 | `trip-guard/20261007/` | cpu-hw-trip统一105000的保持实测：覆写触发事件、退避重写、读写kprobe | docs/lmh-device-trials.md |
 | `cloud-control/20261007/` | 温控云模块复核与Joyose明文云配置中的CPU上下限命令提取 | docs/cloud-control.md |
 | `load-thermal/20261007-relax/` | dynTj 97–105与cpu-hw-trip直写对照、dynTj到17个trip的kprobe传播链 | docs/lmh-device-trials.md |
 | `load-thermal/20261007/` | Prime负载阶梯、固定频率与dynTj 95/90/85对照：稳态温度、主导传感器、请求/LMH上报/PMU时钟 | docs/lmh-device-trials.md |
 | `tj-eacces/20261007/` | cpu-hw-trip写入-13的来源：qti_dynamic_hw_trip反汇编、SCMI错误码映射、kprobe中的-13事件 | docs/lmh-device-trials.md |
-| `tj-layer-acceptance/20261007/` | 配置层补充验收：降频点注入改正、ROM哈希不符模拟退出与恢复、保险丝换载荷观察脚本 | docs/safety-audit.md |
 | `charge-compare/20261007/` | 原厂兜底与模块接管两轮充电记录，按电池温度档与亮/熄屏的功率汇总 | docs/charging-thermal.md |
 | `lag-check/20261007/` | 日常操作掉帧排查：冷启动LMH短压与原厂GPU段周期压频 | docs/lmh-hardware-limit.md、docs/gpu-thermal.md |
 | `releases/v3.0.8/` | 页面脚本结构改写与启动时补配置的调整：资产与xtcd身份、本机发布与托管机重建一致、与已验收候选的差异、未验项 | CHANGELOG.md、docs/release-flow.md |

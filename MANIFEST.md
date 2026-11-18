@@ -7,9 +7,8 @@
 | 仓库路径 | 来源 | 说明 |
 |---|---|---|
 | `experiments/expA/`、`expD/`、`expE/` | `expA/`、`expD_*`、`expE_*` | A/D/E 三组实验的 CSV 采样、日志、votable 快照（每次采样一个 `votable_*.tar.gz`）、编排器与报告；D、E 的主 CSV 与日志也在 `expA/` 下 |
-| `scripts/frozen/boot/` | `/data/adb/post-fs-data.d/95_fqboot_en.sh`、`/data/adb/service.d/96_fqboot_dump.sh`、`/data/adb/xiaomi_charge_thermal/{config.conf,engine.log}` | 开机采集脚本，以及装机模块的实际配置与运行日志快照（入库改名为 `module_config.installed.conf`、`module_engine.log`） |
+| `scripts/frozen/boot/` | `/data/adb/post-fs-data.d/95_fqboot_en.sh`、`/data/adb/service.d/96_fqboot_dump.sh` | 开机采集脚本（freq_qos 探针与 p0/p6 采样，产物在 `data/boot/`） |
 | `data/` | `charge_trace.csv` `votable_status_idle_*.txt` `hotwatch.log` `hold_study.log` `perf_2221.log` `load_test.out` `lt.out` `dry*.out` `scene_log.txt` | 原始样本与监视日志（含少量空/失败输出，保留以存真） |
-| `data/boot-verify/` | 开机捕获脚本产出 | 两次重启验证的采样日志与结论 README |
 | `data/boot/` | `fq_boot.log`、`fq_boot.log.state`、`cdev_map_20261005.txt`、`fq_watch_boot1.log` | 2026-10-05 01:20 重启的启动采集产物：freq_qos 事件、p0/p6 采样、当时冷却设备映射、第一次启动后的监视日志 |
 | `data/thermal-config/` | `/data/vendor/thermal/` 的 `decrypt.txt`、`thermal-qos-config`、`thermal-qos-parameters`、`thermal-qos-predict-parameters`，以及 `thermal.dump` 样本 | 当前场景的明文策略表、QoS 模式与规则表、mi_thermald 决策日志样本 |
 | `data/cloud-control/` | PowerKeeper 与系统云控相关文件 | `powerkeeper_Thermal.xml`、`cloud_data_sub_module_md5.xml`、`po_helper.sh` 与 perfobserve init.rc、`db/`（cloud_configure / thermal / user_configure 三个 sqlite 副本） |

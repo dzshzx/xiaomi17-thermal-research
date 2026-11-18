@@ -7,7 +7,6 @@
 | 文件 | 内容 |
 |---|---|
 | `summary.json` | 本次截点、完整/轻量样本数量、MSM与LMH不同路径的观测计数、采样窗口 |
-| `deployment.json` | 正式ZIP SHA-256及12条逐文件记录；11个运行文件一致，customize.sh为安装阶段文件 |
 | `config.start` | 观察配置；与现场配置SHA-256一致 |
 | `charge-event.csv` | 原10秒日志01:54–01:58的温度、电池净电流、模块模式、curr_max赢家 |
 | `old-cpu-incidents.csv` | 原10秒日志中最终上限低于模块目标的记录 |

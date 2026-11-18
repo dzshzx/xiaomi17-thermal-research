@@ -97,11 +97,11 @@ mi_thermald 只在 dynTj 目标变化或自身重启时把 dynamic_tj 下发到 
 - **载荷**：`xtctool dyntj-strip` 离线生成四套载荷（base/nogpu/nochg/nogpu-nochg），`--strip-gpu` 另删专用 GPU 段，保留 BCL 等混合段；放置前核对 `/odm/etc` 哈希与 manifest，目录内有他人文件或其他温控模块时跳过、不覆盖。
 - **降频点核对**：持有期间逐个读回各 trip，dynamic_tj 已是期望值而某个 trip 不同时由模块直写。原因是固件偶发拒绝 mi_thermald 的下发（-13），见 [lmh-device-trials.md](lmh-device-trials.md)“配置层持有dynTj与-13来源”。
 - **持有与保护**：持续时长基于`/proc/uptime`计算，但实际检测和动作仍需等到下一次循环评估；不能据此宣称响应不受阻塞影响。CPU 固件拒绝高于 105000 的值（ret=-34），GPU/NPU trip 无此上限。
-- **ROM 绑定**：载荷由 OS4.0.0.32.XPCCNXM 的 `/odm/etc` 生成并入库，运行时只比对 `/odm/etc` 哈希。系统升级到 OS4.0.4.0 后 `/odm/etc` 105 个文件未变，载荷仍被接受；`/odm/etc` 变化后会跳过，需要重新生成、替换 `module/v3/thermal*/` 后发新包。生成工具固定 mi_thermald ELF 的 SHA-256，OS4.0.4.0 的 ELF 已不同、工具会拒绝运行，处理规则见 `scripts/xiaomi_thermal_codec.py` 固定值处注释与 safety-audit 第 10 项。
+- **ROM 绑定**：载荷由 OS4.0.0.32.XPCCNXM 的 `/odm/etc` 生成并入库，运行时只比对 `/odm/etc` 哈希。系统升级到 OS4.0.4.0 后 `/odm/etc` 105 个文件未变，载荷仍被接受；`/odm/etc` 变化后会跳过，需要重新生成、替换 `module/v3/thermal*/` 后发新包。生成工具固定 mi_thermald ELF 的 SHA-256，OS4.0.4.0 的 ELF 已不同、工具会拒绝运行，处理规则见 `tools/internal/thermalcfg/codec.go` 的 `CodecPin` 注释与 safety-audit 第 10 项。
 
 ## 2c. 重启后必须重新发现的三类编号
 
-冷却设备编号、温度传感器 zone 编号与充电台账的两段 `/dev` 目录名每次开机都会变，模块一律按 `type` 名或 glob 动态解析（三次开机实测见 [repo-checks.md](repo-checks.md)「第 1 项的由来」，重启验证证据在 `data/boot-verify/`）。台账是挂在 `/dev` 下的 debugfs，可能晚于守护出现，期间充电交给系统（见 safety-audit 第 10 项）。
+冷却设备编号、温度传感器 zone 编号与充电台账的两段 `/dev` 目录名每次开机都会变，模块一律按 `type` 名或 glob 动态解析（三次开机实测见 [repo-checks.md](repo-checks.md)「第 1 项的由来」，两次重启的捕获日志在 Git 历史 83a239f:data/boot-verify/）。台账是挂在 `/dev` 下的 debugfs，可能晚于守护出现，期间充电交给系统（见 safety-audit 第 10 项）。
 
 ## 3. 保险丝（最高优先级）
 电池 `FUSE_TEMP` + CP die `TDIE_FUSE`，各自的动作与恢复见速览表与 `config.default.conf`。保险丝检查排在曲线之前；充电曲线只在 `state=ARMED` 时施加，CPU/GPU 曲线按 `RT_ALLOW` 判断，不会互相打架。

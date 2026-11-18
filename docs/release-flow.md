@@ -40,7 +40,7 @@
 - 安装：KernelSU管理器选择用户确认的ZIP，按管理器提示重启。
 - 原地部署（用户要求时由助手执行，不重启手机）：设备端运行`scripts/deploy_inplace.sh <zip> <sha256>`，步骤、备份位置与退出码以脚本头注释为准；退出码2时不要重启守护或手机，按输出的备份目录手动恢复。经手机Debian以root进Android一侧执行时，脚本用到的busybox在`/data/adb/ksu/bin`，先把它加进PATH。部署后读回state.txt与engine.log。改动脚本后跑`go -C tools test -count=1 ./internal/deploytest`。
 - 候选的临时停用：`sh /data/adb/modules/xiaomi17_charge_thermal/ctl.sh enable 0`，之后读取状态及WTR/force/nolimit验证。
-- 回滚：管理器刷入事先验证的包并重启；恢复前核对配置格式兼容性。v1.0源码已从仓库删除，只在Git历史中。从v3回退到v2（shell版，用GitHub上的v2.0.14正式包）只走刷包加重启：现行`deploy_inplace.sh`拒收不带xtcd的ZIP，而v2的ctl.sh认不出xtcd进程，用旧版部署脚本原地回退会让新旧两个守护并存。
+- 回滚：管理器刷入事先验证的包并重启；恢复前核对配置格式兼容性。
 - 禁用模块或卸载后重启，撤销守护持有并回到内核默认；启用状态下重启会再次应用保留配置。
 - uninstall.sh与TERM cleanup不同。退出路径的现有实测范围以验收台账为准，异常/强制终止不得当作已证明恢复。
 

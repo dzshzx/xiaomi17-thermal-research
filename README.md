@@ -15,7 +15,7 @@ Xiaomi 17 的充电、CPU/GPU 温控机制研究，以及可配置、可回退�
 
 ## 研究入口
 
-- [2026-10-20现场复核](data/field-review/20261020/README.md)：整机挂起失败、守护开销构成、充电台账可用性、保险丝轮次间隔与生成工具身份。
+- [2026-10-20现场复核](data/field-review/20261020/README.md)：整机挂起失败、充电台账可用性与生成工具身份。
 - [NekoBox唤醒诊断](docs/nekobox-wakelock.md)：持续持锁来自“获取唤醒锁”选项，该选项已关闭；连接可靠性与待机收益未测。
 - [控制方关系图](docs/control-map.md)：如何区分模块请求、最终策略、固件上报与实测频率。
 - [模块运行观察](docs/module-runtime-observation.md)：MSM/SCMI、UI性能提示、GPU共享节点、48°C快充门控指令回放与真机跨越、接管可行性的日期化证据；记录存在不代表采样任务仍在运行。
