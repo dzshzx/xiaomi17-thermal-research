@@ -65,7 +65,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '24.22.2'
+          node-version: '26.13.1'
 
       # The daemon has no third-party modules; tools/ fetches its few (chromedp, cdproto
       # and mvdan.cc/sh, pinned in tools/go.sum) each run, so nothing is cached. tools/go.mod
