@@ -17,8 +17,8 @@
 ## 三处行为变化（相对 v2）
 
 1. 保险丝轮次：配置层切换（`layer_tick`）放在 `tj_step` 之后，保险丝触发当轮先把芯片阈值回 95000，再做可能阻塞约 10 秒的服务重启。v2 先切换配置层，实测两次晚 23 到 32 秒（原始记录在 Git 历史 83a239f:data/field-review/20261020/README.md「保险丝与曲线切换」）。
-2. 未接电去重：有线 `power_supply/usb/online` 与无线 `power_supply/wireless/online` 都不是 1 时判为未接电（usb 节点读不到时按接电处理，保险丝不因读不到而失效）：不读 cp_master 三个节点，`tdie`、`cp_vbus`、`cp_ibus` 留空；放行与回原厂两条路径改为读回不同才写（限流路径见第 6 项）；保险丝已因 tdie 跳闸时继续读 CP，否则拔线后无法恢复。
-3. 曲线回差：CPU 机身曲线与 GPU 曲线各加降温回差（`RUNTIME_HYST`、`GPU_HYST`），规则同芯片曲线：升温立即进档，降温按 T 加回差再判一次取更紧者、不超过当前档。回差 0 等于 v2。两条曲线的选档按“每档温度是上界”（与充电曲线相同，`curve.UpperIndex`/`UpperHyst`），记忆值是所在档的温度。
+2. 未接电去重：有线 `power_supply/usb/online` 与无线 `power_supply/wireless/online` 都不是 1 时判为未接电（usb 节点读不到时按接电处理，保险丝不因读不到而失效）：不读 cp_master 三个节点，`tdie`、`cp_vbus`、`cp_ibus` 留空；放行与回原厂两条路径改为读回不同才写（限流路径见第 6 项）；保险丝已因 tdie 跳闸时继续读 CP，否则拔线后无法恢复。依据：v2 未接电时每轮仍写 WTR、读 cp_master 三节点，30 秒内引发 `cp_sysfs_show dev_driverdata is 0` 内核报错 36 条（原始记录在 Git 历史 83a239f:data/field-review/20261020/README.md「v2 shell 守护的开销构成」）。
+3. 曲线回差：CPU 机身曲线与 GPU 曲线各加降温回差（`RUNTIME_HYST`、`GPU_HYST`），规则同芯片曲线：升温立即进档，降温按 T 加回差再判一次取更紧者、不超过当前档。回差 0 等于 v2。两条曲线的选档按“每档温度是上界”（与充电曲线相同，`curve.UpperIndex`/`UpperHyst`），记忆值是所在档的温度。依据：10-16 至 10-20 约 107 小时内 CPU 上限变化 669 次、GPU 456 次，相邻变化间机身温度常只差 0.1–0.3°C（原始记录在 Git 历史 83a239f:data/field-review/20261020/README.md「保险丝与曲线切换」）。
 
 ## 真机验收后追加的五处变化
 
@@ -40,7 +40,7 @@
 
 ## 测试与对拍
 
-- v2 时期的黑盒对拍脚本 `scripts/test_daemon_parity.py` 已随 v2 删除，只在 Git 历史中；18 个场景曾逐轮全等。
+- v2 时期的黑盒对拍脚本在 Git 历史 `e1ea330^:scripts/test_daemon_parity.py`；18 个场景曾逐轮全等。代码与测试注释里作移植出处点名的 shell 版文件（`module/v2/` 下的 run.sh、run_core.sh、run_layer.sh、ctl.sh）与 Python 用例（test_tj_layer.py、test_safety.py、safety_cases/、test_daemon_overhead.py）也都在 `e1ea330^`。
 - 旧用例映射（原用例名写在各 Go 测试文件注释里）：
   - test_tj_layer 94 项：90 项在 `internal/layer` 测试；「非法阈值回落默认」「目标降低时保险随之有效」由 `internal/conf` 测试覆盖，「卸载撤下配置层」「卸载补做待恢复」在 `internal/layer/uninstall_test.go`（执行 module/v3 的真实脚本）。
   - test_daemon_overhead 30 项：前 22 项批量校验用例按结果断言在 layer 测试（哈希调用次数不移植）；其余 8 项是 shell 变量版读取与原写法的对照，对应 `internal/nodes` 的 ReadTemp/ReadValue 用例表。
