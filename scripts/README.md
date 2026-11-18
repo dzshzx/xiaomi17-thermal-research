@@ -14,8 +14,6 @@ node scripts/test_webui_units.js # WebUI 语法与 pure 段换算
 (cd tools && go vet ./... && go test -count=1 ./...)   # 研究与 WebUI 工具：原地部署、策略工程原型、LMH 负载分析、WebUI 工具（-run 选包内用例，如 -run TestDeployInplace）
 ```
 
-守护开销的一次性隔离工具登记在[data/daemon-overhead/20261012](../data/daemon-overhead/20261012/README.md)：只写实验目录，真实节点模式只读，不启动或操作正在运行的守护；依赖的 shell 版 v2 源码已删除，只能在删除前的 Git 提交上复现。
-
 | 脚本 | 用途 |
 |---|---|
 | `check.sh` | **门禁**：交付前离线检查的唯一清单，任一失败即停；合入（`wt land`）、推送 CI（ci.yml）与发版工作流（release.yml）都调用它 |
@@ -52,6 +50,12 @@ node scripts/test_webui_units.js # WebUI 语法与 pure 段换算
 | `gpu_load.sh` | GPU 负载施加与采样（原生 screencap\/screenrecord），含上限对照与 `gpu_clock_stats` 档位证据 |
 | `perf_probe.sh` | 日常温控对抗探针：把 policy0/policy6 上限写高、GPU 冷却设备写 0，施加 6 进程负载 100 秒并每秒采样，结束还原原值。会写 CPU/GPU 上限并施加负载 |
 
+写设备端脚本时的坑：
+
+- Toybox 的 `sha256sum -c` 不处理 stdin 却返回 0（Linux 上的测试不暴露，手机上篡改用例才失败）；手机 shell 里校验要显式 `-c -`，并核对完整的「文件: OK」输出。
+- 读 `/sys/power/wakeup_count` 会阻塞到下一次唤醒事件，采集脚本不要读它。
+- 手机 mksh 上一次外部命令（date、stat、mv、cut 等）约 3–8 ms CPU，命令替换调用 shell 函数约 0.4–1.2 ms，内建读取接近 0（微基准见 [data/field-review/20261020](../data/field-review/20261020/README.md)，另一份原始输出在 Git 历史 a5d880b:data/daemon-overhead/20261020/bench2-output.txt）。
+
 ## 标定
 
 | 脚本 | 用途 |
@@ -63,9 +67,8 @@ node scripts/test_webui_units.js # WebUI 语法与 pure 段换算
 
 一次性研究脚本与快照，冻结不改：不新增、不修改，`lint.sh` 不查；Python 都在允许清单的 `scripts/frozen/` 一行下。新工具用 Go 写成 xtctool 的子命令。
 
-- 热控表与实际输出的离线比对：`verify_by_scene.py`、`verify_sic.py`、`analyze_synth.py`、`compare_models.py`、`analyze2.py`（`analyze2.py`：各物理传感器对体感温度的贡献、表到实测逐点验证），用法见 docs/thermal-verify.md。
-- 反汇编与分析：`elf_analysis.py`、`dump_symbols.py`、`extract_debugdata.py`、`mca_events.py`、`mca_blocks.py`、`scan_dex.py`、`dex_*.py`、`db_*.py`、`read_*.py`、`find_*.py`、`fn_of.py`、`seq.py`、`cipher_probe.py`、`parse_thermalxml.py`、`scenario_*.py`、`*.awk`。本机反汇编 vendor 模块用 `references/disassembly/*.analysis.ko`（如 `aarch64-linux-gnu-objdump`）。手机端可用 MT 管理器 MCP 的原生 ELF 分析：把 `.ko` 作为 `lib/arm64-v8a/*.so` 条目放进一个 APK 工作区，再用 `mt_apk_native_inspect`、`disassemble`、`xref` 查符号与反汇编。
-- 实验（历史）：`expA_guardian_v05.sh`，与 `experiments/expD/expD_orchestrator.sh`、`experiments/expE/expE_orchestrator.sh` 同为 A/D/E 三组受控实验的守护与编排脚本。结果见 `experiments/` 与 `docs/experiments.md`。
+- 热控表与实际输出的离线比对：`compare_models.py`、`seq.py`、`verify_sic.py`，用法见 docs/thermal-verify.md；`analyze_synth.py` 见 docs/daily-thermal.md。
+- 反汇编与分析：`extract_debugdata.py`、`dump_symbols.py`（docs/mithermald-analysis.md）、`mca_events.py`（docs/mca-events.md）、`find_const3.py`（docs/scenario-ids.md）、`scenario_*.py`（docs/scenario-matrix.md）。本机反汇编 vendor 模块用 `references/disassembly/*.analysis.ko`（如 `aarch64-linux-gnu-objdump`）。手机端可用 MT 管理器 MCP 的原生 ELF 分析：把 `.ko` 作为 `lib/arm64-v8a/*.so` 条目放进一个 APK 工作区，再用 `mt_apk_native_inspect`、`disassemble`、`xref` 查符号与反汇编。
 - 开机（设备端）：`boot/` —— 开机采集脚本，以及装机模块的配置与运行日志快照（来源见 MANIFEST.md）。
 
 `pdp_evidence.py`：对固定SHA-256的PDP固件副本生成有界Thumb反汇编，并检查通知头/回调指针；不读取或写入运行时MMIO。参数：固件副本、输出目录。

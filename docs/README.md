@@ -16,7 +16,6 @@
 | [webui.md](webui.md) | 当前实现 | WebUI与ctl.sh的snapshot/apply/defaults读写约定、生效判定、页面结构与预设规则 |
 | [safety-audit.md](safety-audit.md) | 部分开放项 | 工程开放项的唯一清单、发布验收的范围与真机事实 |
 | [daemon-v3.md](daemon-v3.md) | 当前实现（方案与决定） | 守护 Go 二进制 xtcd 的用户决定、相对 v2 的行为变化与依据、非等价之处、真机验收清单 |
-| [daemon-overhead.md](daemon-overhead.md) | 测量口径 | 守护开销的测量口径、电量对照前提与设备上的坑；v2 优化数字在 data/daemon-overhead/ |
 | [nekobox-wakelock.md](nekobox-wakelock.md) | 2026-10-20复查选项已关闭 | 安装包/选定设置键/系统锁互证、重载条件和待机对照边界；连接可靠性未测 |
 | [control-map.md](control-map.md) | 当前判读 | 区分模块请求、最终策略、固件上报与测频 |
 | [module-runtime-observation.md](module-runtime-observation.md) | 日期化观察与控制路径 | MSM/SCMI及UI提示、GPU共享节点、48°C门控回放、真机跨越与接管可行性 |

@@ -15,7 +15,6 @@
 | `data/cloud-control/` | PowerKeeper 与系统云控相关文件 | `powerkeeper_Thermal.xml`、`cloud_data_sub_module_md5.xml`、`po_helper.sh` 与 perfobserve init.rc、`db/`（cloud_configure / thermal / user_configure 三个 sqlite 副本） |
 | `data/cloud-control/thermalservice_dump.txt` | `dumpsys activity service com.miui.powerkeeper/.thermal.ThermalService` | 场景引擎实时状态 |
 | `data/cloud-control/thermal_group_map.txt` | 同上（`mForegroundMap`） | 「包名→ForegroundGroup 组号」映射 |
-| `db/` | `/data/data/com.miui.powerkeeper/databases/` 等目录的原始副本 | PowerKeeper 相关 sqlite，以及 `mqsas.db`（质量分析）、`onetrack_cache`；云控三库在 `data/cloud-control/db/`，此处不重复 |
 | `data/scenario-table/` | 离线复算 | 179 条场景的 id/名称/define 向量/约束 |
 | `data/charge-votable/` | debugfs 快照 | 48 个 votable 的客户端 (en,v) 与 effective |
 | `data/thermal-config/*.decrypted.conf` | MT 转换工作区解出的场景映射表 | 已解密的场景索引映射 |
@@ -26,7 +25,7 @@
 | `references/disassembly/` | `*.analysis.ko` `micharge_service.analysis.elf` `mi_thermald` | 本机 vendor 内核模块与用户态守护的原样副本，仅作分析留档，不参与构建 |
 | `references/disassembly/mi_thermald.symbols`、`mi_thermald.debug` | 从 `.gnu_debugdata` 解出 | mi_thermald 的符号表与 XZ 解压出的迷你调试 ELF |
 | `references/baa/` | `baa/BAA_config_*.json` | 电池规格表（明文） |
-| `references/scene-config/` | `decrypt.txt` `normal_dec.txt` `thermal-*.conf` `t.bin` `tmp_conf` 及 `scenes/ odm_out/ t_*/ enc*/ nk_*/ mk_*/ conv_test*/ outputs/` | 场景配置解密与转换工作区的产物 |
+| `references/scene-config/` | `decrypt.txt` `normal_dec.txt` `thermal-*.conf` `t.bin` `tmp_conf` 及 `scenes/ odm_out/` | 场景配置解密与转换工作区的产物 |
 
 ## 不入库
 

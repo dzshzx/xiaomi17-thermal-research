@@ -23,10 +23,8 @@
 
 | 目录 | 内容 | 权威说明 |
 |---|---|---|
-| `daemon-overhead/20261012/` | 第一轮读取热点、continued候选/隔离验证、deployed原地部署与真实CPU/跨周期观察 | docs/daemon-overhead.md |
-| `daemon-overhead/20261020/` | 第二轮去掉每轮子进程、完整回放计时、fork/exec计数、双Shell原生用例、变异对照、原地部署前后实测 | docs/daemon-overhead.md、docs/safety-audit.md第10项 |
 | `nekobox-wakelock/20261012/` | 本机1.4.2-mod-8 APK身份、选定唤醒设置键、锁/CPU观察及只读核验；未切换或重载 | docs/nekobox-wakelock.md |
-| `field-review/20261020/` | 整机挂起失败与放电分摊、守护fork/exec开销构成、充电台账可用性、两次自然高温保险丝间隔、生成工具身份 | 本目录README、docs/safety-audit.md第10项 |
+| `field-review/20261020/` | 整机挂起失败与放电分摊、守护fork/exec开销构成、充电台账可用性、两次自然高温保险丝间隔、生成工具身份 | 本目录README、docs/safety-audit.md第9、10项 |
 | `charge-soc/20261010/` | 高电量充电收流：83–91%实测、快充末段电压闭环与FFC退出、BAA只读解码与现场电压互证；未改充电参数 | docs/charging-thermal.md、本目录README |
 | `scene-probe/` | Scene配置、节点与关闭/重启取证 | docs/scene-coexistence.md |
 | `module-runtime/20261006/` | 正式部署核验、MSM/SCMI限频、48°C快充门控与持续观察阶段证据 | docs/module-runtime-observation.md |
@@ -44,7 +42,6 @@
 | `tj-layer-acceptance/20261007/` | 配置层补充验收：降频点注入改正、ROM哈希不符模拟退出与恢复、保险丝换载荷观察脚本 | docs/safety-audit.md |
 | `charge-compare/20261007/` | 原厂兜底与模块接管两轮充电记录，按电池温度档与亮/熄屏的功率汇总 | docs/charging-thermal.md |
 | `lag-check/20261007/` | 日常操作掉帧排查：冷启动LMH短压与原厂GPU段周期压频 | docs/lmh-hardware-limit.md、docs/gpu-thermal.md |
-| `releases/v2.0.12/` | v2.0.12（issue #1后续复审整改）：资产身份、守护日志、状态更新间隔一小时观察 | docs/safety-audit.md |
 | `releases/v3.0.8/` | 页面脚本结构改写与启动时补配置的调整：资产与xtcd身份、本机发布与托管机重建一致、与已验收候选的差异、未验项 | CHANGELOG.md、docs/release-flow.md |
 | `releases/v3.0.7/` | WebUI重写（ColorOS风格三页、无障碍节点）：资产身份、与已验收候选的差异、未验项（真实页面走过的保存范围） | CHANGELOG.md、docs/release-flow.md |
 | `releases/v3.0.6/` | 两句ctl报错的用词调整（功能不变）：资产身份与未验项 | CHANGELOG.md、docs/release-flow.md |
@@ -52,14 +49,7 @@
 | `releases/v3.0.3/` | CPU/GPU曲线每档温度改为上界：资产身份、与候选关系 | CHANGELOG.md、docs/module.md |
 | `releases/v3.0.2/` | 充电曲线每档温度改为上界：资产身份、与候选关系 | CHANGELOG.md、docs/module.md |
 | `releases/v3.0.0/` | Go守护xtcd首个正式版：资产身份、与已验收候选的逐字节关系 | docs/daemon-v3.md、docs/safety-audit.md |
-| `releases/v2.0.14/` | 低开销维护版本：资产身份、整目录原子替换的证据与安装后读数 | docs/daemon-overhead.md、docs/release-flow.md |
-| `releases/v2.0.13/` | v2.0.13 发布与安装：资产身份、首次经管理器安装需重启 | docs/safety-audit.md |
-| `webui-rewrite/20261008/` | WebUI 逻辑重写候选 v2.0.13：apply/defaults/snapshot 离线用例输出、v2.0.12 守护快照与默认配置导出 | CHANGELOG.md |
-| `releases/v2.0.11/` | v2.0.11（issue #1整改）：资产身份、启动接管日志 | docs/safety-audit.md |
-| `releases/v2.0.9/` | v2.0.9发布前真机验收：配置层/GPU场景限频切换、GPU冷却设备采样、芯片过热保护触发与恢复日志 | docs/safety-audit.md |
 | `peer-module-live/20261007/` | 定制温控v6.2安装后只读实测：danger配置内容、danger/Scene HP/Scene EP三轮短负载、“卓越性能”对dynTj与GPU/NPU trip的影响、真实负载APP 8.4分钟记录 | docs/community-research.md、docs/scene-coexistence.md |
-| `knowledge-closeout/20261005/` | 2026-10-05部署身份逐文件核验（只留`deployment.json`） | — |
-| `knowledge-closeout/20261006/` | 2026-10-06部署身份逐文件核验（只留`deployment.json`） | — |
 
 ## 根目录散落文件
 
@@ -77,7 +67,3 @@
 - **保留原始输出**，包括为空或失败的样本——它们是"当时确实如此"的证据。
 - 新增数据请放对应主题子目录，并在上表登记。
 - 大体积样本（如 1.1MB 的 `thermal.dump`）优先保留**分析结论**而非原文；原文若必要则单独说明。
-
-`releases/v2.0.8/`：发布授权后的WebUI保存核验、回归与资产身份记录。
-
-`releases/`下没有v2.0.10目录：tag v2.0.10 → b2133fb，正式资产`xiaomi17_charge_thermal_v2.0.10.zip`为950285字节，SHA-256 `1323b95a9a65e6d693c2ef465a4ac9032c469f51d93272d3d889a4c5c84b2c87`（与GitHub Release的digest相同）。
