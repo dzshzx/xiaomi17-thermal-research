@@ -192,4 +192,4 @@ SpecialForeground_4 : 2   ← 已知（微信 = 2）
 
 ## 7. 读 smali 常量的工具边界
 
-用 MT 的 `dex_strings` / smali 读取作为权威，自写解析只用于交叉验证，且必须先用已知样本自检：dexutil 的 `insn['raw']` 是字节列表，字面量位置见 `scripts/frozen/find_const3.py` 头注释；按 16-bit code unit 去读会把寄存器字节当成字面量，曾因此误判 97/98/99 不是代码常量。`find_const3.py` 依赖 Eta 环境里 apk-reverse skill 的 `dexutil.py`，只能在手机端运行。
+用 MT 的 `dex_strings` / smali 读取作为权威，自写解析只用于交叉验证，且必须先用已知样本自检：dexutil 的 `insn['raw']` 是字节列表，字面量位置见 `scripts/frozen/find_const3.py` 头注释；按 16-bit code unit 去读会把寄存器字节当成字面量，曾因此误判 97/98/99 不是代码常量。`find_const3.py` 依赖 apk-reverse skill 的 `dexutil.py`（在 home-repo 的 `skills/apk-reverse/scripts/`），手机上没有这份依赖，运行前要先放一份。

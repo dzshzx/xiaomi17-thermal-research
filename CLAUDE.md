@@ -29,18 +29,17 @@
 - 标定表以 `freq_table.conf`、`gpu_freq_table.conf` 为源。共享节点释放后可被其他控制方改写（GPU 冷却设备在模块退出后可能数秒内就被 mi_thermald 改写），测试与验收只断言模块不再写回目标值，不断言释放后的具体值。
 - 观察限流须读 force_active/force_val/effective，日志只是旁证。记录采样时间窗，区分请求值、最终策略和实测值。
 - `scaling_min/max_freq` 读回的是全部 QoS 客户的聚合值：临时写入的恢复目标在整组写入前捕获；实验中止检查频率不低于采样频率。
-- 测试调用 ctl.sh/xtcd 时显式设置 `XTC_DATA`；调用 ctl.sh 还要设置 `XTC_MODDIR` 指向测试副本：手机端 Eta 的 Debian 环境与手机共用 /proc，默认路径下 restart/alive 会找到并结束真实守护（Debian 里看不到模块目录，只杀不起）。
+- 测试调用 ctl.sh/xtcd 时显式设置 `XTC_DATA`；调用 ctl.sh 还要设置 `XTC_MODDIR` 指向测试副本：手机上的 Debian 环境与手机共用 /proc，默认路径下 restart/alive 会找到并结束真实守护（Debian 里看不到模块目录，只杀不起）。
 - `docs/` 新文档须登记进 docs/README.md。
 
-## 两端开发：手机上的 Eta 与本机
+## 两端开发：手机与本机
 
 本项目同时在两处开发，共用 GitHub origin 的 main：
 
-- **手机端 Eta**（Android 系统级 Agent，github.com/Mangi-11/Eta）：有 Android root shell，另有 proot 里的 Debian 环境，工作目录 `/workspace`（与 Android 侧的 `/data/local/tmp/eta` 是同一目录的两个入口，清场时只算一次），本仓库克隆在 `/workspace/repos/xiaomi17-thermal-research`。用户在 Eta 里配置的共享文件夹出现在 `/workspace/mounts/<名称>`（每个子目录对应一个 Android 目录）；Android 侧不识别 `/workspace`。设备采集、原地部署与硬件实验都在 Eta 那一端执行。
-- **本机（WSL，Claude Code）**：没有共享挂载。这里做离线开发、测试、构建候选包和文档；需要上手机的步骤默认写成仓库脚本或候选 ZIP，并写明命令、副作用和读回项，交给用户或 Eta 执行。用户要求本机直接操作时，经 tailnet 用 SSH 登录手机上的 Debian：`ssh xiaomi-17-debian`（不需要 Eta 配合，也不开 adb 的 TCP 端口）。模块目录、`ctl.sh`、`deploy_inplace.sh` 都在 Android 一侧，Debian 里看不到 `/data/adb`；登录后以 root 进 Android 一侧：`sudo nsenter -t 1 -m -r -w -- /system/bin/sh -c '<命令>'`；传文件、端口与开机脚本见 fleet-state `docs/runbooks/network/headscale-tailnet.md`「Tailnet Nodes (roster)」一节里 xiaomi-17-debian 的引用块，别名与授权的密钥见 `docs/runbooks/identity-and-access/ssh.md`。
-- Eta 直接提交并推送 main，提交身份可能是 `eta <eta@local>`。开工前先 `git fetch` 核对 origin/main；与本地有分歧时先汇报，保留 Eta 一侧的提交。
-- Eta 不会自动加载仓库里的说明文件；项目规则只写在本文件与 `module/v3/CLAUDE.md`。
-- 文档里的「获准记忆」指 Eta 在手机上的长期记忆（MEMORY.md），本机写不到。需要同步记忆时，在汇报里列出具体条目，由用户在 Eta 里更新。
+- **手机**：Debian 环境由 Zeta 应用管理（`/data/local/zeta/debian/rootfs`），手机上的 Claude Code 会话在里面运行，以 root 进 Android 一侧用 `sudo nsenter -t 1 -m -r -w -- /system/bin/sh -c '<命令>'`。工作目录 `/workspace` 与 Android 侧的 `/data/local/tmp/eta` 是同一目录的两个入口（清场时只算一次），Android 侧不识别 `/workspace`；本仓库克隆在 `~/workspace/xiaomi17-thermal-research`。设备采集、原地部署与硬件实验都在手机这一端执行。
+- **本机（WSL，Claude Code）**：没有共享挂载。这里做离线开发、测试、构建候选包和文档；需要上手机的步骤默认写成仓库脚本或候选 ZIP，并写明命令、副作用和读回项，交给用户或手机上的会话执行。用户要求本机直接操作时，经 tailnet 用 SSH 登录手机上的 Debian：`ssh xiaomi-17-debian`（不开 adb 的 TCP 端口）。模块目录、`ctl.sh`、`deploy_inplace.sh` 都在 Android 一侧，Debian 里看不到 `/data/adb`；登录后以 root 进 Android 一侧：`sudo nsenter -t 1 -m -r -w -- /system/bin/sh -c '<命令>'`；传文件、端口与开机脚本见 fleet-state `docs/runbooks/network/headscale-tailnet.md`「Tailnet Nodes (roster)」一节里 xiaomi-17-debian 的引用块，别名与授权的密钥见 `docs/runbooks/identity-and-access/ssh.md`。
+- 手机上的会话也会改本仓库，在分支上提交并推送。开工前先 `git fetch` 核对 origin/main；与本地有分歧时先汇报，保留对方的提交。
+- 项目规则只写在本文件与 `module/v3/CLAUDE.md`。
 
 ## 设备事实
 
@@ -56,4 +55,4 @@
 - 用户要求整目录原子替换时，按 docs/release-flow.md 的对应一节执行。
 - 真实 WebUI 改动需用户在模块页面验收；页面显示正确不等于保存链路通过。
 - 发版在用户确认后进行，唯一入口：`gh workflow run release.yml --ref main -f bump=patch`（`-f dry_run=true` 只试跑，不打 tag、不发布；门禁默认跑本机 runner，先用 `gh api repos/dzshzx/xiaomi17-thermal-research/actions/runners` 看它是否 online，不在线才加 `-f hosted_gate=true`）。版本号与 versionCode 由工作流按 tag 算出、只写进包里，不手改；minor、major 须维护者先确认。门禁、版本公式与出错后怎么办见 docs/release-flow.md「发版」。
-- 修改当下状态摘要时同步 README、docs/README.md 专题索引和获准记忆（见上文 Eta 一节）。
+- 修改当下状态摘要时同步 README 和 docs/README.md 专题索引。

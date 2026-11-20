@@ -45,11 +45,11 @@
   - test_tj_layer 94 项：90 项在 `internal/layer` 测试；「非法阈值回落默认」「目标降低时保险随之有效」由 `internal/conf` 测试覆盖，「卸载撤下配置层」「卸载补做待恢复」在 `internal/layer/uninstall_test.go`（执行 module/v3 的真实脚本）。
   - test_daemon_overhead 30 项：前 22 项批量校验用例按结果断言在 layer 测试（哈希调用次数不移植）；其余 8 项是 shell 变量版读取与原写法的对照，对应 `internal/nodes` 的 ReadTemp/ReadValue 用例表。
   - test_safety 114 项：主循环分段用例在 `internal/engine`（保险丝、FUSE_CPU_KEEP、tdie、re-arm、运行曲线写入失败与交还重试、GPU、充电回差与零值档、adapter 钳位、台账缺失、boost、状态机、模块目录消失、锁接管）；ctl 用例与 restart 四个竞态场景在 `internal/ctl`；load_conf 由 `internal/conf` 测试覆盖，安装器三项（首装默认配置约定与 40/45/48°C 边界、升级保留配置字节）在 `internal/conf/install_test.go`；打包用例（核对 gpu_freq_table.conf 入包）由 `module/v3/daemon/cmd/release/zip_test.go` 覆盖。
-- 真机：先把 Go 测试二进制交叉编译到 arm64 在 Eta 上跑只读用例，再按 README「验收」与 safety-audit 台账逐项验收。每次部署前单独取用户授权。
+- 真机：先把 Go 测试二进制交叉编译到 arm64 在手机的 Debian 里跑只读用例，再按 README「验收」与 safety-audit 台账逐项验收。每次部署前单独取用户授权。
 
 ## 验收记录
 
-误触真机两次：Eta 的 Debian 与手机共用内核与文件系统视图，能看见手机真实的 `/system`；电脑端 WSL 没有 `/system`，从不暴露这类问题。
+误触真机两次：手机上的 Debian 与手机共用内核与文件系统视图，能看见手机真实的 `/system`；电脑端 WSL 没有 `/system`，从不暴露这类问题。
 
 1. `setprop` 原先固定走 `/system/bin/setprop`：在 Debian 里跑离线测试时，测试进程的 `ctl.restart mi_thermald` 落到了手机 init 上，mi_thermald 被重启两次（停约 5 秒后由 init 拉起）。
 2. 改成「设了 XTC_SYSROOT 时只按 PATH 查」后，Debian 的 PATH 里没有 `/system/bin` 所以通过，但 Android 上隔离实例的 PATH 含 `/system/bin`，又把真实 mi_thermald 重启了一次。
@@ -74,4 +74,4 @@
 12. 退出清理：`kill -TERM <pid>` 后 nolimit=0、force_active=0、WTR=0、boost=1（节点被外部设为只读时除外）、dynamic_tj=95000、锁目录删除、日志有 exit 行；`kill -9` 后 `ctl.sh restart` 起新守护并接管过期的锁，放宽由新守护重新持有。restart 只在守护不响应 TERM、被它强杀之后才撤销放宽，守护已经不在时不撤销。
 13. 时间戳：engine.log 与 state.txt 的 ts 为本地时间（与 `date` 一致）。
 14. 第 4–7 项：开机或台账未就绪时 layer_set 为 nogpu、日志有「保留原厂充电段（充电台账不可用）」，台账出现后换回 nogpu-nochg；台账缺失期间 `limit failed` 只有一条；未接电且电池在限流档时 dmesg 没有守护线程的 WTR 写入；boost 被设为只读时日志是「改回 1 失败」而不是 `corrected`。
-15. 测试隔离（第 8 项）：在 Eta 的 Debian 里跑 `scripts/check.sh` 前后，手机 `pidof mi_thermald` 不变，dmesg 无新的 `ctl.restart`。
+15. 测试隔离（第 8 项）：在手机的 Debian 里跑 `scripts/check.sh` 前后，手机 `pidof mi_thermald` 不变，dmesg 无新的 `ctl.restart`。
