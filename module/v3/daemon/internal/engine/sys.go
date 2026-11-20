@@ -71,7 +71,7 @@ func (s *realSys) Chown(path string) { os.Chown(path, 0, 1000) }
 // tool 决定外部命令的执行路径；ok=false 表示这次调用不执行任何命令。
 //
 // 设了 XTC_TOOLBIN（离线测试）时只执行该目录下的同名替身，没有替身就什么都不做：
-// 2026-10-30 在 Eta 的 Debian 里跑对拍、接着在 Android 上跑隔离实例，两次都因为命令落到宿主
+// 2026-10-30 在手机的 Debian 里跑对拍、接着在 Android 上跑隔离实例，两次都因为命令落到宿主
 // 真实的 /system/bin 上，把手机的 mi_thermald 重启了（见 docs/daemon-v3.md 验收记录）。
 // 真机（没有 ToolBin、没有 Sysroot）沿用旧规则：优先 /system/bin，找不到再按 PATH 查。
 func (s *realSys) tool(name string) (string, bool) {

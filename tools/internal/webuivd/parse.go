@@ -4,7 +4,7 @@
 //
 // Why: once the module page goes to the background, the system pauses its
 // WebView and webui-agent cannot reach it; keeping the page in front ties up
-// the phone. Following Eta's virtual display (github.com/Mangi-11/Eta), a
+// the phone. Following the open-source Eta project's virtual display (github.com/Mangi-11/Eta), a
 // privileged process creates a trusted virtual display with its own focus
 // that neither steals the main display's focus nor raises the keyboard
 // (scripts/vdisplay/VdHold.java). On that display the page counts as shown,
