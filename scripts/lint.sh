@@ -1,18 +1,17 @@
 #!/usr/bin/env sh
 # 检查器、函数复杂度与代码文件行数上限。门禁 check.sh 调用，也可单独运行：sh scripts/lint.sh
 #
-# Python 过 ruff check（默认规则集）与函数认知复杂度上限（complexipy）；Shell 过 shellcheck；两个 Go 模块（module/v3/daemon、tools）
-# 过 staticcheck 与函数认知复杂度上限（测试文件里的函数也算）；页面脚本与 Node 测试脚本过 eslint（推荐规则集）与函数
-# 认知复杂度上限（Biome）；
-# 代码文件不超过行数上限。
-# data/、references/、experiments/ 是留档材料，scripts/frozen/ 是冻结的一次性研究脚本，都不查。
-# 工具版本与上限固定在 scripts/gatelib.sh：ruff、complexipy 与 shellcheck 经 uvx 取，staticcheck 与 gocognit 经 go run 包@版本 取，不进 go.mod；
+# Shell 过 shellcheck；两个 Go 模块（module/v3/daemon、tools）过 staticcheck 与函数认知复杂度上限（测试文件里的函数也算）；
+# 页面脚本与 Node 测试脚本过 eslint（推荐规则集）与函数认知复杂度上限（Biome）；代码文件不超过行数上限。
+# data/、references/、experiments/ 是留档材料，scripts/frozen/ 是冻结的一次性研究脚本，都不查；仓里留下的 Python 只在这两处
+# （scripts/python-allowlist.txt），所以不查 Python。
+# 工具版本与上限固定在 scripts/gatelib.sh：shellcheck 经 uvx 取，staticcheck 与 gocognit 经 go run 包@版本 取，不进 go.mod；
 # eslint 与 Biome 的版本固定在 scripts/eslint/package-lock.json，每次由 npm ci 装进 scripts/eslint/node_modules（已忽略）。
 # 每一步直接调用工具并原样透出它的输出，任一步非零即退出。须保持 POSIX sh 可解析（guard.sh 第 2 项）。
 set -eu
 cd "$(dirname "$0")/.."
 
-# Python 函数认知复杂度（MAX_COMPLEXITY）、Go 函数认知复杂度（MAX_COGNITIVE）、单个代码文件行数（MAX_LINES）的上限在
+# Go 函数认知复杂度（MAX_COGNITIVE）、单个代码文件行数（MAX_LINES）的上限在
 # scripts/gatelib.sh；JS 的认知复杂度上限 15 写在 scripts/eslint/biome.json。
 # shellcheck source=scripts/gatelib.sh
 . scripts/gatelib.sh
@@ -25,29 +24,6 @@ tracked() {
   git ls-files -z --cached --others --exclude-standard -- "$@" \
     ':(exclude)data/**' ':(exclude)references/**' ':(exclude)experiments/**' ':(exclude)scripts/frozen/**' >"$LIST"
 }
-
-echo "== ruff check"
-tracked '*.py'
-xargs -0 -r uvx -q "ruff==$RUFF_VERSION" check --isolated --output-format concise -- <"$LIST"
-# ruff 在 WSL 上不查 shebang 与可执行位是否一致（EXE001、EXE002），在别的 Linux 上才查；
-# 这里按同一规则自己查，各平台结果相同。
-echo "== Python 文件的 shebang 与可执行位一致"
-tr '\0' '\n' <"$LIST" | {
-  rc=0
-  while IFS= read -r f; do
-    if [ "$(head -c 2 "$f")" = "#!" ]; then
-      [ -x "$f" ] || { echo "$f: 有 shebang 但没有可执行位"; rc=1; }
-    elif [ -x "$f" ]; then
-      echo "$f: 有可执行位但没有 shebang"; rc=1
-    fi
-  done
-  exit "$rc"
-}
-# --no-ignore 不认行内的 noqa: complexipy；--snapshot-ignore 不认基线快照 complexipy-snapshot.json；
-# --isolated 不读 pyproject.toml、complexipy.toml 里的配置。要放宽只能改 MAX_COMPLEXITY；缓存放仓外，不在仓里建 .complexipy_cache。
-echo "== Python 函数认知复杂度不超过 $MAX_COMPLEXITY"
-xargs -0 -r uvx -q "complexipy==$COMPLEXIPY_VERSION" --cache-dir "${XDG_CACHE_HOME:-$HOME/.cache}/complexipy" \
-  --max-complexity-allowed "$MAX_COMPLEXITY" --no-ignore --snapshot-ignore --isolated --failed --plain -- <"$LIST"
 
 # 设备端脚本的 shebang 是 /system/bin/sh，shellcheck 按 POSIX sh 查。
 echo "== shellcheck"
@@ -92,6 +68,6 @@ scripts/eslint/node_modules/.bin/eslint --no-config-lookup -c scripts/eslint/esl
   --max-warnings 0 --stdin --stdin-filename module/v3/webroot/all.js <"$PAGE"
 
 echo "== 代码文件不超过 $MAX_LINES 行"
-tracked '*.py' '*.sh' '*.go' '*.js'
+tracked '*.sh' '*.go' '*.js'
 xargs -0 -r wc -l -- <"$LIST" | awk -v max="$MAX_LINES" '$2 != "total" && $1 > max { print; bad = 1 } END { exit bad }'
 echo "lint: ok"
