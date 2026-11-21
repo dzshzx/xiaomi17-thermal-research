@@ -1,6 +1,5 @@
 // Offline tests of actual page code; no KernelSU bridge or DOM integration.
-// 页面把「快照 -> 视图模型」的推导集中在 `// ==== pure:begin ====` 与 `// ==== pure:end ====` 之间（webroot/pure.js），
-// 本脚本只截取这一段在 vm 中执行，DOM 与桥接部分只做语法检查。
+// 页面把「快照 -> 视图模型」的推导集中在 webroot/pure.js，本脚本只把这个文件放进 vm 执行，DOM 与桥接部分只做语法检查。
 // 脚本清单按 index.html 里 `<script src>` 的顺序读取并拼接，与页面加载顺序一致。
 const fs = require('fs');
 const path = require('path');
@@ -19,11 +18,13 @@ jsFiles.forEach((t, i) => new vm.Script(t, { filename: srcs[i] }));
 new vm.Script(js);
 console.log('PASS full page syntax');
 
-const a = js.indexOf('// ==== pure:begin ===='), b = js.indexOf('// ==== pure:end ====');
-assert(a >= 0 && b > a, 'pure block markers missing');
+const pureIdx = srcs.indexOf('pure.js');
+assert(pureIdx >= 0, 'index.html 没有加载 pure.js');
+const pure = jsFiles[pureIdx];
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(js.slice(a, b) + '\nthis.api = { parseSnapshot, parseDefaults, setDefaults: d => { CONF_DEFAULT = d; }, cv, draftOf, draftKv, fuseVals, parseCurveRt, serRt, parseCurve2, ser2, normRows, upperStep, pending, stateStale, liveBlock, layerInfo, tripLabel, chargeView, firstStepLine, heroState, chipCard, cpuCard, gpuCard, saveText, parseEvents, cpuMHz, gpuMHz, chA, CONF_KEYS, STATE_STALE_S, PRESETS, CH_MA, NAME, primeOf, stepParts, stepPlain, curveSummary };', ctx);
+// 导出名逐个写出：顶层 const、let（CONF_KEYS、CONF_DEFAULT 等）不挂到 vm 的全局对象上，setDefaults 也要在同一作用域里改 CONF_DEFAULT。
+vm.runInContext(pure + '\nthis.api = { parseSnapshot, parseDefaults, setDefaults: d => { CONF_DEFAULT = d; }, cv, draftOf, draftKv, fuseVals, parseCurveRt, serRt, parseCurve2, ser2, normRows, upperStep, pending, stateStale, liveBlock, layerInfo, tripLabel, chargeView, firstStepLine, heroState, chipCard, cpuCard, gpuCard, saveText, parseEvents, cpuMHz, gpuMHz, chA, CONF_KEYS, STATE_STALE_S, PRESETS, CH_MA, NAME, primeOf, stepParts, stepPlain, curveSummary };', ctx);
 const P = ctx.api;
 
 // ---- 默认值：页面运行时从 ctl defaults 取（v3 由守护二进制 xtcd 给出）；离线构建本机架构的 xtcd 取同一份 ----
@@ -327,7 +328,7 @@ let saveDone;
   assert(sa >= 0 && sb > sa, 'save() 截取锚点缺失');
   const sctx = { calls: [], toasts: [] };
   vm.createContext(sctx);
-  vm.runInContext(js.slice(a, b) + js.slice(sa, sb) + `
+  vm.runInContext(pure + js.slice(sa, sb) + `
     CONF_DEFAULT = ${JSON.stringify(DEF)};
     const S = { cf: {} };
     const D = { rt: null, gpu: null, ch: null };
@@ -414,7 +415,7 @@ let bridgeDone;
   const line = name => js.split('\n').find(l => l.startsWith('function ' + name + '('));
   const tctx = {};
   vm.createContext(tctx);
-  vm.runInContext(js.slice(a, b) + js.slice(ta, tb) + '\n' + line('setText') + '\n' + line('setCls') + `
+  vm.runInContext(pure + js.slice(ta, tb) + '\n' + line('setText') + '\n' + line('setCls') + `
     let els = {};
     function $(id){ return els[id] || (els[id] = { textContent: '', className: '' }); }
     this.cells = (kv, L) => { els = {}; renderTripCells(kv, L); return JSON.stringify(['c-dyntj', 'c-hw', 'c-gt'].map(id => [els[id].textContent, els[id].className])); };`, tctx);

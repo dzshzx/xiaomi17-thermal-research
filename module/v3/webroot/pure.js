@@ -1,5 +1,4 @@
 // 页面脚本由 index.html 以经典脚本依次加载（pure、icons、kit、app、charts、pages、sheets、main），顶层声明共享全局作用域。
-// ==== pure:begin ====
 // 推导层：输入快照（snapshot 解析结果）与草稿，输出视图模型。不碰 DOM，不调桥接。
 // 文案分四类，不混用：模块动作（"模块已…"）、系统动作（"系统…"）、测量值（数字+单位）、未知（"暂无法判断"）。
 // 全页只用五个动作词：放行、封顶、交给系统、接管、保护。
@@ -522,4 +521,3 @@ function curveSummary(w, d, now, fq){
   const handed = w !== 'ch' && d.wd > 0 && now >= d.wd;
   return s + what + '现在 ' + fmtTemp(now) + (handed ? '，已交给系统。' : '，按第 ' + (upperStep(d.rows, now) + 1) + ' 档。');
 }
-// ==== pure:end ====
