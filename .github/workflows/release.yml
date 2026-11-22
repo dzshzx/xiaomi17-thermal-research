@@ -1,6 +1,6 @@
 name: Release
 
-# 唯一的发版入口：gh workflow run release.yml --ref main -f bump=patch
+# 唯一的发版入口：gh workflow run release.yml --ref master -f bump=patch
 #   dry_run=true 只跑门禁、构建并核对，在运行摘要里打印将要发布的版本、源提交与资产 sha256，不打 tag、不发布；任意分支可跑。
 #   门禁、构建与打包（build）默认跑在本机 runner（与 ci.yml 相同，CI_RUNNER 可改）；本机 runner 不在线时加
 #   -f hosted_gate=true 改到 GitHub 托管机。打 tag 与发布（publish）总在托管机上，只用 build 传来的包。
