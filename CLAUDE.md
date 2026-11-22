@@ -34,11 +34,11 @@
 
 ## 两端开发：手机与本机
 
-本项目同时在两处开发，共用 GitHub origin 的 main：
+本项目同时在两处开发，共用 GitHub origin 的 master：
 
 - **手机**：Debian 环境由 Zeta 应用管理（`/data/local/zeta/debian/rootfs`），手机上的 Claude Code 会话在里面运行，进 Android 一侧同样用下一条里的 `sudo nsenter`。工作目录 `/workspace` 与 Android 侧的 `/data/local/tmp/eta` 是同一目录的两个入口（清场时只算一次），Android 侧不识别 `/workspace`；本仓库克隆在 `~/workspace/xiaomi17-thermal-research`。设备采集、原地部署与硬件实验都在手机这一端执行。
 - **本机（WSL，Claude Code）**：没有共享挂载。这里做离线开发、测试、构建候选包和文档；需要上手机的步骤默认写成仓库脚本或候选 ZIP，并写明命令、副作用和读回项，交给用户或手机上的会话执行。用户要求本机直接操作时，经 tailnet 用 SSH 登录手机上的 Debian：`ssh xiaomi-17-debian`（不开 adb 的 TCP 端口）。模块目录、`ctl.sh`、`deploy_inplace.sh` 都在 Android 一侧，Debian 里看不到 `/data/adb`；登录后以 root 进 Android 一侧：`sudo nsenter -t 1 -m -r -w -- /system/bin/sh -c '<命令>'`；传文件、端口与开机脚本见 fleet-state `docs/runbooks/network/headscale-tailnet.md`「Tailnet Nodes (roster)」一节里 xiaomi-17-debian 的引用块，别名与授权的密钥见 `docs/runbooks/identity-and-access/ssh.md`。
-- 手机上的会话也会改本仓库，在分支上提交并推送。开工前先 `git fetch` 核对 origin/main；与本地有分歧时先汇报，保留对方的提交。
+- 手机上的会话也会改本仓库，在分支上提交并推送。开工前先 `git fetch` 核对 origin/master；与本地有分歧时先汇报，保留对方的提交。
 - 项目规则只写在本文件与 `module/v3/CLAUDE.md`。
 
 ## 设备事实
@@ -54,5 +54,5 @@
 - 交付顺序：隔离验证 → 候选 ZIP（文件名带改动哈希）→ 用户刷入，或按用户要求原地部署（`scripts/deploy_inplace.sh`，不重启手机；步骤与失败回滚见 docs/release-flow.md「安装与回退」）。
 - 用户要求整目录原子替换时，按 docs/release-flow.md 的对应一节执行。
 - 真实 WebUI 改动需用户在模块页面验收；页面显示正确不等于保存链路通过。
-- 发版在用户确认后进行，唯一入口：`gh workflow run release.yml --ref main -f bump=patch`（`-f dry_run=true` 只试跑，不打 tag、不发布；门禁默认跑本机 runner，先用 `gh api repos/dzshzx/xiaomi17-thermal-research/actions/runners` 看它是否 online，不在线才加 `-f hosted_gate=true`）。版本号与 versionCode 由工作流按 tag 算出、只写进包里，不手改；minor、major 须维护者先确认。门禁、版本公式与出错后怎么办见 docs/release-flow.md「发版」。
+- 发版在用户确认后进行，唯一入口：`gh workflow run release.yml --ref master -f bump=patch`（`-f dry_run=true` 只试跑，不打 tag、不发布；门禁默认跑本机 runner，先用 `gh api repos/dzshzx/xiaomi17-thermal-research/actions/runners` 看它是否 online，不在线才加 `-f hosted_gate=true`）。版本号与 versionCode 由工作流按 tag 算出、只写进包里，不手改；minor、major 须维护者先确认。门禁、版本公式与出错后怎么办见 docs/release-flow.md「发版」。
 - 修改当下状态摘要时同步 README 和 docs/README.md 专题索引。
