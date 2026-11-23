@@ -54,5 +54,5 @@
 - 交付顺序：隔离验证 → 候选 ZIP（文件名带改动哈希）→ 用户刷入，或按用户要求原地部署（`scripts/deploy_inplace.sh`，不重启手机；步骤与失败回滚见 docs/release-flow.md「安装与回退」）。
 - 用户要求整目录原子替换时，按 docs/release-flow.md 的对应一节执行。
 - 真实 WebUI 改动需用户在模块页面验收；页面显示正确不等于保存链路通过。
-- 发版在用户确认后进行，唯一入口：`gh workflow run release.yml --ref master -f bump=patch`（`-f dry_run=true` 只试跑，不打 tag、不发布；门禁默认跑本机 runner，先用 `gh api repos/dzshzx/xiaomi17-thermal-research/actions/runners` 看它是否 online，不在线才加 `-f hosted_gate=true`）。版本号与 versionCode 由工作流按 tag 算出、只写进包里，不手改；minor、major 须维护者先确认。门禁、版本公式与出错后怎么办见 docs/release-flow.md「发版」。
+- 发版在用户确认后进行，唯一入口：`gh workflow run release.yml --ref master -f bump=patch`，默认不跑门禁，要跑加 `-f gate=true`（`-f dry_run=true` 只试跑，不打 tag、不发布；构建与门禁默认跑本机 runner，先用 `gh api repos/dzshzx/xiaomi17-thermal-research/actions/runners` 看它是否 online，不在线才加 `-f hosted_gate=true`）。版本号与 versionCode 由工作流按 tag 算出、只写进包里，不手改；minor、major 须维护者先确认。门禁、版本公式与出错后怎么办见 docs/release-flow.md「发版」。
 - 修改当下状态摘要时同步 README 和 docs/README.md 专题索引。
