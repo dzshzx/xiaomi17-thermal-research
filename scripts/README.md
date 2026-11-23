@@ -16,7 +16,7 @@ node scripts/test_webui_units.js # WebUI 语法与 pure.js 换算
 
 | 脚本 | 用途 |
 |---|---|
-| `check.sh` | **门禁**：交付前离线检查的唯一清单，任一失败即停；合入（`wt land`）、推送 CI（ci.yml）与发版工作流（release.yml）都调用它 |
+| `check.sh` | **门禁**：交付前离线检查的唯一清单，任一失败即停；合入（`wt land`）、手动或定时的 CI（ci.yml）与发版工作流（release.yml）都调用它 |
 | `python-allowlist.txt` | **Python 允许清单**：仓里留下的 Python 只能是这里列出的文件或目录前缀下的文件（`data/` 与 `scripts/frozen/` 两个目录），check.sh 的 `python_allowlist` 一项核对。这些脚本冻结不动；新工具用 Go 写成 xtctool 的子命令 |
 | `guard.sh` | **仓库守卫**：拦写死节点路径 / shell 语法 / WebUI 写死版本号。CI 也跑 |
 | `gatelib.sh` | **门禁共用函数与常量**：check.sh、lint.sh 读入的检查函数（Python 允许清单、Go 版本断言、豁免标记、`go run` 取检查器）与工具版本、上限；与别的仓逐字节相同，由同步命令 gate-sync 写入，不单独改。无副作用 |

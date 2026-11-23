@@ -2,12 +2,11 @@ name: CI
 
 # scripts/check.sh (the offline delivery checks: the scripts/guard.sh sections, the
 # linters and size limits in scripts/lint.sh, plus the module, daemon and research
-# tests, none of which touch a device) runs once per commit: wt land runs it before
-# it pushes (and records the pass as the commit status wt-land/gate), so a push
-# starts no run here. A manual run and the daily run do the checks on the local
-# runner, in the runner account's clean environment; the daily run is also what
+# tests, none of which touch a device): wt land runs it before it merges a commit,
+# so a push starts no run here. A manual run and the daily run do the checks on the
+# local runner, in the runner account's clean environment; the daily run is also what
 # checks a commit that was pushed without wt land. Device acceptance stays manual;
-# releases stay in release.yml.
+# releases stay in release.yml, which runs the same checks only with gate=true.
 on:
   schedule:
     # 03:47 Asia/Shanghai.
@@ -15,7 +14,6 @@ on:
   # A manual run checks a commit on demand, on the local runner or, with
   # gate_runner=github-hosted, on a clean GitHub-hosted machine like the one
   # release.yml builds on: gh workflow run ci.yml -f gate_runner=github-hosted.
-  # release.yml runs the same checks itself before it tags.
   workflow_dispatch:
     inputs:
       gate_runner:
