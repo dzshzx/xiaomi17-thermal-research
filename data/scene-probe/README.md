@@ -13,4 +13,4 @@ Scene 版本 9.3.8（versionCode 920260712），包名 `com.omarea.vtools`。
 | `dynamic/` | 档位动态性对照实验（保屏 vs 熄屏、静置 vs 满载） |
 | `_Apps.json` | 普通应用在各档下的 active/inactive 参数 |
 
-三个 json 来自应用数据目录 `files/` 下的同名文件（读取方法见仓根 CLAUDE.md「设备事实」）。
+三个 json 来自应用数据目录 `files/` 下的同名文件（读取方法见仓根 AGENTS.md「设备事实」）。

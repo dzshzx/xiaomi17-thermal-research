@@ -2,7 +2,7 @@
 
 ## 当前结论速览
 
-守护是纯 Go 静态二进制 `xtcd`（票 dzshzx/xiaomi17-thermal-research#17），源码在 `module/v3/`，对外文件接口与 shell 版相同。本页记录方案、决定与实现边界；进程模型、包划分、测试入口与构建见 `module/v3/CLAUDE.md`；验收证据以票与 [safety-audit.md](safety-audit.md)「v3.0.0发布验收」为准，发布凭证见 [data/releases/v3.0.0](../data/releases/v3.0.0/README.md)。
+守护是纯 Go 静态二进制 `xtcd`（票 dzshzx/xiaomi17-thermal-research#17），源码在 `module/v3/`，对外文件接口与 shell 版相同。本页记录方案、决定与实现边界；进程模型、包划分、测试入口与构建见 `module/v3/AGENTS.md`；验收证据以票与 [safety-audit.md](safety-audit.md)「v3.0.0发布验收」为准，发布凭证见 [data/releases/v3.0.0](../data/releases/v3.0.0/README.md)。
 
 真机上芯片过热保护未自然触发：满载被固件稳在约 101°C。无线充电未验。
 
