@@ -1,4 +1,4 @@
-# CLAUDE.md
+# AGENTS.md
 
 ## 项目与权威入口
 
@@ -15,12 +15,12 @@
 门禁：`bash scripts/check.sh`，单项命令见 scripts/README.md。复杂度超线时拆函数，不接受任何豁免，上限见 `scripts/gatelib.sh`。
 
 - 守护的离线用例都在 Go 测试里（`cd module/v3/daemon && go test ./...`，`-run <名称>` 选用例）；研究与 WebUI 工具（xtctool）及原地部署的用例在 `tools/` 的 Go 测试里（`cd tools && go test -count=1 ./...`）；Node 测试脚本没有单用例选择器，整文件运行只需数秒。仓里不再新增 Python，留下的只有 `scripts/python-allowlist.txt` 列出的冻结脚本。
-- 构建与打包见 module/v3/CLAUDE.md；候选包的版本是占位的 `v0.0.0-dev`，用 `--suffix` 带改动哈希。
+- 构建与打包见 module/v3/AGENTS.md；候选包的版本是占位的 `v0.0.0-dev`，用 `--suffix` 带改动哈希。
 - 只改文档、源码未变时沿用对应发布的回归凭证。
 
 ## 模块源码
 
-`module/v3/` 是交付源码（Go 守护 `xtcd`，票 #17，方案与用户决定见 docs/daemon-v3.md）：启动链、Go 包划分、state.txt 字段清单、离线测试入口、构建与打包见 module/v3/CLAUDE.md。
+`module/v3/` 是交付源码（Go 守护 `xtcd`，票 #17，方案与用户决定见 docs/daemon-v3.md）：启动链、Go 包划分、state.txt 字段清单、离线测试入口、构建与打包见 module/v3/AGENTS.md。
 
 ## 不变量
 
@@ -39,7 +39,7 @@
 - **手机**：Debian 环境由 Zeta 应用管理（`/data/local/zeta/debian/rootfs`），手机上的 Claude Code 会话在里面运行，以 root 进 Android 一侧用 `sudo nsenter -t 1 -m -r -w -- /system/bin/sh -c '<命令>'`。工作目录 `/workspace` 与 Android 侧的 `/data/local/tmp/eta` 是同一目录的两个入口（清场时只算一次），Android 侧不识别 `/workspace`；本仓库克隆在 `~/workspace/xiaomi17-thermal-research`。设备采集、原地部署与硬件实验都在手机这一端执行。
 - **本机（WSL，Claude Code）**：没有共享挂载。这里做离线开发、测试、构建候选包和文档；需要上手机的步骤默认写成仓库脚本或候选 ZIP，并写明命令、副作用和读回项，交给用户或手机上的会话执行。用户要求本机直接操作时，每次部署先取得授权；本机操作手机 xiaomi-17 见 home-repo `agent-instructions/phone.md`。模块目录、`ctl.sh`、`deploy_inplace.sh` 都在 Android 一侧，Debian 里看不到 `/data/adb`。
 - 手机上的会话也会改本仓库，在分支上提交并推送。开工前先 `git fetch` 核对 origin/master；与本地有分歧时先汇报，保留对方的提交。
-- 项目规则只写在本文件与 `module/v3/CLAUDE.md`。
+- 项目规则只写在本文件与 `module/v3/AGENTS.md`。
 
 ## 设备事实
 

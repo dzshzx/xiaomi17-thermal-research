@@ -2,7 +2,7 @@
 
 ## 当前结论速览
 
-现行守护是Go静态二进制xtcd（源码`module/v3/daemon/`，包划分见module/v3/CLAUDE.md）。配置项、单位、状态字段与配置层约定沿用v2；v3相对v2的行为变化见[daemon-v3.md](daemon-v3.md)「三处行为变化」与「真机验收后追加的五处变化」。各版本变化见GitHub Release正文（v3.0.8及更早见[CHANGELOG](../CHANGELOG.md)）；验收与开放项见[safety-audit.md](safety-audit.md)。保存失败、交还未确认、配置层撤下/待恢复这类故障路径的行为以`internal/engine`、`internal/layer`的代码与测试为准。
+现行守护是Go静态二进制xtcd（源码`module/v3/daemon/`，包划分见module/v3/AGENTS.md）。配置项、单位、状态字段与配置层约定沿用v2；v3相对v2的行为变化见[daemon-v3.md](daemon-v3.md)「三处行为变化」与「真机验收后追加的五处变化」。各版本变化见GitHub Release正文（v3.0.8及更早见[CHANGELOG](../CHANGELOG.md)）；验收与开放项见[safety-audit.md](safety-audit.md)。保存失败、交还未确认、配置层撤下/待恢复这类故障路径的行为以`internal/engine`、`internal/layer`的代码与测试为准。
 
 | 项 | 当前行为 |
 |---|---|

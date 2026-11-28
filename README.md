@@ -32,7 +32,7 @@ Xiaomi 17 的充电、CPU/GPU 温控机制研究，以及可配置、可回退�
 ## 使用与开发
 
 - 源码：`module/v3/`（Go守护源码在`module/v3/daemon/`）。
-- 设备目录与用户配置路径、读状态命令见 [CLAUDE.md](CLAUDE.md)「设备事实」。
+- 设备目录与用户配置路径、读状态命令见 [AGENTS.md](AGENTS.md)「设备事实」。
 - 安装/升级由用户在KernelSU管理器刷ZIP；发布流程见 [release-flow.md](docs/release-flow.md)。
 - 本地`module/release/`为忽略的构建输出。候选包由文件名和SHA-256区分。
 

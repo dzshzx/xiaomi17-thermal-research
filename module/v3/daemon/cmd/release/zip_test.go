@@ -15,7 +15,7 @@ import (
 	"time"
 )
 
-// tracked 是 git 里 module/v3 的运行文件：去掉 Go 源码 daemon/ 与 CLAUDE.md。module/v3 里以后若放别的
+// tracked 是 git 里 module/v3 的运行文件：去掉 Go 源码 daemon/ 与 AGENTS.md。module/v3 里以后若放别的
 // 非运行文件，要同步加进这里的排除规则。
 func tracked(t *testing.T) (string, []string) {
 	t.Helper()
@@ -31,7 +31,7 @@ func tracked(t *testing.T) (string, []string) {
 	var rels []string
 	for _, path := range strings.Split(string(listed), "\x00") {
 		rel := strings.TrimPrefix(path, "module/v3/")
-		if path != "" && !strings.HasPrefix(rel, "daemon/") && rel != "CLAUDE.md" {
+		if path != "" && !strings.HasPrefix(rel, "daemon/") && rel != "AGENTS.md" {
 			rels = append(rels, rel)
 		}
 	}
