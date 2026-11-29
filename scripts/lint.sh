@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# 检查器、函数复杂度与代码文件行数上限。门禁 check.sh 调用，也可单独运行：sh scripts/lint.sh
+# 检查器、函数复杂度与代码文件行数上限。检查 check.sh 调用，也可单独运行：sh scripts/lint.sh
 #
 # Shell 过 shellcheck；两个 Go 模块（module/v3/daemon、tools）过 staticcheck 与函数认知复杂度上限（测试文件里的函数也算）；
 # 页面脚本与 Node 测试脚本过 eslint（推荐规则集）与函数认知复杂度上限（Biome）；代码文件不超过行数上限。

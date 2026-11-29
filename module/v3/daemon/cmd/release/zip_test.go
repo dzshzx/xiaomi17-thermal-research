@@ -162,7 +162,7 @@ func TestTheSameSourcePacksToTheSameBytes(t *testing.T) {
 	if !bytes.Equal(first, second) {
 		t.Error("两次打包的字节不同")
 	}
-	// 发布流程靠「同一提交在本机、手机与托管机上打出的包逐字节相同」来比对资产。这个哈希在每台机器的门禁里
+	// 发布流程靠「同一提交在本机、手机与托管机上打出的包逐字节相同」来比对资产。这个哈希在每台机器的检查里
 	// 都算一遍；换 Go 版本后这里变红，说明压缩结果随工具链变了，核对后更新哈希。
 	if got, want := sha(string(first)), "a3644d63802031c550712fd9f5327c07eb86f31c393d19e553a7af32ecab18ba"; got != want {
 		t.Errorf("包的 SHA-256 是 %s，应为 %s", got, want)

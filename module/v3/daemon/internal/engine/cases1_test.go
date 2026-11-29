@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-// seg 启动引擎并把状态调成 shell 分段测试的起点：shell 夹具里 RT_REL=0（run_core.sh 的全局初值），
+// seg 启动引擎并把状态调成 shell 分段测试的起点：shell 测试样本里 RT_REL=0（run_core.sh 的全局初值），
 // 曲线回差置 0（v2 没有回差）。
 func seg(t *testing.T) (*fx, *Engine) {
 	f := newFx(t, "")

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 门禁：交付前离线检查（均不触碰真实 sysfs）的唯一清单：仓库守卫（guard.sh）、Python 允许清单、检查器与复杂度上限（lint.sh）、WebUI、Go 守护（module/v3/daemon）
+# 检查：交付前离线检查（均不触碰真实 sysfs）的唯一清单：仓库代码规范检查（guard.sh）、Python 允许清单、检查器与复杂度上限（lint.sh）、WebUI、Go 守护（module/v3/daemon）
 # 与研究工具（tools/：原地部署、温控策略工程原型、LMH 负载分析、WebUI 工具）的版本断言、格式、静态检查与测试；合入（wt land）、发版工作流（release.yml）与手动或定时的 CI（ci.yml）都调用它。
 #
 # 用法:  bash scripts/check.sh   # 在仓库根运行，每次全跑，输出各项完整日志
@@ -40,7 +40,7 @@ go_fmt() (
   out=$("$root/bin/gofmt" -l "$@") || exit 1
   test -z "$out" || { echo "$out"; exit 1; }
 )
-# 门禁里的 go test 一律带 -count=1，不用测试缓存。
+# 检查里的 go test 一律带 -count=1，不用测试缓存。
 # 守护：本机架构的单元测试，含安装与卸载脚本的约定用例；真机行为另按验收台账。
 run go_version gate_go_version module/v3/daemon
 run go_fmt go_fmt module/v3/daemon ./cmd ./internal

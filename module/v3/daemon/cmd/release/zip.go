@@ -50,7 +50,7 @@ type entry struct {
 
 // pack 把 module/v3 打成 module/release/xiaomi17_charge_thermal_v<版本>[_<标记>].zip。给了 --version 时，包里
 // module.prop 的 version 与 versionCode 换成这个版本与按公式算出的 versionCode（仓库里的文件不动），写好后从
-// 包里读回核对；没给时照搬仓库里的 module.prop（开发占位版本）。
+// 包里实机核对；没给时照搬仓库里的 module.prop（开发占位版本）。
 // build 重新构建 xtcd（--no-build 时不调用）；打包前核对 xtcd 是 arm64 静态 ELF 并打印它的 SHA-256，
 // 逐文件核对载荷与 manifest 的 output_sha256，不一致即中止。
 func pack(root string, args []string, stdout io.Writer, build func() error) error {
