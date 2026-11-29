@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// F4：CPU 上限写失败、节点缺失或读回不符时，不得保留原厂限频豁免
+// F4：CPU 上限写失败、节点缺失或读出不符时，不得保留原厂限频豁免
 func rt0(t *testing.T) (*fx, *Engine) {
 	f, e := seg(t)
 	f.setConf(e, map[string]int64{"ENABLE": 1, "RUNTIME_ENABLE": 1, "RUNTIME_WITHDRAW": 0})
@@ -38,7 +38,7 @@ func TestCaseCPUCapWrite(t *testing.T) {
 		{"CPU上限单簇写失败撤豁免", 470, func(f *fx, e *Engine) { f.breakNode(f.cd1) }},
 		{"CPU上限双簇写失败撤豁免", 470, func(f *fx, e *Engine) { f.breakNode(f.cd1); f.breakNode(f.cd0) }},
 		{"CPU上限节点缺失撤豁免", 470, func(f *fx, e *Engine) { e.cdL1 = "" }},
-		// shell 用 /dev/null 符号链接造「写入成功、读回不符」；这里改用只写文件（读回失败即空串），不碰真实 /dev
+		// shell 用 /dev/null 符号链接造「写入成功、读出不符」；这里改用只写文件（读取失败即空串），不碰真实 /dev
 		{"CPU上限读回不符撤豁免", 470, func(f *fx, e *Engine) {
 			if os.Getuid() == 0 {
 				t.Skip("root 下权限位不生效")

@@ -32,7 +32,7 @@ func lineKey(line string) string {
 func (c *ctx) confGet(key string) string { return conf.ReadRaw(c.confFile()).Get(key) }
 
 // writeConf 把行原样写回（相当于 printf '%s\n'）：先写 config.conf.tmp.<pid> 再改名替换。
-// 配置行一律原样写回：dash、mksh 的 echo 会解释 \n、\c 等转义，会把值拆成新的配置行或吞掉注释后面的内容。
+// 配置行一律原样写回：dash、mksh 的 echo 会解释 \n、\c 等转义，会把值拆成新的配置行或截断注释后面的内容。
 // 返回失败阶段：1 临时文件建不出，2 写入失败，3 改名失败；0 成功。
 func (c *ctx) writeConf(lines []string) int {
 	tmp := c.confFile() + ".tmp." + strconv.Itoa(os.Getpid())
@@ -72,7 +72,7 @@ func (c *ctx) hasLine(want string) bool {
 	return false
 }
 
-// setKV 等价于 ctl.sh 的 set_kv：写入并读回确认；任何一步失败返回 false，配置保持原样。
+// setKV 等价于 ctl.sh 的 set_kv：写入并读取核对；任何一步失败返回 false，配置保持原样。
 // 同名配置项全部写同一值，避免写一处、守护读另一处；没有该项时追加到末尾。
 func (c *ctx) setKV(k, v string) bool {
 	if !isFile(c.confFile()) {

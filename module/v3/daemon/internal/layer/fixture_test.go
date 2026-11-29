@@ -123,7 +123,7 @@ func (f *fx) newLayer() {
 	f.l.tj.zones = []string{f.p("z/cpu/temp"), f.p("z/gpu/temp")}
 }
 
-// newDaemon 对应 NEWD：模拟新守护进程，内存状态全部丢失，只剩数据目录，再读回待恢复。
+// newDaemon 对应 NEWD：模拟新守护进程，内存状态全部丢失，只剩数据目录，再重新读取待恢复。
 func (f *fx) newDaemon() {
 	f.newLayer()
 	f.l.PendLoad()

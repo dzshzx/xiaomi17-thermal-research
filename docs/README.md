@@ -25,7 +25,7 @@
 | [repo-checks.md](repo-checks.md) | 检查说明 | 3项代码规范检查与离线回归范围 |
 | [lmh-mechanism.md](lmh-mechanism.md) | 研究进行中（速览与分篇索引） | LMH 上报链、执行链与触发条件的总览；LLM硬件控制律待解 |
 | [lmh-firmware-static.md](lmh-firmware-static.md) | LMH分篇：固件静态 | PDP/CPUCP侦察、dynTj到OL阈值路径、配置库、LLM -> PLM -> SCMI通知、TSENS映射与CL5时序、来源3分发表、LIMITS_SET运行时基线 |
-| [lmh-plm-window.md](lmh-plm-window.md) | LMH分篇：PLM与窗口 | DVFS档位窗口与来源6状态机、上报限值R与直接执行目标T、LEVEL_GET读回及离线回放 |
+| [lmh-plm-window.md](lmh-plm-window.md) | LMH分篇：PLM与窗口 | DVFS档位窗口与来源6状态机、上报限值R与直接执行目标T、LEVEL_GET读取及离线回放 |
 | [lmh-device-trials.md](lmh-device-trials.md) | LMH分篇：真机对照 | 负载阶梯与固定频率、热阈值放松与dynTj传播、cpu-hw-trip保持、配置层持有dynTj与-13来源 |
 | [lmh-hardware-limit.md](lmh-hardware-limit.md) | 设备事实与边界 | lmh_stats 无关闭入口、kprobe 方法备忘、撞名警告；内核钩子路线不做 |
 | [gpu-thermal.md](gpu-thermal.md) | 机制与样本 | 两类cdev、原厂与场景GPU上限、Debian不能当负载源；模块含可选GPU曲线（默认关闭） |

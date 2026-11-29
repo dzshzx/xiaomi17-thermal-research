@@ -127,7 +127,7 @@ func TestDataFileFormats(t *testing.T) {
 	if last := f.log.lines[len(f.log.lines)-1]; last != "layer: pending restore from previous run (dtj=1 td=1)" {
 		t.Errorf("log %q", last)
 	}
-	// 两项都为 0 的旧标记：读回后删除，不进 error:restore
+	// 两项都为 0 的旧标记：读取后删除，不进 error:restore
 	f.write("data/layer.pending", "dtj=0 td=0\n")
 	f.newDaemon()
 	if f.l.State != "off" || f.exists("data/layer.pending") {

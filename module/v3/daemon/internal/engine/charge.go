@@ -55,7 +55,7 @@ func (e *Engine) chargeHeldBack() string {
 	return why
 }
 
-// writeUnlessEq 是 v3 未接电去重：dedup 为真且读回已等于目标值时不写；读不到时照写。
+// writeUnlessEq 是 v3 未接电去重：dedup 为真且读出已等于目标值时不写；读不到时照写。
 func writeUnlessEq(path, v string, dedup bool) error {
 	if dedup {
 		if cur, ok := nodes.ReadValue(path); ok && cur == v {
@@ -65,7 +65,7 @@ func writeUnlessEq(path, v string, dedup bool) error {
 	return nodes.Write(path, v)
 }
 
-// chargeBypass 放行：撤销全部热控投票并清 force。v3 未接电时读回不同才写（docs/daemon-v3.md 第 2 项）。
+// chargeBypass 放行：撤销全部热控投票并清 force。v3 未接电时读出不同才写（docs/daemon-v3.md 第 2 项）。
 func (e *Engine) chargeBypass() bool {
 	dedup := e.unplug
 	if fa := e.voteFile("force_active"); fa != "" && nodes.Exists(fa) {
@@ -87,8 +87,8 @@ func (e *Engine) chargeLimit(lim int64) bool {
 		return false
 	}
 	s := strconv.FormatInt(lim, 10)
-	// v3 未接电时三项也是读回不同才写：未接电写 WTR 内核每次报 charger is not online（docs/daemon-v3.md 第 6 项）；
-	// 读回校验照旧，接电时照常每轮写
+	// v3 未接电时三项也是读出不同才写：未接电写 WTR 内核每次报 charger is not online（docs/daemon-v3.md 第 6 项）；
+	// 写后读取核对照旧，接电时照常每轮写
 	dedup := e.unplug
 	if writeUnlessEq(e.env.Sys(paths.WTR), "0", dedup) != nil || writeUnlessEq(fv, s, dedup) != nil || writeUnlessEq(fa, "1", dedup) != nil {
 		return false
@@ -104,7 +104,7 @@ func (e *Engine) chargeLimit(lim int64) bool {
 }
 
 // chargeOriginal 回原厂；两项均尝试，不能因前一项失败漏掉另一项。
-// dedup 为真时（v3 未接电）读回已是 0 的项不再写；退出清理一律照写。
+// dedup 为真时（v3 未接电）读出已是 0 的项不再写；退出清理一律照写。
 func (e *Engine) chargeOriginal(dedup bool) bool {
 	ok := true
 	if fa := e.voteFile("force_active"); fa != "" && nodes.Exists(fa) {

@@ -83,14 +83,14 @@ type TJInputs struct {
 
 // Hooks 列出实现者要补齐的方法（签名即约定，engine 按此调用）：
 //
-//	func (l *Layer) PendLoad()                    // layer_pend_load：启动时读回上一实例未确认的恢复
+//	func (l *Layer) PendLoad()                    // layer_pend_load：启动时重新读取上一实例未确认的恢复
 //	func (l *Layer) PendSave()                    // layer_pend_save
 //	func (l *Layer) DiscoverTJ()                  // discover_tj
 //	func (l *Layer) Tick(want bool, set string)   // layer_tick：每轮调用，内部按到期与期望变化决定是否 Sync
 //	func (l *Layer) Sync(want bool, set string)   // layer_sync：立即同步（启动失败路径与模块目录消失路径用 Sync(false, "")）
 //	func (l *Layer) TJStep(in TJInputs)           // tj_step（含 trip_check）
 //	func (l *Layer) CPUMax() *int64               // tj_cpu_max_v
-//	func (l *Layer) DynTJWrite(v int64) bool      // dyntj_write：写入并读回一致
+//	func (l *Layer) DynTJWrite(v int64) bool      // dyntj_write：写入并读取一致
 //	func (l *Layer) ExitCleanup()                 // cleanup 里的配置层部分：active|error:* 时阈值回出厂，再 PendSave
 //	func (l *Layer) LogStart()                    // 启动日志行「TJ_LAYER=... GPU_STOCK_OFF=... target=... guard=.../..s rearm=.../..s」
 //	func (l *Layer) TJCurveEval(t *int64) (curve.RT, bool) // tj_curve_eval：芯片曲线（回差记忆在 TJCTh）

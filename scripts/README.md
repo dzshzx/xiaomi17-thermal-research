@@ -90,7 +90,7 @@ node scripts/test_webui_units.js # WebUI 语法与 pure.js 换算
 
 ## 安全状态机回归
 
-守护状态机、配置层、芯片保护、ctl 与安装/卸载脚本的离线用例都在 `module/v3/daemon` 的 Go 测试里（与 shell 版用例的对应见 docs/daemon-v3.md「测试与对拍」）。
+守护状态机、配置层、芯片保护、ctl 与安装/卸载脚本的本地测试都在 `module/v3/daemon` 的 Go 测试里（与 shell 版用例的对应见 docs/daemon-v3.md「测试与对拍」）。
 
 `tools/internal/deploytest`：Go 测试在临时目录经子进程运行真实`deploy_inplace.sh`，覆盖正常部署、拒绝、校验与复制失败、回滚失败、重启失败各路径；改部署脚本后运行 `go -C tools test -count=1 ./internal/deploytest`。不碰真实模块目录（`XTC_DATA`、`XTC_MODDIR` 指向临时目录）。
 
@@ -102,7 +102,7 @@ node scripts/test_webui_units.js # WebUI 语法与 pure.js 换算
 
 `trip_kprobe.sh`：Android只读kprobe，挂在dynamic_tj store、`thermal_zone_set_trip_temp`和`qcom_dynamic_hw_set_trip_temp`（含返回值）上，记录谁在何时写入哪个温度；`start reads`另挂`trip_point_temp_show`与dynamic_tj show读路径。用法 `sh trip_kprobe.sh start [reads]`，结束时 `sh trip_kprobe.sh stop 输出文件`，stop会删除探针和实例。
 
-`trip_guard_observe.sh`：cpu-hw-trip保持原型。直写两个CPU trip为目标值，2Hz读回；被他人改写后按退避再写一次，退出时恢复原值。CPU传感器达到`ABORT_TJ`（默认104000，上限106000）或电池47°C时恢复并退出。不写dynamic_tj。用法 `sh trip_guard_observe.sh 输出目录 秒数 目标毫摄氏度 [退避秒]`；依赖`/data/local/tmp/eta/trip_kprobe.sh`。
+`trip_guard_observe.sh`：cpu-hw-trip保持原型。直写两个CPU trip为目标值，2Hz读取；被他人改写后按退避再写一次，退出时恢复原值。CPU传感器达到`ABORT_TJ`（默认104000，上限106000）或电池47°C时恢复并退出。不写dynamic_tj。用法 `sh trip_guard_observe.sh 输出目录 秒数 目标毫摄氏度 [退避秒]`；依赖`/data/local/tmp/eta/trip_kprobe.sh`。
 
 `lmh_matrix.sh`：按步调度`lmh_step.sh`，每步前等待两簇低于给定温度且电池低于43°C；整组开始前捕获一次恢复目标，任一步中止即停止。步格式 `标签:核列表:负载:秒[:固定频率kHz[:dynTj毫摄氏度[:hwtrip毫摄氏度]]]`。
 
@@ -116,7 +116,7 @@ node scripts/test_webui_units.js # WebUI 语法与 pure.js 换算
 
 有线充电节流段的删除（`--strip-charge`）只删已核验 schema 的 monitor/device=battery 与 sic/device=thermal_fcc_override 段，其余无线、BCL 等混合段逐字节保留；代码在 `tools/internal/thermalcfg`。
 
-`xtctool load-thermal`：离线分析上述输出，给出稳态温度与主导传感器、LMH首次下降、三个时间窗的请求/LMH上报/PMU时钟/IPC。用法 `go -C tools run ./cmd/xtctool load-thermal 根目录 步骤目录...`，JSON 写到标准输出。离线用例在 `tools/internal/loadthermal`，只读仓里的文件，不碰设备。
+`xtctool load-thermal`：离线分析上述输出，给出稳态温度与主导传感器、LMH首次下降、三个时间窗的请求/LMH上报/PMU时钟/IPC。用法 `go -C tools run ./cmd/xtctool load-thermal 根目录 步骤目录...`，JSON 写到标准输出。本地测试在 `tools/internal/loadthermal`，只读仓里的文件，不碰设备。
 
 `trace_lmh_limits.sh`：Android短时独立trace实例，同时观察SCMI PERF普通/快速通道的LIMITS_SET和LEVEL_SET及LMH事件；20秒后保存并清理。不修改温控配置，不制造负载。
 

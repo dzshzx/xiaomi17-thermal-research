@@ -1,7 +1,7 @@
 package engine
 
 // docs/daemon-v3.md「真机验收后追加的五处变化」第 4–7 项：载荷选择看模块能否接管充电、
-// 限流失败日志去重、未接电时限流路径读回不同才写、boost 写后读回。
+// 限流失败日志去重、未接电时限流路径读出不同才写、boost 写后读取核对。
 
 import (
 	"os"
@@ -91,7 +91,7 @@ func TestLimitFailedLoggedOnce(t *testing.T) {
 
 }
 
-// 第 6 项：未接电时限流路径读回相同不写（用 mtime 判断，root 下也有效）；接电照写。
+// 第 6 项：未接电时限流路径读出相同不写（用 mtime 判断，root 下也有效）；接电照写。
 func TestUnpluggedLimitDedup(t *testing.T) {
 	old := time.Date(2000, 1, 1, 0, 0, 0, 0, time.UTC)
 	run := func(usb string) (*fx, *Engine) {
@@ -118,7 +118,7 @@ func TestUnpluggedLimitDedup(t *testing.T) {
 		}
 		return
 	}
-	// 未接电：三项读回已是目标值，不写
+	// 未接电：三项读出已是目标值，不写
 	f, e := run("0")
 	age(f)
 	e.Tick()
@@ -143,7 +143,7 @@ func TestUnpluggedLimitDedup(t *testing.T) {
 	}
 }
 
-// 第 7 项：boost 写后读回。写不进（只读）时不再记 corrected，记一次失败；恢复可写后记 corrected。
+// 第 7 项：boost 写后读取核对。写不进（只读）时不再记 corrected，记一次失败；恢复可写后记 corrected。
 func TestBoostReadback(t *testing.T) {
 	if os.Getuid() == 0 {
 		t.Skip("root 下只读权限不生效")
@@ -180,7 +180,7 @@ func TestBoostReadback(t *testing.T) {
 }
 
 // boost 关闭路径的日志去重：外部反复改回 1、每轮都关得掉时 disabled 只记一次；
-// 写不进时当轮就记失败、之后不重复；读回 0 清掉记录，再次写不进时重新记一次。
+// 写不进时当轮就记失败、之后不重复；读出 0 清掉记录，再次写不进时重新记一次。
 func TestBoostDisableLogOnce(t *testing.T) {
 	if os.Getuid() == 0 {
 		t.Skip("root 下只读权限不生效")

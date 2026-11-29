@@ -4,7 +4,7 @@
 
 ## 负载阶梯、固定频率与dynTj真机对照
 
-证据见[data/load-thermal/20261007](../data/load-thermal/20261007/README.md)。主数据12步全程未接USB，各步开始时电池38.1–41.9°C，模块ARMED且不限两簇上限。PMU时钟取每100ms的cpu-cycles增量；凉态及固定频率未限频时它与请求之比为0.99–1.00，可作为实际时钟的计量。`scaling_cur_freq`与`cpuinfo_cur_freq`在本机读回调度请求，不反映这里观测到的降低。
+证据见[data/load-thermal/20261007](../data/load-thermal/20261007/README.md)。主数据12步全程未接USB，各步开始时电池38.1–41.9°C，模块ARMED且不限两簇上限。PMU时钟取每100ms的cpu-cycles增量；凉态及固定频率未限频时它与请求之比为0.99–1.00，可作为实际时钟的计量。`scaling_cur_freq`与`cpuinfo_cur_freq`在本机读出调度请求，不反映这里观测到的降低。
 
 ### 1. 观测口径
 
@@ -12,24 +12,24 @@
 
 ### 2. 已确认的事实
 
-1. 稳态温度随dynTj平移。阈值95、90、85时，空循环稳态约90.3–91.1、86.9、82.2°C，sha256约89.9、85.7、81.8°C，相应cpu-hw-trip读回同步为写入值。稳态低于阈值约3–5°C，且该差值在本组数据里随阈值降低而缩小。
+1. 稳态温度随dynTj平移。阈值95、90、85时，空循环稳态约90.3–91.1、86.9、82.2°C，sha256约89.9、85.7、81.8°C，相应cpu-hw-trip读出同步为写入值。稳态低于阈值约3–5°C，且该差值在本组数据里随阈值降低而缩小。
 2. 实际时钟降低与调度切频无关。固定3.13GHz时温度低于约89°C期间PMU/请求恒为1.00；9.84秒首条LMH通知上报3859200kHz，仍高于请求；约10.6秒起PMU时钟降到3.0GHz以下，后段约2.9GHz，同期LMH上报3763200kHz。
-3. 实际时钟降低不出现在任何Linux读数中。它低于调度请求、低于LMH上报，`scaling_cur_freq`与`cpuinfo_cur_freq`仍读回请求值。
+3. 实际时钟降低不出现在任何Linux读数中。它低于调度请求、低于LMH上报，`scaling_cur_freq`与`cpuinfo_cur_freq`仍读出请求值。
 4. 单核空循环在默认阈值下的可持续实际时钟约2.6–3.0GHz。固定2.438GHz时稳态78.7°C，全程无LMH通知。双核sha256固定3.13GHz稳态77.2°C，同样未触发。
 5. 降低dynTj对实际时钟的代价有限：单核空循环从2.62–2.99GHz（首末两次默认基线）降到2.57GHz（90°C）和2.50GHz（85°C）；双核sha256从3.86GHz降到3.47和3.11GHz。机身温度随步数累积，同一默认基线首末相差0.37GHz，跨步比较只看量级。
-6. mi_thermald会把dynTj改回95000。设为90000时约每2秒被改回一次（两步分别10次和8次），设为85000时每步只有2次；以10Hz持续写回后，负载期间读回为目标值的比例为0.98–1.00。
+6. mi_thermald会把dynTj改回95000。设为90000时约每2秒被改回一次（两步分别10次和8次），设为85000时每步只有2次；以10Hz持续写回后，负载期间读出为目标值的比例为0.98–1.00。
 
 ### 3. 解释与边界
 
 - 第1条支持“以dynTj为参照的温度闭环”是Prime持续负载下的主导约束；纯电流或功率护栏不会让稳态温度随阈值等量平移。电流、电压类约束是否在更高负载下另行参与，本组未覆盖。
 - 第2、3条与[lmh-plm-window.md](lmh-plm-window.md)的PLM模型一致：逐核心来源只进入直接执行目标T，不进入上报值R。上报R不低于请求、实际时钟却下降，正是T低于R时的可观测结果。逐核心来源的运行值仍未读取，这一对应仍属推断。
 - 稳态比阈值低3–5°C，可能来自Linux读到的传感器与固件内部信号的差，也可能是控制回差，或与dynTj同步平移的两个配套字段有关。[lmh-firmware-static.md](lmh-firmware-static.md)“LLM 默认寄存器与阈值平移的条件性解释”中的900/850候选模型尚无运行值支持。
-- 同等温度下高IPC负载的实际时钟更低，符合单位频率功耗更高的负载在同一温度目标下只能维持更低频率；本组没有直接功耗读数，qpt的power_uw在本机读回0。
+- 同等温度下高IPC负载的实际时钟更低，符合单位频率功耗更高的负载在同一温度目标下只能维持更低频率；本组没有直接功耗读数，qpt的power_uw在本机读出0。
 
 ### 4. 方法与已知问题
 
 - 工具：`scripts/lmh_step.sh`单步采集，`scripts/lmh_matrix.sh`按步降温后调度，`xtctool load-thermal`离线分析。写入只在实验2（policy6的min=max）和实验3（dynTj，允许范围80000–95000）中进行，异常退出时也执行恢复；电池达45°C、USB接入或任一CPU传感器达97°C时中止该步并停止矩阵。
-- `scaling_min_freq`和`scaling_max_freq`读回的是全部QoS客户的聚合值。把读回值当作本工具原请求做恢复，会把policy6的min请求留在1017600；恢复目标要在整组开始前捕获一次。
+- `scaling_min_freq`和`scaling_max_freq`读出的是全部QoS客户的聚合值。把读出值当作本工具原请求做恢复，会把policy6的min请求留在1017600；恢复目标要在整组开始前捕获一次。
 
 ### 5. 下一步
 
@@ -50,7 +50,7 @@ kprobe同时挂在`thermal_dynamic_tj_store`（mi_thermal_interface）、`therma
 4. mi_thermald自身的改回也走同一条路：它写回dynamic_tj=95000，再传播95000到同样17个trip。dynamic_tj已为95000时，它的周期写入不再触发传播。
 5. 直写cpu-hw-trip-0/1的`trip_point_0_temp`同样经`qcom_dynamic_hw_set_trip_temp`下发且返回0；dynamic_tj保持95000时，12秒探测和hwtrip轮约10分钟全程都没有其他进程写这两个trip。
 
-dyntj轮的`d100-sha`、`d105-sha`两步，dynamic_tj读回目标值而cpu-hw-trip-1仍为95000的情况分别出现11次和10次。kprobe显示传播只在mi_thermald收到写入后进行，这两步属于传播缺失。何种调度条件导致缺失尚未定位，因此这两步不计为有效数据点，结论改以直写结果为准。
+dyntj轮的`d100-sha`、`d105-sha`两步，dynamic_tj读出目标值而cpu-hw-trip-1仍为95000的情况分别出现11次和10次。kprobe显示传播只在mi_thermald收到写入后进行，这两步属于传播缺失。何种调度条件导致缺失尚未定位，因此这两步不计为有效数据点，结论改以直写结果为准。
 
 ### 2. 稳态温度与可持续时钟
 
@@ -111,4 +111,4 @@ kprobe同时记录写路径与读路径（`trip_point_temp_show`、`thermal_dyna
 
 **-13的来源。** `cpu-hw-trip-*`的`trip_point_0_temp`写入经`qcom_dynamic_hw_set_trip_temp`调用QCOM SCMI vendor协议`set_param(ph, {cluster_id, temp}, "dyntj", OL_TJ_THRESHOLD)`，返回负值时原样传回（设备`qti_dynamic_hw_trip.ko`反汇编与参考源码一致）。Linux SCMI核心把`SCMI_ERR_ACCESS`映射为-EACCES（-13），`SCMI_ERR_RANGE`为-ERANGE（-34，超过105000时的返回），忙为-EBUSY（-16）。因此-13是CPUCP固件拒绝本次设置，不是Linux文件权限。已有的5次-13集中在退出/打开相机、一轮互写中的第二个簇和开机初始化附近，其余200余次写入（含间隔0.1秒的连续写）均成功，不是简单限频；固件内的拒绝条件未逆向。
 
-**影响。** mi_thermald下发被拒后不会重试，被拒的簇会停在旧值而dynTj读回已是新值。模块逐个读回17个trip，不一致持续6秒由模块直写。证据见`data/tj-eacces/20261007/`；读回改正的实现与离线用例在`module/v3/daemon/internal/layer/`（`tj.go`），手动写错一个trip后6秒被改回的真机注入记录在 Git 历史 83a239f:data/tj-layer-acceptance/20261007/。
+**影响。** mi_thermald下发被拒后不会重试，被拒的簇会停在旧值而dynTj读出已是新值。模块逐个读取17个trip，不一致持续6秒由模块直写。证据见`data/tj-eacces/20261007/`；读取校正的实现与本地测试在`module/v3/daemon/internal/layer/`（`tj.go`），手动写错一个trip后6秒被改回的真机注入记录在 Git 历史 83a239f:data/tj-layer-acceptance/20261007/。

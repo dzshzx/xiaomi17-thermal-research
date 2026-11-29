@@ -11,7 +11,7 @@
 # 载荷不符而暂时撤下配置层（阈值回 95°C），重启或下一次复核后恢复。回滚成功后无需重启。
 # 覆盖正在运行的 xtcd 二进制：cp -f 会先截断再写入，内核对运行中的程序文件返回 ETXTBSY；
 # 为此 xtcd 先复制到同目录临时名再 mv 覆盖（新 inode，旧进程继续用旧 inode）。
-# 不改用户配置；部署后由调用者读回 state.txt 与 engine.log。
+# 不改用户配置；部署后由调用者读取核对 state.txt 与 engine.log。
 # XTC_DEPLOY_MOD / XTC_DEPLOY_WORK 仅供离线测试（tools/internal/deploytest）指向临时目录。
 Z="$1"; S="$2"
 M=${XTC_DEPLOY_MOD:-/data/adb/modules/xiaomi17_charge_thermal}

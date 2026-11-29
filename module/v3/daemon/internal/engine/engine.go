@@ -91,7 +91,7 @@ type Engine struct {
 	// 本轮读数
 	t, cp   *int64 // T（电池 0.1°C）、CP（tdie 0.1°C）
 	usb     string // power_supply/usb/online 原值
-	unplug  bool   // 未接电（有线、无线都不是 1），充电恢复动作读回不同才写
+	unplug  bool   // 未接电（有线、无线都不是 1），充电恢复动作读出不同才写
 	cpRead  bool   // 本轮是否读了 CP 节点（state 的 tdie/cp_vbus/cp_ibus 未读时留空）
 	sensors [7]*int64
 	body    int64
