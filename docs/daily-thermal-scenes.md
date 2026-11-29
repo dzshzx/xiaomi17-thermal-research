@@ -164,7 +164,7 @@ mca_smart_charge（/dev/smart_charge_cdev，ioctl 通信）
 ```
 echo 0  > /sys/class/thermal/thermal_message/sconfig   # normal（默认）
 echo 6  > /sys/class/thermal/thermal_message/sconfig   # nolimits（放开 CPU 限频）
-# 还原：echo 0 再 echo -1（写 -1 本身是 no-op，用来恢复节点读数）
+# 还原：echo 0 再 echo -1（写 -1 本身是空操作，用来恢复节点读数）
 ```
 
 但性质比充电侧**更粗**：它不是改一个限流通道，而是**整份替换温控策略**，会连带改变

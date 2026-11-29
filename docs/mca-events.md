@@ -16,7 +16,7 @@ mca_event_block_notify(int block /*w0*/, unsigned long val /*x1*/, void *data /*
 
 - 订阅：`mca_event_block_notify_register(block, nb)`
 - 分发：标准内核 `blocking_notifier_call_chain`；回调签名 `(nb, val, data)`
-- **`block > 9` 的调用被静默拒绝**（只 return，无日志）
+- **`block > 9` 的调用被静默拒绝**（直接返回，无日志）
 
 ## 2. 完整路由表（对 48 个模块反汇编提取）
 

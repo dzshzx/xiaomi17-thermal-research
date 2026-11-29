@@ -5,9 +5,9 @@
 ## 当前结论速览
 
 - 分工：温控归模块，Scene 只管调度（governor、`target_loads`、`hispeed_freq`、`walt/*`、`core_ctl`、`cpuset`、FAS）。Scene 的动态档位（`global.xml` 的 `dynamic_control`）保持关闭；它开着时 CPU 上限由 Scene 档位决定，模块 CPU 曲线体现不出来。排查“模块曲线不生效”时先看 Scene 动态档位与“卓越性能”是否被打开。
-- 充电限流的归属未定：votable `curr_max`（模块）与 Scene 的 `charge_limit_ma` 同样只能一个作者。
-- **GPU：Scene 的 GPU 旋钮在本机是空旋钮**（kgsl-3d0 下没有 devfreq 节点，`profile.json` 的 `gpu_max_khz` 别名也从未被引用），Scene 也不碰冷却设备，GPU 归模块无争抢。
-- **CPU：Scene 直接写 `scaling_max_freq`/`scaling_min_freq`**，模块经冷却设备施加 freq_qos MAX，两者在同一终值上取 min，同一节点只能有一个作者。
+- 充电限流的归属未定：votable `curr_max`（模块）与 Scene 的 `charge_limit_ma` 同样只能由一方写入。
+- **GPU：Scene 的 GPU 调节项在本机无效**（kgsl-3d0 下没有 devfreq 节点，`profile.json` 的 `gpu_max_khz` 别名也从未被引用），Scene 也不碰冷却设备，GPU 归模块无争抢。
+- **CPU：Scene 直接写 `scaling_max_freq`/`scaling_min_freq`**，模块经冷却设备施加 freq_qos MAX，两者在同一终值上取 min，同一节点只能由一方写入。
 - Scene 档位跟电源状态走（熄屏切 powersave），不跟负载走；FAS 会临时抬高 p6 上限；切档分步写入，单次快照会误判当前档。
 - `powercfg.sh` 是一次性脚本、没有清理分支：关掉 `dynamic_control` 不重启无效，必须重启节点才归零。
 - “卓越性能”开关把 `dynamic_tj` 写成 1105105，关闭后留下只读的 1095095；CPU trip 下发失败，15 个 GPU/NPU trip 被推高，日常降频失效。要避免。

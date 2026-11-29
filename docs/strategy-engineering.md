@@ -8,7 +8,7 @@
 |---|---|---|
 | 充电许可 | 找到BAA运行更新到快充温度段的回调链，执行本机更新器+门控的24项合成回放 | 有限温度边界、并发/故障撤回、真实CP退出/恢复 |
 | GPU归属 | 匹配本机编码路径；生成105文件离线候选，移除102个专用GPU段，保留32个混合保护段 | 已由模块配置层实现（`GPU_STOCK_OFF`、`thermal-nogpu*/`载荷，见module.md 2e节） |
-| CPU性能 | 解码137个平台相关配置、1106个标量与132个变长资源；生成4个UI提示的最小MAX删除候选 | 本机配置选择/缓存、上层客户端和setter闭环；其他Hint/SCMI仍单列 |
+| CPU性能 | 解码137个平台相关配置、1106个标量与132个变长资源；生成4个UI提示的最小MAX删除候选 | 本机配置选择/缓存、上层客户端和setter调用链确认；其他Hint/SCMI仍单列 |
 | 回归 | `tools/`里`thermalcfg`、`perfaudit`、`quickcharge`三个包的Go测试（随检查check.sh运行） | 离线通过不替代硬件验收 |
 
 证据：[data/strategy-engineering/20261006](../data/strategy-engineering/20261006/README.md)。完整输入、解码配置和候选文件只在设备`/data/local/tmp/thermal_work/strategy-engineering-20261006/`。
@@ -48,7 +48,7 @@ quickchg `.data+0x3e0`重定位到`.text+0xacec`；quickchg probe在0x1384注册
 
 更新前后所有温度上下界和迟滞字段逐字节一致。上述“允许”只指这一个温度门控，不代表充电状态机、JEITA、CP硬件及其他保护也允许。
 
-**工程结论**：BAA回调是确实能触及许可的入口，但直接给原有开放热端填电流会形成开口许可；没有有限截止、自动失效和精确恢复，不能作为独立目标B控制器。守护定时归零也不足以证明其异常退出后仍可靠撤回。
+**工程结论**：BAA回调确实能触及许可入口，但直接给原有无上限的热端区间填电流，会变成没有温度上限的放行；缺少温度上限、自动失效和精确恢复机制，不能作为独立目标B控制器。守护定时归零也不足以证明其异常退出后仍可靠撤回。
 
 后续做过有限许可规范与故障回放、影子表生命周期审查和接入覆盖矩阵三个研究原型（结论见[safety-audit.md](safety-audit.md)第8项；脚本、数据与文档已删，只在Git历史中）。当前工程门槛为原厂读写者覆盖、可协作内核接口与真实撤回/恢复验证；新的快充许可边界单独确认。
 
@@ -109,4 +109,4 @@ go -C tools run ./cmd/xtctool perf-audit XML快照目录 --logical-clusters 0:0,
 go -C tools run ./cmd/xtctool perf-ui-cap perfboostselection.xml副本 新候选目录
 ```
 
-命令输入均为副本或只读源，输出目录必须新建并与输入分离。本机原厂ELF已按SHA-256固定，OTA后不能靠修改PIN绕过身份审查。BAA回放还依赖已安装的AArch64 objdump。
+命令输入均为副本或只读源，输出目录必须新建并与输入分离。本机原厂ELF已按SHA-256固定，OTA后不能靠改写固定哈希来绕过身份审查。BAA回放还依赖已安装的AArch64 objdump。

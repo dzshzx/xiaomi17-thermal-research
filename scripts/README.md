@@ -33,7 +33,7 @@ node scripts/test_webui_units.js # WebUI 语法与 pure.js 换算
 | 脚本 | 用途 |
 |---|---|
 | `build_daemon.sh` | 构建 v3 守护二进制 `module/v3/xtcd`；`--host <路径>` 出本机架构版供离线测试。产物已忽略不入库 |
-| `go -C module/v3/daemon run ./cmd/release zip` | 打包 module/v3 为模块 zip，写 `module/release/`；`--version X.Y.Z` 把版本写进包里的 module.prop 并实机核对（不改仓库文件），参数见 `module/v3/daemon/cmd/release/main.go` 包注释 |
+| `go -C module/v3/daemon run ./cmd/release zip` | 打包 module/v3 为模块 zip，写 `module/release/`；`--version X.Y.Z` 把版本写进包里的 module.prop 并回读核对（不改仓库文件），参数见 `module/v3/daemon/cmd/release/main.go` 包注释 |
 | `go -C module/v3/daemon run ./cmd/release version [--bump patch]` | 按最高的纯 vX.Y.Z tag 算下一版，HEAD 已带纯 tag 时沿用它（续跑没发完的版本），打印版本、tag、versionCode、基线与 HEAD 的版本 tag；只读 git |
 | `go -C module/v3/daemon run ./cmd/release notes [--since <上一版tag>] <tag>` | 生成 Release 正文（源提交、上一版以来改到 module/v3/ 的提交、安装包信息），写到标准输出；只读 git |
 | `module/v3/daemon/cmd/release` 的 `go test` | 打包清单回归：断言 ZIP 条目正好是 `git ls-files module/v3` 推出的运行文件；不构建 xtcd，不写 module/release/。随守护的 `go test` 运行 |

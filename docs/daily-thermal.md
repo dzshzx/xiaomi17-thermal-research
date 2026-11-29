@@ -9,7 +9,7 @@
 
 1. **`scaling_max_freq = min(所有 FREQ_QOS_MAX 请求)`**，持有者至少四类：
    `mi_thermald`（主动、最活跃）/ `PERFLOCKSD` / 冷却设备驱动（空闲时不参与）/
-   Scene `@cpu_freqs_max`（天花板，较凉时才 binding）。
+   Scene `@cpu_freqs_max`（天花板，较凉时才起制约作用）。
    另有 `msm_performance` 的独立 per-CPU 请求，见[control-map.md](control-map.md)。
    这解释了"写高无效""释放冷却设备无效""数值漂移"等观测。
 2. **策略本体是明文**：`/data/vendor/thermal/decrypt.txt` 是当前场景的解密策略表，
@@ -132,7 +132,7 @@ policy{0,6}.scaling_max_freq = min( 所有 FREQ_QOS_MAX 请求 )
 
 **对上一轮结论的修正**：此前把 2112000 归因于"Scene 的档位配置"，启动采集**不支持**该判断为**主因**——
 启动窗口内 `scene-daemon` 一次都没出现，而 `mi_thermald` 与 `PERFLOCKSD` 在持续写入（PERFLOCKSD 明确写过 2112000）。
-Scene 的 `@cpu_freqs_max`（2496000/2880000）更像是一个**上限天花板**，只在设备较凉时才成为 binding。
+Scene 的 `@cpu_freqs_max`（2496000/2880000）更像是一个**上限天花板**，只在设备较凉时才实际起制约作用。
 
 ## 6. 采集时的坑
 

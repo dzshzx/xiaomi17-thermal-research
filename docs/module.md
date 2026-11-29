@@ -62,7 +62,7 @@
 
 ## 2. 充电侧：分级电流上限
 
-- 杠杆：votable `curr_max` 的 `force_val` + `force_active=1`。
+- 控制入口：votable `curr_max` 的 `force_val` + `force_active=1`。
   实测 `force_active=1` 后选举层被完全接管：`effective=DEBUG_FORCE_CLIENT type=Min v=<force_val>`，
   channel / adapter / jeita 三个投票者全部被忽略。
 - 曲线语义：`温度(0.1°C):电流上限(mA)`，每档温度是该档的上界（`curve.ChargeBand`）；某档 `0` = 这一段回原厂（`force_active=0` + `wired_thermal_remove=0`）。
@@ -113,7 +113,7 @@ mi_thermald 另有一层按**机身温度**压充电的规则，`wired_thermal_r
 | 段 | 作用 | normal 场景阈值 |
 |---|---|---|
 | `MONITOR-BAT`（monitor，device=battery） | 设 cooling_device `battery` 档位 = `wired_ctrl_limit`，驱动 15 档各通路电流表 | 机身 34–45°C 对应 5–15 档 |
-| `SIC-BAT`（sic，device=thermal_fcc_override） | PID 输出写 `wired_chg_curr`（电池充电电流上限），clamp 到表的 min/max | 机身 45.5/46.0/46.5°C 起上限 1000/500/300 mA |
+| `SIC-BAT`（sic，device=thermal_fcc_override） | PID 输出写 `wired_chg_curr`（电池充电电流上限），钳位到表的 min/max | 机身 45.5/46.0/46.5°C 起上限 1000/500/300 mA |
 
 机身 46°C 以上电池电流被压到 1A 以下，快充芯片（电荷泵）无法工作，只剩 9V 普通充电约 5–8W。电池 48.0°C 系统 JEITA 停充，<46°C 恢复，与此无关。
 

@@ -10,7 +10,7 @@
 4. SCMI限值通知传递域号与范围；选中来源编号留在固件内部。通知调度和窗口状态都是解释运行时变化所需的证据。
 5. dynTj写入OL阈值并同步平移两个配套字段。初始化常量与平移关系已确认；字段的实际控制含义及运行值待确认。
 6. TSENS组已按live DTB映射，采集脚本区分两簇CPU/LLC、QMX和GPU。cpu-hw-trip的temp读回阈值，cpu_therm单列观测。
-7. 窗口21项、PLM与协议读回140项离线回放通过；普通LEVEL_GET在本镜像中钳位两个固件维护值。实际硬件时钟、运行中窗口值及PLM赢家仍需独立证据。
+7. 窗口21项、PLM与协议读回140项离线回放通过；普通LEVEL_GET在本镜像中钳位两个固件维护值。实际硬件时钟、运行中窗口值及PLM实际生效来源仍需独立证据。
 8. 真机对照：Prime负载下稳态温度随dynTj平移（95/90/85对应约89.9–91.5/85.7–86.9/81.8–82.2°C），主导传感器恒为cpu-1-1-1。约90°C后PMU实测时钟低于调度请求，而同期LMH上报不低于请求；固定频率无切频时同样出现。详见[lmh-device-trials.md](lmh-device-trials.md)“负载阶梯、固定频率与dynTj真机对照”。
 9. dynTj节点本身只存值，mi_thermald再把它写入cpu-hw-trip-0/1及GPU、NSP共17个trip。直写cpu-hw-trip只影响CPU且无人改回。Prime稳态温度在95–103°C阈值下约低4.5°C，105°C时约低2.5°C；105°C下单核可持续时钟比基线高约10–12%。详见[lmh-device-trials.md](lmh-device-trials.md)“热阈值放松与dynTj传播链”。
 10. mi_thermald只在dynTj目标值变化或自身重启时下发trip，下发后约2秒复查一次。直写cpu-hw-trip后，被覆写时等待约6秒再写一次即可稳定；熄屏、插拔USB与目标不变的场景切换不触发覆写。详见[lmh-device-trials.md](lmh-device-trials.md)“cpu-hw-trip保持方案实测”。
@@ -26,7 +26,7 @@
 - data/lmh-mechanism/runtime-baseline.txt：设备身份、内部传感器、阈值、驻留统计、trace format。
 - data/power-load/mon.csv：既有负载原始数据；本轮重算见 data/lmh-mechanism/historical-summary.json。
 
-ACK 与设备符号、driver 名称相符是实现证据，不是精确构建匹配证明。要把函数内行为认定为本机确切路径，仍应比对设备对应构建源码或用针对性追踪闭环。
+ACK 与设备符号、driver 名称相符是实现证据，不是精确构建匹配证明。要把函数内行为认定为本机确切路径，仍应比对设备对应构建源码或用针对性追踪进一步证实。
 
 ## 1. 限值如何传递
 

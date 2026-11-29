@@ -18,7 +18,7 @@
 | [daemon-v3.md](daemon-v3.md) | 当前实现（方案与决定） | 守护 Go 二进制 xtcd 的用户决定、相对 v2 的行为变化与依据、非等价之处、真机验收清单 |
 | [nekobox-wakelock.md](nekobox-wakelock.md) | 2026-10-20复查选项已关闭 | 安装包/选定设置键/系统锁互证、重载条件和待机对照边界；连接可靠性未测 |
 | [control-map.md](control-map.md) | 当前判读 | 区分模块请求、最终策略、固件上报与测频 |
-| [module-runtime-observation.md](module-runtime-observation.md) | 日期化观察与控制路径 | MSM/SCMI及UI提示、GPU共享节点、48°C门控回放、真机跨越与接管可行性 |
+| [module-runtime-observation.md](module-runtime-observation.md) | 分日期观测记录与控制路径 | MSM/SCMI及UI提示、GPU共享节点、48°C门控回放、真机跨越与接管可行性 |
 | [community-research.md](community-research.md) | 社区原始项目对照 | 充电目标B边界、各社区项目的可复用点与本机边界；S11为用户提供的第三方温控模块 |
 | [strategy-engineering.md](strategy-engineering.md) | 离线工程原型 | BAA有限许可边界、本机编解码、GPU/Perf最小配置候选与回归 |
 | [release-flow.md](release-flow.md) | 当前流程 | 候选包、用户确认后由发版工作流发布、安装与回退 |

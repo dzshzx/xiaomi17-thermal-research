@@ -34,7 +34,7 @@ mi_thermald：经 cooling device（type=battery，编号每次开机变）参与
 
 数据流（实测吻合）：`W_TL 跳档 → wired_ctrl_limit 变化 → ichg_limit 被压 → Vbus 从 17–18V 回落到 9V → 电荷泵退出 → 功率崩落`。灭屏静置约 30% 起充时，电池 41.4°C 附近 W_TL 0→14、Vbus 17.7→9.35V、电荷泵停用，输入功率从约 50W 崩落到约 4W（`data/charge_trace.csv`）。
 
-`mca_strategy_func_set_config` 在 `mca_business_charger_comp` 里只有一个调用点：写 `/sys/class/power_supply/usb/input_current_limit`（该 psy 唯一可写的属性）进入 `usb_psy_set_prop`，以 id=0 调到 `mca_strategy_buckchg` 的 set_config。后者只对少数离散值（约 100/500/900mA 等）做状态通知与记录，不是可调限流的杠杆；这条路不能在保留保护的前提下软调充电电流（反汇编，`references/disassembly/` 的 bc_comp、buckchg 副本）。快充（id=1）的 set_config 槽为空，见 [strategy-engineering.md](strategy-engineering.md)。
+`mca_strategy_func_set_config` 在 `mca_business_charger_comp` 里只有一个调用点：写 `/sys/class/power_supply/usb/input_current_limit`（该 psy 唯一可写的属性）进入 `usb_psy_set_prop`，以 id=0 调到 `mca_strategy_buckchg` 的 set_config。后者只对少数离散值（约 100/500/900mA 等）做状态通知与记录，不能用来调节限流；这条路不能在保留保护的前提下软调充电电流（反汇编，`references/disassembly/` 的 bc_comp、buckchg 副本）。快充（id=1）的 set_config 槽为空，见 [strategy-engineering.md](strategy-engineering.md)。
 
 ## 3. wired_thermal 限流表（15 级 × 10 列，mA）
 
@@ -46,7 +46,7 @@ mi_thermald：经 cooling device（type=battery，编号每次开机变）参与
 - 档位写入者：type=battery 的 cooling device 的 `cur_state` 与 `wired_ctrl_limit` 恒等（12/12、11/11 实测）→ 热框架经 cooling device 设档。
 - 10 列与 10 个同名 votable 的对应见[charging-voter.md](charging-voter.md)。
 
-## 4. 亮屏 ↔ 限流 闭环（实测）
+## 4. 亮屏与限流（实测）
 
 屏幕状态是档位的主导因素之一。
 
@@ -68,7 +68,7 @@ mi_thermald：经 cooling device（type=battery，编号每次开机变）参与
 - 电池规格（明文 BAA 表）允许 40-48°C 档快充（17600 → 12400 → 12204 → 10170 → 8136 mA 阶梯），而实际 41°C 附近就被压流 → **存在可利用余量**。
 - 余量的代价是电池寿命：40°C 以上大电流充电会加速析锂与容量衰减。
 - 高电量收流（显示电量83–90%，电池约42°C）是快充末段的电压闭环：电池电压触到末行目标4490mV后，适配器请求每次退200mV，电流随之回落，电池端功率由约21W降到14.7W。没有生效的“到80%锁瓦数”规则：现场smart_charge/soc_limit未启用、smart_night=0、live DT `qc_taper_soc_thr=100`（没有采到79→80%跨界样本）。模块的18400mA force覆盖了JEITA的8136mA投票，收流与该投票无关。
-- 末行目标是当前ROM的BAA循环档配置减smart_fv：本机BM6G/ATL/pack_vendor 3、377次循环落在301–800档，40–48°C下FFC末行4510mV、normal末行4450mV，各减smart_fv 20mV即现场的4490/4430mV。`/data/vendor/batteryantiaging/`下的`BAA_config_final.json`、`BAA_battSpec.csv`是旧缓存，比ROM高10mV，不是现役表。
+- 末行目标是当前ROM的BAA循环档配置减smart_fv：本机BM6G/ATL/pack_vendor 3、377次循环落在301–800档，40–48°C下FFC末行4510mV、normal末行4450mV，各减smart_fv 20mV即现场的4490/4430mV。`/data/vendor/batteryantiaging/`下的`BAA_config_final.json`、`BAA_battSpec.csv`是旧缓存，比ROM高10mV，不是当前在用的表。
 - 约91%时快充策略由FFC段换到normal段（stage 9→3，低端电流2644→339mA），随即stop_charging退出CP、转buck约7W。触发FFC退出的条件未查明，不能当成固定91%阈值。反汇编地址、live DT表值与BAA解码方法见`data/charge-soc/20261010/README.md`。
 
 ## 6. 两个"移除热控"开关（核心答复）
@@ -101,12 +101,12 @@ charger 分区 1MiB，只有头部有数据（magic `0x20240725`、version 2）�
 
 ## 8. 未解与遗留
 
-1. JEITA `max_current`(=4000) 与 CP 路径实测 11A 电池电流的关系未闭合（buck 与 CP 两套 JEITA 的分工）。
+1. JEITA `max_current`(=4000) 与 CP 路径实测 11A 电池电流的关系尚未查清（buck 与 CP 两套 JEITA 的分工）。
 2. `"max current duration too long"` 与 110s 监视窗口对持续高功率的长期影响（策略降级 vs 温度降档）。
-3. 运行时策略入口 `mca_strategy_func_set_config` 不是可调限流的杠杆（见 §2 末段）；`/sys/class/xm_power/charger/strategy_pbb/*` 在充电时也不存在。
+3. 运行时策略入口 `mca_strategy_func_set_config` 不能用来调节限流（见 §2 末段）；`/sys/class/xm_power/charger/strategy_pbb/*` 在充电时也不存在。
 4. die 90°C 低 SOC 补测（可选）。
 5. dtbo / 内核镜像路线（真正抬阈值）：BL 已解锁使其"可行但高风险"，未推进。
-6. JEITA 节点带 `has-global-batt-para`，本机表与 gbl 表实际用哪套未闭合。
+6. JEITA 节点带 `has-global-batt-para`，本机表与 gbl 表实际用哪套尚未查清。
 7. 内核开了 `CONFIG_DYNAMIC_DEBUG_CORE`，可经 debugfs 打开 mca 驱动的动态日志（未试）。
 8. smart_fv=20mV的写入者与FFC退出的实时触发条件未确认。要回答“是否在80%切一刀”，需另采同一充电会话75–85%的UISOC/RSOC、电池电压、阶段、投票与适配器请求。
 9. debugfs 顶层 `thermal/config`（0600）读返回 I/O error，疑似写口，创建者未查。
