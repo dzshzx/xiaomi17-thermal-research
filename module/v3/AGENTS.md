@@ -1,11 +1,10 @@
-# 模块架构（module/v3/）
+# module/v3 开发指南
 
-- 启动链：`service.sh`（late_start）→ `xtcd`（Go 静态二进制，守护进程）。单实例用 `$DATA/daemon.lock` mkdir 锁加 pid 文件，锁是否过期按 /proc/<pid>/cmdline 是否为本模块 xtcd 判定。主循环为两秒等待加工作耗时，配置 mtime 下一轮检测；常态每轮不创建子进程，只有 mi_thermald 重启（setprop）与放置载荷后的 restorecon 调外部命令。
-- Go 源在 `daemon/`（独立 go.mod，只用标准库）：`cmd/xtcd` 入口；`internal/paths` 固定节点路径与 XTC_* 目录；`internal/nodes` 读写与按 type/glob 发现；`internal/conf` 配置约定（默认、解析回落、校验、配置项顺序）；`internal/curve` 查表与回差；`internal/body` 体感合成；`internal/layer` 配置层与芯片阈值；`internal/engine` 主循环、状态机、state.txt；`internal/ctl` 命令入口；`internal/procs` 进程识别。文件超过 `scripts/lint.sh` 的行数上限时按职责拆文件。
-- `ctl.sh` 只转发：`sh ctl.sh <命令>` 等于 `xtcd ctl <命令>`；配置校验与默认值只在 `internal/conf` 一处。WebUI 源在 `webroot/`（三页：总览、性能、充电），经 `ksu.exec` 调 ctl.sh，读 state.txt 渲染；样式 `coui.css`（通用组件）、`app.css`（本页面专用），脚本按 `pure.js`、`icons.js`、`kit.js`、`app.js`、`charts.js`、`pages.js`、`sheets.js`、`main.js` 的顺序以经典脚本加载，顺序不要改（各文件职责、无障碍约定与自动化验收见 docs/webui.md）；换算与页面文案集中在 `pure.js`，供离线测试；`icons.js` 由 `scripts/gen_webui_icons.js` 生成，不手改。
-- `state.txt` 一行一个 `key=value`，字段名与顺序在 `internal/engine/state.go` 的 `stateKeys`（`internal/engine` 的 TestStateFile 核对一行一项）；WebUI 与 scripts/ 下的观察脚本按字段名读取，脚本用到的字段由 `statekeys_test.go` 核对。格式变化同步写入、校验、解析和 WebUI。
-- 离线测试入口：`XTC_SYSROOT` 把 /sys、/dev、/proc、/odm、/data/vendor 挂到假目录；`XTC_DATA`、`XTC_MODDIR` 指向临时目录；`XTC_TICK_MS`、`XTC_MAX_TICKS`、`XTC_NODE_WAIT_S` 控制轮次；`XTC_TOOLBIN` 放 setprop/restorecon 替身（测试模式下没有替身就不执行）。安装与卸载脚本的约定用例在 `internal/conf/install_test.go`、`internal/layer/uninstall_test.go`，执行本目录的真实 customize.sh、uninstall.sh。时间源读 sysroot 下的 /proc/uptime。
-- 配置层：`thermal/`、`thermal-nogpu/`、`thermal-nochg/`、`thermal-nogpu-nochg/` 四套载荷（说明见 docs/module.md「2e」节），绑定当前 ROM 的 `/odm/etc` 哈希；ROM 升级后用 `go -C tools run ./cmd/xtctool dyntj-strip` 重新生成后只更新本目录。
-- 构建与打包：`scripts/build_daemon.sh` 交叉构建 `xtcd`（已忽略，不入库；`--host <路径>` 出本机架构版供测试），`go -C module/v3/daemon run ./cmd/release zip`（源码在 `daemon/cmd/release`，只在开发机与 CI 上运行，不进模块包）默认打包本目录并核对 xtcd 是 arm64 静态 ELF；包里的 module.prop 照搬仓库里的开发占位版本 `v0.0.0-dev`，`--version X.Y.Z` 改写成该版本与按公式算出的 versionCode（发版工作流用，仓库文件不动；`release version` 算下一版、`release notes` 生成 Release 正文，见 docs/release-flow.md「发版」）。新增运行文件须加进它的 `runFiles`（同目录的 `zip_test.go` 按 `git ls-files module/v3` 核对）。
-- 默认配置只有 `config.default.conf` 一份：`customize.sh` 只在用户配置不存在时复制它，守护启动时配置文件缺失也从模块目录复制它（读不到就不写，按 `conf.Defaults()` 生效）；废弃清单是 `internal/paths` 的 `ObsoleteFiles`（只增不减），守护启动段与 `ctl.sh clean` 按它清理。
-- 不支持从 v2 原地升级：守护与 `ctl.sh restart` 只认模块目录下的 xtcd，`scripts/deploy_inplace.sh` 遇到模块目录里有 v2 的 run.sh 时拒绝部署（退出码 1，模块不动）；v2 升 v3 只走管理器刷包加重启。
+- **启动链与守护进程**：`service.sh` 启动 `xtcd`（`daemon/` 为独立 Go 模块，仅用标准库）。单实例用 `$DATA/daemon.lock` 目录锁，按 `/proc/<pid>/cmdline` 判断锁是否过期；常态每轮不创建子进程（仅重启 `mi_thermald` 与 `restorecon` 调用外部命令）。文件超过 `scripts/lint.sh` 行数上限时按职责拆分。
+- **配置与 WebUI**：`ctl.sh` 只转发给 `xtcd ctl`；配置校验与默认值唯一在 `internal/conf`。`webroot/` 脚本必须按 `pure.js`、`icons.js`、`kit.js`、`app.js`、`charts.js`、`pages.js`、`sheets.js`、`main.js` 的经典顺序加载，不可打乱（详见 `docs/webui.md`）；`icons.js` 由 `scripts/gen_webui_icons.js` 生成，不手改。
+- **状态文件格式**：`state.txt` 的键名与顺序归 `internal/engine/state.go` 的 `stateKeys`（由 `TestStateFile`、`statekeys_test.go` 校验），改动时同步更新写入、校验、解析与 WebUI。
+- **离线测试隔离**：通过 `XTC_SYSROOT`、`XTC_DATA`、`XTC_MODDIR`、`XTC_TICK_MS`、`XTC_MAX_TICKS`、`XTC_NODE_WAIT_S`、`XTC_TOOLBIN` 隔离（时间源读取 sysroot 下的 `/proc/uptime`）；安装与卸载测试直接运行真实的 `customize.sh`/`uninstall.sh`。
+- **配置包**：`thermal/`、`thermal-nogpu/`、`thermal-nochg/`、`thermal-nogpu-nochg/` 四套配置文件组绑定当前 ROM 的 `/odm/etc` 哈希，ROM 升级后运行 `go -C tools run ./cmd/xtctool dyntj-strip` 重新生成。
+- **构建与打包**：`scripts/build_daemon.sh` 交叉编译 `xtcd`（不入库，`--host` 编译本机测试版）；`go -C module/v3/daemon run ./cmd/release zip` 打包并校验 arm64 静态 ELF。新增运行时文件须登记到其 `runFiles`（`zip_test.go` 校验）。
+- **默认配置与清理**：唯一默认配置为 `config.default.conf`（仅在用户配置缺失时复制）；废弃文件清单 `internal/paths` 的 `ObsoleteFiles` 只增不减。
+- **升级限制**：不支持从 v2 原地升级（检测到 `run.sh` 时 `deploy_inplace.sh` 拒绝部署），必须通过管理器刷包并重启。
