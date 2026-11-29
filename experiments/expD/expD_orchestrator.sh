@@ -11,7 +11,7 @@ log(){ echo "$(date '+%F %T') $*" >> "$LOG"; }
 
 log "=== orchestrator start ==="
 
-# 1) wait USB online (up to 6 min)
+# 1) 等待 USB 在线（最多 6 分钟）
 i=0
 while [ $i -lt 180 ]; do
   [ "$(cat $USB 2>/dev/null)" = "1" ] && break
@@ -23,16 +23,16 @@ if [ "$(cat $USB 2>/dev/null)" != "1" ]; then
 fi
 log "USB online"
 
-# 2) confirm + start load
+# 2) 确认状态并启动负载
 sleep 20
 log "start load (6 procs)"
 sh $W/load_cpu.sh 6 >/dev/null 2>&1 &
 sleep 2
 
-# 3) baseline 180s
+# 3) 基线期 180s
 sleep 180
 
-# 3b) usb still on?
+# 3b) 检查 USB 是否仍在线
 j=0
 while [ "$(cat $USB 2>/dev/null)" != "1" ] && [ $j -lt 60 ]; do sleep 2; j=$((j+1)); done
 if [ "$(cat $USB 2>/dev/null)" != "1" ]; then
@@ -41,11 +41,11 @@ if [ "$(cat $USB 2>/dev/null)" != "1" ]; then
   exit 3
 fi
 
-# 4) trigger arm
+# 4) 触发 arm
 touch "$ARM"
 log "arm_trigger touched; waiting node=1"
 
-# 5) wait node=1 (up to 2 min)
+# 5) 等待 node=1（最多 2 分钟）
 i=0
 while [ $i -lt 60 ]; do
   [ "$(cat $NODE 2>/dev/null)" = "1" ] && break
@@ -58,7 +58,7 @@ if [ "$(cat $NODE 2>/dev/null)" != "1" ]; then
 fi
 log "node=1 armed; watching for restore"
 
-# 6) wait node=0 (up to 16 min)
+# 6) 等待 node=0（最多 16 分钟）
 i=0
 while [ $i -lt 480 ]; do
   [ "$(cat $NODE 2>/dev/null)" = "0" ] && break
@@ -66,7 +66,7 @@ while [ $i -lt 480 ]; do
 done
 log "node=0 restored (or timeout)"
 
-# 7) stop load + sampler
+# 7) 停止负载与采样器
 touch $W/load.stop
 sleep 3
 rm -f $W/load.pids

@@ -12,7 +12,7 @@ import (
 	"unicode/utf8"
 )
 
-// ProfileError is a profile that fails a schema check; no candidate is written.
+// ProfileError 表示配置未通过格式校验；此时不会写出任何候选目录。
 type ProfileError struct{ Msg string }
 
 func (e *ProfileError) Error() string { return e.Msg }
@@ -21,14 +21,14 @@ func profileErr(format string, a ...any) error { return &ProfileError{Msg: fmt.S
 
 var headerRE = regexp.MustCompile(`(?m)^\[([^\]\r\n]+)\][ \t]*\r?$`)
 
-// controlFileRE names the map files that are copied byte for byte.
+// controlFileRE 匹配需要逐字节原样复制的映射表文件名。
 var controlFileRE = regexp.MustCompile(`^thermal-(?:map(?:-[a-z]+)?|region-map)\.conf$`)
 
-// IsControlFile reports a map file that is never decoded or patched.
+// IsControlFile 判断是否为无需解码或修补的映射表文件。
 func IsControlFile(name string) bool { return controlFileRE.MatchString(name) }
 
-// Block is one [SECTION] of a profile: its byte range from the header to the
-// next header, and its fields (the last value of a repeated field wins).
+// Block 表示配置文件中的一个 [SECTION]：包含从段头到下一段头前的字节范围，
+// 以及解析出的字段映射（重复字段以最后一次出现的值为准）。
 type Block struct {
 	Name          string
 	Start, End    int
@@ -47,8 +47,8 @@ func checkPlaintext(blob []byte) error {
 	return nil
 }
 
-// sectionFields parses one section body (the header line is skipped); LF,
-// CR LF and a lone CR end a line, and text after # is a comment.
+// sectionFields 解析单个配置段正文（跳过段头行）；LF、CRLF 与单独的 CR 均视为行尾，
+// `#` 之后的文本视为注释。
 func sectionFields(raw []byte) (map[string][]string, []string) {
 	fields := map[string][]string{}
 	var dups []string
@@ -68,7 +68,7 @@ func sectionFields(raw []byte) (map[string][]string, []string) {
 	return fields, dups
 }
 
-// Blocks splits a plaintext profile into its sections.
+// Blocks 将明文配置文件按配置段拆分为 Block 列表。
 func Blocks(blob []byte) ([]Block, error) {
 	if err := checkPlaintext(blob); err != nil {
 		return nil, err
@@ -96,7 +96,7 @@ func Blocks(blob []byte) ([]Block, error) {
 	return result, nil
 }
 
-// Devices is the device field split on '+'; a section without one gives [""].
+// Devices 返回按 `+` 拆分的 device 字段值列表；缺少该字段时返回 `[""]`。
 func Devices(b Block) []string {
 	return strings.Split(strings.Join(b.Fields["device"], "+"), "+")
 }
@@ -156,7 +156,7 @@ func outside(vals []int64, lo, hi int64) bool {
 	return slices.ContainsFunc(vals, func(v int64) bool { return v < lo || v > hi })
 }
 
-// cut returns blob without the byte ranges of the given sections.
+// cut 返回移除指定配置段字节范围后的 blob 内容。
 func cut(blob []byte, remove []Block) []byte {
 	var out []byte
 	cursor := 0
@@ -172,7 +172,7 @@ func sha(b []byte) string {
 	return hex.EncodeToString(s[:])
 }
 
-// ---- dedicated GPU monitors ----
+// ---- 独立 GPU 监控段 ----
 
 var gpuFields = []string{"algo_type", "sensor", "device", "polling", "trig", "clr", "target", "reverse"}
 
@@ -211,28 +211,28 @@ func validateGPU(b Block) error {
 	return nil
 }
 
-// GPURemoved is one removed dedicated GPU monitor.
+// GPURemoved 表示单个被移除的独立 GPU 监控段。
 type GPURemoved struct {
 	Section string   `json:"section"`
 	SHA256  string   `json:"sha256"`
 	Targets []string `json:"targets"`
 }
 
-// GPUMixed is a retained section that names gpu among other devices.
+// GPUMixed 表示被保留的、在 device 中同时包含 gpu 与其他设备的混合配置段。
 type GPUMixed struct {
 	Section string   `json:"section"`
 	Devices []string `json:"devices"`
 }
 
-// GPUReport describes one GPU patch.
+// GPUReport 描述单次 GPU 裁剪结果。
 type GPUReport struct {
 	Removed               []GPURemoved
 	RetainedMixed         []GPUMixed
 	RemainingSectionCount int
 }
 
-// PatchGPU removes the validated monitor/device=gpu sections and keeps every
-// other byte; sections that name gpu with other devices are kept and listed.
+// PatchGPU 移除通过校验的 monitor/device=gpu 配置段并保留其余全部字节；
+// 同时包含 gpu 与其他设备的混合段会被保留并列入报告。
 func PatchGPU(blob []byte) ([]byte, GPUReport, error) {
 	src, err := Blocks(blob)
 	if err != nil {
@@ -282,18 +282,18 @@ func sameSections(a, b []Block) bool {
 	return slices.EqualFunc(a, b, func(x, y Block) bool { return x.Name == y.Name && bytes.Equal(x.Raw, y.Raw) })
 }
 
-// ---- wired-charge throttles ----
+// ---- 有线充电限流段 ----
 //
-// Removed are only two kinds of validated sections:
-//   - algo_type monitor, device battery, sensor VIRTUAL-SENSOR-FORMULA
-//     (MONITOR-BAT and scene-prefixed variants: drives cooling_device
-//     "battery" = wired_ctrl_limit, the 15-level per-path current table)
-//   - algo_type sic, device thermal_fcc_override, sensor VIRTUAL-SENSOR-FORMULA
-//     (SIC-BAT and variants: PID on body temperature writing wired_chg_curr;
-//     300-1000 mA above 45.5 C in the normal scene)
+// 仅移除以下两类通过格式校验的配置段：
+//   - `algo_type monitor`、`device battery`、`sensor VIRTUAL-SENSOR-FORMULA`
+//     （`MONITOR-BAT` 及其带场景前缀的变体：驱动 cooling_device "battery" = wired_ctrl_limit，
+//     即 15 档分路电流表）
+//   - `algo_type sic`、`device thermal_fcc_override`、`sensor VIRTUAL-SENSOR-FORMULA`
+//     （SIC-BAT 及其变体：按机身温度做 PID 控制写入 wired_chg_curr；常规场景下 45.5°C
+//     以上限制在 300-1000 mA）
 //
-// Sections naming other charge devices (wireless_charge, wls_*, charger temp,
-// BCL, TEMP_AWARE) are kept byte for byte. Unknown schemas fail.
+// 包含其他充电设备（wireless_charge、wls_*、charger temp、BCL、TEMP_AWARE）的配置段
+// 逐字节原样保留。未知结构一律报错。
 
 var (
 	monitorFields = gpuFields
@@ -320,7 +320,7 @@ func validateBatMonitor(b Block) error {
 	if !sameLengths(v) {
 		return profileErr("battery monitor threshold/target length mismatch %s", b.Name)
 	}
-	// targets are wired_ctrl_limit levels * 100 (+ optional 1-digit sub-level): 500..1515 observed
+	// target 为 wired_ctrl_limit 档位 * 100（可带 1 位子档位）：实测范围 500..1515
 	if outside(v[2], 0, 1600) {
 		return profileErr("battery monitor target outside inspected 0..1600 %s", b.Name)
 	}
@@ -355,8 +355,7 @@ func hasWired(dev []string) bool {
 	return slices.ContainsFunc(dev, func(d string) bool { return slices.Contains(wired, d) })
 }
 
-// classifyCharge returns the validated wired-charge sections to remove and
-// the sections naming other charge devices.
+// classifyCharge 返回通过校验、待移除的有线充电段，以及包含其他充电设备的保留段。
 func classifyCharge(src []Block) (remove, other []Block, err error) {
 	for _, b := range src {
 		dev := Devices(b)
@@ -379,17 +378,16 @@ func classifyCharge(src []Block) (remove, other []Block, err error) {
 	return remove, other, nil
 }
 
-// ChargeRemoved is one removed wired-charge section.
+// ChargeRemoved 表示单个被移除的有线充电段。
 type ChargeRemoved struct{ Section, Device, Algo string }
 
-// ChargeReport describes one charge patch.
+// ChargeReport 描述单次充电配置裁剪结果。
 type ChargeReport struct {
 	Removed             []ChargeRemoved
 	RetainedOtherCharge []string
 }
 
-// PatchCharge removes the validated wired-charge throttles and keeps every
-// other byte.
+// PatchCharge 移除通过校验的有线充电限流段并保留其余全部字节。
 func PatchCharge(blob []byte) ([]byte, ChargeReport, error) {
 	src, err := Blocks(blob)
 	if err != nil {

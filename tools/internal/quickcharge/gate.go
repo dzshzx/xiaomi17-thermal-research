@@ -1,11 +1,8 @@
-// Package quickcharge replays captured AArch64 instruction windows of the
-// pinned quick-charge KO offline: the temperature gate
-// (mca_quick_charge_can_tbat_do_charge, .text+0x83a4..0x84c0) and the BAA
-// updater (strategy_quickchg_smartchg_update_baa_para, 0xad1c..0xb0dc)
-// followed by the gate. Memory is synthetic; temperature, logging, FG
-// fast-charge, allocation, copy and free calls have explicit substitutes. No
-// device nodes are read or written; this is not a live hardware test or a
-// full charging model.
+// Package quickcharge 离线回放指定版本快充内核模块中采集到的 AArch64 指令窗口：
+// 温度条件判断（`mca_quick_charge_can_tbat_do_charge`，`.text+0x83a4..0x84c0`）以及
+// BAA 更新器（`strategy_quickchg_smartchg_update_baa_para`，`0xad1c..0xb0dc`）后接温度条件判断。
+// 内存均为模拟数据；温度、日志、FG 快充、内存分配、复制与释放调用均有显式替身。
+// 不读写任何设备节点；这既非真实硬件测试，也非完整充电模型。
 package quickcharge
 
 import (
@@ -23,13 +20,11 @@ import (
 	"strings"
 )
 
-// Pin is the SHA-256 of the only quick-charge KO the replay was checked against.
+// Pin 是该回放唯一核对过的指定版本快充内核模块的 SHA-256 摘要。
 const Pin = "5a6ecc2235540296c1adf1f2356e075f4797ca2f960d1ca1714a703e12911a18"
 
-// val is an integer as the replay sees it: the 64-bit pattern, and whether
-// the value is negative (an immediate or a sign-extended shift result).
-// Registers and memory hold only the low 64 bits; comparisons of raw values
-// need the sign.
+// val 表示回放视角下的整数：64 位比特模式，以及该值是否为负（立即数或符号扩展的移位结果）。
+// 寄存器与内存仅保存低 64 位；原始值比较需要保留符号标记。
 type val struct {
 	u   uint64
 	neg bool
@@ -48,7 +43,7 @@ func (a val) less(b val) bool {
 	return a.u < b.u
 }
 
-// signed is the two's-complement value of the low n bits.
+// signed 返回低 n 位的二进制补码有符号值。
 func signed(u uint64, n uint) int64 {
 	if n == 64 {
 		return int64(u)
@@ -67,7 +62,7 @@ type cmpState struct {
 	width uint
 }
 
-// gate is the register and memory state of one replay.
+// gate 保存单次温度条件回放的寄存器与内存状态。
 type gate struct {
 	code  map[uint64]insn
 	temp  int64
@@ -76,27 +71,25 @@ type gate struct {
 	path  []uint64
 	calls []gateCall
 	cmp   cmpState
-	// err is the first operand or call the replay could not execute; the
-	// run stops after the instruction that set it.
+	// err 记录回放中首个无法执行的操作数或调用错误；触发该错误后即停止运行。
 	err error
-	// sxtw lets a shift operand sign-extend a word (the updater needs it).
+	// sxtw 允许移位操作数对 32 位字做符号扩展（更新器指令需要）。
 	sxtw bool
-	// record, when set, sees every memory write.
+	// record 若非空，则记录每次内存写入。
 	record func(a uint64, n int, v uint64)
 }
 
-// Synthetic addresses of the driver structure, the temperature table and the stack.
+// 驱动结构体、温度表与栈的模拟基址。
 const (
 	addrD = 0x100000
 	addrT = 0x200000
 	addrS = 0x300000
 )
 
-// tableRow is the part of a temperature table row the replay uses: the
-// temperature bounds and hysteresis (0..3) and the maximum current (4).
+// tableRow 表示回放使用的温度表行片段：温度上下界与回差（0..3）以及最大电流（4）。
 type tableRow [5]int64
 
-// row is table[i]; a negative i counts from the end.
+// row 返回 `table[i]`；负索引从表尾倒数。
 func row(table []tableRow, i int) tableRow {
 	if i < 0 {
 		i += len(table)
@@ -122,7 +115,7 @@ func newGate(code map[uint64]insn, table []tableRow, temp int64, previous int, h
 		for j := range 5 {
 			g.put(base+uint64(j*4), uint64(rw[j]), 4)
 		}
-		// Minimal usable normal volt table, no FFC; the volt contents aren't read here.
+		// 最小可用的常规电压表（无 FFC）；此处不读取电压表具体内容。
 		v := uint64(0)
 		if rw[4] != 0 {
 			v = 0x400000
@@ -139,7 +132,7 @@ func b2u(b bool) uint64 {
 	return 0
 }
 
-// fail records the first error of the run.
+// fail 记录本次运行遇到的第一个错误。
 func (g *gate) fail(format string, a ...any) {
 	if g.err == nil {
 		g.err = fmt.Errorf(format, a...)
@@ -159,8 +152,7 @@ func (g *gate) get(k string) val {
 	return unsigned(g.r[k])
 }
 
-// immediate parses an operand literal: optional sign, then decimal or
-// 0x-prefixed hexadecimal digits.
+// immediate 解析操作数字面量：可选符号后接十进制或 0x 前缀十六进制数字。
 func (g *gate) immediate(s string) val {
 	neg := strings.HasPrefix(s, "-")
 	t := strings.TrimPrefix(strings.TrimPrefix(s, "-"), "+")
@@ -251,7 +243,7 @@ func (g *gate) shift(v val, s string) val {
 	return v
 }
 
-// operands splits an operand list on the commas outside brackets.
+// operands 按方括号外的逗号拆分操作数列表。
 func operands(s string) []string {
 	var out []string
 	start := 0
@@ -269,7 +261,7 @@ func operands(s string) []string {
 	return append(out, s[start:])
 }
 
-// insideBrackets reports a ']' before any '[' in rest.
+// insideBrackets 判断 rest 中是否在遇到 `'['` 之前先出现 `']'`。
 func insideBrackets(rest string) bool {
 	for _, c := range rest {
 		switch c {
@@ -311,9 +303,8 @@ func splitArg(arg string) []string {
 	return operands(strings.TrimSpace(head))
 }
 
-// widthUnlessW is 32 for a w register and 64 otherwise; widthIfX is 64 for
-// an x register and 32 otherwise (the gate and the updater differ on xzr/wzr
-// and sp only in which spelling they test).
+// widthUnlessW 对 w 寄存器返回 32，否则返回 64；widthIfX 对 x 寄存器返回 64，否则返回 32
+// （温度条件判断与更新器在 xzr/wzr 和 sp 上的区别仅在于各自检测的前缀字母）。
 func widthUnlessW(reg string) uint {
 	if strings.HasPrefix(reg, "w") {
 		return 32
@@ -328,7 +319,7 @@ func widthIfX(reg string) uint {
 	return 32
 }
 
-// Gate opcode handlers; each returns the branch target, or ok=false to fall through.
+// 温度条件判断指令处理函数；返回跳转目标及是否跳转（false 表示顺序执行下一条）。
 type gateOp func(g *gate, op, arg string, a []string) (uint64, bool)
 
 var gateOps = map[string]gateOp{
@@ -339,7 +330,7 @@ var gateOps = map[string]gateOp{
 	"b": (*gate).opB, "b.": (*gate).opBCond, "cbz": (*gate).opCbz, "cbnz": (*gate).opCbz, "tbz": (*gate).opTbz, "tbnz": (*gate).opTbz,
 }
 
-// run executes the gate window and returns its result.
+// run 执行温度条件判断指令窗口并返回结果。
 func (g *gate) run() (gateResult, error) {
 	pc := uint64(0x83a4)
 	for range 600 {
@@ -380,15 +371,14 @@ func hexList(xs []uint64) []string {
 	return out
 }
 
-// gateCall is one call of the FG fast-charge substitute.
+// gateCall 记录对 FG 快充替身函数的一次调用。
 type gateCall struct {
 	Name  string `json:"name"`
 	Value uint64 `json:"value"`
 }
 
-// gateResult is the state the gate window leaves: its return value, the
-// temperature it read, the new table index and hysteresis direction, the
-// executed addresses and the substituted fast-charge calls.
+// gateResult 保存温度条件判断窗口退出时的状态：返回值、读取的温度、
+// 新的温度表索引与回差方向、执行过的指令地址以及被替换的快充调用记录。
 type gateResult struct {
 	Return          int64      `json:"return"`
 	DegreesC        int64      `json:"degrees_c"`
@@ -411,7 +401,7 @@ func (g *gate) result() gateResult {
 }
 
 func (g *gate) opBL(_, arg string, _ []string) (uint64, bool) {
-	// Explicit substitutes for the external calls; anything else is out of scope.
+	// 外部调用的显式替身；其余未覆盖的调用一律报错中止。
 	switch name := g.callee(arg); name {
 	case "strategy_class_fg_ops_get_temperature":
 		g.put(g.get("x0").u, uint64(g.temp), 4)
@@ -562,7 +552,7 @@ func (g *gate) opTbz(op, _ string, a []string) (uint64, bool) {
 	return g.branchTarget(a[2]), on == (op == "tbnz")
 }
 
-// ---- inputs ----
+// ---- 输入读取 ----
 
 func textSection(blob []byte) ([]byte, error) {
 	f, err := elf.NewFile(bytes.NewReader(blob))
@@ -581,9 +571,8 @@ var (
 	functionRE = regexp.MustCompile(`^[0-9a-f]+ <(.+)>:$`)
 )
 
-// loadCode disassembles the pinned KO once with objdump and returns the
-// instructions of each named function, in order, every instruction word
-// checked against the .text bytes.
+// loadCode 使用 objdump 对指定版本的 KO 反汇编一次，按顺序返回各命名函数的指令映射，
+// 并逐条核对指令字与 .text 段字节是否一致。
 func loadCode(path string, functions ...string) ([]map[uint64]insn, error) {
 	blob, err := os.ReadFile(path)
 	if err != nil {
@@ -639,8 +628,7 @@ func reversedEqual(a, b []byte) bool {
 	return true
 }
 
-// readTable reads a captured NUL-separated temperature table of rows of
-// nine values, of which the replay uses the first five, and its SHA-256.
+// readTable 读取采集到的 NUL 分隔温度表（每行 9 个值，回放仅使用前 5 个）及其 SHA-256。
 func readTable(path string) ([]tableRow, string, error) {
 	b, err := os.ReadFile(path)
 	if err != nil {
@@ -664,7 +652,7 @@ func readTable(path string) ([]tableRow, string, error) {
 	return table, hex.EncodeToString(sum[:]), nil
 }
 
-// hotIndex is the index of the 48 C row.
+// hotIndex 返回 48°C 所在行的索引。
 func hotIndex(table []tableRow) (int, error) {
 	for i, t := range table {
 		if t[0] == 48 {

@@ -11,7 +11,7 @@ import (
 	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/cli"
 )
 
-// CheckError is a failed replay check.
+// CheckError 表示未通过的回放检查。
 type CheckError struct {
 	Name    string
 	Details map[string]any
@@ -22,15 +22,14 @@ func (e *CheckError) Error() string {
 	return fmt.Sprintf("check failed: %s %s", e.Name, details)
 }
 
-// checkCase is one passed replay check and the values it looked at.
+// checkCase 记录一条已通过的回放检查及其核对的数值。
 type checkCase struct {
 	Name    string         `json:"name"`
 	Passed  bool           `json:"passed"`
 	Details map[string]any `json:"details"`
 }
 
-// replay runs fixture updates on one ATL table; a failed check fails the
-// run, a passed one is recorded in cases.
+// replay 在单个 ATL 温度表上执行预设更新序列；检查失败时终止运行，通过的检查记入 cases。
 type replay struct {
 	ucode, gcode map[uint64]insn
 	table        []tableRow
@@ -46,8 +45,7 @@ func newReplay(ucode, gcode map[uint64]insn, table []tableRow) (*replay, error) 
 	return &replay{ucode: ucode, gcode: gcode, table: table, hot: hot, cold: hot - 1}, nil
 }
 
-// create runs the updater; with seed, its hot row starts as a copy of seed's
-// and allocations start at alloc.
+// create 运行更新器；若传入 seed，其高温行初始复制自 seed，内存分配从 alloc 开始。
 func (r *replay) create(ffc bool, cur uint64, seed *update, alloc uint64) (*update, error) {
 	u := newUpdate(r.ucode, r.table, r.hot, ffc, [][3]uint64{{4000, cur, 100}}, 0)
 	if seed != nil {
@@ -126,7 +124,7 @@ func (s *steps) singleUpdates() (normal, ffc *update) {
 
 func (s *steps) combined() *update {
 	both := s.create(false, 1000, nil, 0)
-	// Retain this updater's payload and allocator, but copy the first synthetic update's table.
+	// 保留本次更新器的载荷与分配器，但复制第一次模拟更新得到的温度表。
 	u := s.create(true, 1000, both, 0x610000)
 	for _, temp := range []int64{480, 490, 550, 800} {
 		g := s.gate(u, temp)
@@ -173,8 +171,8 @@ func parseReplayArgs(args []string) (cli.Args, []tableRow, string, error) {
 	return a, table, tableSHA, err
 }
 
-// RunBAA executes the real BAA updater core followed by the temperature gate.
-// Usage: quickcharge-baa KO TABLE OUTPUT.json
+// RunBAA 执行真实的 BAA 更新器核心逻辑，随后执行温度条件判断。
+// 用法：`quickcharge-baa KO TABLE OUTPUT.json`
 func RunBAA(args []string, stdout io.Writer) error {
 	a, table, tableSHA, err := parseReplayArgs(args)
 	if err != nil {
@@ -231,7 +229,7 @@ var gateCases = []struct {
 	{450, true, 1, false, 0}, {470, true, 0, false, 0},
 }
 
-// gateCase is the result of one gate case with the case's inputs.
+// gateCase 保存单条温度条件测试用例的输入参数与回放结果。
 type gateCase struct {
 	gateResult
 	TempDeciC      int64 `json:"temp_deci_c"`
@@ -242,8 +240,8 @@ type gateCase struct {
 	Passed         bool  `json:"passed"`
 }
 
-// RunGate replays the temperature gate on each table case.
-// Usage: quickcharge-gate KO TABLE OUTPUT.json
+// RunGate 在每组温度表用例上回放温度条件判断逻辑。
+// 用法：`quickcharge-gate KO TABLE OUTPUT.json`
 func RunGate(args []string, stdout io.Writer) error {
 	a, table, tableSHA, err := parseReplayArgs(args)
 	if err != nil {

@@ -6,13 +6,10 @@ import (
 	"mvdan.cc/sh/v3/syntax"
 )
 
-// splitWords splits one script line into words with the quoting rules of the
-// POSIX shell: blanks separate words, single quotes keep everything, double
-// quotes keep everything except that a backslash escapes $ ` " and \, a
-// backslash elsewhere keeps the next character, and # at the start of a word
-// begins a comment. A line is one simple command. Nothing is expanded:
-// $ and ` outside single quotes, and operators such as ; | & < > ( ), are
-// errors (put such text in single quotes); ~, * and braces stay as written.
+// splitWords 按 POSIX shell 引号规则将一行脚本拆分为参数词：空白分隔词，单引号内原样保留，
+// 双引号内除反斜杠转义 `$`、“ ` “、`"` 与 `\` 外均原样保留，引号外反斜杠保留下一字符，
+// 词首的 `#` 开启注释。每行只能是一条简单命令，不做任何展开：单引号外的 `$` 与 “ ` “
+// 以及 `;`、`|`、`&`、`<`、`>`、`(`、`)` 等操作符均报错（需放入单引号）；`~`、`*` 与花括号保持原样。
 func splitWords(line string) ([]string, error) {
 	line = strings.TrimSuffix(strings.TrimSuffix(line, "\n"), "\r")
 	f, err := syntax.NewParser(syntax.Variant(syntax.LangPOSIX)).Parse(strings.NewReader(line), "")
@@ -40,8 +37,7 @@ func splitWords(line string) ([]string, error) {
 	return words, nil
 }
 
-// unquote writes the text of one word part with its quotes and escapes
-// removed; false for a part that would expand.
+// unquote 去除单个词片段的引号与转义并写入 b；遇到需要展开的片段时返回 false。
 func unquote(b *strings.Builder, p syntax.WordPart) bool {
 	switch p := p.(type) {
 	case *syntax.Lit:
@@ -68,9 +64,8 @@ func unquote(b *strings.Builder, p syntax.WordPart) bool {
 	return true
 }
 
-// unescape writes s with each backslash removed that escapes the following
-// character: any character when special is empty (outside quotes), else only
-// one of special.
+// unescape 去除 s 中转义后继字符的反斜杠并写入 b：special 为空（引号外）时转义任意字符，
+// 否则仅转义 special 中的字符。
 func unescape(b *strings.Builder, s, special string) {
 	for i := 0; i < len(s); i++ {
 		if s[i] != '\\' || i+1 == len(s) {

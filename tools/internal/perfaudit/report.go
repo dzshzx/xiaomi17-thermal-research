@@ -11,10 +11,10 @@ import (
 	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/cli"
 )
 
-// bindings maps logical clusters to physical ones.
+// bindings 将逻辑簇映射到物理簇。
 type bindings map[int64]int64
 
-// parseBindings reads explicit logical:physical bindings such as 0:0,2:1.
+// parseBindings 解析显式的 logical:physical 绑定字符串（如 0:0,2:1）。
 func parseBindings(text string, tables map[int64][]int64) (bindings, error) {
 	b := bindings{}
 	for _, token := range strings.Split(text, ",") {
@@ -97,7 +97,7 @@ func (s *auditState) annotate(r *Resource) error {
 	return nil
 }
 
-// configRecord is one selected Config element of a source file.
+// configRecord 表示源文件中选中的单个 Config 元素。
 type configRecord struct {
 	SourceFile string            `json:"source_file"`
 	Metadata   map[string]string `json:"metadata"`
@@ -156,7 +156,7 @@ func hashes(paths []string, keys []string) (map[string]string, error) {
 	return o, nil
 }
 
-// auditReport is the perf-audit JSON report.
+// auditReport 是 perf-audit 输出的 JSON 报告。
 type auditReport struct {
 	Scope                string            `json:"scope"`
 	Platform             platformInfo      `json:"platform"`
@@ -191,8 +191,8 @@ func loadAudit(a cli.Args) (*auditState, []string, error) {
 	return s, paths, err
 }
 
-// RunAudit audits the Perf XML snapshots of a directory into a new JSON report.
-// Usage: perf-audit SNAPSHOT_DIR [--platform canoe] [--logical-clusters 0:0,2:1] --freq0 F --freq6 F --output NEW.json
+// RunAudit 审计指定目录下的 Perf XML 快照，并将结果写入新的 JSON 报告。
+// 用法：`perf-audit SNAPSHOT_DIR [--platform canoe] [--logical-clusters 0:0,2:1] --freq0 F --freq6 F --output NEW.json`
 func RunAudit(args []string, stdout io.Writer) error {
 	a, err := cli.Parse(args, 1, []string{"platform", "logical-clusters", "freq0", "freq6", "output"}, nil)
 	if err != nil {

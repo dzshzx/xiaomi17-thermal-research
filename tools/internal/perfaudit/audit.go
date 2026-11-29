@@ -1,9 +1,7 @@
-// Package perfaudit decodes captured Qualcomm Perf XML offline, including the
-// length-prefixed vector payloads, and builds the narrow UI-hint candidate.
-// It reads only explicit file inputs and writes reports and candidate files;
-// it never writes a performance node. Legacy frequency outputs are
-// predictions from ordinary captured lists, not live Perf caches, active
-// resource arbitration, or proof of the syscall writer.
+// Package perfaudit 离线解析采集到的高通 Perf XML（含带长度前缀的向量载荷），
+// 并构建精简版 UI-hint 候选文件。它仅读取显式指定的文件输入并写出报告与候选文件，
+// 绝不写入任何性能节点。旧版频率输出是基于常规采集列表的预测，而非运行中 Perf 缓存、
+// 实时资源仲裁或系统调用写入方的实证。
 package perfaudit
 
 import (
@@ -20,7 +18,7 @@ import (
 	"strings"
 )
 
-// AuditError is a malformed or unsupported input.
+// AuditError 表示格式错误或不受支持的输入。
 type AuditError struct{ Msg string }
 
 func (e *AuditError) Error() string { return e.Msg }
@@ -29,8 +27,7 @@ func auditErr(format string, a ...any) error { return &AuditError{Msg: fmt.Sprin
 
 var numberRE = regexp.MustCompile(`^-?(?:0[xX][0-9a-fA-F]+|[0-9]+)$`)
 
-// Number parses a decimal or 0x-prefixed numeric token (surrounding
-// whitespace allowed). Values beyond int64 saturate.
+// Number 解析十进制或 0x 前缀的数字字段（允许前后空白）。超出 int64 范围时截断至边界值。
 func Number(s string) (int64, error) {
 	t := strings.TrimSpace(s)
 	if !numberRE.MatchString(t) {
@@ -41,39 +38,38 @@ func Number(s string) (int64, error) {
 	if i := strings.IndexAny(t, "xX"); i > 0 {
 		digits, base = t[:i-1]+t[i+1:], 16
 	}
-	// Out of range, ParseInt returns the int64 bound of the value's sign.
+	// 超出范围时，ParseInt 会返回对应符号的 int64 边界值。
 	n, _ := strconv.ParseInt(digits, base, 64)
 	return n, nil
 }
 
-// Resource is one opcode resource of a Resources string.
+// Resource 表示 Resources 字符串中的单个 opcode 资源项。
 type Resource struct {
-	Kind                  string // scalar or vector
-	Value                 int64  // scalar value
-	Count                 int64  // vector length
+	Kind                  string // scalar（标量）或 vector（向量）
+	Value                 int64  // 标量值
+	Count                 int64  // 向量长度
 	Payload               []int64
 	Opcode                string
 	Major, Minor, Cluster int64
 	TokenStart, TokenEnd  int
-	// ann is what the audit adds: the resource mapping and, for the legacy
-	// CPU frequency resources, the frequency prediction.
+	// ann 保存审计附加信息：资源映射表，以及（针对旧版 CPU 频率资源的）频率预测。
 	ann *annotation
 }
 
-// annotation is the audit's view of one resource.
+// annotation 表示审计结果对单个资源的注释信息。
 type annotation struct {
 	Mapping   map[string]string `json:"mapping"`
 	Supported bool              `json:"supported"`
-	// Set when the logical cluster has no explicit binding.
+	// 当逻辑簇缺少显式绑定时设置。
 	ResolutionScope string `json:"resolution_scope,omitempty"`
-	// Set when it has one.
+	// 当逻辑簇已有显式绑定时设置。
 	PhysicalCluster     *int64  `json:"physical_cluster,omitempty"`
 	CPUs                []int64 `json:"cpus,omitzero"`
 	FrequencyPrediction any     `json:"frequency_prediction,omitempty"`
 }
 
-// resourceJSON is a resource as the reports write it: value for a scalar,
-// count and payload for a vector, then the opcode fields and the annotation.
+// resourceJSON 是写入报告时的资源结构：标量带 value，向量带 count 与 payload，
+// 后接 opcode 字段及注释信息。
 type resourceJSON struct {
 	Kind             string  `json:"kind"`
 	Value            *int64  `json:"value,omitempty"`
@@ -89,7 +85,7 @@ type resourceJSON struct {
 	*annotation
 }
 
-// MarshalJSON writes the resource as the reports write it.
+// MarshalJSON 按报告所需的格式序列化资源项。
 func (r *Resource) MarshalJSON() ([]byte, error) {
 	j := resourceJSON{Kind: r.Kind, Opcode: r.Opcode, Major: r.Major, Minor: r.Minor, Cluster: r.Cluster,
 		TokenStart: r.TokenStart, TokenEnd: r.TokenEnd, annotation: r.ann}
@@ -129,8 +125,7 @@ func parseResource(values []int64, start int) (*Resource, int, error) {
 	return r, i, nil
 }
 
-// ParseResources parses a comma-separated Resources string; one trailing
-// empty token is allowed.
+// ParseResources 解析逗号分隔的 Resources 字符串；允许末尾存在一个空项。
 func ParseResources(text string) ([]*Resource, error) {
 	raw := strings.Split(text, ",")
 	if strings.TrimSpace(raw[len(raw)-1]) == "" {
@@ -174,7 +169,7 @@ func readXML(path string) (*element, error) {
 
 type resKey struct{ major, minor int64 }
 
-// resourceMap maps (major, minor) to the merged attributes of the resource.
+// resourceMap 将 (major, minor) 映射到合并后的资源属性集合。
 type resourceMap map[resKey]map[string]string
 
 func (m resourceMap) entry(k resKey) map[string]string {
@@ -250,8 +245,7 @@ func targetsInclude(e *element, platform string) bool {
 	return false
 }
 
-// buildResourceMap merges the common resources with the target overrides
-// that apply to platform.
+// buildResourceMap 将通用资源配置与适用于指定 platform 的目标覆盖项合并。
 func buildResourceMap(common, target, platform string) (resourceMap, error) {
 	m, err := commonResources(common)
 	if err != nil {
@@ -294,7 +288,7 @@ type platformInfo struct {
 	Clusters []cluster `json:"clusters"`
 }
 
-// optAttr is an attribute value, nil when absent.
+// optAttr 返回属性值指针，属性缺失时返回 nil。
 func optAttr(e *element, name string) *string {
 	if v, ok := e.Get(name); ok {
 		return &v
@@ -384,13 +378,13 @@ func frequencies(path string) ([]int64, error) {
 	return values, nil
 }
 
-// negativeRequest is the prediction of a negative legacy value.
+// negativeRequest 表示负值旧版请求值的预测结果。
 type negativeRequest struct {
 	Prediction string `json:"prediction"`
 	Raw        int64  `json:"raw"`
 }
 
-// frequencyPrediction is the predicted frequency of a legacy MHz request.
+// frequencyPrediction 表示旧版 MHz 请求的频率预测结果。
 type frequencyPrediction struct {
 	InputUnit         string `json:"input_unit"`
 	RequestedKHz      int64  `json:"requested_khz"`

@@ -1,6 +1,6 @@
 package webuivd
 
-// Cases of the functions that parse system output. No device is touched.
+// 系统输出解析函数的测试用例。全程不触碰真实设备。
 
 import (
 	"errors"
@@ -36,13 +36,13 @@ func frame(t *testing.T, did int, comp string) (Frame, bool) {
 
 func TestWebUIVD(t *testing.T) {
 	comp := "com.manager.app/.ui.webui.xyzActivity"
-	if f, ok := frame(t, 21, comp); !ok || f != (Frame{363, 129, 1464, 2527}) { // entry animation: the area still scales
+	if f, ok := frame(t, 21, comp); !ok || f != (Frame{363, 129, 1464, 2527}) { // 入场动画期间区域仍在缩放
 		t.Errorf("display 21: %v %v", f, ok)
 	}
 	if f, ok := frame(t, 0, comp); !ok || f != (Frame{0, 0, 1220, 2656}) {
 		t.Errorf("display 0: %v %v", f, ok)
 	}
-	if _, ok := frame(t, 22, comp); ok { // not visible yet
+	if _, ok := frame(t, 22, comp); ok { // 尚未可见
 		t.Error("display 22 should be absent")
 	}
 	if _, ok := frame(t, 5, comp); ok {

@@ -22,9 +22,8 @@ var (
 	skipRoles  = []string{"InlineTextBox", "LineBreak"}
 )
 
-// hitTestJS runs on the element to click: it scrolls the element to the
-// middle of the viewport and returns its centre, or why the centre is
-// covered or the element has no size.
+// hitTestJS 在待点击元素上执行：先将该元素滚动到视口中央，再返回其中心坐标；
+// 若中心位置被遮挡或元素尺寸为零，则返回原因。
 const hitTestJS = `function(){
   this.scrollIntoView({block:'center',inline:'center'});
   const r = this.getBoundingClientRect();
@@ -38,10 +37,10 @@ const hitTestJS = `function(){
   return {ok:true, x:x, y:y};
 }`
 
-// Page is a DevTools session on one page.
+// Page 表示单个页面上的 DevTools 会话。
 type Page struct{ s *session }
 
-// openPage connects to the chosen page and enables the domains it reads.
+// openPage 连接到选定页面并启用需要读取的协议域。
 func openPage(endpointSpec, match string) (*Page, error) {
 	e, err := parseEndpoint(endpointSpec)
 	if err != nil {
@@ -67,8 +66,7 @@ func openPage(endpointSpec, match string) (*Page, error) {
 
 func (p *Page) close() { p.s.close() }
 
-// evaluate runs an expression in the page and returns its value as JSON
-// (nil for undefined).
+// evaluate 在页面中执行表达式并以 JSON 返回求值结果（结果为 undefined 时返回 nil）。
 func (p *Page) evaluate(expr string) (json.RawMessage, error) {
 	var r struct {
 		Result struct {
@@ -87,8 +85,7 @@ func (p *Page) evaluate(expr string) (json.RawMessage, error) {
 	return r.Result.Value, nil
 }
 
-// Node is one accessibility node that is not ignored. State holds the
-// properties of stateProps that are on (see isSet).
+// Node 表示一个未被忽略的无障碍节点。State 保存 stateProps 中处于开启状态的属性（见 isSet）。
 type Node struct {
 	ID, Parent string
 	Role, Name string
@@ -99,8 +96,7 @@ type Node struct {
 	DOM        int64
 }
 
-// axValue is the decoded value of an AX value (numbers as json.Number); def
-// when absent.
+// axValue 解码无障碍属性值（数字保留为 json.Number）；值缺失时返回 def。
 func axValue(v *accessibility.Value, def any) any {
 	if v == nil || len(v.Value) == 0 {
 		return def
@@ -114,8 +110,7 @@ func axValue(v *accessibility.Value, def any) any {
 	return x
 }
 
-// isSet reports a property value that is on: anything but null, false,
-// numeric zero, "false" and "".
+// isSet 判断属性值是否处于开启状态：除 null、false、数值 0、"false" 与 "" 之外均视为开启。
 func isSet(v any) bool {
 	switch x := v.(type) {
 	case nil:
@@ -154,8 +149,7 @@ func nodeState(n *accessibility.Node) (map[string]any, any) {
 	return state, vt
 }
 
-// nodes returns the accessibility nodes that are not ignored, each with the
-// nearest ancestor that is not ignored as its parent.
+// nodes 返回未被忽略的无障碍节点列表，每个节点的 Parent 指向最近一个未被忽略的祖先节点。
 func (p *Page) nodes() ([]Node, error) {
 	var r accessibility.GetFullAXTreeResult
 	if err := p.s.call(accessibility.CommandGetFullAXTree, nil, &r); err != nil {
@@ -221,7 +215,7 @@ func (p *Page) resolve(n Node) (string, error) {
 	return r.Object.ObjectID, err
 }
 
-// hit is the result of hitTestJS.
+// hit 保存 hitTestJS 的探测结果。
 type hit struct {
 	OK  bool    `json:"ok"`
 	Why string  `json:"why"`
@@ -239,9 +233,8 @@ func (p *Page) probe(obj string) (hit, error) {
 	return r.Result.Value, err
 }
 
-// settledHit returns the click position once it holds for two reads in a
-// row: while a dialog slides in or the page scrolls the position moves,
-// and a click then misses.
+// settledHit 在连续两次读取位置不变后返回点击坐标：弹窗滑入或页面滚动期间元素位置会移动，
+// 此时直接点击容易点偏。
 func (p *Page) settledHit(obj string) (hit, error) {
 	h, err := p.probe(obj)
 	end := time.Now().Add(2 * time.Second)
@@ -259,9 +252,8 @@ func (p *Page) settledHit(obj string) (hit, error) {
 	return h, err
 }
 
-// click scrolls the element to the middle of the viewport, checks that the
-// topmost element at the click position is it (or inside it), then sends a
-// real mouse press and release.
+// click 将元素滚动到视口中央，确认点击位置最上层就是该元素（或其子元素），
+// 然后发送真实的鼠标按下与抬起事件。
 func (p *Page) click(role, name string, contains bool) (Node, error) {
 	n, err := p.find(role, name, contains, nil)
 	if err != nil {
@@ -302,8 +294,7 @@ func (p *Page) setValue(role, name, value string) error {
 		"functionDeclaration": `function(v){this.focus();this.value=v;this.dispatchEvent(new Event("input",{bubbles:true}));this.dispatchEvent(new Event("change",{bubbles:true}));}`}, nil)
 }
 
-// waitIdle waits for main's aria-busy to become false (the page is filled
-// from the latest snapshot).
+// waitIdle 等待 main 元素的 aria-busy 变为 false（表示页面已根据最新快照填充完成）。
 func (p *Page) waitIdle(timeout time.Duration) error {
 	end := time.Now().Add(timeout)
 	for time.Now().Before(end) {

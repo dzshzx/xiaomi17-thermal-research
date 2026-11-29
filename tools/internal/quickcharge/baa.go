@@ -7,8 +7,7 @@ import (
 	"strings"
 )
 
-// update runs the BAA updater on synthetic memory. Fixture currents are
-// algorithm inputs, not approved charging settings or device values.
+// update 在模拟内存上运行 BAA 更新器。预设电流仅为算法输入，并非核准的充电设置或设备实测值。
 type update struct {
 	*gate
 	table            []tableRow
@@ -16,7 +15,7 @@ type update struct {
 	writes           [][3]uint64
 	frees            []uint64
 	allocations      int
-	allocationFailAt int // 0: never
+	allocationFailAt int // 0 表示永不失败
 }
 
 const payload = 0x500000
@@ -81,7 +80,7 @@ var updateOps = map[string]updateOp{
 	"b": (*update).branch, "nop": (*update).nop,
 }
 
-// step executes the updater instruction at pc and returns the next pc.
+// step 执行 pc 处的更新器指令并返回下一条 pc。
 func (u *update) step(pc uint64) (uint64, error) {
 	in, ok := u.code[pc]
 	if !ok {
@@ -292,10 +291,10 @@ func (u *update) condition(c string) bool {
 	return false
 }
 
-// gateFrom runs the gate on a copy of the updater's memory.
+// gateFrom 在更新器内存副本上运行温度条件判断逻辑。
 func gateFrom(up *update, code map[uint64]insn, temp int64, previous int, hys int64, running bool) (gateResult, error) {
 	g := newGate(code, up.table, temp, previous, hys, running)
-	// All copied memory is synthetic; preserve updater's new voltage tables.
+	// 所有复制的内存均为模拟数据；保留更新器生成的新电压表。
 	g.mem = make(map[uint64]byte, len(up.mem))
 	for k, v := range up.mem {
 		g.mem[k] = v

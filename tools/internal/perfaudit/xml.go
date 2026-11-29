@@ -9,9 +9,8 @@ import (
 	"strings"
 )
 
-// element is an XML element tree: text before the first child, tail after
-// the element, attributes in document order. A comment is an element with
-// comment set and its text in Text.
+// element 表示 XML 元素树：包含第一个子元素前的文本、元素后的尾随文本以及按文档顺序排列的属性。
+// 注释节点同样使用 element 表示，其中 comment 为 true 且内容存放在 Text 中。
 type element struct {
 	Tag      string
 	Attrs    []xml.Attr
@@ -21,7 +20,7 @@ type element struct {
 	comment  bool
 }
 
-// Get returns an attribute value and whether it is present.
+// Get 返回指定属性值及其是否存在。
 func (e *element) Get(name string) (string, bool) {
 	for _, a := range e.Attrs {
 		if a.Name.Local == name {
@@ -31,7 +30,7 @@ func (e *element) Get(name string) (string, bool) {
 	return "", false
 }
 
-// GetOr returns an attribute value or def.
+// GetOr 返回指定属性值，属性不存在时返回 def。
 func (e *element) GetOr(name, def string) string {
 	if v, ok := e.Get(name); ok {
 		return v
@@ -39,7 +38,7 @@ func (e *element) GetOr(name, def string) string {
 	return def
 }
 
-// Set replaces an attribute value or appends the attribute.
+// Set 替换已有属性值或追加新属性。
 func (e *element) Set(name, value string) {
 	for i := range e.Attrs {
 		if e.Attrs[i].Name.Local == name {
@@ -50,7 +49,7 @@ func (e *element) Set(name, value string) {
 	e.Attrs = append(e.Attrs, xml.Attr{Name: xml.Name{Local: name}, Value: value})
 }
 
-// attrs returns the attributes by local name; a later duplicate wins.
+// attrs 按局部名称返回属性映射；若存在同名重复属性，后者覆盖前者。
 func attrs(e *element) map[string]string {
 	m := map[string]string{}
 	for _, a := range e.Attrs {
@@ -59,7 +58,7 @@ func attrs(e *element) map[string]string {
 	return m
 }
 
-// Find returns the first direct child with the tag.
+// Find 返回第一个匹配指定标签的直接子元素。
 func (e *element) Find(tag string) *element {
 	for _, c := range e.Children {
 		if !c.comment && c.Tag == tag {
@@ -69,7 +68,7 @@ func (e *element) Find(tag string) *element {
 	return nil
 }
 
-// FindAll returns the direct children with the tag.
+// FindAll 返回所有匹配指定标签的直接子元素。
 func (e *element) FindAll(tag string) []*element {
 	var out []*element
 	for _, c := range e.Children {
@@ -80,8 +79,7 @@ func (e *element) FindAll(tag string) []*element {
 	return out
 }
 
-// Iter returns the element and its descendants with the tag in document
-// order; an empty tag means every element (comments excluded).
+// Iter 按文档顺序返回当前元素及其所有匹配标签的后代元素；tag 为空时返回全部元素（不含注释）。
 func (e *element) Iter(tag string) []*element {
 	var out []*element
 	var walk func(*element)
@@ -99,9 +97,8 @@ func (e *element) Iter(tag string) []*element {
 
 var errNamespace = errors.New("unsupported XML namespace")
 
-// parseXML parses a document into its root element. Comments inside the root
-// are kept when comments is set; processing instructions and comments
-// outside the root are dropped. Namespaced names are refused.
+// parseXML 将文档解析为根元素。若 comments 为 true，则保留根元素内部的注释；
+// 根元素外部的处理指令与注释一律丢弃。拒绝含命名空间的名称。
 func parseXML(blob []byte, comments bool) (*element, error) {
 	d := xml.NewDecoder(bytes.NewReader(normalizeAttrWhitespace(blob)))
 	var root *element
@@ -175,10 +172,9 @@ var (
 		"\r", "&#13;", "\n", "&#10;", "\t", "&#09;")
 )
 
-// serialize writes root after an XML declaration with single quotes:
-// attributes in document order with &, <, >, ", CR, LF and tab escaped,
-// text and tails with &, < and > escaped, comments as they were, and an
-// element without text or children as <Tag />.
+// serialize 在单引号 XML 声明之后写出 root：属性按文档顺序输出并对 `&`、`<`、`>`、`"`、
+// CR、LF 和制表符进行转义；正文与尾随文本仅转义 `&`、`<` 和 `>`；注释保持原样；
+// 无正文与子元素的空元素输出为 `<Tag />`。
 func serialize(root *element) []byte {
 	var b bytes.Buffer
 	b.WriteString("<?xml version='1.0' encoding='utf-8'?>\n")
@@ -207,10 +203,9 @@ func writeElement(b *bytes.Buffer, e *element) {
 	b.WriteString(cdataEscaper.Replace(e.Tail))
 }
 
-// normalizeAttrWhitespace turns each literal tab, newline, carriage return or
-// CR LF inside an attribute value into one space, the attribute-value
-// normalization of XML 1.0 (3.3.3) that expat applies and encoding/xml does
-// not. Character references such as &#10; are left for the decoder.
+// normalizeAttrWhitespace 将属性值中的字面制表符、换行符、回车符或 CRLF 转换为单个空格，
+// 即 expat 执行而标准库 encoding/xml 未执行的 XML 1.0 (3.3.3) 属性值空白规范化；
+// 形如 `&#10;` 的字符引用保留给解码器处理。
 func normalizeAttrWhitespace(b []byte) []byte {
 	out := make([]byte, 0, len(b))
 	for i := 0; i < len(b); {
@@ -229,8 +224,7 @@ func normalizeAttrWhitespace(b []byte) []byte {
 	return out
 }
 
-// markupEnd returns the end of a comment, CDATA section, processing
-// instruction or declaration starting at i, or i when none starts there.
+// markupEnd 返回从 i 开始的注释、CDATA 节、处理指令或声明的结束位置；若此处并非此类标记则返回 i。
 func markupEnd(b []byte, i int) int {
 	for _, m := range [][2]string{{"<!--", "-->"}, {"<![CDATA[", "]]>"}, {"<?", "?>"}, {"<!", ">"}} {
 		if bytes.HasPrefix(b[i:], []byte(m[0])) {
@@ -243,7 +237,7 @@ func markupEnd(b []byte, i int) int {
 	return i
 }
 
-// copyTag copies the tag starting at b[i] ('<') and returns the index after it.
+// copyTag 复制从 `b[i]`（`'<'`）开始的标签并返回其后的索引位置。
 func copyTag(b []byte, i int, out *[]byte) int {
 	var q byte
 	for ; i < len(b); i++ {

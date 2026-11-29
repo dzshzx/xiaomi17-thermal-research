@@ -1,9 +1,7 @@
-// Package thermalcfg reads and rewrites mi_thermald scene profiles offline:
-// the codec rebuilt from the pinned vendor ELF, the schema-checked removal of
-// dedicated GPU monitors, wired-charge throttles and dynamic_ttj monitors,
-// and the commands that write candidate directories. Nothing here executes
-// the vendor ELF, mounts, installs, reloads mi_thermald or writes a device
-// node; derived key material is never printed or written.
+// Package thermalcfg 离线读取并改写 mi_thermald 场景配置：
+// 包含基于指定版本厂商 ELF 重建的编解码器、经格式校验的独立 GPU 监控、有线充电限流与
+// dynamic_ttj 监控移除逻辑，以及生成候选目录的命令。本包不执行厂商 ELF，不挂载、安装、
+// 重载 mi_thermald 或写入任何设备节点；派生的密钥材料绝不打印或落盘。
 package thermalcfg
 
 import (
@@ -21,13 +19,12 @@ import (
 	"unicode/utf8"
 )
 
-// CodecPin is the SHA-256 of the only mi_thermald ELF the table offsets below
-// were checked against. When the ELF changes, re-audit the codec and offsets
-// on the new ELF before updating it; never bump the pin alone
-// (docs/safety-audit.md item 10).
+// CodecPin 是下列偏移表唯一核对过的指定版本 mi_thermald ELF 的 SHA-256。
+// 当 ELF 变更时，必须先在新 ELF 上重新审计编解码器与偏移量再更新此值；
+// 绝不可仅修改摘要校验值（见 docs/safety-audit.md 第 10 项）。
 const CodecPin = "adb34daeffe08d621173460796281420fa31c2d8489360294f21a3322b1e88a9"
 
-// Codec kinds.
+// 编解码格式类型。
 const (
 	KindWrapped   = "wrapped-aes-cbc"
 	KindLegacy    = "legacy-aes-cbc"
@@ -36,14 +33,14 @@ const (
 
 var legacyKey = []byte("thermalopenssl.h")
 
-// CodecError is a codec identity, format or round-trip failure.
+// CodecError 表示编解码器身份校验、格式或编解码往返失败。
 type CodecError struct{ Msg string }
 
 func (e *CodecError) Error() string { return e.Msg }
 
 func codecErr(format string, a ...any) error { return &CodecError{Msg: fmt.Sprintf(format, a...)} }
 
-// Codec is the offline codec of the pinned mi_thermald.
+// Codec 是指定版本 mi_thermald 的离线编解码器。
 type Codec struct {
 	ELFSHA256   string
 	permutation [16]int
@@ -52,7 +49,7 @@ type Codec struct {
 	material    []byte
 }
 
-// NewCodec reads the ELF at path as data and rebuilds the profile key.
+// NewCodec 以纯数据方式读取 path 处的 ELF 文件并重建配置文件密钥。
 func NewCodec(path string) (*Codec, error) {
 	b, err := os.ReadFile(path)
 	if err != nil {
@@ -63,7 +60,7 @@ func NewCodec(path string) (*Codec, error) {
 	if c.ELFSHA256 != CodecPin {
 		return nil, codecErr("mi_thermald identity mismatch: table offsets are only verified for the pinned ELF; re-audit the codec on the new ELF before updating PIN (docs/safety-audit.md item 10)")
 	}
-	// Exact constants from instructions at ELF virtual address 0xc4c98 and inverse-row helper.
+	// 取自 ELF 虚拟地址 0xc4c98 处指令及逆行查表辅助函数的精确常量。
 	seen := make([]bool, 16)
 	for i := range 16 {
 		v := binary.LittleEndian.Uint32(b[0x9bc00+4*i:])
@@ -155,8 +152,8 @@ func (c *Codec) key(legacy bool) []byte {
 	return c.material
 }
 
-// crypt is AES-128-CBC with the key also as IV and PKCS#7 padding, the
-// arguments mi_thermald passes to OpenSSL.
+// crypt 使用密钥同时作为 IV 并采用 PKCS#7 填充执行 AES-128-CBC 加解密，
+// 与 mi_thermald 传给 OpenSSL 的参数一致。
 func (c *Codec) crypt(data []byte, decrypt, legacy bool) ([]byte, error) {
 	k := c.key(legacy)
 	block, err := aes.NewCipher(k)
@@ -181,10 +178,10 @@ func (c *Codec) crypt(data []byte, decrypt, legacy bool) ([]byte, error) {
 	return buf[:len(buf)-pad], nil
 }
 
-// Decrypt decrypts data with the derived profile key.
+// Decrypt 使用派生出的配置文件密钥解密 data。
 func (c *Codec) Decrypt(data []byte) ([]byte, error) { return c.crypt(data, true, false) }
 
-// Encrypt encodes data as kind (wrapped, legacy or plaintext).
+// Encrypt 按指定的 kind（wrapped、legacy 或 plaintext）编码 data。
 func (c *Codec) Encrypt(data []byte, kind string) ([]byte, error) {
 	switch kind {
 	case KindPlaintext:
@@ -195,7 +192,7 @@ func (c *Codec) Encrypt(data []byte, kind string) ([]byte, error) {
 	return nil, codecErr("unsupported encode kind")
 }
 
-// hasControl reports a character below space other than newline, return and tab.
+// hasControl 判断 s 中是否包含除换行、回车与制表符之外的控制字符（ASCII < 32）。
 func hasControl(s []byte) bool {
 	for _, r := range string(s) {
 		if r < 32 && r != '\n' && r != '\r' && r != '\t' {
@@ -205,9 +202,8 @@ func hasControl(s []byte) bool {
 	return false
 }
 
-// Decode returns the plaintext of a profile and the kind it was stored as. A
-// candidate decryption counts only when it is clean UTF-8 text and encrypts
-// back to exactly the input.
+// Decode 返回配置文件的明文内容及其存储编码格式。仅当候选解密结果为干净的 UTF-8 文本
+// 且重新加密后与原输入完全一致时，才视为解码成功。
 func (c *Codec) Decode(data []byte) ([]byte, string, error) {
 	if utf8.Valid(data) {
 		text := strings.TrimLeftFunc(string(data), unicode.IsSpace)

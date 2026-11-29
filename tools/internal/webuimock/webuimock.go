@@ -1,21 +1,16 @@
-// Package webuimock builds the offline WebUI mock page: the module page with
-// a simulated KernelSU bridge injected, so the panel can be viewed and
-// operated in an ordinary browser.
+// Package webuimock 构建离线 WebUI 模拟页：在模块页面中注入模拟的 KernelSU 桥接，
+// 以便在普通浏览器中查看与操作面板。
 //
-// Why: the WebUI depends on window.ksu, which KernelSU injects; an ordinary
-// browser has no real data. ksu.exec is callback based:
-// ksu.exec(cmd, optsJson, cbName) and window[cbName] = (errno, stdout, stderr).
+// 设计原因：WebUI 依赖 KernelSU 注入的 `window.ksu`，而普通浏览器没有真实数据。
+// `ksu.exec` 采用回调形式：`ksu.exec(cmd, optsJson, cbName)`，通过
+// `window[cbName] = (errno, stdout, stderr)` 回传结果。
 //
-// The page uses four commands only: snapshot (all state, config, hashes and
-// frequency tables at once), apply KEY=VALUE ... (atomic multi-key write),
-// defaults (built-in defaults) and log N. The mock keeps snapshot as the
-// meta/st/cf/fq groups in memory; apply really rewrites cf and updates
-// meta.conf_sha (optionally st.conf_sha later, to simulate "saved, not yet
-// in effect").
+// 页面仅调用四条命令：`snapshot`（一次获取全部状态、配置、哈希与频点表）、
+// `apply KEY=VALUE ...`（原子多键写入）、`defaults`（内置默认值）与 `log N`。
+// 模拟桥接在内存中维护 `snapshot` 的 `meta`/`st`/`cf`/`fq` 分组；`apply` 会实际改写
+// `cf` 并更新 `meta.conf_sha`（也可选延迟更新 `st.conf_sha`，用于模拟「已保存、尚未生效」）。
 //
-// The mock covers known paths only. The real bridge's injection timing, the
-// safe-area variables, light and dark schemes and touch need acceptance on
-// the real module page.
+// 该模拟页仅覆盖已知路径。真实桥接的注入时机、安全区变量、深浅色模式与触控仍需在真实模块页面验收。
 package webuimock
 
 import (
@@ -33,12 +28,12 @@ import (
 	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/cli"
 )
 
-// mock is the injected bridge script; __OUT__ becomes the captured outputs.
+// mock 为注入的桥接脚本；`__OUT__` 将替换为采集到的输出内容。
 //
 //go:embed mock.html
 var mock string
 
-// Usage is the command help.
+// Usage 为命令帮助文本。
 const Usage = `webui-mock：WebUI 离线模拟页，注入模拟的 KernelSU 桥接，在普通浏览器里查看与操作面板。
 
 用法：
@@ -62,7 +57,7 @@ var (
 	scriptRE = regexp.MustCompile(`<script src="([^"]+)"></script>`)
 )
 
-// readText reads a UTF-8 text file with universal newlines.
+// readText 按通用换行规范读取 UTF-8 文本文件。
 func readText(path string) (string, error) {
 	b, err := os.ReadFile(path)
 	if err != nil {
@@ -74,8 +69,7 @@ func readText(path string) (string, error) {
 	return strings.ReplaceAll(strings.ReplaceAll(string(b), "\r\n", "\n"), "\r", "\n"), nil
 }
 
-// inlineAssets inlines the stylesheets and <script src> the page links, in
-// order, so the output directory needs one file only.
+// inlineAssets 按页面引入顺序将样式表与 `<script src>` 内联进页面，使输出目录只需包含单个文件。
 func inlineAssets(page string) (string, error) {
 	base := filepath.Dir(page)
 	html, err := readText(page)
@@ -112,8 +106,8 @@ func captured(work string) (map[string]string, error) {
 	return out, nil
 }
 
-// Run builds index.html and dark.html in OUT_DIR.
-// Usage: webui-mock WORK OUT_DIR [PAGE]
+// Run 在 OUT_DIR 中生成 index.html 与 dark.html。
+// 用法：`webui-mock WORK OUT_DIR [PAGE]`
 func Run(args []string, stdout io.Writer) error {
 	if len(args) < 2 {
 		return fmt.Errorf("%w\n%s", cli.ErrUsage, Usage)

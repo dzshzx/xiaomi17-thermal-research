@@ -1,8 +1,7 @@
 package perfaudit
 
-// Command-level goldens: synthetic Perf XML snapshots (comments, entities,
-// CDATA, CR LF and literal whitespace in attribute values) and their expected
-// outputs: XML byte for byte, JSON by value.
+// 命令级金标准测试：合成 Perf XML 快照（含注释、实体、CDATA、CRLF 与属性值中的字面空白）
+// 及其预期输出：XML 逐字节比对，JSON 按值比对。
 
 import (
 	"bytes"
@@ -15,7 +14,7 @@ import (
 	"testing"
 )
 
-// sameJSON reports whether two JSON documents hold the same values.
+// sameJSON 判断两份 JSON 文档的内容值是否相同。
 func sameJSON(a, b []byte) bool {
 	var x, y any
 	return json.Unmarshal(a, &x) == nil && json.Unmarshal(b, &y) == nil && reflect.DeepEqual(x, y)

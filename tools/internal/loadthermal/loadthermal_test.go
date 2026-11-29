@@ -1,8 +1,7 @@
 package loadthermal
 
-// Offline cases of the load analysis: meta.txt parsing (a synthetic sample
-// and the archived real steps) and the statistics of one window. No device
-// is touched.
+// 负载分析的离线测试用例：meta.txt 解析（合成样本与归档真实步进）以及单个窗口统计。
+// 全程不触碰真实设备。
 
 import (
 	"encoding/json"
@@ -27,8 +26,8 @@ ABORT cpu 97000 at 120
 uptime_end=140.0 575362.54 aborted=1 final policy6=883200/4608000
 `
 
-// Window [111, 113) with uptime_start=100: trace events and rows use absolute
-// uptime, counters use interval ends relative to uptime_start.
+// 当 uptime_start=100 时考察窗口 [111, 113)：trace 事件与数据行使用绝对运行时间，
+// 计数器使用相对 uptime_start 的区间结束时刻。
 var (
 	events = func() []Event {
 		ev := []Event{
@@ -69,7 +68,7 @@ func parse(t *testing.T, text string) string {
 	return metaJSON(m)
 }
 
-// metaJSON is m as one JSON object: numbers and text side by side.
+// metaJSON 将 m 合并输出为单个 JSON 对象：数值与文本字段并列。
 func metaJSON(m Meta) string {
 	all := map[string]any{}
 	for k, v := range m.Num {
@@ -89,7 +88,7 @@ func jsonOf(v any) string {
 	return string(b)
 }
 
-// want compares two JSON documents by value.
+// want 按值比较两份 JSON 文档。
 func want(t *testing.T, got, want string) {
 	t.Helper()
 	var x, y any
@@ -193,7 +192,7 @@ func TestWindowStats(t *testing.T) {
 	})
 }
 
-// Values are rounded half to even at the given digits, as the archived summaries are.
+// 数值与归档汇总一致，按指定小数位执行四舍六入五成双（银行家舍入）。
 func TestScaled(t *testing.T) {
 	v, z := 3141592.0, 0.0
 	want(t, jsonOf([]any{scaled(&v, 1e6, 3), scaled(&v, 1, 0), scaled(&z, 1, 3), scaled(nil, 1, 3)}), `[3.142, 3141592.0, null, null]`)

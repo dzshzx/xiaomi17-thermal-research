@@ -1,6 +1,6 @@
 #!/system/bin/sh
-# Read-only incremental capture of the already-present perflock record ring.
-# No trace enable, property change, resource request or hardware writes.
+# 只读增量采集已有的 perflock 记录环形缓冲区。
+# 不启用 trace，不修改属性、不发起资源请求，也不写入硬件节点。
 OUT=$1
 [ -d "$OUT" ] || exit 2
 [ -r /proc/perflock_records ] || exit 3

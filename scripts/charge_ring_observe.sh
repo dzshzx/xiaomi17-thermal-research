@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# Capture the already-enabled MCA charge log. No logger or hardware setting writes.
+# 采集已启用的 MCA 充电环形日志。不修改日志开关或硬件配置。
 OUT=$1
 [ -d "$OUT" ] || exit 2
 L=/sys/class/xm_power/charge_log

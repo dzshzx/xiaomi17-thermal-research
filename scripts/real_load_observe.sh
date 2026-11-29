@@ -1,7 +1,7 @@
 #!/system/bin/sh
 # real_load_observe.sh OUT_DIR [MAX_S=3600] [PERIOD_US=500000]
-# Read-only recorder for real app load. Writes nothing to sysfs.
-# Stop early: touch OUT_DIR/STOP
+# 真实应用负载的只读采样脚本，不写入任何 sysfs。
+# 提前停止：执行 touch OUT_DIR/STOP
 OUT=$1; MAX=${2:-3600}; PER=${3:-500000}
 [ -n "$OUT" ] || { echo usage; exit 2; }
 [ -e "$OUT/fast.csv" ] && { echo "exists $OUT"; exit 1; }

@@ -10,7 +10,7 @@ import (
 	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/cli"
 )
 
-// newOutput resolves src and dst and refuses a dst that exists or lies in src.
+// newOutput 解析 src 与 dst 的绝对路径，并拒绝已存在或位于 src 内的 dst。
 func newOutput(src, dst string, mk func(string, ...any) error, msg string) (string, string, error) {
 	s, err := cli.Resolve(src)
 	if err != nil {
@@ -33,7 +33,7 @@ func refuseSymlink(path string, mk func(string, ...any) error) error {
 	return nil
 }
 
-// codecRecord is the codec-manifest.json entry of one file.
+// codecRecord 是 codec-manifest.json 中单个文件的记录项。
 type codecRecord struct {
 	Name              string `json:"name"`
 	SourceSHA256      string `json:"source_sha256"`
@@ -42,9 +42,8 @@ type codecRecord struct {
 	OriginalRoundtrip bool   `json:"original_roundtrip"`
 }
 
-// RunCodec decodes every thermal*.conf of a source directory into a new
-// directory with codec-manifest.json.
-// Usage: codec ELF SOURCE_DIR NEW_OUTPUT_DIR
+// RunCodec 将源目录中的所有 thermal*.conf 解码到新目录并生成 codec-manifest.json。
+// 用法：`codec ELF SOURCE_DIR NEW_OUTPUT_DIR`
 func RunCodec(args []string, stdout io.Writer) error {
 	a, err := cli.Parse(args, 3, nil, nil)
 	if err != nil {
@@ -139,9 +138,8 @@ func (in gpuInput) encodeCandidate(original, b, out []byte, control bool) ([]byt
 	return publish, kind, nil
 }
 
-// gpuRecord is the manifest entry of one file: the removal report (a map
-// file is copied and reports nothing removed), the plaintext hashes and, when
-// the candidate is re-encoded, the codec and encoded hashes.
+// gpuRecord 是 manifest 中单个文件的记录项：包含移除报告（映射表文件原样复制，
+// 报告零移除）、明文哈希，以及重新编码后的编解码格式与密文哈希。
 type gpuRecord struct {
 	Removed                     []GPURemoved `json:"removed"`
 	RetainedMixed               []GPUMixed   `json:"retained_mixed_gpu_sections"`
@@ -226,9 +224,9 @@ func gpuInputs(a cli.Args, dst string) (gpuInput, error) {
 	return gpuInput{codec, encoded}, nil
 }
 
-// RunGPUProfile writes a candidate without the dedicated GPU monitors; with
-// --encoded-sources and --codec-elf each file is re-encoded the way its
-// original was. Usage: gpu-profile INPUT_DIR NEW_OUTPUT_DIR [--encoded-sources DIR --codec-elf ELF]
+// RunGPUProfile 生成移除独立 GPU 监控段的候选配置；若同时传入 `--encoded-sources`
+// 与 `--codec-elf`，则按原编码格式重新加密各文件。
+// 用法：`gpu-profile INPUT_DIR NEW_OUTPUT_DIR [--encoded-sources DIR --codec-elf ELF]`
 func RunGPUProfile(args []string, stdout io.Writer) error {
 	a, err := cli.Parse(args, 2, []string{"encoded-sources", "codec-elf"}, nil)
 	if err != nil {
@@ -252,7 +250,7 @@ func RunGPUProfile(args []string, stdout io.Writer) error {
 	if err != nil {
 		return err
 	}
-	// Prepare every result before publication, so a schema failure creates no candidate.
+	// 先把所有结果准备就绪再写出目录，确保格式校验失败时不会留下半成品候选目录。
 	names, err := cli.Glob(src, "*.conf")
 	if err != nil {
 		return err
@@ -293,12 +291,10 @@ func RunGPUProfile(args []string, stdout io.Writer) error {
 	return nil
 }
 
-// RunDynTJ writes the module's thermal payload: the stock profiles without
-// the dynamic_ttj monitors, re-encoded with each source's own codec kind and
-// checked by decode(encode(x)) == x; --strip-gpu and --strip-charge also
-// remove the dedicated GPU monitors and the wired-charge throttles. Files
-// without such sections and the map files are copied byte for byte.
-// Usage: dyntj-strip ELF ODM_ETC_DIR NEW_OUTPUT_DIR [--strip-gpu] [--strip-charge]
+// RunDynTJ 生成模块温控载荷：移除原厂配置中的 dynamic_ttj 监控段，按各自原编码格式重新编码，
+// 并以 `decode(encode(x)) == x` 校验；传入 `--strip-gpu` 与 `--strip-charge` 时还会同时移除
+// 独立 GPU 监控与有线充电限流段。不含目标段的文件及映射表文件逐字节原样复制。
+// 用法：`dyntj-strip ELF ODM_ETC_DIR NEW_OUTPUT_DIR [--strip-gpu] [--strip-charge]`
 func RunDynTJ(args []string, stdout io.Writer) error {
 	a, err := cli.Parse(args, 3, nil, []string{"strip-gpu", "strip-charge"})
 	if err != nil {

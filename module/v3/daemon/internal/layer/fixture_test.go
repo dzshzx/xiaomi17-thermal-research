@@ -2,7 +2,7 @@ package layer
 
 // 离线测试样本：照 scripts/test_tj_layer.py 的 fixture() / prelude() / tail() 搭建。
 // 临时目录代替 /odm/etc、/data/vendor/thermal/config、thermal_message/dynamic_tj 与 thermal zone；
-// setprop / pidof / chattr / restorecon / chown / sleep 由 fakeSys 代替，绝不碰真实 sysfs。
+// `setprop`、`pidof`、`chattr`、`restorecon`、`chown`、`sleep` 由 fakeSys 代替，绝不碰真实 sysfs。
 
 import (
 	"crypto/sha256"

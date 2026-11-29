@@ -1,9 +1,7 @@
 package thermalcfg
 
-// Offline regression for GPU/charge profile scoping, the module payload
-// variants and the thermal codec. No device nodes, daemons, mounts,
-// properties or partitions are changed. Subtest names are the case names of
-// the strategy-engineering regression.
+// GPU/充电配置裁剪、模块载荷变体及温控编解码器的离线回归测试。
+// 不改动任何设备节点、守护进程、挂载点、系统属性或分区。子测试名沿用策略工程回归用例名称。
 
 import (
 	"bytes"
@@ -259,7 +257,7 @@ func TestCodec(t *testing.T) {
 		_, _, err := c.Decode(corrupted)
 		wantCodecErr(t, err)
 	})
-	// Only the last pad byte is valid (…0x03 0x02): every pad byte is checked.
+	// 仅最后一个填充字节合法（…0x03 0x02）：每个填充字节都必须校验。
 	t.Run("test_partial_padding", func(t *testing.T) {
 		enc, err := c.crypt(append(bytes.Repeat([]byte{'x'}, 14), 3, 2), false, false)
 		if err != nil {
@@ -326,7 +324,7 @@ func TestChargeProfiles(t *testing.T) {
 	}
 }
 
-// The nogpu/nochg payload variants are the dynamic_ttj-only payload plus these patches.
+// nogpu/nochg 载荷变体即在仅去除了 dynamic_ttj 的载荷上叠加上述裁剪结果。
 func TestModulePayloads(t *testing.T) {
 	t.Run("test_variants_match_patches", func(t *testing.T) {
 		c := newCodec(t)

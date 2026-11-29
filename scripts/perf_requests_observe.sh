@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# Read-only high-cadence view of MSM performance requests and effective CPU limits.
+# 只读高频采集 MSM performance 请求与实际生效的 CPU 频率上限。
 OUT=$1
 [ -d "$OUT" ] || exit 2
 P=/sys/devices/system/cpu/cpufreq

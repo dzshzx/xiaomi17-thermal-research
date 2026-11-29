@@ -1,5 +1,4 @@
-// Package cli holds the argument, path and JSON output helpers the xtctool
-// subcommands share.
+// Package cli 提供 xtctool 各子命令共用的参数解析、路径处理与 JSON 输出辅助函数。
 package cli
 
 import (
@@ -14,19 +13,18 @@ import (
 	"strings"
 )
 
-// ErrUsage marks a usage error; the command exits with 2.
+// ErrUsage 标记用法错误；遇到该错误时命令以退出码 2 退出。
 var ErrUsage = errors.New("usage")
 
-// Args are parsed command arguments: positionals in order, and options.
+// Args 保存解析后的命令参数：按顺序排列的位置参数，以及各类选项。
 type Args struct {
 	Pos    []string
 	Values map[string]string
 	Flags  map[string]bool
 }
 
-// Parse splits args into positionals and options. valued names options that
-// take a value (--name value or --name=value); flags names options without
-// one. want is the exact number of positionals.
+// Parse 将 args 拆分为位置参数与选项。valued 列出需要取值的选项（支持 `--name value` 或
+// `--name=value`）；flags 列出无值开关选项；want 为期望的位置参数精确数量。
 func Parse(args []string, want int, valued, flags []string) (Args, error) {
 	a := Args{Values: map[string]string{}, Flags: map[string]bool{}}
 	for i := 0; i < len(args); i++ {
@@ -54,8 +52,7 @@ func Parse(args []string, want int, valued, flags []string) (Args, error) {
 	return a, nil
 }
 
-// Resolve makes path absolute and resolves symlinks in its longest existing
-// prefix, so it also works for a path that does not exist yet.
+// Resolve 将 path 转为绝对路径并解析其最长已存在前缀中的符号链接，因此也适用于尚未创建的路径。
 func Resolve(path string) (string, error) {
 	abs, err := filepath.Abs(path)
 	if err != nil {
@@ -76,18 +73,18 @@ func Resolve(path string) (string, error) {
 	}
 }
 
-// Within reports whether dst is dir or lies below it.
+// Within 判断 dst 是否就是 dir 或位于 dir 之下。
 func Within(dst, dir string) bool {
 	return dst == dir || strings.HasPrefix(dst, strings.TrimSuffix(dir, "/")+"/")
 }
 
-// Exists reports whether path exists (a dangling symlink counts).
+// Exists 判断 path 是否存在（悬空符号链接也算存在）。
 func Exists(path string) bool {
 	_, err := os.Lstat(path)
 	return err == nil
 }
 
-// Glob returns the sorted names in dir that match pattern.
+// Glob 返回 dir 下匹配 pattern 的文件名（按字典序排列）。
 func Glob(dir, pattern string) ([]string, error) {
 	paths, err := filepath.Glob(filepath.Join(globEscape(dir), pattern))
 	if err != nil {
@@ -106,8 +103,7 @@ func globEscape(s string) string {
 	return r.Replace(s)
 }
 
-// WriteNew creates dir (which must not exist) with its parents, then writes
-// each file into it.
+// WriteNew 创建尚不存在的 dir 及其父目录，然后按 order 顺序写入各文件。
 func WriteNew(dir string, files map[string][]byte, order []string) error {
 	if err := os.MkdirAll(filepath.Dir(dir), 0o755); err != nil {
 		return err
@@ -123,17 +119,15 @@ func WriteNew(dir string, files map[string][]byte, order []string) error {
 	return nil
 }
 
-// HelpError carries help text that the command prints on standard output
-// before exiting with 0.
+// HelpError 携带帮助文本，命令将其打印到标准输出后以退出码 0 退出。
 type HelpError struct{ Text string }
 
 func (e HelpError) Error() string { return e.Text }
 
-// Help returns the help text as a HelpError.
+// Help 将帮助文本包装为 HelpError。
 func Help(text string) error { return HelpError{text} }
 
-// FindUp returns the first dir/rel that exists, walking up from the working
-// directory; the tools run from inside the repository checkout.
+// FindUp 从工作目录逐级向上查找第一个存在的 dir/rel；这些工具需在仓库工作区目录内运行。
 func FindUp(rel string) (string, error) {
 	dir, err := os.Getwd()
 	if err != nil {
@@ -152,8 +146,7 @@ func FindUp(rel string) (string, error) {
 	}
 }
 
-// WriteJSON writes v as JSON and a newline, each level indented by indent
-// ("" writes it on one line), without escaping <, > and &.
+// WriteJSON 将 v 编码为 JSON 并追加换行，每层缩进为 indent（"" 表示单行输出），不转义 `<`、`>` 和 `&`。
 func WriteJSON(w io.Writer, v any, indent string) error {
 	e := json.NewEncoder(w)
 	e.SetEscapeHTML(false)
@@ -161,7 +154,7 @@ func WriteJSON(w io.Writer, v any, indent string) error {
 	return e.Encode(v)
 }
 
-// WriteJSONFile writes v to path with WriteJSON.
+// WriteJSONFile 使用 WriteJSON 将 v 写入 path。
 func WriteJSONFile(path string, v any, indent string) error {
 	f, err := os.Create(path)
 	if err != nil {
