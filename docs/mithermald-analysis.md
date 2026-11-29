@@ -1,16 +1,16 @@
 # mi_thermald 二进制分析
 
-对象：`/system/vendor/bin/mi_thermald`（860232 字节，AArch64 PIE，**已 strip**）。
+对象：`/system/vendor/bin/mi_thermald`（860232 字节，AArch64 PIE，**已裁剪符号表**）。
 从`.gnu_debugdata`恢复了227个函数符号，并分析趋势/预测与QoS决策算法。
 
 ## 当前结论速览
 
-- **符号已恢复**：二进制 strip 但含 `.gnu_debugdata`（XZ）→ 227 个函数符号；
+- **符号已恢复**：二进制已裁剪符号表，但含 `.gnu_debugdata`（XZ）→ 227 个函数符号；
   PIE 的 va == 文件偏移，可直接按符号地址 `objdump`。
 - **趋势算法**：`calculate_temperature_trend` = 四点最小二乘 `(-3y0-y1+y2+3y3)/10`；
   置信度 = R²×100；阈值 ±200/±1000 mC/s → 5 个类别。
 - **预测输入是系统属性** `vendor.thermal.predict_temp`（`%d,%d,%d,%d`），**本机为空**
-  → 永远 fallback（取 `thermal_zone0` 当前值 ×4）→ 趋势恒 STABLE。
+  → 始终回退（取 `thermal_zone0` 当前值 ×4）→ 趋势恒为 STABLE。
 - 趋势机制服务于 `qos_mode=0`；本机 `qos_mode=1` 走 `calculate_qos_level_phase1`，不查趋势，因输入节点缺失恒返回 0（根因见 [qos-consumer.md](qos-consumer.md)「QoS 等级恒为 0 的根因」）。本机日常 CPU 限频的实际作用者是 SS 表（`decrypt.txt` 的 `[SS-CPU0]`/`[SS-CPU6]`），QoS/趋势/预测这一整套在链路上闲置。
 - **QoS 决策**：查表 `[temp_min, temp_max, headroom_min, headroom_max, qos_level]`，20B/条。
 - **`qos_level` 语义 = 限流强度**（0=不限、3=最强），与配置文件注释字面相反。
@@ -71,7 +71,7 @@ sscanf(buf, "%d,%d,%d,%d", &v1,&v2,&v3,&v4)      // 必须解析出 4 个整数
 
 合法区间要求 `v ∈ [-50000, -34320)`（32 位有符号解释下即为"把温度取负后落在 (34.3, 50.0]°C"），默认值 0 因此天然被拒。
 
-本机 `vendor.thermal.predict_temp` 为空，`thermal_zone0/type` = `cpullc-0-0`（fallback 读的就是它）。属性为空 → `property_get` 返回默认 `"0,0,0,0"` → 四个 0 必判越界 → 永远走 fallback：四个采样点 = 当前 zone0 温度 → 斜率恒为 0、方差 0 → 趋势恒为 STABLE，置信度 100%。这条趋势链只被模式 0 使用，本机模式 1 不读它。
+本机 `vendor.thermal.predict_temp` 为空，`thermal_zone0/type` = `cpullc-0-0`（回退路径读的就是它）。属性为空 → `property_get` 返回默认 `"0,0,0,0"` → 四个 0 必判越界 → 始终走回退路径：四个采样点 = 当前 zone0 温度 → 斜率恒为 0、方差 0 → 趋势恒为 STABLE，置信度 100%。这条趋势链只被模式 0 使用，本机模式 1 不读它。
 
 ## 4. QoS 决策链（模式 0）
 

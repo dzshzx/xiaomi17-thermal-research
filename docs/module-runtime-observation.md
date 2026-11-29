@@ -22,7 +22,7 @@
 - `freq_qos_request_init`在0x6ac为MAX类型注册请求，默认0x7fffffff；读到`2147483647`即该MAX客户初始化/释放的哨兵，不是硬件频率。
 - 原始模块SHA-256：`04a17126118e01957e33b4417c696607be5e1c840d9f87b55394c0594c20abc9`。
 
-MSM的MAX请求与MIN请求可同时出现（如2745600/4396800配2112000/1862400），表示性能区间而非单纯降温。SCMI事件本身没有固件赢家/触发原因码，与LMH上报吻合的片段不能进一步断言由哪种温度、电流或固件限制器触发；不从频率数值反推固件来源编号。充电期间LMH只在簇内核心Tj约90°C以上时短暂钳位，每次数秒。
+MSM的MAX请求与MIN请求可同时出现（如2745600/4396800配2112000/1862400），表示性能区间而非单纯降温。SCMI事件本身没有固件生效来源或触发原因码，与LMH上报吻合的片段不能进一步断言由哪种温度、电流或固件限制器触发；不从频率数值反推固件来源编号。充电期间LMH只在簇内核心Tj约90°C以上时短暂钳位，每次数秒。
 
 | 节点/来源 | 作用 | 与模块的关系 |
 |---|---|---|
@@ -30,7 +30,7 @@ MSM的MAX请求与MIN请求可同时出现（如2745600/4396800配2112000/186240
 | /sys/kernel/msm_performance/parameters/cpu_max_freq | 本机每CPU独立MAX请求，取较严聚合 | 模块写冷却设备0不能撤掉它 |
 | 同目录cpu_min_freq | 每CPU独立MIN请求 | 能和较低MAX同时出现，表示性能区间而非单纯降温 |
 | /sys/class/thermal/thermal_message/cpu_limits | 小米热接口的独立请求 | 不等同于MSM请求 |
-| /sys/kernel/lmh_stats_*/dcvsh_freq_limit | SCMI固件最近上限通知读回 | 不是可写解除节点，不含固件赢家原因码 |
+| /sys/kernel/lmh_stats_*/dcvsh_freq_limit | SCMI固件最近上限通知读回 | 不是可写解除节点，不含固件生效来源原因码 |
 | policy*/scaling_max_freq | 最终策略上限读回；写入改变用户约束 | 不是所有MAX客户的总开关 |
 
 厂商`targetresourceconfigs.xml`将Major=0x2、Minor=0x0/0x1分别映射到MSM cpu_min_freq/cpu_max_freq，覆写common配置中的旧路径。Perf HAL进程加载本机libqti-perfd.so并含PERFLOCKSD线程，具有这条提交路径。
@@ -112,7 +112,7 @@ strategy_class_fg_ops_get_temperature（0.1°C）
 
 同一USB会话降温时46.3°C仍拒绝、45.9°C首次出现后约6秒切回CP，与门控回放一致。断开30–40秒后重插，47.9°C、46.8°C都无1718拒绝、直接进入CP：热端回差状态随USB会话清除，新会话只受48°C热端约束。清除该状态的具体函数未定位，这是观察结论，不是指令级证明。重插首次启动可能出现`1773 open path fail`，0.6秒后重试成功。
 
-全程curr_max赢家为jeita（10170、12204、12400、17600），thermal客户en=0；模块持续写wired_thermal_remove=1，与退出、再进入均无对应变化。
+全程curr_max实际生效客户端为jeita（10170、12204、12400、17600），thermal客户en=0；模块持续写wired_thermal_remove=1，与退出、再进入均无对应变化。
 
 ### 接管可行性：两条路线的只读结论
 

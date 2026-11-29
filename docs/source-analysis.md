@@ -13,7 +13,7 @@ Android Common Kernel的SCMI CPUFreq源码与本机符号已对照；精确构�
   故 mca_* 与 mi_thermal_interface 仅有二进制 `.ko`，**反汇编是唯一路径**。
 - **freq_qos 结构**：`scaling_max_freq = min(所有 FREQ_QOS_MAX)`；冷却设备映射公式与预测校验成立。
 - **正确模型是 min 聚合下的多持有者**（≥4 类）：mi_thermald / PERFLOCKSD /
-  冷却设备驱动 / Scene `@cpu_freqs_max`（天花板，较凉才 binding）。
+  冷却设备驱动 / Scene `@cpu_freqs_max`（天花板，较凉时才起制约作用）。
 
 
 ## 1. 开源边界：能反证什么、不能反证什么
@@ -75,13 +75,13 @@ qcom,cpufreq-cdev { cpu-cluster0 { qcom,cpus = <&CPU0..&CPU5>; }; cpu-cluster1 {
 ### 两个候选被排除
 
 - **`qcom-cpufreq-thermal.c`（DCVS 硬件压力）**：源码会为每个受管 CPU 建 `dcvsh_freq_limit` 节点；
-  设备上 `cpu0..cpu7` **均无此节点** → 该驱动未 probe。
-- **`walt/midpoint.c`**：`midpoint_init()` 仅在 governor 名为 `powersave` 时继续，否则打印 "It's normal boot" 并 **直接 return**；
+  设备上 `cpu0..cpu7` **均无此节点** → 该驱动未探测。
+- **`walt/midpoint.c`**：`midpoint_init()` 仅在 governor 名为 `powersave` 时继续，否则打印 "It's normal boot" 并 **直接返回**；
   设备两簇 governor 均为 **`walt`** → 未添加任何请求。
   （若生效，该项目档位会把上限固定到 2500000 → p0 会被夹到 2496000。数值巧合，但已被 governor 证据排除。）
 
 ## 3. 多持有者模型与读取陷阱
 
-日常 CPU 上限是 min 聚合下的多持有者（至少四类）：mi_thermald（经 `cpu_limits`）、PERFLOCKSD、冷却设备驱动、Scene `@cpu_freqs_max`（天花板，较凉才 binding）。不存在单一的“2112 持有者”：启动采集窗口内四个 CPU 冷却设备全为 state 0 而 p0/p6 仍被夹住，实际在写的是 mi_thermald 与 PERFLOCKSD，scene-daemon 不参与。过程与数据见 `daily-thermal.md`「模型修正：不存在单一的"2112 持有者"」。
+日常 CPU 上限是 min 聚合下的多持有者（至少四类）：mi_thermald（经 `cpu_limits`）、PERFLOCKSD、冷却设备驱动、Scene `@cpu_freqs_max`（天花板，较凉时才起制约作用）。不存在单一的“2112 持有者”：启动采集窗口内四个 CPU 冷却设备全为 state 0 而 p0/p6 仍被夹住，实际在写的是 mi_thermald 与 PERFLOCKSD，scene-daemon 不参与。过程与数据见 `daily-thermal.md`「模型修正：不存在单一的"2112 持有者"」。
 
 读取陷阱：Scene 的 `powercfg.sh` 用 `hide_value()` 把 `/sys/kernel/msm_performance/parameters/cpu_max_freq` 等节点复制到 tmpfs 后 bind mount 覆盖，读到的是写入前的旧内容（如 `0:4294967295 …`），不是真实请求。读这些节点前先看 `mount` 表里有没有对应的 tmpfs。

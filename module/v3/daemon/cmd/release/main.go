@@ -5,7 +5,7 @@
 //	release zip [--version X.Y.Z] [--suffix 标记] [--no-build] [--thermal-payload 目录] [--thermal-payload-nogpu 目录]
 //	            [--thermal-payload-nochg 目录] [--thermal-payload-nogpu-nochg 目录]
 //	    把 module/v3 打成 KernelSU/Magisk 可刷入的 zip，产物在 module/release/；--version 把版本与 versionCode
-//	    写进包里的 module.prop 并从写好的包里实机核对，不给时是仓库里的开发占位版本（zip.go、prop.go）
+//	    写进包里的 module.prop 并从写好的包里回读核对，不给时是仓库里的开发占位版本（zip.go、prop.go）
 //	release notes [--since 上一版tag] <tag>
 //	    生成该版本的发布说明（源提交、上一版以来改到 module/v3/ 的提交、安装包信息），写到标准输出（notes.go）
 //

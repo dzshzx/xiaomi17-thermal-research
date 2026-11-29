@@ -12,13 +12,13 @@
   `Min`×36（初值 INT_MAX，取启用者最小）、`Max`×3（初值 INT_MIN）、`Set_Or`×6、`Set_And`×3；
   **`en=0` 客户端被完全跳过**；另有 `force_active` / `force_val` 覆盖。
 - **`wired_thermal` 的 10 列 = 10 个同名 votable**（10/10 对应），10 路同时投票，
-  由充电拓扑决定哪个 binding——**不需要"选列"**。
+  由充电拓扑决定哪一路实际生效——**不需要"选列"**。
 - `force_active=1` 后选举层被完全接管：`effective=DEBUG_FORCE_CLIENT`，channel/adapter/jeita 全被忽略。
 
 **待验证**：`force_val=0` 的"停充 vs 无限制"语义未确定（高 SOC 恒压段无法区分），需低 SOC 复测。
 
 
-## 1. 活的投票台账：debugfs 挂在混淆路径上
+## 1. 实时投票台账：debugfs 挂在混淆路径上
 
 `mca_voter` 把每个 votable 导出到 debugfs，挂在两段都随机化的 `/dev/<随机>/<随机>` 下（见速览）。`business-votable` 这个目录名来自 `mca_voter.ko` 字符串表。`status` 列出全部客户端（`en=`、`v=`）与选举结果行 `effective=<客户端> type=<类型> v=<值>`，格式即 `mca_voter.ko` 的日志串 `"voting %s of val=%d, effective vote is %d voted by %s,%d"`。
 
@@ -57,7 +57,7 @@
 
 ## 4. 关键收获：`wired_thermal` 的 10 列 = 10 个 votable
 
-10 列同时各自成为一个 votable，由当前充电拓扑决定哪个 binding，不需要选列。
+10 列同时各自成为一个 votable，由当前充电拓扑决定哪一路实际生效，不需要选列。
 
 | 表列（设备树注释） | votable |
 |---|---|

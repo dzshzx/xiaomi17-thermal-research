@@ -108,7 +108,7 @@ logcat 里可见，二者均运行于 **system_server**（不属于 PowerKeeper�
 | `SLM-SRV-SlaThermalGuard` | `com.xiaomi.NetworkBoost.slaservice.SlaThermalGuard`（`miui-services.jar` / `NetworkBoost.jar`） | 每 10 秒 `checktemp temperature=… temperature_average=… isPerformanceMode=false thermal_enable_slm=true` |
 | `ThermalObserver` | services.jar | `Temperature control has been released.` |
 
-**SLA = 网络加速服务（NetworkBoost）**中的温控代码规范检查，按温度均值与 isPerformanceMode 行事。
+**SLA = 网络加速服务（NetworkBoost）**中的温控守卫（SlaThermalGuard），按温度均值与 isPerformanceMode 行事。
 `thermal_enable_slm` 不是系统属性（`getprop` 为空），应为代码内常量。
 
 ## 6. 附：机型特性开关
