@@ -25,7 +25,7 @@ func Write(path, v string) error {
 // WriteInt 写整数。
 func WriteInt(path string, n int64) error { return Write(path, itoa(n)) }
 
-// WriteCheck 写入后读回，读回值等于写入值才返回 true（写失败也返回 false）。
+// WriteCheck 写入后重新读取，读出值等于写入值才返回 true（写失败也返回 false）。
 func WriteCheck(path, v string) bool {
 	if Write(path, v) != nil {
 		return false

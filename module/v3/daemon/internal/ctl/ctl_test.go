@@ -242,7 +242,7 @@ func TestApplyRejectsInjectionAndEmptyCharge(t *testing.T) {
 	}
 }
 
-// 原用例「ctl apply 多项一次写入并读回；同名配置项全部改写、注释行保留」
+// 原用例「ctl apply 多项一次写入并读取核对；同名配置项全部改写、注释行保留」
 func TestApplyMultiKeyAtomic(t *testing.T) {
 	e := fixture(t)
 	write(t, confPath(e), "# 头注释\n"+applyConf)

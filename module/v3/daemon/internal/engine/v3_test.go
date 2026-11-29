@@ -75,8 +75,8 @@ func TestUnpluggedTdieTripStillReadsCP(t *testing.T) {
 	eq(t, "after rearm", f.state()["tdie"], "")
 }
 
-// 变化 2：未接电时充电恢复与放行读回不同才写。WTR/force_active 设为只读：写入会失败；
-// 读回已是目标值时不写所以成功；读回不同时照写，写失败报 error。
+// 变化 2：未接电时充电恢复与放行读出不同才写。WTR/force_active 设为只读：写入会失败；
+// 读出已是目标值时不写所以成功；读出不同时照写，写失败报 error。
 func TestUnpluggedChargeDedup(t *testing.T) {
 	if os.Getuid() == 0 {
 		t.Skip("root 下只读权限不生效")
@@ -97,13 +97,13 @@ func TestUnpluggedChargeDedup(t *testing.T) {
 		e.Tick()
 		return e.chMode, f.r(pWTR)
 	}
-	// 充电温控关闭 -> original：读回已是 0，不写
+	// 充电温控关闭 -> original：读出已是 0，不写
 	m, w := run("0", "0", 0)
 	eq(t, "v3 original", m+"/"+w, "original/0")
-	// 读回不是 0：照写（只读文件写失败即 error），说明去重只跳过读回相同的项
+	// 读出不是 0：照写（只读文件写失败即 error），说明去重只跳过读出相同的项
 	m, _ = run("1", "0", 0)
 	eq(t, "v3 original differs", m, "error")
-	// 放行（曲线没有合法档位；有档位时任何温度都封顶）：读回已是 WTR=1、force_active=0，不写
+	// 放行（曲线没有合法档位；有档位时任何温度都封顶）：读出已是 WTR=1、force_active=0，不写
 	m, w = run("1", "0", 1, "x:1")
 	eq(t, "v3 bypass", m+"/"+w, "bypass/1")
 

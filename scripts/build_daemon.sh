@@ -7,7 +7,7 @@
 # 工具链版本只写在 module/v3/daemon/go.mod 的 go 行（CI 的 setup-go 同读）：本机的 Go 比它旧时 go 命令自己下载并换用这一版，
 # 比它新时直接用本机那一版，这里的断言报出来。toolchain 行会成为版本的第二个来源，不接受。
 # 可重现构建：CGO_ENABLED=0、-trimpath、-buildid 置空；同一源码与同一工具链得到相同字节。
-# 构建后读回 go version -m：目标平台、CGO 关闭、没有第三方 dep 行；输出产物 SHA-256。
+# 构建后读取核对 go version -m：目标平台、CGO 关闭、没有第三方 dep 行；输出产物 SHA-256。
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

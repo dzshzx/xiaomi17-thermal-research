@@ -18,11 +18,11 @@ import (
 //
 // 降频点校正：mi_thermald 把 dynamic_tj 下发到 17 个 trip 时，固件偶发以 SCMI 拒绝（-13）返回，
 // 而 mi_thermald 只在目标变化或自身重启时下发，被拒的那个 trip 会一直停在旧值。
-// 持有期间逐个读回，不一致持续 fixGap 秒后由本模块直写；直写失败按 6->60 秒退避。
+// 持有期间逐个读取，不一致持续 fixGap 秒后由本模块直写；直写失败按 6->60 秒退避。
 type tjState struct {
 	zones    []string // TJ_ZONES：芯片最高温取值的 temp 节点
 	cpuZones []string // TJ_CPU_ZONES：CPU 核心 temp 节点（芯片曲线用）
-	trips    []string // TRIPS：要读回校正的降频点节点
+	trips    []string // TRIPS：要读取校正的降频点节点
 
 	hot, cool     int64 // TJ_HOT / TJ_COOL（秒）
 	hotT0, coolT0 int64 // TJ_HOT_T0 / TJ_COOL_T0
@@ -120,14 +120,14 @@ func (l *Layer) TJCurveEval(t *int64) (curve.RT, bool) {
 	return curve.LookupRT(hit, l.Cfg.TJCurve)
 }
 
-// writeRead 等价于 `echo v > f; rval f; [ "$RVAL" = v ]`：写失败也照样读回比较。
+// writeRead 等价于 `echo v > f; rval f; [ "$RVAL" = v ]`：写失败也照样读取比较。
 func writeRead(path, v string) bool {
 	_ = nodes.Write(path, v)
 	got, _ := nodes.ReadValue(path)
 	return got == v
 }
 
-// DynTJWrite 等价于 dyntj_write：写入并读回一致。
+// DynTJWrite 等价于 dyntj_write：写入并读取一致。
 func (l *Layer) DynTJWrite(v int64) bool { return writeRead(l.DynTJPath, itoa(v)) }
 
 // tripCheck 等价于 trip_check：want 为期望值；仅在 dynamic_tj 已等于期望值时调用。
@@ -285,7 +285,7 @@ func (l *Layer) tjHot(t *tjState, c *conf.Config, now int64) {
 }
 
 // ExitCleanup 是退出清理里的配置层部分：配置层文件保留（原厂其余规则都在），但芯片阈值回到出厂值，
-// 守护不在就没有 Tj 保险；撤下或接管途中被结束时把未确认的恢复落盘，新实例读回补做。
+// 守护不在就没有 Tj 保险；撤下或接管途中被结束时把未确认的恢复落盘，新实例重新读取补做。
 func (l *Layer) ExitCleanup() {
 	if l.State == "active" || strings.HasPrefix(l.State, "error:") {
 		l.DynTJWrite(TJFactory)

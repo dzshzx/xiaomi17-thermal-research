@@ -158,7 +158,7 @@ func (e *Engine) boostStep() {
 		if bv != "" && bv != "1" {
 			e.boostRestore()
 			if now := nodes.ReadClean(bf); now != "1" {
-				// 写后读回：写不进（如被设为只读）时如实记录，同一读数只记一次
+				// 写后读取核对：写不进（如被设为只读）时如实记录，同一读数只记一次
 				if e.boostWarn != "fail:"+bv {
 					e.log("boost: 改回 1 失败（读回 " + or(now, "?") + "，节点可能被设为只读）")
 					e.boostWarn = "fail:" + bv
@@ -173,13 +173,13 @@ func (e *Engine) boostStep() {
 	}
 }
 
-// boostEnforceOff 是 BOOST_ENABLE=0 时的一轮：读到不是 0 就关闭并读回确认。
+// boostEnforceOff 是 BOOST_ENABLE=0 时的一轮：读到不是 0 就关闭并读取核对。
 func (e *Engine) boostEnforceOff(bf string) {
 	// 节点不存在或读不到时不动作；写不进时每轮重试但只记一次日志
 	bv := nodes.ReadClean(bf)
 	if bv != "" && bv != "0" {
 		e.boostApply()
-		// 写后读回：节点被外部设为只读时如实记录，不把尝试当成功
+		// 写后读取核对：节点被外部设为只读时如实记录，不把尝试当成功
 		if now := nodes.ReadClean(bf); now != "0" {
 			if e.boostWarn != "disable-failed" {
 				e.log("boost: 关闭失败（读回 " + or(now, "?") + "，节点可能被设为只读）")

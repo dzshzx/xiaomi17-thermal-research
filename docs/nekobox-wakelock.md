@@ -2,9 +2,9 @@
 
 ## 当前结论
 
-configuration.db中acquireWakeLock为00（关闭），batterystats与PowerManager当前锁列表中都没有sagernet:vpn（2026-10-20读回）。关闭后的连接可靠性与熄屏收益仍未测量；同期系统自开机后挂起成功0次，主要被移动数据唤醒源中止（见[2026-10-20现场复核](../data/field-review/20261020/README.md)），所以只关这一把锁并未让手机进入深睡。MT管理器`bin.mt.plus:Mcp`另持有一把长唤醒锁。
+configuration.db中acquireWakeLock为00（关闭），batterystats与PowerManager当前锁列表中都没有sagernet:vpn（2026-10-20实机核对）。关闭后的连接可靠性与熄屏收益仍未测量；同期系统自开机后挂起成功0次，主要被移动数据唤醒源中止（见[2026-10-20现场复核](../data/field-review/20261020/README.md)），所以只关这一把锁并未让手机进入深睡。MT管理器`bin.mt.plus:Mcp`另持有一把长唤醒锁。
 
-持锁的原因：“软件设置 → 获取唤醒锁（保持 CPU 开启）”开启时，服务按该开关持续持有sagernet:vpn部分唤醒锁。这是正常路径，不是锁泄漏，不需要修改APK。本机安装包身份、四个设置键的读回与查询范围见[data/nekobox-wakelock/20261012](../data/nekobox-wakelock/20261012/README.md)。
+持锁的原因：“软件设置 → 获取唤醒锁（保持 CPU 开启）”开启时，服务按该开关持续持有sagernet:vpn部分唤醒锁。这是正常路径，不是锁泄漏，不需要修改APK。本机安装包身份、四个设置键的读取结果与查询范围见[data/nekobox-wakelock/20261012](../data/nekobox-wakelock/20261012/README.md)。
 
 ## 设置键语义
 
@@ -24,7 +24,7 @@ configuration.db中acquireWakeLock为00（关闭），batterystats与PowerManage
 1. `SettingsPreferenceFragment`把ACQUIRE_WAKE_LOCK绑定到reloadListener，后者调用UtilsKt.needReload。
 2. `UtilsKt.needReload`在服务启动时显示“重载代理服务以应用修改”，点击应用才进入SagerNet.reloadService并发送应用自己的RELOAD请求。只写入设置值不等于已有WakeLock立即释放。
 3. `BaseService.Interface.lateInit`先释放此前的锁并清空引用，再读取DataStore.acquireWakeLock；true才调用acquireWakeLock，false仅更新通知状态。服务启动协程在启动代理进程后调用lateInit。
-4. `VpnService.acquireWakeLock`调用PowerManager.newWakeLock(1,"sagernet:vpn")，随后调用无timeout的acquire()，再保存该对象。系统实际读回也显示PARTIAL_WAKE_LOCK。
+4. `VpnService.acquireWakeLock`调用PowerManager.newWakeLock(1,"sagernet:vpn")，随后调用无timeout的acquire()，再保存该对象。系统实际读数也显示PARTIAL_WAKE_LOCK。
 5. 正常停止/清理路径`VpnService.killProcesses → BaseService.Interface.killProcesses`关闭代理并release锁、清空引用。异常情况没有验证，不宣称它在所有异常下都正确释放。
 
 BaseService.reload存在选择器快速分支：满足canReloadSelector时只selectOutbound并返回；常规分支才stopRunner(restart=true)。改这个设置后，以系统锁消失和代理重新可用为验收，而不是只看到“应用”被点击；必要时使用应用正常停止/启动一次，不直接改数据库、撤WAKE_LOCK权限或杀后台进程。

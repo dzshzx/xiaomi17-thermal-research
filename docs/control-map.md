@@ -14,7 +14,7 @@
 | 固件PLM | R=上报、T=直接目标 | 来源3/6同时影响两者；20直接进入R；详见固件专题 |
 | 温度阈值 | dynamic_tj与cpu-hw-trip-0/1 | dynamic_tj只存值，由mi_thermald传播到CPU/GPU/NSP共17个trip；直写cpu-hw-trip只影响CPU |
 | GPU | type=gpu与type=kgsl、max_gpuclk | 模块持有其中一路；场景/其他约束可能改变最终上限 |
-| 频率读回 | scaling_cur/cpuinfo_cur与PMU cycles | 本机两者都读回调度请求；约90°C后PMU实测低于请求和LMH上报（见LMH专题），实际时钟以PMU计量 |
+| 频率读取 | scaling_cur/cpuinfo_cur与PMU cycles | 本机两者都读出调度请求；约90°C后PMU实测低于请求和LMH上报（见LMH专题），实际时钟以PMU计量 |
 
 `scaling_max_freq`与LMH上报相等只能说明观测值吻合；数值、时间窗、其他客户请求和事件追踪需一并分析。热、电流等触发原因不是从相等关系直接推出。
 
@@ -30,7 +30,7 @@
 |---|---:|---:|
 | original | 0 | 0 |
 | bypass | 1 | 0 |
-| limit | 0 | 1（force_val已写/读回） |
+| limit | 0 | 1（force_val已写入并核对） |
 
 关闭、缺失读数、施加失败时尝试恢复original；恢复失败显示error。电池跳闸恢复充电，CPU/GPU曲线默认保留（FUSE_CPU_KEEP=0时撤）；CP die跳闸只恢复充电；re-arm按来源判定。控制分支解耦不等于芯片间没有热耦合。
 

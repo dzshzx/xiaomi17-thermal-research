@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-// module.prop 的读写：取一行的值、给发布包写版本、读回包里写好的版本。
+// module.prop 的读写：取一行的值、给发布包写版本、重新读取包里写好的版本。
 
 // property 取 module.prop 里第一条非空的 `key=值`；没有时为空串。
 func property(prop []byte, key string) string {
@@ -49,7 +49,7 @@ func stamp(prop []byte, v semver) ([]byte, error) {
 	return []byte(strings.Join(all, "\n")), nil
 }
 
-// checkStamped 从写好的包里读回 module.prop，核对 version 与 versionCode 正是 v 与按公式算出的值。
+// checkStamped 从写好的包里重新读取 module.prop，核对 version 与 versionCode 正是 v 与按公式算出的值。
 func checkStamped(zipPath string, v semver) error {
 	code, err := v.code()
 	if err != nil {

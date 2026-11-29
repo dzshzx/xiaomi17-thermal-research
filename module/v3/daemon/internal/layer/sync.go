@@ -23,12 +23,12 @@ import (
 // 数据目录清单同时保留目标目录中仍存在的旧载荷条目：载荷升级（输出哈希变化）后旧文件仍认作本模块所有，
 // 被新载荷覆盖或撤下后才从清单中去掉。
 //
-// 撤下后的恢复确认：dynamic_tj 读回 95000、mi_thermald 重启确认。任一未确认就保留待恢复，
+// 撤下后的恢复确认：dynamic_tj 读出 95000、mi_thermald 重启确认。任一未确认就保留待恢复，
 // 调用方报 error:restore 并 30 秒重试，不能报 off/skip（文件已删、所有权已清，之后不会再有人补做）。
 // 阈值回写每次重试都做；服务重启每次最多阻塞主循环约 10 秒，连续失败按重试机会退避：
 // 第 n 次失败后跳过 0/1/3/7/9 次机会（间隔约 30/60/120/240/300 秒封顶），避免反复阻塞或反复重启服务。
 // 接管后服务重启未确认同样记为待重启（ReloadPending），按同一退避补做；此时文件已放好、服务尚未重载。
-// 待恢复标记落盘到 layer.pending：守护被重启（ctl restart、原地部署、崩溃）后新实例读回补做。
+// 待恢复标记落盘到 layer.pending：守护被重启（ctl restart、原地部署、崩溃）后新实例重新读取补做。
 // 服务重启最长阻塞约 10 秒，期间收到 TERM 会在当前动作后退出：删除或放入服务要加载的文件之前，
 // 先把"需要重启"记为待办并落盘（tdHold），退出清理再落盘一次，新实例才能补重启。
 type layerState struct {
@@ -161,7 +161,7 @@ func (l *Layer) tdUnhold(h holdState) {
 	l.ReloadPending, l.lay.rsN, l.lay.rsWait = h.td, h.n, h.wait
 }
 
-// PendLoad 等价于 layer_pend_load：启动时读回上一实例没确认的恢复，按待恢复处理，首轮同步时补做。
+// PendLoad 等价于 layer_pend_load：启动时重新读取上一实例没确认的恢复，按待恢复处理，首轮同步时补做。
 func (l *Layer) PendLoad() {
 	p := l.pendPath()
 	if !isFile(p) {

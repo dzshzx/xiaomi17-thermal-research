@@ -9,8 +9,8 @@
 3. mapper把完整N档性能表映射到W=min(N,24)档窗口；窗口位置S参与来源20的档位换算。来源6按三阶段提交W、N-W、0，转换条件包括q>20、窗口末端到达N-1、q<=3。
 4. SCMI限值通知传递域号与范围；选中来源编号留在固件内部。通知调度和窗口状态都是解释运行时变化所需的证据。
 5. dynTj写入OL阈值并同步平移两个配套字段。初始化常量与平移关系已确认；字段的实际控制含义及运行值待确认。
-6. TSENS组已按live DTB映射，采集脚本区分两簇CPU/LLC、QMX和GPU。cpu-hw-trip的temp读回阈值，cpu_therm单列观测。
-7. 窗口21项、PLM与协议读回140项离线回放通过；普通LEVEL_GET在本镜像中钳位两个固件维护值。实际硬件时钟、运行中窗口值及PLM实际生效来源仍需独立证据。
+6. TSENS组已按live DTB映射，采集脚本区分两簇CPU/LLC、QMX和GPU。cpu-hw-trip的temp读出阈值，cpu_therm单列观测。
+7. 窗口21项、PLM与协议读取140项离线回放通过；普通LEVEL_GET在本镜像中钳位两个固件维护值。实际硬件时钟、运行中窗口值及PLM实际生效来源仍需独立证据。
 8. 真机对照：Prime负载下稳态温度随dynTj平移（95/90/85对应约89.9–91.5/85.7–86.9/81.8–82.2°C），主导传感器恒为cpu-1-1-1。约90°C后PMU实测时钟低于调度请求，而同期LMH上报不低于请求；固定频率无切频时同样出现。详见[lmh-device-trials.md](lmh-device-trials.md)“负载阶梯、固定频率与dynTj真机对照”。
 9. dynTj节点本身只存值，mi_thermald再把它写入cpu-hw-trip-0/1及GPU、NSP共17个trip。直写cpu-hw-trip只影响CPU且无人改回。Prime稳态温度在95–103°C阈值下约低4.5°C，105°C时约低2.5°C；105°C下单核可持续时钟比基线高约10–12%。详见[lmh-device-trials.md](lmh-device-trials.md)“热阈值放松与dynTj传播链”。
 10. mi_thermald只在dynTj目标值变化或自身重启时下发trip，下发后约2秒复查一次。直写cpu-hw-trip后，被覆写时等待约6秒再写一次即可稳定；熄屏、插拔USB与目标不变的场景切换不触发覆写。详见[lmh-device-trials.md](lmh-device-trials.md)“cpu-hw-trip保持方案实测”。
@@ -58,7 +58,7 @@ done hook 的源码含义是跳过该回调后面的 QoS 更新。它不证明 C
 
 qti_dynamic_hw_trip.c：set_trip_temp -> qcom_scmi_vp_set_trip_temp -> vendor set_param；算法 dyntj，参数 OL_TJ_THRESHOLD=1，payload 为 cluster_id 与 trip_temp。
 
-get_temp -> qcom_scmi_vp_get_trip_temp 读回同参数，所以 cpu-hw-trip-0/1 的 temp 读回的是配置阈值（原厂 95000），不是实测温度。
+get_temp -> qcom_scmi_vp_get_trip_temp 返回同参数，所以 cpu-hw-trip-0/1 的 temp 读出的是配置阈值（原厂 95000），不是实测温度。
 
 暴露阈值通道只证明可配置这项参数，不证明固件只有这一个控制目标；没找到开关也不能推导所有软件层面绝无干预路径。
 
@@ -92,5 +92,5 @@ get_temp -> qcom_scmi_vp_get_trip_temp 读回同参数，所以 cpu-hw-trip-0/1 
 固件证据与真机对照按主题拆成以下三页，节名保持原样：
 
 - [lmh-firmware-static.md](lmh-firmware-static.md)：PDP/CPUCP只读侦察、dynTj到OL阈值的指令级路径、配置数据库与外部CDB、LLM -> PLM -> SCMI通知链路、LLM默认寄存器与阈值平移模型、TSENS映射与CL5时序、来源3分发表、主机LIMITS_SET与LEVEL_SET运行时基线。
-- [lmh-plm-window.md](lmh-plm-window.md)：DVFS档位窗口与来源6的状态机、PLM的上报限值R与直接执行目标T及协议读回。
+- [lmh-plm-window.md](lmh-plm-window.md)：DVFS档位窗口与来源6的状态机、PLM的上报限值R与直接执行目标T及协议读取。
 - [lmh-device-trials.md](lmh-device-trials.md)：真机对照，含负载阶梯与固定频率、热阈值放松与dynTj传播链、cpu-hw-trip保持方案、配置层持有dynTj与-13来源。

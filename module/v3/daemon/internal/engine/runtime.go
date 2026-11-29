@@ -9,7 +9,7 @@ import (
 	"github.com/dzshzx/xiaomi17-thermal-research/module/v3/daemon/internal/paths"
 )
 
-// setCPUState 写两簇冷却设备 state；两簇都写入且读回一致才返回 true。
+// setCPUState 写两簇冷却设备 state；两簇都写入且读取一致才返回 true。
 func (e *Engine) setCPUState(s0, s6 int) bool {
 	ok := true
 	for _, p := range []struct {
@@ -35,7 +35,7 @@ func (e *Engine) nolimitOn() {
 	nodes.Write(e.env.Sys(paths.NoLimit), strconv.FormatInt(e.cfg.RuntimeTrigger, 10))
 }
 
-// nolimitOff 读回为 0 才算撤销；节点不存在视为无需撤销。
+// nolimitOff 读出为 0 才算撤销；节点不存在视为无需撤销。
 func (e *Engine) nolimitOff() bool {
 	nl := e.env.Sys(paths.NoLimit)
 	if !nodes.Exists(nl) {
@@ -46,8 +46,8 @@ func (e *Engine) nolimitOff() bool {
 	return v == "0"
 }
 
-// runtimeRelease 撤销运行曲线，交还原厂；以 cpu_nolimit_temp 读回 0 为准。
-// 冷却设备尽力归零一次即可：交还后由原厂接管，不能为了读回一致反复重写。
+// runtimeRelease 撤销运行曲线，交还原厂；以 cpu_nolimit_temp 读出 0 为准。
+// 冷却设备尽力归零一次即可：交还后由原厂接管，不能为了读取一致反复重写。
 func (e *Engine) runtimeRelease() bool {
 	ok := e.nolimitOff()
 	e.setCPUState(0, 0)
@@ -195,7 +195,7 @@ func (e *Engine) runtimeCurve(body int64) {
 		r := ents[k]
 		st, st6 := e.cpuStates(r)
 		st, st6 = max(st, tst), max(st6, tst6)
-		// 先写上限并读回确认，再放宽原厂表；任一簇失败则撤豁免，下一轮重试
+		// 先写上限并读取核对，再放宽原厂表；任一簇失败则撤豁免，下一轮重试
 		if e.setCPUState(st, st6) {
 			e.nolimitOn()
 			e.rtActive, e.rtRel = true, false

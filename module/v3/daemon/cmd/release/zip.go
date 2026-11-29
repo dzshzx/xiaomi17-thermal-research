@@ -119,7 +119,7 @@ func pack(root string, args []string, stdout io.Writer, build func() error) erro
 	return readBack(out, version, stdout)
 }
 
-// readBack 从写好的包里读回 module.prop，核对版本与 versionCode 是 --version 给的那一版。
+// readBack 从写好的包里重新读取 module.prop，核对版本与 versionCode 是 --version 给的那一版。
 func readBack(out, version string, stdout io.Writer) error {
 	v, err := parseVersion(version)
 	if err != nil {
