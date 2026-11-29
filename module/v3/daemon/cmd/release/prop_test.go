@@ -23,7 +23,7 @@ func TestStampRewritesOnlyTheVersionLines(t *testing.T) {
 	}
 }
 
-// 读回核对只认包里真实写着的值：版本或 versionCode 不对、没有 module.prop、不是 ZIP 都报错。
+// 实机核对只认包里真实写着的值：版本或 versionCode 不对、没有 module.prop、不是 ZIP 都报错。
 func TestCheckStampedReadsThePackageBack(t *testing.T) {
 	dir := t.TempDir()
 	pack := func(name string, entries ...entry) string {

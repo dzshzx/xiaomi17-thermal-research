@@ -22,7 +22,7 @@ func (fakeSys) Uptime() int64                 { return 0 }
 func (fakeSys) Chattr(path string)            {}
 func (fakeSys) Chown(path string)             {}
 
-// fx 是假 sysroot 夹具：节点布局与真机相同（thermal_zone/cooling_device 按 type 发现、台账在随机两段目录下），
+// fx 是假 sysroot 测试样本：节点布局与真机相同（thermal_zone/cooling_device 按 type 发现、台账在随机两段目录下），
 // 全部位于临时目录；测试只读写这里。
 type fx struct {
 	t               *testing.T

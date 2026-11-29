@@ -36,7 +36,7 @@ Xiaomi 17 的充电、CPU/GPU 温控机制研究，以及可配置、可回退�
 - 安装/升级由用户在KernelSU管理器刷ZIP；发布流程见 [release-flow.md](docs/release-flow.md)。
 - 本地`module/release/`为忽略的构建输出。候选包由文件名和SHA-256区分。
 
-门禁：`bash scripts/check.sh`。单项检查、研究回放及设备实验入口见 [scripts/README.md](scripts/README.md)。文档整理不触发设备实验或发布。
+检查：`bash scripts/check.sh`。单项检查、研究回放及设备实验入口见 [scripts/README.md](scripts/README.md)。文档整理不触发设备实验或发布。
 
 ## 约束与风险
 

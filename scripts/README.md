@@ -4,10 +4,10 @@
 
 ## 检查与测试
 
-门禁 `check.sh` 一次跑完的各项可单独运行（研究原型回归的命令见 `docs/strategy-engineering.md`）：
+检查 `check.sh` 一次跑完的各项可单独运行（研究原型回归的命令见 `docs/strategy-engineering.md`）：
 
 ```sh
-bash scripts/guard.sh            # 仓库守卫，各节全跑
+bash scripts/guard.sh            # 仓库代码规范检查，各节全跑
 sh scripts/lint.sh               # 检查器、函数复杂度与代码文件行数上限
 node scripts/test_webui_units.js # WebUI 语法与 pure.js 换算
 (cd module/v3/daemon && go vet ./... && go test -count=1 ./...)   # Go 守护单元测试（本机架构；含安装与卸载脚本约定用例）与打包清单回归
@@ -16,10 +16,10 @@ node scripts/test_webui_units.js # WebUI 语法与 pure.js 换算
 
 | 脚本 | 用途 |
 |---|---|
-| `check.sh` | **门禁**：交付前离线检查的唯一清单，任一失败即停；合入（`wt land`）、手动或定时的 CI（ci.yml）与发版工作流（release.yml）都调用它 |
+| `check.sh` | **检查**：交付前离线检查的唯一清单，任一失败即停；合入（`wt land`）、手动或定时的 CI（ci.yml）与发版工作流（release.yml）都调用它 |
 | `python-allowlist.txt` | **Python 允许清单**：仓里留下的 Python 只能是这里列出的文件或目录前缀下的文件（`data/` 与 `scripts/frozen/` 两个目录），check.sh 的 `python_allowlist` 一项核对。这些脚本冻结不动；新工具用 Go 写成 xtctool 的子命令 |
-| `guard.sh` | **仓库守卫**：拦写死节点路径 / shell 语法 / WebUI 写死版本号。CI 也跑 |
-| `gatelib.sh` | **门禁共用函数与常量**：check.sh、lint.sh 读入的检查函数（Python 允许清单、Go 版本断言、豁免标记、`go run` 取检查器）与工具版本、上限；与别的仓逐字节相同，由同步命令 gate-sync 写入，不单独改。无副作用 |
+| `guard.sh` | **仓库代码规范检查**：拦写死节点路径 / shell 语法 / WebUI 写死版本号。CI 也跑 |
+| `gatelib.sh` | **检查共用函数与常量**：check.sh、lint.sh 读入的检查函数（Python 允许清单、Go 版本断言、豁免标记、`go run` 取检查器）与工具版本、上限；与别的仓逐字节相同，由同步命令 gate-sync 写入，不单独改。无副作用 |
 | `lint.sh` | **检查器与上限**：shellcheck、staticcheck、eslint 与 Go、JS 的函数认知复杂度上限（不接受 `gocognit:ignore`、`biome-ignore`、行内 `eslint-disable`，仓里不许有别的 Biome 配置）；代码文件行数上限；`data/`、`references/`、`experiments/`、`scripts/frozen/` 不查。工具版本与上限固定在 `gatelib.sh` 与 `scripts/eslint/package-lock.json` |
 | `xtctool webui-mock` | WebUI 离线模拟页：注入模拟 KernelSU 桥接与真实命令输出，生成可操作页面与强制深色版；`?sc=` 切换场景，写命令与提示记录在不显示的 `#mockcmds`、`#mocktoast`（role=log） |
 | `xtctool webui-agent` | WebUI 自动化：经 DevTools 协议读页面的无障碍树，按「角色 + 名字」点击、设值、读文字、截图，`audit` 核对无障碍约定，`script` 从标准输入批量执行。连无头 Chromium（`--endpoint tcp:主机:端口`）或真机模块页面（`--endpoint webview`，需 root 与管理器的 WebView 调试）。副作用：`click`、`set`、`key`、`eval` 真的操作页面，连真机时开关与保存会真的写配置；本身不启动浏览器、不碰模块文件。约定与示例见 docs/webui.md「无障碍与自动化」 |
@@ -33,7 +33,7 @@ node scripts/test_webui_units.js # WebUI 语法与 pure.js 换算
 | 脚本 | 用途 |
 |---|---|
 | `build_daemon.sh` | 构建 v3 守护二进制 `module/v3/xtcd`；`--host <路径>` 出本机架构版供离线测试。产物已忽略不入库 |
-| `go -C module/v3/daemon run ./cmd/release zip` | 打包 module/v3 为模块 zip，写 `module/release/`；`--version X.Y.Z` 把版本写进包里的 module.prop 并读回核对（不改仓库文件），参数见 `module/v3/daemon/cmd/release/main.go` 包注释 |
+| `go -C module/v3/daemon run ./cmd/release zip` | 打包 module/v3 为模块 zip，写 `module/release/`；`--version X.Y.Z` 把版本写进包里的 module.prop 并实机核对（不改仓库文件），参数见 `module/v3/daemon/cmd/release/main.go` 包注释 |
 | `go -C module/v3/daemon run ./cmd/release version [--bump patch]` | 按最高的纯 vX.Y.Z tag 算下一版，HEAD 已带纯 tag 时沿用它（续跑没发完的版本），打印版本、tag、versionCode、基线与 HEAD 的版本 tag；只读 git |
 | `go -C module/v3/daemon run ./cmd/release notes [--since <上一版tag>] <tag>` | 生成 Release 正文（源提交、上一版以来改到 module/v3/ 的提交、安装包信息），写到标准输出；只读 git |
 | `module/v3/daemon/cmd/release` 的 `go test` | 打包清单回归：断言 ZIP 条目正好是 `git ls-files module/v3` 推出的运行文件；不构建 xtcd，不写 module/release/。随守护的 `go test` 运行 |

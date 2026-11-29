@@ -22,7 +22,7 @@
 | [community-research.md](community-research.md) | 社区原始项目对照 | 充电目标B边界、各社区项目的可复用点与本机边界；S11为用户提供的第三方温控模块 |
 | [strategy-engineering.md](strategy-engineering.md) | 离线工程原型 | BAA有限许可边界、本机编解码、GPU/Perf最小配置候选与回归 |
 | [release-flow.md](release-flow.md) | 当前流程 | 候选包、用户确认后由发版工作流发布、安装与回退 |
-| [repo-checks.md](repo-checks.md) | 检查说明 | 3项守卫与离线回归范围 |
+| [repo-checks.md](repo-checks.md) | 检查说明 | 3项代码规范检查与离线回归范围 |
 | [lmh-mechanism.md](lmh-mechanism.md) | 研究进行中（速览与分篇索引） | LMH 上报链、执行链与触发条件的总览；LLM硬件控制律待解 |
 | [lmh-firmware-static.md](lmh-firmware-static.md) | LMH分篇：固件静态 | PDP/CPUCP侦察、dynTj到OL阈值路径、配置库、LLM -> PLM -> SCMI通知、TSENS映射与CL5时序、来源3分发表、LIMITS_SET运行时基线 |
 | [lmh-plm-window.md](lmh-plm-window.md) | LMH分篇：PLM与窗口 | DVFS档位窗口与来源6状态机、上报限值R与直接执行目标T、LEVEL_GET读回及离线回放 |
