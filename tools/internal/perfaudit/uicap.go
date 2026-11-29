@@ -13,10 +13,9 @@ import (
 	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/cli"
 )
 
-// The UI candidate removes, from exactly the canoe UI hint 0x11a0 of types
-// 1/2/10/11, the two CPU MAX resources. MIN, sched, GPU and other hints stay
-// structurally identical. Full runtime resource arbitration, reload and
-// rollback still need separate validation.
+// UI 候选仅针对类型为 1/2/10/11 的 canoe UI hint 0x11a0 移除其中两项 CPU MAX 资源。
+// MIN、sched、GPU 及其他 hint 均保持结构完全一致。完整的运行时资源仲裁、
+// 重载与回滚行为仍需另行验证。
 
 var uiTypes = []int64{1, 2, 10, 11}
 
@@ -37,8 +36,7 @@ func sameSemantics(a, b *Resource) bool {
 		a.Opcode == b.Opcode && a.Major == b.Major && a.Minor == b.Minor && a.Cluster == b.Cluster
 }
 
-// withoutTokens is the Resources string with the comma tokens spanned by the
-// removed rows dropped.
+// withoutTokens 返回去除待删除资源所占逗号字段后的 Resources 字符串。
 func withoutTokens(original string, remove []*Resource) string {
 	var tokens []string
 	for _, x := range strings.Split(original, ",") {
@@ -61,7 +59,7 @@ func withoutTokens(original string, remove []*Resource) string {
 	return strings.Join(kept, ", ")
 }
 
-// uiChange is one edited UI hint.
+// uiChange 表示单个被修改的 UI hint。
 type uiChange struct {
 	ID              *string     `json:"id"`
 	Type            *string     `json:"type"`
@@ -71,7 +69,7 @@ type uiChange struct {
 	ResourcesAfter  string      `json:"resources_after"`
 }
 
-// stripUIMax drops the two CPU MAX scalars (2,1) on clusters 0 and 2 from one UI hint.
+// stripUIMax 从单个 UI hint 中删除簇 0 与簇 2 上的两个 CPU MAX 标量资源 (2,1)。
 func stripUIMax(e *element) (uiChange, int64, error) {
 	original := e.GetOr("Resources", "")
 	rows, err := ParseResources(original)
@@ -144,8 +142,7 @@ func allTypes(types map[int64]bool) bool {
 	return true
 }
 
-// checkUnrelated compares every element and attribute except the edited
-// Resources strings of the UI hints.
+// checkUnrelated 校验除 UI hint 中被修改的 Resources 字符串以外的所有元素与属性。
 func checkUnrelated(blob, result []byte) error {
 	x, err := parseXML(blob, false)
 	if err != nil {
@@ -175,9 +172,9 @@ func checkUnrelated(blob, result []byte) error {
 	return nil
 }
 
-// RunUICap writes the narrow UI-hint candidate of a perfboostselection.xml
-// copy into a new directory with manifest.json; it never installs it.
-// Usage: perf-ui-cap SOURCE_XML NEW_OUTPUT_DIR
+// RunUICap 将 perfboostselection.xml 副本精简后的 UI-hint 候选与 manifest.json
+// 写入新目录，绝不执行安装。
+// 用法：`perf-ui-cap SOURCE_XML NEW_OUTPUT_DIR`
 func RunUICap(args []string, stdout io.Writer) error {
 	a, err := cli.Parse(args, 2, nil, nil)
 	if err != nil {

@@ -1,27 +1,23 @@
-// Command xtctool holds the repository's offline research and WebUI tools as
-// subcommands. None of them is shipped with the module. Run it from inside
-// the repository checkout:
+// Command xtctool 收录仓库的离线研究与 WebUI 工具子命令，均不随模块包发布。请在仓库工作区根目录内运行：
 //
-//	go -C tools run ./cmd/xtctool <subcommand> [arguments]
+//	`go -C tools run ./cmd/xtctool <subcommand> [arguments]`
 //
-// Started by go run, it first returns to the directory in $PWD (the shell's
-// directory; go -C does not change it), so relative paths mean what they
-// mean where the command was typed. A built binary uses its working
-// directory as is.
+// 通过 `go run` 启动时，它会先切回 `$PWD`（即调用方 shell 所在目录；`go -C` 不会改变 `$PWD`），
+// 因此相对路径始终按输入命令时的目录解析；直接运行编译后的二进制时则保持当前工作目录不变。
 //
-// Subcommands (side effects are registered in scripts/README.md):
+// 子命令列表（带副作用的命令均已登记在 `scripts/README.md`）：
 //
-//	codec            decode a thermal profile directory with the pinned-ELF codec
-//	gpu-profile      profile candidate without the dedicated GPU monitors
-//	dyntj-strip      module thermal payload without dynamic_ttj (--strip-gpu, --strip-charge)
-//	perf-audit       audit captured Perf XML snapshots
-//	perf-ui-cap      narrow UI-hint candidate of perfboostselection.xml
-//	quickcharge-gate replay the quick-charge temperature gate
-//	quickcharge-baa  replay the BAA updater and the gate
-//	load-thermal     summarize lmh_step.sh step directories
-//	webui-mock       build the offline WebUI mock page
-//	webui-agent      operate a WebUI page over the DevTools protocol
-//	webui-vd         background virtual display on the phone
+//	`codec`            使用指定版本厂商 ELF 的编解码器离线解码温控配置目录
+//	`gpu-profile`      生成移除独立 GPU 监控段的候选配置目录
+//	`dyntj-strip`      生成移除 `dynamic_ttj` 段的模块温控载荷（支持 `--strip-gpu`、`--strip-charge`）
+//	`perf-audit`       离线审计采集到的 Perf XML 快照
+//	`perf-ui-cap`      生成精简版 `perfboostselection.xml` 的 UI-hint 候选文件
+//	`quickcharge-gate` 离线回放快充温度门槛判断逻辑
+//	`quickcharge-baa`  离线回放 BAA 更新器与温度门槛判断逻辑
+//	`load-thermal`     汇总 `lmh_step.sh` 步进输出目录
+//	`webui-mock`       构建离线 WebUI 模拟页面
+//	`webui-agent`      通过 DevTools 协议操作 WebUI 页面
+//	`webui-vd`         在手机后台虚拟屏幕上运行模块页面
 package main
 
 import (
@@ -70,7 +66,7 @@ func usage() string {
 	return s
 }
 
-// returnToCaller changes back to $PWD when this is a go run build.
+// returnToCaller 在通过 `go run` 编译运行的情况下将工作目录切回 `$PWD`。
 func returnToCaller() {
 	exe, err := os.Executable()
 	pwd := os.Getenv("PWD")

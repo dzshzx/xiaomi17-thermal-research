@@ -1,7 +1,7 @@
 #!/system/bin/sh
-# lmh_matrix.sh v2 OUT_DIR "label:cpus:kind:load_s[:fixf_kHz[:dyntj_mC[:hwtrip_mC]]] ..." [cool_mC=62000] [cool_max_s=150]
-# Waits for both CPU clusters < cool_mC and battery < 430 before each step.
-# Stops the whole matrix when a step aborts.
+# 用法：lmh_matrix.sh v2 OUT_DIR "label:cpus:kind:load_s[:fixf_kHz[:dyntj_mC[:hwtrip_mC]]] ..." [cool_mC=62000] [cool_max_s=150]
+# 每步开始前等待两个 CPU 簇温度低于 cool_mC 且电池温度低于 430。
+# 任意一步中止时停止整组矩阵测试。
 OUT=$1; STEPS=$2; COOL=${3:-62000}; CMAX=${4:-150}
 mkdir -p "$OUT" || exit 1
 P6=/sys/devices/system/cpu/cpufreq/policy6

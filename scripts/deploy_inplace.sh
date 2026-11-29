@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # 原地部署模块 ZIP（设备端，需 root；用户要求时使用，不重启手机）
-# usage: deploy_inplace.sh <zip> <sha256>
+# 用法：deploy_inplace.sh <zip> <sha256>
 # 校验 ZIP 的 SHA-256 -> 解包到临时目录 -> cp -a 备份模块目录到 <工作目录>/module-backup-<时间> 并逐文件核对
 # -> 逐文件覆盖（.sh 与 xtcd 755，其余 644）并 cmp -> 删除载荷目录中 ZIP 未含的旧文件与 customize.sh -> ctl.sh restart。
 # 任何复制或 cmp 失败：不重启守护，按备份把模块目录逐文件恢复并核对。

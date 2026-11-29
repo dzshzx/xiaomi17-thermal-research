@@ -1,7 +1,6 @@
 package quickcharge
 
-// Offline regression of the BAA updater replay. Subtest names are the case
-// names of the strategy-engineering regression.
+// BAA 更新器回放的离线回归测试。子测试名沿用策略工程回归用例名称。
 
 import (
 	"bytes"

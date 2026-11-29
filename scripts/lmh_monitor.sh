@@ -1,6 +1,6 @@
 #!/system/bin/sh
-# Read-only per-cluster LMH evidence. No load generation, no sysfs writes.
-# Usage: sh monitor.sh OUTPUT_DIR [sample_count=60] [interval_seconds=1]
+# 分簇 LMH 只读采样脚本。不产生负载，不写入 sysfs。
+# 用法：sh monitor.sh OUTPUT_DIR [sample_count=60] [interval_seconds=1]
 OUT=$1
 COUNT=${2:-60}
 PERIOD=${3:-1}

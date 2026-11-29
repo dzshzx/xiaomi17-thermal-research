@@ -1,12 +1,10 @@
 package deploytest
 
-// The tests run the real scripts/deploy_inplace.sh in sh (TEST_SHELL picks
-// another shell) against a temporary module directory and work directory
-// (XTC_DEPLOY_MOD / XTC_DEPLOY_WORK). `busybox unzip` is this test binary
-// itself, `cp` and `chmod` are wrapped only to inject faults (corrupted
-// copy, failed copy); the real cp and cmp do the work. ctl.sh inside the
-// test ZIP only records "restart". XTC_DATA and XTC_MODDIR point into the
-// temporary tree, so nothing reaches a real module or daemon.
+// 这些测试在 sh 中运行真实的 scripts/deploy_inplace.sh（可通过 TEST_SHELL 指定其他 shell），
+// 作用对象为临时模块目录与工作目录（XTC_DEPLOY_MOD / XTC_DEPLOY_WORK）。`busybox unzip`
+// 由本测试二进制自身充当，仅对 `cp` 和 `chmod` 做包装以注入故障（写入损坏、复制失败）；
+// 实际复制与比对仍由系统的 cp 和 cmp 完成。测试 ZIP 内的 ctl.sh 只记录 "restart"。
+// XTC_DATA 与 XTC_MODDIR 均指向临时目录树，绝不会触及真实模块或守护进程。
 
 import (
 	"archive/zip"
@@ -28,7 +26,7 @@ var script = func() string { p, _ := filepath.Abs("../../../scripts/deploy_inpla
 
 const unzipEnv = "XTC_TEST_BUSYBOX_UNZIP"
 
-// TestMain doubles as `busybox unzip -q -o ZIP -d DIR` for the script.
+// TestMain 同时为脚本提供 `busybox unzip -q -o ZIP -d DIR` 的实现。
 func TestMain(m *testing.M) {
 	if os.Getenv(unzipEnv) == "1" {
 		if err := unzip(os.Args[1:]); err != nil {
@@ -106,14 +104,11 @@ shift
 exec env ` + unzipEnv + `=1 "$XTC_TEST_BINARY" "$@"
 `
 
-// cpWrap injects faults only into copies that write the module directory:
-// corrupt = rewrite the target bytes after the copy; fail = do not copy and
-// return 1; etxtbsy = every direct write of xtcd in the module directory
-// fails (the kernel refuses to overwrite a running program), a copy to a
-// temporary name followed by mv is not affected. once = inject one time
-// (the rollback copies work); always = inject every time (rollback fails
-// too). For the backup directory: backup_fail = the backup copy fails;
-// backup_corrupt = the backup copy succeeds but differs from the module.
+// cpWrap 仅向写入模块目录的复制操作注入故障：
+// corrupt = 复制后向目标文件追加损坏字节；fail = 不复制直接返回 1；etxtbsy = 直接覆盖
+// 模块目录中的 xtcd 必然失败（模拟内核拒绝覆盖正在运行的程序），但先复制到临时名再 mv 不受影响。
+// once = 只注入一次（回滚时的复制正常）；always = 每次都注入（回滚也会失败）。
+// 针对备份目录：backup_fail = 备份复制失败；backup_corrupt = 备份复制成功但内容与模块不一致。
 const cpWrap = `#!/bin/sh
 eval "dst=\${$#}"
 if [ "$XTC_FAULT" = etxtbsy ]; then
@@ -142,7 +137,7 @@ case "$dst" in "$XTC_MOD"/*"$XTC_CHMOD_FAIL") [ -n "$XTC_CHMOD_FAIL" ] && [ ! -e
 exec "$REAL_CHMOD" "$@"
 `
 
-// tree is every regular file under d by relative path.
+// tree 返回 d 下所有普通文件的相对路径与内容映射。
 func tree(t *testing.T, d string) map[string]string {
 	t.Helper()
 	out := map[string]string{}
@@ -174,8 +169,7 @@ func writeFiles(t *testing.T, dir string, files map[string]string) {
 	}
 }
 
-// writeZip writes the candidate ZIP; prefix nests it one directory deep and
-// prop replaces module.prop.
+// writeZip 生成候选 ZIP；prefix 用于嵌套一层目录，prop 用于替换 module.prop 内容。
 func writeZip(t *testing.T, path, prefix, prop string) {
 	t.Helper()
 	var buf bytes.Buffer
@@ -269,14 +263,14 @@ func run(t *testing.T, p params) result {
 		}
 	}
 	prefix, prop := "", ""
-	if p.nested { // packed one directory too deep
+	if p.nested { // 多嵌套了一层目录
 		prefix = "xiaomi17_charge_thermal/"
 	}
-	if p.otherID { // xtcd at the root, but module.prop belongs to another module: only the id stops it
+	if p.otherID { // 根目录有 xtcd，但 module.prop 属于其他模块：仅凭 id 即可拦截
 		prop = "id=other\nversion=new\n"
 	}
 	writeZip(t, z, prefix, prop)
-	if p.v2 { // the module directory is still a v2 shell-daemon install
+	if p.v2 { // 模块目录仍为 v2 shell 守护进程安装
 		writeFiles(t, mod, map[string]string{"run.sh": "echo v2-run\n"})
 	}
 	if p.when == "" {
@@ -308,8 +302,7 @@ func run(t *testing.T, p params) result {
 	return observe(t, dir, mod, work, before, rc, out.String())
 }
 
-// observe reads the module directory, the restart record, the backups and
-// the temporary directories after the deploy script ran.
+// observe 在部署脚本运行后读取模块目录、重启记录、备份与临时目录状态。
 func observe(t *testing.T, dir, mod, work string, before map[string]string, rc int, out string) result {
 	after := tree(t, mod)
 	restarts := 0
@@ -336,7 +329,7 @@ func observe(t *testing.T, dir, mod, work string, before map[string]string, rc i
 	}
 }
 
-// expect lists the observed fields a case checks; nil fields are not checked.
+// expect 列出测试用例要核对的观测字段；nil 字段不做检查。
 type expect struct {
 	rc, restarted, backups, leftovers    *int
 	sameAsBefore, sameAsNew, bkOK, wiped *bool

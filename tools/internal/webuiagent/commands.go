@@ -19,7 +19,7 @@ import (
 	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/cli"
 )
 
-// Usage is the command help.
+// Usage 为命令帮助文本。
 const Usage = `webui-agent：WebUI 自动化，经 Chrome DevTools 协议读页面的无障碍树，按「角色 + 名字」操作控件、读文字、截图。
 
 给 agent 与验收脚本用。页面的无障碍约定见 docs/webui.md「无障碍与自动化」：
@@ -50,7 +50,7 @@ const Usage = `webui-agent：WebUI 自动化，经 Chrome DevTools 协议读页�
 副作用：click / set / key / eval 会真的操作页面；连的是真实模块页面时，开关与保存会真的写配置。只读命令是
 targets、tree、text、wait、audit、shot。本命令不启动浏览器，也不碰模块文件。`
 
-// ==================== audit ====================
+// ==================== 核对 ====================
 
 var (
 	interactiveRoles = []string{"button", "switch", "tab", "slider", "spinbutton", "textbox", "checkbox", "radio", "link", "combobox"}
@@ -64,9 +64,8 @@ func domID(n Node) string {
 	return strconv.FormatInt(n.DOM, 10)
 }
 
-// audit returns the number of interactive nodes and the problems. It sees
-// the current screen only: while a dialog is open the background is inert
-// and not in the tree.
+// audit 返回可操作节点总数与发现的问题。它只检查当前可见画面：
+// 弹窗打开期间，背景处于惰性状态，不在无障碍树中。
 func audit(nodes []Node) (int, []string) {
 	var problems, order []string
 	seen := map[[2]string]int{}
@@ -94,10 +93,9 @@ func audit(nodes []Node) (int, []string) {
 	return count, problems
 }
 
-// ==================== output ====================
+// ==================== 输出 ====================
 
-// text is a decoded value as describe prints it: a string as is, anything
-// else as JSON.
+// text 按 describe 的显示格式格式化解码后的值：字符串原样返回，其余类型编码为 JSON。
 func text(v any) string {
 	if s, ok := v.(string); ok {
 		return s
@@ -143,8 +141,7 @@ func children(nodes []Node) map[string][]Node {
 	return kids
 }
 
-// innerText is the text of every StaticText under top, in tree order,
-// joined with spaces.
+// innerText 按树遍历顺序收集 top 下所有 StaticText 节点的文本，并以空格拼接。
 func innerText(nodes []Node, top Node) string {
 	kids := children(nodes)
 	var out []string
@@ -163,8 +160,7 @@ func innerText(nodes []Node, top Node) string {
 	return strings.Join(out, " ")
 }
 
-// printTree prints the tree indented. By default it leaves out containers
-// without a name and StaticText already contained in the name above.
+// printTree 按缩进格式打印无障碍树。默认省略无名容器节点以及已包含在上层名称中的 StaticText。
 func printTree(w io.Writer, nodes []Node, all bool) {
 	kids := children(nodes)
 	ids := map[string]bool{}
@@ -198,7 +194,7 @@ func printTree(w io.Writer, nodes []Node, all bool) {
 	}
 }
 
-// ==================== command line ====================
+// ==================== 命令行 ====================
 
 type options struct {
 	endpoint, match     string
@@ -473,7 +469,7 @@ func runCommand(e env, rest []string) error {
 	return fn(e, rest)
 }
 
-// Run runs one webui-agent command line.
+// Run 执行单条 webui-agent 命令行。
 func Run(args []string, stdout io.Writer) error {
 	o, rest := parseArgs(args)
 	if len(rest) == 0 {

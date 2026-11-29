@@ -1,6 +1,6 @@
 #!/system/bin/sh
-# Continuous read-only module, SCMI-limit and charging-path observation.
-# Writes only its new evidence directory. No load, trace controls or sysfs writes.
+# 连续只读观测模块状态、SCMI 限频与充电链路。
+# 仅写入新建的取证目录。不施加负载，不改写 trace 开关或 sysfs。
 export PATH="/data/adb/ksu/bin:/system/bin:$PATH"
 OUT=$1
 [ -n "$OUT" ] || exit 2

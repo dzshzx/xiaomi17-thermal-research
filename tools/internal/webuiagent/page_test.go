@@ -7,8 +7,8 @@ import (
 	"github.com/chromedp/cdproto/accessibility"
 )
 
-// A state property is on unless its value is null, false, 0, "false" or "";
-// State keeps only the ones that are on.
+// 状态属性只要不是 null、false、0、"false" 或 "" 即视为开启；
+// nodeState 只保留处于开启状态的属性。
 func TestNodeState(t *testing.T) {
 	props := map[string]string{
 		"checked": `"mixed"`, "selected": `true`, "disabled": `"true"`, "expanded": `false`,

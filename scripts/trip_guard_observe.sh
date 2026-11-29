@@ -1,11 +1,10 @@
 #!/system/bin/sh
 # trip_guard_observe.sh OUT_DIR DURATION_S TARGET_mC [BACKOFF_S=6]
-# Prototype guard for cpu-hw-trip-0/1 trip_point_0_temp. Watches at 2 Hz.
-# On an overwrite by another writer it does NOT fight back immediately: it
-# waits BACKOFF_S seconds, then reapplies once. If overwritten again within
-# 10 s of a reapply, the backoff doubles (max 64 s); it resets after 60 s quiet.
-# Original values are restored on exit. dynamic_tj is never written.
-# Safety: restore and exit if any CPU sensor >= 104000 or battery >= 470.
+# cpu-hw-trip-0/1 trip_point_0_temp 的保护脚本原型，按 2 Hz 轮询监控。
+# 被其他写入方覆盖时不立即抢写：先等待 BACKOFF_S 秒，再重新写入一次。
+# 若在重新写入后 10 秒内再次被覆盖，退避时间翻倍（上限 64 秒）；连续稳定 60 秒后重置。
+# 退出时恢复原始值，全程不写入 dynamic_tj。
+# 安全保护：任一 CPU 传感器 >= 104000 或电池温度 >= 470 时恢复原值并退出。
 OUT=$1; DUR=$2; TGT=$3; B0=${4:-6}; ABT=${ABORT_TJ:-104000}
 [ "$ABT" -le 106000 ] || exit 2
 case "$DUR" in ''|*[!0-9]*) exit 2;; esac

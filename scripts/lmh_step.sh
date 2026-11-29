@@ -1,17 +1,16 @@
 #!/system/bin/sh
-# lmh_step.sh v2 — one load step with fast per-sensor sampling.
-# Usage: sh lmh_step.sh OUT_DIR LABEL CPUS KIND LOAD_S [PRE_S=3] [POST_S=10]
-#   CPUS: comma list, e.g. 7 or 6,7 or 0,1,2,3,4
-#   KIND: spin (shell busy loop) | sha (sha256sum /dev/zero) | idle
-# Optional env (writes; restored on exit):
-#   FIXF=<kHz>   pin policy6 min=max=FIXF from PRE start until load end
-#   DYNTJ=<mC>   hold thermal_message/dynamic_tj at DYNTJ until step end (80000..105000);
-#                mi_thermald propagates it to cpu-hw-trip-* and also GPU/NSP trips
-#   HWTRIP=<mC>  hold cpu-hw-trip-0/1 trip_point_0_temp directly (80000..105000);
-#                CPU only, dynamic_tj and other zones untouched
-# Safety: aborts load if battery >= ABORT_BATT (0.1C, default 450),
-#   USB online, or any CPU sensor >= ABORT_TJ (mC). ABORT_TJ defaults to
-#   97000, or min(DYNTJ+2000, 106000) when DYNTJ is above 95000.
+# lmh_step.sh v2 — 带高速分传感器采样的单次负载步进脚本。
+# 用法：sh lmh_step.sh OUT_DIR LABEL CPUS KIND LOAD_S [PRE_S=3] [POST_S=10]
+#   CPUS：逗号分隔的核号列表，如 7、6,7 或 0,1,2,3,4
+#   KIND：spin（shell 忙等循环）| sha（sha256sum /dev/zero）| idle
+# 可选环境变量（会写入节点，退出时恢复）：
+#   FIXF=<kHz>   从 PRE 开始到负载结束将 policy6 的 min=max 固定为 FIXF
+#   DYNTJ=<mC>   在步进结束前将 thermal_message/dynamic_tj 维持在 DYNTJ（80000..105000）；
+#                mi_thermald 会将其同步到 cpu-hw-trip-* 以及 GPU/NSP 温控点
+#   HWTRIP=<mC>  直接将 cpu-hw-trip-0/1 的 trip_point_0_temp 维持在目标值（80000..105000）；
+#                仅影响 CPU，不触碰 dynamic_tj 及其他 thermal zone
+# 安全保护：当电池温度 >= ABORT_BATT（0.1°C，默认 450）、USB 在线或任一 CPU 传感器 >= ABORT_TJ（m°C）时中止负载。
+#   ABORT_TJ 默认为 97000，当 DYNTJ 高于 95000 时取 min(DYNTJ+2000, 106000)。
 OUT=$1; LABEL=$2; CPUS=$3; KIND=$4; LOAD=$5; PRE=${6:-3}; POST=${7:-10}
 [ -n "$OUT" ] && [ -n "$LABEL" ] && [ -n "$CPUS" ] && [ -n "$KIND" ] && [ -n "$LOAD" ] || { echo usage; exit 2; }
 case "$LOAD" in ''|*[!0-9]*) exit 2;; esac
@@ -38,8 +37,8 @@ P6=/sys/devices/system/cpu/cpufreq/policy6
 DTJ=/sys/devices/virtual/thermal/thermal_message/dynamic_tj
 BATT=/sys/class/power_supply/battery/temp
 USB=/sys/class/power_supply/usb/online
-# scaling_min/max read back the aggregate of all QoS clients, not our own request;
-# lmh_matrix.sh captures them once before any write and passes them in.
+# scaling_min/max 读取的是所有 QoS 客户端汇总后的值，而非本脚本自己的请求；
+# lmh_matrix.sh 会在任何写入前先捕获原始值并传入。
 ORIG_MIN=${RESTORE_MIN:-$(cat $P6/scaling_min_freq)}; ORIG_MAX=${RESTORE_MAX:-$(cat $P6/scaling_max_freq)}; ORIG_DTJ=${RESTORE_DTJ:-$(cat $DTJ)}
 TRIP1=""; HT0=""; HT1=""
 for z in /sys/class/thermal/thermal_zone*; do
@@ -157,7 +156,7 @@ safe() {
   fi
   return 0
 }
-hold_for() { # seconds; enforce at 10 Hz, safety check at 40 Hz
+hold_for() { # 参数为秒数；按 10 Hz 维持负载，按 40 Hz 做安全检查
   n=$(( $1 * 10 )); i=0
   while [ $i -lt $n ]; do
     enforce
@@ -185,7 +184,7 @@ if [ $ABORTED = 0 ]; then
   for p in $LP; do kill "$p" 2>/dev/null; wait "$p" 2>/dev/null; done; LP=""
   echo "load_end=$(cat /proc/uptime)" >> "$D/meta.txt"
 fi
-# fixed-frequency pin ends with the load; dyntj is held through POST
+# 固定频率在负载结束时解除；dyntj 会一直维持到 POST 阶段结束
 if [ -n "$FIXF" ]; then
   echo "$ORIG_MIN" > $P6/scaling_min_freq; echo "$ORIG_MAX" > $P6/scaling_max_freq
   log "release policy6 min=$(cat $P6/scaling_min_freq) max=$(cat $P6/scaling_max_freq)"; FIXF=""

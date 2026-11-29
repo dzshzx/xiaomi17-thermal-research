@@ -1,12 +1,9 @@
-// Package webuiagent drives the module WebUI over the Chrome DevTools
-// protocol: it reads the page's accessibility tree, operates controls by
-// role and name, reads text and takes screenshots. It is for agents and
-// acceptance scripts; the page's accessibility conventions are in
-// docs/webui.md「无障碍与自动化」.
+// Package webuiagent 通过 Chrome DevTools 协议驱动模块 WebUI：
+// 读取页面无障碍树、按角色与名称操作控件、读取文本并截图。
+// 主要供 agent 与验收脚本使用；页面的无障碍约定见 docs/webui.md「无障碍与自动化」。
 //
-// The websocket transport is chromedp's remote package and the protocol
-// types come from cdproto; the session talks to one page target directly,
-// as the WebView debug socket offers page targets only.
+// WebSocket 传输基于 chromedp 的 remote 包，协议类型来自 cdproto；
+// 会话直接连接单个页面目标，因为 WebView 调试套接字仅提供页面类型目标。
 package webuiagent
 
 import (
@@ -26,17 +23,16 @@ import (
 	"github.com/chromedp/chromedp/remote"
 )
 
-// AgentError is a connection, protocol or lookup failure; the command prints
-// it and exits with 1.
+// AgentError 表示连接、协议或目标查找失败；命令打印该错误并以退出码 1 退出。
 type AgentError struct{ Msg string }
 
 func (e *AgentError) Error() string { return e.Msg }
 
 func agentErr(msg string) error { return &AgentError{msg} }
 
-// ==================== transport: TCP or abstract Unix socket ====================
+// ==================== 传输层：TCP 或抽象 Unix 套接字 ====================
 
-// findWebviewSocket is @webview_devtools_remote_<pid> from /proc/net/unix.
+// findWebviewSocket 从 /proc/net/unix 查找 `@webview_devtools_remote_<pid>`。
 func findWebviewSocket() (string, error) {
 	f, err := os.Open("/proc/net/unix")
 	if err != nil {
@@ -59,7 +55,7 @@ func findWebviewSocket() (string, error) {
 	return "unix:" + best, nil
 }
 
-// endpoint is where the DevTools server listens.
+// endpoint 表示 DevTools 服务端监听地址。
 type endpoint struct{ network, address string }
 
 func parseEndpoint(s string) (endpoint, error) {
@@ -77,7 +73,7 @@ func parseEndpoint(s string) (endpoint, error) {
 		}
 		return endpoint{"tcp", s[4:]}, nil
 	case strings.HasPrefix(s, "unix:"):
-		// A leading @ names an abstract socket, which Go spells the same way.
+		// 前导 `@` 表示抽象套接字，Go 的写法与之相同。
 		return endpoint{"unix", s[5:]}, nil
 	}
 	return endpoint{}, agentErr("不认识的 --endpoint：" + s)
@@ -88,7 +84,7 @@ func (e endpoint) dial(ctx context.Context) (net.Conn, error) {
 	return d.DialContext(ctx, e.network, e.address)
 }
 
-// target is one entry of the /json list.
+// target 表示 `/json` 列表中的单个调试目标条目。
 type target struct {
 	Type                 string `json:"type"`
 	URL                  string `json:"url"`
@@ -96,8 +92,7 @@ type target struct {
 	WebSocketDebuggerURL string `json:"webSocketDebuggerUrl"`
 }
 
-// listTargets returns the page targets. The body is read by Content-Length:
-// the debug port does not always close the connection.
+// listTargets 返回所有页面调试目标。响应体按 Content-Length 读取：调试端口并不总会主动关闭连接。
 func listTargets(e endpoint) ([]target, error) {
 	client := &http.Client{
 		Timeout: 10 * time.Second,
@@ -127,8 +122,8 @@ func listTargets(e endpoint) ([]target, error) {
 	return pages, nil
 }
 
-// forward accepts one TCP connection on a loopback port and joins it to the
-// endpoint, so the websocket client (which dials TCP) can reach a Unix socket.
+// forward 在本地回环端口接受一个 TCP 连接并桥接到目标端点，使仅支持 TCP 的 WebSocket 客户端
+// 能够访问 Unix 套接字。
 func forward(e endpoint) (string, error) {
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
@@ -152,8 +147,8 @@ func forward(e endpoint) (string, error) {
 	return ln.Addr().String(), nil
 }
 
-// session is a DevTools session on one page target. Each command waits for
-// its answer up to timeout and skips events and other answers.
+// session 表示单个页面目标上的 DevTools 会话。每条命令在超时前等待自身响应，
+// 期间跳过事件通知与其他命令的响应。
 type session struct {
 	conn    *remote.Conn
 	next    int64
@@ -183,7 +178,7 @@ func dialPage(e endpoint, t target, timeout time.Duration) (*session, error) {
 
 func (s *session) close() { s.conn.Close() }
 
-// read reads the next message, closing the connection when none arrives in time.
+// read 读取下一条消息，超时未收到响应时关闭连接。
 func (s *session) read(msg *cdproto.Message) error {
 	done := make(chan error, 1)
 	go func() { done <- s.conn.Read(context.Background(), msg) }()
@@ -197,7 +192,7 @@ func (s *session) read(msg *cdproto.Message) error {
 	}
 }
 
-// call sends one command with params (a map or nil) and decodes its result.
+// call 发送带 params（map 或 nil）的单条命令并解码返回结果。
 func (s *session) call(method string, params map[string]any, result any) error {
 	s.next++
 	if params == nil {
@@ -232,8 +227,8 @@ func (s *session) call(method string, params map[string]any, result any) error {
 	}
 }
 
-// isVisible reports whether a page is shown: a WebView in the background is
-// paused and does not answer, which counts as not visible.
+// isVisible 判断页面当前是否可见：处于后台的 WebView 会被系统暂停而不应答，
+// 此时视为不可见。
 func isVisible(e endpoint, t target) bool {
 	s, err := dialPage(e, t, 3*time.Second)
 	if err != nil {
@@ -271,8 +266,7 @@ func pickTarget(e endpoint, match string) (target, error) {
 		return target{}, agentErr("没有可连接的页面" + suffix)
 	}
 	if len(pages) > 1 {
-		// The same page opened twice (main display and background virtual
-		// display) has the same URL and title: take the one that is shown.
+		// 同一页面在主屏与后台虚拟屏同时打开时 URL 和标题相同：优先选择正在显示的那一个。
 		for _, t := range pages {
 			if isVisible(e, t) {
 				return t, nil

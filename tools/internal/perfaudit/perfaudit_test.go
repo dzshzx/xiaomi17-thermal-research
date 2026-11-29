@@ -1,7 +1,7 @@
 package perfaudit
 
-// Offline regression of the Perf XML resource parsing and resource mapping.
-// Subtest names are the case names of the strategy-engineering regression.
+// Perf XML 资源解析与资源映射的离线回归测试。
+// 子测试名沿用策略工程回归用例名称。
 
 import (
 	"cmp"
@@ -66,7 +66,7 @@ func mapString(m resourceMap) string {
 	return "{" + strings.Join(parts, ", ") + "}"
 }
 
-// archivedResource is one resource row of the archived perf-audit.json.
+// archivedResource 对应归档 perf-audit.json 中的一条资源记录。
 type archivedResource struct {
 	Kind    string  `json:"kind"`
 	Value   int64   `json:"value"`
@@ -104,7 +104,7 @@ func testBadResourceText(t *testing.T) {
 	}
 }
 
-// Rebuild each captured Resources string from the archived audit and parse it again.
+// 根据归档审计结果重建每条采集到的 Resources 字符串并重新解析验证。
 func testCapturedConfigsReparse(t *testing.T) {
 	b, err := os.ReadFile(filepath.Join(root, "data/strategy-engineering/20261006/perf-audit.json"))
 	if err != nil {

@@ -21,7 +21,7 @@ import (
 	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/cli"
 )
 
-// Usage is the command help.
+// Usage 为命令帮助文本。
 const Usage = `webui-vd：后台虚拟屏，在手机上建一块看不见的屏，把模块页面另开一份到上面，供 webui-agent 操作与取图。
 
 在手机的 Debian 里运行（经 sudo nsenter 到 Android 一侧，需要免密 sudo），在仓库的 checkout 里执行。
@@ -51,22 +51,21 @@ const (
 	work        = "/data/local/tmp/eta/vd"
 	displayName = "xtc-webui-accept"
 	module      = "xiaomi17_charge_thermal"
-	// DisplayManager.VIRTUAL_DISPLAY_FLAG_SHOULD_SHOW_SYSTEM_DECORATIONS: the
-	// system also draws the status bar and gesture bar on this display.
+	// DisplayManager.VIRTUAL_DISPLAY_FLAG_SHOULD_SHOW_SYSTEM_DECORATIONS：系统也会在该屏幕上绘制状态栏与手势条。
 	flagSystemDecorations = 1 << 9
 )
 
-// vdError is a failure the command reports in one line.
+// vdError 表示命令以单行输出的失败错误。
 type vdError struct{ msg string }
 
 func (e vdError) Error() string { return e.msg }
 
 func vdErr(msg string) error { return vdError{msg} }
 
-// paths are the build locations inside the repository checkout.
+// paths 记录仓库工作区内的构建相关路径。
 type paths struct{ src, build, dex string }
 
-// repoPaths finds scripts/vdisplay/VdHold.java above the working directory.
+// repoPaths 从当前工作目录向上查找 `scripts/vdisplay/VdHold.java`。
 func repoPaths() (paths, error) {
 	src, err := cli.FindUp(filepath.Join("scripts", "vdisplay", "VdHold.java"))
 	if err != nil {
@@ -76,9 +75,9 @@ func repoPaths() (paths, error) {
 	return paths{src, build, filepath.Join(build, "vdhold.dex")}, nil
 }
 
-// ==================== Android side ====================
+// ==================== Android 侧 ====================
 
-// direct reports running in Android's root shell rather than in Debian.
+// direct 判断当前是否直接运行在 Android 的 root shell 中，而非 Debian 环境。
 func direct() bool {
 	_, err := os.Stat("/system/bin/app_process")
 	return err == nil && os.Geteuid() == 0
@@ -94,8 +93,7 @@ func firstRunes(s string, n int) string {
 	return string(r[:min(n, len(r))])
 }
 
-// android runs one sh command as root on the Android side and returns its
-// standard output.
+// android 在 Android 侧以 root 身份执行单条 sh 命令并返回其标准输出。
 func android(cmd string, check bool) (string, error) {
 	full := "export PATH=/system/bin:$PATH; " + cmd
 	argv := []string{"sudo", "nsenter", "-t", "1", "-m", "--", "/system/bin/sh", "-c", full}
@@ -123,9 +121,8 @@ func quiet(cmd string) string {
 	return strings.ToValidUTF8(out, "�")
 }
 
-// seenFromAndroid is the path of a local file as the Android side sees it:
-// Debian and Android share process ids, so it is visible under
-// /proc/<this process>/root.
+// seenFromAndroid 返回本地文件在 Android 侧可见的路径：
+// Debian 与 Android 共用进程号，因此可通过 `/proc/<当前进程号>/root` 访问。
 func seenFromAndroid(path string) (string, error) {
 	abs, err := filepath.Abs(path)
 	if err != nil || direct() {
@@ -142,8 +139,7 @@ func logText() string { return quiet("cat " + work + "/log 2>/dev/null") }
 
 var vdErrRE = regexp.MustCompile(`(?m)^VD_ERR:(.*)$`)
 
-// waitLog waits for a line matching pattern in the log after byte start;
-// VD_ERR fails at once.
+// waitLog 在 start 字节之后等待日志出现匹配 pattern 的行；遇到 VD_ERR 立即失败返回。
 func waitLog(pattern string, timeout time.Duration, start int) ([]string, error) {
 	re := regexp.MustCompile("(?m)" + pattern)
 	end := time.Now().Add(timeout)
@@ -161,7 +157,7 @@ func waitLog(pattern string, timeout time.Duration, start int) ([]string, error)
 	return nil, vdErr("等了 " + strconv.Itoa(int(timeout.Seconds())) + " 秒没有等到 " + pattern + "；日志末尾：" + lastRunes(logText(), 300))
 }
 
-// ==================== commands ====================
+// ==================== 子命令 ====================
 
 func fetchR8(stdout io.Writer) (string, error) {
 	cache := os.Getenv("XDG_CACHE_HOME")
@@ -299,7 +295,7 @@ func openPage(did int, mod string, stdout io.Writer) (string, error) {
 		return "", vdErr("管理器里没有打开过模块 " + mod + " 的页面：先在管理器里打开一次（之后可以退到后台），再运行 start")
 	}
 	mainTop := topActivity(acts, 0)
-	// NEW_TASK | MULTIPLE_TASK | NEW_DOCUMENT: a task of its own, without pulling the main display's copy over
+	// NEW_TASK | MULTIPLE_TASK | NEW_DOCUMENT：在独立任务中打开，避免把主屏的实例拉过来
 	if _, err := mustAndroid("am start --user 0 --display " + strconv.Itoa(did) + " -n '" + comp + "' -d '" + data + "' -f 0x18080000 >/dev/null 2>&1"); err != nil {
 		return "", err
 	}
@@ -319,9 +315,8 @@ func openPage(did int, mod string, stdout io.Writer) (string, error) {
 	return "", vdErr("模块页面没有出现在虚拟屏上")
 }
 
-// waitSettled waits until the page's window fills the virtual display and
-// holds (read twice in a row): with the status bar the page zooms in from
-// the launcher, and taps during the entry land off target.
+// waitSettled 等待页面窗口铺满虚拟屏并保持稳定（连续两次读取一致）：
+// 带状态栏时页面会从桌面放大进入，入场动画期间点击坐标会偏离目标。
 func waitSettled(did int, comp string, width, height int) error {
 	full := Frame{0, 0, width, height}
 	hits := 0
@@ -406,13 +401,13 @@ func launch(p paths, o startOptions, width, height, dpi int) error {
 	if err != nil {
 		return err
 	}
-	// out belongs to system: the program writes screenshots there after dropping to system
+	// out 目录归属于 system：进程降权为 system 后将截图写入此处
 	if _, err := mustAndroid("mkdir -p " + work + "/out && chmod 755 " + work + " && chown 1000:1000 " + work + "/out && chmod 700 " + work + "/out && " +
 		"cp " + dex + " " + work + "/vdhold.dex && chmod 644 " + work + "/vdhold.dex && " +
 		"cd " + work + " && rm -f ctl log out/*.png && mkfifo ctl && chmod 600 ctl && : > log"); err != nil {
 		return err
 	}
-	// The command pipe is opened read-write: without another writer it never reads end of file, so the program keeps waiting for commands
+	// 命令管道以读写方式打开：即使没有其他写入方也不会读到 EOF，从而保持等待命令输入
 	runner := "cd " + work + " && exec 3<>ctl && " + exports + " && export CLASSPATH=" + work + "/vdhold.dex && exec app_process / VdHold " +
 		strconv.Itoa(width) + " " + strconv.Itoa(height) + " " + strconv.Itoa(dpi) + " " + strconv.Itoa(o.maxSeconds) + " " + strconv.Itoa(o.extra) + " <&3 >>log 2>&1"
 	_, err = mustAndroid(`nohup sh -c "` + strings.ReplaceAll(runner, `"`, `\"`) + `" >/dev/null 2>&1 &`)
@@ -453,7 +448,7 @@ func cmdStart(args []string, stdout io.Writer) error {
 		}
 		return err
 	}
-	// Remember the opened page: stop only backs out of it (with the status bar the system also puts a launcher on this display, which goes with it)
+	// 记录已打开的页面：stop 只退出该页面（带状态栏时系统还会在该屏幕上放置桌面，随虚拟屏一同销毁）
 	if _, err := mustAndroid("echo '" + comp + "' > " + work + "/page"); err != nil {
 		return err
 	}
@@ -582,12 +577,10 @@ func cmdKey(args []string, stdout io.Writer) error {
 	return nil
 }
 
-// release makes the program free the virtual display and exit, and clears
-// the command pipe; when the program is gone it only cleans up.
+// release 通知程序释放虚拟屏并退出，同时清理命令管道；若程序已退出则仅执行清理。
 func release() error {
 	start := len(logText())
-	// The display exists = the program is alive and reads the pipe; writing to
-	// the pipe without a reader would block, so it is not written then.
+	// 虚拟屏存在说明程序仍在运行并读取管道；若无读取方时写管道会阻塞，因此仅在屏存在时写入。
 	if _, ok := displayID(); ok {
 		if _, err := mustAndroid("echo release > " + work + "/ctl"); err != nil {
 			return err
@@ -600,8 +593,7 @@ func release() error {
 	return nil
 }
 
-// backOutPage backs the module page out of the virtual display: left there,
-// releasing the display would move its task to the main display.
+// backOutPage 将模块页面从虚拟屏退回：若留在屏上，释放虚拟屏时系统会把该任务移回主屏。
 func backOutPage(did int, stdout io.Writer) error {
 	page := strings.TrimSpace(quiet("cat " + work + "/page 2>/dev/null"))
 	for range 4 {
@@ -654,7 +646,7 @@ var commands = map[string]func([]string, io.Writer) error{
 	"build": cmdBuild, "start": cmdStart, "status": cmdStatus, "shot": cmdShot, "tap": cmdTap, "key": cmdKey, "stop": cmdStop,
 }
 
-// Run runs one webui-vd command.
+// Run 执行单条 webui-vd 命令。
 func Run(args []string, stdout io.Writer) error {
 	if len(args) == 0 || commands[args[0]] == nil {
 		if len(args) > 0 && (args[0] == "-h" || args[0] == "--help") {

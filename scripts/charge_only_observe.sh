@@ -1,8 +1,8 @@
 #!/system/bin/sh
 # charge_only_observe.sh OUT_DIR [MAX_S=7200]
-# Read-only charging recorder (no load). Writes nothing to sysfs or votables.
-# 1 s samples (cp_master ADC every 5 s: each read logs into the MCA ring); every 10 s: all business-votable effective lines + changes; ring log via charge_ring_observe.sh.
-# Stop early: touch OUT_DIR/STOP
+# 只读充电采样器（不施加负载），不写入任何 sysfs 或 votable。
+# 每 1 秒采样（每 5 秒读一次 cp_master ADC：每次读取都会写入 MCA 环形日志）；每 10 秒记录所有 business-votable 的 effective 行与变化；环形日志由 charge_ring_observe.sh 采集。
+# 提前停止：执行 touch OUT_DIR/STOP
 OUT=$1; MAX=${2:-7200}
 [ -n "$OUT" ] || { echo usage; exit 2; }
 [ -e "$OUT/samples.csv" ] && { echo "exists $OUT"; exit 1; }

@@ -1,4 +1,4 @@
-// Offline tests of actual page code; no KernelSU bridge or DOM integration.
+// 实际页面代码的离线测试，不涉及 KernelSU 桥接或 DOM 集成。
 // 页面把「快照 -> 视图模型」的推导集中在 webroot/pure.js，本脚本只把这个文件放进 vm 执行，DOM 与桥接部分只做语法检查。
 // 脚本清单按 index.html 里 `<script src>` 的顺序读取并拼接，与页面加载顺序一致。
 const fs = require('fs');

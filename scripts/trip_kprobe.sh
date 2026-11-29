@@ -1,7 +1,7 @@
 #!/system/bin/sh
-# trip_kprobe.sh start [reads] | stop OUT_FILE
-# Trace-only kprobes on the dynTj -> cpu-hw-trip write path. No control writes.
-# "start reads" also probes the read side (trip_point_temp_show, dynamic_tj show).
+# 用法：trip_kprobe.sh start [reads] | stop OUT_FILE
+# 仅在 dynTj -> cpu-hw-trip 写入路径挂接 kprobe 跟踪，不写入控制节点。
+# "start reads" 同时跟踪读取侧（trip_point_temp_show、dynamic_tj show）。
 T=/sys/kernel/tracing
 I=$T/instances/eta_kp
 EV="dtj_store settrip hwset hwset_ret trip_show dtj_show"

@@ -1,8 +1,7 @@
-// Package loadthermal summarizes lmh_step.sh outputs (v1 and v2 layouts).
-// Read-only. Per step: plateau temperatures, per-sensor leaders, LMH reported
-// limit, time-weighted governor request (ftrace cpu_frequency), PMU-measured
-// clock (simpleperf cpu-cycles per 100 ms interval) and IPC, for fixed
-// windows relative to load start and end.
+// Package loadthermal 只读汇总 lmh_step.sh 的输出（支持 v1 与 v2 目录格式）。
+// 按步进输出：平台期温度、各传感器峰值排行、LMH 上报限频、时间加权调速器请求
+// （ftrace cpu_frequency）、PMU 实测主频（simpleperf 每 100 ms 间隔的 cpu-cycles）与 IPC，
+// 统计区间为相对负载起止时刻的固定窗口。
 package loadthermal
 
 import (
@@ -21,18 +20,17 @@ import (
 	"github.com/dzshzx/xiaomi17-thermal-research/tools/internal/cli"
 )
 
-// Base is the unthrottled LMH limit of each policy.
+// Base 是各 policy 未被限频时的 LMH 基准上限。
 var Base = map[string]float64{"lmh6": 4608000, "lmh0": 3628800}
 
-// Row is one fast.csv sample by column name.
+// Row 是按列名索引的一行 fast.csv 采样数据。
 type Row map[string]float64
 
-// requiredColumns are the fast.csv columns a summary reads whenever the step
-// has samples (lmh_step.sh writes them in both layouts).
+// requiredColumns 是只要步进包含采样数据、汇总就必须读取的 fast.csv 列
+// （lmh_step.sh 在两种格式中都会写入这些列）。
 var requiredColumns = []string{"uptime", "tj0_max", "tj1_max", "lmh0", "lmh6"}
 
-// lines reads a text file as lines, each with its newline; CR LF and a lone
-// CR count as newlines.
+// lines 按行读取文本文件（保留各自换行符）；CRLF 与单独的 CR 均视为换行。
 func lines(path string) ([]string, error) {
 	b, err := os.ReadFile(path)
 	if err != nil {
@@ -42,7 +40,7 @@ func lines(path string) ([]string, error) {
 	return slices.Collect(strings.Lines(s)), nil
 }
 
-// optionalLines is lines of a file that may be missing (nil then).
+// optionalLines 读取可能缺失的文件行（文件不存在时返回 nil）。
 func optionalLines(path string) ([]string, error) {
 	ls, err := lines(path)
 	if errors.Is(err, os.ErrNotExist) {
@@ -63,10 +61,9 @@ func firstField(s string) (string, error) {
 	return f[0], nil
 }
 
-// Meta is meta.txt of a step directory: load_start, load_end and
-// uptime_start in Num, every other value in Text. A key is in one of the two,
-// whichever line wrote it last: a k=v on a label= or usb= line can write a
-// number key as text.
+// Meta 保存步进目录的 meta.txt：load_start、load_end 与 uptime_start 放在 Num，
+// 其余字段放在 Text。一个键只存在其中之一，以最后写入的那一行为准：
+// 例如 label= 或 usb= 行中的 k=v 也可能把数字键写成文本。
 type Meta struct {
 	Num  map[string]float64
 	Text map[string]string
@@ -82,7 +79,7 @@ func (m Meta) setText(k, v string) {
 	delete(m.Num, k)
 }
 
-// metaLine folds one trimmed meta.txt line into m.
+// metaLine 将一行去除首尾空白的 meta.txt 内容合并进 m。
 func metaLine(m Meta, line string) error {
 	for _, k := range []string{"load_start", "load_end", "uptime_start"} {
 		if !strings.HasPrefix(line, k+"=") {
@@ -118,7 +115,7 @@ func metaLine(m Meta, line string) error {
 	return nil
 }
 
-// ReadMeta parses meta.txt of a step directory.
+// ReadMeta 解析步进目录中的 meta.txt。
 func ReadMeta(d string) (Meta, error) {
 	ls, err := lines(filepath.Join(d, "meta.txt"))
 	if err != nil {
@@ -133,7 +130,7 @@ func ReadMeta(d string) (Meta, error) {
 	return m, nil
 }
 
-// Float returns a number field.
+// Float 返回指定的数字字段。
 func (m Meta) Float(k string) (float64, error) {
 	if f, ok := m.Num[k]; ok {
 		return f, nil
@@ -144,7 +141,7 @@ func (m Meta) Float(k string) (float64, error) {
 	return 0, fmt.Errorf("meta.txt has no %s", k)
 }
 
-// fast reads fast.csv: the header and the rows whose every field is a number.
+// fast 读取 fast.csv，返回表头与所有字段均为数字的数据行。
 func fast(d string) ([]string, []Row, error) {
 	ls, err := lines(filepath.Join(d, "fast.csv"))
 	if err != nil {
@@ -184,8 +181,7 @@ func fast(d string) ([]string, []Row, error) {
 	return hdr, rows, nil
 }
 
-// Sample is one counter interval: its end time relative to uptime_start and
-// the per-second rate of each CPU.
+// Sample 表示一个计数器采样区间：相对 uptime_start 的结束时刻与各 CPU 的每秒速率。
 type Sample struct {
 	T     float64
 	Rates map[int]float64
@@ -193,8 +189,7 @@ type Sample struct {
 
 var totalRE = regexp.MustCompile(`^Total test time: ([\d.]+)`)
 
-// counters reads simpleperf --interval output, which is cumulative, as
-// per-interval rates.
+// counters 读取累计型的 simpleperf --interval 输出，并换算为各区间的速率。
 func counters(d, event string) ([]Sample, error) {
 	ls, err := optionalLines(filepath.Join(d, "cycles.txt"))
 	if err != nil {
@@ -237,7 +232,7 @@ func counters(d, event string) ([]Sample, error) {
 	return out, nil
 }
 
-// Event is one trace line: time, tracepoint and arguments.
+// Event 表示一行 trace 记录：时间戳、tracepoint 名称与参数。
 type Event struct {
 	T          float64
 	Name, Args string
@@ -299,8 +294,7 @@ func series(ev []Event, kind string, cpu int) []point {
 	return out
 }
 
-// twMean is the time-weighted mean of a step function on [a,b); nil when it
-// has no value there.
+// twMean 计算阶跃函数在区间 [a,b) 上的时间加权均值；该区间内无有效值时返回 nil。
 func twMean(seq []point, a, b float64, initial *float64) *float64 {
 	val := initial
 	acc, tot, last := 0.0, 0.0, a
@@ -331,8 +325,8 @@ func twMean(seq []point, a, b float64, initial *float64) *float64 {
 	return &r
 }
 
-// pmuWindow is the mean PMU clock (GHz) and IPC of cpu over the counter
-// intervals (t-0.1, t] inside [a,b); nil without samples.
+// pmuWindow 计算指定 cpu 在落在 [a,b] 内的计数器区间 (t-0.1, t] 上的平均 PMU 主频（GHz）
+// 与 IPC；无采样时返回 nil。
 func pmuWindow(cyc, ins []Sample, st0 float64, cpu int, a, b float64) (clk, ipc *float64, err error) {
 	var clks, ipcs []float64
 	for i := 0; i < len(cyc) && i < len(ins); i++ {
@@ -355,7 +349,7 @@ func pmuWindow(cyc, ins []Sample, st0 float64, cpu int, a, b float64) (clk, ipc 
 	return &c, &n, nil
 }
 
-// scaled is v/div rounded to nd decimals; nil when v is missing or zero.
+// scaled 计算 v/div 并按 nd 位小数四舍五入；v 缺失或为零时返回 nil。
 func scaled(v *float64, div float64, nd int) *float64 {
 	if v == nil || *v == 0 {
 		return nil
@@ -364,8 +358,8 @@ func scaled(v *float64, div float64, nd int) *float64 {
 	return &r
 }
 
-// Window are the inputs of the window statistics of one step: uptime_start
-// and load_start from meta.txt, the fast.csv rows, counters and trace events.
+// Window 保存单个步进做窗口统计所需的输入：来自 meta.txt 的 uptime_start 与 load_start、
+// fast.csv 数据行、性能计数器采样以及 trace 事件。
 type Window struct {
 	UptimeStart, LoadStart float64
 	Rows                   []Row
@@ -374,8 +368,7 @@ type Window struct {
 	Events                 []Event
 }
 
-// Stats are the statistics of one CPU over one window; a nil field has no
-// value there.
+// Stats 是单个 CPU 在单个统计窗口内的汇总指标；nil 字段表示该处无值。
 type Stats struct {
 	Win        [2]float64 `json:"win"`
 	ReqGHz     *float64   `json:"req_ghz"`
@@ -386,7 +379,7 @@ type Stats struct {
 	TjMedianC  *float64   `json:"tj_median_c"`
 }
 
-// Stats are the statistics of one CPU over [a,b).
+// Stats 返回单个 CPU 在区间 [a,b) 上的统计结果。
 func (w Window) Stats(cpu int, a, b float64) (Stats, error) {
 	pol, lmhKey, tjKey := 0, "lmh0", "tj0_max"
 	if cpu >= 6 {
@@ -428,11 +421,10 @@ func column(rows []Row, k string) []float64 {
 	return out
 }
 
-// Summary is the JSON summary of one step; which keys it has depends on the
-// layout and on what the step recorded.
+// Summary 是单个步进的 JSON 汇总结果；具体包含哪些键取决于目录格式及该步进实际记录的数据。
 type Summary map[string]any
 
-// firstDrop is the first sample at or after load start below the base limit.
+// firstDrop 记录负载开始后首次低于基准上限的采样点。
 type firstDrop struct {
 	DtS   float64 `json:"dt_s"`
 	Limit float64 `json:"limit"`
@@ -537,7 +529,7 @@ func tailLeaders(s Summary, sensors []string, tail []Row) error {
 	return nil
 }
 
-// sensorLeaders adds the per-sensor leaders of the load and tail windows (v2 layout only).
+// sensorLeaders 补充负载窗口与尾段窗口的各传感器峰值排行（仅 v2 格式有效）。
 func sensorLeaders(s Summary, hdr []string, load, tail []Row, t0 float64) error {
 	var sensors []string
 	for _, h := range hdr {
@@ -610,9 +602,8 @@ func releaseTimes(s Summary, rows []Row, t1 float64) {
 	}
 }
 
-// loadEnd is load_end, capped at load_start + load_s: loads stop via
-// `timeout load_s`, and the recorded load_end can be later because the
-// control loop finishes its own iterations first.
+// loadEnd 返回以 load_start + load_s 为上限的负载结束时间：负载通过
+// `timeout load_s` 停止，而记录到的 load_end 可能因控制循环先完成当前迭代而略晚。
 func loadEnd(m Meta, t0 float64) (float64, error) {
 	end, err := m.Float("load_end")
 	if err != nil {
@@ -662,8 +653,7 @@ func (w Window) cpuWindows(cpus []int, t0, t1 float64) (map[string][]Stats, erro
 	return out, nil
 }
 
-// readWindow reads what the window statistics of a step directory use, and
-// the fast.csv header.
+// readWindow 读取步进目录做窗口统计所需的数据以及 fast.csv 表头。
 func readWindow(d string, m Meta) (w Window, hdr []string, err error) {
 	if w.UptimeStart, err = m.Float("uptime_start"); err != nil {
 		return w, nil, err
@@ -686,7 +676,7 @@ func readWindow(d string, m Meta) (w Window, hdr []string, err error) {
 
 var metaKeys = []string{"label", "cpus", "kind", "fixf", "dyntj", "hwtrip", "abort_tj", "usb", "batt_temp", "aborted", "abort"}
 
-// Summarize summarizes one step directory.
+// Summarize 汇总单个步进目录。
 func Summarize(d string) (Summary, error) {
 	m, err := ReadMeta(d)
 	if err != nil {
@@ -744,8 +734,8 @@ func Summarize(d string) (Summary, error) {
 	return s, nil
 }
 
-// Run prints the JSON summary of each step under root.
-// Usage: load-thermal ROOT STEP [STEP ...]
+// Run 打印 root 下各个步进目录的 JSON 汇总。
+// 用法：`load-thermal ROOT STEP [STEP ...]`
 func Run(args []string, stdout io.Writer) error {
 	if len(args) < 1 {
 		return errors.New("usage: load-thermal ROOT STEP [STEP ...]")

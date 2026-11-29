@@ -1,12 +1,12 @@
 // release 是发布用的构建工具，只在开发机与 CI 上运行，不进模块包。
 //
-//	release version [--bump patch|minor|major]
+//	子命令 `release version [--bump patch|minor|major]`
 //	    按最高的纯 vX.Y.Z tag 升一档，打印这次的版本、tag 与 versionCode；HEAD 已带纯 tag 时沿用它（version.go）
-//	release zip [--version X.Y.Z] [--suffix 标记] [--no-build] [--thermal-payload 目录] [--thermal-payload-nogpu 目录]
-//	            [--thermal-payload-nochg 目录] [--thermal-payload-nogpu-nochg 目录]
+//	子命令 `release zip [--version X.Y.Z] [--suffix 标记] [--no-build] [--thermal-payload 目录] [--thermal-payload-nogpu 目录]`
+//	    `[--thermal-payload-nochg 目录] [--thermal-payload-nogpu-nochg 目录]`
 //	    把 module/v3 打成 KernelSU/Magisk 可刷入的 zip，产物在 module/release/；--version 把版本与 versionCode
 //	    写进包里的 module.prop 并从写好的包里回读核对，不给时是仓库里的开发占位版本（zip.go、prop.go）
-//	release notes [--since 上一版tag] <tag>
+//	子命令 `release notes [--since 上一版tag] <tag>`
 //	    生成该版本的发布说明（源提交、上一版以来改到 module/v3/ 的提交、安装包信息），写到标准输出（notes.go）
 //
 // 在仓库里任何目录都能运行：`go -C module/v3/daemon run ./cmd/release zip`。仓根取当前目录往上第一个

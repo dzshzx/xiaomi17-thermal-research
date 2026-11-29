@@ -10,12 +10,11 @@ import (
 
 const dyntjDevice = "dynamic_ttj"
 
-// StripDynTJ deletes every section whose device field is exactly dynamic_ttj
-// (section names differ per scene: MONITOR-DYNAMIC-TTJ,
-// CAMERA-MONITOR-DYNAMIC-TTJ, GL-PHONE-DYNAMIC-TTJ ...; header through the
-// byte before the next header) and fails on any other section that mentions
-// dynamic_ttj. Each removed section is reported with its sensor, trig, clr
-// and target (nil when absent).
+// StripDynTJ 删除所有 device 字段精确为 dynamic_ttj 的配置段
+// （各场景段名不同，如 MONITOR-DYNAMIC-TTJ、CAMERA-MONITOR-DYNAMIC-TTJ、
+// GL-PHONE-DYNAMIC-TTJ 等；范围为该段头至下一段头前一个字节），
+// 若其他段中出现 dynamic_ttj 则报错退出。每个被删除的段都会记录其 sensor、trig、
+// clr 与 target（缺失时为 nil）。
 func StripDynTJ(plain []byte) ([]byte, []DynTJSection, error) {
 	headers := headerRE.FindAllSubmatchIndex(plain, -1)
 	var out []byte
@@ -42,8 +41,7 @@ func StripDynTJ(plain []byte) ([]byte, []DynTJSection, error) {
 	return append(out, plain[last:]...), removed, nil
 }
 
-// DynTJSection is one removed dynamic_ttj monitor; a field the section does
-// not have is nil.
+// DynTJSection 表示单个被移除的 dynamic_ttj 监控段；段中不存在的字段为 nil。
 type DynTJSection struct {
 	Section string   `json:"section"`
 	Sensor  []string `json:"sensor"`
@@ -52,12 +50,11 @@ type DynTJSection struct {
 	Target  []string `json:"target"`
 }
 
-// StripOptions selects the extra removals of the dynamic_ttj candidate.
+// StripOptions 选择 dynamic_ttj 候选生成时额外移除的项。
 type StripOptions struct{ GPU, Charge bool }
 
-// dyntjRecord is the manifest entry of one file. The GPU and charge lists
-// are present for the scene profiles when that removal is selected, and
-// plain_removed_bytes when the file changed.
+// dyntjRecord 是 manifest 中单个文件的记录项。当选中移除 GPU 或充电段且对应场景存在
+// 相关段落时，会填入移除/保留列表；文件有改动时还会记录 `plain_removed_bytes`。
 type dyntjRecord struct {
 	Name                string         `json:"name"`
 	SourceSHA256        string         `json:"source_sha256"`
@@ -131,8 +128,7 @@ func checkStripped(plain []byte, name string, o StripOptions) error {
 	return nil
 }
 
-// patchProfile decodes one scene profile, strips the selected sections and
-// re-encodes when anything was removed.
+// patchProfile 解码单个场景配置，移除选定的配置段；若有改动则重新编码。
 func (c *Codec) patchProfile(b []byte, name string, rec *dyntjRecord, o StripOptions) ([]byte, error) {
 	plain, kind, err := c.Decode(b)
 	if err != nil {
@@ -186,7 +182,7 @@ func (c *Codec) dyntjFile(dir, name string, o StripOptions) (dyntjFile, error) {
 	return dyntjFile{name, out, rec}, nil
 }
 
-// dyntjManifestJSON is manifest.json of a dynamic_ttj payload.
+// dyntjManifestJSON 是 dynamic_ttj 载荷的 manifest.json 结构。
 type dyntjManifestJSON struct {
 	Scope                       string         `json:"scope"`
 	ELFSHA256                   string         `json:"elf_sha256"`
