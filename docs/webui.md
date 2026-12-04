@@ -85,7 +85,7 @@ audit
 EOF
 ```
 
-真机上的模块页面也能用同一个工具操作：在管理器（SukiSU Ultra）设置里打开「WebView 调试」，把模块页面开在前台，然后在手机的 Debian 里以 root 运行 `xtctool webui-agent --endpoint webview tree`。手机上的 xtctool 在手机 Debian 的仓库 checkout 里构建：`go -C tools build -o /usr/local/bin/xtctool ./cmd/xtctool`；那里没有 Go 时在本机交叉编译 `GOOS=linux GOARCH=arm64 go -C tools build -o /tmp/xtctool-arm64 ./cmd/xtctool` 再传过去。连上的是真实页面，`click`、`set`、`key`、`eval` 会真的改配置。这条路只用于辅助验收，不替代用户在真实页面上的验收。两点要知道：模块页面退到后台后 WebView 被系统暂停，命令会超时，页面必须在前台（或用下面的后台虚拟屏）；`shot` 在真机 WebView 上对带背景模糊的图层会截歪（顶栏的状态胶囊被压扁），要看真实像素用 Android 一侧的 `screencap -p`。
+真机上的模块页面也能用同一个工具操作：在 KernelSU 管理器（如 SukiSU）设置里打开「WebView 调试」，把模块页面开在前台，然后在手机的 Debian 里以 root 运行 `xtctool webui-agent --endpoint webview tree`。手机上的 xtctool 在手机 Debian 的仓库 checkout 里构建：`go -C tools build -o /usr/local/bin/xtctool ./cmd/xtctool`；那里没有 Go 时在本机交叉编译 `GOOS=linux GOARCH=arm64 go -C tools build -o /tmp/xtctool-arm64 ./cmd/xtctool` 再传过去。连上的是真实页面，`click`、`set`、`key`、`eval` 会真的改配置。这条路只用于辅助验收，不替代用户在真实页面上的验收。两点要知道：模块页面退到后台后 WebView 被系统暂停，命令会超时，页面必须在前台（或用下面的后台虚拟屏）；`shot` 在真机 WebView 上对带背景模糊的图层会截歪（顶栏的状态胶囊被压扁），要看真实像素用 Android 一侧的 `screencap -p`。
 
 ### 后台虚拟屏
 
