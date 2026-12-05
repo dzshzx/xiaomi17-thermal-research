@@ -233,5 +233,5 @@ jobs:
           fi
           # 4. 转正并设为最新
           gh release edit "$TAG" --draft=false --verify-tag --latest
-          gh release view "$TAG" --json tagName,isDraft,isLatest,assets \
-            --template '{{.tagName}} draft={{.isDraft}} latest={{.isLatest}}{{"\n"}}{{range .assets}}  {{.name}} ({{.size}} bytes){{"\n"}}{{end}}'
+          gh release view "$TAG" --json tagName,isDraft,publishedAt,assets \
+            --template '{{.tagName}} draft={{.isDraft}} published={{.publishedAt}}{{"\n"}}{{range .assets}}  {{.name}} ({{.size}} bytes){{"\n"}}{{end}}'
