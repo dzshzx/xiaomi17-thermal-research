@@ -146,6 +146,7 @@ jobs:
 
       - name: 生成发布说明与运行摘要
         env:
+          GH_REPO: ${{ github.repository }}
           PREV: ${{ steps.ver.outputs.previous }}
           TAG: ${{ steps.ver.outputs.tag }}
           CODE: ${{ steps.ver.outputs.version_code }}
@@ -156,6 +157,13 @@ jobs:
         run: |
           set -euo pipefail
           go -C module/v3/daemon run ./cmd/release notes ${PREV:+--since "$PREV"} "$TAG" > module/release/notes.md
+          cp module/release/notes.md module/release/changelog.md
+          jq -n \
+            --arg v "$TAG" \
+            --argjson vc "$CODE" \
+            --arg zip "https://github.com/$GH_REPO/releases/download/$TAG/$(basename "$ZIP")" \
+            --arg log "https://github.com/$GH_REPO/releases/download/$TAG/changelog.md" \
+            '{version: $v, versionCode: $vc, zipUrl: $zip, changelog: $log}' > module/release/update.json
           {
             if [ "$DRY_RUN" = true ]; then echo "## dry_run：将要发布 $TAG"; else echo "## 发布 $TAG"; fi
             echo
@@ -181,6 +189,8 @@ jobs:
             ${{ steps.pack.outputs.zip }}
             ${{ steps.pack.outputs.zip }}.sha256
             module/release/notes.md
+            module/release/changelog.md
+            module/release/update.json
           if-no-files-found: error
           retention-days: 7
 
@@ -215,7 +225,7 @@ jobs:
             echo "删掉旧草稿 $ID"
           done
           # 2. 建含全部资产的草稿
-          gh release create "$TAG" "$ZIP" "$ZIP.sha256" --draft --target "$COMMIT" --title "$TAG" --notes-file notes.md
+          gh release create "$TAG" "$ZIP" "$ZIP.sha256" update.json changelog.md --draft --target "$COMMIT" --title "$TAG" --notes-file notes.md
           # 3. 经 API 打附注 tag：已存在且指向本提交就跳过，指向别的提交就失败
           REF="$(gh api "repos/$GH_REPO/git/matching-refs/tags/$TAG" \
             --jq '.[] | select(.ref == "refs/tags/" + env.TAG) | .object.type + " " + .object.sha')"
