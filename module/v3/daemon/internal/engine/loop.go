@@ -13,6 +13,12 @@ import (
 
 // Tick 执行主循环一轮（不含开头的等待）；返回 true 表示应退出（模块目录消失，已做过清理）。
 func (e *Engine) Tick() bool {
+	e.resetTickCache()
+	e.inTick = true
+	defer func() {
+		e.inTick = false
+		e.resetTickCache()
+	}()
 	e.checkConf()
 	e.trimLog()
 	if !nodes.IsFile(e.env.ModFile("module.prop")) {
@@ -36,6 +42,13 @@ func (e *Engine) Tick() bool {
 	e.writeState()
 	e.stateMachine()
 	return false
+}
+
+func (e *Engine) resetTickCache() {
+	e.tickVoteChecked, e.tickVoteOK = false, false
+	e.tickStatus, e.tickStatusSet = nil, false
+	e.tickBoost, e.tickBoostSet = "", false
+	e.l.ResetTickCache()
 }
 
 // checkConf：配置文件 mtime 变化就重载。v3 用完整 ModTime 比较（v2 只比秒，同一秒内两次保存会漏掉第二次）。
@@ -148,16 +161,23 @@ func (e *Engine) boostStep() {
 		e.boostEnforceOff(bf)
 		e.boostActive = true
 	case e.boostActive:
-		e.boostRestore()
+		e.boostWrite(bf, "1", true)
 		e.boostActive = false
 		e.log("boost: restored")
-	case c.Enable == 1 && nodes.Exists(bf):
+	case c.Enable == 1:
 		// BOOST_ENABLE=1 的语义是「保持系统默认（boost 启用）」，但默认值可能被外部工具改掉且没有任何一方还原
 		// （实测：某性能工具只在 powersave 档写 boost=0，无档位恢复它），所以必须主动校核。读到空值时不动作。
-		bv := nodes.ReadClean(bf)
+		raw, ok := nodes.ReadValue(bf)
+		if !ok {
+			return
+		}
+		e.tickBoost, e.tickBoostSet = raw, true
+		bv := cleanBoost(raw)
 		if bv != "" && bv != "1" {
-			e.boostRestore()
-			if now := nodes.ReadClean(bf); now != "1" {
+			e.boostWrite(bf, "1", false)
+			nowRaw, _ := nodes.ReadValue(bf)
+			e.tickBoost, e.tickBoostSet = nowRaw, true
+			if now := cleanBoost(nowRaw); now != "1" {
 				// 写后读取核对：写不进（如被设为只读）时如实记录，同一读数只记一次
 				if e.boostWarn != "fail:"+bv {
 					e.log("boost: 改回 1 失败（读回 " + or(now, "?") + "，节点可能被设为只读）")
@@ -176,11 +196,18 @@ func (e *Engine) boostStep() {
 // boostEnforceOff 是 BOOST_ENABLE=0 时的一轮：读到不是 0 就关闭并读取核对。
 func (e *Engine) boostEnforceOff(bf string) {
 	// 节点不存在或读不到时不动作；写不进时每轮重试但只记一次日志
-	bv := nodes.ReadClean(bf)
+	raw, ok := nodes.ReadValue(bf)
+	if !ok {
+		return
+	}
+	e.tickBoost, e.tickBoostSet = raw, true
+	bv := cleanBoost(raw)
 	if bv != "" && bv != "0" {
-		e.boostApply()
+		e.boostWrite(bf, "0", false)
 		// 写后读取核对：节点被外部设为只读时如实记录，不把尝试当成功
-		if now := nodes.ReadClean(bf); now != "0" {
+		nowRaw, _ := nodes.ReadValue(bf)
+		e.tickBoost, e.tickBoostSet = nowRaw, true
+		if now := cleanBoost(nowRaw); now != "0" {
 			if e.boostWarn != "disable-failed" {
 				e.log("boost: 关闭失败（读回 " + or(now, "?") + "，节点可能被设为只读）")
 			}
@@ -196,17 +223,20 @@ func (e *Engine) boostEnforceOff(bf string) {
 	}
 }
 
-// boostApply 关闭 boost：只削掉 Prime 核最高的两档（4608000/4512000），降低单核峰值功耗，代价约 4.4% 峰值性能。
-func (e *Engine) boostApply() {
-	if bf := e.env.Sys(paths.Boost); nodes.Exists(bf) {
-		nodes.Write(bf, "0")
+func cleanBoost(v string) string {
+	if !strings.ContainsAny(v, " \r\n") {
+		return v
 	}
+	return strings.NewReplacer(" ", "", "\r", "", "\n", "").Replace(v)
 }
 
-func (e *Engine) boostRestore() {
-	if bf := e.env.Sys(paths.Boost); nodes.Exists(bf) {
-		nodes.Write(bf, "1")
+// boostWrite 写入 boost 节点（0 关闭 Prime 核最高两档 4608000/4512000；1 恢复）。
+func (e *Engine) boostWrite(bf, val string, checkExists bool) {
+	if checkExists && !nodes.Exists(bf) {
+		return
 	}
+	nodes.Write(bf, val)
+	e.tickBoostSet = false
 }
 
 // layerStep 是 ①c 配置层与芯片温度阈值。文件校验较重：只在期望变化、配置重载或每 300 秒复核；阈值与保险每轮评估。
@@ -215,24 +245,24 @@ func (e *Engine) boostRestore() {
 func (e *Engine) layerStep() {
 	c := &e.cfg
 	want := c.Enable == 1 && c.TJLayer == 1
-	if nodes.Exists(e.env.ModFile("disable")) || nodes.Exists(e.env.ModFile("remove")) {
+	if want && (nodes.Exists(e.env.ModFile("disable")) || nodes.Exists(e.env.ModFile("remove"))) {
 		want = false
 	}
-	// 保险丝期间换回保留原厂段的载荷：电池保险丝整机退让（FUSE_CPU_KEEP=0）时模块撤销 GPU 曲线，不能让 GPU 无人限制；
-	// 任一保险丝触发时充电已交还系统，原厂按机身温度压充电的段也要在场
-	lg := c.GPUStockOff == 1 && !e.batteryFuseOff()
-	lc := c.CHGStockOff == 1 && e.state != "TRIPPED"
-	if want && lc {
-		lc = e.chargeHeldBack() == ""
-	}
-	set := "nogpu-nochg"
-	switch {
-	case !lg && !lc:
-		set = "base"
-	case lg && !lc:
-		set = "nogpu"
-	case !lg && lc:
-		set = "nochg"
+	set := ""
+	if want {
+		// 保险丝期间换回保留原厂段的载荷：电池保险丝整机退让（FUSE_CPU_KEEP=0）时模块撤销 GPU 曲线，不能让 GPU 无人限制；
+		// 任一保险丝触发时充电已交还系统，原厂按机身温度压充电的段也要在场
+		lg := c.GPUStockOff == 1 && !e.batteryFuseOff()
+		lc := c.CHGStockOff == 1 && e.state != "TRIPPED" && e.chargeHeldBack() == ""
+		set = "nogpu-nochg"
+		switch {
+		case !lg && !lc:
+			set = "base"
+		case lg && !lc:
+			set = "nogpu"
+		case !lg && lc:
+			set = "nochg"
+		}
 	}
 	in := layer.TJInputs{Enable: c.Enable == 1, Tripped: e.state == "TRIPPED", TripSrc: e.tripSrc}
 	e.tjStep(in)
@@ -259,7 +289,7 @@ func (e *Engine) stateMachine() {
 			}
 			e.state = "IDLE"
 			if e.boostActive {
-				e.boostRestore()
+				e.boostWrite(e.env.Sys(paths.Boost), "1", true)
 				e.boostActive = false
 			}
 			e.log("disabled")

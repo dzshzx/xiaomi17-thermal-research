@@ -17,38 +17,6 @@ type Entry struct {
 	V  int64
 }
 
-// Lookup 等价于 curve_lookup：命中时返回该档的值。
-func Lookup(t int64, curve string) (int64, bool) {
-	var val int64
-	hit := false
-	for _, e := range simpleEntries(curve) {
-		if t >= e.Th {
-			hit, val = true, e.V
-		}
-	}
-	return val, hit
-}
-
-// Band 等价于 curve_band：返回命中的最后一档序号（1 起）与该档值；低于首档为 0。
-func Band(t int64, curve string) (int, int64) {
-	band, val := 0, int64(0)
-	for i, e := range simpleEntries(curve) {
-		if t >= e.Th {
-			band, val = i+1, e.V
-		}
-	}
-	return band, val
-}
-
-// BandValue 等价于 band_value：第 band 档（1 起）的值。
-func BandValue(band int, curve string) (int64, bool) {
-	es := simpleEntries(curve)
-	if band < 1 || band > len(es) {
-		return 0, false
-	}
-	return es[band-1].V, true
-}
-
 // 选档规则（充电、CPU、GPU 三条曲线相同）：每档温度是该档的上界。
 // 条目按温度升序排列（同温度保留最后书写的一条），温度 <= 某档温度即用该档，取第一个满足的；
 // 高于最后一档仍用最后一档，直到保险丝接手。返回档序号（1 起，按升序）与该档值；没有合法条目为 0。
@@ -177,15 +145,23 @@ type RT struct {
 
 // LookupRT 等价于 curve_lookup_rt。单值条目为 0 时跳过（不当作不限制，也不触发交还）。
 func LookupRT(t int64, curve string) (RT, bool) {
+	return LookupRTEntries(t, rtEntries(curve))
+}
+
+// LookupRTEntries 在已解析的运行曲线条目中查表（语义同 LookupRT）。
+func LookupRTEntries(t int64, ents []RT) (RT, bool) {
 	var hit RT
 	ok := false
-	for _, e := range rtEntries(curve) {
+	for _, e := range ents {
 		if t >= e.Th {
 			hit, ok = e, true
 		}
 	}
 	return hit, ok
 }
+
+// RTEntries 按书写顺序解析运行曲线的合法条目（供调用方缓存，避免每轮重复解析）。
+func RTEntries(curve string) []RT { return rtEntries(curve) }
 
 // RTSorted 是运行曲线的合法条目（规则同 rtEntries），按温度升序、同温度保留最后书写的一条。
 func RTSorted(curve string) []RT {

@@ -305,8 +305,9 @@ func (c *ctx) printBoostFreqs() int {
 // version 打印模块版本与版本号（来自 module.prop）。
 func (c *ctx) version() int {
 	// 版本号只有一个来源：module.prop。WebUI 运行时取，避免写死在页面里漂移。
-	v := propValue(c.e.ModFile("module.prop"), "version")
-	code := propValue(c.e.ModFile("module.prop"), "versionCode")
+	b, _ := os.ReadFile(c.e.ModFile("module.prop"))
+	v := propValueBytes(b, "version")
+	code := propValueBytes(b, "versionCode")
 	if v == "" {
 		v = "unknown"
 	}
@@ -392,8 +393,16 @@ func propValue(path, key string) string {
 	if err != nil {
 		return ""
 	}
+	return propValueBytes(b, key)
+}
+
+func propValueBytes(b []byte, key string) string {
+	if len(b) == 0 {
+		return ""
+	}
+	prefix := key + "="
 	for _, line := range splitLines(b) {
-		if v, ok := strings.CutPrefix(line, key+"="); ok {
+		if v, ok := strings.CutPrefix(line, prefix); ok {
 			return v
 		}
 	}

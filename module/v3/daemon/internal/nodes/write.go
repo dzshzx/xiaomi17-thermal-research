@@ -14,16 +14,21 @@ func Write(path, v string) error {
 	if err != nil {
 		return err
 	}
-	_, werr := f.WriteString(v + "\n")
+	var werr error
+	if len(v) < 128 {
+		var buf [128]byte
+		n := copy(buf[:], v)
+		buf[n] = '\n'
+		_, werr = f.Write(buf[:n+1])
+	} else {
+		_, werr = f.WriteString(v + "\n")
+	}
 	cerr := f.Close()
 	if werr != nil {
 		return werr
 	}
 	return cerr
 }
-
-// WriteInt 写整数。
-func WriteInt(path string, n int64) error { return Write(path, itoa(n)) }
 
 // WriteCheck 写入后重新读取，读出值等于写入值才返回 true（写失败也返回 false）。
 func WriteCheck(path, v string) bool {
@@ -63,26 +68,4 @@ func Readable(path string) bool {
 	}
 	f.Close()
 	return true
-}
-
-func itoa(n int64) string {
-	if n == 0 {
-		return "0"
-	}
-	neg := n < 0
-	if neg {
-		n = -n
-	}
-	var b [20]byte
-	i := len(b)
-	for n > 0 {
-		i--
-		b[i] = byte('0' + n%10)
-		n /= 10
-	}
-	if neg {
-		i--
-		b[i] = '-'
-	}
-	return string(b[i:])
 }

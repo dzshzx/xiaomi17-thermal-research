@@ -27,20 +27,20 @@ func (c *ctx) snapshot() {
 	c.println("meta.version=" + propValue(c.e.ModFile("module.prop"), "version"))
 	c.println("meta.now=" + strconv.FormatInt(time.Now().Unix(), 10))
 	sha := ""
+	var raw conf.Raw
 	if b, err := os.ReadFile(c.confFile()); err == nil {
 		s := sha256.Sum256(b)
 		sha = hex.EncodeToString(s[:])
+		raw = conf.ParseRaw(b)
 	}
 	c.println("meta.conf_sha=" + sha)
-	if isFile(c.stateFile()) {
-		b, _ := os.ReadFile(c.stateFile())
+	if b, err := os.ReadFile(c.stateFile()); err == nil {
 		for _, line := range splitLines(b) {
 			if strings.Contains(line, "=") {
 				c.println("st." + line)
 			}
 		}
 	}
-	raw := conf.ReadRaw(c.confFile())
 	for _, k := range conf.Keys {
 		c.println("cf." + k + "=" + raw.Get(k))
 	}
@@ -53,8 +53,9 @@ func (c *ctx) snapshot() {
 		}
 		return sb.String()
 	}
-	c.println("fq.f0=" + joined(strings.Fields(c.freqs0())))
-	c.println("fq.f6=" + joined(strings.Fields(c.freqs6())))
+	ftb, _ := os.ReadFile(c.e.ModFile("freq_table.conf"))
+	c.println("fq.f0=" + joined(strings.Fields(c.freqs0From(ftb))))
+	c.println("fq.f6=" + joined(strings.Fields(c.freqs6From(ftb))))
 	c.println("fq.boost=" + joined(c.boostFreqs()))
 	c.println("fq.gpu=" + joined(strings.Fields(c.gpuFreqs())))
 }
@@ -62,7 +63,12 @@ func (c *ctx) snapshot() {
 // freqs0 是运行曲线可选的频率档位来源（Hz，降序），供 WebUI 生成下拉选项。
 // 来源与守护相同：freq_table.conf 的 F0，避免用户手输非法值；缺失时回退 sysfs 并按数值降序。
 func (c *ctx) freqs0() string {
-	if f := propValue(c.e.ModFile("freq_table.conf"), "F0"); f != "" {
+	b, _ := os.ReadFile(c.e.ModFile("freq_table.conf"))
+	return c.freqs0From(b)
+}
+
+func (c *ctx) freqs0From(ftb []byte) string {
+	if f := propValueBytes(ftb, "F0"); f != "" {
 		return f
 	}
 	return strings.Join(sortDesc(readFile(c.e.Sys(paths.P0Avail))), " ")
@@ -70,7 +76,12 @@ func (c *ctx) freqs0() string {
 
 // freqs6 是 Prime 核（policy6 / cpu-cluster1）可选频率档位，供 WebUI 第二列下拉使用。
 func (c *ctx) freqs6() string {
-	if f := propValue(c.e.ModFile("freq_table.conf"), "F6"); f != "" {
+	b, _ := os.ReadFile(c.e.ModFile("freq_table.conf"))
+	return c.freqs6From(b)
+}
+
+func (c *ctx) freqs6From(ftb []byte) string {
+	if f := propValueBytes(ftb, "F6"); f != "" {
 		return f
 	}
 	return readFile(c.e.Sys(paths.P6BoostFq)) + " " + strings.Join(sortDesc(readFile(c.e.Sys(paths.P6Avail))), " ")

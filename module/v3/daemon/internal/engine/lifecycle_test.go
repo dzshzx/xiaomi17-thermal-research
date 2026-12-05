@@ -375,3 +375,30 @@ func TestRunSignal(t *testing.T) {
 		t.Fatal("timer path must return false")
 	}
 }
+
+func TestWriteStateThrottle(t *testing.T) {
+	f := newFx(t, "")
+	e := f.start()
+	e.o.TickMS = 2000
+	cur := time.Date(2026, 12, 5, 10, 0, 0, 0, time.UTC)
+	e.now = func() time.Time { return cur }
+
+	e.writeState()
+	eq(t, "initial ts_epoch", f.state()["ts_epoch"], itoa(cur.Unix()))
+
+	// 2 秒后核心状态未变：跳过落盘
+	cur = cur.Add(2 * time.Second)
+	e.writeState()
+	eq(t, "throttled ts_epoch", f.state()["ts_epoch"], itoa(cur.Add(-2*time.Second).Unix()))
+
+	// 满 10 秒心跳：触发落盘
+	cur = cur.Add(8 * time.Second)
+	e.writeState()
+	eq(t, "heartbeat ts_epoch", f.state()["ts_epoch"], itoa(cur.Unix()))
+
+	// 核心状态（如 confSHA）变化：2 秒后也立即落盘
+	cur = cur.Add(2 * time.Second)
+	e.confSHA = "new-sha"
+	e.writeState()
+	eq(t, "state change ts_epoch", f.state()["ts_epoch"], itoa(cur.Unix()))
+}

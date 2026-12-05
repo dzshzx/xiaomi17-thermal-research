@@ -6,34 +6,6 @@ import (
 	"testing"
 )
 
-func TestLookupBand(t *testing.T) {
-	c := "400:8000 450:5000 480:0 x:1 500:abc 520"
-	if v, ok := Lookup(399, c); ok || v != 0 {
-		t.Errorf("below first: %d %v", v, ok)
-	}
-	if v, ok := Lookup(450, c); !ok || v != 5000 {
-		t.Errorf("450: %d %v", v, ok)
-	}
-	if v, ok := Lookup(490, c); !ok || v != 0 {
-		t.Errorf("zero band: %d %v", v, ok)
-	}
-	if v, ok := Lookup(520, c); !ok || v != 520 { // 没有冒号：整段同时作阈值与值
-		t.Errorf("no colon: %d %v", v, ok)
-	}
-	if b, v := Band(455, c); b != 2 || v != 5000 {
-		t.Errorf("Band = %d %d", b, v)
-	}
-	if b, _ := Band(100, c); b != 0 {
-		t.Errorf("Band below = %d", b)
-	}
-	if v, ok := BandValue(3, c); !ok || v != 0 {
-		t.Errorf("BandValue 3 = %d %v", v, ok)
-	}
-	if _, ok := BandValue(9, c); ok {
-		t.Error("BandValue out of range")
-	}
-}
-
 func TestLookupRT(t *testing.T) {
 	c := "420:3187200/4262400 460:2745600 500:0 540:0/2880000 560:1000/x bad"
 	r, ok := LookupRT(430, c)

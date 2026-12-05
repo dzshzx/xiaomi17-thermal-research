@@ -15,6 +15,7 @@ import (
 type fakeSys struct{}
 
 func (fakeSys) ThermaldPIDs() []int           { return nil }
+func (fakeSys) ThermaldToken() string         { return "" }
 func (fakeSys) Setprop(key, val string) error { return nil }
 func (fakeSys) Restorecon(dir string)         {}
 func (fakeSys) SleepHalfSecond()              {}

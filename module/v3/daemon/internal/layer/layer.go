@@ -1,12 +1,7 @@
 // Package layer 实现温控配置层（mi_thermald 覆盖目录）与芯片温度阈值（dynamic_tj）。
 //
-// 对应 shell 版 run_layer.sh 的全部函数：layer_sync / layer_tick / layer_pend_* / layer_revert /
-// layer_drop / layer_batch_current / layer_record / thermald_restart 的退避，以及 discover_tj /
-// tj_step / trip_check / tj_curve_eval。状态名（active、off、skip:*、error:*）、数据目录里的
-// layer.manifest 与 layer.pending 格式、日志文案都与 shell 版相同（原地升级兼容；v3.0.0 发布前曾与 shell 版逐轮对拍）。
-//
 // 本文件只定义对外接口；实现分在 sync.go（同步与恢复）、manifest.go（所有权清单与文件操作）、
-// tj.go（芯片阈值）、realsys.go（真机 Sys）。
+// tj.go（芯片阈值）；真机 Sys 实现在 internal/engine/sys.go。
 package layer
 
 import (
@@ -23,6 +18,8 @@ type Logger interface {
 type Sys interface {
 	// ThermaldPIDs 等价于 pidof mi_thermald 的输出（升序 PID；无则空）。
 	ThermaldPIDs() []int
+	// ThermaldToken 返回当前 mi_thermald 实例指纹（PID+启动时间），用于轻量检测服务是否意外重启。
+	ThermaldToken() string
 	// Setprop 等价于 setprop ctl.restart mi_thermald；失败只影响确认，不中断流程。
 	Setprop(key, val string) error
 	// Restorecon 等价于 restorecon -RF <目录>，失败忽略。
@@ -80,19 +77,3 @@ type TJInputs struct {
 	Tripped bool   // state=TRIPPED
 	TripSrc string // batt | tdie | ""
 }
-
-// Hooks 列出实现者要补齐的方法（签名即约定，engine 按此调用）：
-//
-//	func (l *Layer) PendLoad()                    // layer_pend_load：启动时重新读取上一实例未确认的恢复
-//	func (l *Layer) PendSave()                    // layer_pend_save
-//	func (l *Layer) DiscoverTJ()                  // discover_tj
-//	`func (l *Layer) Tick(want bool, set string)`   // layer_tick：每轮调用，内部按到期与期望变化决定是否 Sync
-//	`func (l *Layer) Sync(want bool, set string)`   // layer_sync：立即同步（启动失败路径与模块目录消失路径用 Sync(false, "")）
-//	`func (l *Layer) TJStep(in TJInputs)`           // tj_step（含 trip_check）
-//	`func (l *Layer) CPUMax() *int64`               // tj_cpu_max_v
-//	func (l *Layer) DynTJWrite(v int64) bool      // dyntj_write：写入并读取一致
-//	func (l *Layer) ExitCleanup()                 // cleanup 里的配置层部分：active|error:* 时阈值回出厂，再 PendSave
-//	func (l *Layer) LogStart()                    // 启动日志行「TJ_LAYER=... GPU_STOCK_OFF=... target=... guard=.../..s rearm=.../..s」
-//	func (l *Layer) TJCurveEval(t *int64) (curve.RT, bool) // tj_curve_eval：芯片曲线（回差记忆在 TJCTh）
-//	func (l *Layer) ResetWant()                  // 配置重载后的 LAYER_WANT=""：下一轮强制同步
-type Hooks interface{}

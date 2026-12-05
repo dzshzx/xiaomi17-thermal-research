@@ -32,7 +32,6 @@ func main() {
 			TickMS:    envInt("XTC_TICK_MS", 2000),
 			MaxTicks:  envInt("XTC_MAX_TICKS", 0),
 			NodeWaitS: envInt("XTC_NODE_WAIT_S", 180),
-			Stderr:    os.Stderr,
 		}))
 	case args[0] == "ctl":
 		os.Exit(ctl.Run(env, args[1:], os.Stdout, os.Stderr))

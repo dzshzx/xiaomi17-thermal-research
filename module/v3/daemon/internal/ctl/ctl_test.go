@@ -269,13 +269,13 @@ func TestApplyMissingConfOrNoArgs(t *testing.T) {
 	}
 }
 
-// 原用例「ctl defaults 与守护 load_conf 内置默认逐项一致」：v3 为 33 项
+// 原用例「ctl defaults 与守护 load_conf 内置默认逐项一致」：v3 为 32 项
 func TestDefaultsMatchDaemon(t *testing.T) {
 	e := fixture(t)
 	o, _, rc := run(e, "defaults")
 	want := strings.Join(conf.Load(filepath.Join(e.Data, "nonexist.conf")).Values(), "\n") + "\n"
 	lines := strings.Split(strings.TrimSuffix(o, "\n"), "\n")
-	if rc != 0 || o != want || len(lines) != 33 {
+	if rc != 0 || o != want || len(lines) != 32 {
 		t.Fatalf("rc=%d n=%d\n%s", rc, len(lines), o)
 	}
 }
@@ -305,7 +305,7 @@ func TestSnapshot(t *testing.T) {
 		return "<none>"
 	}
 	sum := sha256.Sum256([]byte(applyConf))
-	if rc != 0 || field("meta.alive") != "0" || field("meta.pid") != "" || count("st.") != 3 || count("cf.") != 33 || count("fq.") != 4 ||
+	if rc != 0 || field("meta.alive") != "0" || field("meta.pid") != "" || count("st.") != 3 || count("cf.") != 32 || count("fq.") != 4 ||
 		field("cf.FUSE_TEMP") != "485" || field("meta.conf_sha") != hex.EncodeToString(sum[:]) || field("meta.version") != "v3.0.0" {
 		t.Fatalf("snapshot:\n%s", o)
 	}

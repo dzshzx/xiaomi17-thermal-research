@@ -25,11 +25,11 @@ const PRESETS = {
   ]
 };
 const CONF_KEYS = ['ENABLE', 'RUNTIME_ENABLE', 'RUNTIME_TRIGGER', 'RUNTIME_CURVE', 'RUNTIME_WITHDRAW', 'BOOST_ENABLE', 'GPU_ENABLE', 'GPU_CURVE', 'GPU_WITHDRAW',
-  'CHARGE_ENABLE', 'CHARGE_CLAMP', 'CHARGE_CURVE', 'CHARGE_HYST', 'FUSE_TEMP', 'TDIE_FUSE', 'TDIE_REARM', 'REARM_ENABLE', 'REARM_TEMP', 'REARM_HOLD', 'REASSERT',
+  'CHARGE_ENABLE', 'CHARGE_CLAMP', 'CHARGE_CURVE', 'CHARGE_HYST', 'FUSE_TEMP', 'TDIE_FUSE', 'TDIE_REARM', 'REARM_ENABLE', 'REARM_TEMP', 'REARM_HOLD',
   'TJ_LAYER', 'GPU_STOCK_OFF', 'TJ_TARGET', 'TJ_GUARD', 'TJ_GUARD_HOLD', 'TJ_GUARD_REARM', 'TJ_GUARD_COOL', 'CHG_STOCK_OFF', 'FUSE_CPU_KEEP', 'TJ_CURVE', 'TJ_CURVE_HYST', 'RUNTIME_HYST', 'GPU_HYST'];
 // 默认值运行时由 ctl.sh defaults 取（与守护同源）；这里只是桥接失败前的占位，渲染前会被覆盖
 let CONF_DEFAULT = {};
-const CONF_BOOL = ['ENABLE', 'RUNTIME_ENABLE', 'CHARGE_ENABLE', 'CHARGE_CLAMP', 'REARM_ENABLE', 'REASSERT', 'BOOST_ENABLE', 'GPU_ENABLE', 'TJ_LAYER', 'GPU_STOCK_OFF', 'CHG_STOCK_OFF', 'FUSE_CPU_KEEP'];
+const CONF_BOOL = ['ENABLE', 'RUNTIME_ENABLE', 'CHARGE_ENABLE', 'CHARGE_CLAMP', 'REARM_ENABLE', 'BOOST_ENABLE', 'GPU_ENABLE', 'TJ_LAYER', 'GPU_STOCK_OFF', 'CHG_STOCK_OFF', 'FUSE_CPU_KEEP'];
 const CONF_ZERO_DEFAULT = ['FUSE_TEMP', 'TDIE_FUSE', 'TDIE_REARM', 'REARM_TEMP', 'REARM_HOLD', 'RUNTIME_TRIGGER'];
 const CONF_NUM0 = ['RUNTIME_WITHDRAW', 'GPU_WITHDRAW'];
 // 曲线降温缓冲（0.1°C）：非数字回默认，封顶 50，与守护 conf.Load 一致
@@ -428,8 +428,13 @@ function saveText(ok, errMsg, pend){
 // ---- 事件 ----
 function parseEvents(txt, max){
   const out = [];
-  const lay = s => s.indexOf('active/nogpu') === 0 ? '已接管系统温控（含 GPU）' : s.indexOf('active/base') === 0 ? '已接管系统温控（GPU 仍由系统限频）'
-    : s.indexOf('off') === 0 ? '已恢复系统温控' : s.indexOf('skip:') === 0 ? '没有接管系统温控' : s;
+  const layMap = {
+    'active/nogpu-nochg': '已接管系统温控（含 GPU 与充电）',
+    'active/nogpu': '已接管系统温控（含 GPU）',
+    'active/nochg': '已接管系统温控（含充电）',
+    'active/base': '已接管系统温控（GPU 与充电仍由系统限频）'
+  };
+  const lay = s => layMap[s] || (s.indexOf('off') === 0 ? '已恢复系统温控' : s.indexOf('skip:') === 0 ? '没有接管系统温控' : s);
   const rules = [
     [/^tj: guard trip \(tj=(\d+)/, m => ['err', '芯片保护触发', '芯片 ' + fmtMC(m[1])]],
     [/^tj: guard re-armed/, () => ['ok', '芯片保护解除', '']],

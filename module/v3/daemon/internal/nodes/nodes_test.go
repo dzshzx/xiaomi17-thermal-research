@@ -3,6 +3,7 @@ package nodes
 import (
 	"os"
 	"path/filepath"
+	"strconv"
 	"testing"
 
 	"github.com/dzshzx/xiaomi17-thermal-research/module/v3/daemon/internal/paths"
@@ -35,7 +36,7 @@ func TestReadTemp(t *testing.T) {
 		{"51623\n", 51623, true}, {"a\x00b", 0, false},
 	}
 	for i, c := range cases {
-		p := write(t, d, "v"+itoa(int64(i)), []byte(c.in))
+		p := write(t, d, "v"+strconv.Itoa(i), []byte(c.in))
 		got, ok := ReadTemp(p)
 		if ok != c.ok || (ok && got != c.want) {
 			t.Errorf("ReadTemp(%q) = %d,%v want %d,%v", c.in, got, ok, c.want, c.ok)
@@ -60,7 +61,7 @@ func TestReadValue(t *testing.T) {
 		{"汉字", "汉字"}, {"name=value\nnext=value", "name=value\nnext=value"},
 	}
 	for i, c := range cases {
-		p := write(t, d, "v"+itoa(int64(i)), []byte(c.in))
+		p := write(t, d, "v"+strconv.Itoa(i), []byte(c.in))
 		got, ok := ReadValue(p)
 		if !ok || got != c.want {
 			t.Errorf("ReadValue(%q) = %q,%v want %q", c.in, got, ok, c.want)

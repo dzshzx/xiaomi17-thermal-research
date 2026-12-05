@@ -44,7 +44,7 @@
     if (!/^[A-Z0-9_]+$/.test(k)) return '配置项名只能是大写字母、数字和下划线';
     if (KEYS.indexOf(k) < 0) return '未知配置项 ' + k;
     if (/["$`\\\n\r]/.test(v)) return k + ' 含非法字符（引号、$、反引号、反斜杠或换行）';
-    if (/^(ENABLE|RUNTIME_ENABLE|BOOST_ENABLE|CHARGE_ENABLE|CHARGE_CLAMP|REARM_ENABLE|REASSERT|TJ_LAYER|GPU_STOCK_OFF|CHG_STOCK_OFF|FUSE_CPU_KEEP|GPU_ENABLE)$/.test(k) && !/^[01]$/.test(v)) return k + ' 只能是 0 或 1';
+    if (/^(ENABLE|RUNTIME_ENABLE|BOOST_ENABLE|CHARGE_ENABLE|CHARGE_CLAMP|REARM_ENABLE|TJ_LAYER|GPU_STOCK_OFF|CHG_STOCK_OFF|FUSE_CPU_KEEP|GPU_ENABLE)$/.test(k) && !/^[01]$/.test(v)) return k + ' 只能是 0 或 1';
     if (k === 'RUNTIME_CURVE' && (!v || /[^0-9:\/ ]/.test(v))) return '曲线格式非法（应为 数字:数字 或 数字:数字/数字，空格分隔）';
     if ((k === 'CHARGE_CURVE' || k === 'GPU_CURVE') && /[^0-9: ]/.test(v)) return '曲线格式非法（应为 数字:数字，空格分隔）';
     if (k === 'CHARGE_CURVE' && !v) return '充电曲线至少需要一档';

@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"bytes"
 	"os"
 	"strconv"
 	"strings"
@@ -23,10 +24,20 @@ func (e *Engine) voteFile(name string) string {
 func (e *Engine) findVote() { e.vote = nodes.FindVote(e.env) }
 
 // refreshVote：台账未发现或已失效时重新发现（chargeStep 与 v3 的 layerStep 共用）。
-func (e *Engine) refreshVote() {
-	if e.vote == "" || !nodes.Readable(e.voteFile("status")) || !nodes.Exists(e.voteFile("force_active")) {
-		e.findVote()
+// 同轮 Tick 内只探测一次；返回 status 可读且 force_active 存在。
+func (e *Engine) refreshVote() bool {
+	if e.inTick && e.tickVoteChecked {
+		return e.tickVoteOK
 	}
+	ok := e.vote != "" && nodes.Readable(e.voteFile("status")) && nodes.Exists(e.voteFile("force_active"))
+	if !ok {
+		e.findVote()
+		ok = e.vote != "" && nodes.Readable(e.voteFile("status")) && nodes.Exists(e.voteFile("force_active"))
+	}
+	if e.inTick {
+		e.tickVoteChecked, e.tickVoteOK = true, ok
+	}
+	return ok
 }
 
 // chargeHeldBack 是 v3 的载荷选择条件（docs/daemon-v3.md 第 4 项）：模块能接管充电时返回空，
@@ -34,14 +45,14 @@ func (e *Engine) refreshVote() {
 // 实测开机后台账晚约 3 分钟出现，期间若去掉原厂段，充电只剩 JEITA 与电池保险丝（2026-10-30 电池到 48.1°C）。
 // 只在配置层启用且 CHG_STOCK_OFF=1、未跳闸时调用；原因变化时记一次日志。
 func (e *Engine) chargeHeldBack() string {
-	e.refreshVote()
+	voteOK := e.refreshVote()
 	why := ""
 	switch {
 	case e.cfg.ChargeEnable != 1:
 		why = "充电温控关闭"
 	case e.t == nil:
 		why = "电池温度读不到"
-	case e.vote == "" || !nodes.Readable(e.voteFile("status")) || !nodes.Exists(e.voteFile("force_active")) || !nodes.Exists(e.voteFile("force_val")):
+	case !voteOK || !nodes.Exists(e.voteFile("force_val")):
 		why = "充电台账不可用"
 	}
 	if why != e.chgHeld {
@@ -55,25 +66,30 @@ func (e *Engine) chargeHeldBack() string {
 	return why
 }
 
-// writeUnlessEq 是 v3 未接电去重：dedup 为真且读出已等于目标值时不写；读不到时照写。
-func writeUnlessEq(path, v string, dedup bool) error {
+// writeUnlessEq 是 v3 未接电去重：dedup 为真且读出已等于目标值时不写（wrote=false）；读不到时照写。
+func writeUnlessEq(path, v string, dedup bool) (bool, error) {
 	if dedup {
 		if cur, ok := nodes.ReadValue(path); ok && cur == v {
-			return nil
+			return false, nil
 		}
 	}
-	return nodes.Write(path, v)
+	return true, nodes.Write(path, v)
 }
 
 // chargeBypass 放行：撤销全部热控投票并清 force。v3 未接电时读出不同才写（docs/daemon-v3.md 第 2 项）。
 func (e *Engine) chargeBypass() bool {
 	dedup := e.unplug
 	if fa := e.voteFile("force_active"); fa != "" && nodes.Exists(fa) {
-		if writeUnlessEq(fa, "0", dedup) != nil {
+		wrote, err := writeUnlessEq(fa, "0", dedup)
+		if wrote {
+			e.tickStatusSet = false
+		}
+		if err != nil {
 			return false
 		}
 	}
-	return writeUnlessEq(e.env.Sys(paths.WTR), "1", dedup) == nil
+	_, err := writeUnlessEq(e.env.Sys(paths.WTR), "1", dedup)
+	return err == nil
 }
 
 // chargeLimit 写目标 mA；任何写失败都交还原厂，由调用方记录失败模式。
@@ -88,16 +104,34 @@ func (e *Engine) chargeLimit(lim int64) bool {
 	}
 	s := strconv.FormatInt(lim, 10)
 	// v3 未接电时三项也是读出不同才写：未接电写 WTR 内核每次报 charger is not online（docs/daemon-v3.md 第 6 项）；
-	// 写后读取核对照旧，接电时照常每轮写
+	// 写后读取核对照旧（已由 dedup 读出相等跳过写入时不再重读），接电时照常每轮写
 	dedup := e.unplug
-	if writeUnlessEq(e.env.Sys(paths.WTR), "0", dedup) != nil || writeUnlessEq(fv, s, dedup) != nil || writeUnlessEq(fa, "1", dedup) != nil {
+	if _, err := writeUnlessEq(e.env.Sys(paths.WTR), "0", dedup); err != nil {
 		return false
 	}
-	if v, _ := nodes.ReadValue(fa); v != "1" {
+	wroteFV, errFV := writeUnlessEq(fv, s, dedup)
+	if wroteFV {
+		e.tickStatusSet = false
+	}
+	if errFV != nil {
 		return false
 	}
-	if v, _ := nodes.ReadValue(fv); v != s {
+	wroteFA, errFA := writeUnlessEq(fa, "1", dedup)
+	if wroteFA {
+		e.tickStatusSet = false
+	}
+	if errFA != nil {
 		return false
+	}
+	if wroteFA {
+		if v, _ := nodes.ReadValue(fa); v != "1" {
+			return false
+		}
+	}
+	if wroteFV {
+		if v, _ := nodes.ReadValue(fv); v != s {
+			return false
+		}
 	}
 	e.voteWarned = false
 	return true
@@ -108,22 +142,27 @@ func (e *Engine) chargeLimit(lim int64) bool {
 func (e *Engine) chargeOriginal(dedup bool) bool {
 	ok := true
 	if fa := e.voteFile("force_active"); fa != "" && nodes.Exists(fa) {
-		if writeUnlessEq(fa, "0", dedup) != nil {
+		wrote, err := writeUnlessEq(fa, "0", dedup)
+		if wrote {
+			e.tickStatusSet = false
+		}
+		if err != nil {
 			ok = false
 		}
 	}
-	if writeUnlessEq(e.env.Sys(paths.WTR), "0", dedup) != nil {
+	if _, err := writeUnlessEq(e.env.Sys(paths.WTR), "0", dedup); err != nil {
 		ok = false
 	}
 	return ok
 }
 
-// voteOf 读台账 status 中名为 name 的投票："curr_max: <name>:" 开头的第一行，en=1 时返回其上限 mA（可能为 0）；
+// voteOfFrom 在台账 status 行中查找名为 name 的投票："curr_max: <name>:" 开头的第一行，en=1 时返回其上限 mA（可能为 0）；
 // 未启用、找不到或格式不对时返回 false，此时不钳位。en=、v= 各取该行最后一次出现后紧跟的数字。
-func (e *Engine) voteOf(name string) (int64, bool) {
+func voteOfFrom(lines []string, name string) (int64, bool) {
+	prefix := "curr_max: " + name + ":"
 	line := ""
-	for _, ln := range e.statusLines() {
-		if strings.HasPrefix(ln, "curr_max: "+name+":") {
+	for _, ln := range lines {
+		if strings.HasPrefix(ln, prefix) {
 			line = ln
 			break
 		}
@@ -142,9 +181,6 @@ func (e *Engine) voteOf(name string) (int64, bool) {
 	return n, true
 }
 
-// adapterVote 是充电器投票（CHARGE_CLAMP=1 时钳位）。
-func (e *Engine) adapterVote() (int64, bool) { return e.voteOf("adapter") }
-
 // protectVotes 是首档以下才钳位的系统保护投票。force_active=1 会让台账忽略全部投票（docs/charging-voter.md）；
 // 充电曲线在首档温度以下也按首档封顶，这一段由电池温度保护（JEITA，低温限流）与过流保护决定上限，所以模块尊重它们。
 // 首档及以上维持既有决定：曲线值高于这些投票时以曲线为准（docs/module.md，issue #1 C1）。
@@ -154,14 +190,18 @@ var protectVotes = []string{"jeita", "sw_ocp"}
 // 返回结果与最终起作用的投票名（曲线自身为空）。
 func (e *Engine) clampLimit(lim int64, belowFirst bool) (int64, string) {
 	by := ""
+	if e.cfg.ChargeClamp != 1 && !belowFirst {
+		return lim, by
+	}
+	lines := e.statusLines()
 	if e.cfg.ChargeClamp == 1 {
-		if av, ok := e.adapterVote(); ok && lim > av {
+		if av, ok := voteOfFrom(lines, "adapter"); ok && lim > av {
 			lim, by = av, "adapter"
 		}
 	}
 	if belowFirst {
 		for _, n := range protectVotes {
-			if v, ok := e.voteOf(n); ok && lim > v {
+			if v, ok := voteOfFrom(lines, n); ok && lim > v {
 				lim, by = v, n
 			}
 		}
@@ -171,22 +211,48 @@ func (e *Engine) clampLimit(lim int64, belowFirst bool) (int64, string) {
 
 // voteEffective 等价于 vote_effective：status 里第一条含 effective= 的行，取最后一个 effective= 之后的内容。
 func (e *Engine) voteEffective() string {
-	for _, ln := range e.statusLines() {
-		if i := strings.LastIndex(ln, "effective="); i >= 0 {
-			return ln[i+len("effective="):]
+	b := bytes.TrimSuffix(e.statusBytes(), []byte{'\n'})
+	const key = "effective="
+	for len(b) > 0 {
+		var ln []byte
+		if i := bytes.IndexByte(b, '\n'); i >= 0 {
+			ln, b = b[:i], b[i+1:]
+		} else {
+			ln, b = b, nil
+		}
+		if i := bytes.LastIndex(ln, []byte(key)); i >= 0 {
+			return string(ln[i+len(key):])
 		}
 	}
 	return ""
 }
 
-// statusLines 按 shell 的 read 循环拆行（最后一行没有换行也算）。
-func (e *Engine) statusLines() []string {
+// statusBytes 读取并缓存本轮台账 status 原始字节（写入 force_active/force_val 时清空缓存）。
+func (e *Engine) statusBytes() []byte {
 	p := e.voteFile("status")
 	if p == "" {
 		return nil
 	}
+	if e.inTick && e.tickStatusSet {
+		return e.tickStatus
+	}
 	b, err := os.ReadFile(p)
 	if err != nil || len(b) == 0 {
+		if e.inTick {
+			e.tickStatus, e.tickStatusSet = nil, true
+		}
+		return nil
+	}
+	if e.inTick {
+		e.tickStatus, e.tickStatusSet = b, true
+	}
+	return b
+}
+
+// statusLines 按 shell 的 read 循环拆行（最后一行没有换行也算）。
+func (e *Engine) statusLines() []string {
+	b := e.statusBytes()
+	if len(b) == 0 {
 		return nil
 	}
 	return strings.Split(strings.TrimSuffix(string(b), "\n"), "\n")
@@ -206,13 +272,27 @@ func lastDigits(s, key string) string {
 	return r[:j]
 }
 
-// chargeBand 选本轮的充电档并记下（档序号，曲线为空时为 0）。
-func (e *Engine) chargeBand(c *conf.Config, t int64) int {
-	// 选档：温度 <= 某档温度即用该档（每档温度是上界），高于末档仍用末档（curve.ChargeBand）。
+func (e *Engine) chCurve(raw string) ([]curve.Entry, []int64) {
+	if e.chCurveRaw != raw || (raw != "" && e.chCurveEnts == nil) {
+		e.chCurveRaw = raw
+		e.chCurveEnts = curve.Sorted(raw)
+		ths := make([]int64, len(e.chCurveEnts))
+		for i, en := range e.chCurveEnts {
+			ths[i] = en.Th
+		}
+		e.chCurveThs = ths
+	}
+	return e.chCurveEnts, e.chCurveThs
+}
+
+// chargeBand 选本轮的充电档并记下（档序号 1 起，曲线为空时为 0）。
+func (e *Engine) chargeBand(c *conf.Config, t int64, ths []int64) int {
+	// 选档：温度 <= 某档温度即用该档（每档温度是上界），高于末档仍用末档。
 	// 回差：目标档比当前档更松（温度回落）时，按 T+CHARGE_HYST 再判一次，取两者中更紧的
-	b, _ := curve.ChargeBand(t, c.ChargeCurve)
-	if c.ChargeCurve == e.chBandCurve && e.chBandSet && b < e.chBand {
-		b2, _ := curve.ChargeBand(t+c.ChargeHyst, c.ChargeCurve)
+	idx := curve.UpperIndex(t, ths)
+	b := idx + 1
+	if b > 0 && c.ChargeCurve == e.chBandCurve && e.chBandSet && b < e.chBand {
+		b2 := curve.UpperIndex(t+c.ChargeHyst, ths) + 1
 		if b2 >= e.chBand {
 			b2 = e.chBand
 		}
@@ -228,19 +308,19 @@ func (e *Engine) chargeBand(c *conf.Config, t int64) int {
 // keep 为交还原厂时是否保留档位记录，failed 为限流写入是否失败。
 func (e *Engine) chargeDecide() (string, bool, bool) {
 	c := &e.cfg
-	e.refreshVote()
+	voteOK := e.refreshVote()
 	next, keep, failed := "original", false, false
 	if c.Enable == 1 && c.ChargeEnable == 1 && e.state == "ARMED" && e.t != nil {
 		t := *e.t
-		b := e.chargeBand(c, t)
+		es, ths := e.chCurve(c.ChargeCurve)
+		b := e.chargeBand(c, t, ths)
 		if b > 0 {
-			cval, _ := curve.ChargeBandValue(b, c.ChargeCurve)
+			cval := es[b-1].V
 			// 零值档是曲线本身要求交还原厂：保留档位记录，降温时照样按回差放宽
 			if cval == 0 {
 				keep = true
 			} else {
-				first, _ := curve.ChargeBandTh(1, c.ChargeCurve)
-				lim, by := e.clampLimit(cval, t < first)
+				lim, by := e.clampLimit(cval, t < es[0].Th)
 				if lim == 0 {
 					// 充电器或系统保护明确要求 0：不强制（force_val=0 语义未标定），交给系统；档位记录保留以便按回差恢复
 					keep = true
@@ -257,7 +337,7 @@ func (e *Engine) chargeDecide() (string, bool, bool) {
 					}
 				}
 			}
-		} else if e.vote != "" && nodes.Readable(e.voteFile("status")) {
+		} else if voteOK || (e.vote != "" && nodes.Readable(e.voteFile("status"))) {
 			if e.chargeBypass() {
 				next = "bypass"
 			}
