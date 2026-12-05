@@ -4,8 +4,8 @@
   "cases": [
     {"note":"开关只认 0/1，其他回默认","raw":{"ENABLE":"2"},"eff":{"ENABLE":"1"}},
     {"note":"开关 0 有效","raw":{"ENABLE":"0","RUNTIME_ENABLE":"0","CHARGE_CLAMP":"0","BOOST_ENABLE":"0","GPU_STOCK_OFF":"0","FUSE_CPU_KEEP":"0"},"eff":{"ENABLE":"0","RUNTIME_ENABLE":"0","CHARGE_CLAMP":"0","BOOST_ENABLE":"0","GPU_STOCK_OFF":"0","FUSE_CPU_KEEP":"0"}},
-    {"note":"开关 0/1 有效","raw":{"GPU_ENABLE":"1","TJ_LAYER":"0","CHG_STOCK_OFF":"0","REARM_ENABLE":"0","REASSERT":"0","CHARGE_ENABLE":"0"},"eff":{"GPU_ENABLE":"1","TJ_LAYER":"0","CHG_STOCK_OFF":"0","REARM_ENABLE":"0","REASSERT":"0","CHARGE_ENABLE":"0"}},
-    {"note":"开关非 0/1（含 01）回各自默认","raw":{"GPU_ENABLE":"yes","CHARGE_ENABLE":"x","REARM_ENABLE":"-1","REASSERT":"01","TJ_LAYER":"2","CHG_STOCK_OFF":"true"},"eff":{"GPU_ENABLE":"0","CHARGE_ENABLE":"1","REARM_ENABLE":"1","REASSERT":"1","TJ_LAYER":"1","CHG_STOCK_OFF":"1"}},
+    {"note":"开关 0/1 有效","raw":{"GPU_ENABLE":"1","TJ_LAYER":"0","CHG_STOCK_OFF":"0","REARM_ENABLE":"0","CHARGE_ENABLE":"0"},"eff":{"GPU_ENABLE":"1","TJ_LAYER":"0","CHG_STOCK_OFF":"0","REARM_ENABLE":"0","CHARGE_ENABLE":"0"}},
+    {"note":"开关非 0/1（含 01）回各自默认","raw":{"GPU_ENABLE":"yes","CHARGE_ENABLE":"x","REARM_ENABLE":"-1","TJ_LAYER":"2","CHG_STOCK_OFF":"true"},"eff":{"GPU_ENABLE":"0","CHARGE_ENABLE":"1","REARM_ENABLE":"1","TJ_LAYER":"1","CHG_STOCK_OFF":"1"}},
     {"note":"曲线原样","raw":{"RUNTIME_CURVE":"500:1000/2000","GPU_CURVE":"480:578000000","CHARGE_CURVE":"400:1"},"eff":{"RUNTIME_CURVE":"500:1000/2000","GPU_CURVE":"480:578000000","CHARGE_CURVE":"400:1"}},
     {"note":"降温缓冲：0..50 原样，0 有效","raw":{"CHARGE_HYST":"40","RUNTIME_HYST":"0","GPU_HYST":"35"},"eff":{"CHARGE_HYST":"40","RUNTIME_HYST":"0","GPU_HYST":"35"}},
     {"note":"降温缓冲：封顶 50（前导零按十进制）","raw":{"CHARGE_HYST":"0080","RUNTIME_HYST":"99","GPU_HYST":"50"},"eff":{"CHARGE_HYST":"50","RUNTIME_HYST":"50","GPU_HYST":"50"}},

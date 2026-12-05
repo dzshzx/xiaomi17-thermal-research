@@ -41,7 +41,8 @@ type fakeSys struct {
 	chown      []string
 }
 
-func (s *fakeSys) ThermaldPIDs() []int { return []int{s.restarts} }
+func (s *fakeSys) ThermaldPIDs() []int   { return []int{s.restarts} }
+func (s *fakeSys) ThermaldToken() string { return itoa(int64(s.restarts)) }
 func (s *fakeSys) Setprop(key, val string) error {
 	s.spCalls++
 	if s.onSetprop != nil {

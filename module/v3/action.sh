@@ -1,2 +1,3 @@
 #!/system/bin/sh
-sh /data/adb/modules/xiaomi17_charge_thermal/ctl.sh status 2>&1
+MODDIR=${MODDIR:-$(dirname "$0")}
+sh "$MODDIR/ctl.sh" status 2>&1

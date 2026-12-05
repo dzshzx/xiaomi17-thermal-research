@@ -16,15 +16,7 @@ func (e *Engine) setCPUState(s0, s6 int) bool {
 		dir string
 		v   int
 	}{{e.cdL0, s0}, {e.cdL1, s6}} {
-		if p.dir == "" {
-			ok = false
-			continue
-		}
-		v := strconv.Itoa(p.v)
-		if nodes.Write(p.dir+"/cur_state", v) != nil {
-			ok = false
-		}
-		if got, _ := nodes.ReadValue(p.dir + "/cur_state"); got != v {
+		if p.dir == "" || !nodes.WriteCheck(p.dir+"/cur_state", strconv.Itoa(p.v)) {
 			ok = false
 		}
 	}
@@ -171,9 +163,45 @@ func (e *Engine) runtimeStep() {
 	}
 }
 
+func (e *Engine) readCPUMax() *int64 {
+	if e.cpuMax != nil {
+		return e.cpuMax()
+	}
+	if v, ok := e.l.ConsumeTickCPU(); ok {
+		return v
+	}
+	return e.l.CPUMax()
+}
+
+func (e *Engine) rtCurve(raw string) ([]curve.RT, []int64) {
+	if e.rtCurveRaw != raw || (raw != "" && e.rtCurveEnts == nil) {
+		e.rtCurveRaw = raw
+		e.rtCurveEnts = curve.RTSorted(raw)
+		ths := make([]int64, len(e.rtCurveEnts))
+		for i, en := range e.rtCurveEnts {
+			ths[i] = en.Th
+		}
+		e.rtCurveThs = ths
+	}
+	return e.rtCurveEnts, e.rtCurveThs
+}
+
+func (e *Engine) gpuCurve(raw string) ([]curve.Entry, []int64) {
+	if e.gpuCurveRaw != raw || (raw != "" && e.gpuCurveEnts == nil) {
+		e.gpuCurveRaw = raw
+		e.gpuCurveEnts = curve.Sorted(raw)
+		ths := make([]int64, len(e.gpuCurveEnts))
+		for i, en := range e.gpuCurveEnts {
+			ths[i] = en.Th
+		}
+		e.gpuCurveThs = ths
+	}
+	return e.gpuCurveEnts, e.gpuCurveThs
+}
+
 // runtimeCurve：芯片温度曲线（实验项）与机身曲线各自算出档位，每簇取较严（state 更大）的那个。
 func (e *Engine) runtimeCurve(body int64) {
-	tjcpu := e.cpuMax()
+	tjcpu := e.readCPUMax()
 	e.l.TJCPU = tjcpu
 	tst, tst6, tjcDesc := 0, 0, ""
 	if r, ok := e.tjCurveEval(tjcpu); ok {
@@ -184,48 +212,40 @@ func (e *Engine) runtimeCurve(body int64) {
 	if tjcDesc != "" {
 		tjTail = " tjcpu=" + optStr(tjcpu) + tjcDesc
 	}
-	ents := curve.RTSorted(e.cfg.RuntimeCurve)
-	ths := make([]int64, len(ents))
-	for i, en := range ents {
-		ths[i] = en.Th
-	}
+	ents, ths := e.rtCurve(e.cfg.RuntimeCurve)
 	k := upperEval(body, e.cfg.RuntimeHyst, &e.rtHystTh, &e.rtHystCurve, e.cfg.RuntimeCurve, ths)
-	// 显式 0/0 档（两簇都不限）按“不设 cap”处理，desc 与日志同曲线无档位时
-	if k >= 0 && !(ents[k].V0 == 0 && ents[k].V6Set && ents[k].V6 == 0) {
-		r := ents[k]
-		st, st6 := e.cpuStates(r)
-		st, st6 = max(st, tst), max(st6, tst6)
-		// 先写上限并读取核对，再放宽原厂表；任一簇失败则撤豁免，下一轮重试
-		if e.setCPUState(st, st6) {
-			e.nolimitOn()
-			e.rtActive, e.rtRel = true, false
-			e.rtDesc = fmt.Sprintf("p0:%d p6:%s%s", r.V0, v6Text(r), tjcDesc)
-			if e.rtDesc != e.rtLast {
+	st, st6 := tst, tst6
+	desc := "nolimit" + tjcDesc
+	capped := k >= 0 && !(ents[k].V0 == 0 && ents[k].V6Set && ents[k].V6 == 0)
+	var r curve.RT
+	if capped {
+		r = ents[k]
+		s0, s6 := e.cpuStates(r)
+		st, st6 = max(s0, tst), max(s6, tst6)
+		desc = fmt.Sprintf("p0:%d p6:%s%s", r.V0, v6Text(r), tjcDesc)
+	}
+	// 先写上限并读取核对，再放宽原厂表；任一簇失败则撤豁免，下一轮重试
+	if e.setCPUState(st, st6) {
+		e.nolimitOn()
+		e.rtActive, e.rtRel, e.rtDesc = true, false, desc
+		if e.rtDesc != e.rtLast {
+			if capped {
 				e.Logf("runtime: cap p0=%d(s%d) p6=%s(s%d) body=%d%s", r.V0, st, v6Text(r), st6, body, tjTail)
-			}
-		} else {
-			e.rtRelease("error")
-			if e.rtDesc == "error" && e.rtDesc != e.rtLast {
-				e.Logf("runtime: cap write s%d/s%d not confirmed (l0=%s l1=%s); stock limits kept", st, st6, or(e.cdL0, "MISSING"), or(e.cdL1, "MISSING"))
+			} else {
+				tail := ""
+				if tjcDesc != "" {
+					tail = fmt.Sprintf("%s s%d/s%d", tjTail, tst, tst6)
+				}
+				e.Logf("runtime: nolimit no-cap (body=%d)%s", body, tail)
 			}
 		}
 		return
 	}
-	// 曲线没有合法档位或本档两簇都不限：只按芯片曲线（无命中即 0/0 不设 cap）；同样要求两簇确认
-	if e.setCPUState(tst, tst6) {
-		e.nolimitOn()
-		e.rtActive, e.rtRel = true, false
-		e.rtDesc = "nolimit" + tjcDesc
-		if e.rtDesc != e.rtLast {
-			tail := ""
-			if tjcDesc != "" {
-				tail = fmt.Sprintf("%s s%d/s%d", tjTail, tst, tst6)
-			}
-			e.Logf("runtime: nolimit no-cap (body=%d)%s", body, tail)
-		}
-	} else {
-		e.rtRelease("error")
-		if e.rtDesc == "error" && e.rtDesc != e.rtLast {
+	e.rtRelease("error")
+	if e.rtDesc == "error" && e.rtDesc != e.rtLast {
+		if capped {
+			e.Logf("runtime: cap write s%d/s%d not confirmed (l0=%s l1=%s); stock limits kept", st, st6, or(e.cdL0, "MISSING"), or(e.cdL1, "MISSING"))
+		} else {
 			e.Logf("runtime: cap reset not confirmed (l0=%s l1=%s); stock limits kept", or(e.cdL0, "MISSING"), or(e.cdL1, "MISSING"))
 		}
 	}
@@ -237,8 +257,8 @@ func (e *Engine) runtimeCurve(body int64) {
 func (e *Engine) gpuStep() {
 	c := &e.cfg
 	body := e.body
-	cur := e.cdGPU + "/cur_state"
 	if c.Enable == 1 && c.GPUEnable == 1 && e.rtAllowed() && e.cdGPU != "" {
+		cur := e.cdGPU + "/cur_state"
 		if c.GPUWithdraw > 0 && body >= c.GPUWithdraw {
 			e.clearGPUHyst()
 			if e.gpuDesc != "withdrawn" {
@@ -251,11 +271,7 @@ func (e *Engine) gpuStep() {
 			}
 			e.gpuActive = false
 		} else {
-			ents := curve.Sorted(c.GPUCurve)
-			ths := make([]int64, len(ents))
-			for i, en := range ents {
-				ths[i] = en.Th
-			}
+			ents, ths := e.gpuCurve(c.GPUCurve)
 			// 0 档 = 不限（写 state0），desc 与曲线无档位时相同
 			if k := upperEval(body, c.GPUHyst, &e.gpuHystTh, &e.gpuHystCurve, c.GPUCurve, ths); k >= 0 && ents[k].V != 0 {
 				val := ents[k].V
@@ -278,7 +294,7 @@ func (e *Engine) gpuStep() {
 	e.clearGPUHyst()
 	if e.gpuActive {
 		if e.cdGPU != "" {
-			nodes.Write(cur, "0")
+			nodes.Write(e.cdGPU+"/cur_state", "0")
 		}
 		e.gpuActive = false
 		e.gpuDesc, e.gpuLast = "off", "off"

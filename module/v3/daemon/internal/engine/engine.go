@@ -8,7 +8,6 @@
 package engine
 
 import (
-	"io"
 	"os"
 	"os/signal"
 	"syscall"
@@ -16,6 +15,7 @@ import (
 
 	"github.com/dzshzx/xiaomi17-thermal-research/module/v3/daemon/internal/body"
 	"github.com/dzshzx/xiaomi17-thermal-research/module/v3/daemon/internal/conf"
+	"github.com/dzshzx/xiaomi17-thermal-research/module/v3/daemon/internal/curve"
 	"github.com/dzshzx/xiaomi17-thermal-research/module/v3/daemon/internal/layer"
 	"github.com/dzshzx/xiaomi17-thermal-research/module/v3/daemon/internal/paths"
 )
@@ -23,22 +23,22 @@ import (
 // Options 由 cmd/xtcd 从环境变量读出；真机只设 Env。
 type Options struct {
 	Env       paths.Env
-	TickMS    int // XTC_TICK_MS：每轮等待毫秒数，默认 2000；0 表示不等待（测试），启动段的等待也一并跳过
-	MaxTicks  int // XTC_MAX_TICKS：跑满后正常退出（走 cleanup），0 为无限
-	NodeWaitS int // XTC_NODE_WAIT_S：启动时等待 WTR 节点的最长秒数，默认 180
-	Stderr    io.Writer
+	TickMS    int       // XTC_TICK_MS：每轮等待毫秒数，默认 2000；0 表示不等待（测试），启动段的等待也一并跳过
+	MaxTicks  int       // XTC_MAX_TICKS：跑满后正常退出（走 cleanup），0 为无限
+	NodeWaitS int       // XTC_NODE_WAIT_S：启动时等待 WTR 节点的最长秒数，默认 180
 	Sys       layer.Sys // 配置层要用的系统动作；nil 为真机实现（测试注入替身，避免调用 setprop/restorecon）
 }
 
 // Engine 持有守护全部运行状态；字段名对应 shell 全局变量（注释里标原名）。
 type Engine struct {
-	o     Options
-	env   paths.Env
-	cfg   conf.Config // 由 layer 共享指针；热重载时整体替换内容
-	l     *layer.Layer
-	sleep func(time.Duration)
-	now   func() time.Time
-	pid   int
+	o      Options
+	env    paths.Env
+	cfg    conf.Config // 由 layer 共享指针；热重载时整体替换内容
+	l      *layer.Layer
+	sleep  func(time.Duration)
+	now    func() time.Time
+	pid    int
+	waitTm *time.Timer
 
 	// 由 New 填好的路径
 	confPath, logPath, pidPath, statePath, lockDir string
@@ -61,34 +61,48 @@ type Engine struct {
 	cdL0, cdL1, cdGPU, vote             string
 
 	// 主循环状态
-	state       string // IDLE | ARMED | TRIPPED
-	hold, miss  int
-	rtRel       bool   // RT_REL
-	rtActive    bool   // RT_ACTIVE
-	rtDesc      string // RT_DESC
-	rtLast      string // RT_LAST
-	chMode      string // CH_MODE
-	chBand      int    // CH_BAND
-	chBandSet   bool   // CH_BAND 非空
-	chBandCurve string // CH_BAND_CURVE
-	tripReason  string // TRIP_REASON
-	tripSrc     string // TRIP_SRC
-	boostActive bool   // BOOST_ACTIVE
-	boostWarn   string // BOOST_WARN
-	voteWarned  bool   // VOTE_WARNED
-	limitWarned bool   // v3：本次连续限流失败已记过日志（成功或走其他分支后清除）
-	chgHeld     string // v3：配置层保留原厂充电段的原因（空 = 模块可以接管充电），只在变化时记日志
-	gpuActive   bool   // GPU_ACTIVE
-	gpuDesc     string // GPU_DESC
-	gpuLast     string // GPU_LAST
-	bindAge     int    // BIND_AGE
-	nlBind      string // NL_BIND（空表示未取到，下一轮重查）
+	state          string // IDLE | ARMED | TRIPPED
+	hold, miss     int
+	rtRel          bool      // RT_REL
+	rtActive       bool      // RT_ACTIVE
+	rtDesc         string    // RT_DESC
+	rtLast         string    // RT_LAST
+	chMode         string    // CH_MODE
+	chBand         int       // CH_BAND
+	chBandSet      bool      // CH_BAND 非空
+	chBandCurve    string    // CH_BAND_CURVE
+	tripReason     string    // TRIP_REASON
+	tripSrc        string    // TRIP_SRC
+	boostActive    bool      // BOOST_ACTIVE
+	boostWarn      string    // BOOST_WARN
+	voteWarned     bool      // VOTE_WARNED
+	limitWarned    bool      // v3：本次连续限流失败已记过日志（成功或走其他分支后清除）
+	chgHeld        string    // v3：配置层保留原厂充电段的原因（空 = 模块可以接管充电），只在变化时记日志
+	gpuActive      bool      // GPU_ACTIVE
+	gpuDesc        string    // GPU_DESC
+	gpuLast        string    // GPU_LAST
+	bindAge        int       // BIND_AGE
+	nlBind         string    // NL_BIND（空表示未取到，下一轮重查）
+	stateCore      stateCore // 上次落盘时的核心控制状态（用于稳态 10s 心跳节流）
+	stateLastWrite time.Time
+	stateWritten   bool
 
 	// v3 回差记忆（state.txt 的 rt_hyst_th / gpu_hyst_th）
 	rtHystTh, gpuHystTh       int64
 	rtHystCurve, gpuHystCurve string
 
-	// 本轮读数
+	// 曲线解析单槽缓存（按原始配置串失效，兼容测试直接改 cfg 字段）
+	rtCurveRaw   string
+	rtCurveEnts  []curve.RT
+	rtCurveThs   []int64
+	gpuCurveRaw  string
+	gpuCurveEnts []curve.Entry
+	gpuCurveThs  []int64
+	chCurveRaw   string
+	chCurveEnts  []curve.Entry
+	chCurveThs   []int64
+
+	// 本轮读数与同轮临时缓存（每轮 Tick 开头清空）
 	t, cp   *int64 // T（电池 0.1°C）、CP（tdie 0.1°C）
 	usb     string // power_supply/usb/online 原值
 	unplug  bool   // 未接电（有线、无线都不是 1），充电恢复动作读出不同才写
@@ -97,7 +111,15 @@ type Engine struct {
 	body    int64
 	dirs    [5]int64
 
-	// 包内注入点：默认接到 layer / body 的真实实现，测试可替换以观察或注入
+	inTick          bool
+	tickVoteChecked bool
+	tickVoteOK      bool
+	tickStatus      []byte
+	tickStatusSet   bool
+	tickBoost       string
+	tickBoostSet    bool
+
+	// 包内注入点：默认接到 layer / body 的真实实现，测试可替换以观察或注入；cpuMax 为 nil 时优先复用本轮 TJStep 读数
 	cpuMax    func() *int64                  // tj_cpu_max_v
 	layerTick func(want bool, set string)    // layer_tick
 	tjStep    func(in layer.TJInputs)        // tj_step
@@ -113,9 +135,6 @@ const (
 
 // New 构造引擎，不触碰任何文件；Start 才开始启动段。
 func New(o Options) (*Engine, error) {
-	if o.Stderr == nil {
-		o.Stderr = io.Discard
-	}
 	e := &Engine{o: o, env: o.Env, cfg: conf.Defaults(), sleep: time.Sleep, now: time.Now, pid: os.Getpid()}
 	if o.TickMS == 0 {
 		e.sleep = func(time.Duration) {}
@@ -130,7 +149,7 @@ func New(o Options) (*Engine, error) {
 		sys = &realSys{env: e.env, sleep: func(d time.Duration) { e.sleep(d) }}
 	}
 	e.l = layer.New(e.env, e, sys, &e.cfg)
-	e.cpuMax, e.layerTick, e.tjStep, e.bodyCalc = e.l.CPUMax, e.l.Tick, e.l.TJStep, body.Calc
+	e.layerTick, e.tjStep, e.bodyCalc = e.l.Tick, e.l.TJStep, body.Calc
 	// 主循环初值（run.sh「state=IDLE」一段）
 	e.state = "IDLE"
 	// RT_REL=1：上一实例可能被强杀而留下 cpu_nolimit_temp 放宽；首轮按"交还未确认"只撤豁免（不碰冷却设备），
@@ -142,9 +161,6 @@ func New(o Options) (*Engine, error) {
 	e.logDirty = true
 	return e, nil
 }
-
-// Layer 返回配置层对象（测试读状态用）。
-func (e *Engine) Layer() *layer.Layer { return e.l }
 
 // Run 执行守护直到退出；返回进程退出码（与 shell 版一致：0 正常或已有实例，1 启动失败）。
 func Run(o Options) int {
@@ -176,6 +192,11 @@ func Run(o Options) int {
 			os.Exit(rc)
 		}
 	}()
+	defer func() {
+		if e.waitTm != nil {
+			e.waitTm.Stop()
+		}
+	}()
 	for n := 0; o.MaxTicks == 0 || n < o.MaxTicks; n++ {
 		if e.wait(sigc) {
 			break
@@ -198,12 +219,22 @@ func (e *Engine) wait(sigc <-chan os.Signal) bool {
 			return false
 		}
 	}
-	tm := time.NewTimer(time.Duration(e.o.TickMS) * time.Millisecond)
-	defer tm.Stop()
+	d := time.Duration(e.o.TickMS) * time.Millisecond
+	if e.waitTm == nil {
+		e.waitTm = time.NewTimer(d)
+	} else {
+		if !e.waitTm.Stop() {
+			select {
+			case <-e.waitTm.C:
+			default:
+			}
+		}
+		e.waitTm.Reset(d)
+	}
 	select {
 	case <-sigc:
 		return true
-	case <-tm.C:
+	case <-e.waitTm.C:
 		return false
 	}
 }

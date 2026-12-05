@@ -140,13 +140,15 @@ func (c *ctx) restart() int {
 	}
 	startBin(e, bin)
 	// 等待新守护真正起来（写 engine.pid 需要经过节点探测等步骤）
+	var p int
+	var ok bool
 	for i := 0; i < 15; i++ {
 		sleep(second)
-		if _, ok := findDaemon(e); ok {
+		if p, ok = findDaemon(e); ok {
 			break
 		}
 	}
-	if p, ok := findDaemon(e); ok {
+	if ok {
 		c.println("restarted pid=" + strconv.Itoa(p))
 		return 0
 	}

@@ -65,13 +65,22 @@ func copyFile(src, dst string) error {
 
 // shaOf 等价于 sha_of：读不到（不存在、目录、无权限）为空串。
 func shaOf(path string) string {
+	return shaOfBuf(path, nil)
+}
+
+// shaOfBuf 允许批量循环复用 32KB 读缓冲，避免每次 io.Copy 分配堆内存。
+func shaOfBuf(path string, buf []byte) string {
 	f, err := os.Open(path)
 	if err != nil {
 		return ""
 	}
 	defer f.Close()
 	h := sha256.New()
-	if _, err := io.Copy(h, f); err != nil {
+	if len(buf) > 0 {
+		if _, err := io.CopyBuffer(h, f, buf); err != nil {
+			return ""
+		}
+	} else if _, err := io.Copy(h, f); err != nil {
 		return ""
 	}
 	return hex.EncodeToString(h.Sum(nil))
@@ -116,14 +125,7 @@ func readVars(line string, n int) []string {
 	return out
 }
 
-// readLoopLines 等价于 `while read ...; do ...; done < file` 能读到的行：
-// 只有以换行结尾的行进入循环体，末尾不完整的一行被丢弃。
-func readLoopLines(content string) []string {
-	parts := strings.Split(content, "\n")
-	return parts[:len(parts)-1]
-}
-
-// records 是 awk / sed / sort 看到的记录：末尾不完整的一行也算一条，文件以换行结尾时不多出空记录。
+// records 是按行拆分的记录：末尾不完整的一行也算一条，文件以换行结尾时不多出空记录。
 func records(content string) []string {
 	if content == "" {
 		return nil
@@ -191,44 +193,14 @@ func (l *Layer) dstNames() []string {
 
 func (l *Layer) dst(name string) string { return filepath.Join(l.Env.LayerDst, name) }
 
-// owned 等价于 layer_owned：目标目录中哈希与任一清单的载荷哈希一致的文件名（每个文件只列一次）。
-func (l *Layer) owned() []string {
+// ownedSet 一次读取全部清单，构造 "文件名 载荷哈希" 集合，供 owned 与 foreignFiles 复用。
+func (l *Layer) ownedSet() map[string]bool {
 	ms := l.manifests()
 	if len(ms) == 0 {
 		return nil
 	}
-	var all strings.Builder
-	for _, m := range ms {
-		c, _ := readFile(m)
-		all.WriteString(c)
-	}
 	own := map[string]bool{}
-	for _, r := range records(all.String()) {
-		f := fields(r)
-		get := func(i int) string {
-			if i < len(f) {
-				return f[i]
-			}
-			return ""
-		}
-		own[get(0)+" "+get(2)] = true
-	}
-	var out []string
-	for _, n := range l.dstNames() {
-		p := l.dst(n)
-		if !isFile(p) {
-			continue
-		}
-		if own[n+" "+shaOf(p)] {
-			out = append(out, n)
-		}
-	}
-	return out
-}
-
-// isOurs 等价于 layer_is_ours：任一清单里有同名且载荷哈希相同的行。
-func (l *Layer) isOurs(name, hash string) bool {
-	for _, m := range l.manifests() {
+	for _, m := range ms {
 		c, ok := readFile(m)
 		if !ok {
 			continue
@@ -242,12 +214,30 @@ func (l *Layer) isOurs(name, hash string) bool {
 			if len(f) > 2 {
 				h = f[2]
 			}
-			if n == name && h == hash {
-				return true
-			}
+			own[n+" "+h] = true
 		}
 	}
-	return false
+	return own
+}
+
+// owned 等价于 layer_owned：目标目录中哈希与任一清单的载荷哈希一致的文件名（每个文件只列一次）。
+func (l *Layer) owned() []string {
+	own := l.ownedSet()
+	if len(own) == 0 {
+		return nil
+	}
+	buf := make([]byte, 32*1024)
+	var out []string
+	for _, n := range l.dstNames() {
+		p := l.dst(n)
+		if !isFile(p) {
+			continue
+		}
+		if own[n+" "+shaOfBuf(p, buf)] {
+			out = append(out, n)
+		}
+	}
+	return out
 }
 
 // match 等价于 layer_match：目标目录中哈希与该清单一致的文件数。
@@ -256,14 +246,15 @@ func (l *Layer) match(manifest string) int {
 	if !ok || !isFile(manifest) {
 		return 0
 	}
+	buf := make([]byte, 32*1024)
 	n := 0
-	for _, line := range readLoopLines(c) {
+	for _, line := range records(c) {
 		v := readVars(line, 3)
 		if v[0] == "" {
 			continue
 		}
 		p := l.dst(v[0])
-		if isFile(p) && shaOf(p) == v[2] {
+		if isFile(p) && shaOfBuf(p, buf) == v[2] {
 			n++
 		}
 	}
@@ -284,18 +275,20 @@ func (l *Layer) record() bool {
 		}
 		modContent.WriteString(c)
 	}
-	old, ok := staleRecords(man, ms)
+	modStr := modContent.String()
+	old, ok := staleRecords(man, modStr)
 	if !ok {
 		return false
 	}
-	all := modContent.String()
+	buf := make([]byte, 32*1024)
+	all := modStr
 	for _, r := range old {
 		v := readVars(r, 3)
 		if v[0] == "" {
 			continue
 		}
 		p := l.dst(v[0])
-		if isFile(p) && shaOf(p) == v[2] {
+		if isFile(p) && shaOfBuf(p, buf) == v[2] {
 			all += v[0] + " " + v[1] + " " + v[2] + "\n"
 		}
 	}
@@ -322,17 +315,17 @@ func (l *Layer) record() bool {
 		_ = ops.remove(tmp)
 		return false
 	}
-	rh := shaOf(tmp)
+	rh := shaOfBuf(tmp, buf)
 	if err := ops.rename(tmp, man); err != nil {
 		_ = ops.remove(tmp)
 		return false
 	}
 	st, err := os.Lstat(man)
-	return err == nil && st.Mode().IsRegular() && shaOf(man) == rh
+	return err == nil && st.Mode().IsRegular() && shaOfBuf(man, buf) == rh
 }
 
 // staleRecords 是数据目录记录里模块清单不含的行（旧载荷的条目）；记录存在却读不了时 ok 为 false。
-func staleRecords(man string, ms []string) ([]string, bool) {
+func staleRecords(man, modContent string) ([]string, bool) {
 	var old []string
 	if isFile(man) {
 		c, ok := readFile(man)
@@ -340,11 +333,8 @@ func staleRecords(man string, ms []string) ([]string, bool) {
 			return nil, false
 		}
 		known := map[string]bool{}
-		for _, m := range ms {
-			mc, _ := readFile(m)
-			for _, r := range records(mc) {
-				known[r] = true
-			}
+		for _, r := range records(modContent) {
+			known[r] = true
 		}
 		for _, r := range records(c) {
 			if !known[r] {
@@ -410,9 +400,11 @@ func (l *Layer) batchCurrent(src string) bool {
 	if count != len(ents) {
 		return false
 	}
+	buf := make([]byte, 32*1024)
 	for _, e := range ents {
-		if shaOf(filepath.Join(l.Env.LayerOdm, e.name)) != e.s || shaOf(filepath.Join(src, e.name)) != e.o ||
-			shaOf(l.dst(e.name)) != e.o {
+		if shaOfBuf(filepath.Join(l.Env.LayerOdm, e.name), buf) != e.s ||
+			shaOfBuf(filepath.Join(src, e.name), buf) != e.o ||
+			shaOfBuf(l.dst(e.name), buf) != e.o {
 			return false
 		}
 	}

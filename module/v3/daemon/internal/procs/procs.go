@@ -84,3 +84,44 @@ func allPIDs(e paths.Env) []int {
 	}
 	return out
 }
+
+// ProcessStartTime 校验 /proc/<pid>/stat 的 comm 并返回进程启动时间（第 22 字段 starttime）。
+// 常态用于单次读取确认进程未退出或被 PID 复用，避免全量扫描 /proc。
+func ProcessStartTime(e paths.Env, pid int, wantComm string) (string, bool) {
+	if pid <= 0 {
+		return "", false
+	}
+	f, err := os.Open(filepath.Join(e.Sys(paths.Proc), strconv.Itoa(pid), "stat"))
+	if err != nil {
+		return "", false
+	}
+	defer f.Close()
+	var buf [512]byte
+	n, _ := f.Read(buf[:])
+	if n == 0 {
+		return "", false
+	}
+	s := string(buf[:n])
+	l := strings.IndexByte(s, '(')
+	r := strings.LastIndexByte(s, ')')
+	if l < 0 || r <= l || s[l+1:r] != wantComm {
+		return "", false
+	}
+	rest := strings.TrimLeft(s[r+1:], " ")
+	// ')' 之后第 1 个字段是 state（stat 第 3 字段），第 20 个字段是 starttime（stat 第 22 字段）
+	field := 0
+	for len(rest) > 0 {
+		field++
+		sp := strings.IndexByte(rest, ' ')
+		var tok string
+		if sp < 0 {
+			tok, rest = rest, ""
+		} else {
+			tok, rest = rest[:sp], rest[sp+1:]
+		}
+		if field == 20 {
+			return tok, tok != ""
+		}
+	}
+	return "", false
+}

@@ -442,3 +442,79 @@ func TestLayerSyncBranches(t *testing.T) {
 		}, "L=error:restore log=layer: reverted 2 files|layer: mi_thermald restart not confirmed (attempt 1); next attempt in ~30s|layer: copy failed, reverted"},
 	})
 }
+
+func TestTickCacheInvalidation(t *testing.T) {
+	f := newFx(t)
+	f.sync(1)
+	gt := f.p("z/gpu/trip_point_2_temp")
+	if err := os.WriteFile(gt, []byte("105000\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(f.p("tm/dynamic_tj"), []byte("105000\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	f.l.GTrip = gt
+	f.l.tj.trips = []string{gt}
+	f.l.TJStep(TJInputs{Enable: true})
+	if v, ok := f.l.TickDynTJ(); !ok || v != "105000" {
+		t.Fatalf("TickDynTJ = (%q, %v), want (105000, true)", v, ok)
+	}
+	if v, ok := f.l.TickGTrip(); !ok || v != "105000" {
+		t.Fatalf("TickGTrip = (%q, %v), want (105000, true)", v, ok)
+	}
+	if !f.l.DynTJWrite(TJFactory) {
+		t.Fatal("DynTJWrite failed")
+	}
+	if v, ok := f.l.TickDynTJ(); !ok || v != "95000" {
+		t.Fatalf("after DynTJWrite, TickDynTJ = (%q, %v), want (95000, true)", v, ok)
+	}
+	f.l.thermaldRestart()
+	if _, ok := f.l.TickDynTJ(); ok {
+		t.Fatal("TickDynTJ should be invalidated after thermaldRestart")
+	}
+	if _, ok := f.l.TickGTrip(); ok {
+		t.Fatal("TickGTrip should be invalidated after thermaldRestart")
+	}
+	f.l.TJStep(TJInputs{Enable: true})
+	f.l.ResetTickCache()
+	if _, ok := f.l.TickDynTJ(); ok {
+		t.Fatal("TickDynTJ should be cleared by ResetTickCache")
+	}
+	if _, ok := f.l.ConsumeTickCPU(); ok {
+		t.Fatal("ConsumeTickCPU should be cleared by ResetTickCache")
+	}
+}
+
+func TestTripCheckEventDriven(t *testing.T) {
+	f := newFx(t)
+	f.sync(1)
+	gt := f.p("z/gpu/trip_point_2_temp")
+	if err := os.WriteFile(gt, []byte("105000\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(f.p("tm/dynamic_tj"), []byte("105000\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	f.l.GTrip = gt
+	f.l.tj.trips = []string{gt}
+	// 连续 5 轮全通后进入 300 秒稳态静默
+	for i := 0; i < 5; i++ {
+		*f.sys.clock += 2
+		f.l.TJStep(TJInputs{Enable: true})
+	}
+	if err := os.WriteFile(gt, []byte("95000\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	*f.sys.clock += 2
+	f.l.TJStep(TJInputs{Enable: true})
+	if f.l.TripBad != 0 {
+		t.Fatalf("steady window should skip tripCheck, got TripBad=%d", f.l.TripBad)
+	}
+	// 模拟 mi_thermald 意外重启（ThermaldToken 变化）：立即恢复核对并检出不一致
+	f.sys.restarts++
+	*f.sys.clock += 2
+	f.l.TJStep(TJInputs{Enable: true})
+	if f.l.TripBad != 1 {
+		t.Fatalf("after thermald token change, TripBad=%d want 1", f.l.TripBad)
+	}
+}

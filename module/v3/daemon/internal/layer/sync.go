@@ -58,6 +58,8 @@ func (l *Layer) logf(format string, args ...any) {
 // thermaldRestart 等价于 thermald_restart：setprop ctl.restart 后最多等 20 个半秒，
 // mi_thermald 的 PID 列表非空且与重启前不同才算确认。
 func (l *Layer) thermaldRestart() bool {
+	l.tj.tickDynTJSet, l.tj.tickGTripSet = false, false
+	l.tj.tripStable, l.tj.tripForce = 0, true
 	old := l.Sys.ThermaldPIDs()
 	_ = l.Sys.Setprop("ctl.restart", "mi_thermald")
 	for w := 0; w < 20; w++ {
@@ -302,7 +304,7 @@ func (l *Layer) Sync(want bool, set string) {
 		return
 	}
 	c, _ := readFile(srcMan)
-	lines := readLoopLines(c)
+	lines := records(c)
 	total, bad, pbad := l.checkPayload(src, lines)
 	if bad != "" || pbad != "" {
 		l.dropCorrupt(bad, pbad)
@@ -341,16 +343,17 @@ func (l *Layer) Sync(want bool, set string) {
 func (l *Layer) checkPayload(src string, lines []string) (int, string, string) {
 	total := 0
 	var bad, pbad string
+	buf := make([]byte, 32*1024)
 	for _, line := range lines {
 		v := readVars(line, 3)
 		if v[0] == "" {
 			continue
 		}
 		total++
-		if shaOf(filepath.Join(l.Env.LayerOdm, v[0])) != v[1] {
+		if shaOfBuf(filepath.Join(l.Env.LayerOdm, v[0]), buf) != v[1] {
 			bad += " " + v[0]
 		}
-		if shaOf(filepath.Join(src, v[0])) != v[2] {
+		if shaOfBuf(filepath.Join(src, v[0]), buf) != v[2] {
 			pbad += " " + v[0]
 		}
 	}
@@ -378,13 +381,15 @@ func (l *Layer) dropCorrupt(bad, pbad string) {
 
 // foreignFiles 列出目标目录里不属于本模块的文件名（各带前导空格），没有为空。
 func (l *Layer) foreignFiles() string {
+	own := l.ownedSet()
+	buf := make([]byte, 32*1024)
 	var foreign string
 	for _, n := range l.dstNames() {
 		p := l.dst(n)
 		if !exists(p) {
 			continue
 		}
-		if !l.isOurs(n, shaOf(p)) {
+		if !own[n+" "+shaOfBuf(p, buf)] {
 			foreign += " " + n
 		}
 	}

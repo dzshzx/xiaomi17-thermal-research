@@ -162,8 +162,20 @@ func (c *ctx) setKVMulti(args []string) (string, bool) {
 	case 3:
 		return "替换配置文件失败", false
 	}
+	return c.verifyLines(args)
+}
+
+func (c *ctx) verifyLines(args []string) (string, bool) {
+	rb, err := os.ReadFile(c.confFile())
+	if err != nil {
+		return "读回不一致：" + args[0], false
+	}
+	have := map[string]bool{}
+	for _, l := range splitLines(rb) {
+		have[l] = true
+	}
 	for _, a := range args {
-		if !c.hasLine(a) {
+		if !have[a] {
 			return "读回不一致：" + a, false
 		}
 	}

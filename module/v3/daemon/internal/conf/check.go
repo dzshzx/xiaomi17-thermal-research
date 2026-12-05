@@ -22,7 +22,7 @@ func Check(key, value string) error {
 // checkValue 按键校验值：开关只能是 0/1，曲线按字符集，芯片阈值按范围，其余为非负整数。
 func checkValue(key, value string) error {
 	switch key {
-	case "ENABLE", "RUNTIME_ENABLE", "BOOST_ENABLE", "CHARGE_ENABLE", "CHARGE_CLAMP", "REARM_ENABLE", "REASSERT",
+	case "ENABLE", "RUNTIME_ENABLE", "BOOST_ENABLE", "CHARGE_ENABLE", "CHARGE_CLAMP", "REARM_ENABLE",
 		"TJ_LAYER", "GPU_STOCK_OFF", "GPU_ENABLE", "CHG_STOCK_OFF", "FUSE_CPU_KEEP":
 		if value != "0" && value != "1" {
 			return errors.New(key + " 只能是 0 或 1")

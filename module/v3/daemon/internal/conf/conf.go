@@ -34,7 +34,6 @@ type Config struct {
 	RearmEnable     int64
 	RearmTemp       int64
 	RearmHold       int64
-	Reassert        int64
 	TJLayer         int64
 	GPUStockOff     int64
 	CHGStockOff     int64
@@ -49,11 +48,10 @@ type Config struct {
 }
 
 // Keys 是对外的配置项清单与顺序（ctl defaults / snapshot cf.* 按此顺序输出）。
-// 前 31 个与 v2 的 CONF_KEYS 相同，新配置项追加在末尾。
 var Keys = []string{
 	"ENABLE", "RUNTIME_ENABLE", "RUNTIME_TRIGGER", "RUNTIME_CURVE", "RUNTIME_WITHDRAW", "BOOST_ENABLE",
 	"GPU_ENABLE", "GPU_CURVE", "GPU_WITHDRAW", "CHARGE_ENABLE", "CHARGE_CLAMP", "CHARGE_CURVE", "CHARGE_HYST",
-	"FUSE_TEMP", "TDIE_FUSE", "TDIE_REARM", "REARM_ENABLE", "REARM_TEMP", "REARM_HOLD", "REASSERT",
+	"FUSE_TEMP", "TDIE_FUSE", "TDIE_REARM", "REARM_ENABLE", "REARM_TEMP", "REARM_HOLD",
 	"TJ_LAYER", "GPU_STOCK_OFF", "TJ_TARGET", "TJ_GUARD", "TJ_GUARD_HOLD", "TJ_GUARD_REARM", "TJ_GUARD_COOL",
 	"CHG_STOCK_OFF", "FUSE_CPU_KEEP", "TJ_CURVE", "TJ_CURVE_HYST",
 	"RUNTIME_HYST", "GPU_HYST",
@@ -70,7 +68,7 @@ func Defaults() Config {
 		Enable: 1, RuntimeEnable: 1, RuntimeTrigger: 51000, RuntimeCurve: DefaultRuntimeCurve, RuntimeWithdraw: 570, RuntimeHyst: 20,
 		BoostEnable: 1, GPUEnable: 0, GPUCurve: "", GPUWithdraw: 0, GPUHyst: 20,
 		ChargeEnable: 1, ChargeClamp: 1, ChargeCurve: DefaultChargeCurve, ChargeHyst: 10,
-		FuseTemp: 480, TdieFuse: 850, TdieRearm: 750, RearmEnable: 1, RearmTemp: 430, RearmHold: 120, Reassert: 1,
+		FuseTemp: 480, TdieFuse: 850, TdieRearm: 750, RearmEnable: 1, RearmTemp: 430, RearmHold: 120,
 		TJLayer: 1, GPUStockOff: 1, CHGStockOff: 1, FuseCPUKeep: 1, TJCurve: "", TJCurveHyst: 3000,
 		TJTarget: 105000, TJGuard: 107000, TJGuardHold: 4, TJGuardRearm: 95000, TJGuardCool: 60,
 	}
@@ -94,7 +92,7 @@ func (c Config) values() map[string]string {
 		"GPU_WITHDRAW": i(c.GPUWithdraw), "GPU_HYST": i(c.GPUHyst),
 		"CHARGE_ENABLE": i(c.ChargeEnable), "CHARGE_CLAMP": i(c.ChargeClamp), "CHARGE_CURVE": c.ChargeCurve, "CHARGE_HYST": i(c.ChargeHyst),
 		"FUSE_TEMP": i(c.FuseTemp), "TDIE_FUSE": i(c.TdieFuse), "TDIE_REARM": i(c.TdieRearm),
-		"REARM_ENABLE": i(c.RearmEnable), "REARM_TEMP": i(c.RearmTemp), "REARM_HOLD": i(c.RearmHold), "REASSERT": i(c.Reassert),
+		"REARM_ENABLE": i(c.RearmEnable), "REARM_TEMP": i(c.RearmTemp), "REARM_HOLD": i(c.RearmHold),
 		"TJ_LAYER": i(c.TJLayer), "GPU_STOCK_OFF": i(c.GPUStockOff), "CHG_STOCK_OFF": i(c.CHGStockOff), "FUSE_CPU_KEEP": i(c.FuseCPUKeep),
 		"TJ_CURVE": c.TJCurve, "TJ_CURVE_HYST": i(c.TJCurveHyst), "TJ_TARGET": i(c.TJTarget), "TJ_GUARD": i(c.TJGuard),
 		"TJ_GUARD_HOLD": i(c.TJGuardHold), "TJ_GUARD_REARM": i(c.TJGuardRearm), "TJ_GUARD_COOL": i(c.TJGuardCool),
@@ -123,12 +121,16 @@ func (r Raw) Get(key string) string { return r.m[key] }
 
 // ReadRaw 解析配置文件；文件不存在时 Found 为 false、内容为空。
 func ReadRaw(path string) Raw {
-	r := Raw{m: map[string]string{}}
 	b, err := os.ReadFile(path)
 	if err != nil {
-		return r
+		return Raw{m: map[string]string{}}
 	}
-	r.Found = true
+	return ParseRaw(b)
+}
+
+// ParseRaw 从已读取的配置文件字节解析原始键值（Found 为 true）。
+func ParseRaw(b []byte) Raw {
+	r := Raw{m: map[string]string{}, Found: true}
 	for _, line := range strings.Split(string(b), "\n") {
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
@@ -181,7 +183,6 @@ func FromRaw(r Raw) Config {
 	boolKey("CHARGE_ENABLE", &c.ChargeEnable)
 	boolKey("CHARGE_CLAMP", &c.ChargeClamp)
 	boolKey("REARM_ENABLE", &c.RearmEnable)
-	boolKey("REASSERT", &c.Reassert)
 	boolKey("BOOST_ENABLE", &c.BoostEnable)
 	boolKey("GPU_ENABLE", &c.GPUEnable)
 	boolKey("TJ_LAYER", &c.TJLayer)
