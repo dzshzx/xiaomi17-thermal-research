@@ -1,7 +1,7 @@
 // Package nodes 读写 sysfs 节点并按 type 或 glob 发现编号不稳定的节点。
 //
 // 读取语义逐条照抄 shell 守护（run_core.sh 的 rtemp / rval / rclean）：
-// 同一输入得到同一结果，连异常输入的处理也一致（v3.0.0 发布前与 shell 版逐轮对拍过）。
+// 同一输入得到同一结果，连异常输入的处理也一致（v3.0.0 发布前与 shell 版逐轮对照核对过）。
 package nodes
 
 import (

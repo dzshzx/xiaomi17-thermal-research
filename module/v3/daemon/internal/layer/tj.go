@@ -385,7 +385,7 @@ func (l *Layer) tjHot(t *tjState, c *conf.Config, now int64) {
 }
 
 // ExitCleanup 是退出清理里的配置层部分：配置层文件保留（原厂其余规则都在），但芯片阈值回到出厂值，
-// 守护不在就没有 Tj 保险；撤下或接管途中被结束时把未确认的恢复落盘，新实例重新读取补做。
+// 守护不在就没有 Tj 保险；撤下或接管途中被结束时把未确认的恢复写入文件，新实例重新读取补做。
 func (l *Layer) ExitCleanup() {
 	if l.State == "active" || strings.HasPrefix(l.State, "error:") {
 		l.DynTJWrite(TJFactory)

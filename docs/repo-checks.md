@@ -38,4 +38,4 @@ cp /tmp/u.bak module/v3/uninstall.sh
 ## 写 shell 时检查器管不到的坑
 
 - dash 下特殊内建 `:` 的重定向失败会直接退出整个脚本，`{ :; }` 写法同样退出；要容忍重定向失败时用普通内建 `true`。
-- busybox ash 的 `sleep` 是内建，不查 `PATH`；测试里要替换 `sleep` 只能改成同名函数，放替身到 `PATH` 无效。
+- busybox ash 的 `sleep` 是内建，不查 `PATH`；测试里要替换 `sleep` 只能改成同名函数，放模拟脚本到 `PATH` 无效。

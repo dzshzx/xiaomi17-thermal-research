@@ -45,7 +45,7 @@ if [ "$LR" -gt 0 ] || [ "$LP" = 1 ]; then
 fi
 rm -f "$D/layer.pending" 2>/dev/null
 rm -rf "$D/daemon.lock" 2>/dev/null
-# system.prop 设的 persist 属性会落盘，卸载时清掉（KernelSU/Magisk 都带 resetprop）
+# system.prop 设的 persist 属性会持久保存，卸载时清掉（KernelSU/Magisk 都带 resetprop）
 RP=""
 for p in /data/adb/ksu/bin/resetprop /data/adb/magisk/resetprop; do [ -x "$p" ] && { RP=$p; break; }; done
 [ -n "$RP" ] && "$RP" --delete persist.sys.smartpower.display_thermal_temp_threshold 2>/dev/null

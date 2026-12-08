@@ -20,7 +20,7 @@
 ## 发版
 
 - 触发（用户确认发布之后，在本机）：`~/workspace/fleet-state/tools/rollout/rollout release xiaomi17-thermal-research [--bump patch|minor|major] [--dry-run] [--gate]`。它在master头提交上派发`release.yml`并等运行结束；构建默认跑在本机runner上，本机runner不在线时它自己传`hosted_gate=true`，改到GitHub托管机（慢很多），输出里写明。默认不跑检查，要跑加`--gate`（检查与构建约2分钟）。`--bump`默认`patch`，可取`patch`、`minor`、`major`：minor（用户能感知的新能力）与major（含0.x→1.0）须维护者先确认；内部重构、目录搬迁、删兼容层不算破坏性，用patch。
-- 试跑：加`--dry-run`。它构建并核对版本（带`--gate`时先跑完整检查），在运行摘要里打印将要发布的版本、源提交和两个资产的sha256，不打tag、不发布。在master以外的分支上试跑rollout做不了，直接派发：`gh workflow run release.yml --ref <分支> -f dry_run=true`。
+- 预演：加`--dry-run`。它构建并核对版本（带`--gate`时先跑完整检查），在运行摘要里打印将要发布的版本、源提交和两个发布文件的sha256，不打tag、不发布。在master以外的分支上预演rollout做不了，直接派发：`gh workflow run release.yml --ref <分支> -f dry_run=true`。
 - 版本号：所有纯`vX.Y.Z` tag（三段数字，无前后缀）中最高的那个，按`bump`升一档。versionCode = major×1000 + minor×100 + patch，历次发布都合这个公式（v2.0.14为2014，v3.0.8为3008）；minor不超过9、patch不超过99，超出时工作流拒绝发版，须先改公式（`module/v3/daemon/cmd/release/version.go`）并保证新值仍大于已发的值。版本号与versionCode只写进包里的module.prop，不提交回仓库。
 - 工作流（`.github/workflows/release.yml`）分两段。build在本机runner（与ci.yml同一个，`hosted_gate=true`时在托管机）上依次：正式发版只在master；算版本并查是否已发过版；检查（只在`gate=true`时）；构建xtcd并核对它出自本提交；带新版本打包（`release zip --version`写好包后重新读取包里module.prop的version与versionCode核对）；生成发布说明、`changelog.md` 与 `update.json`（供 KernelSU / Magisk 管理器检查更新）。dry_run到此结束。publish总在托管机上，只用build传来的包：复核`.sha256`后删掉同名的旧草稿、建含ZIP、`.sha256`、`update.json` 与 `changelog.md` 的草稿、经API在该提交打附注tag（tag已指向本提交就跳过，指向别的提交就失败）、把草稿转正并设为最新。跑检查时检查全过才打tag，所以本机与托管机检查结果不同只会让这次运行失败，不会废掉版本号。
 - 已发过版：master头提交带着纯vX.Y.Z tag，且同名Release已发布（不是草稿），正式发版在算版本那一步就失败。头提交只有tag、没有已发布的Release时，是上次发版打了tag但没发完：沿用这个版本续跑（不按bump升档），跳过打tag，继续发布。

@@ -11,7 +11,7 @@ import (
 	"github.com/dzshzx/xiaomi17-thermal-research/module/v3/daemon/internal/paths"
 )
 
-// fakeSys 是配置层系统动作的替身：不调用 setprop / restorecon，不睡眠。
+// fakeSys 是配置层系统动作的模拟实现：不调用 setprop / restorecon，不睡眠。
 type fakeSys struct{}
 
 func (fakeSys) ThermaldPIDs() []int           { return nil }
@@ -29,7 +29,7 @@ type fx struct {
 	t               *testing.T
 	root, data, mod string
 	e               *Engine
-	body            int64 // bodyCalc 替身返回的体感温度（shell 用例直接给 BODY）
+	body            int64 // bodyCalc 模拟函数返回的体感温度（shell 用例直接给 BODY）
 	cpuT            *int64
 	ticks           []string // layerTick / tjStep 调用顺序
 	lastWant        bool

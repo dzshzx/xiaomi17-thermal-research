@@ -27,7 +27,7 @@
 5. 限流失败日志去重：连续失败只记第一条 `charge: limit failed; restoring original`，成功或走其他分支后，下一次失败再记一条。依据：台账晚挂载时每 2 秒一条，实测 2 分钟 40 条。
 6. 未接电时限流路径也读出不同才写（WTR=0、force_val、force_active=1 三项），写后读取核对照旧；接电时照常每轮写。依据：电池达到 CHARGE_CURVE 第一档后，未接电时每轮写 WTR，内核每次报 `charger is not online`（真机 40 秒 20 对）。
 7. boost 写后读取核对：改回 1 或关闭后读出不符时记 `boost: 改回 1 失败（读回 <值>，节点可能被设为只读）` 或 `boost: 关闭失败（…）`，同一情况只记一次。依据：Scene 把 boost 节点设为只读 0，v2 每次启动都记 `corrected 0 -> 1`，实际仍是 0。
-8. 测试模式不碰宿主命令：设了 `XTC_SYSROOT` 或 `XTC_TOOLBIN` 时，`setprop`、`restorecon` 只执行 `XTC_TOOLBIN` 里的同名替身；没有替身就什么都不做，不会退化成按宿主 `PATH` 查找。真机（两者都没设）优先 `/system/bin` 下的绝对路径。依据见「验收记录」两次事故。
+8. 测试模式不碰宿主命令：设了 `XTC_SYSROOT` 或 `XTC_TOOLBIN` 时，`setprop`、`restorecon` 只执行 `XTC_TOOLBIN` 里的同名模拟程序；没有模拟程序就什么都不做，不会退化成按宿主 `PATH` 查找。真机（两者都没设）优先 `/system/bin` 下的绝对路径。依据见「验收记录」两次事故。
 
 ## 已知的非等价之处（实现时记录，真实节点不会出现或属刻意改进）
 
@@ -37,9 +37,9 @@
 - ctl `restart` 识别守护按 argv[0] 等于模块目录下的 xtcd 且不是 ctl 子命令，engine.pid 内容须全是数字；二进制缺失的文案是「xtcd 不存在」。
 - 配置变更按完整 mtime 比较（v2 只比秒）。
 
-## 测试与对拍
+## 测试与对照核对
 
-- v2 时期的黑盒对拍脚本在 Git 历史 `e1ea330^:scripts/test_daemon_parity.py`；18 个场景曾逐轮全等。代码与测试注释里作移植出处点名的 shell 版文件（`module/v2/` 下的 run.sh、run_core.sh、run_layer.sh、ctl.sh）与 Python 用例（test_tj_layer.py、test_safety.py、safety_cases/、test_daemon_overhead.py）也都在 `e1ea330^`。
+- v2 时期的黑盒对照核对脚本在 Git 历史 `e1ea330^:scripts/test_daemon_parity.py`；18 个场景曾逐轮全等。代码与测试注释里作移植出处点名的 shell 版文件（`module/v2/` 下的 run.sh、run_core.sh、run_layer.sh、ctl.sh）与 Python 用例（test_tj_layer.py、test_safety.py、safety_cases/、test_daemon_overhead.py）也都在 `e1ea330^`。
 - 旧用例映射（原用例名写在各 Go 测试文件注释里）：
   - test_tj_layer 94 项：90 项在 `internal/layer` 测试；「非法阈值回落默认」「目标降低时保险随之有效」由 `internal/conf` 测试覆盖，「卸载撤下配置层」「卸载补做待恢复」在 `internal/layer/uninstall_test.go`（执行 module/v3 的真实脚本）。
   - test_daemon_overhead 30 项：前 22 项批量校验用例按结果断言在 layer 测试（哈希调用次数不移植）；其余 8 项是 shell 变量版读取与原写法的对照，对应 `internal/nodes` 的 ReadTemp/ReadValue 用例表。
@@ -53,14 +53,14 @@
 1. `setprop` 原先固定走 `/system/bin/setprop`：在 Debian 里跑离线测试时，测试进程的 `ctl.restart mi_thermald` 落到了手机 init 上，mi_thermald 被重启两次（停约 5 秒后由 init 拉起）。
 2. 改成「设了 XTC_SYSROOT 时只按 PATH 查」后，Debian 的 PATH 里没有 `/system/bin` 所以通过，但 Android 上隔离实例的 PATH 含 `/system/bin`，又把真实 mi_thermald 重启了一次。
 
-最终规则见第 8 项，四个单测在 `internal/engine/sys_test.go`。
+最终规则见第 8 项，四个单元测试在 `internal/engine/sys_test.go`。
 
 ## 真机验收清单（候选阶段，每一步部署前取用户授权）
 
 候选包由 `scripts/build_daemon.sh` 加 `go -C module/v3/daemon run ./cmd/release zip --suffix v3-<提交哈希>` 构建，文件名与 SHA-256 一起交付；部署走 `scripts/deploy_inplace.sh <zip> <sha256>`（不重启手机）或由用户在 KernelSU 管理器刷入。回退见 [release-flow.md](release-flow.md)「安装与回退」。
 
 1. 守护存活与身份：`sh <模块目录>/ctl.sh version` 与所装包的版本一致（候选是 `v0.0.0-dev`）；`sh ctl.sh alive` 有 PID；`cat /proc/<pid>/cmdline` 的 argv[0] 是模块目录下的 xtcd 绝对路径；`ls /proc/<pid>/task | wc -l` 读取线程数。
-2. 开销实测（票面要求）：`scripts/measure.sh <pid> 120` 的单核百分比与状态更新最大间隔；用 tracefs 临时实例对真实守护记录 120 秒内 sched_process_fork 次数（目标 0，mi_thermald 重启除外）；建实例、开关事件与清理的做法见 Git 历史 `a5d880b:data/daemon-overhead/20261020/trace_replay.sh`，把其中的回放命令换成等待 120 秒。
+2. 开销实测（任务单要求）：`scripts/measure.sh <pid> 120` 的单核百分比与状态更新最大间隔；用 tracefs 临时实例对真实守护记录 120 秒内 sched_process_fork 次数（目标 0，mi_thermald 重启除外）；建实例、开关事件与清理的做法见 Git 历史 `a5d880b:data/daemon-overhead/20261020/trace_replay.sh`，把其中的回放命令换成等待 120 秒。
 3. 启动日志：engine.log 的 start、discover（missing=0）、TJ_LAYER 行、layer applied、dynamic_tj 95000 -> 105000、armed；state.txt 的 layer=active、layer_set、tj_state=armed、trip_bad=0。
 4. 配置层放置与撤下：`ctl.sh tj-off` 后两轮内 layer=off、/data/vendor/thermal/config 只剩他人文件、dynamic_tj=95000、mi_thermald PID 变化；`tj-on` 后恢复 active。
 5. GPU 场景限频切换：`gpu-stock-on` / `gpu-stock-off` 看 layer_set 在 nochg 与 nogpu-nochg 之间切换并重启服务。

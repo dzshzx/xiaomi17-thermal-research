@@ -1,7 +1,7 @@
 // Package thermalcfg 离线读取并改写 mi_thermald 场景配置：
 // 包含基于指定版本厂商 ELF 重建的编解码器、经格式校验的独立 GPU 监控、有线充电限流与
 // dynamic_ttj 监控移除逻辑，以及生成候选目录的命令。本包不执行厂商 ELF，不挂载、安装、
-// 重载 mi_thermald 或写入任何设备节点；派生的密钥材料绝不打印或落盘。
+// 重载 mi_thermald 或写入任何设备节点；派生的密钥材料绝不打印或写入文件。
 package thermalcfg
 
 import (

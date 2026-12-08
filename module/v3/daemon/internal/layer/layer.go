@@ -14,7 +14,7 @@ type Logger interface {
 	Logf(format string, args ...any)
 }
 
-// Sys 封装配置层要用的系统动作，离线测试用替身。
+// Sys 封装配置层要用的系统动作，离线测试用模拟实现。
 type Sys interface {
 	// ThermaldPIDs 等价于 pidof mi_thermald 的输出（升序 PID；无则空）。
 	ThermaldPIDs() []int
