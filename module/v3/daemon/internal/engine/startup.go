@@ -226,7 +226,7 @@ func (e *Engine) cleanup() {
 	if b := e.env.Sys(paths.Boost); nodes.Exists(b) {
 		nodes.Write(b, "1")
 	}
-	// 配置层文件保留，但芯片阈值回到出厂值；撤下或接管途中被结束：把未确认的恢复落盘，新实例重新读取补做
+	// 配置层文件保留，但芯片阈值回到出厂值；撤下或接管途中被结束：把未确认的恢复写入文件，新实例重新读取补做
 	e.l.ExitCleanup()
 }
 

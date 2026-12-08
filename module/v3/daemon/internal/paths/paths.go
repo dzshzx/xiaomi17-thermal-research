@@ -89,8 +89,8 @@ type Env struct {
 	LayerDst  string
 	LayerOdm  string
 	LayerPeer string
-	// ToolBin 是外部命令替身目录（XTC_TOOLBIN，只供离线测试）。设置了就只执行该目录下的同名
-	// 命令；没有对应替身时宁可不执行，也不落到宿主 PATH 上（手机上的 Android 与 Debian 都能看到真实的
+	// ToolBin 是外部命令模拟程序目录（XTC_TOOLBIN，只供离线测试）。设置了就只执行该目录下的同名
+	// 命令；没有对应模拟程序时宁可不执行，也不落到宿主 PATH 上（手机上的 Android 与 Debian 都能看到真实的
 	// /system/bin，2026-10-30 两次把真实 mi_thermald 重启）。
 	ToolBin string
 }

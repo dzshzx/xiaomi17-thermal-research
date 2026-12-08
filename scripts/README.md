@@ -90,11 +90,11 @@ node scripts/test_webui_units.js # WebUI 语法与 pure.js 换算
 
 ## 安全状态机回归
 
-守护状态机、配置层、芯片保护、ctl 与安装/卸载脚本的本地测试都在 `module/v3/daemon` 的 Go 测试里（与 shell 版用例的对应见 docs/daemon-v3.md「测试与对拍」）。
+守护状态机、配置层、芯片保护、ctl 与安装/卸载脚本的本地测试都在 `module/v3/daemon` 的 Go 测试里（与 shell 版用例的对应见 docs/daemon-v3.md「测试与对照核对」）。
 
 `tools/internal/deploytest`：Go 测试在临时目录经子进程运行真实`deploy_inplace.sh`，覆盖正常部署、拒绝、校验与复制失败、回滚失败、重启失败各路径；改部署脚本后运行 `go -C tools test -count=1 ./internal/deploytest`。不碰真实模块目录（`XTC_DATA`、`XTC_MODDIR` 指向临时目录）。
 
-`test_webui_units.js`：使用 Node 内置模块执行页面 JS 语法、换算与状态标签断言，核对 `index.html` 骨架的无障碍约定、页面配置项清单与本机构建的 `xtcd defaults` 一致，截取真实的保存与桥接函数测竞态、回调与超时；DOM 只用最小替身，不替代真实页面验收。
+`test_webui_units.js`：使用 Node 内置模块执行页面 JS 语法、换算与状态标签断言，核对 `index.html` 骨架的无障碍约定、页面配置项清单与本机构建的 `xtcd defaults` 一致，截取真实的保存与桥接函数测竞态、回调与超时；DOM 只用最小模拟对象，不替代真实页面验收。
 
 `lmh_monitor.sh`：Android 只读 LMH 采集，按 type 区分两簇热点/GPU/阈值，LMH 前后采样与分项功耗，不生成负载。
 
@@ -132,7 +132,7 @@ node scripts/test_webui_units.js # WebUI 语法与 pure.js 换算
 
 `measure.sh`：Android只读，按PID读真实守护一段时间内的CPU（自身加已回收子进程，CLK_TCK=100）与state.txt的`ts_epoch`更新间隔，每秒用内建read读一次`/data/adb/xiaomi_charge_thermal/state.txt`，不启动外部命令。用法 `sh measure.sh <PID> [秒数，默认120]`，输出单核百分比与状态更新最大间隔。用于docs/daemon-v3.md真机验收第2项。
 
-`xtctool quickcharge-gate`：对固定SHA-256本机quickchg KO的温度门控核心做有界AArch64指令执行，读取捕获的NUL分隔温度表，使用合成驱动内存/显式读温度、日志、FG调用替身；各表10项断言。用法 `go -C tools run ./cmd/xtctool quickcharge-gate KO副本 温度表副本 输出.json`，需要已安装的aarch64-linux-gnu-objdump。不读写实时节点，不代替高温硬件验收。
+`xtctool quickcharge-gate`：对固定SHA-256本机quickchg KO的温度门控核心做有界AArch64指令执行，读取捕获的NUL分隔温度表，使用合成驱动内存/显式读温度、日志、FG调用模拟函数；各表10项断言。用法 `go -C tools run ./cmd/xtctool quickcharge-gate KO副本 温度表副本 输出.json`，需要已安装的aarch64-linux-gnu-objdump。不读写实时节点，不代替高温硬件验收。
 
 `perflock_records_observe.sh`：Android持续只读增量采集系统已有`/proc/perflock_records`，睡眠20秒，不开启记录/trace、不改属性，原文时间为UTC。输出到已存在的新证据目录；每小时新文件，环覆盖/重置时标记可能缺口。停止或重启结束，不自动删除历史。
 
@@ -148,6 +148,6 @@ node scripts/test_webui_units.js # WebUI 语法与 pure.js 换算
 
 `xtctool perf-ui-cap`：在分离目录生成4个精确Canoe 0x11a0 UI提示的MAX删除候选，保留MIN/GPU/调度等资源与其它XML语义；不替换配置或重启服务。
 
-`xtctool quickcharge-baa`：检查本机quickchg KO身份，执行真实BAA更新器核心后接温度门控；合成内存，显式分配/复制/释放/日志替身，不打开/dev接口。各表12项，结果不构成高温实机验收。更新器的`allocationFailAt`可注入分配失败，命令行不注入。
+`xtctool quickcharge-baa`：检查本机quickchg KO身份，执行真实BAA更新器核心后接温度门控；合成内存，显式分配/复制/释放/日志模拟函数，不打开/dev接口。各表12项，结果不构成高温实机验收。更新器的`allocationFailAt`可注入分配失败，命令行不注入。
 
 离线正反例在 `tools/internal/thermalcfg`、`perfaudit`、`quickcharge` 三个包的 Go 测试里（66 项，子测试名沿用原用例名）：codec已知明文oracle/异常、GPU与有线充电段作用域、模块四套载荷之间正好差这两项删除、Perf资源串解析（含按留档perf-audit.json重建的1238条真实资源）与资源映射、合成Perf XML快照的审计与UI候选金样（XML逐字节、JSON按值）、BAA回放与留档的两份输出按值一致（需要已安装的aarch64-linux-gnu-objdump，缺少时这一项跳过）。用法 `go -C tools test -count=1 ./internal/thermalcfg ./internal/perfaudit ./internal/quickcharge`；不操作设备控制节点。

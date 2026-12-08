@@ -6,7 +6,7 @@
 
 本机live DT和驱动补验：快充策略的temp_para1、batt_para_atl在48°C及以上把允许最大电流设为0；温度检查可直接停止快充。热端回差与01:55骤降、45.9°C附近恢复的记录吻合。它与curr_max的JEITA投票、wired_thermal_remove撤销热投票是不同层次；首次事件缺少对应MCA退出日志，因果结论保留为强推断。
 
-本地/global两张ATL表已分别用本机真实AArch64门控指令窗口回放10项，热端回差状态46.0°C仍拒绝、45.9°C允许；使用合成内存和显式外部调用替身，不构成高温硬件验收。拒绝分支直接关闭CP并请求适配器退压，确认是快充策略的软件门控，而不是硬件OTP阈值证据。
+本地/global两张ATL表已分别用本机真实AArch64门控指令窗口回放10项，热端回差状态46.0°C仍拒绝、45.9°C允许；使用合成内存和显式外部调用模拟函数，不构成高温硬件验收。拒绝分支直接关闭CP并请求适配器退压，确认是快充策略的软件门控，而不是硬件OTP阈值证据。
 
 后续只读采集已经补充CP电流/电压、快充路径、其他使能/暂停投票和默认已启用的MCA日志。USB current_now由buck电流接口提供；CP运行时不能仅用它计算总输入功率。阶段结论与证据见[module-runtime-observation.md](module-runtime-observation.md)。
 
@@ -55,7 +55,7 @@ mi_thermald：经 cooling device（type=battery，编号每次开机变）参与
 | Awake（亮屏使用） | 11–14 | 1~2.5A ≈ 8W | 档位随温度细分：36.5°C→11、38°C→12、≥39°C→14 |
 | Dozing（灭屏放置） | 0 | 目标 10.3A，峰值 12.3A ≈ 50W | 41.5°C 附近灭屏仍会到档 14 |
 
-结论：亮屏限流 1–2A 是**设计内的用户态策略**，不是故障；"充电慢"的体感来自亮屏使用。信号链：panel 事件 → smart_charge / buckchg / fg_comp / thermal_interface（各自 panel 回调）→ mi_thermald 综合（屏幕 + 温度）→ 写 cooling device。
+结论：亮屏限流 1–2A 是**设计内的用户态策略**，不是故障；"充电慢"的感受来自亮屏使用。信号链：panel 事件 → smart_charge / buckchg / fg_comp / thermal_interface（各自 panel 回调）→ mi_thermald 综合（屏幕 + 温度）→ 写 cooling device。
 
 快充目标电流可在 dmesg 的 `mca_quick_charge` 「ibat:」行读到（档 14 时 1000mA，档 0 时 10307mA）；屏幕状态读 `thermal_message/screen_state`（0 灭屏/doze，1 亮屏）。
 
@@ -79,7 +79,7 @@ mi_thermald：经 cooling device（type=battery，编号每次开机变）参与
 |---|---|---|
 | 节点 | `/sys/class/xm_power/charger/charger_thermal/wired_thermal_remove` | `/sys/class/xm_power/charger/charger_common/debug_ctrl` |
 | 写入 | `echo 1 > 该节点`（`%d`） | `echo "remove_temp_limit 1" > 该节点`（`%s %d` 空格分隔） |
-| 落盘 | 无（`mca_charger_thermal.ko` 不依赖 charger_partition） | 有（写 charger 分区，重启仍生效） |
+| 持久化 | 无（`mca_charger_thermal.ko` 不依赖 charger_partition） | 有（写 charger 分区，重启仍生效） |
 | 恢复 | 重启自动归零 | 需再写 0 |
 | 建议 | **实验与日常使用首选** | 仅作了解，不建议实际使用 |
 
@@ -104,7 +104,7 @@ charger 分区 1MiB，只有头部有数据（magic `0x20240725`、version 2）�
 1. JEITA `max_current`(=4000) 与 CP 路径实测 11A 电池电流的关系尚未查清（buck 与 CP 两套 JEITA 的分工）。
 2. `"max current duration too long"` 与 110s 监视窗口对持续高功率的长期影响（策略降级 vs 温度降档）。
 3. 运行时策略入口 `mca_strategy_func_set_config` 不能用来调节限流（见 §2 末段）；`/sys/class/xm_power/charger/strategy_pbb/*` 在充电时也不存在。
-4. die 90°C 低 SOC 补测（可选）。
+4. die 90°C 低 SOC 补充测试（可选）。
 5. dtbo / 内核镜像路线（真正抬阈值）：BL 已解锁使其"可行但高风险"，未推进。
 6. JEITA 节点带 `has-global-batt-para`，本机表与 gbl 表实际用哪套尚未查清。
 7. 内核开了 `CONFIG_DYNAMIC_DEBUG_CORE`，可经 debugfs 打开 mca 驱动的动态日志（未试）。

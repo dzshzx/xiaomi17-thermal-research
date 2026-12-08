@@ -386,17 +386,17 @@ func TestWriteStateThrottle(t *testing.T) {
 	e.writeState()
 	eq(t, "initial ts_epoch", f.state()["ts_epoch"], itoa(cur.Unix()))
 
-	// 2 秒后核心状态未变：跳过落盘
+	// 2 秒后核心状态未变：跳过写入文件
 	cur = cur.Add(2 * time.Second)
 	e.writeState()
 	eq(t, "throttled ts_epoch", f.state()["ts_epoch"], itoa(cur.Add(-2*time.Second).Unix()))
 
-	// 满 10 秒心跳：触发落盘
+	// 满 10 秒心跳：触发写入文件
 	cur = cur.Add(8 * time.Second)
 	e.writeState()
 	eq(t, "heartbeat ts_epoch", f.state()["ts_epoch"], itoa(cur.Unix()))
 
-	// 核心状态（如 confSHA）变化：2 秒后也立即落盘
+	// 核心状态（如 confSHA）变化：2 秒后也立即写入文件
 	cur = cur.Add(2 * time.Second)
 	e.confSHA = "new-sha"
 	e.writeState()

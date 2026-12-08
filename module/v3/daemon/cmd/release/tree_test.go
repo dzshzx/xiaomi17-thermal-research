@@ -12,7 +12,7 @@ import (
 	"testing"
 )
 
-// tree 是一棵临时的假仓库：module/v3 下有全部运行文件、module.prop 与只有 ELF 头的替身 xtcd。
+// tree 是一棵临时的假仓库：module/v3 下有全部运行文件、module.prop 与只有 ELF 头的模拟 xtcd。
 type tree struct {
 	t    *testing.T
 	root string

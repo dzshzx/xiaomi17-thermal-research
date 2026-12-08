@@ -1,7 +1,7 @@
 // Package quickcharge 离线回放指定版本快充内核模块中采集到的 AArch64 指令窗口：
 // 温度条件判断（`mca_quick_charge_can_tbat_do_charge`，`.text+0x83a4..0x84c0`）以及
 // BAA 更新器（`strategy_quickchg_smartchg_update_baa_para`，`0xad1c..0xb0dc`）后接温度条件判断。
-// 内存均为模拟数据；温度、日志、FG 快充、内存分配、复制与释放调用均有显式替身。
+// 内存均为模拟数据；温度、日志、FG 快充、内存分配、复制与释放调用均有显式模拟函数。
 // 不读写任何设备节点；这既非真实硬件测试，也非完整充电模型。
 package quickcharge
 
@@ -371,7 +371,7 @@ func hexList(xs []uint64) []string {
 	return out
 }
 
-// gateCall 记录对 FG 快充替身函数的一次调用。
+// gateCall 记录对 FG 快充模拟函数的一次调用。
 type gateCall struct {
 	Name  string `json:"name"`
 	Value uint64 `json:"value"`
@@ -401,7 +401,7 @@ func (g *gate) result() gateResult {
 }
 
 func (g *gate) opBL(_, arg string, _ []string) (uint64, bool) {
-	// 外部调用的显式替身；其余未覆盖的调用一律报错中止。
+	// 外部调用的显式模拟实现；其余未覆盖的调用一律报错中止。
 	switch name := g.callee(arg); name {
 	case "strategy_class_fg_ops_get_temperature":
 		g.put(g.get("x0").u, uint64(g.temp), 4)

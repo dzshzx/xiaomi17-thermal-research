@@ -28,9 +28,9 @@ import (
 // 阈值回写每次重试都做；服务重启每次最多阻塞主循环约 10 秒，连续失败按重试机会退避：
 // 第 n 次失败后跳过 0/1/3/7/9 次机会（间隔约 30/60/120/240/300 秒封顶），避免反复阻塞或反复重启服务。
 // 接管后服务重启未确认同样记为待重启（ReloadPending），按同一退避补做；此时文件已放好、服务尚未重载。
-// 待恢复标记落盘到 layer.pending：守护被重启（ctl restart、原地部署、崩溃）后新实例重新读取补做。
+// 待恢复标记写入 layer.pending：守护被重启（ctl restart、原地部署、崩溃）后新实例重新读取补做。
 // 服务重启最长阻塞约 10 秒，期间收到 TERM 会在当前动作后退出：删除或放入服务要加载的文件之前，
-// 先把"需要重启"记为待办并落盘（tdHold），退出清理再落盘一次，新实例才能补重启。
+// 先把"需要重启"记为待办并写入文件（tdHold），退出清理再写入一次，新实例才能补重启。
 type layerState struct {
 	rsDTJ  bool     // LAYER_RS_DTJ：撤下后 dynamic_tj 95000 未确认
 	rsN    int      // LAYER_RS_N：服务重启连续失败次数
@@ -132,7 +132,7 @@ func b01(b bool) string {
 	return "0"
 }
 
-// PendSave 等价于 layer_pend_save：有待恢复就落盘，全部确认后删除；内容不变不重写。
+// PendSave 等价于 layer_pend_save：有待恢复就写入文件，全部确认后删除；内容不变不重写。
 func (l *Layer) PendSave() {
 	p := l.pendPath()
 	if !l.lay.rsDTJ && !l.ReloadPending {
@@ -150,7 +150,7 @@ func (l *Layer) PendSave() {
 	}
 }
 
-// tdHold 等价于 layer_td_hold：即将改动服务已加载或要加载的文件，先记为待重启并落盘；返回预记之前的状态。
+// tdHold 等价于 layer_td_hold：即将改动服务已加载或要加载的文件，先记为待重启并写入文件；返回预记之前的状态。
 func (l *Layer) tdHold() holdState {
 	h := holdState{td: l.ReloadPending, n: l.lay.rsN, wait: l.lay.rsWait, set: true}
 	l.rsTDNew()
@@ -158,7 +158,7 @@ func (l *Layer) tdHold() holdState {
 	return h
 }
 
-// tdUnhold 等价于 layer_td_unhold：实际没有改动服务要加载的文件，回到预记之前的状态（磁盘由下次落盘更正）。
+// tdUnhold 等价于 layer_td_unhold：实际没有改动服务要加载的文件，回到预记之前的状态（磁盘由下次写入更正）。
 func (l *Layer) tdUnhold(h holdState) {
 	l.ReloadPending, l.lay.rsN, l.lay.rsWait = h.td, h.n, h.wait
 }
@@ -203,7 +203,7 @@ func (l *Layer) revert() bool {
 		l.lay.rsDTJ = !l.DynTJWrite(TJFactory)
 	}
 	var hold holdState
-	// 要删的文件里有服务已加载过的：删之前先记待重启并落盘，删到一半被结束也不丢
+	// 要删的文件里有服务已加载过的：删之前先记待重启并写入文件，删到一半被结束也不丢
 	for _, n := range own {
 		if !l.isFresh(n) {
 			hold = l.tdHold()
@@ -291,7 +291,7 @@ func (l *Layer) Sync(want bool, set string) {
 	}
 	l.tmpClean()
 	if l.State == "active" && l.Set == set && l.batchCurrent(src) {
-		// 保留所有权落盘失败处理和待重启补做，不能把校验通过当成恢复已确认。
+		// 保留所有权写入文件失败处理和待重启补做，不能把校验通过当成恢复已确认。
 		if !l.record() {
 			if l.dropOut("skip:record_failed") {
 				l.logf("layer: cannot save ownership record %s; not applying", l.manPath())
@@ -400,7 +400,7 @@ func (l *Layer) foreignFiles() string {
 func (l *Layer) applyPayload(set, src, srcMan string, lines []string, total int) {
 	_ = os.MkdirAll(l.Env.LayerDst, 0o755)
 	// 每个文件先写到同目录隐藏临时名、核对哈希后再改名：复制中途失败不会在正式文件名留下半截文件
-	// 放入或覆盖之前先记待重启并落盘：放到一半被结束，新实例看到文件已就位也会补重启
+	// 放入或覆盖之前先记待重启并写入文件：放到一半被结束，新实例看到文件已就位也会补重启
 	cfail, mvold := false, false
 	thold := l.tdHold()
 	ops := l.ops()

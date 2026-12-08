@@ -39,7 +39,7 @@
 ## 结论
 1. die 90 在本配置不可达；"85 覆盖最坏情况"仍成立：低 SOC 时 die 先行（D），高 SOC 时电池先行（E）
 2. remove=1 解除范围再次验证：亮屏档、升档至 15 的请求均被抑制
-3. 模块 die 保险丝默认 85 维持（可配 80–90）；die 90 补测需低 SOC+重载（可选）
+3. 模块 die 保险丝默认 85 维持（可配 80–90）；die 90 补充测试需低 SOC+重载（可选）
 
 ## 产物
 `experiments/expA/` 下的 expA_20261004_214108.csv|log 与 votable_20261004_214108.tar.gz（11 组快照）；本目录的 expE_zones.csv、expE_orchestrator.sh；负载脚本是 `scripts/load_cpu.sh`

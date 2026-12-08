@@ -26,7 +26,7 @@ type Options struct {
 	TickMS    int       // XTC_TICK_MS：每轮等待毫秒数，默认 2000；0 表示不等待（测试），启动段的等待也一并跳过
 	MaxTicks  int       // XTC_MAX_TICKS：跑满后正常退出（走 cleanup），0 为无限
 	NodeWaitS int       // XTC_NODE_WAIT_S：启动时等待 WTR 节点的最长秒数，默认 180
-	Sys       layer.Sys // 配置层要用的系统动作；nil 为真机实现（测试注入替身，避免调用 setprop/restorecon）
+	Sys       layer.Sys // 配置层要用的系统动作；nil 为真机实现（测试注入模拟实现，避免调用 setprop/restorecon）
 }
 
 // Engine 持有守护全部运行状态；字段名对应 shell 全局变量（注释里标原名）。
@@ -83,7 +83,7 @@ type Engine struct {
 	gpuLast        string    // GPU_LAST
 	bindAge        int       // BIND_AGE
 	nlBind         string    // NL_BIND（空表示未取到，下一轮重查）
-	stateCore      stateCore // 上次落盘时的核心控制状态（用于稳态 10s 心跳节流）
+	stateCore      stateCore // 上次写入文件时的核心控制状态（用于稳态 10s 心跳节流）
 	stateLastWrite time.Time
 	stateWritten   bool
 

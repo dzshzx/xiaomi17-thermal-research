@@ -1,6 +1,6 @@
 package layer
 
-// scripts/test_tj_layer.py 第 58 项起：原子复制、撤下后的恢复确认、退避、待恢复落盘与被结束后补做。
+// scripts/test_tj_layer.py 第 58 项起：原子复制、撤下后的恢复确认、退避、待恢复写入文件与被结束后补做。
 
 import (
 	"os"
@@ -278,7 +278,7 @@ func TestLayerPending(t *testing.T) {
 	})
 }
 
-// 第六轮 R6-3：撤下或接管途中被结束（shell 在当前命令后执行 trap）：真实退出清理落盘待重启，新守护补重启。
+// 第六轮 R6-3：撤下或接管途中被结束（shell 在当前命令后执行 trap）：真实退出清理将待重启写入文件，新守护补重启。
 func TestLayerKilled(t *testing.T) {
 	killedOr := func(f *fx, killed bool, want int, set string) string {
 		if !killed {
@@ -297,7 +297,7 @@ func TestLayerKilled(t *testing.T) {
 			f.sys.onSetprop = kill
 			return killedOr(f, untilKill(func() { f.tick(1, "nogpu") }), 1, "nogpu")
 		}, "pf=dtj=0 td=1 | active td=0 +1 pf=none"},
-		// 文件刚删完或刚放好、还没记待重启时被结束：须在改动前已落盘
+		// 文件刚删完或刚放好、还没记待重启时被结束：须在改动前已写入文件
 		{"撤下删完文件即被结束新守护补重启", func(f *fx) string {
 			f.sync(1, "nogpu")
 			f.l.lay.want = "1:nogpu"

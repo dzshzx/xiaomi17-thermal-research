@@ -261,7 +261,7 @@ func (l *Layer) match(manifest string) int {
 	return n
 }
 
-// record 等价于 layer_record：写数据目录清单，内容为当前模块清单加目标目录中仍存在的旧条目，sort -u 后落盘。
+// record 等价于 layer_record：写数据目录清单，内容为当前模块清单加目标目录中仍存在的旧条目，sort -u 后写入文件。
 // 模块清单中的行无条件进入新记录；只对模块清单不含的历史行核对现有目标，每次调用重新读取，不跨轮缓存。
 func (l *Layer) record() bool {
 	man := l.manPath()
@@ -306,7 +306,7 @@ func (l *Layer) record() bool {
 		_ = ops.remove(tmp)
 		return false
 	}
-	// 目标被目录或其他非普通文件占住时 mv 会把临时文件移进去而"成功"：先拒绝，再核对落盘内容
+	// 目标被目录或其他非普通文件占住时 mv 会把临时文件移进去而"成功"：先拒绝，再核对写入的内容
 	if exists(man) && (!isFile(man) || isSymlink(man)) {
 		_ = ops.remove(tmp)
 		return false

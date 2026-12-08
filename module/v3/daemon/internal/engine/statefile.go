@@ -11,8 +11,8 @@ import (
 	"github.com/dzshzx/xiaomi17-thermal-research/module/v3/daemon/internal/paths"
 )
 
-// stateCore 是决定 state.txt 是否需要立即落盘的核心控制状态；
-// 任意字段变化时当轮立即写盘，完全不变时按 10 秒心跳落盘（远低于 WebUI 的 30 秒失活阈值）。
+// stateCore 是决定 state.txt 是否需要立即写入文件的核心控制状态；
+// 任意字段变化时当轮立即写盘，完全不变时按 10 秒心跳写入文件（远低于 WebUI 的 30 秒失活阈值）。
 type stateCore struct {
 	mode        string
 	rtActive    bool

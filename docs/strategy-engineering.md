@@ -36,7 +36,7 @@ quickchg `.data+0x3e0`重定位到`.text+0xacec`；quickchg probe在0x1384注册
 
 ### 本机真实指令的组合回放
 
-`xtctool quickcharge-baa`检查KO SHA-256后执行真实更新器的0xad1c–0xb0dc核心和已有温度门控；使用合成驱动结构/表/输入、显式内存分配/复制/释放/日志替身。普通表和global ATL表各12项通过，测试电流/电压只用于算法测试样本。
+`xtctool quickcharge-baa`检查KO SHA-256后执行真实更新器的0xad1c–0xb0dc核心和已有温度门控；使用合成驱动结构/表/输入、显式内存分配/复制/释放/日志模拟函数。普通表和global ATL表各12项通过，测试电流/电压只用于算法测试样本。
 
 | 合成修改 | 48°C温度门控结果 | 原因 |
 |---|---|---|
@@ -54,7 +54,7 @@ quickchg `.data+0x3e0`重定位到`.text+0xacec`；quickchg probe在0x1384注册
 
 ## 2. GPU：从已证实冲突推进到最小配置候选
 
-### 本机编码路径现已打通
+### 本机编解码路径已验证可用
 
 社区常见固定材料（legacy字面量`thermalopenssl.h`）的AES-CBC解密对本机thermal-normal.conf校验失败。本机`persist.vendor.aes_whitebox.encrypt=true`；mi_thermald的decrypt_plain先使用其内置white-box表解包配置材料，再以结果进入AES-CBC配置路径。
 

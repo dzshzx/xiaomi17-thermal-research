@@ -1,6 +1,6 @@
 package engine
 
-// docs/daemon-v3.md 验收记录：2026-10-30 两次把真实 mi_thermald 重启了——一次是 Debian 里跑对拍
+// docs/daemon-v3.md 验收记录：2026-10-30 两次把真实 mi_thermald 重启了——一次是 Debian 里跑对照测试
 // （能看见手机 /system），一次是在 Android 上跑隔离实例（PATH 里就有 /system/bin）。这里锁定条件：
 // 设了 XTC_SYSROOT 时，外部命令只能来自 XTC_TOOLBIN，否则什么都不执行。
 
@@ -25,7 +25,7 @@ func TestToolUsesSystemBinOnlyOnDevice(t *testing.T) {
 	}
 }
 
-// 测试模式：只认 XTC_TOOLBIN 里的替身；没有替身就不执行。
+// 测试模式：只认 XTC_TOOLBIN 里的模拟程序；没有模拟程序就不执行。
 func TestToolRequiresToolBinInTestMode(t *testing.T) {
 	dir := t.TempDir()
 	stub := filepath.Join(dir, "setprop")
@@ -60,7 +60,7 @@ func TestSetpropIgnoresHostPathInTestMode(t *testing.T) {
 	}
 }
 
-// 给了 ToolBin 时替身被调用，参数原样传递。
+// 给了 ToolBin 时模拟程序被调用，参数原样传递。
 func TestSetpropUsesToolBin(t *testing.T) {
 	dir := t.TempDir()
 	mark := filepath.Join(dir, "args")
