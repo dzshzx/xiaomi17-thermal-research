@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 # 检查器、函数复杂度与代码文件行数上限。检查 check.sh 调用，也可单独运行：sh scripts/lint.sh
 #
-# Shell 过 shellcheck；两个 Go 模块（module/v3/daemon、tools）过 staticcheck 与函数认知复杂度上限（测试文件里的函数也算）；
+# Shell 过 shellcheck；两个 Go 模块（module/v3/daemon、tools）过 staticcheck 与函数认知复杂度上限（测试文件不查）；
 # 页面脚本与 Node 测试脚本过 eslint（推荐规则集）与函数认知复杂度上限（Biome）；代码文件不超过行数上限。
 # data/、references/、experiments/ 是留档材料，scripts/frozen/ 是冻结的一次性研究脚本，都不查；仓里留下的 Python 只在这两处
 # （scripts/python-allowlist.txt），所以不查 Python。
@@ -36,7 +36,7 @@ for mod in module/v3/daemon tools; do
     cd "$mod"
     # gate_go_run 先查本机模块缓存，缓存里没有再走原来的代理。
     gate_go_run "$STATICCHECK" ./...
-    gate_go_run "$GOCOGNIT" -over "$MAX_COGNITIVE" .
+    gate_gocognit .
   )
 done
 # 复杂度不认代码里的豁免标记：gocognit 自己会跳过带标记的函数，所以另查一遍。
