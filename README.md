@@ -19,7 +19,7 @@ Xiaomi 17 的充电、CPU/GPU 温控机制研究，以及可配置、可回退�
 - [NekoBox唤醒诊断](docs/nekobox-wakelock.md)：持续持锁来自“获取唤醒锁”选项，该选项已关闭；连接可靠性与待机收益未测。
 - [控制方关系图](docs/control-map.md)：如何区分模块请求、最终策略、固件上报与实测频率。
 - [模块运行观察](docs/module-runtime-observation.md)：MSM/SCMI、UI性能提示、GPU共享节点、48°C快充门控指令回放与真机跨越、接管可行性的分日期观测记录；记录存在不代表采样任务仍在运行。
-- [模块实现](docs/module.md)：配置、单位、冷却设备标定、充电与保险丝、配置层；守护 v3 的方案与决定见 [daemon-v3.md](docs/daemon-v3.md)。
+- [模块实现](docs/module.md)：配置、单位、冷却设备标定、桥接和状态机；守护 v3 的方案与决定见 [daemon-v3.md](docs/daemon-v3.md)。
 - [日常温控](docs/daily-thermal.md)、[场景](docs/scenario-switching.md)、[充电投票](docs/charging-voter.md)：ROM策略及其数据依据。
 - [LMH机制](docs/lmh-mechanism.md)：PDP/SCMI、PLM上报与直接目标、DVFS窗口、dynTj 传播与 cpu-hw-trip 保持。
 - [社区研究对照](docs/community-research.md)：自定义快充温度许可目标、10个原始项目的可复用方法与本机移植边界；S11为用户提供的第三方温控模块静态分析。
@@ -31,10 +31,12 @@ Xiaomi 17 的充电、CPU/GPU 温控机制研究，以及可配置、可回退�
 
 ## 使用与开发
 
-- 设备上的模块目录与用户配置目录见`module/v3/daemon/internal/paths/paths.go`（`DefaultModDir`、`DefaultData`），命令见`sh ctl.sh`的用法输出。
+- 源码：`module/v3/`（Go守护源码在`module/v3/daemon/`）。
+- 设备目录与用户配置路径、读状态命令见 [AGENTS.md](AGENTS.md)「设备事实」。
 - 安装/升级由用户在KernelSU管理器刷ZIP；发布流程见 [release-flow.md](docs/release-flow.md)。
+- 本地`module/release/`为忽略的构建输出。候选包由文件名和SHA-256区分。
 
-单项检查、研究回放及设备实验入口见 [scripts/README.md](scripts/README.md)。文档整理不触发设备实验或发布。
+检查：`bash scripts/check.sh`。单项检查、研究回放及设备实验入口见 [scripts/README.md](scripts/README.md)。文档整理不触发设备实验或发布。
 
 ## 约束与风险
 

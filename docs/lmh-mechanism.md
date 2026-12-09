@@ -18,7 +18,7 @@
 
 ## 证据与来源
 
-- references/lmh-mechanism/sources.json：ACK 源码出处（分支 android16-6.12）。
+- references/lmh-mechanism/sources.json：ACK 源码 URL、固定 commit、SHA-256。commit 3a7d1771d4925a56f7eeb8a5ba1faff0c544a9ef，分支 android16-6.12。
 - references/lmh-mechanism/scmi-cpufreq.c：189–207 行限值回调；331–342 行 QoS 注册与事件订阅。
 - references/lmh-mechanism/perf.c：1153–1200 行将 wire payload 的 perf level 转为频率报告。
 - references/lmh-mechanism/scmi_protocol.h：scmi_perf_limits_report 字段定义。
@@ -81,7 +81,7 @@ get_temp -> qcom_scmi_vp_get_trip_temp 返回同参数，所以 cpu-hw-trip-0/1 
 
 ## 5. 下一轮如何区分原因
 
-采集用 scripts/lmh_monitor.sh；单轮约几十毫秒，不是原子快照。
+采集用 scripts/lmh_monitor.sh（Android 执行，只读，按 type 分组记录两簇热点、QMX、GPU 与前后两次 LMH 读数）；单轮约几十毫秒，不是原子快照。
 下一轮应分开 CPU-only、GPU-only 和混合负载，按两簇热点分别对齐首次限频与释放时刻。
 保持配置与供电条件固定；先查热相关与跨域共享约束，再决定是否需追踪限值事件及 freq_qos 调用客户。
 

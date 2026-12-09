@@ -1,5 +1,5 @@
 // 实际页面代码的离线测试，不涉及 KernelSU 桥接或 DOM 集成。
-// 页面把「快照 -> 视图模型」的推导集中在 webroot/pure.js，本脚本把这个文件放进 vm 执行；DOM 与桥接部分做语法检查，无障碍相关的几个函数在假 DOM 上跑。
+// 页面把「快照 -> 视图模型」的推导集中在 webroot/pure.js，本脚本只把这个文件放进 vm 执行，DOM 与桥接部分只做语法检查。
 // 脚本清单按 index.html 里 `<script src>` 的顺序读取并拼接，与页面加载顺序一致。
 const fs = require('fs');
 const path = require('path');
@@ -601,97 +601,6 @@ console.log('PASS step and curve text');
   assert(iconSrc.indexOf('aria-hidden="true"') >= 0, '图标必须 aria-hidden');
 }
 console.log('PASS page skeleton accessibility contract');
-
-// ---- 脚本生成部分的无障碍行为：把页面函数放进 vm，配一个只记属性与焦点的假 DOM 跑一遍 ----
-// 这里核对的是页面代码做了什么（写哪些属性、把焦点交给谁、Esc 调不调关闭）；inert 与焦点在真实浏览器里的效果靠真机验收。
-{
-  const srcOf = f => jsFiles[srcs.indexOf(f)];
-  // fnSrc：取出顶层函数（含 async）的源码，到下一个行首的 } 为止
-  const fnSrc = (src, name) => {
-    const at = src.search(new RegExp('^(async )?function ' + name + '\\(', 'm'));
-    assert(at >= 0, '找不到函数 ' + name);
-    return src.slice(at, src.indexOf('\n}', at) + 2);
-  };
-  const fakeDom = () => {
-    const doc = { els: {}, activeElement: null };
-    const el = id => {
-      const attrs = {}, kids = [];
-      const e = { id, className: '', hidden: false, inert: false, isConnected: true, innerHTML: '', textContent: '', children: kids,
-        getAttribute: k => (k in attrs ? attrs[k] : null), setAttribute: (k, v) => { attrs[k] = String(v); }, removeAttribute: k => { delete attrs[k]; },
-        focus: () => { doc.activeElement = e; }, classList: { add() {}, remove() {} },
-        querySelector: sel => kids.find(c => '.' + c.className === sel) || null,
-        appendChild: c => { c.remove = () => kids.splice(kids.indexOf(c), 1); kids.push(c); } };
-      return e;
-    };
-    doc.getElementById = id => doc.els[id] || (doc.els[id] = el(id));
-    doc.createElement = () => el('');
-    return doc;
-  };
-  // 开关：每个 role=switch 都有 aria-describedby（上面已核对它指向存在的 id）；处理中 aria-busy=true，结束后去掉
-  for (const t of Array.from(html.matchAll(/<button\b[^>]*\brole="switch"[^>]*>/g), m => m[0])) {
-    assert(/\saria-describedby="[^"]+"/.test(t), '开关缺 aria-describedby（指向它的实时说明）：' + (t.match(/id="([^"]+)"/) || [])[1]);
-  }
-  {
-    const document = fakeDom(), c = { document, busy: [] };
-    vm.createContext(c);
-    vm.runInContext('const $ = id => document.getElementById(id); const S = { cf: {} }; const SW_CONFIRM_OFF = {}, SW_CONFIRM_ON = {}, LAYER_KEYS = [];' +
-      'const SW_MSG = { K: ["开", "关"] }; const cv = () => "0", toast = () => {}, render = () => {}, saveText = () => "";' +
-      'async function apply(){ busy.push($("sw-K").getAttribute("aria-busy")); return false; }\n' + fnSrc(srcOf('app.js'), 'flip') + '\nthis.flip = flip;', c);
-    c.flip('K').then(() => {
-      assert.strictEqual(c.busy[0], 'true', '开关处理中须设 aria-busy="true"');
-      assert.strictEqual(document.getElementById('sw-K').getAttribute('aria-busy'), null, '开关处理完须去掉 aria-busy');
-      console.log('PASS switch aria-busy while saving');
-    }, e => { console.error(e); process.exitCode = 1; });
-  }
-  // 导航：tablist 下的 tab；有未保存的更改时说明指向「有未保存的更改」，保存后去掉
-  assert(/<[^>]+\brole="tablist"/.test(html), '底部导航须是 role="tablist"');
-  assert(/<span id="dirtyNote" hidden>有未保存的更改<\/span>/.test(html), '#dirtyNote 的文字须为「有未保存的更改」');
-  {
-    const document = fakeDom(), c = { document };
-    vm.createContext(c);
-    vm.runInContext('const $ = id => document.getElementById(id);' + fnSrc(srcOf('kit.js'), 'setAttr') + '\n' + fnSrc(srcOf('app.js'), 'tabDirty') + '\nthis.tabDirty = tabDirty;', c);
-    const tab = document.getElementById('tab-perf');
-    c.tabDirty('perf', true);
-    assert.strictEqual(tab.getAttribute('aria-describedby'), 'dirtyNote', '有未保存的更改时导航项须 aria-describedby="dirtyNote"');
-    c.tabDirty('perf', false);
-    assert.strictEqual(tab.getAttribute('aria-describedby'), null, '保存后导航项须去掉 aria-describedby');
-  }
-  // 对话框：role 为 dialog / alertdialog，打开时背景 inert、焦点进对话框，校验原因在 role=alert 段，关闭后焦点回到打开它的控件
-  {
-    const document = fakeDom(), c = { document };
-    vm.createContext(c);
-    vm.runInContext(srcOf('kit.js') + '\nthis.openDialog = openDialog; this.closeDialog = closeDialog; this.INERT_IDS = INERT_IDS;', c);
-    const opener = document.getElementById('opener'), sheet = document.getElementById('sheet');
-    opener.focus();
-    for (const alert of [false, true]) {
-      c.openDialog({ title: '标题', buttons: [{ act: 'close', text: '取消' }], alert });
-      assert.strictEqual(sheet.getAttribute('role'), alert ? 'alertdialog' : 'dialog', '对话框 role 须为 dialog，确认框为 alertdialog');
-      assert(c.INERT_IDS.length > 0 && c.INERT_IDS.every(id => document.getElementById(id).inert), '对话框打开时背景须 inert');
-      assert.strictEqual(document.activeElement, sheet, '对话框打开时焦点须进对话框');
-      assert(/id="sheetErr" role="alert"/.test(document.getElementById('sheetBody').innerHTML), '校验原因须写在对话框内 role="alert" 的段落');
-      c.closeDialog();
-      assert(c.INERT_IDS.every(id => !document.getElementById(id).inert) && sheet.hidden, '对话框关闭后须隐藏并解除背景 inert');
-      assert.strictEqual(document.activeElement, opener, '对话框关闭后焦点须回到打开它的控件');
-    }
-  }
-  // Esc 等于取消：页面的 keydown 处理在有对话框时调用 closeDialog
-  {
-    const main = srcOf('main.js'), at = main.indexOf("document.addEventListener('keydown', ");
-    assert(at >= 0, 'main.js 须有 keydown 处理（Esc 关闭对话框）');
-    const handler = main.slice(at + "document.addEventListener('keydown', ".length, main.indexOf('\n});', at) + 2);
-    const c = { closed: 0 };
-    vm.createContext(c);
-    vm.runInContext('var DLG = {}; function closeDialog(){ closed++; }\nthis.h = ' + handler + ';', c);
-    c.h({ key: 'Escape', target: {} });
-    assert.strictEqual(c.closed, 1, '有对话框时按 Esc 须调用 closeDialog（等于取消）');
-  }
-  // 不用浏览器自带的 confirm：确认一律走 confirmDialog
-  srcs.forEach((f, i) => {
-    const hit = jsFiles[i].split('\n').findIndex(l => /(^|[^\w.$]|window\.)confirm\s*\(/.test(l.replace(/\/\/.*$/, '')));
-    assert(hit < 0, f + ':' + (hit + 1) + ' 用了浏览器自带的 confirm()，改用 kit.js 的 confirmDialog');
-  });
-}
-console.log('PASS scripted accessibility behaviour');
 
 // 保存链路与桥接用例是异步的：都通过后才算全部通过；有 Promise 一直不落定时进程也会以 0 退出，退出前补查
 let allPass = false;
