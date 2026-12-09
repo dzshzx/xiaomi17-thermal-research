@@ -1,8 +1,8 @@
 # xiaomi17-thermal-research 开发指南
 
 ## 文档与版本入口
-- 当前版本以最新 `vX.Y.Z` tag 为准（`module/v3/module.prop` 保持占位 `v0.0.0-dev`）。导航见 `README.md` 与 `docs/README.md`（新增文档须登记）。
-- 主参考文档：模块行为 `docs/module.md`、验收与遗留问题 `docs/safety-audit.md`、LMH 研究 `docs/lmh-mechanism.md`、发版流程 `docs/release-flow.md`、交付源码架构 `module/v3/AGENTS.md`。新增脚本先登记到 `scripts/README.md`。
+- 当前版本以最新 `vX.Y.Z` tag 为准。导航见 `README.md` 与 `docs/README.md`。
+- 主参考文档：模块行为 `docs/module.md`、验收与遗留问题 `docs/safety-audit.md`、LMH 研究 `docs/lmh-mechanism.md`、发版流程 `docs/release-flow.md`、交付源码架构 `module/v3/AGENTS.md`。
 - 带「当前结论速览」的研究文档先读速览；带日期的历史段落不作为当前行为依据。
 
 ## 硬性约束

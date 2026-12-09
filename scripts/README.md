@@ -10,7 +10,7 @@
 |---|---|
 | `check.sh` | **检查**：交付前离线检查的唯一清单，任一失败即停；合入（`wt land`）、手动或定时的 CI（ci.yml）与发版工作流（release.yml）都调用它 |
 | `python-allowlist.txt` | **Python 允许清单**：只列冻结目录，check.sh 核对；新工具用 Go 写成 xtctool 的子命令 |
-| `guard.sh` | **仓库代码规范检查**：拦写死节点路径 / shell 语法 / WebUI 写死版本号。CI 也跑 |
+| `guard.sh` | **仓库代码规范检查**：拦写死节点路径 / shell 语法 / WebUI 写死版本号 / module.prop 非占位版本 / docs 与 scripts 未登记到索引。CI 也跑 |
 | `gatelib.sh` | **检查共用函数与常量**：跨仓同步（gate-sync），不单独改 |
 | `lint.sh` | **检查器与上限**：shellcheck、staticcheck、eslint、复杂度与行数上限 |
 | `xtctool webui-mock` | WebUI 离线模拟页（`--help`） |

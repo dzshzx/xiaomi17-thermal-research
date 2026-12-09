@@ -25,11 +25,8 @@ WebUI 依赖 KernelSU 注入的 `window.ksu`，普通浏览器里读写不了真
 
 ## 无障碍与自动化
 
-页面要能被读屏使用，也要能被 agent 不看截图直接操作和验收，所以无障碍树就是页面的操作接口。约定如下，`index.html` 里写死的部分由 `test_webui_units.js` 静态核对，脚本生成的部分由 `xtctool webui-agent audit` 在浏览器里核对：
+页面要能被读屏使用，也要能被 agent 不看截图直接操作和验收，所以无障碍树就是页面的操作接口。开关、导航与对话框的角色、属性和焦点约定由 `test_webui_units.js` 核对（`index.html` 静态核对，脚本生成的部分在假 DOM 上跑页面函数），可操作节点的名字由 `xtctool webui-agent audit` 在浏览器里核对。另有一条约定：
 
-- 开关是 `role="switch"` 的按钮，`aria-checked` 表示状态，`aria-describedby` 指向它下面那行实时说明；处理中为 `aria-busy="true"`。
-- 底部导航是 `tablist` / `tab`（`aria-selected`、`aria-controls`），三页是 `tabpanel`，未显示的页带 `hidden`。导航项的名字固定不变；该页有未保存的更改时，它的说明（`aria-describedby`）为「有未保存的更改」。
-- 对话框是 `role="dialog"`（确认框为 `alertdialog`），`aria-modal`，名字是标题；打开时背景 `inert`（不在无障碍树里），关闭后焦点回到打开它的控件，Esc 等于取消。不使用浏览器自带的 `confirm`。校验不通过的原因写在对话框里的 `role="alert"` 段。
 - 仪表、保护行、「现在」各行都是按钮，名字把读数写全，如「电池保护：监视中，现在 38.4°C，上限 50.0°C。点按调整」。档位行的名字如「CPU 上限第 2 档：46.0°C 及以下，性能核 3.51 GHz，超大核 4.51 GHz」，当前温度所在的一档带 `aria-current`。
 
 真机上的模块页面也能用 `xtctool webui-agent`（源码在 `tools/internal/webuiagent`）操作：在 KernelSU 管理器（如 SukiSU）设置里打开「WebView 调试」，模块页面开在前台，在手机的 Debian 里以 root 运行 `xtctool webui-agent --endpoint webview tree`。手机上的 xtctool 在手机 Debian 的仓库 checkout 里用 `go -C tools build -o /usr/local/bin/xtctool ./cmd/xtctool` 构建，没有 Go 时在本机 `GOOS=linux GOARCH=arm64` 交叉编译后传过去。这条路只辅助验收。`shot` 在真机 WebView 上对带背景模糊的图层会截歪（顶栏状态胶囊被压扁），看真实像素用 Android 一侧的 `screencap -p`。
