@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 检查：交付前离线检查（均不触碰真实 sysfs）的唯一清单：仓库代码规范检查（guard.sh）、Python 允许清单、检查器与复杂度上限（lint.sh）、WebUI、Go 守护（module/v3/daemon）
-# 与研究工具（tools/：原地部署、温控策略工程原型、LMH 负载分析、WebUI 工具）的版本断言、格式、静态检查与测试；合入（wt land）、发版工作流（release.yml）与手动或定时的 CI（ci.yml）都调用它。
+# 与研究工具（tools/：原地部署、温控策略工程原型、LMH 负载分析、WebUI 工具）的版本断言、格式、静态检查与测试；合入前检查（wt check）、发版工作流（release.yml）与手动或定时的 CI（ci.yml）都调用它。
 #
 # 用法:  bash scripts/check.sh   # 在仓库根运行，每次全跑，输出各项完整日志
 #
