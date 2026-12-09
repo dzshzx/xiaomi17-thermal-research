@@ -6,16 +6,23 @@
 
 | 项 | 当前行为 |
 |---|---|
+| CPU | 温度:性能核[/Prime]；单位kHz；Prime省略时同state跟随；显式单簇0不限制 |
 | CPU回原厂 | 由独立RUNTIME_WITHDRAW控制；旧单值零档兼容仍待完善，当前解析器会跳过该项 |
+| GPU | 温度:频率Hz；0映射state0；GPU_WITHDRAW用于回原厂；默认关闭 |
 | 充电 | 原厂模式force=0/WTR=0；放行force=0/WTR=1（仅曲线无合法档位时）；限流force=1、value读取核对一致/WTR=0 |
 | 失败/关闭 | 充电关闭、总开关关闭、缺温度、台账/写入失败恢复原厂；恢复失败显示error |
 | 重载 | 约2秒检测完整精度mtime；GPU删项后重置默认；配置并发写入仍有局限 |
+| 空值 | 值留空与缺项同义，均用守护内置默认（`internal/conf`）；WebUI按同一默认表显示生效值 |
 | 电池保险丝 | 恢复充电，芯片降频温度暂回95°C；默认（FUSE_CPU_KEEP=1）保留CPU/GPU曲线，=0时撤CPU/GPU；TRIPPED期间可从tdie来源升级为batt |
 | CP die保险丝 | 恢复充电；CPU/GPU继续按体感曲线工作 |
 | re-arm | tdie看CP阈值；batt看电池及可读CP阈值；同时要求低于对应上限（FUSE_TEMP/TDIE_FUSE），满足持续时间后恢复；WebUI要求上限高于恢复温度 |
 | boost | 独立开关；启用时校核为1，关闭时为0；退出尝试恢复1 |
 | 配置层 | TJ_LAYER=1：/odm/etc哈希一致才放置删DYNAMIC-TTJ段的载荷并重启mi_thermald；他人文件或其他温控模块在场则skip；撤下只删本模块哈希的文件 |
-| 芯片降频温度 | 持有dynamic_tj=TJ_TARGET，TJ_GUARD规则见`config.default.conf`；电池跳闸及退出回95000 |
+| 芯片降频温度 | 持有dynamic_tj=TJ_TARGET（80000..105000）；TJ_GUARD持续TJ_GUARD_HOLD秒退回95000，低于TJ_GUARD_REARM持续TJ_GUARD_COOL秒恢复；电池跳闸及退出回95000 |
+| GPU场景限频 | GPU_STOCK_OFF=1用去专用GPU段载荷；电池保险丝且FUSE_CPU_KEEP=0时换回保留GPU段载荷 |
+| 充电回差 | CHARGE_HYST（0.1°C，默认10，上限50）：升温立即进档，降温低于档阈值减回差才放松 |
+
+默认值以守护的`internal/conf`（`sh ctl.sh defaults`输出）与`module/v3/config.default.conf`为准。运行值是请求上限，最终结果还受其他QoS/固件客户影响。
 
 ## 1. 运行侧：替代式 CPU 频率曲线
 
@@ -29,9 +36,14 @@
 代价：模块成为唯一限频者，因此必须自带保险丝（见 §3）。
 
 ### 曲线语义
+`RUNTIME_CURVE` = `温度(0.1°C):性能核上限[/Prime核上限]`，选档与回差规则见 `config.default.conf` 注释与 `curve.UpperIndex`、`curve.UpperHyst`。
+
 - 两个簇独立可选，实测互不影响（只压其一，另一簇的 `scaling_max_freq` 不变）。
 - Prime 核值省略时按与性能核**相同的 state 索引**跟随，不按频率等价查表：按频率查表时曲线值 3628800 在 p6 表里会被吸附到 3398400，性能核被多降一档（实测抓到的 bug）。
 - `RUNTIME_WITHDRAW` 单独成项的原因：`cpu_nolimit_temp` 是**全局**节点，交还必然同时影响两簇，无法只作用于一个簇。
+
+### 冷却设备标定
+标定表 `module/v3/freq_table.conf`、`gpu_freq_table.conf` 是档位的唯一来源，头注释写明了为什么不能用 `scaling_available_frequencies` 推、为什么只用 cluster 系列 cdev。
 
 ### 体感温度：模块自行合成
 原厂限频目标是握持体感温度，没有 sysfs 节点，模块复现原厂公式（权重与兜底见 `internal/body/body.go`）。权重能硬编码的依据：`[VIRTUAL-SENSOR-FORMULA-*]` 全设备只在 `thermal-normal.conf` 里定义一次，写入 `sconfig=6/11/7` 后取回的 `decrypt.txt` 中定义块数量均为 0（只是引用方），即权重是全局单例、与场景无关。
@@ -42,6 +54,7 @@
 本模块不提供「定频」（锁 min = max）：那会显著增加功耗与发热，且与原厂动态调频策略冲突。
 
 ### boost 频率与硬件规格
+- policy6 的 4608000 / 4512000 来自 `scaling_boost_frequencies`，是驱动原生档位，不是本模块添加的。
 - 需 boost 启用才可达：`/sys/devices/system/cpu/cpufreq/boost` 写 0 后 `cpuinfo_max_freq` 与 boost 列表不变，但不限制冷却设备时 p6 `scaling_max_freq` 最高只到 4396800；写回 1 即恢复。
 - 两簇 MIDR 不同（`0x512f0021` / `0x513f0021`）：policy0 为 6 个 Performance 核（硬件上限 3628800，原厂 SS 表标称 2745600），policy6 为 2 个 Prime 核（硬件上限 4608000，原厂 SS 表标称 2438400），与 SM8850 公开规格一致。
 
@@ -52,8 +65,10 @@
 - 控制入口：votable `curr_max` 的 `force_val` + `force_active=1`。
   实测 `force_active=1` 后选举层被完全接管：`effective=DEBUG_FORCE_CLIENT type=Min v=<force_val>`，
   channel / adapter / jeita 三个投票者全部被忽略。
-- 自动钳位（`CHARGE_CLAMP=1`）：`adapter` 投票 en=1 且 v=0 时不强制、交给系统。
+- 曲线语义：`温度(0.1°C):电流上限(mA)`，每档温度是该档的上界（`curve.ChargeBand`）；某档 `0` = 这一段回原厂（`force_active=0` + `wired_thermal_remove=0`）。
+- 自动钳位（`CHARGE_CLAMP=1`）按 `adapter` 投票取 min，避免超出适配器规格；en=1 且 v=0 时不强制、交给系统。
 - **与原厂温控投票的关系（有意保留的设计，issue #1 C1）**：限流期间 jeita / thermal 等投票不参与，曲线值高于它们时以曲线为准（例如电池 44–45°C 时 JEITA 实测约 8.1A，曲线可给更高电流）。电池过热保护（FUSE_TEMP）和固件 48°C 快充门控仍在。
+- **首档以下的系统保护**：force 会让台账忽略 jeita 等投票，所以电池温度低于首档时，写入值再钳到 `jeita` 与 `sw_ocp` 投票，保留低温段原有的电池温度保护；首档及以上按上一条决定，以曲线为准。
 - 放行（`wired_thermal_remove=1` + `force_active=0`）只在曲线没有合法档位时出现；WebUI 与 `ctl` 都要求至少一档。
 
 ### 停充档不用 `force_val=0`
@@ -62,6 +77,8 @@
 > 待办：放电到 <85% 后重跑 `scripts/calib_forceval.sh`，确定 force_val 的单位与实际约束力。标定原始记录在 `data/calibration/`。
 
 ## 2b. 省电开关：系统 boost（独立项，不属于曲线）
+
+`BOOST_ENABLE` 控制 `/sys/devices/system/cpu/cpufreq/boost`（=0 时 Prime 核上限 4396800，=1 时 4608000）。
 
 - 刻意做成独立开关而非曲线的一部分：它是全局节点，两簇都受影响，塞进曲线会让按簇的语义变复杂；而且它对温度的边际作用远小于降频，定位是用户主动的省电选项。
 - 与保险丝不联动：关闭 boost 本身更保守，没有理由在过热时把它打开。
