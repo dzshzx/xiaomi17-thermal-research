@@ -61,7 +61,40 @@ check_eslint() (
     --max-warnings 0 --stdin --stdin-filename module/v3/webroot/all.js <"$PAGE"
 )
 
+check_python_allowlist() (
+  list="scripts/python-allowlist.txt"
+  py=$(git -c core.quotepath=false ls-files | awk -F/ '
+    /\.(py|pyi|pyw)$/ { print; next }
+    $NF !~ /\./ {
+      first = ""
+      rc = (getline first < $0)
+      if (rc >= 0) close($0)
+      if (rc > 0 && (first ~ /^#!.*python/ || first ~ /^#!.*uv run/)) print
+    }') || exit 1
+  printf '%s\n' "$py" | awk -v list="$list" '
+    BEGIN {
+      while ((rc = (getline line < list)) > 0) {
+        sub(/\r$/, "", line)
+        if (line !~ /^[[:space:]]*(#|$)/) { allow[line] = 1; used[line] = 0 }
+      }
+      if (rc < 0) { print "check: 无法读取 " list; bad = 1; exit 1 }
+      close(list)
+    }
+    NF > 0 {
+      hit = 0
+      for (a in allow) if ($0 == a || (a ~ /\/$/ && index($0, a) == 1)) { used[a] = 1; hit = 1 }
+      if (!hit) { print "check: 未登记的 Python 文件（改用 Go 或登记到 " list "）：" $0; bad = 1 }
+    }
+    END {
+      if (rc >= 0) {
+        for (a in used) if (!used[a]) { print "check: " list " 中存在未命中文件的过期条目：" a; bad = 1 }
+      }
+      exit (bad ? 1 : 0)
+    }' >&2
+)
+
 run guard bash scripts/guard.sh
+run python_allowlist check_python_allowlist
 run test_webui_units node scripts/test_webui_units.js
 run eslint check_eslint
 
