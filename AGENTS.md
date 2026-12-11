@@ -23,4 +23,4 @@
 ## 执行与发版边界
 - 清场、写入硬件参数、施加负载、开启固件日志与 trace 观测须分别说明并获得维护者授权。
 - 交付顺序：隔离验证 → 候选 ZIP（`--suffix` 带改动哈希）→ 维护者刷入或按要求原地部署（`scripts/deploy_inplace.sh`，见 `docs/release-flow.md`）。WebUI 改动须在真机验收保存链路。
-- **发版**（维护者确认后在本机执行）：`~/workspace/fleet-state/tools/rollout/rollout release xiaomi17-thermal-research`（升 `minor`/`major` 须确认，详见 `docs/release-flow.md`）。更新当下状态摘要时同步更新 `README.md` 与 `docs/README.md`。
+- **发版**（维护者确认后在本机执行）：`gh workflow run release.yml --ref master -f bump=patch`（本机 runner 不在线时加 `-f hosted_gate=true`；升 `minor`/`major` 须确认，详见 `docs/release-flow.md`）。更新当下状态摘要时同步更新 `README.md` 与 `docs/README.md`。
