@@ -49,7 +49,8 @@ check_eslint() (
   LIST=$(mktemp)
   PAGE=$(mktemp)
   trap 'rm -f "$LIST" "$PAGE"' EXIT
-  npm ci --prefix scripts/eslint --silent --no-audit --no-fund --ignore-scripts || exit 1
+  [ scripts/eslint/node_modules/.package-lock.json -nt scripts/eslint/package-lock.json ] ||
+    npm ci --prefix scripts/eslint --silent --no-audit --no-fund --ignore-scripts || exit 1
   git ls-files -z --cached --others --exclude-standard -- 'scripts/*.js' 'module/v3/webroot/*.js' >"$LIST" || exit 1
   xargs -0 -r scripts/eslint/node_modules/.bin/eslint --no-config-lookup -c scripts/eslint/eslint.config.mjs \
     --max-warnings 0 -- <"$LIST" || exit 1
@@ -64,15 +65,17 @@ run guard bash scripts/guard.sh
 run test_webui_units node scripts/test_webui_units.js
 run eslint check_eslint
 
+STATICCHECK_GOPROXY="file://$(go env GOMODCACHE)/cache/download,$(go env GOPROXY)"
+
 run go_version check_go_version module/v3/daemon
 run go_fmt go_fmt module/v3/daemon ./cmd ./internal
 run go_vet sh -c 'cd module/v3/daemon && go vet ./...'
-run go_staticcheck sh -c "cd module/v3/daemon && go run $STATICCHECK ./..."
+run go_staticcheck env GOPROXY="$STATICCHECK_GOPROXY" sh -c "cd module/v3/daemon && go run $STATICCHECK ./..."
 run go_test sh -c 'cd module/v3/daemon && go test -count=1 ./...'
 
 run tools_version check_go_version tools
 run tools_fmt go_fmt tools ./cmd ./internal
 run tools_vet sh -c 'cd tools && go vet ./...'
-run tools_staticcheck sh -c "cd tools && go run $STATICCHECK ./..."
+run tools_staticcheck env GOPROXY="$STATICCHECK_GOPROXY" sh -c "cd tools && go run $STATICCHECK ./..."
 run tools_test sh -c 'cd tools && go test -count=1 ./...'
 echo "OK: 离线检查全部通过"
