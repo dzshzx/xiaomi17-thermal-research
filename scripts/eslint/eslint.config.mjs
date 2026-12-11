@@ -1,4 +1,4 @@
-// scripts/lint.sh 逐个文件检查页面脚本与 Node 测试脚本用的配置。函数认知复杂度不在这里查，由 lint.sh 用 Biome 按 biome.json 查。
+// scripts/check.sh 逐个文件检查页面脚本与 Node 测试脚本用的配置。
 import js from '@eslint/js';
 import globals from 'globals';
 

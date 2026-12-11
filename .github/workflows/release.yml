@@ -2,12 +2,11 @@ name: Release
 
 # 唯一的发版入口：gh workflow run release.yml --ref master -f bump=patch
 #   dry_run=true 只构建并核对（带 gate=true 时先跑检查），在运行摘要里打印将要发布的版本、源提交与资产 sha256，不打 tag、不发布；任意分支可跑。
-#   检查、构建与打包（build）默认跑在本机 runner（与 ci.yml 相同，CI_RUNNER 可改）；本机 runner 不在线时加
-#   -f hosted_gate=true 改到 GitHub 托管机。打 tag 与发布（publish）总在托管机上，只用 build 传来的包。
+#   构建与发布均在 GitHub 托管机（ubuntu-latest）上运行。
 # 版本 = 最高的纯 vX.Y.Z tag 按 bump 升一档；versionCode = major×1000 + minor×100 + patch。两者只写进包里的
 # module.prop，不提交回仓库（cmd/release 的 version 与 zip --version）。
 # 头提交已带纯 vX.Y.Z tag 时：同名 Release 已发布就是已发过版，拒绝；没有就沿用这个版本续跑上次没做完的发布。
-# 检查：默认不跑（合入前检查与每晚 CI 已查过）；-f gate=true 才在构建前跑完整的 check.sh，失败就停。
+# 检查：默认不跑（合入前检查已查过）；-f gate=true 才在构建前跑完整的 check.sh，失败就停。
 # 发布顺序：删同名旧草稿 → 建草稿 → 经 API 打附注 tag（已指向本提交就跳过）→ 转正。任何失败都修好后用同一条命令重跑。
 
 on:
@@ -23,11 +22,7 @@ on:
         type: boolean
         default: false
       gate:
-        description: '跑全量检查；默认不跑，合入前检查与每晚 CI 已查过'
-        type: boolean
-        default: false
-      hosted_gate:
-        description: '检查与构建改到 GitHub 托管机（本机 runner 不在线时用）'
+        description: '跑全量检查；默认不跑，合入前检查已查过'
         type: boolean
         default: false
 
@@ -41,7 +36,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ${{ inputs.hosted_gate && 'ubuntu-latest' || fromJSON(vars.CI_RUNNER || '["self-hosted","nerv"]') }}
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     outputs:
       tag: ${{ steps.ver.outputs.tag }}
@@ -98,14 +93,6 @@ jobs:
           else
             echo "ERR: 这个提交已发过版（$HEAD_TAG）；有新提交后再发"; exit 1
           fi
-
-      # 以下两个工具只有检查用，版本与 ci.yml 相同；Actions 缓存只在托管机上用，本机 runner 用自己 home 里的下载缓存
-      - name: 安装 uv
-        if: ${{ inputs.gate }}
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-        with:
-          version: '0.13.9'
-          enable-cache: ${{ runner.environment == 'github-hosted' }}
 
       - name: 安装 Node
         if: ${{ inputs.gate }}

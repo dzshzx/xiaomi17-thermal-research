@@ -1,7 +1,5 @@
-# 仓里允许留下的 Python 文件：一行一个路径，以 / 结尾的是目录前缀；# 开头为注释。
-# scripts/check.sh 的 python_allowlist 一项核对 git ls-files '*.py' 正好落在这里列出的范围内，
-# 且每一行都还对得上至少一个文件。新工具用 Go 写进 tools/（xtctool 的子命令）。
-# 清单只放冻结目录，scripts/lint.sh 不查这些目录，也就不查 Python；往这里加别的路径前先在 lint.sh 补上 Python 检查。
+# 仓里允许留下的冻结 Python 文件目录：一行一个路径，以 / 结尾的是目录前缀；# 开头为注释。
+# 新工具用 Go 写进 tools/（xtctool 的子命令）。
 #
 # data/：按日期归档的证据目录里的研究脚本，冻结不动。
 data/

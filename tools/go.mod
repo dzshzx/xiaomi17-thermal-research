@@ -1,6 +1,6 @@
 module github.com/dzshzx/xiaomi17-thermal-research/tools
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/chromedp/cdproto v0.160.8

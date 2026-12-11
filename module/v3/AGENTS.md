@@ -1,6 +1,6 @@
 # module/v3 开发指南
 
-- **启动链与守护进程**：`service.sh` 启动 `xtcd`（`daemon/` 为独立 Go 模块，仅用标准库）。单实例用 `$DATA/daemon.lock` 目录锁，按 `/proc/<pid>/cmdline` 判断锁是否过期；常态每轮不创建子进程（仅重启 `mi_thermald` 与 `restorecon` 调用外部命令）。文件超过 `scripts/lint.sh` 行数上限时按职责拆分。
+- **启动链与守护进程**：`service.sh` 启动 `xtcd`（`daemon/` 为独立 Go 模块，仅用标准库）。单实例用 `$DATA/daemon.lock` 目录锁，按 `/proc/<pid>/cmdline` 判断锁是否过期；常态每轮不创建子进程（仅重启 `mi_thermald` 与 `restorecon` 调用外部命令）。
 - **配置与 WebUI**：`ctl.sh` 只转发给 `xtcd ctl`；配置校验与默认值唯一在 `internal/conf`。`webroot/` 脚本必须按 `pure.js`、`icons.js`、`kit.js`、`app.js`、`charts.js`、`pages.js`、`sheets.js`、`main.js` 的经典顺序加载，不可打乱（详见 `docs/webui.md`）；`icons.js` 由 `scripts/gen_webui_icons.js` 生成，不手改。
 - **状态文件格式**：`state.txt` 的键名与顺序归 `internal/engine/state.go` 的 `stateKeys`（由 `TestStateFile`、`statekeys_test.go` 校验），改动时同步更新写入、校验、解析与 WebUI。
 - **离线测试隔离**：通过 `XTC_SYSROOT`、`XTC_DATA`、`XTC_MODDIR`、`XTC_TICK_MS`、`XTC_MAX_TICKS`、`XTC_NODE_WAIT_S`、`XTC_TOOLBIN` 隔离（时间源读取 sysroot 下的 `/proc/uptime`）；安装与卸载测试直接运行真实的 `customize.sh`/`uninstall.sh`。

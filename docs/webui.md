@@ -30,7 +30,7 @@ WebUI 依赖 KernelSU 注入的 `window.ksu`，在普通浏览器里读不到真
 
 ## 页面文件
 
-`webroot/` 是平铺的一层文件，`index.html` 以经典脚本按下面的顺序加载，顶层声明共享全局作用域（`scripts/lint.sh` 按这个顺序拼接后查未定义与未使用）：
+`webroot/` 是平铺的一层文件，`index.html` 以经典脚本按下面的顺序加载，顶层声明共享全局作用域（`scripts/check.sh` 按这个顺序拼接后查未定义与未使用）：
 
 | 文件 | 职责 |
 |---|---|
