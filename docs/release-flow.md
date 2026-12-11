@@ -19,12 +19,12 @@
 
 ## 发版
 
-- 触发（用户确认发布之后，在本机仓内）：`gh workflow run release.yml --ref master -f bump=patch`。它在master头提交上派发`release.yml`，运行结果在GitHub Actions的Release运行里看。构建默认跑在本机runner上；派发前先看本机runner是否在线（`gh api repos/dzshzx/xiaomi17-thermal-research/actions/runners --jq '.runners[].status'`），不在线时加`-f hosted_gate=true`改到GitHub托管机（慢很多）。默认不跑检查，要跑加`-f gate=true`（检查与构建约2分钟）。`bump`默认`patch`，可取`patch`、`minor`、`major`：minor（用户能感知的新能力）与major（含0.x→1.0）须维护者先确认；内部重构、目录搬迁、删兼容层不算破坏性，用patch。
+- 触发（用户确认发布之后，在本机仓内）：`gh workflow run release.yml --ref master -f bump=patch`。它在master头提交上派发`release.yml`，运行结果在GitHub Actions的Release运行里看。构建与发布都在GitHub托管机（`ubuntu-latest`）上运行。默认不跑检查，要跑加`-f gate=true`。`bump`默认`patch`，可取`patch`、`minor`、`major`：minor（用户能感知的新能力）与major（含0.x→1.0）须维护者先确认；内部重构、目录搬迁、删兼容层不算破坏性，用patch。
 - 预演：加`-f dry_run=true`，任意分支可跑（`--ref <分支>`）。它构建并核对版本（带`-f gate=true`时先跑完整检查），在运行摘要里打印将要发布的版本、源提交和两个发布文件的sha256，不打tag、不发布。
 - 版本号：所有纯`vX.Y.Z` tag（三段数字，无前后缀）中最高的那个，按`bump`升一档。versionCode = major×1000 + minor×100 + patch，历次发布都合这个公式（v2.0.14为2014，v3.0.8为3008）；minor不超过9、patch不超过99，超出时工作流拒绝发版，须先改公式（`module/v3/daemon/cmd/release/version.go`）并保证新值仍大于已发的值。版本号与versionCode只写进包里的module.prop，不提交回仓库。
-- 工作流（`.github/workflows/release.yml`）分两段。build在本机runner（与ci.yml同一个，`hosted_gate=true`时在托管机）上依次：正式发版只在master；算版本并查是否已发过版；检查（只在`gate=true`时）；构建xtcd并核对它出自本提交；带新版本打包（`release zip --version`写好包后重新读取包里module.prop的version与versionCode核对）；生成发布说明、`changelog.md` 与 `update.json`（供 KernelSU / Magisk 管理器检查更新）。dry_run到此结束。publish总在托管机上，只用build传来的包：复核`.sha256`后删掉同名的旧草稿、建含ZIP、`.sha256`、`update.json` 与 `changelog.md` 的草稿、经API在该提交打附注tag（tag已指向本提交就跳过，指向别的提交就失败）、把草稿转正并设为最新。跑检查时检查全过才打tag，所以本机与托管机检查结果不同只会让这次运行失败，不会废掉版本号。
+- 工作流（`.github/workflows/release.yml`）分两段。build在托管机（`ubuntu-latest`）上依次：正式发版只在master；算版本并查是否已发过版；检查（只在`gate=true`时）；构建xtcd并核对它出自本提交；带新版本打包（`release zip --version`写好包后重新读取包里module.prop的version与versionCode核对）；生成发布说明、`changelog.md` 与 `update.json`（供 KernelSU / Magisk 管理器检查更新）。dry_run到此结束。publish总在托管机上，只用build传来的包：复核`.sha256`后删掉同名的旧草稿、建含ZIP、`.sha256`、`update.json` 与 `changelog.md` 的草稿、经API在该提交打附注tag（tag已指向本提交就跳过，指向别的提交就失败）、把草稿转正并设为最新。跑检查时检查全过才打tag，所以检查结果不同只会让这次运行失败，不会废掉版本号。
 - 已发过版：master头提交带着纯vX.Y.Z tag，且同名Release已发布（不是草稿），正式发版在算版本那一步就失败。头提交只有tag、没有已发布的Release时，是上次发版打了tag但没发完：沿用这个版本续跑（不按bump升档），跳过打tag，继续发布。
-- 检查：发版默认不跑检查，合入前检查由`wt land`在本机跑过，每晚的`ci.yml`也查过。要跑就加`-f gate=true`，build在构建前跑`scripts/check.sh`全部检查，失败就停、不打tag；运行摘要写明检查跑了还是按默认没跑。推送不触发CI，`ci.yml`只有手动运行和每天一次的定时运行。
+- 检查：发版默认不跑检查，合入前检查由`wt land`在本机跑过。要跑就加`-f gate=true`，build在构建前跑`scripts/check.sh`全部检查，失败就停、不打tag；运行摘要写明检查跑了还是按默认没跑。
 - Release正文由`go -C module/v3/daemon run ./cmd/release notes --since <上一版tag> <tag>`生成：`source_commit`、上一版tag以来改到`module/v3/`的提交标题、安装包名与versionCode。逐版说明只在Release正文里，仓库不预写也不补写；要让用户看到的改动在提交标题里写清楚。CHANGELOG.md只留v3.0.8及更早的记录。
 - 出错：任何一步失败的恢复办法都只有一条：修好后合入master，用同一条触发命令重跑，不用手工删tag、删草稿或补发。打tag之前失败不留tag；打tag之后失败，重跑时按上一条续跑。已发布的tag不移动、不删除、不复用；发错了向前修，发下一个patch。
 - 推送`.github/workflows/`改动的token须带`workflow` scope，否则远端拒绝。

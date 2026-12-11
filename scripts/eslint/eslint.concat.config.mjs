@@ -1,4 +1,4 @@
-// scripts/lint.sh 把页面脚本按 index.html 的加载顺序拼成一份后用的配置：只查未定义与未使用的名字。
+// scripts/check.sh 把页面脚本按 index.html 的加载顺序拼成一份后用的配置：只查未定义与未使用的名字。
 // 报出的行号是拼接后的行号，按报出的名字去原文件里找。
 import globals from 'globals';
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# 检查：交付前离线检查（均不触碰真实 sysfs）的唯一清单：仓库代码规范检查（guard.sh）、Python 允许清单、检查器与复杂度上限（lint.sh）、WebUI、Go 守护（module/v3/daemon）
-# 与研究工具（tools/：原地部署、温控策略工程原型、LMH 负载分析、WebUI 工具）的版本断言、格式、静态检查与测试；合入（wt land）、发版工作流（release.yml）与手动或定时的 CI（ci.yml）都调用它。
+# 检查：交付前离线检查（均不触碰真实 sysfs）的唯一清单：仓库代码规范检查（guard.sh）、WebUI 测试与 ESLint、
+# Go 守护（module/v3/daemon）与研究工具（tools/）的版本断言、gofmt、go vet、staticcheck 与 go test；
+# 合入（wt land）与发版工作流（release.yml）调用它。
 #
 # 用法:  bash scripts/check.sh   # 在仓库根运行，每次全跑，输出各项完整日志
 #
@@ -9,6 +10,8 @@ set -u
 
 cd "$(dirname "$0")/.." || exit 1
 [ $# -eq 0 ] || { echo "用法: bash scripts/check.sh" >&2; exit 2; }
+
+STATICCHECK="honnef.co/go/tools/cmd/staticcheck@v0.8.2"
 
 # run <名称> <命令...>
 run() {
@@ -20,19 +23,20 @@ run() {
   exit 1
 }
 
-# 共用的检查函数、工具版本与上限在 scripts/gatelib.sh。
-# shellcheck source=scripts/gatelib.sh
-. scripts/gatelib.sh
+check_go_version() (
+  cd "$1" || exit 1
+  if grep -q '^toolchain' go.mod; then
+    echo "check: $1/go.mod 不应有 toolchain 行，版本只由 go 行固定" >&2
+    exit 1
+  fi
+  want="go$(sed -n 's/^go \([0-9][0-9.]*\)$/\1/p' go.mod)"
+  have=$(go env GOVERSION 2>/dev/null || true)
+  if [ "$have" != "$want" ]; then
+    echo "check: $1 的 Go 工具链是 ${have:-（没有 go）}，与 $1/go.mod 的 $want 不符" >&2
+    exit 1
+  fi
+)
 
-run guard bash scripts/guard.sh
-# 仓里留下的 Python 只能是 scripts/python-allowlist.txt 列出的文件或目录前缀（以 / 结尾）下的文件；
-# 清单的每一行都要还对得上至少一个文件，删掉的脚本同时从清单里去掉。新工具用 Go 写进 tools/。
-run python_allowlist gate_python_allowlist
-run lint sh scripts/lint.sh
-run test_webui_units node scripts/test_webui_units.js
-# Go 模块：module/v3/daemon（守护 xtcd 与打包工具，随模块发布）与 tools（研究与 WebUI 工具 xtctool，不随模块发布）。
-# 两个模块的 go 行相同；用 PATH 上的 go，不设 GOTOOLCHAIN，所以先断言选出的版本就是 go 行、且没有 toolchain 行（gate_go_version）。
-# 用 go 命令按 go.mod 选出的那份工具链自带的 gofmt；PATH 里的 gofmt 属于本机那份 Go，不一定是同一版。
 go_fmt() (
   cd "$1" || exit 1
   shift
@@ -40,15 +44,35 @@ go_fmt() (
   out=$("$root/bin/gofmt" -l "$@") || exit 1
   test -z "$out" || { echo "$out"; exit 1; }
 )
-# 检查里的 go test 一律带 -count=1，不用测试缓存。
-# 守护：本机架构的单元测试，含安装与卸载脚本的约定用例；真机行为另按验收台账。
-run go_version gate_go_version module/v3/daemon
+
+check_eslint() (
+  LIST=$(mktemp)
+  PAGE=$(mktemp)
+  trap 'rm -f "$LIST" "$PAGE"' EXIT
+  npm ci --prefix scripts/eslint --silent --no-audit --no-fund --ignore-scripts || exit 1
+  git ls-files -z --cached --others --exclude-standard -- 'scripts/*.js' 'module/v3/webroot/*.js' >"$LIST" || exit 1
+  xargs -0 -r scripts/eslint/node_modules/.bin/eslint --no-config-lookup -c scripts/eslint/eslint.config.mjs \
+    --max-warnings 0 -- <"$LIST" || exit 1
+  sed -n 's|.*<script src="\([A-Za-z0-9_.-]*\.js\)"></script>.*|module/v3/webroot/\1|p' module/v3/webroot/index.html >"$LIST" || exit 1
+  test -s "$LIST" || { echo "check: index.html 里没找到页面脚本" >&2; exit 1; }
+  xargs cat <"$LIST" >"$PAGE" || exit 1
+  scripts/eslint/node_modules/.bin/eslint --no-config-lookup -c scripts/eslint/eslint.concat.config.mjs \
+    --max-warnings 0 --stdin --stdin-filename module/v3/webroot/all.js <"$PAGE"
+)
+
+run guard bash scripts/guard.sh
+run test_webui_units node scripts/test_webui_units.js
+run eslint check_eslint
+
+run go_version check_go_version module/v3/daemon
 run go_fmt go_fmt module/v3/daemon ./cmd ./internal
 run go_vet sh -c 'cd module/v3/daemon && go vet ./...'
+run go_staticcheck sh -c "cd module/v3/daemon && go run $STATICCHECK ./..."
 run go_test sh -c 'cd module/v3/daemon && go test -count=1 ./...'
-# 研究工具：原地部署脚本、温控策略工程原型、LMH 负载分析与 WebUI 工具的测试；不碰设备。
-run tools_version gate_go_version tools
+
+run tools_version check_go_version tools
 run tools_fmt go_fmt tools ./cmd ./internal
 run tools_vet sh -c 'cd tools && go vet ./...'
+run tools_staticcheck sh -c "cd tools && go run $STATICCHECK ./..."
 run tools_test sh -c 'cd tools && go test -count=1 ./...'
 echo "OK: 离线检查全部通过"

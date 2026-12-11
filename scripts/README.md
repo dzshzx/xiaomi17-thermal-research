@@ -8,7 +8,6 @@
 
 ```sh
 bash scripts/guard.sh            # 仓库代码规范检查，各节全跑
-sh scripts/lint.sh               # 检查器、函数复杂度与代码文件行数上限
 node scripts/test_webui_units.js # WebUI 语法与 pure.js 换算
 (cd module/v3/daemon && go vet ./... && go test -count=1 ./...)   # Go 守护单元测试（本机架构；含安装与卸载脚本约定用例）与打包清单回归
 (cd tools && go vet ./... && go test -count=1 ./...)   # 研究与 WebUI 工具：原地部署、策略工程原型、LMH 负载分析、WebUI 工具（-run 选包内用例，如 -run TestDeployInplace）
@@ -16,11 +15,9 @@ node scripts/test_webui_units.js # WebUI 语法与 pure.js 换算
 
 | 脚本 | 用途 |
 |---|---|
-| `check.sh` | **检查**：交付前离线检查的唯一清单，任一失败即停；合入（`wt land`）、手动或定时的 CI（ci.yml）与发版工作流（release.yml）都调用它 |
-| `python-allowlist.txt` | **Python 允许清单**：仓里留下的 Python 只能是这里列出的文件或目录前缀下的文件（`data/` 与 `scripts/frozen/` 两个目录），check.sh 的 `python_allowlist` 一项核对。这些脚本冻结不动；新工具用 Go 写成 xtctool 的子命令 |
-| `guard.sh` | **仓库代码规范检查**：拦写死节点路径 / shell 语法 / WebUI 写死版本号。CI 也跑 |
-| `gatelib.sh` | **检查共用函数与常量**：check.sh、lint.sh 读入的检查函数（Python 允许清单、Go 版本断言、豁免标记、`go run` 取检查器）与工具版本、上限；与别的仓逐字节相同，由同步命令 gate-sync 写入，不单独改。无副作用 |
-| `lint.sh` | **检查器与上限**：shellcheck、staticcheck、eslint 与 Go、JS 的函数认知复杂度上限（不接受 `gocognit:ignore`、`biome-ignore`、行内 `eslint-disable`，仓里不许有别的 Biome 配置）；代码文件行数上限；`data/`、`references/`、`experiments/`、`scripts/frozen/` 不查。工具版本与上限固定在 `gatelib.sh` 与 `scripts/eslint/package-lock.json` |
+| `check.sh` | **检查**：交付前离线检查的唯一清单，任一失败即停；合入（`wt land`）与发版工作流（release.yml）调用它 |
+| `python-allowlist.txt` | **Python 允许清单**：仓里留下的冻结 Python 目录记录（`data/` 与 `scripts/frozen/`）；新工具用 Go 写成 xtctool 的子命令 |
+| `guard.sh` | **仓库代码规范检查**：拦写死节点路径 / shell 语法 / WebUI 写死版本号 |
 | `xtctool webui-mock` | WebUI 离线模拟页：注入模拟 KernelSU 桥接与真实命令输出，生成可操作页面与强制深色版；`?sc=` 切换场景，写命令与提示记录在不显示的 `#mockcmds`、`#mocktoast`（role=log） |
 | `xtctool webui-agent` | WebUI 自动化：经 DevTools 协议读页面的无障碍树，按「角色 + 名字」点击、设值、读文字、截图，`audit` 核对无障碍约定，`script` 从标准输入批量执行。连无头 Chromium（`--endpoint tcp:主机:端口`）或真机模块页面（`--endpoint webview`，需 root 与管理器的 WebView 调试）。副作用：`click`、`set`、`key`、`eval` 真的操作页面，连真机时开关与保存会真的写配置；本身不启动浏览器、不碰模块文件。约定与示例见 docs/webui.md「无障碍与自动化」 |
 | `xtctool webui-vd` | 后台虚拟屏（附属小工具）：在手机上建一块看不见、不抢主屏焦点的虚拟屏，把管理器里已打开过的模块页面另开一份到上面，之后用 `xtctool webui-agent --endpoint webview` 操作。在手机 Debian 的仓库 checkout 里运行（经 `sudo nsenter` 到 Android 一侧），说明见 `xtctool webui-vd --help` 与 docs/webui.md「后台虚拟屏」。副作用：`/data/local/tmp/eta/vd` 下放 dex、命令管道与日志；启动一个 system 身份的常驻进程（`stop` 或到时自动退出，默认 30 分钟）；在管理器进程里多开一个页面实例（`stop` 时关掉）；带状态栏时系统在这块屏上放一份桌面与壁纸（随虚拟屏消失）；`build` 第一次会从 Google Maven 下载 D8（固定版本与哈希，缓存在 `~/.cache/xtc-webui-vd`）。不改模块与配置 |
@@ -65,7 +62,7 @@ node scripts/test_webui_units.js # WebUI 语法与 pure.js 换算
 
 ## 冻结件（`frozen/`）
 
-一次性研究脚本与快照，冻结不改：不新增、不修改，`lint.sh` 不查；Python 都在允许清单的 `scripts/frozen/` 一行下。新工具用 Go 写成 xtctool 的子命令。
+一次性研究脚本与快照，冻结不改：不新增、不修改；Python 都在 `scripts/frozen/` 下。新工具用 Go 写成 xtctool 的子命令。
 
 - 热控表与实际输出的离线比对：`compare_models.py`、`seq.py`、`verify_sic.py`，用法见 docs/thermal-verify.md；`analyze_synth.py` 见 docs/daily-thermal.md。
 - 反汇编与分析：`extract_debugdata.py`、`dump_symbols.py`（docs/mithermald-analysis.md）、`mca_events.py`（docs/mca-events.md）、`find_const3.py`（docs/scenario-ids.md）、`scenario_*.py`（docs/scenario-matrix.md）。本机反汇编 vendor 模块用 `references/disassembly/*.analysis.ko`（如 `aarch64-linux-gnu-objdump`）。手机端可用 MT 管理器 MCP 的原生 ELF 分析：把 `.ko` 作为 `lib/arm64-v8a/*.so` 条目放进一个 APK 工作区，再用 `mt_apk_native_inspect`、`disassemble`、`xref` 查符号与反汇编。
