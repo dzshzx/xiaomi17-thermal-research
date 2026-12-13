@@ -7,9 +7,14 @@ package layer
 
 import (
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
+
+func (f *fx) batchCurrent(src string) bool {
+	return f.l.batchCurrent(src, readManifest(filepath.Join(src, "manifest.txt")))
+}
 
 func TestSteadyBatch(t *testing.T) {
 	init := func(f *fx) { f.sync(1, "nogpu-nochg") }
@@ -18,7 +23,7 @@ func TestSteadyBatch(t *testing.T) {
 		// steady bounded hashing：只断言稳态确实走批量校验，且结果仍为接管
 		{"steady bounded hashing", func(f *fx) string {
 			init(f)
-			ok := f.l.batchCurrent(f.l.setDir("nogpu-nochg"))
+			ok := f.batchCurrent(f.l.setDir("nogpu-nochg"))
 			sync(f)
 			return s("batch=%v %s/%s", ok, f.l.State, f.l.Set)
 		}, "batch=true active/nogpu-nochg"},
@@ -176,7 +181,7 @@ func TestBatchStrictness(t *testing.T) {
 	f := newFx(t)
 	f.sync(1, "nogpu-nochg")
 	src := f.l.setDir("nogpu-nochg")
-	if !f.l.batchCurrent(src) {
+	if !f.batchCurrent(src) {
 		t.Fatal("稳态应通过批量校验")
 	}
 	man := f.cat("mod/thermal-nogpu-nochg/manifest.txt")
@@ -187,16 +192,16 @@ func TestBatchStrictness(t *testing.T) {
 		"空清单":   "\n",
 	} {
 		f.write("mod/thermal-nogpu-nochg/manifest.txt", bad)
-		if f.l.batchCurrent(src) {
+		if f.batchCurrent(src) {
 			t.Errorf("%s 不应走快路径", desc)
 		}
 	}
 	f.write("mod/thermal-nogpu-nochg/manifest.txt", man+"\n")
-	if !f.l.batchCurrent(src) {
+	if !f.batchCurrent(src) {
 		t.Error("空行应被忽略")
 	}
 	f.write("dst/.hidden", "x")
-	if !f.l.batchCurrent(src) {
+	if !f.batchCurrent(src) {
 		t.Error("隐藏名不在 glob 里，不影响快路径")
 	}
 }

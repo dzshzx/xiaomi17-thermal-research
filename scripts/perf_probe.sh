@@ -10,13 +10,11 @@ CSV=$W/perf_probe_${TS}.csv
 LOG=$W/perf_probe_${TS}.log
 P0=/sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq
 P6=/sys/devices/system/cpu/cpufreq/policy6/scaling_max_freq
-cdev() {
-  for d in /sys/class/thermal/cooling_device*; do
-    if [ "$(cat "$d/type" 2>/dev/null)" = "$1" ]; then echo "$d/cur_state"; return 0; fi
-  done
-  return 1
-}
-G=$(cdev gpu) || exit 1
+[ -r "$W/load_common.sh" ] && [ -r "$W/load_cpu.sh" ] || { echo "缺少负载脚本" >&2; exit 1; }
+. "$W/load_common.sh" || exit 1
+discover_cdevs
+G=$C36
+[ -n "$G" ] || exit 1
 [ ! -e "$W/load.pids" ] || exit 1
 BT=/sys/class/power_supply/battery/temp
 KGC=/sys/class/kgsl/kgsl-3d0/devfreq/cur_freq
@@ -28,13 +26,6 @@ O0=$(rd $P0); O6=$(rd $P6); OG=$(rd $G)
 for saved in "$O0" "$O6" "$OG"; do case "$saved" in ''|*[!0-9]*) exit 1;; esac; done
 log "=== perf_probe start === orig: p0=$O0 p6=$O6 gpu_cdev=$OG"
 
-manager=""
-stop_load() {
-  [ -n "$manager" ] || return 0
-  kill "$manager" 2>/dev/null
-  wait "$manager" 2>/dev/null
-  manager=""
-}
 finish(){
   trap - EXIT
   trap '' INT TERM HUP
@@ -52,8 +43,7 @@ echo 4396800 > $P6 2>/dev/null
 echo 0 > $G 2>/dev/null
 log "wrote: p0=$(rd $P0) p6=$(rd $P6) gpu_cdev=$(rd $G)"
 
-sh "$W/load_cpu.sh" 6 150 >/dev/null 2>&1 &
-manager=$!
+start_load 6 150
 
 first=1; i=1
 while [ $i -le 100 ]; do
