@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -221,11 +222,25 @@ func TestLoadHelpers(t *testing.T) {
 	d.expect(gpu, "4")
 	d.expect(policy+"scaling_max_freq", "2000")
 	d.put(work+"load_common.sh", d.script("load_common"))
+	d.run("perf_probe", 1, nil)
+	d.expect(gpu, "4")
+	d.expect(policy+"scaling_max_freq", "2000")
+	// 只替换忙循环，走真实的启动确认、停止请求和占用记录清理。
+	manager := d.script("load_cpu")
+	const spin = `( while [ ! -f "$STOP" ] && [ -d "/proc/$$" ]; do :; done ) &`
+	if !strings.Contains(manager, spin) {
+		t.Fatal("找不到负载循环，拒绝启动")
+	}
+	d.put(work+"load_cpu.sh", strings.Replace(manager, spin, "/bin/sleep 3 &", 1))
 	d.put("bin/sleep", `#!/bin/sh
+if [ "$1" = 0.1 ] || [ "$1" = 2 ]; then exec /bin/sleep 0.01; fi
 cat sys/class/thermal/cooling_device12/cur_state > selected
 kill -TERM "$PPID"`)
 	d.run("perf_probe", 3, nil)
 	d.expect("selected", "0")
+	if _, err := os.Stat(d.root + "/" + work + "load.pids"); !os.IsNotExist(err) {
+		t.Fatal("管理器未清理占用标记")
+	}
 	d.expect(gpu, "4")
 	d.expect(policy+"scaling_max_freq", "2000")
 }
@@ -247,4 +262,46 @@ echo bad > sys/class/power_supply/battery/temp`)
 	d.run("lmh_step", 1, []string{"FIXF=1000"}, "out", "abort", "0", "idle", "1")
 	d.expect(policy+"scaling_max_freq", "1600")
 	d.expect(traceDir+"tracing_on", "0")
+}
+
+func TestStopDoesNotReleaseLiveManager(t *testing.T) {
+	d := fixture(t)
+	const work = "data/local/tmp/thermal_work/"
+	// 测试进程模拟仍在执行退出清理的管理器。停止命令只许写停止请求。
+	owner := strconv.Itoa(os.Getpid())
+	d.put(work+"load.pids", owner)
+	d.run("load_cpu", 1, nil, "stop")
+	d.expect(work+"load.pids", owner)
+	d.expect(work+"load.stop."+owner, "")
+	d.put(work+"load.pids", "999999999")
+	d.run("load_cpu", 0, nil, "stop")
+	if _, err := os.Stat(d.root + "/" + work + "load.pids"); !os.IsNotExist(err) {
+		t.Fatal("未清理失效的管理器记录")
+	}
+}
+
+func TestRecorderIgnoresSignal(t *testing.T) {
+	d := fixture(t)
+	d.put("sys/class/kgsl/mock/gpuclk", "1000000")
+	d.put(thermal+"cooling_device71/type", "gpu")
+	d.put(thermal+"cooling_device71/cur_state", "5")
+	// 模拟录屏进程忽略 TERM，等待它就绪后再让脚本退出。
+	d.put("bin/screenrecord", `#!/bin/sh
+trap '' TERM
+echo "$$" > recorder
+exec /bin/sleep 3`)
+	d.put("bin/sleep", `#!/bin/sh
+case "$1" in
+ 3) while [ ! -s recorder ]; do /bin/sleep 0.01; done; kill -TERM "$PPID";;
+ 0.1) cat sys/class/thermal/cooling_device71/cur_state > restored;;
+esac`)
+	d.run("gpu_load", 130, nil, "-o", "out", "-c", "2", "-n", "0", "-r", "1", "-s", "0")
+	d.expect("restored", "5")
+	b, err := os.ReadFile(d.root + "/recorder")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat("/proc/" + strings.TrimSpace(string(b))); !os.IsNotExist(err) {
+		t.Fatal("录屏替身未回收")
+	}
 }

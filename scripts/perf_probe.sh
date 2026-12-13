@@ -29,8 +29,8 @@ log "=== perf_probe start === orig: p0=$O0 p6=$O6 gpu_cdev=$OG"
 finish(){
   trap - EXIT
   trap '' INT TERM HUP
-  stop_load
   echo "$O0" > $P0 2>/dev/null; echo "$O6" > $P6 2>/dev/null; echo "$OG" > $G 2>/dev/null
+  stop_load || exit 1
   log "restored: p0=$(rd $P0) p6=$(rd $P6) gpu_cdev=$(rd $G)"
 }
 
@@ -43,7 +43,7 @@ echo 4396800 > $P6 2>/dev/null
 echo 0 > $G 2>/dev/null
 log "wrote: p0=$(rd $P0) p6=$(rd $P6) gpu_cdev=$(rd $G)"
 
-start_load 6 150
+start_load 6 150 || exit 1
 
 first=1; i=1
 while [ $i -le 100 ]; do

@@ -19,14 +19,36 @@ discover_cdevs() {
 }
 
 manager=""
+session=""
 start_load() {
-  sh "$W/load_cpu.sh" "$@" >/dev/null 2>&1 &
+  session=$(mktemp -d "$W/load.XXXXXX") || return 1
+  sh "$W/load_cpu.sh" "$@" "$session" >/dev/null 2>&1 &
   manager=$!
+  tries=0
+  while [ "$tries" -lt 50 ] && kill -0 "$manager" 2>/dev/null; do
+    if [ -f "$session/ready" ]; then return 0; fi
+    sleep 0.1
+    tries=$((tries+1))
+  done
+  echo "负载管理器未就绪" >&2
+  return 1
 }
 
 stop_load() {
-  [ -n "$manager" ] || return 0
-  kill "$manager" 2>/dev/null
-  wait "$manager" 2>/dev/null
-  manager=""
+  [ -n "$session" ] || return 0
+  # 只通知本轮管理器。即使它提前退出，也不会给复用 PID 的其他进程发送信号。
+  touch "$session/stop"
+  tries=0
+  while [ -n "$manager" ] && kill -0 "$manager" 2>/dev/null; do
+    if [ "$tries" -ge 30 ]; then
+      echo "负载管理器未按时退出，保留停止请求 $session/stop" >&2
+      return 1
+    fi
+    sleep 0.1
+    tries=$((tries+1))
+  done
+  if [ -n "$manager" ]; then wait "$manager" 2>/dev/null; fi
+  rm -f "$session/ready" "$session/stop"
+  rmdir "$session"
+  session="" manager=""
 }
