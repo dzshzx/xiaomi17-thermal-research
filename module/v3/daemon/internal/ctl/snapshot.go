@@ -1,8 +1,6 @@
 package ctl
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
 	"os"
 	"sort"
 	"strconv"
@@ -26,14 +24,8 @@ func (c *ctx) snapshot() {
 	}
 	c.println("meta.version=" + propValue(c.e.ModFile("module.prop"), "version"))
 	c.println("meta.now=" + strconv.FormatInt(time.Now().Unix(), 10))
-	sha := ""
-	var raw conf.Raw
-	if b, err := os.ReadFile(c.confFile()); err == nil {
-		s := sha256.Sum256(b)
-		sha = hex.EncodeToString(s[:])
-		raw = conf.ParseRaw(b)
-	}
-	c.println("meta.conf_sha=" + sha)
+	raw := conf.ReadRaw(c.confFile())
+	c.println("meta.conf_sha=" + raw.SHA)
 	if b, err := os.ReadFile(c.stateFile()); err == nil {
 		for _, line := range splitLines(b) {
 			if strings.Contains(line, "=") {

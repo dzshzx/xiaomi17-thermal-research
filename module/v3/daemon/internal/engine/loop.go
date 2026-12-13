@@ -5,7 +5,6 @@ import (
 	"strings"
 
 	"github.com/dzshzx/xiaomi17-thermal-research/module/v3/daemon/internal/body"
-	"github.com/dzshzx/xiaomi17-thermal-research/module/v3/daemon/internal/conf"
 	"github.com/dzshzx/xiaomi17-thermal-research/module/v3/daemon/internal/layer"
 	"github.com/dzshzx/xiaomi17-thermal-research/module/v3/daemon/internal/nodes"
 	"github.com/dzshzx/xiaomi17-thermal-research/module/v3/daemon/internal/paths"
@@ -58,8 +57,7 @@ func (e *Engine) checkConf() {
 		return
 	}
 	e.confMT, e.confFound = mt, found
-	e.cfg = conf.Load(e.confPath)
-	e.confSHA = shaOf(e.confPath)
+	e.loadConfig()
 	e.l.ResetWant()
 	c := &e.cfg
 	e.Logf("config reloaded: RT=%d CH=%d TJ=%d/%d", c.RuntimeEnable, c.ChargeEnable, c.TJLayer, c.TJTarget)
