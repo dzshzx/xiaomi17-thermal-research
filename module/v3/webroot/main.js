@@ -57,15 +57,26 @@ document.addEventListener('keydown', e => {
 window.addEventListener('scroll', syncBar, { passive: true });
 
 // ==================== 读取 ====================
+let loadingLog = false;
 async function loadLog(){
+  if (loadingLog) return;
+  loadingLog = true;
   try { LOGTXT = await run(CTLQ + ' log 80'); LAST_LOG = Date.now(); renderEvents(); } catch (e) { /* 只影响事件列表：保持原样，LAST_LOG 不更新，停在总览时下次 refresh 再读；桥接故障由 snapshot 的错误框提示 */ }
+  finally { loadingLog = false; }
 }
 // 一次 snapshot 取全部：状态、配置与哈希来自同一时刻。
 // main 的 aria-busy 在读取期间为 true，页面填好后为 false：自动化工具等它变回 false 再读页面。
 async function refresh(){
+  const seq = ++snapshotSeq;
   $('main').setAttribute('aria-busy', 'true');
-  try { S = parseSnapshot(await run(CTLQ + ' snapshot')); clearErr(); }
-  catch (e) { showErr('snapshot: ' + e.message); S.meta.alive = '0'; }
+  try {
+    const raw = await run(CTLQ + ' snapshot');
+    if (seq !== snapshotSeq) return;
+    S = parseSnapshot(raw); clearErr();
+  } catch (e) {
+    if (seq !== snapshotSeq) return;
+    showErr('snapshot: ' + e.message); S.meta.alive = '0';
+  }
   render();
   if (!APPLYING) $('main').setAttribute('aria-busy', 'false');
   if (!$('pg-ov').hidden && Date.now() - LAST_LOG > 9000) loadLog();
@@ -78,6 +89,6 @@ async function loadDefaults(){
 mountIcons(document);
 (async () => {
   try { const t = localStorage.getItem('xtc_tab'); if (t && $('pg-' + t)) showTab(t); } catch (e) { /* 存储不可用时停在默认的总览页 */ }
-  await loadDefaults(); await refresh(); loadLog();
+  await loadDefaults(); await refresh();
 })();
 setInterval(() => { if (!document.hidden && !APPLYING) refresh(); }, 5000);

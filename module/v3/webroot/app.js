@@ -41,11 +41,13 @@ function run(cmd){
 function asError(val){ return val instanceof Error ? val : new Error(String(val)); }
 // 单引号包住每个 KEY=VALUE：ctl.sh 已拒绝引号、$、反引号、反斜杠与换行，这里再过一次
 function shq(s){ if (/['"$`\\\n\r]/.test(s)) throw new Error('含非法字符'); return "'" + s + "'"; }
-// 并发规则只有一条：同一时刻只有一个 apply；snapshot 随时可读
+// 保存开始时使在途快照失效，避免旧响应覆盖保存后的状态。
+let snapshotSeq = 0;
 let APPLYING = false;
 async function apply(kv){
   if (APPLYING) throw new Error('正在保存，请稍候');
   APPLYING = true;
+  snapshotSeq++;
   $('main').setAttribute('aria-busy', 'true');
   try {
     const args = Object.keys(kv).map(k => shq(k + '=' + kv[k])).join(' ');

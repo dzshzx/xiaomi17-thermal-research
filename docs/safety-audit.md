@@ -25,9 +25,9 @@
 
 ## 工程开放项
 
-1. **验收补齐**：运行中台账失效、强制限流中退出、长时间稳定性、芯片过热保护真机触发（v3满载被固件稳在约101°C，见「v3.0.0发布验收」）、无线充电。v3.0.7重写后的页面上，预设、添加与删除档位、降温缓冲、过热交还的保存只在离线模拟页上走过，真实页面上走过的保存范围见[data/releases/v3.0.7](../data/releases/v3.0.7/README.md)；用户本人在自己屏幕上对v3.0.7页面的确认尚未回报。只有本地测试、真机未专门触发的还有：v3.0.8配置缺失时补配置；v3.0.5拆分后的充电步进、芯片保险与配置层回滚分支；v3.0.2/v3.0.3真机温度跨档切换与首档以下钳位。`deploy_inplace.sh`的失败回滚只在临时目录用真实命令走过，没有在真实模块目录上触发。刷新率阈值属性读出为52，但机身46–52°C时滑动保持120Hz、logcat不出现`[Intercept] reason=thermalWarning`这一项没有在真机上验过。设备端脚本按shellcheck整理后，会开trace、施加负载或写硬件参数的那些（lmh_step、lmh_matrix、trip_guard_observe、cdef_map、hold_study、gpu_load、hotwatch的主流程，load_cpu的启动分支，trip_kprobe的start/stop）只在手机上做过语法检查。
+1. **验收补齐**：WebUI 快照与日志请求、温度图表调整后，待真机在总览和曲线页核对刷新、保存与应用状态，按 [WebUI 验收说明](webui.md) 比对保存前后的配置和两个 `conf_sha`。运行中台账失效、强制限流中退出、长时间稳定性、芯片过热保护真机触发（v3满载被固件稳在约101°C，见「v3.0.0发布验收」）、无线充电。v3.0.7重写后的页面上，预设、添加与删除档位、降温缓冲、过热交还的保存只在离线模拟页上走过，真实页面上走过的保存范围见[data/releases/v3.0.7](../data/releases/v3.0.7/README.md)；用户本人在自己屏幕上对v3.0.7页面的确认尚未回报。只有本地测试、真机未专门触发的还有：v3.0.8配置缺失时补配置；v3.0.5拆分后的充电步进、芯片保险与配置层回滚分支；v3.0.2/v3.0.3真机温度跨档切换与首档以下钳位。`deploy_inplace.sh`的失败回滚只在临时目录用真实命令走过，没有在真实模块目录上触发。刷新率阈值属性读出为52，但机身46–52°C时滑动保持120Hz、logcat不出现`[Intercept] reason=thermalWarning`这一项没有在真机上验过。设备端脚本按shellcheck整理后，会开trace、施加负载或写硬件参数的那些（lmh_step、lmh_matrix、trip_guard_observe、cdef_map、hold_study、gpu_load、hotwatch的主流程，load_cpu的启动分支，trip_kprobe的start/stop）只在手机上做过语法检查。
 2. **传感器故障策略**：合成温度有35°C兜底；芯片温度全失读与CPU上限写失败已处理，其余节点写失败后的读取核对与异常恢复仍需系统审查。CPU上限写后读取核对时若其他控制方恰好改写了cur_state，会被判为写失败并撤豁免（保守方向），真机频度未观察。
-3. **状态与并发**：充电曲线有回差（CHARGE_HYST），CPU/GPU曲线也有降温回差（RUNTIME_HYST、GPU_HYST），配置变化按完整精度mtime检测；配置并发写入、过期的锁并发接管仍开放。
+3. **状态与并发**：充电曲线有回差（CHARGE_HYST），CPU/GPU曲线也有降温回差（RUNTIME_HYST、GPU_HYST），配置变化按完整精度mtime检测；守护启动与 ctl 并发保存的排他锁已做隔离测试，待真机核实数据目录锁和配置锁的可用性。
 4. **参数约定**：CPU旧单值零档与独立withdraw的兼容；配置严格格式、阈值关系及字段范围的统一校验。`config.default.conf`的保险丝注释（「触发即撤销运行曲线并恢复充电原厂」）未区分电池/CP来源与`FUSE_CPU_KEEP`，实际CP分支和`FUSE_CPU_KEEP=1`时只撤充电。当前解释以module.md为准。
 5. **充电语义**：5000mA强制限流与实际电流响应已验证；force_val=0和全过程单位/边界标定仍开放。issue #1 第五轮C1：force_active=1后channel/adapter/jeita等投票被忽略，曲线值高于JEITA等投票时以曲线为准，这是有意保留的设计（见module.md第2节）；adapter钳位按en判断，en=1且v=0交给系统。
 6. **可观测性建议**：可分别显示模块上限、最终策略上限和固件上报限值；尚未实现，也不把频率读数自动当硬件测量。
