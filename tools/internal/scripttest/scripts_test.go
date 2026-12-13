@@ -35,7 +35,7 @@ func (d device) expect(name, want string) {
 	}
 }
 
-func (d device) run(script string, code int, env []string, args ...string) {
+func (d device) script(script string) string {
 	d.t.Helper()
 	src, err := os.ReadFile(filepath.Join("..", "..", "..", "scripts", script+".sh"))
 	if err != nil {
@@ -43,7 +43,12 @@ func (d device) run(script string, code int, env []string, args ...string) {
 	}
 	// 在副本里替换设备绝对路径，/dev/null 仍然使用宿主的空设备。
 	replace := strings.NewReplacer("/sys/", d.root+"/sys/", "/data/", d.root+"/data/", "/dev/*/", d.root+"/dev/*/")
-	d.put("run.sh", replace.Replace(string(src)))
+	return replace.Replace(string(src))
+}
+
+func (d device) run(script string, code int, env []string, args ...string) {
+	d.t.Helper()
+	d.put("run.sh", d.script(script))
 	ctx, cancel := context.WithTimeout(d.t.Context(), 5*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "sh", append([]string{"run.sh"}, args...)...)
@@ -191,4 +196,26 @@ func TestGPUInterruptedBeforeLoad(t *testing.T) {
 	if _, err := os.Stat(d.root + "/global-kill"); !os.IsNotExist(err) {
 		t.Fatal("不应按名称清理进程")
 	}
+}
+
+func TestLoadHelpers(t *testing.T) {
+	d := fixture(t)
+	const work = "data/local/tmp/thermal_work/"
+	const gpu = thermal + "cooling_device12/cur_state"
+	d.put(thermal+"cooling_device12/type", "gpu")
+	d.put(thermal+"cooling_device6/type", "gpu")
+	d.put(gpu, "4")
+	d.put("sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq", "1000")
+	d.put(work+"load_cpu.sh", "exit 0")
+	d.run("perf_probe", 1, nil)
+	d.expect(gpu, "4")
+	d.expect(policy+"scaling_max_freq", "2000")
+	d.put(work+"load_common.sh", d.script("load_common"))
+	d.put("bin/sleep", `#!/bin/sh
+cat sys/class/thermal/cooling_device12/cur_state > selected
+kill -TERM "$PPID"`)
+	d.run("perf_probe", 3, nil)
+	d.expect("selected", "0")
+	d.expect(gpu, "4")
+	d.expect(policy+"scaling_max_freq", "2000")
 }

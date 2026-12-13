@@ -42,6 +42,7 @@ node scripts/test_webui_units.js # WebUI 语法与 pure.js 换算
 | `capture_scenes.sh`、`scan_scenes*.sh` | 遍历 `sconfig` 索引抓取场景策略 |
 | `collect.sh` | 循环抓 mi_thermald 每次切场景时写出的明文 `decrypt.txt`，写到 `/data/local/tmp/thermal_work/scenes/` |
 | `fq_watch.sh` | freq_qos 事件监视 |
+| `load_common.sh` | `hotwatch.sh`、`hold_study.sh`、`perf_probe.sh` 共用的节点发现与负载清理函数，和 `load_cpu.sh` 一起放在设备的 `/data/local/tmp/thermal_work/` |
 | `hotwatch.sh`、`hold_study.sh` | 温度/限流保持行为观察 |
 | `chargelog.sh`、`load_cpu.sh` | 充电过程记录、CPU 负载施加 |
 | `gpu_load.sh` | GPU 负载施加与采样（原生 screencap\/screenrecord），含上限对照与 `gpu_clock_stats` 档位证据 |

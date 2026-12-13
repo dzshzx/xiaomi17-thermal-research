@@ -353,48 +353,45 @@ func (l *Layer) tmpClean() {
 	}
 }
 
-// validManifest 供批量和逐文件校验共用。缺字段时不能拿空哈希与读取失败的结果比较。
-func validManifest(lines []string) bool {
-	names := map[string]bool{}
-	for _, line := range lines {
+type payloadEntry struct {
+	name, stockHash, payloadHash string
+}
+
+type payloadManifest struct {
+	entries  []payloadEntry
+	names    map[string]bool
+	complete bool
+}
+
+// readManifest 只接受简单唯一的文件名和完整哈希，空清单不能用于接管。
+func readManifest(path string) *payloadManifest {
+	c, ok := readFile(path)
+	if !ok {
+		return nil
+	}
+	m := &payloadManifest{names: make(map[string]bool), complete: strings.HasSuffix(strings.TrimRight(c, " \t"), "\n")}
+	for _, line := range records(c) {
 		v := fields(line)
 		if len(v) == 0 {
 			continue
 		}
-		if len(v) != 3 || !simpleName(v[0]) || !hex64(v[1]) || !hex64(v[2]) || names[v[0]] {
-			return false
+		if len(v) != 3 || !simpleName(v[0]) || !hex64(v[1]) || !hex64(v[2]) || m.names[v[0]] {
+			return nil
 		}
-		names[v[0]] = true
+		m.names[v[0]] = true
+		m.entries = append(m.entries, payloadEntry{v[0], v[1], v[2]})
 	}
-	return len(names) > 0
+	if len(m.entries) == 0 {
+		return nil
+	}
+	return m
 }
 
-// batchCurrent 等价于 layer_batch_current：已经接管且无需换载荷时，一次核对全部原厂、载荷和目标文件。
-// 只接受简单唯一文件名和完整 SHA256；目标目录必须恰好是清单里的文件。不改任何文件或状态，
-// 失败只回到逐文件诊断/恢复路径。保留它是为了让「已接管」轮次的日志顺序与 shell 相同。
-func (l *Layer) batchCurrent(src string) bool {
-	if batchFail {
+// batchCurrent 批量核对已接管的载荷，目标目录必须恰好是清单里的文件。
+// 末行不完整或批量校验失败时，回到逐文件诊断和恢复路径。
+func (l *Layer) batchCurrent(src string, m *payloadManifest) bool {
+	if batchFail || m == nil || !m.complete {
 		return false
-	}
-	c, ok := readFile(filepath.Join(src, "manifest.txt"))
-	if !ok {
-		return false
-	}
-	type ent struct{ name, s, o string }
-	var ents []ent
-	names := map[string]bool{}
-	lines := strings.Split(c, "\n")
-	// 非完整末行不走快路径
-	if last := lines[len(lines)-1]; readVars(last, 1)[0] != "" || !validManifest(lines) {
-		return false
-	}
-	for _, line := range lines[:len(lines)-1] {
-		v := readVars(line, 4)
-		if v[0] == "" {
-			continue
-		}
-		names[v[0]] = true
-		ents = append(ents, ent{v[0], v[1], v[2]})
 	}
 	count := 0
 	for _, n := range l.dstNames() {
@@ -402,19 +399,19 @@ func (l *Layer) batchCurrent(src string) bool {
 		if !exists(p) {
 			continue
 		}
-		if !isFile(p) || !names[n] {
+		if !isFile(p) || !m.names[n] {
 			return false
 		}
 		count++
 	}
-	if count != len(ents) {
+	if count != len(m.entries) {
 		return false
 	}
 	buf := make([]byte, 32*1024)
-	for _, e := range ents {
-		if shaOfBuf(filepath.Join(l.Env.LayerOdm, e.name), buf) != e.s ||
-			shaOfBuf(filepath.Join(src, e.name), buf) != e.o ||
-			shaOfBuf(l.dst(e.name), buf) != e.o {
+	for _, e := range m.entries {
+		if shaOfBuf(filepath.Join(l.Env.LayerOdm, e.name), buf) != e.stockHash ||
+			shaOfBuf(filepath.Join(src, e.name), buf) != e.payloadHash ||
+			shaOfBuf(l.dst(e.name), buf) != e.payloadHash {
 			return false
 		}
 	}

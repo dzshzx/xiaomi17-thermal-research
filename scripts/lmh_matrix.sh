@@ -12,31 +12,37 @@ export RESTORE_HT0 RESTORE_HT1
 for z in /sys/class/thermal/thermal_zone*; do case "$(cat "$z/type")" in cpu-hw-trip-0) RESTORE_HT0=$(cat "$z/trip_point_0_temp"); export RESTORE_HT0;; cpu-hw-trip-1) RESTORE_HT1=$(cat "$z/trip_point_0_temp"); export RESTORE_HT1;; esac; done
 echo "$(cat /proc/uptime) restore_targets min=$RESTORE_MIN max=$RESTORE_MAX dyntj=$RESTORE_DTJ hwtrip=$RESTORE_HT0/$RESTORE_HT1" >> "$OUT/matrix.log"
 number() { case "$1" in ''|*[!0-9]*) return 1;; esac; [ "$1" -ge 0 ] 2>/dev/null; }
+parse_step() {
+  IFS=: read -r label cpus kind load fixf dyntj hwtrip <<EOF
+$1
+EOF
+}
 # 整组所需的恢复目标必须在第一步写入前全部读到。
 for s in $STEPS; do
-  IFS=: read -r label cpus kind load fixf dyntj hwtrip <<EOF
-$s
-EOF
+  parse_step "$s"
   if [ -n "$fixf" ]; then number "$RESTORE_MIN" && number "$RESTORE_MAX" || exit 1; fi
   if [ -n "$dyntj" ]; then number "$RESTORE_DTJ" || exit 1; fi
   if [ -n "$hwtrip" ]; then number "$RESTORE_HT0" && number "$RESTORE_HT1" || exit 1; fi
 done
-maxof() {
-  m=""
+read_temperatures() {
+  a="" b=""
   for z in /sys/class/thermal/thermal_zone*; do
-    read -r t < "$z/type" || continue
-    # shellcheck disable=SC2254 # $1 是 zone type 的通配模式（如 'cpu-1-*'），要按模式匹配
-    case "$t" in $1) read -r v < "$z/temp" && number "$v" || return 1; if [ -z "$m" ] || [ "$v" -gt "$m" ]; then m=$v; fi;; esac
+    IFS= read -r t < "$z/type" || continue
+    case "$t" in cpu-0-*|cpu-1-*) ;; *) continue;; esac
+    read -r v < "$z/temp" && number "$v" || return 1
+    case "$t" in
+      cpu-1-*) if [ -z "$a" ] || [ "$v" -gt "$a" ]; then a=$v; fi;;
+      cpu-0-*) if [ -z "$b" ] || [ "$v" -gt "$b" ]; then b=$v; fi;;
+    esac
   done
-  [ -n "$m" ] && echo "$m"
+  [ -n "$a" ] && [ -n "$b" ] &&
+    read -r bt < /sys/class/power_supply/battery/temp && number "$bt"
 }
 for s in $STEPS; do
-  IFS=: read -r label cpus kind load fixf dyntj hwtrip <<EOF
-$s
-EOF
+  parse_step "$s"
   w=0
   while [ $w -lt "$CMAX" ]; do
-    a=$(maxof 'cpu-1-*') && b=$(maxof 'cpu-0-*') && bt=$(cat /sys/class/power_supply/battery/temp) && number "$bt" ||
+    read_temperatures ||
       { echo "温度失读，停止矩阵" >&2; exit 1; }
     [ "$a" -lt "$COOL" ] && [ "$b" -lt "$COOL" ] && [ "$bt" -lt 430 ] && break
     sleep 2; w=$((w+2))

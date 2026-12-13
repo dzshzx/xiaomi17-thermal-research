@@ -289,7 +289,12 @@ func (l *Layer) Sync(want bool, set string) {
 		return
 	}
 	l.tmpClean()
-	if l.State == "active" && l.Set == set && l.batchCurrent(src) {
+	manifest := readManifest(srcMan)
+	if manifest == nil {
+		l.dropCorrupt("", " manifest.txt")
+		return
+	}
+	if l.State == "active" && l.Set == set && l.batchCurrent(src, manifest) {
 		// 保留所有权写入文件失败处理和待重启补做，不能把校验通过当成恢复已确认。
 		if !l.record() {
 			if l.dropOut("skip:record_failed") {
@@ -302,13 +307,8 @@ func (l *Layer) Sync(want bool, set string) {
 		l.State, l.Set = "active", set
 		return
 	}
-	c, ok := readFile(srcMan)
-	lines := records(c)
-	if !ok || !validManifest(lines) {
-		l.dropCorrupt("", " manifest.txt")
-		return
-	}
-	total, bad, pbad := l.checkPayload(src, lines)
+	entries := manifest.entries
+	bad, pbad := l.checkPayload(src, entries)
 	if bad != "" || pbad != "" {
 		l.dropCorrupt(bad, pbad)
 		return
@@ -332,35 +332,29 @@ func (l *Layer) Sync(want bool, set string) {
 		l.out("skip:record_failed")
 		return
 	}
-	if l.match(srcMan) == total {
+	if l.match(srcMan) == len(entries) {
 		// 文件已就位：阈值由 TJStep 持有；先前没确认的服务重启在这里按退避补上，让它加载当前文件
 		l.lay.rsDTJ = false
 		l.tdTry()
 		l.State, l.Set = "active", set
 		return
 	}
-	l.applyPayload(set, src, srcMan, lines, total)
+	l.applyPayload(set, src, srcMan, entries)
 }
 
-// checkPayload 逐行核对载荷清单：原厂文件与载荷文件的哈希；返回有效行数与两类不一致的文件名（各带前导空格）。
-func (l *Layer) checkPayload(src string, lines []string) (int, string, string) {
-	total := 0
+// checkPayload 分别返回原厂文件和载荷文件哈希不一致的文件名，保留清单顺序。
+func (l *Layer) checkPayload(src string, entries []payloadEntry) (string, string) {
 	var bad, pbad string
 	buf := make([]byte, 32*1024)
-	for _, line := range lines {
-		v := readVars(line, 3)
-		if v[0] == "" {
-			continue
+	for _, e := range entries {
+		if shaOfBuf(filepath.Join(l.Env.LayerOdm, e.name), buf) != e.stockHash {
+			bad += " " + e.name
 		}
-		total++
-		if shaOfBuf(filepath.Join(l.Env.LayerOdm, v[0]), buf) != v[1] {
-			bad += " " + v[0]
-		}
-		if shaOfBuf(filepath.Join(src, v[0]), buf) != v[2] {
-			pbad += " " + v[0]
+		if shaOfBuf(filepath.Join(src, e.name), buf) != e.payloadHash {
+			pbad += " " + e.name
 		}
 	}
-	return total, bad, pbad
+	return bad, pbad
 }
 
 // dropCorrupt 处理原厂不匹配或载荷损坏：撤下本模块文件并报 skip（撤不净时 dropOut 已报 error:revert），日志记下不一致的文件名。
@@ -400,22 +394,18 @@ func (l *Layer) foreignFiles() string {
 }
 
 // applyPayload 把载荷逐个放进目标目录并核对；失败时撤回，成功后记录所有权并要求服务重启加载。
-func (l *Layer) applyPayload(set, src, srcMan string, lines []string, total int) {
+func (l *Layer) applyPayload(set, src, srcMan string, entries []payloadEntry) {
 	_ = os.MkdirAll(l.Env.LayerDst, 0o755)
 	// 每个文件先写到同目录隐藏临时名、核对哈希后再改名：复制中途失败不会在正式文件名留下半截文件
 	// 放入或覆盖之前先记待重启并写入文件：放到一半被结束，新实例看到文件已就位也会补重启
 	cfail, mvold := false, false
 	thold := l.tdHold()
 	ops := l.ops()
-	for _, line := range lines {
-		v := readVars(line, 3)
-		name := v[0]
-		if name == "" {
-			continue
-		}
+	for _, e := range entries {
+		name := e.name
 		tmp := l.dst(".xtc." + name + ".tmp")
 		_ = ops.remove(tmp)
-		if ops.copy(filepath.Join(src, name), tmp) == nil && shaOf(tmp) == v[2] {
+		if ops.copy(filepath.Join(src, name), tmp) == nil && shaOf(tmp) == e.payloadHash {
 			_ = os.Chmod(tmp, 0o771)
 			l.Sys.Chown(tmp)
 			target := l.dst(name)
@@ -448,7 +438,7 @@ func (l *Layer) applyPayload(set, src, srcMan string, lines []string, total int)
 		l.out(state)
 		l.logf("layer: %s", reason)
 	}
-	if cfail || l.match(srcMan) != total {
+	if cfail || l.match(srcMan) != len(entries) {
 		rollback("skip:copy_failed", "copy failed, reverted")
 		return
 	}
@@ -463,7 +453,7 @@ func (l *Layer) applyPayload(set, src, srcMan string, lines []string, total int)
 	l.lay.rsWait = 0
 	l.tdTry()
 	l.State, l.Set = "active", set
-	l.logf("layer: applied %d files (%s)", total, set)
+	l.logf("layer: applied %d files (%s)", len(entries), set)
 }
 
 // Tick 等价于 layer_tick，主循环每轮（2 秒）调用：期望变化、配置重载（engine 清空期望）或到期时同步。
