@@ -10,7 +10,14 @@ CSV=$W/perf_probe_${TS}.csv
 LOG=$W/perf_probe_${TS}.log
 P0=/sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq
 P6=/sys/devices/system/cpu/cpufreq/policy6/scaling_max_freq
-G=/sys/class/thermal/cooling_device36/cur_state
+cdev() {
+  for d in /sys/class/thermal/cooling_device*; do
+    if [ "$(cat "$d/type" 2>/dev/null)" = "$1" ]; then echo "$d/cur_state"; return 0; fi
+  done
+  return 1
+}
+G=$(cdev gpu) || exit 1
+[ ! -e "$W/load.pids" ] || exit 1
 BT=/sys/class/power_supply/battery/temp
 KGC=/sys/class/kgsl/kgsl-3d0/devfreq/cur_freq
 
@@ -18,16 +25,26 @@ rd(){ cat "$1" 2>/dev/null | tr -d ' \r\n'; }
 log(){ echo "$(date '+%F %T') $*" >> "$LOG"; }
 
 O0=$(rd $P0); O6=$(rd $P6); OG=$(rd $G)
+for saved in "$O0" "$O6" "$OG"; do case "$saved" in ''|*[!0-9]*) exit 1;; esac; done
 log "=== perf_probe start === orig: p0=$O0 p6=$O6 gpu_cdev=$OG"
 
+manager=""
+stop_load() {
+  [ -n "$manager" ] || return 0
+  kill "$manager" 2>/dev/null
+  wait "$manager" 2>/dev/null
+  manager=""
+}
 finish(){
-  touch $W/load.stop 2>/dev/null
-  sleep 3; rm -f $W/load.pids 2>/dev/null
+  trap - EXIT
+  trap '' INT TERM HUP
+  stop_load
   echo "$O0" > $P0 2>/dev/null; echo "$O6" > $P6 2>/dev/null; echo "$OG" > $G 2>/dev/null
   log "restored: p0=$(rd $P0) p6=$(rd $P6) gpu_cdev=$(rd $G)"
 }
 
-trap 'log "trap INT/TERM"; finish; exit 3' INT TERM HUP
+trap finish EXIT
+trap 'log "trap INT/TERM"; exit 3' INT TERM HUP
 
 echo 'epoch,batt_t,p0_max,p0_cur,p6_max,p6_cur,gpu_cdev,kgsl_cur' > "$CSV"
 echo 3628800 > $P0 2>/dev/null
@@ -35,7 +52,8 @@ echo 4396800 > $P6 2>/dev/null
 echo 0 > $G 2>/dev/null
 log "wrote: p0=$(rd $P0) p6=$(rd $P6) gpu_cdev=$(rd $G)"
 
-sh $W/load_cpu.sh 6 >/dev/null 2>&1 &
+sh "$W/load_cpu.sh" 6 150 >/dev/null 2>&1 &
+manager=$!
 
 first=1; i=1
 while [ $i -le 100 ]; do
@@ -48,7 +66,7 @@ while [ $i -le 100 ]; do
       first=0; log "REVERT: +${i}s p0=$P0M p6=$P6M gpu_cdev=$GC"
     fi
   fi
-  case "$B" in ''|*[!0-9]*) ;; *) if [ "$B" -ge 460 ]; then log "fuse batt=$B at +${i}s"; break; fi;; esac
+  case "$B" in ''|*[!0-9]*) log '电池温度读取失败'; exit 1;; *) if [ "$B" -ge 460 ]; then log "fuse batt=$B at +${i}s"; break; fi;; esac
   i=$((i+1)); sleep 1
 done
 

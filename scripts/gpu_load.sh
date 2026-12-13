@@ -79,19 +79,17 @@ hz2m() { echo "$(( ${1:-0} / 1000000 ))"; }
 PIDS=""
 ORIG_CEIL=""
 cleanup() {
-  trap - EXIT INT TERM
+  trap - EXIT
+  trap '' INT TERM HUP
   for pid in $PIDS; do kill "$pid" 2>/dev/null; done
-  sleep 1
-  for pid in $PIDS; do kill -9 "$pid" 2>/dev/null; done
-  # 收尾：按**精确进程名**清残留（-x 不会误伤本脚本自身）
-  pkill -x screencap 2>/dev/null
-  pkill -x screenrecord 2>/dev/null
+  for pid in $PIDS; do wait "$pid" 2>/dev/null; done
   if [ -n "$ORIG_CEIL" ] && [ -n "$CDEV_GPU" ]; then
     echo "$ORIG_CEIL" > "$CDEV_GPU/cur_state" 2>/dev/null
   fi
   rm -rf "$TMPD" 2>/dev/null
 }
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
+trap 'exit 130' INT TERM HUP
 
 log "=== gpu_load 开始 $(date '+%F %T') ==="
 log "负载: 合成 ${N_CAP} 路 (screencap) + 编码 ${N_REC} 路 (screenrecord)   时长 ${RUN_S}s"
@@ -100,6 +98,7 @@ log "冷却设备: type=gpu -> ${CDEV_GPU:-未找到} ；type=kgsl -> ${CDEV_KGS
 
 if [ -n "$CEIL_STATE" ] && [ -n "$CDEV_GPU" ]; then
   ORIG_CEIL=$(rd "$CDEV_GPU/cur_state")
+  case "$ORIG_CEIL" in ''|*[!0-9]*) ORIG_CEIL=""; exit 1;; esac
   log "上限覆盖: 冷却设备 gpu $ORIG_CEIL -> $CEIL_STATE（退出自动还原）"
   echo "$CEIL_STATE" > "$CDEV_GPU/cur_state" 2>/dev/null
   sleep 1
@@ -111,7 +110,16 @@ printf 'epoch,sec,gpuclk_hz,max_gpuclk_hz,busy_pct,pwrlevel,cdev_gpu,cdev_kgsl,b
 
 i=0
 while [ "$i" -lt "$N_CAP" ]; do
-  ( while : ; do screencap -p /dev/null 2>/dev/null; done ) &
+  (
+    cap=""
+    trap '[ -z "$cap" ] || kill "$cap" 2>/dev/null; exit 0' TERM HUP INT
+    while :; do
+      screencap -p /dev/null 2>/dev/null &
+      cap=$!
+      wait "$cap"
+      cap=""
+    done
+  ) &
   PIDS="$PIDS $!"
   i=$((i + 1))
 done

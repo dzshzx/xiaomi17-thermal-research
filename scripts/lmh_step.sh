@@ -39,18 +39,24 @@ BATT=/sys/class/power_supply/battery/temp
 USB=/sys/class/power_supply/usb/online
 # scaling_min/max 读取的是所有 QoS 客户端汇总后的值，而非本脚本自己的请求；
 # lmh_matrix.sh 会在任何写入前先捕获原始值并传入。
-ORIG_MIN=${RESTORE_MIN:-$(cat $P6/scaling_min_freq)}; ORIG_MAX=${RESTORE_MAX:-$(cat $P6/scaling_max_freq)}; ORIG_DTJ=${RESTORE_DTJ:-$(cat $DTJ)}
+ORIG_MIN=${RESTORE_MIN-$(cat $P6/scaling_min_freq)}; ORIG_MAX=${RESTORE_MAX-$(cat $P6/scaling_max_freq)}; ORIG_DTJ=${RESTORE_DTJ-$(cat $DTJ)}
 TRIP1=""; HT0=""; HT1=""
 for z in /sys/class/thermal/thermal_zone*; do
   case "$(cat "$z/type")" in cpu-hw-trip-0) HT0=$z/trip_point_0_temp;; cpu-hw-trip-1) HT1=$z/trip_point_0_temp; TRIP1=$z/temp;; esac
 done
 if [ -n "$HWTRIP" ]; then [ -n "$HT0" ] && [ -n "$HT1" ] || { echo "cpu-hw-trip zones not found"; exit 1; }; fi
-ORIG_HT0=${RESTORE_HT0:-$(cat "$HT0" 2>/dev/null)}; ORIG_HT1=${RESTORE_HT1:-$(cat "$HT1" 2>/dev/null)}
-LP=""
+ORIG_HT0=${RESTORE_HT0-$(cat "$HT0" 2>/dev/null)}; ORIG_HT1=${RESTORE_HT1-$(cat "$HT1" 2>/dev/null)}
+number() { case "$1" in ''|*[!0-9]*) return 1;; esac; [ "$1" -ge 0 ] 2>/dev/null; }
+if [ -n "$FIXF" ]; then number "$ORIG_MIN" && number "$ORIG_MAX" || exit 1; fi
+if [ -n "$DYNTJ" ]; then number "$ORIG_DTJ" || exit 1; fi
+if [ -n "$HWTRIP" ]; then number "$ORIG_HT0" && number "$ORIG_HT1" || exit 1; fi
+number "$ABORT_BATT" && number "$ABORT_TJ" || exit 2
+LP=""; SP=""; PP=""; TI=""
 log() { echo "$(cut -d' ' -f1 /proc/uptime) $*" >> "$D/hold.log"; }
 
 restore() {
-  for p in $LP; do kill "$p" 2>/dev/null; done
+  for p in $LP; do kill "$p" 2>/dev/null; wait "$p" 2>/dev/null; done
+  LP=""
   if [ -n "$FIXF" ]; then
     echo "$ORIG_MIN" > $P6/scaling_min_freq; echo "$ORIG_MAX" > $P6/scaling_max_freq
     log "restore policy6 min=$(cat $P6/scaling_min_freq) max=$(cat $P6/scaling_max_freq)"
@@ -64,9 +70,16 @@ restore() {
     log "restore hwtrip=$(cat "$HT0")/$(cat "$HT1") dyntj=$(cat $DTJ)"
   fi
 }
-cleanup() { restore; FIXF=""; DYNTJ=""; HWTRIP=""; }
-trap cleanup EXIT
-trap 'cleanup; exit 130' INT TERM HUP
+cleanup() {
+  trap - EXIT
+  trap '' INT TERM HUP
+  restore
+  for p in $SP $PP; do kill "$p" 2>/dev/null; wait "$p" 2>/dev/null; done
+  if [ -n "$TI" ]; then
+    echo 0 > "$TI/tracing_on"
+    echo > "$TI/set_event"
+  fi
+}
 
 : > "$D/sensors.tsv"
 for z in /sys/class/thermal/thermal_zone*; do
@@ -79,6 +92,27 @@ C0P=$(awk -F'\t' '$1=="c0"{printf "%s ", $3}' "$D/sensors.tsv")
 C1N=$(awk -F'\t' '$1=="c1"{printf ",%s", $2}' "$D/sensors.tsv")
 C0N=$(awk -F'\t' '$1=="c0"{printf ",%s", $2}' "$D/sensors.tsv")
 
+maxtj() {
+  [ -n "$C1P" ] && [ -n "$C0P" ] || return 1
+  m=0
+  for p in $C1P $C0P; do
+    read -r v < "$p" && number "$v" || return 1
+    [ "$v" -gt "$m" ] && m=$v
+  done
+  echo "$m"
+}
+safe() {
+  if ! { read -r b < "$BATT" && number "$b" && read -r u < "$USB" && t=$(maxtj); }; then
+    log "ABORT sensor"; echo "ABORT sensor" >> "$D/meta.txt"; return 1
+  fi
+  if [ "$b" -ge "$ABORT_BATT" ] || [ "$u" != 0 ] || [ "$t" -ge "$ABORT_TJ" ]; then
+    log "ABORT batt=$b usb=$u tj=$t"; echo "ABORT batt=$b usb=$u tj=$t" >> "$D/meta.txt"; return 1
+  fi
+  return 0
+}
+safe || exit 1
+trap cleanup EXIT
+trap 'exit 130' INT TERM HUP
 TI=/sys/kernel/tracing/instances/eta_lmh
 [ -d $TI ] || mkdir $TI
 echo 0 > $TI/tracing_on
@@ -126,7 +160,6 @@ SP=$!
 taskset "$SMASK" simpleperf stat -e cpu-cycles,instructions -a --per-core --interval 100 --duration $SAMP_DUR -o "$D/cycles.txt" >/dev/null 2>"$D/simpleperf.err" &
 PP=$!
 
-maxtj() { m=0; for p in $C1P $C0P; do read -r v < "$p"; [ "$v" -gt "$m" ] && m=$v; done; echo "$m"; }
 enforce() {
   if [ -n "$FIXF" ]; then
     read -r a < $P6/scaling_max_freq; read -r b < $P6/scaling_min_freq
@@ -149,37 +182,34 @@ enforce() {
     fi
   fi
 }
-safe() {
-  read -r b < $BATT; read -r u < $USB; t=$(maxtj)
-  if [ "$b" -ge "$ABORT_BATT" ] || [ "$u" != 0 ] || [ "$t" -ge "$ABORT_TJ" ]; then
-    log "ABORT batt=$b usb=$u tj=$t"; echo "ABORT batt=$b usb=$u tj=$t" >> "$D/meta.txt"; return 1
-  fi
-  return 0
-}
 hold_for() { # 参数为秒数；按 10 Hz 维持负载，按 40 Hz 做安全检查
   n=$(( $1 * 10 )); i=0
   while [ $i -lt $n ]; do
-    enforce
-    j=0; while [ $j -lt 4 ]; do safe || return 1; usleep 25000; j=$((j+1)); done
+    j=0
+    while [ "$j" -lt 4 ]; do
+      safe || return 1
+      if [ "$j" = 0 ]; then enforce; fi
+      usleep 25000
+      j=$((j+1))
+    done
     i=$((i+1))
   done
   return 0
 }
 
 ABORTED=0
-hold_for "$PRE" || ABORTED=1
+hold_for "$PRE" && safe || ABORTED=1
 if [ $ABORTED = 0 ]; then
   [ -n "$TRIP1" ] && echo "pre_load trip1=$(cat "$TRIP1") dyntj=$(cat $DTJ) p6=$(cat $P6/scaling_min_freq)/$(cat $P6/scaling_max_freq)" >> "$D/meta.txt"
   echo "load_start=$(cat /proc/uptime)" >> "$D/meta.txt"
-  IFS_SAVE=$IFS; IFS=,
-  for c in $CPUS; do
+  for c in $(printf %s "$CPUS" | tr , " "); do
+    number "$c" || exit 2
     case "$KIND" in
       spin) taskset "$(printf %x $((1<<c)))" busybox timeout "$LOAD" sh -c 'while :; do :; done' & LP="$LP $!";;
       sha)  taskset "$(printf %x $((1<<c)))" busybox timeout "$LOAD" sha256sum /dev/zero >/dev/null & LP="$LP $!";;
       idle) :;;
     esac
   done
-  IFS=$IFS_SAVE
   hold_for "$LOAD" || ABORTED=1
   for p in $LP; do kill "$p" 2>/dev/null; wait "$p" 2>/dev/null; done; LP=""
   echo "load_end=$(cat /proc/uptime)" >> "$D/meta.txt"
@@ -190,12 +220,15 @@ if [ -n "$FIXF" ]; then
   log "release policy6 min=$(cat $P6/scaling_min_freq) max=$(cat $P6/scaling_max_freq)"; FIXF=""
 fi
 if [ $ABORTED = 0 ]; then hold_for "$POST" || ABORTED=1; fi
-cleanup
-wait $SP 2>/dev/null
-kill $PP 2>/dev/null; wait $PP 2>/dev/null
+restore
+FIXF=""; DYNTJ=""; HWTRIP=""
+if [ "$ABORTED" = 1 ]; then kill "$SP" 2>/dev/null; fi
+wait "$SP" 2>/dev/null; SP=""
+kill "$PP" 2>/dev/null; wait "$PP" 2>/dev/null; PP=""
 echo 0 > $TI/tracing_on
 cat $TI/trace > "$D/trace.txt"
 echo > $TI/set_event
+TI=""
 echo "uptime_end=$(cat /proc/uptime) aborted=$ABORTED final policy6=$(cat $P6/scaling_min_freq)/$(cat $P6/scaling_max_freq) dyntj=$(cat $DTJ) hwtrip=$(cat "$HT0" 2>/dev/null)/$(cat "$HT1" 2>/dev/null)" >> "$D/meta.txt"
 echo "DONE $D rows=$(($(wc -l < "$D/fast.csv")-1)) aborted=$ABORTED"
 [ $ABORTED = 0 ]

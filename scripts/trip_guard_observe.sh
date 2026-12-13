@@ -14,33 +14,52 @@ case "$B0" in ''|*[!0-9]*) exit 2;; esac
 mkdir -p "$OUT" || exit 1
 L=$OUT/guard.log
 TM=/sys/class/thermal/thermal_message
-HT0=""; HT1=""; SENS=""
+HT0=""; HT1=""; SENS=""; C0=""; C1=""
 for z in /sys/class/thermal/thermal_zone*; do
   case "$(cat "$z/type")" in
     cpu-hw-trip-0) HT0=$z/trip_point_0_temp;;
     cpu-hw-trip-1) HT1=$z/trip_point_0_temp;;
-    cpu-0-*|cpu-1-*|cpullc-*) SENS="$SENS $z/temp";;
+    cpu-0-*) C0=1; SENS="$SENS $z/temp";;
+    cpu-1-*) C1=1; SENS="$SENS $z/temp";;
+    cpullc-*) SENS="$SENS $z/temp";;
   esac
 done
 [ -n "$HT0" ] && [ -n "$HT1" ] || { echo "no hw-trip" >> "$L"; exit 1; }
 O0=$(cat "$HT0"); O1=$(cat "$HT1")
+number() { case "$1" in ''|*[!0-9]*) return 1;; esac; [ "$1" -ge 0 ] 2>/dev/null; }
+number "$O0" && number "$O1" && [ -n "$C0" ] && [ -n "$C1" ] || exit 1
+check_temps() {
+  m=0
+  for p in $SENS; do
+    read -r v < "$p" && number "$v" || return 1
+    [ "$v" -gt "$m" ] && m=$v
+  done
+  bt=$(cat /sys/class/power_supply/battery/temp) && number "$bt" &&
+    [ "$m" -lt "$ABT" ] && [ "$bt" -lt 470 ]
+}
 up() { cut -d. -f1 /proc/uptime; }
 now() { echo "$(cut -d' ' -f1 /proc/uptime) $(date +%T)"; }
 ctx() { echo "dyntj=$(cat $TM/dynamic_tj) sconfig=$(cat $TM/sconfig) screen=$(cat $TM/screen_state) usb=$(cat /sys/class/power_supply/usb/online) mitd=$(pidof mi_thermald)"; }
 apply() { echo "$TGT" > "$HT0" 2>>"$OUT/write.err"; echo "$TGT" > "$HT1" 2>>"$OUT/write.err"; }
 restore() {
+  trap - EXIT
+  trap '' INT TERM HUP
   echo "$O0" > "$HT0"; echo "$O1" > "$HT1"
   echo "$(now) RESTORE ht=$(cat "$HT0")/$(cat "$HT1") $(ctx)" >> "$L"
   sh /data/local/tmp/eta/trip_kprobe.sh stop "$OUT/kprobe.txt" >> "$OUT/kprobe.stop" 2>&1
 }
-trap 'restore; exit 0' INT TERM HUP
+check_temps || exit 1
+trap restore EXIT
+trap 'exit 130' INT TERM HUP
 sh /data/local/tmp/eta/trip_kprobe.sh start reads > "$OUT/kprobe.start" 2>&1
 echo "$(now) START orig=$O0/$O1 target=$TGT dur=$DUR backoff=$B0 abort_tj=$ABT $(ctx)" >> "$L"
+check_temps || exit 1
 apply
 echo "$(now) SET ht=$(cat "$HT0")/$(cat "$HT1") $(ctx)" >> "$L"
 END=$(( $(up) + DUR ))
 PC=""; HB=0; N=0; R=0; BO=$B0; PEND=0; DUE=0; LASTAPPLY=$(up); LASTOW=0
 while [ "$(up)" -lt "$END" ]; do
+  check_temps || { echo "$(now) ABORT 温度失读或超限" >> "$L"; exit 1; }
   a=$(cat "$HT0"); b=$(cat "$HT1"); c=$(ctx); t=$(up)
   if [ "$PEND" = 0 ] && { [ "$a" != "$TGT" ] || [ "$b" != "$TGT" ]; }; then
     N=$((N+1))
@@ -54,11 +73,6 @@ while [ "$(up)" -lt "$END" ]; do
   fi
   if [ "$PEND" = 0 ] && [ "$BO" -gt "$B0" ] && [ $((t - LASTOW)) -ge 60 ]; then BO=$B0; echo "$(now) BACKOFF_RESET" >> "$L"; fi
   if [ "$c" != "$PC" ]; then echo "$(now) CTX $c ht=$a/$b" >> "$L"; PC=$c; fi
-  m=0; for p in $SENS; do read -r v < "$p"; [ "$v" -gt "$m" ] && m=$v; done
-  bt=$(cat /sys/class/power_supply/battery/temp)
-  if [ "$m" -ge "$ABT" ] || [ "$bt" -ge 470 ]; then
-    echo "$(now) ABORT cpu_max=$m batt=$bt" >> "$L"; restore; exit 0
-  fi
   HB=$((HB+1)); [ $((HB % 60)) = 0 ] && echo "$(now) HB cpu_max=$m batt=$bt overwrites=$N reapplies=$R" >> "$L"
   usleep 500000
 done
