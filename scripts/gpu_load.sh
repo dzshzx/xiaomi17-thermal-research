@@ -78,14 +78,49 @@ hz2m() { echo "$(( ${1:-0} / 1000000 ))"; }
 
 PIDS=""
 ORIG_CEIL=""
+# shell 可能已经回收了退出的子进程，发信号前核实 PID 仍属于本脚本。
+running_child() {
+  IFS= read -r statline 2>/dev/null < "/proc/$1/stat" || return 1
+  fields=${statline##*) }
+  case "$fields" in "Z "*) return 1;; ?\ "$$ "*) return 0;; *) return 1;; esac
+}
 cleanup() {
   trap - EXIT
   trap '' INT TERM HUP
-  for pid in $PIDS; do kill "$pid" 2>/dev/null; done
-  for pid in $PIDS; do wait "$pid" 2>/dev/null; done
   if [ -n "$ORIG_CEIL" ] && [ -n "$CDEV_GPU" ]; then
     echo "$ORIG_CEIL" > "$CDEV_GPU/cur_state" 2>/dev/null
   fi
+  for pid in $PIDS; do
+    if running_child "$pid"; then kill "$pid" 2>/dev/null; fi
+  done
+  tries=0
+  while [ "$tries" -lt 10 ]; do
+    live=""
+    for pid in $PIDS; do
+      if running_child "$pid"; then
+        live="$live $pid"
+      elif ! kill -0 "$pid" 2>/dev/null; then
+        wait "$pid" 2>/dev/null
+      fi
+    done
+    PIDS=$live
+    [ -n "$PIDS" ] || break
+    sleep 0.1
+    tries=$((tries+1))
+  done
+  for pid in $PIDS; do
+    if running_child "$pid"; then kill -KILL "$pid" 2>/dev/null; fi
+    tries=0
+    while running_child "$pid" && [ "$tries" -lt 5 ]; do
+      sleep 0.1
+      tries=$((tries+1))
+    done
+    if running_child "$pid"; then
+      echo "未确认子进程 $pid 退出" >&2
+    elif ! kill -0 "$pid" 2>/dev/null; then
+      wait "$pid" 2>/dev/null
+    fi
+  done
   rm -rf "$TMPD" 2>/dev/null
 }
 trap cleanup EXIT
@@ -112,7 +147,15 @@ i=0
 while [ "$i" -lt "$N_CAP" ]; do
   (
     cap=""
-    trap '[ -z "$cap" ] || kill "$cap" 2>/dev/null; exit 0' TERM HUP INT
+    stop_capture() {
+      trap '' TERM HUP INT
+      if [ -n "$cap" ]; then
+        kill -KILL "$cap" 2>/dev/null
+        wait "$cap" 2>/dev/null
+      fi
+      exit 0
+    }
+    trap stop_capture TERM HUP INT
     while :; do
       screencap -p /dev/null 2>/dev/null &
       cap=$!

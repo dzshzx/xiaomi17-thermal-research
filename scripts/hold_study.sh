@@ -40,11 +40,11 @@ echo "cpu0 2745600" > $T/cpu_limits; echo "cpu6 2880000" > $T/cpu_limits
 sleep 1
 
 echo "== load 4 procs ==" | tee -a $LOG
-start_load 4 120
+start_load 4 120 || exit 1
 sleep 2
 for i in $(seq 1 12); do snap; sleep 5; done
 echo "== stop load ==" | tee -a $LOG
-stop_load
+stop_load || exit 1
 sleep 2
 for i in $(seq 1 4); do snap; sleep 5; done
 echo "== done ==" | tee -a $LOG

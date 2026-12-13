@@ -25,10 +25,10 @@ echo "load start $(date '+%T')" >> $OUT
 trap stop_load EXIT
 trap 'exit 130' INT TERM HUP
 [ ! -e "$W/load.pids" ] || exit 1
-start_load 8 300
+start_load 8 300 || exit 1
 i=1
 while [ $i -le 48 ]; do snap "L$i"; sleep 5; i=$((i+1)); done
 echo "load stop $(date '+%T')" >> $OUT
-stop_load
+stop_load || exit 1
 sleep 5; snap FINAL
 echo "DONE $(date '+%T')" >> $OUT
