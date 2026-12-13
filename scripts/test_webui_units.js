@@ -620,13 +620,19 @@ const refreshDone = (async () => {
   const main = jsFiles[srcs.indexOf('main.js')];
   const reads = main.slice(main.indexOf('let loadingLog'), main.indexOf('// ==================== 启动'));
   const calls = [], errors = [];
-  const c = { calls, errors, $: () => ({ setAttribute() {}, hidden: false }), render() {}, renderEvents() {} };
+  const mainEl = { busy: 'false', setAttribute(k, v){ this.busy = v; }, getAttribute(){ return this.busy; } };
+  const c = { calls, errors, $: id => id === 'main' ? mainEl : { hidden: false }, render() {}, renderEvents() {},
+    document: { hidden: false }, setInterval: fn => { c.timer = fn; } };
   vm.runInNewContext(pure + jsFiles[srcs.indexOf('app.js')] + reads + `
     run = cmd => new Promise((resolve, reject) => calls.push({ cmd, resolve, reject }));
     clearErr = () => {};
     showErr = msg => errors.push(msg);
     this.snapshot = () => S;`, c);
-  const first = c.refresh(), second = c.refresh();
+  vm.runInNewContext(main.slice(main.lastIndexOf('setInterval(')), c);
+  const first = c.refresh();
+  c.timer();
+  assert.strictEqual(calls.length, 1, '定时器不应反复覆盖慢请求');
+  const second = c.refresh();
   const saved = c.apply({ ENABLE: '1' });
   calls[2].resolve('');
   await Promise.resolve();

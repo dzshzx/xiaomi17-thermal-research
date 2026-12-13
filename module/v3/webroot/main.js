@@ -91,4 +91,7 @@ mountIcons(document);
   try { const t = localStorage.getItem('xtc_tab'); if (t && $('pg-' + t)) showTab(t); } catch (e) { /* 存储不可用时停在默认的总览页 */ }
   await loadDefaults(); await refresh();
 })();
-setInterval(() => { if (!document.hidden && !APPLYING) refresh(); }, 5000);
+// 慢请求跨过下一次定时刷新时，等它完成，避免每次响应都被后来的请求作废。
+setInterval(() => {
+  if (!document.hidden && !APPLYING && $('main').getAttribute('aria-busy') !== 'true') refresh();
+}, 5000);
