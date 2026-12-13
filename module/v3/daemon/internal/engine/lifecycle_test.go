@@ -3,6 +3,8 @@ package engine
 // 启动段、单实例锁、主循环整轮、state.txt、日志与退出路径。
 
 import (
+	"crypto/sha256"
+	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -213,6 +215,40 @@ func TestModuleDirGone(t *testing.T) {
 			break
 		}
 	}
+}
+
+func shaOf(path string) string {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return ""
+	}
+	return fmt.Sprintf("%x", sha256.Sum256(b))
+}
+
+// 管道内容只能读一次，第二次读取会得到空文件，稳定复现两次读取内容不一致。
+func TestReloadHashesLoadedBytes(t *testing.T) {
+	f := newFx(t, "")
+	e := f.start()
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Close()
+	const raw = "ENABLE=0\n"
+	if _, err := w.WriteString(raw); err != nil {
+		w.Close()
+		t.Fatal(err)
+	}
+	if err := w.Close(); err != nil {
+		t.Fatal(err)
+	}
+	e.confPath = fmt.Sprintf("/proc/self/fd/%d", r.Fd())
+	e.confFound = false
+	e.checkConf()
+	if e.cfg.Enable != 0 {
+		t.Fatal("未加载管道内的配置")
+	}
+	eq(t, "生效配置的哈希", e.confSHA, fmt.Sprintf("%x", sha256.Sum256([]byte(raw))))
 }
 
 // 配置热重载：mtime 变化（含同一秒内的亚秒变化，v3 改进）→ 重新加载、重算 conf_sha、要求配置层下一轮同步

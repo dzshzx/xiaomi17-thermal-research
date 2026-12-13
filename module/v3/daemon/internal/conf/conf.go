@@ -6,6 +6,8 @@
 package conf
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"os"
 	"strconv"
 	"strings"
@@ -113,7 +115,8 @@ func (c Config) Values() []string {
 // 规则与守护 load_conf 和 ctl get 相同：以 # 开头的行跳过，没有 = 的行跳过，空值等同缺项。
 type Raw struct {
 	m     map[string]string
-	Found bool // 文件存在且可读
+	Found bool   // 文件存在且可读
+	SHA   string // 同一次读取的原文哈希，读取失败时为空
 }
 
 // Get 返回配置项的原始值；缺项或空值返回 ""。
@@ -130,7 +133,8 @@ func ReadRaw(path string) Raw {
 
 // ParseRaw 从已读取的配置文件字节解析原始键值（Found 为 true）。
 func ParseRaw(b []byte) Raw {
-	r := Raw{m: map[string]string{}, Found: true}
+	sum := sha256.Sum256(b)
+	r := Raw{m: map[string]string{}, Found: true, SHA: hex.EncodeToString(sum[:])}
 	for _, line := range strings.Split(string(b), "\n") {
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue

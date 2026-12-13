@@ -1,8 +1,6 @@
 package engine
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
 	"os"
 	"path/filepath"
 	"sort"
@@ -37,9 +35,7 @@ func (e *Engine) Start() int {
 	}
 	// 先取 mtime 再读配置：等待节点（最长约 180 秒）期间的保存会在首轮被发现并重载
 	e.confMT, e.confFound = e.confStat()
-	e.cfg = conf.Load(e.confPath)
-	// 已加载配置的哈希写进状态文件：WebUI 用它与文件当前哈希比较，区分「已保存」和「已生效」
-	e.confSHA = shaOf(e.confPath)
+	e.loadConfig()
 	e.l.PendLoad()
 	c := &e.cfg
 	e.Logf("start %s: ENABLE=%d RT=%d/%d CH=%d/%d", e.version(), c.Enable, c.RuntimeEnable, c.RuntimeTrigger, c.ChargeEnable, c.ChargeClamp)
@@ -240,13 +236,10 @@ func (e *Engine) confStat() (time.Time, bool) {
 	return st.ModTime(), true
 }
 
-func shaOf(path string) string {
-	b, err := os.ReadFile(path)
-	if err != nil {
-		return ""
-	}
-	s := sha256.Sum256(b)
-	return hex.EncodeToString(s[:])
+// 配置与哈希来自同一份原文，避免把刚保存的配置误报为已生效。
+func (e *Engine) loadConfig() {
+	raw := conf.ReadRaw(e.confPath)
+	e.cfg, e.confSHA = conf.FromRaw(raw), raw.SHA
 }
 
 func readTrim(path string) string {
