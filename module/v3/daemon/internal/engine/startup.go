@@ -37,9 +37,9 @@ func (e *Engine) Start() int {
 		}
 		return startFatal
 	}
-	if !e.acquireLock() {
+	if rc := e.acquireLock(); rc != startOK {
 		dir.Close()
-		return startOther
+		return rc
 	}
 	e.dataLock = dir
 	pid := []byte(strconv.Itoa(e.pid) + "\n")
@@ -100,11 +100,15 @@ func (e *Engine) writeDefaultConf() {
 	}
 }
 
-// acquireLock 是 mkdir 原子锁。不用扫描 /proc——两个实例几乎同时启动时，先启动者的 /proc 条目
-// cmdline 可能尚未填充，会让双方都通过检查；mkdir 是原子的，不存在这个窗口。
-func (e *Engine) acquireLock() bool {
-	if os.Mkdir(e.lockDir, 0o755) == nil {
-		return true
+// acquireLock 在数据目录排他锁下核实 PID 记录。锁目录创建失败不能误报为已有实例。
+func (e *Engine) acquireLock() int {
+	if err := os.Mkdir(e.lockDir, 0o755); err == nil {
+		return startOK
+	} else if !os.IsExist(err) {
+		return startFatal
+	}
+	if st, err := os.Lstat(e.lockDir); err != nil || !st.IsDir() {
+		return startFatal
 	}
 	lpid := readTrim(filepath.Join(e.lockDir, "pid"))
 	// mkdir 成功与写入 pid 之间存在窗口，稍等再判定，避免把正在获取锁的实例误判为过期的锁
@@ -119,17 +123,16 @@ func (e *Engine) acquireLock() bool {
 		if n, err := strconv.Atoi(lpid); err == nil && n > 0 && procs.Exists(e.env, n) {
 			if procs.IsDaemon(e.env, n) {
 				e.appendLog(e.stamp() + " [run] another instance alive (pid=" + lpid + "); exit")
-				return false
+				return startOther
 			}
 			e.appendLog(e.stamp() + " [run] stale lock (pid=" + lpid + " is not the xtcd daemon); taking over")
 		}
 	}
-	os.RemoveAll(e.lockDir)
-	if os.Mkdir(e.lockDir, 0o755) != nil {
-		e.appendLog(e.stamp() + " [run] lock contention; exit")
-		return false
+	if os.RemoveAll(e.lockDir) != nil || os.Mkdir(e.lockDir, 0o755) != nil {
+		e.appendLog(e.stamp() + " [run] cannot replace stale lock; exit")
+		return startFatal
 	}
-	return true
+	return startOK
 }
 
 // loadTables 读冷却设备标定表（单一来源，WebUI 也用它生成下拉选项）；缺失时回退 sysfs 可用频率。

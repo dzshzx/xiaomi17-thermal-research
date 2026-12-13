@@ -498,3 +498,13 @@ func TestStartPIDWriteFailed(t *testing.T) {
 	}
 	f.start()
 }
+
+func TestLockPathOccupied(t *testing.T) {
+	f := newFx(t, "")
+	if err := os.WriteFile(f.lockDir(), []byte("occupied"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if rc := f.e.Start(); rc != startFatal || readTrim(f.lockDir()) != "occupied" {
+		t.Fatalf("锁目录被其他文件占用，启动结果 %d", rc)
+	}
+}
