@@ -31,7 +31,13 @@ func (e *Engine) refreshVote() bool {
 	}
 	ok := e.vote != "" && nodes.Readable(e.voteFile("status")) && nodes.Exists(e.voteFile("force_active"))
 	if !ok {
-		e.findVote()
+		if e.vote != "" && nodes.Exists(e.voteFile("force_active")) {
+			e.pendingForce = e.voteFile("force_active")
+		}
+		e.vote = ""
+		if e.releasePendingForce() {
+			e.findVote()
+		}
 		ok = e.vote != "" && nodes.Readable(e.voteFile("status")) && nodes.Exists(e.voteFile("force_active"))
 	}
 	if e.inTick {
@@ -137,10 +143,23 @@ func (e *Engine) chargeLimit(lim int64) bool {
 	return true
 }
 
+// 先撤回失效台账上的强制投票，未确认时不接管另一份台账。
+func (e *Engine) releasePendingForce() bool {
+	if e.pendingForce == "" {
+		return true
+	}
+	if !nodes.Exists(e.pendingForce) || !nodes.WriteCheck(e.pendingForce, "0") {
+		return false
+	}
+	e.pendingForce = ""
+	e.tickStatusSet = false
+	return true
+}
+
 // chargeOriginal 回原厂；两项均尝试，不能因前一项失败漏掉另一项。
 // dedup 为真时（v3 未接电）读出已是 0 的项不再写；退出清理一律照写。
 func (e *Engine) chargeOriginal(dedup bool) bool {
-	ok := true
+	ok := e.releasePendingForce()
 	if fa := e.voteFile("force_active"); fa != "" && nodes.Exists(fa) {
 		wrote, err := writeUnlessEq(fa, "0", dedup)
 		if wrote {

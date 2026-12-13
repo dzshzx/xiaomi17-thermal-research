@@ -216,3 +216,24 @@ func TestBoostDisableLogOnce(t *testing.T) {
 		t.Errorf("failure after reset logged %d times, want 2:\n%s", n, f.log())
 	}
 }
+
+func TestLostVoteStatus(t *testing.T) {
+	f, e := seg(t)
+	e.state, e.t = "ARMED", i64(400)
+	e.chargeStep()
+	fa := f.vote + "/force_active"
+	eq(t, "开始限流", f.r(fa), "1")
+	if err := os.Remove(f.p(f.vote + "/status")); err != nil {
+		t.Fatal(err)
+	}
+	f.breakNode(fa)
+	e.chargeStep()
+	eq(t, "撤销失败", e.chMode, "error")
+	if err := os.Remove(f.p(fa)); err != nil {
+		t.Fatal(err)
+	}
+	f.w(fa, "1")
+	e.chargeStep()
+	eq(t, "台账仍不可读时补做撤销", f.r(fa), "0")
+	eq(t, "恢复成功", e.chMode, "original")
+}

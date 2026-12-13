@@ -6,6 +6,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/dzshzx/xiaomi17-thermal-research/module/v3/daemon/internal/conf"
@@ -21,13 +22,31 @@ const defaultConfName = "config.default.conf"
 // Start 是守护的启动段：锁、pid、默认配置、加载、启动日志、等待节点、discover、清理废弃文件。
 // 返回 startOK(0) 进入主循环；startOther(-1) 表示已有实例（进程退出码 0）；1 为启动失败。
 func (e *Engine) Start() int {
-	os.MkdirAll(e.env.Data, 0o755)
+	if err := os.MkdirAll(e.env.Data, 0o755); err != nil {
+		return startFatal
+	}
+	// 数据目录在整个接管过程中保持不变，锁住它后再检查并替换可能过期的 daemon.lock。
+	dir, err := os.Open(e.env.Data)
+	if err != nil {
+		return startFatal
+	}
+	if err = syscall.Flock(int(dir.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
+		dir.Close()
+		if err == syscall.EWOULDBLOCK {
+			return startOther
+		}
+		return startFatal
+	}
 	if !e.acquireLock() {
+		dir.Close()
 		return startOther
 	}
-	pid := strconv.Itoa(e.pid) + "\n"
-	os.WriteFile(filepath.Join(e.lockDir, "pid"), []byte(pid), 0o644)
-	os.WriteFile(e.pidPath, []byte(pid), 0o644)
+	e.dataLock = dir
+	pid := []byte(strconv.Itoa(e.pid) + "\n")
+	if os.WriteFile(filepath.Join(e.lockDir, "pid"), pid, 0o644) != nil || os.WriteFile(e.pidPath, pid, 0o644) != nil {
+		e.releaseLock()
+		return startFatal
+	}
 
 	e.loadTables()
 	if !nodes.IsFile(e.confPath) {
@@ -57,7 +76,7 @@ func (e *Engine) Start() int {
 		e.nolimitOff()
 		e.l.Sync(false, "")
 		e.l.PendSave()
-		os.RemoveAll(e.lockDir)
+		e.releaseLock()
 		return startFatal
 	}
 	zones := nodes.ZoneTypes(e.env)
@@ -220,10 +239,18 @@ func (e *Engine) cleanup() {
 	e.l.ExitCleanup()
 }
 
+func (e *Engine) releaseLock() {
+	if e.dataLock != nil {
+		os.RemoveAll(e.lockDir)
+		e.dataLock.Close()
+		e.dataLock = nil
+	}
+}
+
 // Stop 是 trap 的退出路径：cleanup、删锁、写无时间戳的退出行。
 func (e *Engine) Stop() {
 	e.cleanup()
-	os.RemoveAll(e.lockDir)
+	e.releaseLock()
 	e.appendLog("[run] exit: restore attempted")
 }
 
@@ -240,6 +267,9 @@ func (e *Engine) confStat() (time.Time, bool) {
 func (e *Engine) loadConfig() {
 	raw := conf.ReadRaw(e.confPath)
 	e.cfg, e.confSHA = conf.FromRaw(raw), raw.SHA
+	if !raw.Found {
+		e.confFound = false
+	}
 }
 
 func readTrim(path string) string {

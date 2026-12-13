@@ -11,7 +11,7 @@
 | GPU | 温度:频率Hz；0映射state0；GPU_WITHDRAW用于回原厂；默认关闭 |
 | 充电 | 原厂模式force=0/WTR=0；放行force=0/WTR=1（仅曲线无合法档位时）；限流force=1、value读取核对一致/WTR=0 |
 | 失败/关闭 | 充电关闭、总开关关闭、缺温度、台账/写入失败恢复原厂；恢复失败显示error |
-| 重载 | 约2秒检测完整精度mtime；GPU删项后重置默认；配置并发写入仍有局限 |
+| 重载 | 约2秒检测完整精度mtime；GPU删项后重置默认；ctl 保存时以 config.conf.lock 串行读改写 |
 | 空值 | 值留空与缺项同义，均用守护内置默认（`internal/conf`）；WebUI按同一默认表显示生效值 |
 | 电池保险丝 | 恢复充电，芯片降频温度暂回95°C；默认（FUSE_CPU_KEEP=1）保留CPU/GPU曲线，=0时撤CPU/GPU；TRIPPED期间可从tdie来源升级为batt |
 | CP die保险丝 | 恢复充电；CPU/GPU继续按体感曲线工作 |

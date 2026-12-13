@@ -3,6 +3,8 @@ package conf
 import (
 	"errors"
 	"strings"
+
+	"github.com/dzshzx/xiaomi17-thermal-research/module/v3/daemon/internal/curve"
 )
 
 // Check 是写入前校验（ctl apply / set）：非法时返回与 v2 ctl.sh 相同措辞的原因。
@@ -39,7 +41,7 @@ func checkValue(key, value string) error {
 		if !curveChars(value, false) {
 			return errors.New("曲线格式非法（应为 数字:数字，空格分隔）")
 		}
-		if key == "CHARGE_CURVE" && value == "" {
+		if key == "CHARGE_CURVE" && len(curve.Sorted(value)) == 0 {
 			return errors.New("充电曲线至少需要一档")
 		}
 	case "TJ_TARGET":
