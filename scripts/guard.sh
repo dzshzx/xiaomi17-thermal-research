@@ -19,9 +19,9 @@ section() { printf '\n== %s ==\n' "$1"; }
 # （日志照常写成功，功能已经不在了）。经历见 docs/repo-checks.md。
 # 模式须覆盖下划线：实际混淆目录名形如 ksm_wnuw / ngn_fsjb / xcdqacew。
 section "1. 禁止写死设备节点路径"
-# sources <模式>：在模块脚本与守护的非测试 Go 源码里找模式，输出 文件:行号:内容
+# sources <模式>：在模块脚本、设备实验脚本与守护的非测试 Go 源码里找模式，输出 文件:行号:内容
 sources() {
-  grep -HnE "$1" module/v3/*.sh
+  grep -HnE --exclude=guard.sh "$1" module/v3/*.sh scripts/*.sh
   find module/v3/daemon -name '*.go' -not -name '*_test.go' -exec grep -HnE "$1" {} +
 }
 HITS=$(sources 'cooling_device[0-9]+|thermal_zone[0-9]+|/dev/[A-Za-z0-9_]+/[A-Za-z0-9_]+/' 2>/dev/null \
@@ -33,7 +33,7 @@ HITS2=$(sources 'business-votable' 2>/dev/null \
 HITS="$HITS${HITS2:+
 $HITS2}"
 if [ -n "$HITS" ]; then
-  fail "模块脚本含字面量设备路径（应改为按 type / glob 动态解析）"
+  fail "脚本或守护含字面量设备路径（应改为按 type / glob 动态解析）"
   printf '%s\n' "$HITS" | sed 's/^/       /'
 else
   pass "无字面量设备路径"
