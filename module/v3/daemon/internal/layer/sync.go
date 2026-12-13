@@ -81,19 +81,19 @@ func (l *Layer) rsTDNew() {
 	l.lay.rsN, l.lay.rsWait = 0, 0
 }
 
-// tdTry 等价于 layer_td_try：有待重启时按退避尝试一次；没有待办或重启确认返回 true。
-func (l *Layer) tdTry() bool {
+// tdTry 等价于 layer_td_try：有待重启时按退避尝试一次。
+func (l *Layer) tdTry() {
 	if !l.ReloadPending {
-		return true
+		return
 	}
 	if l.lay.rsWait > 0 {
 		l.lay.rsWait--
-		return false
+		return
 	}
 	if l.thermaldRestart() {
 		l.ReloadPending = false
 		l.lay.rsN = 0
-		return true
+		return
 	}
 	l.lay.rsN++
 	switch l.lay.rsN {
@@ -109,7 +109,6 @@ func (l *Layer) tdTry() bool {
 		l.lay.rsWait = 9
 	}
 	l.logf("layer: mi_thermald restart not confirmed (attempt %d); next attempt in ~%ds", l.lay.rsN, (l.lay.rsWait+1)*30)
-	return false
 }
 
 // restore 等价于 layer_restore。
@@ -434,7 +433,7 @@ func (l *Layer) applyPayload(set, src, srcMan string, lines []string, total int)
 	}
 	l.Sys.Restorecon(l.Env.LayerDst)
 	// 下面两个撤回分支：只放了新文件（服务没加载过）就不需要重启，先撤回预记；覆盖过旧文件则保留
-	if cfail || l.match(srcMan) != total {
+	rollback := func(state, reason string) {
 		if !mvold {
 			l.tdUnhold(thold)
 		}
@@ -442,20 +441,15 @@ func (l *Layer) applyPayload(set, src, srcMan string, lines []string, total int)
 			l.State = "error:revert"
 			return
 		}
-		l.out("skip:copy_failed")
-		l.logf("layer: copy failed, reverted")
+		l.out(state)
+		l.logf("layer: %s", reason)
+	}
+	if cfail || l.match(srcMan) != total {
+		rollback("skip:copy_failed", "copy failed, reverted")
 		return
 	}
-	if !l.record() { // 旧载荷已被覆盖：去掉不再存在的旧条目；写不进则撤回刚放的文件
-		if !mvold {
-			l.tdUnhold(thold)
-		}
-		if !l.revert() {
-			l.State = "error:revert"
-			return
-		}
-		l.out("skip:record_failed")
-		l.logf("layer: cannot update ownership record; reverted")
+	if !l.record() {
+		rollback("skip:record_failed", "cannot update ownership record; reverted")
 		return
 	}
 	l.lay.rsDTJ = false

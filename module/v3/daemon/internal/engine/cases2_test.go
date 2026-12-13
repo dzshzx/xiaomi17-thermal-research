@@ -415,7 +415,7 @@ func TestCaseBoost(t *testing.T) {
 	e.cfg.BoostEnable = 0
 	e.boostStep()
 	e.state, e.cfg.Enable = "ARMED", 0
-	e.stateMachine()
+	e.Tick()
 	eq(t, "disabled by ENABLE=0", e.state+f.r(pBoost), "IDLE1")
 }
 

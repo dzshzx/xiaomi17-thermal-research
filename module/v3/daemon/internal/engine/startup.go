@@ -64,10 +64,11 @@ func (e *Engine) Start() int {
 		os.RemoveAll(e.lockDir)
 		return startFatal
 	}
-	if !e.discover() {
+	zones := nodes.ZoneTypes(e.env)
+	if !e.discover(zones) {
 		e.log("WARN: 部分节点缺失，降级运行")
 	}
-	e.l.DiscoverTJ()
+	e.l.DiscoverTJ(zones)
 	e.l.LogStart()
 	// 清理历史版本遗留文件（原地升级路径不经过管理器，需自行兜底）
 	if c := paths.CleanObsolete(e.env.ModDir); c != "" {
@@ -179,16 +180,14 @@ func (e *Engine) version() string {
 }
 
 // discover 按 type 解析节点（编号跨重启不稳定）；有缺失返回 false。votable 缺失时充电侧交还原厂，主循环重试发现。
-func (e *Engine) discover() bool {
-	z := func(t string) string { return nodes.FindZone(e.env, t) }
+func (e *Engine) discover(zones nodes.Zones) bool {
+	z := zones.FindTemp
 	e.zPA1, e.zCT, e.zPA2 = z("pa_therm1"), z("charger_therm"), z("pa_therm2")
 	e.zQT, e.zWT, e.zBT, e.zCU = z("quiet_therm"), z("wifi_therm"), z("battery"), z("cpu_therm")
-	e.cdL0, e.cdL1 = nodes.FindCdev(e.env, "cpu-cluster0"), nodes.FindCdev(e.env, "cpu-cluster1")
+	devices := nodes.Cdevs(e.env)
+	e.cdL0, e.cdL1 = devices["cpu-cluster0"], devices["cpu-cluster1"]
 	// GPU：优先 type=gpu（内核 qti_devfreq_cdev），退化到 type=kgsl（专有，语义等价）
-	e.cdGPU = nodes.FindCdev(e.env, "gpu")
-	if e.cdGPU == "" {
-		e.cdGPU = nodes.FindCdev(e.env, "kgsl")
-	}
+	e.cdGPU = or(devices["gpu"], devices["kgsl"])
 	e.vote = nodes.FindVote(e.env)
 	rv := 0
 	for _, x := range []string{e.zPA1, e.zCT, e.zPA2, e.zQT, e.zWT, e.zBT, e.zCU, e.cdL0} {
@@ -212,12 +211,7 @@ func (e *Engine) cleanup() {
 		}
 		e.rtActive = false
 	}
-	if e.gpuActive {
-		if e.cdGPU != "" {
-			nodes.Write(e.cdGPU+"/cur_state", "0")
-		}
-		e.gpuActive = false
-	}
+	e.releaseGPU()
 	if nl := e.env.Sys(paths.NoLimit); nodes.Exists(nl) {
 		nodes.Write(nl, "0")
 	}

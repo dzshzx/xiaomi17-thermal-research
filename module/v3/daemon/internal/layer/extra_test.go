@@ -14,6 +14,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/dzshzx/xiaomi17-thermal-research/module/v3/daemon/internal/nodes"
 	"github.com/dzshzx/xiaomi17-thermal-research/module/v3/daemon/internal/paths"
 )
 
@@ -189,7 +190,7 @@ func TestDiscoverTJ(t *testing.T) {
 		}
 	}
 	l := New(paths.Env{Sysroot: root}, &fakeLog{}, &fakeSys{}, nil)
-	l.DiscoverTJ()
+	l.DiscoverTJ(nodes.ZoneTypes(l.Env))
 	z := func(n, leaf string) string { return filepath.Join(base, n, leaf) }
 	wantZones := []string{z("thermal_zone0", "temp"), z("thermal_zone1", "temp"), z("thermal_zone10", "temp"),
 		z("thermal_zone2", "temp"), z("thermal_zone3", "temp"), z("thermal_zone7", "temp")}

@@ -60,11 +60,11 @@ func (t *tjState) resetTimers() {
 }
 
 // DiscoverTJ 等价于 discover_tj：按 type 前缀给芯片传感器分类（编号每次开机会变，不能写死）。
-func (l *Layer) DiscoverTJ() {
+func (l *Layer) DiscoverTJ(zones nodes.Zones) {
 	l.tj.zones, l.tj.zoneIsCPU, l.tj.cpuZones, l.tj.trips = nil, nil, nil, nil
 	l.HWTrip0, l.GTrip = "", ""
-	for _, zt := range nodes.ZoneTypes(l.Env) {
-		z, t := zt[0], zt[1]
+	for _, zt := range zones {
+		z, t := zt.Dir, zt.Type
 		cpu := strings.HasPrefix(t, "cpu-0-") || strings.HasPrefix(t, "cpu-1-")
 		gpuNsp := strings.HasPrefix(t, "gpuss-") || strings.HasPrefix(t, "nsphmx-")
 		if cpu || strings.HasPrefix(t, "cpullc-") || gpuNsp {

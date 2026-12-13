@@ -8,25 +8,29 @@ import (
 	"github.com/dzshzx/xiaomi17-thermal-research/module/v3/daemon/internal/paths"
 )
 
-// FindZone 按 type 找 thermal_zone，返回其 temp 节点路径；找不到返回空串。
-// 遍历顺序与 shell glob 相同（按名字字节序），取第一个匹配。
-func FindZone(e paths.Env, typ string) string {
-	for _, z := range globSorted(e.Sys(paths.ThermalZones) + "/thermal_zone*") {
-		if t, _ := ReadValue(z + "/type"); t == typ {
-			return z + "/temp"
+// Zones 按目录名字节序保留全部传感器，芯片保护要检查同类型的每一个节点。
+type Zones []Zone
+
+type Zone struct{ Dir, Type string }
+
+func (zones Zones) FindTemp(typ string) string {
+	for _, z := range zones {
+		if z.Type == typ {
+			return z.Dir + "/temp"
 		}
 	}
 	return ""
 }
 
-// FindCdev 按 type 找 cooling_device，返回设备目录；找不到返回空串。
-func FindCdev(e paths.Env, typ string) string {
+// Cdevs 按 type 取名字字节序最靠前的冷却设备。
+func Cdevs(e paths.Env) map[string]string {
+	dirs := make(map[string]string)
 	for _, d := range globSorted(e.Sys(paths.ThermalZones) + "/cooling_device*") {
-		if t, _ := ReadValue(d + "/type"); t == typ {
-			return d
+		if t, ok := ReadValue(d + "/type"); ok && dirs[t] == "" {
+			dirs[t] = d
 		}
 	}
-	return ""
+	return dirs
 }
 
 // FindVote 定位充电投票台账 <随机>/<随机>/business-votable/curr_max：
@@ -41,11 +45,11 @@ func FindVote(e paths.Env) string {
 }
 
 // ZoneTypes 列出全部 thermal_zone 目录及其 type（按名字字节序），供 discover_tj 筛选。
-func ZoneTypes(e paths.Env) [][2]string {
-	var out [][2]string
+func ZoneTypes(e paths.Env) Zones {
+	var out Zones
 	for _, z := range globSorted(e.Sys(paths.ThermalZones) + "/thermal_zone*") {
 		t, _ := ReadValue(z + "/type")
-		out = append(out, [2]string{z, t})
+		out = append(out, Zone{z, t})
 	}
 	return out
 }

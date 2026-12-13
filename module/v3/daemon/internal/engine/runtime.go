@@ -173,32 +173,6 @@ func (e *Engine) readCPUMax() *int64 {
 	return e.l.CPUMax()
 }
 
-func (e *Engine) rtCurve(raw string) ([]curve.RT, []int64) {
-	if e.rtCurveRaw != raw || (raw != "" && e.rtCurveEnts == nil) {
-		e.rtCurveRaw = raw
-		e.rtCurveEnts = curve.RTSorted(raw)
-		ths := make([]int64, len(e.rtCurveEnts))
-		for i, en := range e.rtCurveEnts {
-			ths[i] = en.Th
-		}
-		e.rtCurveThs = ths
-	}
-	return e.rtCurveEnts, e.rtCurveThs
-}
-
-func (e *Engine) gpuCurve(raw string) ([]curve.Entry, []int64) {
-	if e.gpuCurveRaw != raw || (raw != "" && e.gpuCurveEnts == nil) {
-		e.gpuCurveRaw = raw
-		e.gpuCurveEnts = curve.Sorted(raw)
-		ths := make([]int64, len(e.gpuCurveEnts))
-		for i, en := range e.gpuCurveEnts {
-			ths[i] = en.Th
-		}
-		e.gpuCurveThs = ths
-	}
-	return e.gpuCurveEnts, e.gpuCurveThs
-}
-
 // runtimeCurve：芯片温度曲线（实验项）与机身曲线各自算出档位，每簇取较严（state 更大）的那个。
 func (e *Engine) runtimeCurve(body int64) {
 	tjcpu := e.readCPUMax()
@@ -212,7 +186,7 @@ func (e *Engine) runtimeCurve(body int64) {
 	if tjcDesc != "" {
 		tjTail = " tjcpu=" + optStr(tjcpu) + tjcDesc
 	}
-	ents, ths := e.rtCurve(e.cfg.RuntimeCurve)
+	ents, ths := e.rtCurve.Get(e.cfg.RuntimeCurve, curve.RTSorted)
 	k := upperEval(body, e.cfg.RuntimeHyst, &e.rtHystTh, &e.rtHystCurve, e.cfg.RuntimeCurve, ths)
 	st, st6 := tst, tst6
 	desc := "nolimit" + tjcDesc
@@ -251,6 +225,14 @@ func (e *Engine) runtimeCurve(body int64) {
 	}
 }
 
+// releaseGPU 只在模块持有时归零一次，交还后由原厂控制。
+func (e *Engine) releaseGPU() {
+	if e.gpuActive && e.cdGPU != "" {
+		nodes.Write(e.cdGPU+"/cur_state", "0")
+	}
+	e.gpuActive = false
+}
+
 // gpuStep 是主循环 ②b GPU 上限曲线（独立项，默认关闭；与 CPU 曲线互不影响）。
 // GPU 上限 = 冷却设备 type=gpu 与 type=kgsl 取较严者，state 就是频率档位序号（0=满频）。
 // 原厂会按体感与场景反复改写，所以每轮都要重写。
@@ -261,17 +243,13 @@ func (e *Engine) gpuStep() {
 		cur := e.cdGPU + "/cur_state"
 		if c.GPUWithdraw > 0 && body >= c.GPUWithdraw {
 			e.clearGPUHyst()
+			e.releaseGPU()
 			if e.gpuDesc != "withdrawn" {
-				// 只在本模块持有时归零一次；之后 GPU 冷却设备归原厂
-				if e.gpuActive {
-					nodes.Write(cur, "0")
-				}
 				e.gpuDesc = "withdrawn"
 				e.Logf("gpu: withdrawn (body=%d >= %d)", body, c.GPUWithdraw)
 			}
-			e.gpuActive = false
 		} else {
-			ents, ths := e.gpuCurve(c.GPUCurve)
+			ents, ths := e.gpuCurve.Get(c.GPUCurve, curve.Sorted)
 			// 0 档 = 不限（写 state0），desc 与曲线无档位时相同
 			if k := upperEval(body, c.GPUHyst, &e.gpuHystTh, &e.gpuHystCurve, c.GPUCurve, ths); k >= 0 && ents[k].V != 0 {
 				val := ents[k].V
@@ -293,10 +271,7 @@ func (e *Engine) gpuStep() {
 	}
 	e.clearGPUHyst()
 	if e.gpuActive {
-		if e.cdGPU != "" {
-			nodes.Write(e.cdGPU+"/cur_state", "0")
-		}
-		e.gpuActive = false
+		e.releaseGPU()
 		e.gpuDesc, e.gpuLast = "off", "off"
 		e.log("gpu: disabled")
 	}

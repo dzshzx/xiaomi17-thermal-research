@@ -209,3 +209,26 @@ func TestNumbers(t *testing.T) {
 		t.Error("median")
 	}
 }
+
+func TestCounters(t *testing.T) {
+	d := t.TempDir()
+	const data = `  7 1,000 cpu-cycles
+Total test time: 2
+  7 300 cpu-cycles
+  6 100 instructions
+Total test time: 1
+  7 500 cpu-cycles
+  6 160 instructions
+Total test time: 3
+  7 600 cpu-cycles
+`
+	if err := os.WriteFile(filepath.Join(d, "cycles.txt"), []byte(data), 0600); err != nil {
+		t.Fatal(err)
+	}
+	c, i, err := counters(d)
+	wantC := []Sample{{2, map[int]float64{7: 500}}, {3, map[int]float64{7: 100}}}
+	wantI := []Sample{{2, map[int]float64{}}, {3, map[int]float64{6: 30}}}
+	if err != nil || !reflect.DeepEqual(c, wantC) || !reflect.DeepEqual(i, wantI) {
+		t.Fatalf("周期 %v，指令 %v，错误 %v", c, i, err)
+	}
+}

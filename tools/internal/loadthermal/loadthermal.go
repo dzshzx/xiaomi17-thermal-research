@@ -189,47 +189,52 @@ type Sample struct {
 
 var totalRE = regexp.MustCompile(`^Total test time: ([\d.]+)`)
 
-// counters 读取累计型的 simpleperf --interval 输出，并换算为各区间的速率。
-func counters(d, event string) ([]Sample, error) {
+var counterRE = regexp.MustCompile(`^\s*(\d+)\s+([\d,]+)\s+(cpu-cycles|instructions)\b`)
+
+// counters 同时换算两个累计计数器的区间速率，缺少某个事件时仍保留该区间的空样本。
+func counters(d string) (cycles, instr []Sample, err error) {
 	ls, err := optionalLines(filepath.Join(d, "cycles.txt"))
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	pat := regexp.MustCompile(`^\s*(\d+)\s+([\d,]+)\s+` + regexp.QuoteMeta(event) + `\b`)
-	type block struct {
-		t float64
-		c map[int]int64
-	}
-	var blocks []block
-	cur := map[int]int64{}
-	for _, l := range ls {
-		if m := pat.FindStringSubmatch(l); m != nil {
+	type counts map[int]int64
+	var lastCycles, lastInstr counts
+	curCycles, curInstr := counts{}, counts{}
+	prev := 0.0
+	for _, line := range ls {
+		if m := counterRE.FindStringSubmatch(line); m != nil {
 			cpu, _ := strconv.Atoi(m[1])
 			n, _ := strconv.ParseInt(strings.ReplaceAll(m[2], ",", ""), 10, 64)
-			cur[cpu] = n
-		}
-		if m := totalRE.FindStringSubmatch(l); m != nil {
-			t, err := parseFloat(m[1])
-			if err != nil {
-				return nil, err
+			if m[3] == "cpu-cycles" {
+				curCycles[cpu] = n
+			} else {
+				curInstr[cpu] = n
 			}
-			blocks = append(blocks, block{t, cur})
-			cur = map[int]int64{}
+			continue
 		}
-	}
-	var out []Sample
-	pt, pc := 0.0, map[int]int64{}
-	for _, b := range blocks {
-		if b.t > pt {
-			rates := map[int]float64{}
-			for k, v := range b.c {
-				rates[k] = float64(v-pc[k]) / (b.t - pt)
+		m := totalRE.FindStringSubmatch(line)
+		if m == nil {
+			continue
+		}
+		t, err := parseFloat(m[1])
+		if err != nil {
+			return nil, nil, err
+		}
+		if t > prev {
+			sample := func(cur, last counts) Sample {
+				rates := make(map[int]float64, len(cur))
+				for k, v := range cur {
+					rates[k] = float64(v-last[k]) / (t - prev)
+				}
+				return Sample{t, rates}
 			}
-			out = append(out, Sample{b.t, rates})
+			cycles = append(cycles, sample(curCycles, lastCycles))
+			instr = append(instr, sample(curInstr, lastInstr))
 		}
-		pt, pc = b.t, b.c
+		prev, lastCycles, lastInstr = t, curCycles, curInstr
+		curCycles, curInstr = counts{}, counts{}
 	}
-	return out, nil
+	return cycles, instr, nil
 }
 
 // Event 表示一行 trace 记录：时间戳、tracepoint 名称与参数。
@@ -664,10 +669,7 @@ func readWindow(d string, m Meta) (w Window, hdr []string, err error) {
 	if hdr, w.Rows, err = fast(d); err != nil {
 		return w, nil, err
 	}
-	if w.Cycles, err = counters(d, "cpu-cycles"); err != nil {
-		return w, nil, err
-	}
-	if w.Instr, err = counters(d, "instructions"); err != nil {
+	if w.Cycles, w.Instr, err = counters(d); err != nil {
 		return w, nil, err
 	}
 	w.Events, err = trace(d)
