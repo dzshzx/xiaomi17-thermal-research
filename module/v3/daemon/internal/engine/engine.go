@@ -31,14 +31,15 @@ type Options struct {
 
 // Engine 持有守护全部运行状态；字段名对应 shell 全局变量（注释里标原名）。
 type Engine struct {
-	o      Options
-	env    paths.Env
-	cfg    conf.Config // 由 layer 共享指针；热重载时整体替换内容
-	l      *layer.Layer
-	sleep  func(time.Duration)
-	now    func() time.Time
-	pid    int
-	waitTm *time.Timer
+	o        Options
+	env      paths.Env
+	cfg      conf.Config // 由 layer 共享指针；热重载时整体替换内容
+	l        *layer.Layer
+	sleep    func(time.Duration)
+	now      func() time.Time
+	pid      int
+	waitTm   *time.Timer
+	dataLock *os.File
 
 	// 由 New 填好的路径
 	confPath, logPath, pidPath, statePath, lockDir string
@@ -56,6 +57,7 @@ type Engine struct {
 	// 节点（discover）
 	zPA1, zCT, zPA2, zQT, zWT, zBT, zCU string
 	cdL0, cdL1, cdGPU, vote             string
+	pendingForce                        string // 台账失效后仍需撤销的 force_active 路径
 
 	// 主循环状态
 	state          string // IDLE | ARMED | TRIPPED

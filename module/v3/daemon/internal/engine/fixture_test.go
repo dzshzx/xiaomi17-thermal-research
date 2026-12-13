@@ -94,6 +94,7 @@ func newFx(t *testing.T, conf string) *fx {
 	o := Options{Env: paths.Env{Sysroot: f.root, Data: f.data, ModDir: f.mod}, TickMS: 0, NodeWaitS: 0, Sys: fakeSys{}}
 	e := New(o)
 	f.e = e
+	t.Cleanup(e.releaseLock)
 	e.bodyCalc = func(s body.Sensors) body.Result {
 		if f.useRealBody {
 			return body.Calc(s)

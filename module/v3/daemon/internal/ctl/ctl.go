@@ -204,6 +204,12 @@ func (c *ctx) printFields(fs []string) {
 
 // setAndSay 等价于 `set_kv K V && echo "<文案>"`：失败时不出文案，退出码 1。
 func (c *ctx) setAndSay(k, v, msg string) int {
+	if k == "CHARGE_CURVE" {
+		if err := conf.Check(k, v); err != nil {
+			c.println(err.Error())
+			return 1
+		}
+	}
 	if !c.setKV(k, v) {
 		return 1
 	}

@@ -347,3 +347,33 @@ func TestLayerKilled(t *testing.T) {
 		}, "L=active dtj=95000 pf=none"},
 	})
 }
+
+func TestRejectBrokenManifest(t *testing.T) {
+	for _, content := range []string{"", " \n", "missing.conf\n", "thermal-normal.conf bad bad\n"} {
+		f := newFx(t)
+		f.sync(1)
+		f.write("mod/thermal/manifest.txt", content)
+		f.sync(1)
+		if f.l.State != "skip:payload_corrupt" || f.n() != 0 {
+			t.Errorf("清单 %q，状态 %s，剩余 %d 个文件", content, f.l.State, f.n())
+		}
+	}
+}
+
+func TestExitRetryTJ(t *testing.T) {
+	f := newFx(t)
+	f.sync(1)
+	f.rm("tm/dynamic_tj")
+	f.mkdir("tm/dynamic_tj")
+	f.l.ExitCleanup()
+	f.newDaemon()
+	if !f.l.lay.rsDTJ {
+		t.Fatal("未记录退出时失败的恢复")
+	}
+	f.rm("tm/dynamic_tj")
+	f.write("tm/dynamic_tj", "105000")
+	f.l.Tick(false, "")
+	if f.cat("tm/dynamic_tj") != "95000" || f.exists("data/layer.pending") {
+		t.Fatal("新实例未恢复出厂阈值或清除标记")
+	}
+}

@@ -302,8 +302,12 @@ func (l *Layer) Sync(want bool, set string) {
 		l.State, l.Set = "active", set
 		return
 	}
-	c, _ := readFile(srcMan)
+	c, ok := readFile(srcMan)
 	lines := records(c)
+	if !ok || !validManifest(lines) {
+		l.dropCorrupt("", " manifest.txt")
+		return
+	}
 	total, bad, pbad := l.checkPayload(src, lines)
 	if bad != "" || pbad != "" {
 		l.dropCorrupt(bad, pbad)

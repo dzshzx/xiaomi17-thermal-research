@@ -353,6 +353,22 @@ func (l *Layer) tmpClean() {
 	}
 }
 
+// validManifest 供批量和逐文件校验共用。缺字段时不能拿空哈希与读取失败的结果比较。
+func validManifest(lines []string) bool {
+	names := map[string]bool{}
+	for _, line := range lines {
+		v := fields(line)
+		if len(v) == 0 {
+			continue
+		}
+		if len(v) != 3 || !simpleName(v[0]) || !hex64(v[1]) || !hex64(v[2]) || names[v[0]] {
+			return false
+		}
+		names[v[0]] = true
+	}
+	return len(names) > 0
+}
+
 // batchCurrent 等价于 layer_batch_current：已经接管且无需换载荷时，一次核对全部原厂、载荷和目标文件。
 // 只接受简单唯一文件名和完整 SHA256；目标目录必须恰好是清单里的文件。不改任何文件或状态，
 // 失败只回到逐文件诊断/恢复路径。保留它是为了让「已接管」轮次的日志顺序与 shell 相同。
@@ -369,7 +385,7 @@ func (l *Layer) batchCurrent(src string) bool {
 	names := map[string]bool{}
 	lines := strings.Split(c, "\n")
 	// 非完整末行不走快路径
-	if last := lines[len(lines)-1]; readVars(last, 1)[0] != "" {
+	if last := lines[len(lines)-1]; readVars(last, 1)[0] != "" || !validManifest(lines) {
 		return false
 	}
 	for _, line := range lines[:len(lines)-1] {
@@ -377,14 +393,8 @@ func (l *Layer) batchCurrent(src string) bool {
 		if v[0] == "" {
 			continue
 		}
-		if v[3] != "" || !simpleName(v[0]) || !hex64(v[1]) || !hex64(v[2]) || names[v[0]] {
-			return false
-		}
 		names[v[0]] = true
 		ents = append(ents, ent{v[0], v[1], v[2]})
-	}
-	if len(ents) == 0 {
-		return false
 	}
 	count := 0
 	for _, n := range l.dstNames() {

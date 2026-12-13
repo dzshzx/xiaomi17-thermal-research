@@ -388,7 +388,7 @@ func (l *Layer) tjHot(t *tjState, c *conf.Config, now int64) {
 // 守护不在就没有 Tj 保险；撤下或接管途中被结束时把未确认的恢复写入文件，新实例重新读取补做。
 func (l *Layer) ExitCleanup() {
 	if l.State == "active" || strings.HasPrefix(l.State, "error:") {
-		l.DynTJWrite(TJFactory)
+		l.lay.rsDTJ = !l.DynTJWrite(TJFactory)
 	}
 	l.PendSave()
 }

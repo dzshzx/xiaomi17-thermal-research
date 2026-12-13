@@ -4,6 +4,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"syscall"
 
 	"github.com/dzshzx/xiaomi17-thermal-research/module/v3/daemon/internal/conf"
 )
@@ -72,9 +73,27 @@ func (c *ctx) hasLine(want string) bool {
 	return false
 }
 
+// 配置保存会替换文件本身，锁独立文件才能串行完成读取、改写和读回。
+func (c *ctx) lockConfig() (*os.File, error) {
+	f, err := os.OpenFile(c.confFile()+".lock", os.O_CREATE|os.O_RDWR, 0600)
+	if err != nil {
+		return nil, err
+	}
+	if err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX); err != nil {
+		f.Close()
+		return nil, err
+	}
+	return f, nil
+}
+
 // setKV 等价于 ctl.sh 的 set_kv：写入并读取核对；任何一步失败返回 false，配置保持原样。
 // 同名配置项全部写同一值，避免写一处、守护读另一处；没有该项时追加到末尾。
 func (c *ctx) setKV(k, v string) bool {
+	lock, err := c.lockConfig()
+	if err != nil {
+		return false
+	}
+	defer lock.Close()
 	if !isFile(c.confFile()) {
 		return false
 	}
@@ -104,6 +123,11 @@ func (c *ctx) setKV(k, v string) bool {
 // setKVMulti 等价于 ctl.sh 的 set_kv_multi：全部校验通过后一次改写文件，任何一步失败配置保持原样。
 // 失败时返回要打印的原因。
 func (c *ctx) setKVMulti(args []string) (string, bool) {
+	lock, err := c.lockConfig()
+	if err != nil {
+		return "配置文件锁定失败", false
+	}
+	defer lock.Close()
 	if !isFile(c.confFile()) {
 		return "配置文件不存在", false
 	}

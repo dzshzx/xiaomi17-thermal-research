@@ -440,3 +440,61 @@ func TestWriteStateThrottle(t *testing.T) {
 	e.writeState()
 	eq(t, "state change ts_epoch", f.state()["ts_epoch"], itoa(cur.Unix()))
 }
+
+func TestExclusiveStart(t *testing.T) {
+	f := newFx(t, "")
+	e := f.start()
+	other := New(e.o)
+	if rc := other.Start(); rc != startOther {
+		t.Fatalf("第二实例启动结果 %d", rc)
+	}
+	e.Stop()
+	if rc := other.Start(); rc != startOK {
+		t.Fatalf("正常交接失败 %d", rc)
+	}
+	other.Stop()
+}
+
+func TestRetryUnreadableConfig(t *testing.T) {
+	f := newFx(t, "ENABLE=0\n")
+	e := f.start()
+	p := e.confPath
+	if err := os.Remove(p); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(p, 0700); err != nil {
+		t.Fatal(err)
+	}
+	st, err := os.Stat(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.checkConf()
+	if err := os.Remove(p); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(p, []byte("ENABLE=0\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chtimes(p, st.ModTime(), st.ModTime()); err != nil {
+		t.Fatal(err)
+	}
+	e.checkConf()
+	if e.cfg.Enable != 0 || e.confSHA == "" {
+		t.Fatal("同一修改时间的配置未重试")
+	}
+}
+
+func TestStartPIDWriteFailed(t *testing.T) {
+	f := newFx(t, "")
+	if err := os.Mkdir(f.e.pidPath, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if rc := f.e.Start(); rc != startFatal {
+		t.Fatalf("PID 写失败时返回 %d", rc)
+	}
+	if err := os.Remove(f.e.pidPath); err != nil {
+		t.Fatal(err)
+	}
+	f.start()
+}

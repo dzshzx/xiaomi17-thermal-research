@@ -432,3 +432,50 @@ func TestTailLines(t *testing.T) {
 		}
 	}
 }
+
+func TestRejectEmptyChargeBands(t *testing.T) {
+	e := fixture(t)
+	write(t, confPath(e), applyConf)
+	for _, args := range [][]string{{"set", "CHARGE_CURVE", "400:"}, {"ch-curve", "400:"}, {"apply", "ENABLE=0", "CHARGE_CURVE=400:"}} {
+		if _, _, rc := run(e, args...); rc == 0 || read(t, confPath(e)) != applyConf {
+			t.Errorf("非法曲线被接受 %v", args)
+		}
+	}
+}
+
+func TestConfigLockFailure(t *testing.T) {
+	e := fixture(t)
+	write(t, confPath(e), applyConf)
+	if err := os.Mkdir(confPath(e)+".lock", 0700); err != nil {
+		t.Fatal(err)
+	}
+	for _, args := range [][]string{{"set", "ENABLE", "0"}, {"apply", "ENABLE=0"}} {
+		if _, _, rc := run(e, args...); rc == 0 || read(t, confPath(e)) != applyConf {
+			t.Errorf("无法加锁时仍然写入 %v", args)
+		}
+	}
+}
+
+func TestConcurrentConfigWriters(t *testing.T) {
+	e := fixture(t)
+	write(t, confPath(e), applyConf)
+	start := make(chan struct{})
+	done := make(chan int)
+	for _, args := range [][]string{{"set", "ENABLE", "0"}, {"apply", "FUSE_TEMP=490"}} {
+		go func() {
+			<-start
+			_, _, rc := run(e, args...)
+			done <- rc
+		}()
+	}
+	close(start)
+	for range 2 {
+		if rc := <-done; rc != 0 {
+			t.Errorf("保存返回 %d", rc)
+		}
+	}
+	raw := conf.ReadRaw(confPath(e))
+	if raw.Get("ENABLE") != "0" || raw.Get("FUSE_TEMP") != "490" {
+		t.Fatalf("并发修改丢失 %s", read(t, confPath(e)))
+	}
+}
