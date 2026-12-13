@@ -4,6 +4,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"syscall"
@@ -73,15 +74,6 @@ func startDaemon(e paths.Env, bin string) {
 	}
 }
 
-func containsPID(list []int, p int) bool {
-	for _, q := range list {
-		if q == p {
-			return true
-		}
-	}
-	return false
-}
-
 func (c *ctx) restart() int {
 	e := c.e
 	// 结束所有现存守护：旧版本没有单实例锁，可能残留多个，只杀 engine.pid 记录的那个会漏
@@ -112,7 +104,7 @@ func (c *ctx) restart() int {
 		lp := strings.TrimRight(string(lb), "\n")
 		if lp != "" && allDigits(lp) { // 无锁或内容异常：不会与任何 PID 匹配
 			for _, q := range left {
-				if strconv.Itoa(q) == lp && !containsPID(killed, q) {
+				if strconv.Itoa(q) == lp && !slices.Contains(killed, q) {
 					c.println("另一次重启已启动守护，未撤销放宽、未另起实例")
 					c.println("restarted pid=" + lp)
 					return 0
@@ -124,7 +116,7 @@ func (c *ctx) restart() int {
 		c.println("已撤销被强制结束的守护可能留下的放宽")
 		var stuck []string
 		for _, q := range left {
-			if containsPID(killed, q) {
+			if slices.Contains(killed, q) {
 				stuck = append(stuck, strconv.Itoa(q))
 			}
 		}

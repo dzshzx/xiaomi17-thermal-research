@@ -7,6 +7,8 @@
 package curve
 
 import (
+	"cmp"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -22,7 +24,7 @@ type Entry struct {
 // 高于最后一档仍用最后一档，直到保险丝接手。返回档序号（1 起，按升序）与该档值；没有合法条目为 0。
 // 序号随温度单调不减，回差可沿用"按 t+回差再判一次、取更紧者"的写法。
 func ChargeBand(t int64, curve string) (int, int64) {
-	es := sortedEntries(curve)
+	es := Sorted(curve)
 	if len(es) == 0 {
 		return 0, 0
 	}
@@ -36,7 +38,7 @@ func ChargeBand(t int64, curve string) (int, int64) {
 
 // ChargeBandValue 是 ChargeBand 档序号对应的值。
 func ChargeBandValue(band int, curve string) (int64, bool) {
-	es := sortedEntries(curve)
+	es := Sorted(curve)
 	if band < 1 || band > len(es) {
 		return 0, false
 	}
@@ -45,38 +47,53 @@ func ChargeBandValue(band int, curve string) (int64, bool) {
 
 // ChargeBandTh 是 ChargeBand 档序号对应的温度上界。
 func ChargeBandTh(band int, curve string) (int64, bool) {
-	es := sortedEntries(curve)
+	es := Sorted(curve)
 	if band < 1 || band > len(es) {
 		return 0, false
 	}
 	return es[band-1].Th, true
 }
 
-// chargeEntries：合法条目按温度升序，同温度只留最后书写的一条（与 WebUI normRows 一致）。
-func sortedEntries(curve string) []Entry {
-	var out []Entry
-	for _, e := range simpleEntries(curve) {
-		replaced := false
-		for i := range out {
-			if out[i].Th == e.Th {
-				out[i], replaced = e, true
-				break
-			}
-		}
-		if !replaced {
+type point interface{ threshold() int64 }
+
+func (e Entry) threshold() int64 { return e.Th }
+func (r RT) threshold() int64    { return r.Th }
+
+// sorted 先稳定排序，再用同温度的最后一项覆盖前面的项。
+func sorted[T point](entries []T) []T {
+	slices.SortStableFunc(entries, func(a, b T) int { return cmp.Compare(a.threshold(), b.threshold()) })
+	out := entries[:0]
+	for _, e := range entries {
+		if n := len(out); n > 0 && out[n-1].threshold() == e.threshold() {
+			out[n-1] = e
+		} else {
 			out = append(out, e)
-		}
-	}
-	for i := 1; i < len(out); i++ {
-		for j := i; j > 0 && out[j].Th < out[j-1].Th; j-- {
-			out[j], out[j-1] = out[j-1], out[j]
 		}
 	}
 	return out
 }
 
-// Sorted 是 GPU 曲线的合法条目，按温度升序、同温度保留最后书写的一条。
-func Sorted(curve string) []Entry { return sortedEntries(curve) }
+// Sorted 返回充电或 GPU 曲线按温度升序排列的合法条目。
+func Sorted(curve string) []Entry { return sorted(simpleEntries(curve)) }
+
+// Cache 按曲线原文缓存选档所需的条目和温度上界，包括没有合法条目的结果。
+type Cache[T point] struct {
+	raw     string
+	entries []T
+	ths     []int64
+}
+
+func (c *Cache[T]) Get(raw string, parse func(string) []T) ([]T, []int64) {
+	if raw != c.raw {
+		c.entries = parse(raw)
+		c.ths = make([]int64, len(c.entries))
+		for i, e := range c.entries {
+			c.ths[i] = e.threshold()
+		}
+		c.raw = raw
+	}
+	return c.entries, c.ths
+}
 
 // UpperIndex 是上界选档：ths 升序，返回第一个 t <= ths[i] 的下标；高于全部返回最后一档；空为 -1。
 func UpperIndex(t int64, ths []int64) int {
@@ -164,27 +181,7 @@ func LookupRTEntries(t int64, ents []RT) (RT, bool) {
 func RTEntries(curve string) []RT { return rtEntries(curve) }
 
 // RTSorted 是运行曲线的合法条目（规则同 rtEntries），按温度升序、同温度保留最后书写的一条。
-func RTSorted(curve string) []RT {
-	var out []RT
-	for _, e := range rtEntries(curve) {
-		replaced := false
-		for i := range out {
-			if out[i].Th == e.Th {
-				out[i], replaced = e, true
-				break
-			}
-		}
-		if !replaced {
-			out = append(out, e)
-		}
-	}
-	for i := 1; i < len(out); i++ {
-		for j := i; j > 0 && out[j].Th < out[j-1].Th; j-- {
-			out[j], out[j-1] = out[j-1], out[j]
-		}
-	}
-	return out
-}
+func RTSorted(curve string) []RT { return sorted(rtEntries(curve)) }
 
 func rtEntries(curve string) []RT {
 	var out []RT

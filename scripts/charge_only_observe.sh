@@ -28,9 +28,9 @@ for z in /sys/class/thermal/thermal_zone*; do
     cpu-1-*) C1="$C1 $z/temp";; cpu-0-*) C0="$C0 $z/temp";;
   esac
 done
-rd() { cat "$1" 2>/dev/null | tr '\n' ' ' | sed 's/ *$//'; }
+rd() { tr '\n' ' ' 2>/dev/null < "$1" | sed 's/ *$//'; }
 mx() { m=0; for p in $1; do read -r v < "$p"; [ "$v" -gt "$m" ] && m=$v; done; echo "$m"; }
-vot() { cat "$VD/$1/status" 2>/dev/null | sed -n 's/.*effective=\([^ ]*\) type=[^ ]* v=\([0-9-]*\).*/\1:\2/p'; }
+vot() { sed -n 's/.*effective=\([^ ]*\) type=[^ ]* v=\([0-9-]*\).*/\1:\2/p' 2>/dev/null < "$VD/$1/status"; }
 
 {
   echo "start=$(date '+%F %T %z') up=$(cut -d' ' -f1 /proc/uptime) votable_dir=$VD"
@@ -54,9 +54,9 @@ while :; do
   if [ $((i % 5)) = 0 ]; then cpv="$(rd $CP/vbus),$(rd $CP/ibus),$(rd $CP/tdie),$(rd $CP/vusb)"; wk=$(dumpsys power 2>/dev/null | sed -n "s/^ *mWakefulness=\([A-Za-z]*\).*/\1/p" | head -1); scv="$(rd $SC/board_temp),$(rd $SC/scene),$(rd $SC/smart_chg),$(rd $SC/smart_sic_mode),$(rd $SC/smart_night)"; fi
   echo "$(date '+%T'),$u,$(rd $B/temp),$(rd "$ZB"),$(rd "$ZBT"),$(rd "$ZCH"),$(rd "$ZQ"),$(rd "$ZC2"),$(mx "$C1"),$(mx "$C0"),$(rd $B/current_now),$(rd $B/voltage_now),$(rd $B/capacity),$(rd $B/status),$(rd $U/online),$(rd $U/usb_type | tr ' ' '|'),$(rd $U/current_now),$(rd $U/voltage_now),$cpv,$(rd $QC/quick_charge_type),$(rd $QC/current_limit),$(vot curr_max),$(vot single_chg_cur),$(vot multi_chg_cur),$(vot buck_charge_curr),$(vot buck_input),$(vot quick_chg_disable),$(vot quick_chg_en),$(vot input_suspend),$(vot chg_enable),$(rd $TM/charger_temp),$(rd $TM/board_sensor_charge_temp),$(rd $TM/temp_state),$(rd $TM/sconfig),$(rd $TM/screen_state),$(rd "$BL/brightness"),$wk,$scv" >> "$OUT/samples.csv"
   if [ $((i % 10)) = 0 ]; then
-    v=""; for d in "$VD"/*; do v="$v$(basename "$d")=$(cat "$d/status" 2>/dev/null | grep effective | sed 's/.*effective=//');"; done
+    v=""; for d in "$VD"/*; do v="$v${d##*/}=$(sed -n '/effective/s/.*effective=//p' 2>/dev/null < "$d/status");"; done
     if [ "$v" != "$LASTV" ]; then
-      { echo "=== $(date '+%T') up=$u"; for d in "$VD"/*; do echo "-- $(basename "$d")"; cat "$d/status" 2>/dev/null; done; } >> "$OUT/votables.log"
+      { echo "=== $(date '+%T') up=$u"; for d in "$VD"/*; do echo "-- ${d##*/}"; cat "$d/status" 2>/dev/null; done; } >> "$OUT/votables.log"
       LASTV=$v
     fi
     echo "$(date '+%T') up=$u batt=$(rd $B/temp) cap=$(rd $B/capacity) usb=$(rd $U/online)" > "$OUT/heartbeat.txt"

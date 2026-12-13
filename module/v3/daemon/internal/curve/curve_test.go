@@ -154,3 +154,22 @@ func TestRTSorted(t *testing.T) {
 		t.Errorf("RTSorted = %s", s)
 	}
 }
+
+func TestCache(t *testing.T) {
+	var c Cache[Entry]
+	calls := 0
+	parse := func(raw string) []Entry {
+		calls++
+		return Sorted(raw)
+	}
+	for _, raw := range []string{"bad", "bad", "500:3 400:1 500:2"} {
+		c.Get(raw, parse)
+	}
+	entries, ths := c.Get("500:3 400:1 500:2", parse)
+	if calls != 2 || len(entries) != 2 || len(ths) != 2 || ths[0] != 400 || ths[1] != 500 || entries[1].V != 2 {
+		t.Fatalf("解析 %d 次，条目 %v，上界 %v", calls, entries, ths)
+	}
+	if es, ts := c.Get("", parse); len(es) != 0 || len(ts) != 0 {
+		t.Fatal("清空曲线后仍有缓存档位")
+	}
+}

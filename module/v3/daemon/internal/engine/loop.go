@@ -60,7 +60,7 @@ func (e *Engine) checkConf() {
 	e.confMT, e.confFound = mt, found
 	e.cfg = conf.Load(e.confPath)
 	e.confSHA = shaOf(e.confPath)
-	e.layerWantReset = true
+	e.l.ResetWant()
 	c := &e.cfg
 	e.Logf("config reloaded: RT=%d CH=%d TJ=%d/%d", c.RuntimeEnable, c.ChargeEnable, c.TJLayer, c.TJTarget)
 }
@@ -128,10 +128,7 @@ func (e *Engine) fuseStep() {
 				e.rtDesc = "fuse"
 			}
 			e.clearRTHyst()
-			if e.gpuActive && e.cdGPU != "" {
-				nodes.Write(e.cdGPU+"/cur_state", "0")
-			}
-			e.gpuActive = false
+			e.releaseGPU()
 			e.clearGPUHyst()
 			if e.gpuDesc != "off" {
 				e.gpuDesc, e.gpuLast = "off", "off"
@@ -266,10 +263,6 @@ func (e *Engine) layerStep() {
 	}
 	in := layer.TJInputs{Enable: c.Enable == 1, Tripped: e.state == "TRIPPED", TripSrc: e.tripSrc}
 	e.tjStep(in)
-	if e.layerWantReset {
-		e.layerWantReset = false
-		e.l.ResetWant() // 配置重载时清空 LAYER_WANT：下一次 layer_tick 立即同步
-	}
 	e.layerTick(want, set)
 }
 
@@ -284,14 +277,7 @@ func (e *Engine) stateMachine() {
 		}
 	case "ARMED":
 		if c.Enable != 1 {
-			if e.rtActive {
-				e.rtRelease("off")
-			}
 			e.state = "IDLE"
-			if e.boostActive {
-				e.boostWrite(e.env.Sys(paths.Boost), "1", true)
-				e.boostActive = false
-			}
 			e.log("disabled")
 			// 充电动作统一由上方曲线分支每轮校核；不得绕过模式重写 WTR。
 		}

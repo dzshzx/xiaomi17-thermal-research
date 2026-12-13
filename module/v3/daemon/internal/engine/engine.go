@@ -51,9 +51,6 @@ type Engine struct {
 	confFound bool
 	confSHA   string // CONF_SHA
 
-	// layerWantReset：配置重载后要求配置层下一轮立即同步（shell 清空 LAYER_WANT）
-	layerWantReset bool
-
 	logDirty bool // LOG_DIRTY
 
 	// 节点（discover）
@@ -92,15 +89,8 @@ type Engine struct {
 	rtHystCurve, gpuHystCurve string
 
 	// 曲线解析单槽缓存（按原始配置串失效，兼容测试直接改 cfg 字段）
-	rtCurveRaw   string
-	rtCurveEnts  []curve.RT
-	rtCurveThs   []int64
-	gpuCurveRaw  string
-	gpuCurveEnts []curve.Entry
-	gpuCurveThs  []int64
-	chCurveRaw   string
-	chCurveEnts  []curve.Entry
-	chCurveThs   []int64
+	rtCurve           curve.Cache[curve.RT]
+	gpuCurve, chCurve curve.Cache[curve.Entry]
 
 	// 本轮读数与同轮临时缓存（每轮 Tick 开头清空）
 	t, cp   *int64 // T（电池 0.1°C）、CP（tdie 0.1°C）
@@ -134,7 +124,7 @@ const (
 )
 
 // New 构造引擎，不触碰任何文件；Start 才开始启动段。
-func New(o Options) (*Engine, error) {
+func New(o Options) *Engine {
 	e := &Engine{o: o, env: o.Env, cfg: conf.Defaults(), sleep: time.Sleep, now: time.Now, pid: os.Getpid()}
 	if o.TickMS == 0 {
 		e.sleep = func(time.Duration) {}
@@ -159,15 +149,12 @@ func New(o Options) (*Engine, error) {
 	e.chMode = "original"
 	e.gpuDesc = "off"
 	e.logDirty = true
-	return e, nil
+	return e
 }
 
 // Run 执行守护直到退出；返回进程退出码（与 shell 版一致：0 正常或已有实例，1 启动失败）。
 func Run(o Options) int {
-	e, err := New(o)
-	if err != nil {
-		return 1
-	}
+	e := New(o)
 	// 启动段不接管信号：与 shell 相同，trap 在启动段之后才设置，期间收到 TERM 按默认动作结束
 	switch rc := e.Start(); rc {
 	case startOK:

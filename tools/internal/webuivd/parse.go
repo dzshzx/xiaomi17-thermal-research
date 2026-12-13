@@ -12,6 +12,7 @@ package webuivd
 
 import (
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -50,20 +51,11 @@ func parseEnviron(raw string) string {
 	var out []string
 	for _, item := range strings.Split(raw, "\x00") {
 		key, value, sep := strings.Cut(item, "=")
-		if sep && contains(envKeys, key) && !strings.Contains(value, "'") {
+		if sep && slices.Contains(envKeys, key) && !strings.Contains(value, "'") {
 			out = append(out, "export "+key+"='"+value+"'")
 		}
 	}
 	return strings.Join(out, "; ")
-}
-
-func contains(list []string, s string) bool {
-	for _, x := range list {
-		if x == s {
-			return true
-		}
-	}
-	return false
 }
 
 var (

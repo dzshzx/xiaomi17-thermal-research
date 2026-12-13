@@ -102,14 +102,16 @@ func TestWriteCheckAndDiscover(t *testing.T) {
 	mk("sys/class/thermal/thermal_zone2", "quiet_therm")
 	mk("sys/class/thermal/thermal_zone3", "quiet_therm")
 	mk("sys/class/thermal/cooling_device31", "cpu-cluster0")
-	if got := FindZone(e, "quiet_therm"); got != filepath.Join(d, "sys/class/thermal/thermal_zone2/temp") {
-		t.Errorf("FindZone = %q", got)
+	mk("sys/class/thermal/cooling_device4", "cpu-cluster0")
+	zones := ZoneTypes(e)
+	if got := zones.FindTemp("quiet_therm"); got != filepath.Join(d, "sys/class/thermal/thermal_zone2/temp") {
+		t.Errorf("FindTemp = %q", got)
 	}
-	if got := FindZone(e, "none"); got != "" {
-		t.Errorf("FindZone none = %q", got)
+	if got := zones.FindTemp("none"); got != "" {
+		t.Errorf("FindTemp none = %q", got)
 	}
-	if got := FindCdev(e, "cpu-cluster0"); got != filepath.Join(d, "sys/class/thermal/cooling_device31") {
-		t.Errorf("FindCdev = %q", got)
+	if got := Cdevs(e)["cpu-cluster0"]; got != filepath.Join(d, "sys/class/thermal/cooling_device31") {
+		t.Errorf("Cdevs = %q", got)
 	}
 	v := filepath.Join(d, "dev/ksm_wnuw/ngn_fsjb/business-votable/curr_max")
 	if err := os.MkdirAll(v, 0o755); err != nil {

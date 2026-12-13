@@ -219,6 +219,8 @@ func TestModuleDirGone(t *testing.T) {
 func TestConfigReload(t *testing.T) {
 	f := newFx(t, "ENABLE=1\n")
 	e := f.start()
+	e.l.Env.LayerDst = t.TempDir()
+	e.layerTick = e.l.Tick
 	p := filepath.Join(f.data, "config.conf")
 	base := time.Date(2026, 10, 30, 12, 0, 0, 100e6, time.Local)
 	os.Chtimes(p, base, base)
@@ -229,15 +231,15 @@ func TestConfigReload(t *testing.T) {
 	if countLines(f.log(), "config reloaded") != n0 {
 		t.Fatal("reloaded without change")
 	}
+	eq(t, "首次同步", e.l.State, "skip:no_payload")
+	e.l.State = "off" // 载荷选择不变，只有重载触发立即复核才会恢复状态
 	os.WriteFile(p, []byte("RUNTIME_ENABLE=0\nTJ_TARGET=100000\n"), 0o644)
 	sub := base.Add(500 * time.Millisecond) // 同一秒内：v2 按秒比较会漏掉
 	os.Chtimes(p, sub, sub)
 	e.Tick()
 	contains(t, f.log(), "[run] config reloaded: RT=0 CH=1 TJ=1/100000")
 	eq(t, "conf_sha", f.state()["conf_sha"], shaOf(p))
-	if e.layerWantReset {
-		t.Error("layerWantReset must be consumed by the layer step")
-	}
+	eq(t, "重载后立即同步", e.l.State, "skip:no_payload")
 	// 配置文件被删：回默认并清空哈希
 	os.Remove(p)
 	e.Tick()

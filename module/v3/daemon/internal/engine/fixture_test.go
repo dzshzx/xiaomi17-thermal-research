@@ -92,10 +92,7 @@ func newFx(t *testing.T, conf string) *fx {
 		os.WriteFile(filepath.Join(f.data, "config.conf"), []byte(conf), 0o644)
 	}
 	o := Options{Env: paths.Env{Sysroot: f.root, Data: f.data, ModDir: f.mod}, TickMS: 0, NodeWaitS: 0, Sys: fakeSys{}}
-	e, err := New(o)
-	if err != nil {
-		t.Fatal(err)
-	}
+	e := New(o)
 	f.e = e
 	e.bodyCalc = func(s body.Sensors) body.Result {
 		if f.useRealBody {

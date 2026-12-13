@@ -272,19 +272,6 @@ func lastDigits(s, key string) string {
 	return r[:j]
 }
 
-func (e *Engine) chCurve(raw string) ([]curve.Entry, []int64) {
-	if e.chCurveRaw != raw || (raw != "" && e.chCurveEnts == nil) {
-		e.chCurveRaw = raw
-		e.chCurveEnts = curve.Sorted(raw)
-		ths := make([]int64, len(e.chCurveEnts))
-		for i, en := range e.chCurveEnts {
-			ths[i] = en.Th
-		}
-		e.chCurveThs = ths
-	}
-	return e.chCurveEnts, e.chCurveThs
-}
-
 // chargeBand 选本轮的充电档并记下（档序号 1 起，曲线为空时为 0）。
 func (e *Engine) chargeBand(c *conf.Config, t int64, ths []int64) int {
 	// 选档：温度 <= 某档温度即用该档（每档温度是上界），高于末档仍用末档。
@@ -312,7 +299,7 @@ func (e *Engine) chargeDecide() (string, bool, bool) {
 	next, keep, failed := "original", false, false
 	if c.Enable == 1 && c.ChargeEnable == 1 && e.state == "ARMED" && e.t != nil {
 		t := *e.t
-		es, ths := e.chCurve(c.ChargeCurve)
+		es, ths := e.chCurve.Get(c.ChargeCurve, curve.Sorted)
 		b := e.chargeBand(c, t, ths)
 		if b > 0 {
 			cval := es[b-1].V
