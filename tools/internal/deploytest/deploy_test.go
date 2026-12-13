@@ -257,6 +257,11 @@ func run(t *testing.T, p params) result {
 		}
 	}
 	writeFiles(t, mod, oldFiles)
+	if p.fault == "find_fail" {
+		if err := os.WriteFile(filepath.Join(bin, "find"), []byte("#!/bin/sh\necho ./module.prop\nexit 1\n"), 0755); err != nil {
+			t.Fatal(err)
+		}
+	}
 	for name, body := range map[string]string{"busybox": busybox, "cp": cpWrap, "chmod": chmodWrap} {
 		if err := os.WriteFile(filepath.Join(bin, name), []byte(body), 0o755); err != nil {
 			t.Fatal(err)
@@ -386,6 +391,7 @@ func TestDeployInplace(t *testing.T) {
 		{"模块目录是 v2 安装：不部署不重启", params{v2: true}, expect{rc: i(1), restarted: i(0), sameAsBefore: b(true), backups: i(0), leftovers: i(0), say: "不支持原地升级"}},
 		{"回滚时备份已不在：不删光模块目录", params{fault: "fail", faultFile: "ctl.sh", rmBackup: "1"}, expect{rc: i(2), restarted: i(0), wiped: b(false), say: "回滚未确认"}},
 		{"xtcd 写临时名失败：报复制失败并回滚", params{fault: "fail", faultFile: ".xtcd.new"}, expect{rc: i(1), restarted: i(0), sameAsBefore: b(true), backups: i(1), bkOK: b(true), say: "复制 xtcd 失败"}},
+		{"文件枚举中途失败", params{fault: "find_fail", faultFile: "/nonexistent"}, expect{rc: i(1), restarted: i(0), sameAsBefore: b(true), say: "备份未确认"}},
 		{"备份复制失败：不动模块", params{fault: "backup_fail", faultFile: "/nonexistent"}, expect{rc: i(1), restarted: i(0), sameAsBefore: b(true), backups: i(0), leftovers: i(0), say: "备份未确认"}},
 		{"备份内容与模块目录不一致：不动模块", params{fault: "backup_corrupt", faultFile: "/nonexistent"}, expect{rc: i(1), restarted: i(0), sameAsBefore: b(true), bkOK: b(false), leftovers: i(0), say: "备份未确认"}},
 		{"正在运行的 xtcd 不能原地覆盖：经临时名替换后部署成功", params{fault: "etxtbsy", faultFile: "ctl.sh", when: "always"}, expect{rc: i(0), restarted: i(1), sameAsNew: b(true), backups: i(1), leftovers: i(0)}},

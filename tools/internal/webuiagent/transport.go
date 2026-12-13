@@ -150,7 +150,11 @@ func forward(e endpoint) (string, error) {
 // session 表示单个页面目标上的 DevTools 会话。每条命令在超时前等待自身响应，
 // 期间跳过事件通知与其他命令的响应。
 type session struct {
-	conn    *remote.Conn
+	conn interface {
+		Read(context.Context, *cdproto.Message) error
+		Write(context.Context, *cdproto.Message) error
+		Close() error
+	}
 	next    int64
 	timeout time.Duration
 }
@@ -178,20 +182,6 @@ func dialPage(e endpoint, t target, timeout time.Duration) (*session, error) {
 
 func (s *session) close() { s.conn.Close() }
 
-// read 读取下一条消息，超时未收到响应时关闭连接。
-func (s *session) read(msg *cdproto.Message) error {
-	done := make(chan error, 1)
-	go func() { done <- s.conn.Read(context.Background(), msg) }()
-	select {
-	case err := <-done:
-		return err
-	case <-time.After(s.timeout):
-		s.conn.Close()
-		<-done
-		return agentErr("等应答超时")
-	}
-}
-
 // call 发送带 params（map 或 nil）的单条命令并解码返回结果。
 func (s *session) call(method string, params map[string]any, result any) error {
 	s.next++
@@ -203,22 +193,38 @@ func (s *session) call(method string, params map[string]any, result any) error {
 		return err
 	}
 	msg := &cdproto.Message{ID: s.next, Method: cdproto.MethodType(method), Params: p}
+	// remote.Conn 不使用传入的上下文，整条命令共用一个计时器，超时关闭连接以中断读写。
+	done := make(chan error, 1)
+	go func() { done <- s.exchange(msg, result) }()
+	timer := time.NewTimer(s.timeout)
+	defer timer.Stop()
+	select {
+	case err := <-done:
+		return err
+	case <-timer.C:
+		s.close()
+		<-done
+		return agentErr("等应答超时")
+	}
+}
+
+func (s *session) exchange(msg *cdproto.Message, result any) error {
 	if err := s.conn.Write(context.Background(), msg); err != nil {
 		return err
 	}
 	for {
 		var m cdproto.Message
-		if err := s.read(&m); err != nil {
+		if err := s.conn.Read(context.Background(), &m); err != nil {
 			if errors.Is(err, io.EOF) {
 				return agentErr("连接被对方关闭")
 			}
 			return err
 		}
-		if m.ID != s.next {
+		if m.ID != msg.ID {
 			continue
 		}
 		if m.Error != nil {
-			return agentErr(method + ": " + m.Error.Message)
+			return agentErr(string(msg.Method) + ": " + m.Error.Message)
 		}
 		if result == nil || len(m.Result) == 0 {
 			return nil

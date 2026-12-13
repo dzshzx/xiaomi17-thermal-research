@@ -25,33 +25,46 @@ got=$(sha256sum "$Z" 2>/dev/null | cut -d' ' -f1)
 TS=$(date +%Y%m%d-%H%M%S)
 T=$W/unz-$TS
 B=$W/module-backup-$TS
-mkdir -p "$T" || { echo "无法创建临时目录 $T"; exit 1; }
+mkdir -p "$W" && mkdir "$T" || { echo "无法创建临时目录 $T"; exit 1; }
 busybox unzip -q -o "$Z" -d "$T" || { rm -rf "$T"; echo "解包失败，模块未改动"; exit 1; }
 # ZIP 根目录必须就是本模块（嵌套一层目录的 ZIP 会把文件写进子目录、module.prop 不变却照样重启）
 if [ ! -f "$T/xtcd" ] || ! grep -qx 'id=xiaomi17_charge_thermal' "$T/module.prop" 2>/dev/null; then
   rm -rf "$T"; echo "ZIP 结构不对：根目录没有本模块的 module.prop/xtcd，模块未改动"; exit 1
 fi
 
-files_of() { ( cd "$1" && find . -type f ) | sed 's#^\./##'; }
-# $1 与 $2 两个目录的文件集合与内容完全一致才返回 0
-same_tree() {
-  [ -d "$1" ] && [ -d "$2" ] || return 1   # 任一目录不存在不能当作"空对空一致"
-  for f in $(files_of "$1"); do cmp -s "$1/$f" "$2/$f" || return 1; done
-  for f in $(files_of "$2"); do [ -f "$1/$f" ] || return 1; done
-  return 0
+# 先检查 find 的退出状态，再逐行读取。拒绝含换行的名字，避免把一条路径拆成两条。
+LIST=$(mktemp "$W/.deploy-files.XXXXXX") || { rm -rf "$T"; exit 1; }
+trap 'rm -f "$LIST"' EXIT
+files_of() {
+  ( cd "$1" && find . -type f ) > "$LIST" || return 1
+  [ -s "$LIST" ] || return 1
+  while IFS= read -r path; do
+    case "$path" in ./*) ;; *) return 1;; esac
+  done < "$LIST"
 }
-if ! { cp -a "$M" "$B" 2>/dev/null && same_tree "$M" "$B"; }; then rm -rf "$T"; echo "备份未确认，模块未改动: $B"; exit 1; fi
+same_tree() {
+  files_of "$1" || return 1
+  while IFS= read -r f; do cmp -s "$1/$f" "$2/$f" || return 1; done < "$LIST"
+  files_of "$2" || return 1
+  while IFS= read -r f; do [ -f "$1/$f" ] || return 1; done < "$LIST"
+}
+if ! { [ ! -e "$B" ] && cp -a "$M" "$B" 2>/dev/null && same_tree "$M" "$B"; }; then rm -rf "$T"; echo "备份未确认，模块未改动: $B"; exit 1; fi
 echo "backup=$B"
 
 # 失败后按备份恢复：覆盖备份里的文件、删除备份里没有的文件，再整体核对
 rollback() {
   [ -d "$B" ] || return 1   # 备份不见了：不能按"备份里没有"删光模块目录
-  for f in $(files_of "$B"); do
-    mkdir -p "$M/$(dirname "$f")"
-    cp -af "$B/$f" "$M/$f" 2>/dev/null
-  done
-  for f in $(files_of "$M"); do [ -f "$B/$f" ] || rm -f "$M/$f"; done
-  same_tree "$B" "$M"
+  files_of "$B" || return 1
+  failed=0
+  while IFS= read -r f; do
+    f=${f#./}
+    mkdir -p "$M/$(dirname "$f")" && cp -af "$B/$f" "$M/$f" 2>/dev/null || failed=1
+  done < "$LIST"
+  files_of "$M" || return 1
+  while IFS= read -r f; do
+    [ -f "$B/$f" ] || rm -f "$M/$f" || failed=1
+  done < "$LIST"
+  [ "$failed" = 0 ] && same_tree "$B" "$M"
 }
 fail() {
   echo "部署失败：$1；未重启守护"
@@ -65,7 +78,9 @@ fail() {
 }
 
 n=0; bad=0
-for f in $(files_of "$T"); do
+files_of "$T" || { rm -rf "$T"; echo "无法列出部署文件，模块未改动"; exit 1; }
+while IFS= read -r f; do
+  f=${f#./}
   case "$f" in META-INF/*|customize.sh) continue;; esac
   mkdir -p "$M/$(dirname "$f")" || fail "无法创建目录 $(dirname "$f")"
   if [ "$f" = xtcd ]; then
@@ -77,10 +92,10 @@ for f in $(files_of "$T"); do
   chmod "$_mode" "$M/$f" || fail "设置 $f 权限失败"
   cmp -s "$T/$f" "$M/$f" || { echo "CMP FAIL $f"; bad=$((bad+1)); }
   n=$((n+1))
-done
+done < "$LIST"
 echo "copied=$n bad=$bad"
 [ "$bad" = 0 ] || fail "$bad 个文件复制后与 ZIP 不一致"
-rm -f "$M/customize.sh"
+rm -f "$M/customize.sh" || fail "删除 customize.sh 失败"
 # 删除模块目录中 zip 未含的旧载荷文件（仅 thermal*/ 子目录）
 for d in thermal thermal-nogpu thermal-nochg thermal-nogpu-nochg; do
   [ -d "$M/$d" ] || continue
