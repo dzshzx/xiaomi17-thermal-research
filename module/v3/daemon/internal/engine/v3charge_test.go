@@ -237,3 +237,25 @@ func TestLostVoteStatus(t *testing.T) {
 	eq(t, "台账仍不可读时补做撤销", f.r(fa), "0")
 	eq(t, "恢复成功", e.chMode, "original")
 }
+
+func TestLostStatusAlreadyReleased(t *testing.T) {
+	f, e := seg(t)
+	fa := f.p(f.vote + "/force_active")
+	old := time.Unix(1000, 0)
+	if err := os.Chtimes(fa, old, old); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(f.p(f.vote + "/status")); err != nil {
+		t.Fatal(err)
+	}
+	if e.refreshVote() || e.pendingForce != "" {
+		t.Fatal("已撤销的投票仍被标为待恢复")
+	}
+	if st, err := os.Stat(fa); err != nil || !st.ModTime().Equal(old) {
+		t.Fatal("不应重写已为零的节点")
+	}
+	f.w(f.vote+"/status", "curr_max: effective=stock")
+	if !e.refreshVote() {
+		t.Fatal("台账恢复后未重新发现")
+	}
+}

@@ -469,7 +469,16 @@ func TestRetryUnreadableConfig(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	e.checkConf()
+	e.l.Env.LayerDst = t.TempDir()
+	e.layerTick = e.l.Tick
+	e.Tick()
+	eq(t, "首次失读切回默认", e.l.State, "skip:no_payload")
+	e.l.State = "off"
+	e.Tick()
+	eq(t, "连续失读不再强制同步", e.l.State, "off")
+	if n := countLines(f.log(), "config reloaded"); n != 1 {
+		t.Fatalf("连续读取失败重载了 %d 次", n)
+	}
 	if err := os.Remove(p); err != nil {
 		t.Fatal(err)
 	}
@@ -479,7 +488,10 @@ func TestRetryUnreadableConfig(t *testing.T) {
 	if err := os.Chtimes(p, st.ModTime(), st.ModTime()); err != nil {
 		t.Fatal(err)
 	}
-	e.checkConf()
+	e.Tick()
+	if n := countLines(f.log(), "config reloaded"); n != 2 {
+		t.Fatalf("读取恢复后累计重载 %d 次", n)
+	}
 	if e.cfg.Enable != 0 || e.confSHA == "" {
 		t.Fatal("同一修改时间的配置未重试")
 	}
