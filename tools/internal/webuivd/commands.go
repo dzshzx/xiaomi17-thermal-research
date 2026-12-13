@@ -302,7 +302,7 @@ func openPage(did int, mod string, stdout io.Writer) (string, error) {
 	end := time.Now().Add(10 * time.Second)
 	for time.Now().Before(end) {
 		if acts, err = activities(); err != nil {
-			return "", err
+			return comp, err
 		}
 		if topActivity(acts, did) == comp {
 			if now := topActivity(acts, 0); now != mainTop {
@@ -312,7 +312,7 @@ func openPage(did int, mod string, stdout io.Writer) (string, error) {
 		}
 		time.Sleep(500 * time.Millisecond)
 	}
-	return "", vdErr("模块页面没有出现在虚拟屏上")
+	return comp, vdErr("模块页面没有出现在虚拟屏上")
 }
 
 // waitSettled 等待页面窗口铺满虚拟屏并保持稳定（连续两次读取一致）：
@@ -442,15 +442,14 @@ func cmdStart(args []string, stdout io.Writer) error {
 	if err == nil {
 		err = waitSettled(did, comp, width, height)
 	}
-	if err != nil {
-		if rerr := release(); rerr != nil {
-			fmt.Fprintln(os.Stderr, "webui-vd: "+rerr.Error())
-		}
-		return err
+	if err == nil {
+		_, err = mustAndroid("echo '" + comp + "' > " + work + "/page")
 	}
-	// 记录已打开的页面：stop 只退出该页面（带状态栏时系统还会在该屏幕上放置桌面，随虚拟屏一同销毁）
-	if _, err := mustAndroid("echo '" + comp + "' > " + work + "/page"); err != nil {
-		return err
+	if err != nil {
+		if comp != "" {
+			err = errors.Join(err, backOutPage(did, comp, stdout))
+		}
+		return errors.Join(err, release())
 	}
 	fmt.Fprintln(stdout, "虚拟屏 "+strconv.Itoa(did)+"（"+strconv.Itoa(width)+"×"+strconv.Itoa(height)+"，密度 "+strconv.Itoa(dpi)+"），页面 "+comp+" 已打开；最长保留 "+strconv.Itoa(o.maxSeconds)+" 秒")
 	return nil
@@ -594,8 +593,7 @@ func release() error {
 }
 
 // backOutPage 将模块页面从虚拟屏退回：若留在屏上，释放虚拟屏时系统会把该任务移回主屏。
-func backOutPage(did int, stdout io.Writer) error {
-	page := strings.TrimSpace(quiet("cat " + work + "/page 2>/dev/null"))
+func backOutPage(did int, page string, stdout io.Writer) error {
 	for range 4 {
 		acts, err := activities()
 		if err != nil {
@@ -617,7 +615,8 @@ func backOutPage(did int, stdout io.Writer) error {
 func cmdStop(_ []string, stdout io.Writer) error {
 	did, had := displayID()
 	if had {
-		if err := backOutPage(did, stdout); err != nil {
+		page := strings.TrimSpace(quiet("cat " + work + "/page 2>/dev/null"))
+		if err := backOutPage(did, page, stdout); err != nil {
 			return err
 		}
 	}
