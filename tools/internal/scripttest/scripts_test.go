@@ -182,6 +182,16 @@ func TestGuardStopsBeforeFirstWrite(t *testing.T) {
 	if _, err := os.Stat(d.root + "/probe"); !os.IsNotExist(err) {
 		t.Fatal("电池温度失读时不应启动跟踪")
 	}
+	d.put(battery, "340")
+	d.put("bin/pidof", "#!/bin/sh\nexit 0")
+	d.put("data/local/tmp/eta/trip_kprobe.sh", `case "$1" in
+ start) echo bad > sys/class/power_supply/battery/temp
+        echo 90000 > sys/class/thermal/thermal_zone40/trip_point_0_temp;;
+ stop) echo stopped > probe;;
+esac`)
+	d.run("trip_guard_observe", 1, nil, "out", "1", "100000")
+	d.expect("probe", "stopped")
+	d.expect(thermal+"thermal_zone40/trip_point_0_temp", "90000")
 }
 
 func TestGPUInterruptedBeforeLoad(t *testing.T) {
@@ -218,4 +228,23 @@ kill -TERM "$PPID"`)
 	d.expect("selected", "0")
 	d.expect(gpu, "4")
 	d.expect(policy+"scaling_max_freq", "2000")
+}
+
+func TestStepRequiresCoreSensor(t *testing.T) {
+	d := fixture(t)
+	d.put(thermal+"thermal_zone12/type", "cpullc-1-0")
+	d.put(traceDir+"tracing_on", "untouched")
+	d.run("lmh_step", 1, nil, "out", "cache", "0", "idle", "1")
+	d.expect(traceDir+"tracing_on", "untouched")
+}
+
+func TestStepAbortBeforeEnforce(t *testing.T) {
+	d := fixture(t)
+	// 初检后、首次写入前模拟系统调低上限，并使第二次检查失败。
+	d.put("bin/sed", `#!/bin/sh
+echo 1600 > sys/devices/system/cpu/cpufreq/policy6/scaling_max_freq
+echo bad > sys/class/power_supply/battery/temp`)
+	d.run("lmh_step", 1, []string{"FIXF=1000"}, "out", "abort", "0", "idle", "1")
+	d.expect(policy+"scaling_max_freq", "1600")
+	d.expect(traceDir+"tracing_on", "0")
 }

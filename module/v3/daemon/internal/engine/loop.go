@@ -56,8 +56,13 @@ func (e *Engine) checkConf() {
 	if found == e.confFound && mt.Equal(e.confMT) {
 		return
 	}
+	wasLoaded := e.confSHA != ""
 	e.confMT, e.confFound = mt, found
 	e.loadConfig()
+	// 失读时仍每轮重试，只有首次退回默认配置才强制同步并记录日志。
+	if !wasLoaded && e.confSHA == "" {
+		return
+	}
 	e.l.ResetWant()
 	c := &e.cfg
 	e.Logf("config reloaded: RT=%d CH=%d TJ=%d/%d", c.RuntimeEnable, c.ChargeEnable, c.TJLayer, c.TJTarget)

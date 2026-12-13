@@ -40,12 +40,21 @@ check_temps() {
 up() { cut -d. -f1 /proc/uptime; }
 now() { echo "$(cut -d' ' -f1 /proc/uptime) $(date +%T)"; }
 ctx() { echo "dyntj=$(cat $TM/dynamic_tj) sconfig=$(cat $TM/sconfig) screen=$(cat $TM/screen_state) usb=$(cat /sys/class/power_supply/usb/online) mitd=$(pidof mi_thermald)"; }
-apply() { echo "$TGT" > "$HT0" 2>>"$OUT/write.err"; echo "$TGT" > "$HT1" 2>>"$OUT/write.err"; }
+wrote0=0 wrote1=0
+apply() {
+  wrote0=1
+  echo "$TGT" > "$HT0" 2>>"$OUT/write.err" || exit 1
+  wrote1=1
+  echo "$TGT" > "$HT1" 2>>"$OUT/write.err" || exit 1
+}
 restore() {
   trap - EXIT
   trap '' INT TERM HUP
-  echo "$O0" > "$HT0"; echo "$O1" > "$HT1"
-  echo "$(now) RESTORE ht=$(cat "$HT0")/$(cat "$HT1") $(ctx)" >> "$L"
+  if [ "$wrote0" = 1 ]; then echo "$O0" > "$HT0"; fi
+  if [ "$wrote1" = 1 ]; then echo "$O1" > "$HT1"; fi
+  if [ "$wrote0" = 1 ] || [ "$wrote1" = 1 ]; then
+    echo "$(now) RESTORE ht=$(cat "$HT0")/$(cat "$HT1") $(ctx)" >> "$L"
+  fi
   sh /data/local/tmp/eta/trip_kprobe.sh stop "$OUT/kprobe.txt" >> "$OUT/kprobe.stop" 2>&1
 }
 check_temps || exit 1

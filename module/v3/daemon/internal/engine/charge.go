@@ -148,7 +148,8 @@ func (e *Engine) releasePendingForce() bool {
 	if e.pendingForce == "" {
 		return true
 	}
-	if !nodes.Exists(e.pendingForce) || !nodes.WriteCheck(e.pendingForce, "0") {
+	if v, ok := nodes.ReadValue(e.pendingForce); (!ok || v != "0") &&
+		(!nodes.Exists(e.pendingForce) || !nodes.WriteCheck(e.pendingForce, "0")) {
 		return false
 	}
 	e.pendingForce = ""

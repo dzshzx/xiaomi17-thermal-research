@@ -54,21 +54,23 @@ number "$ABORT_BATT" && number "$ABORT_TJ" || exit 2
 LP=""; SP=""; PP=""; TI=""
 log() { echo "$(cut -d' ' -f1 /proc/uptime) $*" >> "$D/hold.log"; }
 
+# 按节点记录写入，检查失败或信号打断时只归还本轮动过的节点。
+wrote_min=0 wrote_max=0 wrote_dtj=0 wrote_ht0=0 wrote_ht1=0
+release_freq() {
+  if [ "$wrote_min" = 1 ]; then echo "$ORIG_MIN" > "$P6/scaling_min_freq"; wrote_min=0; fi
+  if [ "$wrote_max" = 1 ]; then echo "$ORIG_MAX" > "$P6/scaling_max_freq"; wrote_max=0; fi
+}
 restore() {
   for p in $LP; do kill "$p" 2>/dev/null; wait "$p" 2>/dev/null; done
   LP=""
-  if [ -n "$FIXF" ]; then
-    echo "$ORIG_MIN" > $P6/scaling_min_freq; echo "$ORIG_MAX" > $P6/scaling_max_freq
-    log "restore policy6 min=$(cat $P6/scaling_min_freq) max=$(cat $P6/scaling_max_freq)"
-  fi
-  if [ -n "$DYNTJ" ]; then
-    echo "$ORIG_DTJ" > $DTJ
+  release_freq
+  if [ "$wrote_dtj" = 1 ]; then
+    echo "$ORIG_DTJ" > "$DTJ"
+    wrote_dtj=0
     log "restore dyntj=$(cat $DTJ) trip1=$(cat "$TRIP1" 2>/dev/null)"
   fi
-  if [ -n "$HWTRIP" ]; then
-    echo "$ORIG_HT0" > "$HT0"; echo "$ORIG_HT1" > "$HT1"
-    log "restore hwtrip=$(cat "$HT0")/$(cat "$HT1") dyntj=$(cat $DTJ)"
-  fi
+  if [ "$wrote_ht0" = 1 ]; then echo "$ORIG_HT0" > "$HT0"; wrote_ht0=0; fi
+  if [ "$wrote_ht1" = 1 ]; then echo "$ORIG_HT1" > "$HT1"; wrote_ht1=0; fi
 }
 cleanup() {
   trap - EXIT
@@ -81,10 +83,17 @@ cleanup() {
   fi
 }
 
+core0="" core1=""
 : > "$D/sensors.tsv"
 for z in /sys/class/thermal/thermal_zone*; do
   IFS= read -r t < "$z/type" || continue
-  case "$t" in cpu-1-*|cpullc-1-*) g=c1;; cpu-0-*|cpullc-0-*) g=c0;; *) continue;; esac
+  case "$t" in
+    cpu-1-*) core1=1; g=c1;;
+    cpu-0-*) core0=1; g=c0;;
+    cpullc-1-*) g=c1;;
+    cpullc-0-*) g=c0;;
+    *) continue;;
+  esac
   printf '%s\t%s\t%s\n' "$g" "$t" "$z/temp" >> "$D/sensors.tsv"
 done
 C1P=$(awk -F'\t' '$1=="c1"{printf "%s ", $3}' "$D/sensors.tsv")
@@ -93,7 +102,7 @@ C1N=$(awk -F'\t' '$1=="c1"{printf ",%s", $2}' "$D/sensors.tsv")
 C0N=$(awk -F'\t' '$1=="c0"{printf ",%s", $2}' "$D/sensors.tsv")
 
 maxtj() {
-  [ -n "$C1P" ] && [ -n "$C0P" ] || return 1
+  [ -n "$core1" ] && [ -n "$core0" ] && [ -n "$C1P" ] && [ -n "$C0P" ] || return 1
   m=0
   for p in $C1P $C0P; do
     read -r v < "$p" && number "$v" || return 1
@@ -164,20 +173,23 @@ enforce() {
   if [ -n "$FIXF" ]; then
     read -r a < $P6/scaling_max_freq; read -r b < $P6/scaling_min_freq
     if [ "$a" != "$FIXF" ] || [ "$b" != "$FIXF" ]; then
-      echo "$FIXF" > $P6/scaling_max_freq; echo "$FIXF" > $P6/scaling_min_freq
+      wrote_max=1; echo "$FIXF" > "$P6/scaling_max_freq" || exit 1
+      wrote_min=1; echo "$FIXF" > "$P6/scaling_min_freq" || exit 1
       log "set policy6 was max=$a min=$b -> $(cat $P6/scaling_max_freq)/$(cat $P6/scaling_min_freq)"
     fi
   fi
   if [ -n "$DYNTJ" ]; then
     read -r a < $DTJ
     if [ "$a" != "$DYNTJ" ]; then
-      echo "$DYNTJ" > $DTJ; log "set dyntj was=$a -> $(cat $DTJ) trip1=$(cat "$TRIP1" 2>/dev/null)"
+      wrote_dtj=1; echo "$DYNTJ" > "$DTJ" || exit 1
+      log "set dyntj was=$a -> $(cat $DTJ) trip1=$(cat "$TRIP1" 2>/dev/null)"
     fi
   fi
   if [ -n "$HWTRIP" ]; then
     read -r a < "$HT0"; read -r b < "$HT1"
     if [ "$a" != "$HWTRIP" ] || [ "$b" != "$HWTRIP" ]; then
-      echo "$HWTRIP" > "$HT0"; echo "$HWTRIP" > "$HT1"
+      wrote_ht0=1; echo "$HWTRIP" > "$HT0" || exit 1
+      wrote_ht1=1; echo "$HWTRIP" > "$HT1" || exit 1
       log "set hwtrip was=$a/$b -> $(cat "$HT0")/$(cat "$HT1") fw=$(cat "$TRIP1") dyntj=$(cat $DTJ)"
     fi
   fi
@@ -216,7 +228,7 @@ if [ $ABORTED = 0 ]; then
 fi
 # 固定频率在负载结束时解除；dyntj 会一直维持到 POST 阶段结束
 if [ -n "$FIXF" ]; then
-  echo "$ORIG_MIN" > $P6/scaling_min_freq; echo "$ORIG_MAX" > $P6/scaling_max_freq
+  release_freq
   log "release policy6 min=$(cat $P6/scaling_min_freq) max=$(cat $P6/scaling_max_freq)"; FIXF=""
 fi
 if [ $ABORTED = 0 ]; then hold_for "$POST" || ABORTED=1; fi
