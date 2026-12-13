@@ -41,9 +41,13 @@ const CHART_BOX = { W: 340, X0: 4, X1: 336, Y0: 18, Y1: 118, H: 140 };
 function chartGrid(lo, hi, sx){
   const { X0, X1, Y0, Y1, H } = CHART_BOX;
   let g = '';
-  for (let t = lo; t <= hi; t += 50) {
+  // 正常跨度每 5°C 一格，异常大值也只绘制至多 16 个区间。
+  const step = Math.max(1, Math.ceil((hi - lo) / 800)) * 50;
+  for (let i = 0; i <= 16; i++) {
+    const t = lo + i * step;
+    if (t > hi) break;
     g += '<line class="grid" x1="' + sx(t) + '" y1="' + Y0 + '" x2="' + sx(t) + '" y2="' + Y1 + '"/>';
-    if ((t - lo) % (hi - lo > 400 ? 100 : 50)) continue;
+    if (hi - lo > 400 && i % 2) continue;
     g += '<text class="ax" x="' + sx(t) + '" y="' + (H - 6) + '" text-anchor="' + (t === lo ? 'start' : t === hi ? 'end' : 'middle') + '">' + (t / 10) + '°</text>';
   }
   g += '<line class="grid" x1="' + X0 + '" y1="' + Y1 + '" x2="' + X1 + '" y2="' + Y1 + '"/>';
@@ -101,9 +105,12 @@ function chartSeries(w, rows, s, edge, sx, sy){
 }
 // 横轴范围：默认范围之外有档位、交还温度、保护温度或当前温度时向外扩到整 5°C
 function chartRange(w, rows, wd, fuse, now){
-  const pts = rows.map(r => r[0]).concat([wd, fuse, now].filter(v => v != null && v > 0));
   let lo = w === 'ch' ? 350 : 300, hi = w === 'ch' ? 500 : 600;
-  if (pts.length) { lo = Math.min(lo, Math.floor((Math.min.apply(null, pts) - 20) / 50) * 50); hi = Math.max(hi, Math.ceil((Math.max.apply(null, pts) + 20) / 50) * 50); }
+  for (const t of rows.map(r => r[0]).concat([wd, fuse, now].filter(v => v > 0))) {
+    if (!Number.isFinite(t) || t < 0) continue;
+    lo = Math.min(lo, Math.floor((t - 20) / 50) * 50);
+    hi = Math.max(hi, Math.ceil((t + 20) / 50) * 50);
+  }
   return [lo, hi];
 }
 function chartSvg(w, d){

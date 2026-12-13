@@ -602,7 +602,53 @@ console.log('PASS step and curve text');
 }
 console.log('PASS page skeleton accessibility contract');
 
+// 大跨度曲线不应按温度逐格生成任意数量的 SVG 节点。
+{
+  const c = {};
+  vm.runInNewContext(jsFiles[srcs.indexOf('charts.js')], c);
+  for (const t of [1e12, 9e18, Infinity]) {
+    const [lo, hi] = c.chartRange('rt', [[t, 1]], t, t, t);
+    assert(Number.isFinite(hi));
+    let n = 0;
+    c.chartGrid(lo, hi, x => { assert(++n <= 51); return x; });
+  }
+  assert.strictEqual(c.chartGrid(300, 600, x => x).match(/<text/g).length, 7);
+}
+
+// 主动控制回调顺序，覆盖保存前发出的旧快照晚到和读取失败两种情况。
+const refreshDone = (async () => {
+  const main = jsFiles[srcs.indexOf('main.js')];
+  const reads = main.slice(main.indexOf('let loadingLog'), main.indexOf('// ==================== 启动'));
+  const calls = [], errors = [];
+  const c = { calls, errors, $: () => ({ setAttribute() {}, hidden: false }), render() {}, renderEvents() {} };
+  vm.runInNewContext(pure + jsFiles[srcs.indexOf('app.js')] + reads + `
+    run = cmd => new Promise((resolve, reject) => calls.push({ cmd, resolve, reject }));
+    clearErr = () => {};
+    showErr = msg => errors.push(msg);
+    this.snapshot = () => S;`, c);
+  const first = c.refresh(), second = c.refresh();
+  const saved = c.apply({ ENABLE: '1' });
+  calls[2].resolve('');
+  await Promise.resolve();
+  assert(calls[3].cmd.endsWith(' snapshot'));
+  calls[3].resolve(snapTxt);
+  await saved;
+  calls[0].resolve('meta.alive=0');
+  calls[1].reject(new Error('旧请求失败'));
+  await Promise.all([first, second]);
+  assert.strictEqual(c.snapshot().meta.alive, '1');
+  assert.deepStrictEqual(errors, []);
+  await c.loadLog();
+  assert.strictEqual(calls.length, 5);
+  calls[4].reject(new Error('日志读取失败'));
+  await Promise.resolve();
+  const retry = c.loadLog();
+  calls[5].resolve('');
+  await retry;
+  console.log('PASS snapshot ordering, log retry and chart bounds');
+})();
+
 // 保存链路与桥接用例是异步的：都通过后才算全部通过；有 Promise 一直不落定时进程也会以 0 退出，退出前补查
 let allPass = false;
 process.on('exit', code => { if (code === 0 && !allPass) { console.error('FAIL 异步用例没有落定'); process.exitCode = 1; } });
-Promise.all([saveDone, bridgeDone]).then(() => { allPass = true; console.log('ALL PASS'); }, e => { console.error(e); process.exitCode = 1; });
+Promise.all([saveDone, bridgeDone, refreshDone]).then(() => { allPass = true; console.log('ALL PASS'); }, e => { console.error(e); process.exitCode = 1; });
