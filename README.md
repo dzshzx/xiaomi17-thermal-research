@@ -4,12 +4,12 @@ Xiaomi 17 充电与 CPU/GPU 温控机制研究，及可配置、可回退的 Ker
 基准设备：SM8850/canoe，内核 6.12.69，系统 OS4.0.6.0.XPCCNXM。
 
 ## 安装与使用
-- 正式包以 GitHub Releases 为准（`module/v3/module.prop` 占位），KernelSU 刷入 ZIP。
+- 正式包以 GitHub Releases 为准，KernelSU 刷入 ZIP。
 - 设备路径、候选包、安装与回退见 [release-flow.md](docs/release-flow.md)。
 - 行为与默认配置见 [module.md](docs/module.md) 与 `module/v3/config.default.conf`。
 - 守护方案见 [daemon-v3.md](docs/daemon-v3.md)；WebUI 见 [webui.md](docs/webui.md)。
 - 验收与开放项见 [safety-audit.md](docs/safety-audit.md)。
-- 源码在 `module/v3/`（守护 `module/v3/daemon/`），离线检查跑 `bash scripts/check.sh`。
+- 源码在 `module/v3/`（守护 `module/v3/daemon/`）。
 
 ## 文档与归档
 - [文档索引](docs/README.md)：模块、ROM 策略、充电与社区对照的完整导航。
