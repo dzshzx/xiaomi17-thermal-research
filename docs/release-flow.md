@@ -15,7 +15,7 @@
 
 ## 构建与验证
 
-发布检查的清单只在`scripts/check.sh`；构建与打包命令见`module/v3/AGENTS.md`。载荷绑定ROM版本，ROM升级后先重新生成再发版。研究/测试脚本不直接改安装目录；候选或正式包的原地部署按“安装与回退”执行。
+发布检查的清单只在`scripts/check.sh`；构建与打包命令见`module/v3/AGENTS.md`。仓内不新增 Python，仅保留`scripts/python-allowlist.txt`中的冻结脚本；单项检查与工具入口见 [scripts/README.md](../scripts/README.md)。载荷绑定ROM版本，ROM升级后先重新生成再发版。研究/测试脚本不直接改安装目录；候选或正式包的原地部署按“安装与回退”执行。
 
 ## 发版
 
@@ -53,3 +53,15 @@
 5. 原子性只指目录命名切换，不涵盖后续进程重启或所有已经打开的文件句柄。调用结果不明时先按inode/哈希确定是否已经交换，禁止盲目重试。重启或运行验收失败时，按记录定位两个目录，再交换回旧版本并重启、核验。保留备份和失败证据。
 
 普通`deploy_inplace.sh`是逐文件复制加回滚，不提供整目录原子替换；以上分支须按本机已验证环境单独执行并保存过程脚本与结果。
+
+## 设备环境与常用路径
+
+- **两端分工**：开发机（WSL）负责离线开发、测试与构建候选包；手机 Debian 负责采集、原地部署与硬件实验。
+- **手机 Debian 与 Android 隔离**：Debian rootfs 位于 `/data/local/zeta/debian/rootfs`；Debian `/workspace` 与 Android `/data/local/tmp/eta` 为同一目录（Android 侧不识别 `/workspace`）。进 Android root 执行：`sudo nsenter -t 1 -m -r -w -- /system/bin/sh -c '<命令>'`。
+- **测试防误杀**：手机 Debian 与 Android 共用 `/proc`，测试调用 `ctl.sh`/`xtcd` 必须显式设置 `XTC_DATA`，调用 `ctl.sh` 还须设置 `XTC_MODDIR` 指向测试副本（Debian 里看不到模块目录，默认路径会杀掉手机上运行的真实守护且无法拉起）。
+- **常用设备路径**：
+  - 模块目录：`/data/adb/modules/xiaomi17_charge_thermal`（查状态 `sh /data/adb/modules/xiaomi17_charge_thermal/ctl.sh status`）
+  - 用户配置：`/data/adb/xiaomi_charge_thermal/config.conf`
+  - 应用数据只读读取：Root 下 `/data/data` 非用户 0 真实目录，须从 `/data_mirror/data_ce/null/0/` 只读复制
+  - 离线回放输入（勿删）：设备上的原始固件与样本副本在 `/data/local/tmp/eta/`、`/data/local/tmp/thermal_work/lmh-mechanism/firmware/`
+- **交付与授权边界**：清场、写入硬件参数、施加负载、开启固件日志与 trace 观测须分别说明并获维护者授权；交付按「隔离验证 → 候选 ZIP（`--suffix` 带改动哈希）→ 维护者刷入或按要求原地部署（`scripts/deploy_inplace.sh`）」执行，WebUI 改动须在真机验收保存链路；更新当下状态摘要时同步更新 `README.md` 与 `docs/README.md`。

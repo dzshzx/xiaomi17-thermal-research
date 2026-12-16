@@ -22,7 +22,7 @@
 | GPU场景限频 | GPU_STOCK_OFF=1用去专用GPU段载荷；电池保险丝且FUSE_CPU_KEEP=0时换回保留GPU段载荷 |
 | 充电回差 | CHARGE_HYST（0.1°C，默认10，上限50）：升温立即进档，降温低于档阈值减回差才放松 |
 
-默认值以守护的`internal/conf`（`sh ctl.sh defaults`输出）与`module/v3/config.default.conf`为准。运行值是请求上限，最终结果还受其他QoS/固件客户影响。
+默认值以守护的`internal/conf`（`sh ctl.sh defaults`输出）与`module/v3/config.default.conf`为准。运行值是请求上限，最终结果还受其他QoS/固件客户影响；硬件原生最高档为 CPU 3.6288/4.608GHz、GPU 1200MHz。
 
 ## 1. 运行侧：替代式 CPU 频率曲线
 
@@ -105,6 +105,8 @@ mi_thermald 只在 dynTj 目标变化或自身重启时把 dynamic_tj 下发到 
 
 ## 3. 保险丝（最高优先级）
 电池 `FUSE_TEMP` + CP die `TDIE_FUSE`，各自的动作与恢复见速览表与 `config.default.conf`。保险丝检查排在曲线之前；充电曲线只在 `state=ARMED` 时施加，CPU/GPU 曲线按 `RT_ALLOW` 判断，不会互相打架。
+
+注意：`wired_thermal_remove=1` 撤销相关驱动的 10 路投票；`force_active=1` 覆盖 `curr_max` 选举，适配器钳位只是模块的一项保护，软件保险丝也不构成安全保证，所有保护层的效果必须分别验证。共享节点释放后可能被 `mi_thermald` 改写，测试只断言模块不再写回，不断言释放后的具体值。
 
 ## 3b. 充电段配置层与电池保险丝范围
 
