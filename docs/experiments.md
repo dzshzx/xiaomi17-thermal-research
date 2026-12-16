@@ -1,6 +1,6 @@
 # 充电受控实验（A / D / E）的结论
 
-三组实验都在用户在场看护、可随时断电的条件下进行，唯一系统写入是运行时开关 `wired_thermal_remove` 的 1 → 0 往返。各组的时间线、读数与条件见 `experiments/expA/EXP_A_RESULT.md`、`experiments/expD/EXP_D_RESULT.md`、`experiments/expE/EXP_E_RESULT.md`；工具登记见 [scripts/README.md](../scripts/README.md)。
+三组实验都在用户在场看护、可随时断电的条件下进行，唯一系统写入是运行时开关 `wired_thermal_remove` 的 1 → 0 往返。历史实验中的写入命令不是日常使用建议。各组的时间线、读数与条件见 `experiments/expA/EXP_A_RESULT.md`、`experiments/expD/EXP_D_RESULT.md`、`experiments/expE/EXP_E_RESULT.md`；工具登记见 [scripts/README.md](../scripts/README.md)。
 
 ## 结论
 
