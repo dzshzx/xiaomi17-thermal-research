@@ -62,5 +62,5 @@
   - 模块目录：`/data/adb/modules/xiaomi17_charge_thermal`（查状态 `sh /data/adb/modules/xiaomi17_charge_thermal/ctl.sh status`）
   - 用户配置：`/data/adb/xiaomi_charge_thermal/config.conf`
   - 应用数据只读读取：Root 下 `/data/data` 非用户 0 真实目录，须从 `/data_mirror/data_ce/null/0/` 只读复制
-  - 离线回放输入（勿删）：设备上的原始固件与样本副本在 `/data/local/tmp/thermal_work/lmh-mechanism/firmware/` 及对应暂存目录
+  - 离线回放输入（勿删）：设备上的原始固件与样本副本在 `/data/local/tmp/eta/`、`/data/local/tmp/thermal_work/lmh-mechanism/firmware/`
 - **文档同步**：更新当下模块状态摘要时同步更新 `README.md` 与 `docs/README.md`。
