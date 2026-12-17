@@ -3,7 +3,7 @@
 #
 # 用法:  scripts/guard.sh          # 在仓库根运行，各节全跑
 #
-# 每条检查都保护一条**会静默失效的不变量**，由来见 docs/repo-checks.md；节号为 1、2、9（文档按「第 N 项」引用）。
+# 1、9 保护会静默失效的不变量（由来见 docs/repo-checks.md），2、10 为语法与公开仓防回流检查。
 # 设计原则：只加机械可判的检查——依赖措辞的判断会时灵时不灵，最终被忽略。
 set -uo pipefail
 
@@ -13,6 +13,14 @@ FAIL=0
 pass() { printf '  ok   %s\n' "$1"; }
 fail() { printf '  FAIL %s\n' "$1"; FAIL=$((FAIL+1)); }
 section() { printf '\n== %s ==\n' "$1"; }
+report_hits() {
+  if [ -n "$1" ]; then
+    fail "$2"
+    printf '%s\n' "$1" | sed 's/^/       /'
+  else
+    pass "$3"
+  fi
+}
 
 # ---------------------------------------------------------------- 1
 # 设备节点路径必须动态解析：编号与路径每次重启都可能变化，写死会**静默失效**
@@ -32,12 +40,7 @@ HITS2=$(sources 'business-votable' 2>/dev/null \
         | grep -vE ':[0-9]+:[[:space:]]*(#|//)' | grep -vE '/\*/\*/business-votable' || true)
 HITS="$HITS${HITS2:+
 $HITS2}"
-if [ -n "$HITS" ]; then
-  fail "脚本或守护含字面量设备路径（应改为按 type / glob 动态解析）"
-  printf '%s\n' "$HITS" | sed 's/^/       /'
-else
-  pass "无字面量设备路径"
-fi
+report_hits "$HITS" "脚本或守护含字面量设备路径（应改为按 type / glob 动态解析）" "无字面量设备路径"
 
 # ---------------------------------------------------------------- 2
 section "2. shell 语法"
@@ -56,22 +59,17 @@ done
 # WebUI 不得写死版本号：页面里的版本只能运行时从 module.prop 取。
 section "9. WebUI 无写死版本号"
 HW=$(grep -nE 'v[0-9]+\.[0-9]+\.[0-9]+' module/v3/webroot/*.html module/v3/webroot/*.js module/v3/webroot/*.css 2>/dev/null || true)
-if [ -n "$HW" ]; then
-  fail "WebUI 写死了版本号（应运行时从 module.prop 取）"
-  printf '%s\n' "$HW" | sed 's/^/       /'
-else
-  pass "WebUI 未写死版本号"
-fi
+report_hits "$HW" "WebUI 写死了版本号（应运行时从 module.prop 取）" "WebUI 未写死版本号"
 
 # ---------------------------------------------------------------- 10
-# 公开仓防回流：禁止出现私有仓名、私有技能挂载路径或本机家目录路径。
+# 公开仓防回流：禁止出现私有仓名、私有技能挂载路径或本机家目录路径（跳过二进制，覆盖未跟踪文件）。
 section "10. 公开仓无私有路径或私有仓名"
-PRIV=$(git grep -nE 'home-repo|fleet-state|dotfiles|/files/skills/apk-reverse|/home/ubuntu/' -- ':!scripts/guard.sh' 2>/dev/null || true)
-if [ -n "$PRIV" ]; then
-  fail "公开仓包含私有仓名或本机私有路径"
-  printf '%s\n' "$PRIV" | sed 's/^/       /'
+PRIV_RC=0
+PRIV=$(git grep -InE --untracked 'home-repo|fleet-state|dotfiles|(/files/skills|/home/ubuntu)(/|[^A-Za-z0-9_.-]|$)' -- ':!scripts/guard.sh') || PRIV_RC=$?
+if [ "$PRIV_RC" -gt 1 ]; then
+  fail "git grep 执行失败（退出码 $PRIV_RC）"
 else
-  pass "无私有仓名或本机私有路径"
+  report_hits "$PRIV" "公开仓包含私有仓名或本机私有路径" "无私有仓名或本机私有路径"
 fi
 
 # ---------------------------------------------------------------- 汇总
