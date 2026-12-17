@@ -22,7 +22,6 @@
 
 | 目录 | 内容 | 权威说明 |
 |---|---|---|
-| `nekobox-wakelock/20261012/` | 本机1.4.2-mod-8 APK身份、选定唤醒设置键、锁/CPU观察及只读核验；未切换或重载 | docs/nekobox-wakelock.md |
 | `field-review/20261020/` | 整机挂起失败与放电分摊、mksh微基准、充电台账可用性、生成工具身份 | 本目录README、docs/safety-audit.md第9、10项 |
 | `charge-soc/20261010/` | 高电量充电收流：83–91%实测、快充末段电压闭环与FFC退出、BAA只读解码与现场电压互证；未改充电参数 | docs/charging-thermal.md、本目录README |
 | `scene-probe/` | Scene配置、节点与关闭/重启取证 | docs/scene-coexistence.md |
