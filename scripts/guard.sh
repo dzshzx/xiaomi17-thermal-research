@@ -63,6 +63,17 @@ else
   pass "WebUI 未写死版本号"
 fi
 
+# ---------------------------------------------------------------- 10
+# 公开仓防回流：禁止出现私有仓名、私有技能挂载路径或本机家目录路径。
+section "10. 公开仓无私有路径或私有仓名"
+PRIV=$(git grep -nE 'home-repo|fleet-state|dotfiles|/files/skills/apk-reverse|/home/ubuntu/' -- ':!scripts/guard.sh' 2>/dev/null || true)
+if [ -n "$PRIV" ]; then
+  fail "公开仓包含私有仓名或本机私有路径"
+  printf '%s\n' "$PRIV" | sed 's/^/       /'
+else
+  pass "无私有仓名或本机私有路径"
+fi
+
 # ---------------------------------------------------------------- 汇总
 printf '\n'
 if [ "$FAIL" -gt 0 ]; then
