@@ -17,7 +17,7 @@ node scripts/test_webui_units.js # WebUI 语法与 pure.js 换算
 |---|---|
 | `check.sh` | **检查**：交付前离线检查的唯一清单，任一失败即停；合入（`wt land`）与发版工作流（release.yml）调用它 |
 | `python-allowlist.txt` | **Python 允许清单**：仓里留下的冻结 Python 目录记录（`data/` 与 `scripts/frozen/`）；新工具用 Go 写成 xtctool 的子命令 |
-| `guard.sh` | **仓库代码规范检查**：拦写死节点路径 / shell 语法 / WebUI 写死版本号 |
+| `guard.sh` | **仓库代码规范检查**：拦写死节点路径 / shell 语法 / WebUI 写死版本号 / 公开仓防回流 |
 | `xtctool webui-mock` | WebUI 离线模拟页：注入模拟 KernelSU 桥接与真实命令输出，生成可操作页面与强制深色版；`?sc=` 切换场景，写命令与提示记录在不显示的 `#mockcmds`、`#mocktoast`（role=log） |
 | `xtctool webui-agent` | WebUI 自动化：经 DevTools 协议读页面的无障碍树，按「角色 + 名字」点击、设值、读文字、截图，`audit` 核对无障碍约定，`script` 从标准输入批量执行。连无头 Chromium（`--endpoint tcp:主机:端口`）或真机模块页面（`--endpoint webview`，需 root 与管理器的 WebView 调试）。副作用：`click`、`set`、`key`、`eval` 真的操作页面，连真机时开关与保存会真的写配置；本身不启动浏览器、不碰模块文件。约定与示例见 docs/webui.md「无障碍与自动化」 |
 | `xtctool webui-vd` | 后台虚拟屏（附属小工具）：在手机上建一块看不见、不抢主屏焦点的虚拟屏，把管理器里已打开过的模块页面另开一份到上面，之后用 `xtctool webui-agent --endpoint webview` 操作。在手机 Debian 的仓库 checkout 里运行（经 `sudo nsenter` 到 Android 一侧），说明见 `xtctool webui-vd --help` 与 docs/webui.md「后台虚拟屏」。副作用：`/data/local/tmp/eta/vd` 下放 dex、命令管道与日志；启动一个 system 身份的常驻进程（`stop` 或到时自动退出，默认 30 分钟）；在管理器进程里多开一个页面实例（`stop` 时关掉）；带状态栏时系统在这块屏上放一份桌面与壁纸（随虚拟屏消失）；`build` 第一次会从 Google Maven 下载 D8（固定版本与哈希，缓存在 `~/.cache/xtc-webui-vd`）。不改模块与配置 |
