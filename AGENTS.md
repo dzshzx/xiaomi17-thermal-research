@@ -1,9 +1,9 @@
 # xiaomi17-thermal-research 开发指南
 
-## 文档与校验
+## 文档
 - 版本看 `vX.Y.Z` tag（`module/v3/module.prop` 占位 `v0.0.0-dev`）；新文档登记 `docs/README.md`。
 - 见 `docs/`：`module.md`、`safety-audit.md`、`lmh-mechanism.md`、`release-flow.md`（设备与发版）。
-- 源码 `module/v3/AGENTS.md`；脚本 `scripts/README.md`；校验 `bash scripts/check.sh`。
+- 源码 `module/v3/AGENTS.md`；脚本 `scripts/README.md`。
 
 ## 硬性约束
 - 单位：CPU `kHz`、GPU `Hz`、`thermal_zone/temp` `m°C`、电池/CP tdie `0.1°C`。
